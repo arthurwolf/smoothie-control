@@ -13,7 +13,7 @@ import sys
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, required=True)
-    parser.add_argument('--suite', choices=('all', 'native', 'typescript', 'cmake'), default='all')
+    parser.add_argument('--suite', choices=('all', 'native', 'typescript', 'cmake', 'probing'), default='all')
     args = parser.parse_args()
     output = args.output.resolve()
     if output.parent != Path('/media/arthur/build') or not output.name.startswith('smoothie-control-machine-'):

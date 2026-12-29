@@ -3,11 +3,11 @@ import {
     type ControlScheme, type CoreEffect, type InputEvent, type MachineSnapshot, type RenderFrame, type ScError, type ThemeTokens, type Viewport,
 } from "@smoothie-control/contracts";
 import { create_runtime, decode_theme, resolve_theme } from "@smoothie-control/core";
-import { build_screen_ai_preview } from "../../packages/browser-platform/src/content/screen_ai_preview";
-import { AssetCache } from "../../packages/browser-platform/src/render/asset_cache";
-import { SceneRenderer } from "../../packages/browser-platform/src/render/scene_renderer";
-import { TextMeasurement } from "../../packages/browser-platform/src/render/text_measurement";
-import { failure, success } from "../../packages/browser-platform/src/result";
+import {
+    build_screen_ai_preview, create_preview_surface, failure, success,
+} from "@smoothie-control/browser-platform/preview";
+
+type TextMeasurement = ReturnType<typeof create_preview_surface>["measurement"];
 
 export interface CaptureRequest {
     readonly path: string;
@@ -138,17 +138,15 @@ async function capture(request: CaptureRequest): Promise<RenderFrame> {
         return resolved.tokens;
     })();
     document.documentElement.dataset.theme = theme.id;
-    const assets = new AssetCache({
-        generation: () => 0,
-        read: (_id, path, limit, signal) => read_content(path, limit, signal),
-    }, blob => createImageBitmap(blob), URL, 16 * 1024 * 1024, () => {}, report);
-    const measurement = new TextMeasurement(document, theme, ref => assets.metrics_for(ref), () => {}, 1024, report);
-    const renderer = new SceneRenderer(surface!, assets, theme, report, 1024, 4096, 16 * 1024 * 1024, measurement);
-    cleanup = () => {
-        renderer.dispose();
-        measurement.dispose();
-        assets.dispose();
-    };
+    const preview_surface = create_preview_surface({
+        surface: surface!, theme, interface_id: "capture", changed: () => {}, report,
+        files: {
+            generation: () => 0,
+            read: (_id, path, limit, signal) => read_content(path, limit, signal),
+        },
+    });
+    const { assets, measurement, renderer } = preview_surface;
+    cleanup = preview_surface.dispose;
     const retained: (() => void)[] = [];
     try {
         await document.fonts.ready;
@@ -173,8 +171,6 @@ async function capture(request: CaptureRequest): Promise<RenderFrame> {
         ]));
         for (const reference of references.values()) retained.push(unwrap(await assets.acquire(reference)).release);
         const frame = references.size ? await measure_frame() : first;
-        // An isolated capture has one active package. A non-empty namespace enables canvas image draws.
-        renderer.set_interface_id("capture");
         unwrap(renderer.render(frame));
         await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
         const fatal = diagnostics.find(error => error.code !== "text_role_fallback");

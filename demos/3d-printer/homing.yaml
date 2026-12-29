@@ -6,7 +6,7 @@
 # --- end screen notes ---
 schema_version: "0.1"
 id: "homing"
-title: "Home axes"
+title: "Reference axes"
 root:
   kind: "container"
   children:
@@ -15,60 +15,68 @@ root:
       children:
         -
           kind: "container"
-          children: [{kind: "icon", asset: "icons/home.png", layout: {width: 26, height: 26, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "home"}, id: "standard-13"}, {kind: "text", text: "Home axes", layout: {height: 38, shrink: 0, grow: 1, basis: 0}, style: {text_role: "title", foreground: "foreground", background: "transparent"}, id: "n2"}]
+          children: [{kind: "icon", asset: "icons/focus-2.png", layout: {width: 26, height: 26, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "focus 2"}, id: "standard-13"}, {kind: "text", text: "Reference axes", layout: {height: 38, shrink: 0, grow: 1, basis: 0}, style: {text_role: "title", foreground: "foreground", background: "transparent"}, id: "n2"}]
           layout: {direction: "row", align: "center", gap: 8, height: 38, shrink: 0}
           style: {background: "transparent"}
           id: "standard-12"
-        - {kind: "text", text: "DEMO · No machine commands", layout: {height: 18, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+        - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 18, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "small"}, {kind: "text", id: "demo_notice", text: "No machine commands", style: {text_role: "caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
       layout: {direction: "column", gap: 3, shrink: 0}
       style: {background: "transparent"}
       id: "standard-11"
     -
       kind: "container"
       children:
+        - {kind: "text", text: "This demo records local status only.", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "foreground", text_role: "body"}, bindings: {text: "session.last_reference ?? \"No simulated reference yet\""}, id: "binding-2c5df1a3abd6f681"}
         -
           kind: "container"
           children:
             -
               kind: "button"
               style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}
-              text: "Home all axes"
-              layout: {height: 60, shrink: 0, basis: {percent: 48}}
-              events: {activate: [{kind: "set_state", scope: "session", key: "x", value: 0}, {kind: "set_state", scope: "session", key: "y", value: 0}, {kind: "set_state", scope: "session", key: "z", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated XYZ homed"}]}
-              a11y: {label: "Home all axes"}
-              asset: "icons/home.png"
-              id: "standard-17"
-            -
-              kind: "button"
-              style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}
-              text: "Home X"
-              layout: {height: 60, shrink: 0, basis: {percent: 48}}
-              events: {activate: [{kind: "set_state", scope: "session", key: "x", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated X homed"}]}
-              a11y: {label: "Home X"}
-              asset: "icons/home.png"
-              id: "standard-18"
-            -
-              kind: "button"
-              style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}
-              text: "Home Y"
-              layout: {height: 60, shrink: 0, basis: {percent: 48}}
-              events: {activate: [{kind: "set_state", scope: "session", key: "y", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated Y homed"}]}
-              a11y: {label: "Home Y"}
-              asset: "icons/home.png"
-              id: "standard-19"
-            -
-              kind: "button"
-              style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}
-              text: "Home Z"
-              layout: {height: 60, shrink: 0, basis: {percent: 48}}
-              events: {activate: [{kind: "set_state", scope: "session", key: "z", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated Z homed"}]}
-              a11y: {label: "Home Z"}
-              asset: "icons/home.png"
-              id: "standard-20"
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}, text: "Move axes", layout: {height: 60, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "navigate", target: "move.yaml", mode: "replace"}]}, a11y: {label: "Move axes"}, asset: "icons/arrows-move.png", id: "standard-21"}
-          layout: {direction: "row", wrap: true, gap: 12, height: 204, shrink: 0}
+              text: "Reference XYZ"
+              layout: {height: 60, shrink: 0}
+              events: {activate: [{kind: "set_state", scope: "session", key: "x", value: 0}, {kind: "set_state", scope: "session", key: "y", value: 0}, {kind: "set_state", scope: "session", key: "z", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated XYZ homed"}, {kind: "set_state", scope: "session", key: "last_reference", value: "Last simulated reference · X Y Z"}]}
+              a11y: {label: "Simulate reference X Y Z"}
+              asset: "icons/focus-2.png"
+              id: "standard-16"
+            - kind: stack
+              id: reference_single_axes
+              direction: row
+              gap: small
+              align: stretch
+              layout: {height: 60, shrink: 0}
+              children:
+                -
+                  kind: "button"
+                  style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}
+                  text: "Reference X"
+                  layout: {height: 60, shrink: 0, grow: 1, basis: 0, min_width: 0}
+                  events: {activate: [{kind: "set_state", scope: "session", key: "x", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated X homed"}, {kind: "set_state", scope: "session", key: "last_reference", value: "Last simulated reference · X"}]}
+                  a11y: {label: "Simulate reference X"}
+                  asset: "icons/focus-2.png"
+                  id: "standard-17"
+                -
+                  kind: "button"
+                  style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}
+                  text: "Reference Y"
+                  layout: {height: 60, shrink: 0, grow: 1, basis: 0, min_width: 0}
+                  events: {activate: [{kind: "set_state", scope: "session", key: "y", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated Y homed"}, {kind: "set_state", scope: "session", key: "last_reference", value: "Last simulated reference · Y"}]}
+                  a11y: {label: "Simulate reference Y"}
+                  asset: "icons/focus-2.png"
+                  id: "standard-18"
+                -
+                  kind: "button"
+                  style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}
+                  text: "Reference Z"
+                  layout: {height: 60, shrink: 0, grow: 1, basis: 0, min_width: 0}
+                  events: {activate: [{kind: "set_state", scope: "session", key: "z", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated Z homed"}, {kind: "set_state", scope: "session", key: "last_reference", value: "Last simulated reference · Z"}]}
+                  a11y: {label: "Simulate reference Z"}
+                  asset: "icons/focus-2.png"
+                  id: "standard-19"
+            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}, text: "Move axes", layout: {height: 60, shrink: 0}, events: {activate: [{kind: "navigate", target: "move.yaml", mode: "replace"}]}, a11y: {label: "Move axes"}, asset: "icons/arrows-move.png", id: "standard-20"}
+          layout: {direction: "column", gap: 12, height: 204, shrink: 0}
           style: {background: "transparent"}
-          id: "standard-16"
+          id: "standard-15"
       layout: {direction: "column", grow: 1, gap: 16, overflow: "scroll", padding: 20}
       style: {background: "surface", radius: 14}
       id: "n4"
@@ -83,22 +91,11 @@ root:
           style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}
           a11y: {label: "Back"}
           events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
-          id: "standard-24"
-        -
-          kind: "button"
-          asset: "icons/home.png"
-          text: "Home"
-          layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}
-          style: {background: "raised", foreground: "foreground", radius: 10, text_role: "compact_title"}
-          a11y: {label: "Home"}
-          events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}
-          id: "standard-25"
-          extensions:
-            smoothie:font-size: 18
-            smoothie:icon-size: 25
+          id: "standard-23"
+        - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "standard-24"}
       layout: {direction: "row", height: 44, gap: 8, shrink: 0}
       style: {background: "transparent"}
-      id: "standard-22"
+      id: "standard-21"
   layout: {direction: "column", grow: 1, gap: 18, padding: 24, width: {percent: 100}, height: {percent: 100}}
   style: {background: "background"}
   id: "n1"
@@ -135,83 +132,68 @@ variants:
               children:
                 -
                   kind: "container"
-                  children: [{kind: "icon", asset: "icons/home.png", layout: {width: 26, height: 26, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "home"}, id: "wide-24"}, {kind: "text", text: "Home axes", layout: {height: 38, shrink: 0, grow: 1, basis: 0}, style: {text_role: "title", foreground: "foreground", background: "transparent"}, id: "n2"}]
+                  children: [{kind: "icon", asset: "icons/focus-2.png", layout: {width: 26, height: 26, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "focus 2"}, id: "wide-24"}, {kind: "text", text: "Reference axes", layout: {height: 38, shrink: 0, grow: 1, basis: 0}, style: {text_role: "title", foreground: "foreground", background: "transparent"}, id: "n2"}]
                   layout: {direction: "row", align: "center", gap: 8, height: 38, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-23"
-                - {kind: "text", text: "DEMO · No machine commands", layout: {height: 18, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+                - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 18, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "small"}, {kind: "text", id: "demo_notice", text: "No machine commands", style: {text_role: "caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
               layout: {direction: "column", gap: 3, shrink: 0}
               style: {background: "transparent"}
               id: "wide-22"
             -
               kind: "container"
               children:
+                - {kind: "text", text: "This demo records local status only.", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "foreground", text_role: "body"}, bindings: {text: "session.last_reference ?? \"No simulated reference yet\""}, id: "binding-2c5df1a3abd6f681"}
                 -
                   kind: "container"
                   children:
                     -
                       kind: "button"
-                      style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 10}
-                      text: "Home all axes"
-                      layout: {height: 60, shrink: 0, basis: {percent: 48}}
-                      events: {activate: [{kind: "set_state", scope: "session", key: "x", value: 0}, {kind: "set_state", scope: "session", key: "y", value: 0}, {kind: "set_state", scope: "session", key: "z", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated XYZ homed"}]}
-                      a11y: {label: "Home all axes"}
-                      asset: "icons/home.png"
-                      id: "wide-28"
-                      extensions:
-                        smoothie:font-size: 23
-                        smoothie:icon-size: 34
-                    -
-                      kind: "button"
-                      style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 10}
-                      text: "Home X"
-                      layout: {height: 60, shrink: 0, basis: {percent: 48}}
-                      events: {activate: [{kind: "set_state", scope: "session", key: "x", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated X homed"}]}
-                      a11y: {label: "Home X"}
-                      asset: "icons/home.png"
-                      id: "wide-29"
-                      extensions:
-                        smoothie:font-size: 23
-                        smoothie:icon-size: 34
-                    -
-                      kind: "button"
-                      style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 10}
-                      text: "Home Y"
-                      layout: {height: 60, shrink: 0, basis: {percent: 48}}
-                      events: {activate: [{kind: "set_state", scope: "session", key: "y", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated Y homed"}]}
-                      a11y: {label: "Home Y"}
-                      asset: "icons/home.png"
-                      id: "wide-30"
-                      extensions:
-                        smoothie:font-size: 23
-                        smoothie:icon-size: 34
-                    -
-                      kind: "button"
-                      style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 10}
-                      text: "Home Z"
-                      layout: {height: 60, shrink: 0, basis: {percent: 48}}
-                      events: {activate: [{kind: "set_state", scope: "session", key: "z", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated Z homed"}]}
-                      a11y: {label: "Home Z"}
-                      asset: "icons/home.png"
-                      id: "wide-31"
-                      extensions:
-                        smoothie:font-size: 23
-                        smoothie:icon-size: 34
-                    -
-                      kind: "button"
-                      style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 10}
-                      text: "Move axes"
-                      layout: {height: 60, shrink: 0, basis: {percent: 48}}
-                      events: {activate: [{kind: "navigate", target: "move.yaml", mode: "replace"}]}
-                      a11y: {label: "Move axes"}
-                      asset: "icons/arrows-move.png"
-                      id: "wide-32"
-                      extensions:
-                        smoothie:font-size: 23
-                        smoothie:icon-size: 34
-                  layout: {direction: "row", wrap: true, gap: 12, height: 204, shrink: 0}
+                      style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}
+                      text: "Reference XYZ"
+                      layout: {height: 60, shrink: 0}
+                      events: {activate: [{kind: "set_state", scope: "session", key: "x", value: 0}, {kind: "set_state", scope: "session", key: "y", value: 0}, {kind: "set_state", scope: "session", key: "z", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated XYZ homed"}, {kind: "set_state", scope: "session", key: "last_reference", value: "Last simulated reference · X Y Z"}]}
+                      a11y: {label: "Simulate reference X Y Z"}
+                      asset: "icons/focus-2.png"
+                      id: "wide-27"
+                    - kind: stack
+                      id: reference_single_axes
+                      direction: row
+                      gap: small
+                      align: stretch
+                      layout: {height: 60, shrink: 0}
+                      children:
+                        -
+                          kind: "button"
+                          style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}
+                          text: "Reference X"
+                          layout: {height: 60, shrink: 0, grow: 1, basis: 0, min_width: 0}
+                          events: {activate: [{kind: "set_state", scope: "session", key: "x", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated X homed"}, {kind: "set_state", scope: "session", key: "last_reference", value: "Last simulated reference · X"}]}
+                          a11y: {label: "Simulate reference X"}
+                          asset: "icons/focus-2.png"
+                          id: "wide-28"
+                        -
+                          kind: "button"
+                          style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}
+                          text: "Reference Y"
+                          layout: {height: 60, shrink: 0, grow: 1, basis: 0, min_width: 0}
+                          events: {activate: [{kind: "set_state", scope: "session", key: "y", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated Y homed"}, {kind: "set_state", scope: "session", key: "last_reference", value: "Last simulated reference · Y"}]}
+                          a11y: {label: "Simulate reference Y"}
+                          asset: "icons/focus-2.png"
+                          id: "wide-29"
+                        -
+                          kind: "button"
+                          style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}
+                          text: "Reference Z"
+                          layout: {height: 60, shrink: 0, grow: 1, basis: 0, min_width: 0}
+                          events: {activate: [{kind: "set_state", scope: "session", key: "z", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated Z homed"}, {kind: "set_state", scope: "session", key: "last_reference", value: "Last simulated reference · Z"}]}
+                          a11y: {label: "Simulate reference Z"}
+                          asset: "icons/focus-2.png"
+                          id: "wide-30"
+                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}, text: "Move axes", layout: {height: 60, shrink: 0}, events: {activate: [{kind: "navigate", target: "move.yaml", mode: "replace"}]}, a11y: {label: "Move axes"}, asset: "icons/arrows-move.png", id: "wide-31"}
+                  layout: {direction: "column", gap: 12, height: 204, shrink: 0}
                   style: {background: "transparent"}
-                  id: "wide-27"
+                  id: "wide-26"
               layout: {direction: "column", grow: 1, gap: 16, overflow: "scroll", padding: 20}
               style: {background: "surface", radius: 14}
               id: "n4"
@@ -226,22 +208,11 @@ variants:
                   style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}
                   a11y: {label: "Back"}
                   events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
-                  id: "wide-35"
-                -
-                  kind: "button"
-                  asset: "icons/home.png"
-                  text: "Home"
-                  layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}
-                  style: {background: "raised", foreground: "foreground", radius: 10, text_role: "compact_title"}
-                  a11y: {label: "Home"}
-                  events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}
-                  id: "wide-36"
-                  extensions:
-                    smoothie:font-size: 18
-                    smoothie:icon-size: 25
+                  id: "wide-34"
+                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-35"}
               layout: {direction: "row", height: 44, gap: 8, shrink: 0}
               style: {background: "transparent"}
-              id: "wide-33"
+              id: "wide-32"
           layout: {direction: "column", grow: 1, gap: 18, padding: 24}
           style: {background: "background"}
           id: "wide-21"
@@ -280,83 +251,68 @@ variants:
               children:
                 -
                   kind: "container"
-                  children: [{kind: "icon", asset: "icons/home.png", layout: {width: 36.4, height: 36.4, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "home"}, id: "wide-24"}, {kind: "text", text: "Home axes", layout: {height: 53.2, shrink: 0, grow: 1, basis: 0.0}, style: {text_role: "medium_title", foreground: "foreground", background: "transparent"}, id: "n2"}]
+                  children: [{kind: "icon", asset: "icons/focus-2.png", layout: {width: 36.4, height: 36.4, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "focus 2"}, id: "wide-24"}, {kind: "text", text: "Reference axes", layout: {height: 53.2, shrink: 0, grow: 1, basis: 0.0}, style: {text_role: "medium_title", foreground: "foreground", background: "transparent"}, id: "n2"}]
                   layout: {direction: "row", align: "center", gap: 11.2, height: 53.2, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-23"
-                - {kind: "text", text: "DEMO · No machine commands", layout: {height: 25.2, shrink: 0}, style: {text_role: "medium_caption", foreground: "muted", background: "transparent"}, id: "n3"}
+                - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 25.2, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "medium"}, {kind: "text", id: "demo_notice", text: "No machine commands", style: {text_role: "medium_caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
               layout: {direction: "column", gap: 4.2, shrink: 0}
               style: {background: "transparent"}
               id: "wide-22"
             -
               kind: "container"
               children:
+                - {kind: "text", text: "This demo records local status only.", layout: {height: "auto", min_height: 36.4, shrink: 0}, style: {background: "transparent", foreground: "foreground", text_role: "medium_body"}, bindings: {text: "session.last_reference ?? \"No simulated reference yet\""}, id: "binding-2c5df1a3abd6f681"}
                 -
                   kind: "container"
                   children:
                     -
                       kind: "button"
-                      style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 14.0}
-                      text: "Home all axes"
-                      layout: {height: 84.0, shrink: 0, basis: {percent: 48}}
-                      events: {activate: [{kind: "set_state", scope: "session", key: "x", value: 0}, {kind: "set_state", scope: "session", key: "y", value: 0}, {kind: "set_state", scope: "session", key: "z", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated XYZ homed"}]}
-                      a11y: {label: "Home all axes"}
-                      asset: "icons/home.png"
-                      id: "wide-28"
-                      extensions:
-                        smoothie:font-size: 29
-                        smoothie:icon-size: 42
-                    -
-                      kind: "button"
-                      style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 14.0}
-                      text: "Home X"
-                      layout: {height: 84.0, shrink: 0, basis: {percent: 48}}
-                      events: {activate: [{kind: "set_state", scope: "session", key: "x", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated X homed"}]}
-                      a11y: {label: "Home X"}
-                      asset: "icons/home.png"
-                      id: "wide-29"
-                      extensions:
-                        smoothie:font-size: 29
-                        smoothie:icon-size: 42
-                    -
-                      kind: "button"
-                      style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 14.0}
-                      text: "Home Y"
-                      layout: {height: 84.0, shrink: 0, basis: {percent: 48}}
-                      events: {activate: [{kind: "set_state", scope: "session", key: "y", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated Y homed"}]}
-                      a11y: {label: "Home Y"}
-                      asset: "icons/home.png"
-                      id: "wide-30"
-                      extensions:
-                        smoothie:font-size: 29
-                        smoothie:icon-size: 42
-                    -
-                      kind: "button"
-                      style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 14.0}
-                      text: "Home Z"
-                      layout: {height: 84.0, shrink: 0, basis: {percent: 48}}
-                      events: {activate: [{kind: "set_state", scope: "session", key: "z", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated Z homed"}]}
-                      a11y: {label: "Home Z"}
-                      asset: "icons/home.png"
-                      id: "wide-31"
-                      extensions:
-                        smoothie:font-size: 29
-                        smoothie:icon-size: 42
-                    -
-                      kind: "button"
-                      style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 14.0}
-                      text: "Move axes"
-                      layout: {height: 84.0, shrink: 0, basis: {percent: 48}}
-                      events: {activate: [{kind: "navigate", target: "move.yaml", mode: "replace"}]}
-                      a11y: {label: "Move axes"}
-                      asset: "icons/arrows-move.png"
-                      id: "wide-32"
-                      extensions:
-                        smoothie:font-size: 29
-                        smoothie:icon-size: 42
-                  layout: {direction: "row", wrap: true, gap: 16.8, height: 285.6, shrink: 0}
+                      style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 14.0}
+                      text: "Reference XYZ"
+                      layout: {height: 84.0, shrink: 0}
+                      events: {activate: [{kind: "set_state", scope: "session", key: "x", value: 0}, {kind: "set_state", scope: "session", key: "y", value: 0}, {kind: "set_state", scope: "session", key: "z", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated XYZ homed"}, {kind: "set_state", scope: "session", key: "last_reference", value: "Last simulated reference · X Y Z"}]}
+                      a11y: {label: "Simulate reference X Y Z"}
+                      asset: "icons/focus-2.png"
+                      id: "wide-27"
+                    - kind: stack
+                      id: reference_single_axes
+                      direction: row
+                      gap: small
+                      align: stretch
+                      layout: {height: 84.0, shrink: 0}
+                      children:
+                        -
+                          kind: "button"
+                          style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 14.0}
+                          text: "Reference X"
+                          layout: {height: 84.0, shrink: 0, grow: 1, basis: 0, min_width: 0}
+                          events: {activate: [{kind: "set_state", scope: "session", key: "x", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated X homed"}, {kind: "set_state", scope: "session", key: "last_reference", value: "Last simulated reference · X"}]}
+                          a11y: {label: "Simulate reference X"}
+                          asset: "icons/focus-2.png"
+                          id: "wide-28"
+                        -
+                          kind: "button"
+                          style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 14.0}
+                          text: "Reference Y"
+                          layout: {height: 84.0, shrink: 0, grow: 1, basis: 0, min_width: 0}
+                          events: {activate: [{kind: "set_state", scope: "session", key: "y", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated Y homed"}, {kind: "set_state", scope: "session", key: "last_reference", value: "Last simulated reference · Y"}]}
+                          a11y: {label: "Simulate reference Y"}
+                          asset: "icons/focus-2.png"
+                          id: "wide-29"
+                        -
+                          kind: "button"
+                          style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 14.0}
+                          text: "Reference Z"
+                          layout: {height: 84.0, shrink: 0, grow: 1, basis: 0, min_width: 0}
+                          events: {activate: [{kind: "set_state", scope: "session", key: "z", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated Z homed"}, {kind: "set_state", scope: "session", key: "last_reference", value: "Last simulated reference · Z"}]}
+                          a11y: {label: "Simulate reference Z"}
+                          asset: "icons/focus-2.png"
+                          id: "wide-30"
+                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 14.0}, text: "Move axes", layout: {height: 84.0, shrink: 0}, events: {activate: [{kind: "navigate", target: "move.yaml", mode: "replace"}]}, a11y: {label: "Move axes"}, asset: "icons/arrows-move.png", id: "wide-31"}
+                  layout: {direction: "column", gap: 16.8, height: 285.6, shrink: 0}
                   style: {background: "transparent"}
-                  id: "wide-27"
+                  id: "wide-26"
               layout: {direction: "column", grow: 1, gap: 22.4, overflow: "scroll", padding: 28.0}
               style: {background: "surface", radius: 19.6}
               id: "n4"
@@ -371,22 +327,11 @@ variants:
                   style: {background: "raised", foreground: "foreground", radius: 14.0, text_role: "medium_label"}
                   a11y: {label: "Back"}
                   events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
-                  id: "wide-35"
-                -
-                  kind: "button"
-                  asset: "icons/home.png"
-                  text: "Home"
-                  layout: {height: 61.6, shrink: 0, grow: 1, basis: 0.0, max_width: 196.0}
-                  style: {background: "raised", foreground: "foreground", radius: 14.0, text_role: "medium_button"}
-                  a11y: {label: "Home"}
-                  events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}
-                  id: "wide-36"
-                  extensions:
-                    smoothie:font-size: 25
-                    smoothie:icon-size: 35
+                  id: "wide-34"
+                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 61.6, shrink: 0, grow: 1, basis: 0.0, max_width: 196.0}, style: {background: "raised", foreground: "foreground", radius: 14.0, text_role: "medium_label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-35"}
               layout: {direction: "row", height: 61.6, gap: 11.2, shrink: 0}
               style: {background: "transparent"}
-              id: "wide-33"
+              id: "wide-32"
           layout: {direction: "column", grow: 1, gap: 25.2, padding: 33.6}
           style: {background: "background"}
           id: "wide-21"
@@ -425,83 +370,68 @@ variants:
               children:
                 -
                   kind: "container"
-                  children: [{kind: "icon", asset: "icons/home.png", layout: {width: 46.8, height: 46.8, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "home"}, id: "wide-24"}, {kind: "text", text: "Home axes", layout: {height: 68.4, shrink: 0, grow: 1, basis: 0.0}, style: {text_role: "large_title", foreground: "foreground", background: "transparent"}, id: "n2"}]
+                  children: [{kind: "icon", asset: "icons/focus-2.png", layout: {width: 46.8, height: 46.8, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "focus 2"}, id: "wide-24"}, {kind: "text", text: "Reference axes", layout: {height: 68.4, shrink: 0, grow: 1, basis: 0.0}, style: {text_role: "large_title", foreground: "foreground", background: "transparent"}, id: "n2"}]
                   layout: {direction: "row", align: "center", gap: 14.4, height: 68.4, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-23"
-                - {kind: "text", text: "DEMO · No machine commands", layout: {height: 32.4, shrink: 0}, style: {text_role: "large_caption", foreground: "muted", background: "transparent"}, id: "n3"}
+                - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 32.4, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "medium"}, {kind: "text", id: "demo_notice", text: "No machine commands", style: {text_role: "large_caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
               layout: {direction: "column", gap: 5.4, shrink: 0}
               style: {background: "transparent"}
               id: "wide-22"
             -
               kind: "container"
               children:
+                - {kind: "text", text: "This demo records local status only.", layout: {height: "auto", min_height: 46.8, shrink: 0}, style: {background: "transparent", foreground: "foreground", text_role: "large_body"}, bindings: {text: "session.last_reference ?? \"No simulated reference yet\""}, id: "binding-2c5df1a3abd6f681"}
                 -
                   kind: "container"
                   children:
                     -
                       kind: "button"
                       style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 18.0}
-                      text: "Home all axes"
-                      layout: {height: 108.0, shrink: 0, basis: {percent: 48}}
-                      events: {activate: [{kind: "set_state", scope: "session", key: "x", value: 0}, {kind: "set_state", scope: "session", key: "y", value: 0}, {kind: "set_state", scope: "session", key: "z", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated XYZ homed"}]}
-                      a11y: {label: "Home all axes"}
-                      asset: "icons/home.png"
-                      id: "wide-28"
-                      extensions:
-                        smoothie:font-size: 29
-                        smoothie:icon-size: 42
-                    -
-                      kind: "button"
-                      style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 18.0}
-                      text: "Home X"
-                      layout: {height: 108.0, shrink: 0, basis: {percent: 48}}
-                      events: {activate: [{kind: "set_state", scope: "session", key: "x", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated X homed"}]}
-                      a11y: {label: "Home X"}
-                      asset: "icons/home.png"
-                      id: "wide-29"
-                      extensions:
-                        smoothie:font-size: 29
-                        smoothie:icon-size: 42
-                    -
-                      kind: "button"
-                      style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 18.0}
-                      text: "Home Y"
-                      layout: {height: 108.0, shrink: 0, basis: {percent: 48}}
-                      events: {activate: [{kind: "set_state", scope: "session", key: "y", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated Y homed"}]}
-                      a11y: {label: "Home Y"}
-                      asset: "icons/home.png"
-                      id: "wide-30"
-                      extensions:
-                        smoothie:font-size: 29
-                        smoothie:icon-size: 42
-                    -
-                      kind: "button"
-                      style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 18.0}
-                      text: "Home Z"
-                      layout: {height: 108.0, shrink: 0, basis: {percent: 48}}
-                      events: {activate: [{kind: "set_state", scope: "session", key: "z", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated Z homed"}]}
-                      a11y: {label: "Home Z"}
-                      asset: "icons/home.png"
-                      id: "wide-31"
-                      extensions:
-                        smoothie:font-size: 29
-                        smoothie:icon-size: 42
-                    -
-                      kind: "button"
-                      style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 18.0}
-                      text: "Move axes"
-                      layout: {height: 108.0, shrink: 0, basis: {percent: 48}}
-                      events: {activate: [{kind: "navigate", target: "move.yaml", mode: "replace"}]}
-                      a11y: {label: "Move axes"}
-                      asset: "icons/arrows-move.png"
-                      id: "wide-32"
-                      extensions:
-                        smoothie:font-size: 29
-                        smoothie:icon-size: 42
-                  layout: {direction: "row", wrap: true, gap: 21.6, height: 367.2, shrink: 0}
+                      text: "Reference XYZ"
+                      layout: {height: 108.0, shrink: 0}
+                      events: {activate: [{kind: "set_state", scope: "session", key: "x", value: 0}, {kind: "set_state", scope: "session", key: "y", value: 0}, {kind: "set_state", scope: "session", key: "z", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated XYZ homed"}, {kind: "set_state", scope: "session", key: "last_reference", value: "Last simulated reference · X Y Z"}]}
+                      a11y: {label: "Simulate reference X Y Z"}
+                      asset: "icons/focus-2.png"
+                      id: "wide-27"
+                    - kind: stack
+                      id: reference_single_axes
+                      direction: row
+                      gap: small
+                      align: stretch
+                      layout: {height: 108.0, shrink: 0}
+                      children:
+                        -
+                          kind: "button"
+                          style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 18.0}
+                          text: "Reference X"
+                          layout: {height: 108.0, shrink: 0, grow: 1, basis: 0, min_width: 0}
+                          events: {activate: [{kind: "set_state", scope: "session", key: "x", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated X homed"}, {kind: "set_state", scope: "session", key: "last_reference", value: "Last simulated reference · X"}]}
+                          a11y: {label: "Simulate reference X"}
+                          asset: "icons/focus-2.png"
+                          id: "wide-28"
+                        -
+                          kind: "button"
+                          style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 18.0}
+                          text: "Reference Y"
+                          layout: {height: 108.0, shrink: 0, grow: 1, basis: 0, min_width: 0}
+                          events: {activate: [{kind: "set_state", scope: "session", key: "y", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated Y homed"}, {kind: "set_state", scope: "session", key: "last_reference", value: "Last simulated reference · Y"}]}
+                          a11y: {label: "Simulate reference Y"}
+                          asset: "icons/focus-2.png"
+                          id: "wide-29"
+                        -
+                          kind: "button"
+                          style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 18.0}
+                          text: "Reference Z"
+                          layout: {height: 108.0, shrink: 0, grow: 1, basis: 0, min_width: 0}
+                          events: {activate: [{kind: "set_state", scope: "session", key: "z", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated Z homed"}, {kind: "set_state", scope: "session", key: "last_reference", value: "Last simulated reference · Z"}]}
+                          a11y: {label: "Simulate reference Z"}
+                          asset: "icons/focus-2.png"
+                          id: "wide-30"
+                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 18.0}, text: "Move axes", layout: {height: 108.0, shrink: 0}, events: {activate: [{kind: "navigate", target: "move.yaml", mode: "replace"}]}, a11y: {label: "Move axes"}, asset: "icons/arrows-move.png", id: "wide-31"}
+                  layout: {direction: "column", gap: 21.6, height: 367.2, shrink: 0}
                   style: {background: "transparent"}
-                  id: "wide-27"
+                  id: "wide-26"
               layout: {direction: "column", grow: 1, gap: 28.8, overflow: "scroll", padding: 36.0}
               style: {background: "surface", radius: 25.2}
               id: "n4"
@@ -516,22 +446,11 @@ variants:
                   style: {background: "raised", foreground: "foreground", radius: 18.0, text_role: "large_label"}
                   a11y: {label: "Back"}
                   events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
-                  id: "wide-35"
-                -
-                  kind: "button"
-                  asset: "icons/home.png"
-                  text: "Home"
-                  layout: {height: 79.2, shrink: 0, grow: 1, basis: 0.0, max_width: 252.0}
-                  style: {background: "raised", foreground: "foreground", radius: 18.0, text_role: "large_button"}
-                  a11y: {label: "Home"}
-                  events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}
-                  id: "wide-36"
-                  extensions:
-                    smoothie:font-size: 29
-                    smoothie:icon-size: 42
+                  id: "wide-34"
+                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 79.2, shrink: 0, grow: 1, basis: 0.0, max_width: 252.0}, style: {background: "raised", foreground: "foreground", radius: 18.0, text_role: "large_label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-35"}
               layout: {direction: "row", height: 79.2, gap: 14.4, shrink: 0}
               style: {background: "transparent"}
-              id: "wide-33"
+              id: "wide-32"
           layout: {direction: "column", grow: 1, gap: 32.4, padding: 43.2}
           style: {background: "background"}
           id: "wide-21"
@@ -570,60 +489,68 @@ variants:
               children:
                 -
                   kind: "container"
-                  children: [{kind: "icon", asset: "icons/home.png", layout: {width: 65.0, height: 65.0, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "home"}, id: "wide-24"}, {kind: "text", text: "Home axes", layout: {height: 95.0, shrink: 0, grow: 1, basis: 0.0}, style: {text_role: "huge_title", foreground: "foreground", background: "transparent"}, id: "n2"}]
+                  children: [{kind: "icon", asset: "icons/focus-2.png", layout: {width: 65.0, height: 65.0, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "focus 2"}, id: "wide-24"}, {kind: "text", text: "Reference axes", layout: {height: 95.0, shrink: 0, grow: 1, basis: 0.0}, style: {text_role: "huge_title", foreground: "foreground", background: "transparent"}, id: "n2"}]
                   layout: {direction: "row", align: "center", gap: 20.0, height: 95.0, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-23"
-                - {kind: "text", text: "DEMO · No machine commands", layout: {height: 45.0, shrink: 0}, style: {text_role: "huge_caption", foreground: "muted", background: "transparent"}, id: "n3"}
+                - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 45.0, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "medium"}, {kind: "text", id: "demo_notice", text: "No machine commands", style: {text_role: "huge_caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
               layout: {direction: "column", gap: 7.5, shrink: 0}
               style: {background: "transparent"}
               id: "wide-22"
             -
               kind: "container"
               children:
+                - {kind: "text", text: "This demo records local status only.", layout: {height: "auto", min_height: 65.0, shrink: 0}, style: {background: "transparent", foreground: "foreground", text_role: "huge_body"}, bindings: {text: "session.last_reference ?? \"No simulated reference yet\""}, id: "binding-2c5df1a3abd6f681"}
                 -
                   kind: "container"
                   children:
                     -
                       kind: "button"
                       style: {background: "raised", foreground: "foreground", text_role: "huge_button", radius: 25.0}
-                      text: "Home all axes"
-                      layout: {height: 150.0, shrink: 0, basis: {percent: 48}}
-                      events: {activate: [{kind: "set_state", scope: "session", key: "x", value: 0}, {kind: "set_state", scope: "session", key: "y", value: 0}, {kind: "set_state", scope: "session", key: "z", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated XYZ homed"}]}
-                      a11y: {label: "Home all axes"}
-                      asset: "icons/home.png"
-                      id: "wide-28"
-                    -
-                      kind: "button"
-                      style: {background: "raised", foreground: "foreground", text_role: "huge_button", radius: 25.0}
-                      text: "Home X"
-                      layout: {height: 150.0, shrink: 0, basis: {percent: 48}}
-                      events: {activate: [{kind: "set_state", scope: "session", key: "x", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated X homed"}]}
-                      a11y: {label: "Home X"}
-                      asset: "icons/home.png"
-                      id: "wide-29"
-                    -
-                      kind: "button"
-                      style: {background: "raised", foreground: "foreground", text_role: "huge_button", radius: 25.0}
-                      text: "Home Y"
-                      layout: {height: 150.0, shrink: 0, basis: {percent: 48}}
-                      events: {activate: [{kind: "set_state", scope: "session", key: "y", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated Y homed"}]}
-                      a11y: {label: "Home Y"}
-                      asset: "icons/home.png"
-                      id: "wide-30"
-                    -
-                      kind: "button"
-                      style: {background: "raised", foreground: "foreground", text_role: "huge_button", radius: 25.0}
-                      text: "Home Z"
-                      layout: {height: 150.0, shrink: 0, basis: {percent: 48}}
-                      events: {activate: [{kind: "set_state", scope: "session", key: "z", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated Z homed"}]}
-                      a11y: {label: "Home Z"}
-                      asset: "icons/home.png"
-                      id: "wide-31"
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "huge_button", radius: 25.0}, text: "Move axes", layout: {height: 150.0, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "navigate", target: "move.yaml", mode: "replace"}]}, a11y: {label: "Move axes"}, asset: "icons/arrows-move.png", id: "wide-32"}
-                  layout: {direction: "row", wrap: true, gap: 30.0, height: 510.0, shrink: 0}
+                      text: "Reference XYZ"
+                      layout: {height: 150.0, shrink: 0}
+                      events: {activate: [{kind: "set_state", scope: "session", key: "x", value: 0}, {kind: "set_state", scope: "session", key: "y", value: 0}, {kind: "set_state", scope: "session", key: "z", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated XYZ homed"}, {kind: "set_state", scope: "session", key: "last_reference", value: "Last simulated reference · X Y Z"}]}
+                      a11y: {label: "Simulate reference X Y Z"}
+                      asset: "icons/focus-2.png"
+                      id: "wide-27"
+                    - kind: stack
+                      id: reference_single_axes
+                      direction: row
+                      gap: small
+                      align: stretch
+                      layout: {height: 150.0, shrink: 0}
+                      children:
+                        -
+                          kind: "button"
+                          style: {background: "raised", foreground: "foreground", text_role: "huge_button", radius: 25.0}
+                          text: "Reference X"
+                          layout: {height: 150.0, shrink: 0, grow: 1, basis: 0, min_width: 0}
+                          events: {activate: [{kind: "set_state", scope: "session", key: "x", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated X homed"}, {kind: "set_state", scope: "session", key: "last_reference", value: "Last simulated reference · X"}]}
+                          a11y: {label: "Simulate reference X"}
+                          asset: "icons/focus-2.png"
+                          id: "wide-28"
+                        -
+                          kind: "button"
+                          style: {background: "raised", foreground: "foreground", text_role: "huge_button", radius: 25.0}
+                          text: "Reference Y"
+                          layout: {height: 150.0, shrink: 0, grow: 1, basis: 0, min_width: 0}
+                          events: {activate: [{kind: "set_state", scope: "session", key: "y", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated Y homed"}, {kind: "set_state", scope: "session", key: "last_reference", value: "Last simulated reference · Y"}]}
+                          a11y: {label: "Simulate reference Y"}
+                          asset: "icons/focus-2.png"
+                          id: "wide-29"
+                        -
+                          kind: "button"
+                          style: {background: "raised", foreground: "foreground", text_role: "huge_button", radius: 25.0}
+                          text: "Reference Z"
+                          layout: {height: 150.0, shrink: 0, grow: 1, basis: 0, min_width: 0}
+                          events: {activate: [{kind: "set_state", scope: "session", key: "z", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated Z homed"}, {kind: "set_state", scope: "session", key: "last_reference", value: "Last simulated reference · Z"}]}
+                          a11y: {label: "Simulate reference Z"}
+                          asset: "icons/focus-2.png"
+                          id: "wide-30"
+                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "huge_button", radius: 25.0}, text: "Move axes", layout: {height: 150.0, shrink: 0}, events: {activate: [{kind: "navigate", target: "move.yaml", mode: "replace"}]}, a11y: {label: "Move axes"}, asset: "icons/arrows-move.png", id: "wide-31"}
+                  layout: {direction: "column", gap: 30.0, height: 510.0, shrink: 0}
                   style: {background: "transparent"}
-                  id: "wide-27"
+                  id: "wide-26"
               layout: {direction: "column", grow: 1, gap: 40.0, overflow: "scroll", padding: 50.0}
               style: {background: "surface", radius: 35.0}
               id: "n4"
@@ -638,22 +565,11 @@ variants:
                   style: {background: "raised", foreground: "foreground", radius: 25.0, text_role: "huge_label"}
                   a11y: {label: "Back"}
                   events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
-                  id: "wide-35"
-                -
-                  kind: "button"
-                  asset: "icons/home.png"
-                  text: "Home"
-                  layout: {height: 110.0, shrink: 0, grow: 1, basis: 0.0, max_width: 350.0}
-                  style: {background: "raised", foreground: "foreground", radius: 25.0, text_role: "huge_label"}
-                  a11y: {label: "Home"}
-                  events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}
-                  id: "wide-36"
-                  extensions:
-                    smoothie:font-size: 35
-                    smoothie:icon-size: 47
+                  id: "wide-34"
+                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 110.0, shrink: 0, grow: 1, basis: 0.0, max_width: 350.0}, style: {background: "raised", foreground: "foreground", radius: 25.0, text_role: "huge_label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-35"}
               layout: {direction: "row", height: 110.0, gap: 20.0, shrink: 0}
               style: {background: "transparent"}
-              id: "wide-33"
+              id: "wide-32"
           layout: {direction: "column", grow: 1, gap: 45.0, padding: 60.0}
           style: {background: "background"}
           id: "wide-21"
@@ -671,30 +587,62 @@ variants:
           children:
             -
               kind: "container"
-              children: [{kind: "icon", asset: "icons/home.png", layout: {width: 18, height: 18, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "home"}, id: "compact-13"}, {kind: "text", text: "Home axes", layout: {height: 26, shrink: 0, grow: 1, basis: 0}, style: {text_role: "compact_title", foreground: "foreground", background: "transparent"}, id: "n2"}]
+              children: [{kind: "icon", asset: "icons/focus-2.png", layout: {width: 18, height: 18, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "focus 2"}, id: "compact-13"}, {kind: "text", text: "Reference axes", layout: {height: 26, shrink: 0, grow: 1, basis: 0}, style: {text_role: "compact_title", foreground: "foreground", background: "transparent"}, id: "n2"}]
               layout: {direction: "row", align: "center", gap: 8, height: 26, shrink: 0}
               style: {background: "transparent"}
               id: "compact-12"
-            - {kind: "text", text: "Demo: no commands", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+            - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 16, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "small"}, {kind: "text", id: "demo_notice", text: "No commands", style: {text_role: "caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
           id: "compact-11"
         -
           kind: "container"
           children:
+            - {kind: label, id: "binding-2c5df1a3abd6f681", role: caption, tone: foreground, layout: {height: auto, min_height: 16, shrink: 0}, bindings: {text: 'session.last_reference ?? "No simulated reference yet"'}}
             -
               kind: "button"
-              style: {background: "raised", foreground: "foreground", text_role: "compact_title", radius: 6}
-              text: "Home all axes"
+              style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}
+              text: "Reference XYZ"
               layout: {height: 44, shrink: 0}
-              events: {activate: [{kind: "set_state", scope: "session", key: "x", value: 0}, {kind: "set_state", scope: "session", key: "y", value: 0}, {kind: "set_state", scope: "session", key: "z", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated XYZ homed"}]}
-              a11y: {label: "Home all axes"}
-              asset: "icons/home.png"
-              id: "compact-16"
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "compact_title", radius: 6}, text: "Home X", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "set_state", scope: "session", key: "x", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated X homed"}]}, a11y: {label: "Home X"}, asset: "icons/home.png", id: "compact-17"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "compact_title", radius: 6}, text: "Home Y", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "set_state", scope: "session", key: "y", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated Y homed"}]}, a11y: {label: "Home Y"}, asset: "icons/home.png", id: "compact-18"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "compact_title", radius: 6}, text: "Home Z", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "set_state", scope: "session", key: "z", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated Z homed"}]}, a11y: {label: "Home Z"}, asset: "icons/home.png", id: "compact-19"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "compact_title", radius: 6}, text: "Move axes", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "move.yaml", mode: "replace"}]}, a11y: {label: "Move axes"}, asset: "icons/arrows-move.png", id: "compact-20"}
+              events: {activate: [{kind: "set_state", scope: "session", key: "x", value: 0}, {kind: "set_state", scope: "session", key: "y", value: 0}, {kind: "set_state", scope: "session", key: "z", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated XYZ homed"}, {kind: "set_state", scope: "session", key: "last_reference", value: "Last simulated reference · X Y Z"}]}
+              a11y: {label: "Simulate reference X Y Z"}
+              asset: "icons/focus-2.png"
+              id: "compact-15"
+            - kind: stack
+              id: reference_single_axes
+              direction: column
+              gap: small
+              align: stretch
+              layout: {shrink: 0}
+              children:
+                -
+                  kind: "button"
+                  style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}
+                  text: "Reference X"
+                  layout: {height: 44, shrink: 0}
+                  events: {activate: [{kind: "set_state", scope: "session", key: "x", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated X homed"}, {kind: "set_state", scope: "session", key: "last_reference", value: "Last simulated reference · X"}]}
+                  a11y: {label: "Simulate reference X"}
+                  asset: "icons/focus-2.png"
+                  id: "compact-16"
+                -
+                  kind: "button"
+                  style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}
+                  text: "Reference Y"
+                  layout: {height: 44, shrink: 0}
+                  events: {activate: [{kind: "set_state", scope: "session", key: "y", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated Y homed"}, {kind: "set_state", scope: "session", key: "last_reference", value: "Last simulated reference · Y"}]}
+                  a11y: {label: "Simulate reference Y"}
+                  asset: "icons/focus-2.png"
+                  id: "compact-17"
+                -
+                  kind: "button"
+                  style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}
+                  text: "Reference Z"
+                  layout: {height: 44, shrink: 0}
+                  events: {activate: [{kind: "set_state", scope: "session", key: "z", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated Z homed"}, {kind: "set_state", scope: "session", key: "last_reference", value: "Last simulated reference · Z"}]}
+                  a11y: {label: "Simulate reference Z"}
+                  asset: "icons/focus-2.png"
+                  id: "compact-18"
+            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Move axes", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "move.yaml", mode: "replace"}]}, a11y: {label: "Move axes"}, asset: "icons/arrows-move.png", id: "compact-19"}
           layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll"}
           style: {background: "transparent"}
           id: "n4"
@@ -709,11 +657,11 @@ variants:
               style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}
               a11y: {label: "Back"}
               events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
-              id: "compact-22"
-            - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "compact_title"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-23"}
+              id: "compact-21"
+            - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-22"}
           layout: {direction: "row", height: 44, gap: 8, shrink: 0}
           style: {background: "transparent"}
-          id: "compact-21"
+          id: "compact-20"
       layout: {direction: "column", grow: 1, gap: 6, padding: 6, width: {percent: 100}, height: {percent: 100}}
       style: {background: "background"}
       id: "n1"
@@ -728,66 +676,74 @@ variants:
           children:
             -
               kind: "container"
-              children: [{kind: "icon", asset: "icons/home.png", layout: {width: 18, height: 18, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "home"}, id: "compact-13"}, {kind: "text", text: "Home axes", layout: {height: 26, shrink: 0, grow: 1, basis: 0}, style: {text_role: "compact_title", foreground: "foreground", background: "transparent"}, id: "n2"}]
+              children: [{kind: "icon", asset: "icons/focus-2.png", layout: {width: 18, height: 18, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "focus 2"}, id: "compact-13"}, {kind: "text", text: "Reference axes", layout: {height: 26, shrink: 0, grow: 1, basis: 0}, style: {text_role: "compact_title", foreground: "foreground", background: "transparent"}, id: "n2"}]
               layout: {direction: "row", align: "center", gap: 8, height: 26, shrink: 0}
               style: {background: "transparent"}
               id: "compact-12"
-            - {kind: "text", text: "Demo: no commands", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+            - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 16, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "small"}, {kind: "text", id: "demo_notice", text: "No commands", style: {text_role: "caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
           id: "compact-11"
         -
           kind: "container"
           children:
+            - {kind: label, id: "binding-2c5df1a3abd6f681", role: caption, tone: foreground, layout: {height: auto, min_height: 16, shrink: 0}, bindings: {text: 'session.last_reference ?? "No simulated reference yet"'}}
             -
               kind: "button"
               style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}
-              text: "Home all axes"
+              text: "Reference XYZ"
               layout: {height: 44, shrink: 0}
-              events: {activate: [{kind: "set_state", scope: "session", key: "x", value: 0}, {kind: "set_state", scope: "session", key: "y", value: 0}, {kind: "set_state", scope: "session", key: "z", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated XYZ homed"}]}
-              a11y: {label: "Home all axes"}
-              asset: "icons/home.png"
-              id: "compact-16"
+              events: {activate: [{kind: "set_state", scope: "session", key: "x", value: 0}, {kind: "set_state", scope: "session", key: "y", value: 0}, {kind: "set_state", scope: "session", key: "z", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated XYZ homed"}, {kind: "set_state", scope: "session", key: "last_reference", value: "Last simulated reference · X Y Z"}]}
+              a11y: {label: "Simulate reference X Y Z"}
+              asset: "icons/focus-2.png"
+              id: "compact-15"
               wrap: "word"
               max_lines: 2
               overflow: "ellipsis"
-            -
-              kind: "button"
-              style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}
-              text: "Home X"
-              layout: {height: 44, shrink: 0}
-              events: {activate: [{kind: "set_state", scope: "session", key: "x", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated X homed"}]}
-              a11y: {label: "Home X"}
-              asset: "icons/home.png"
-              id: "compact-17"
-              wrap: "word"
-              max_lines: 2
-              overflow: "ellipsis"
-            -
-              kind: "button"
-              style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}
-              text: "Home Y"
-              layout: {height: 44, shrink: 0}
-              events: {activate: [{kind: "set_state", scope: "session", key: "y", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated Y homed"}]}
-              a11y: {label: "Home Y"}
-              asset: "icons/home.png"
-              id: "compact-18"
-              wrap: "word"
-              max_lines: 2
-              overflow: "ellipsis"
-            -
-              kind: "button"
-              style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}
-              text: "Home Z"
-              layout: {height: 44, shrink: 0}
-              events: {activate: [{kind: "set_state", scope: "session", key: "z", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated Z homed"}]}
-              a11y: {label: "Home Z"}
-              asset: "icons/home.png"
-              id: "compact-19"
-              wrap: "word"
-              max_lines: 2
-              overflow: "ellipsis"
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Move axes", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "move.yaml", mode: "replace"}]}, a11y: {label: "Move axes"}, asset: "icons/arrows-move.png", id: "compact-20", wrap: "word", max_lines: 2, overflow: "ellipsis"}
+            - kind: stack
+              id: reference_single_axes
+              direction: column
+              gap: small
+              align: stretch
+              layout: {shrink: 0}
+              children:
+                -
+                  kind: "button"
+                  style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}
+                  text: "Reference X"
+                  layout: {height: 44, shrink: 0}
+                  events: {activate: [{kind: "set_state", scope: "session", key: "x", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated X homed"}, {kind: "set_state", scope: "session", key: "last_reference", value: "Last simulated reference · X"}]}
+                  a11y: {label: "Simulate reference X"}
+                  asset: "icons/focus-2.png"
+                  id: "compact-16"
+                  wrap: "word"
+                  max_lines: 2
+                  overflow: "ellipsis"
+                -
+                  kind: "button"
+                  style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}
+                  text: "Reference Y"
+                  layout: {height: 44, shrink: 0}
+                  events: {activate: [{kind: "set_state", scope: "session", key: "y", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated Y homed"}, {kind: "set_state", scope: "session", key: "last_reference", value: "Last simulated reference · Y"}]}
+                  a11y: {label: "Simulate reference Y"}
+                  asset: "icons/focus-2.png"
+                  id: "compact-17"
+                  wrap: "word"
+                  max_lines: 2
+                  overflow: "ellipsis"
+                -
+                  kind: "button"
+                  style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}
+                  text: "Reference Z"
+                  layout: {height: 44, shrink: 0}
+                  events: {activate: [{kind: "set_state", scope: "session", key: "z", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated Z homed"}, {kind: "set_state", scope: "session", key: "last_reference", value: "Last simulated reference · Z"}]}
+                  a11y: {label: "Simulate reference Z"}
+                  asset: "icons/focus-2.png"
+                  id: "compact-18"
+                  wrap: "word"
+                  max_lines: 2
+                  overflow: "ellipsis"
+            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Move axes", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "move.yaml", mode: "replace"}]}, a11y: {label: "Move axes"}, asset: "icons/arrows-move.png", id: "compact-19", wrap: "word", max_lines: 2, overflow: "ellipsis"}
           layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll"}
           style: {background: "transparent"}
           id: "n4"
@@ -802,14 +758,14 @@ variants:
               style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}
               a11y: {label: "Back"}
               events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
-              id: "compact-22"
+              id: "compact-21"
               wrap: "word"
               max_lines: 2
               overflow: "ellipsis"
-            - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-23", wrap: "word", max_lines: 2, overflow: "ellipsis"}
+            - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-22", wrap: "word", max_lines: 2, overflow: "ellipsis"}
           layout: {direction: "row", height: 44, gap: 8, shrink: 0}
           style: {background: "transparent"}
-          id: "compact-21"
+          id: "compact-20"
       layout: {direction: "column", grow: 1, gap: 6, padding: 6, width: {percent: 100}, height: {percent: 100}}
       style: {background: "background"}
       id: "n1"
@@ -824,30 +780,62 @@ variants:
           children:
             -
               kind: "container"
-              children: [{kind: "icon", asset: "icons/home.png", layout: {width: 18, height: 18, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "home"}, id: "compact-13"}, {kind: "text", text: "Home axes", layout: {height: 26, shrink: 0, grow: 1, basis: 0}, style: {text_role: "compact_title", foreground: "foreground", background: "transparent"}, id: "n2"}]
+              children: [{kind: "icon", asset: "icons/focus-2.png", layout: {width: 18, height: 18, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "focus 2"}, id: "compact-13"}, {kind: "text", text: "Reference axes", layout: {height: 26, shrink: 0, grow: 1, basis: 0}, style: {text_role: "compact_title", foreground: "foreground", background: "transparent"}, id: "n2"}]
               layout: {direction: "row", align: "center", gap: 8, height: 26, shrink: 0}
               style: {background: "transparent"}
               id: "compact-12"
-            - {kind: "text", text: "Demo: no commands", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+            - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 16, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "small"}, {kind: "text", id: "demo_notice", text: "No commands", style: {text_role: "caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
           id: "compact-11"
         -
           kind: "container"
           children:
+            - {kind: label, id: "binding-2c5df1a3abd6f681", role: caption, tone: foreground, layout: {height: auto, min_height: 16, shrink: 0}, bindings: {text: 'session.last_reference ?? "No simulated reference yet"'}}
             -
               kind: "button"
               style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}
-              text: "Home all axes"
+              text: "Reference XYZ"
               layout: {height: 44, shrink: 0}
-              events: {activate: [{kind: "set_state", scope: "session", key: "x", value: 0}, {kind: "set_state", scope: "session", key: "y", value: 0}, {kind: "set_state", scope: "session", key: "z", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated XYZ homed"}]}
-              a11y: {label: "Home all axes"}
-              asset: "icons/home.png"
-              id: "compact-16"
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Home X", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "set_state", scope: "session", key: "x", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated X homed"}]}, a11y: {label: "Home X"}, asset: "icons/home.png", id: "compact-17"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Home Y", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "set_state", scope: "session", key: "y", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated Y homed"}]}, a11y: {label: "Home Y"}, asset: "icons/home.png", id: "compact-18"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Home Z", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "set_state", scope: "session", key: "z", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated Z homed"}]}, a11y: {label: "Home Z"}, asset: "icons/home.png", id: "compact-19"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Move axes", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "move.yaml", mode: "replace"}]}, a11y: {label: "Move axes"}, asset: "icons/arrows-move.png", id: "compact-20"}
+              events: {activate: [{kind: "set_state", scope: "session", key: "x", value: 0}, {kind: "set_state", scope: "session", key: "y", value: 0}, {kind: "set_state", scope: "session", key: "z", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated XYZ homed"}, {kind: "set_state", scope: "session", key: "last_reference", value: "Last simulated reference · X Y Z"}]}
+              a11y: {label: "Simulate reference X Y Z"}
+              asset: "icons/focus-2.png"
+              id: "compact-15"
+            - kind: stack
+              id: reference_single_axes
+              direction: column
+              gap: small
+              align: stretch
+              layout: {shrink: 0}
+              children:
+                -
+                  kind: "button"
+                  style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}
+                  text: "Reference X"
+                  layout: {height: 44, shrink: 0}
+                  events: {activate: [{kind: "set_state", scope: "session", key: "x", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated X homed"}, {kind: "set_state", scope: "session", key: "last_reference", value: "Last simulated reference · X"}]}
+                  a11y: {label: "Simulate reference X"}
+                  asset: "icons/focus-2.png"
+                  id: "compact-16"
+                -
+                  kind: "button"
+                  style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}
+                  text: "Reference Y"
+                  layout: {height: 44, shrink: 0}
+                  events: {activate: [{kind: "set_state", scope: "session", key: "y", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated Y homed"}, {kind: "set_state", scope: "session", key: "last_reference", value: "Last simulated reference · Y"}]}
+                  a11y: {label: "Simulate reference Y"}
+                  asset: "icons/focus-2.png"
+                  id: "compact-17"
+                -
+                  kind: "button"
+                  style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}
+                  text: "Reference Z"
+                  layout: {height: 44, shrink: 0}
+                  events: {activate: [{kind: "set_state", scope: "session", key: "z", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated Z homed"}, {kind: "set_state", scope: "session", key: "last_reference", value: "Last simulated reference · Z"}]}
+                  a11y: {label: "Simulate reference Z"}
+                  asset: "icons/focus-2.png"
+                  id: "compact-18"
+            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Move axes", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "move.yaml", mode: "replace"}]}, a11y: {label: "Move axes"}, asset: "icons/arrows-move.png", id: "compact-19"}
           layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll"}
           style: {background: "transparent"}
           id: "n4"
@@ -862,11 +850,11 @@ variants:
               style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}
               a11y: {label: "Back"}
               events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
-              id: "compact-22"
-            - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-23"}
+              id: "compact-21"
+            - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-22"}
           layout: {direction: "row", height: 44, gap: 8, shrink: 0}
           style: {background: "transparent"}
-          id: "compact-21"
+          id: "compact-20"
       layout: {direction: "column", grow: 1, gap: 6, padding: 6, width: {percent: 100}, height: {percent: 100}}
       style: {background: "background"}
       id: "n1"
@@ -881,7 +869,7 @@ variants:
           children:
             -
               kind: "container"
-              children: [{kind: "icon", asset: "icons/home.png", layout: {width: 12, height: 12, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "home"}, id: "compact-13"}, {kind: "text", text: "Home axes", layout: {height: 20, shrink: 0, grow: 1, basis: 0}, style: {text_role: "tiny_title", foreground: "foreground", background: "transparent"}, id: "n2"}]
+              children: [{kind: "icon", asset: "icons/focus-2.png", layout: {width: 12, height: 12, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "focus 2"}, id: "compact-13"}, {kind: "text", text: "Reference axes", layout: {height: 20, shrink: 0, grow: 1, basis: 0}, style: {text_role: "tiny_title", foreground: "foreground", background: "transparent"}, id: "n2"}]
               layout: {direction: "row", align: "center", gap: 4, height: 20, shrink: 0}
               style: {background: "transparent"}
               id: "compact-12"
@@ -892,66 +880,51 @@ variants:
         -
           kind: "container"
           children:
+            - {kind: label, id: "binding-2c5df1a3abd6f681", role: caption, tone: foreground, layout: {height: auto, min_height: 16, shrink: 0}, bindings: {text: 'session.last_reference ?? "No simulated reference yet"'}}
             -
               kind: "button"
               style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}
-              text: "Home all axes"
+              text: "Reference XYZ"
               layout: {height: 32, shrink: 0}
-              events: {activate: [{kind: "set_state", scope: "session", key: "x", value: 0}, {kind: "set_state", scope: "session", key: "y", value: 0}, {kind: "set_state", scope: "session", key: "z", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated XYZ homed"}]}
-              a11y: {label: "Home all axes"}
-              asset: "icons/home.png"
-              id: "compact-16"
-              extensions:
-                smoothie:font-size: 11
-                smoothie:icon-size: 14
-            -
-              kind: "button"
-              style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}
-              text: "Home X"
-              layout: {height: 32, shrink: 0}
-              events: {activate: [{kind: "set_state", scope: "session", key: "x", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated X homed"}]}
-              a11y: {label: "Home X"}
-              asset: "icons/home.png"
-              id: "compact-17"
-              extensions:
-                smoothie:font-size: 11
-                smoothie:icon-size: 14
-            -
-              kind: "button"
-              style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}
-              text: "Home Y"
-              layout: {height: 32, shrink: 0}
-              events: {activate: [{kind: "set_state", scope: "session", key: "y", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated Y homed"}]}
-              a11y: {label: "Home Y"}
-              asset: "icons/home.png"
-              id: "compact-18"
-              extensions:
-                smoothie:font-size: 11
-                smoothie:icon-size: 14
-            -
-              kind: "button"
-              style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}
-              text: "Home Z"
-              layout: {height: 32, shrink: 0}
-              events: {activate: [{kind: "set_state", scope: "session", key: "z", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated Z homed"}]}
-              a11y: {label: "Home Z"}
-              asset: "icons/home.png"
-              id: "compact-19"
-              extensions:
-                smoothie:font-size: 11
-                smoothie:icon-size: 14
-            -
-              kind: "button"
-              style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}
-              text: "Move axes"
-              layout: {height: 32, shrink: 0}
-              events: {activate: [{kind: "navigate", target: "move.yaml", mode: "replace"}]}
-              a11y: {label: "Move axes"}
-              asset: "icons/arrows-move.png"
-              id: "compact-20"
-              extensions:
-                smoothie:font-size: 11
-                smoothie:icon-size: 14
+              events: {activate: [{kind: "set_state", scope: "session", key: "x", value: 0}, {kind: "set_state", scope: "session", key: "y", value: 0}, {kind: "set_state", scope: "session", key: "z", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated XYZ homed"}, {kind: "set_state", scope: "session", key: "last_reference", value: "Last simulated reference · X Y Z"}]}
+              a11y: {label: "Simulate reference X Y Z"}
+              asset: "icons/focus-2.png"
+              id: "compact-15"
+            - kind: stack
+              id: reference_single_axes
+              direction: column
+              gap: small
+              align: stretch
+              layout: {shrink: 0}
+              children:
+                -
+                  kind: "button"
+                  style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}
+                  text: "Reference X"
+                  layout: {height: 32, shrink: 0}
+                  events: {activate: [{kind: "set_state", scope: "session", key: "x", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated X homed"}, {kind: "set_state", scope: "session", key: "last_reference", value: "Last simulated reference · X"}]}
+                  a11y: {label: "Simulate reference X"}
+                  asset: "icons/focus-2.png"
+                  id: "compact-16"
+                -
+                  kind: "button"
+                  style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}
+                  text: "Reference Y"
+                  layout: {height: 32, shrink: 0}
+                  events: {activate: [{kind: "set_state", scope: "session", key: "y", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated Y homed"}, {kind: "set_state", scope: "session", key: "last_reference", value: "Last simulated reference · Y"}]}
+                  a11y: {label: "Simulate reference Y"}
+                  asset: "icons/focus-2.png"
+                  id: "compact-17"
+                -
+                  kind: "button"
+                  style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}
+                  text: "Reference Z"
+                  layout: {height: 32, shrink: 0}
+                  events: {activate: [{kind: "set_state", scope: "session", key: "z", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated Z homed"}, {kind: "set_state", scope: "session", key: "last_reference", value: "Last simulated reference · Z"}]}
+                  a11y: {label: "Simulate reference Z"}
+                  asset: "icons/focus-2.png"
+                  id: "compact-18"
+            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}, text: "Move axes", layout: {height: 32, shrink: 0}, events: {activate: [{kind: "navigate", target: "move.yaml", mode: "replace"}]}, a11y: {label: "Move axes"}, asset: "icons/arrows-move.png", id: "compact-19"}
           layout: {direction: "column", grow: 1, gap: 4, overflow: "scroll"}
           style: {background: "transparent"}
           id: "n4"
@@ -966,22 +939,11 @@ variants:
               style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}
               a11y: {label: "Back"}
               events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
-              id: "compact-22"
-            -
-              kind: "button"
-              asset: "icons/home.png"
-              text: "Home"
-              layout: {height: 28, shrink: 0, grow: 1, basis: 0}
-              style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}
-              a11y: {label: "Home"}
-              events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}
-              id: "compact-23"
-              extensions:
-                smoothie:font-size: 11
-                smoothie:icon-size: 14
+              id: "compact-21"
+            - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 28, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-22"}
           layout: {direction: "row", height: 28, gap: 8, shrink: 0}
           style: {background: "transparent"}
-          id: "compact-21"
+          id: "compact-20"
       layout: {direction: "column", grow: 1, gap: 4, padding: 4, width: {percent: 100}, height: {percent: 100}}
       style: {background: "background"}
       id: "n1"
@@ -997,7 +959,7 @@ variants:
           children:
             -
               kind: "container"
-              children: [{kind: "text", text: "Home axes", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "foreground", background: "transparent"}, id: "n2", a11y: {label: "Demo home axes. No machine commands."}, wrap: "none", max_lines: 1}]
+              children: [{kind: "text", text: "Reference axes", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "foreground", background: "transparent"}, id: "n2", a11y: {label: "Demo home axes. No machine commands."}, wrap: "none", max_lines: 1}]
               layout: {direction: "row", align: "center", gap: 4, height: 16, shrink: 0, justify: "center"}
               style: {background: "transparent"}
               id: "compact-12"
@@ -1008,18 +970,51 @@ variants:
         -
           kind: "container"
           children:
+            - {kind: label, id: "binding-2c5df1a3abd6f681", role: caption, tone: foreground, layout: {height: auto, min_height: 16, shrink: 0}, bindings: {text: 'session.last_reference ?? "No simulated reference yet"'}}
             -
               kind: "button"
               style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}
-              text: "Home all axes"
+              text: "Reference XYZ"
               layout: {height: 32, shrink: 0}
-              events: {activate: [{kind: "set_state", scope: "session", key: "x", value: 0}, {kind: "set_state", scope: "session", key: "y", value: 0}, {kind: "set_state", scope: "session", key: "z", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated XYZ homed"}]}
-              a11y: {label: "Home all axes"}
-              id: "compact-16"
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}, text: "Home X", layout: {height: 32, shrink: 0}, events: {activate: [{kind: "set_state", scope: "session", key: "x", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated X homed"}]}, a11y: {label: "Home X"}, id: "compact-17"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}, text: "Home Y", layout: {height: 32, shrink: 0}, events: {activate: [{kind: "set_state", scope: "session", key: "y", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated Y homed"}]}, a11y: {label: "Home Y"}, id: "compact-18"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}, text: "Home Z", layout: {height: 32, shrink: 0}, events: {activate: [{kind: "set_state", scope: "session", key: "z", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated Z homed"}]}, a11y: {label: "Home Z"}, id: "compact-19"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}, text: "Move axes", layout: {height: 32, shrink: 0}, events: {activate: [{kind: "navigate", target: "move.yaml", mode: "replace"}]}, a11y: {label: "Move axes"}, id: "compact-20"}
+              events: {activate: [{kind: "set_state", scope: "session", key: "x", value: 0}, {kind: "set_state", scope: "session", key: "y", value: 0}, {kind: "set_state", scope: "session", key: "z", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated XYZ homed"}, {kind: "set_state", scope: "session", key: "last_reference", value: "Last simulated reference · X Y Z"}]}
+              a11y: {label: "Simulate reference X Y Z"}
+              asset: "icons/focus-2.png"
+              id: "compact-15"
+            - kind: stack
+              id: reference_single_axes
+              direction: column
+              gap: small
+              align: stretch
+              layout: {shrink: 0}
+              children:
+                -
+                  kind: "button"
+                  style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}
+                  text: "Reference X"
+                  layout: {height: 32, shrink: 0}
+                  events: {activate: [{kind: "set_state", scope: "session", key: "x", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated X homed"}, {kind: "set_state", scope: "session", key: "last_reference", value: "Last simulated reference · X"}]}
+                  a11y: {label: "Simulate reference X"}
+                  asset: "icons/focus-2.png"
+                  id: "compact-16"
+                -
+                  kind: "button"
+                  style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}
+                  text: "Reference Y"
+                  layout: {height: 32, shrink: 0}
+                  events: {activate: [{kind: "set_state", scope: "session", key: "y", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated Y homed"}, {kind: "set_state", scope: "session", key: "last_reference", value: "Last simulated reference · Y"}]}
+                  a11y: {label: "Simulate reference Y"}
+                  asset: "icons/focus-2.png"
+                  id: "compact-17"
+                -
+                  kind: "button"
+                  style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}
+                  text: "Reference Z"
+                  layout: {height: 32, shrink: 0}
+                  events: {activate: [{kind: "set_state", scope: "session", key: "z", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated Z homed"}, {kind: "set_state", scope: "session", key: "last_reference", value: "Last simulated reference · Z"}]}
+                  a11y: {label: "Simulate reference Z"}
+                  asset: "icons/focus-2.png"
+                  id: "compact-18"
+            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}, text: "Move axes", layout: {height: 32, shrink: 0}, events: {activate: [{kind: "navigate", target: "move.yaml", mode: "replace"}]}, a11y: {label: "Move axes"}, id: "compact-19"}
           layout: {direction: "column", grow: 1, gap: 4, overflow: "scroll"}
           style: {background: "transparent"}
           id: "n4"
@@ -1033,13 +1028,13 @@ variants:
               style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}
               a11y: {label: "Back"}
               events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
-              id: "compact-22"
+              id: "compact-21"
               wrap: "none"
               max_lines: 1
-            - {kind: "button", text: "Home", layout: {height: 24, shrink: 0, grow: 1, basis: 0, max_width: 47}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-23", wrap: "none", max_lines: 1}
+            - {kind: "button", text: "Home", layout: {height: 24, shrink: 0, grow: 1, basis: 0, max_width: 47}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-22", wrap: "none", max_lines: 1}
           layout: {direction: "row", height: 24, gap: 4, shrink: 0, justify: "center"}
           style: {background: "transparent"}
-          id: "compact-21"
+          id: "compact-20"
       layout: {direction: "column", grow: 1, gap: 0, padding: {top: 14, right: 3, bottom: 12, left: 3}, width: {percent: 100}, height: {percent: 100}}
       style: {background: "background"}
       id: "n1"

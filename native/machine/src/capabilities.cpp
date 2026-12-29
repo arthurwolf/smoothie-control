@@ -37,6 +37,21 @@ std::map<std::string,bool> effective_capabilities(const MachineProfile& profile)
  auto result=profile.capabilities;auto resolved=resolve_profile(profile);for(auto& field:result)field.second=false;
  if(resolved.ok){for(const auto& operation:resolved.value.operations)result[operation.capability]=capability(profile,operation.capability);
   result["home"]=result["home"]&&!profile.axis_map.empty()&&profile.capabilities.count("protocol.grbl_mode");
+  if(capability(profile,"probe_search")&&profile.firmware_generation==MachineProfile::Generation::v2){
+   for(const auto& [id,letter]:profile.axis_map){
+    if(letter!="X"&&letter!="Y"&&letter!="Z")continue;
+    auto bounds=profile.axis_limits.find(id);
+    auto units=profile.units.find(id);
+    if(bounds==profile.axis_limits.end()||units==profile.units.end()||units->second!="mm"||
+       !bounds->second.min||!bounds->second.max||*bounds->second.min>=*bounds->second.max||
+       !(bounds->second.max_feed_rate.value_or(0)>0))continue;
+    const auto key="probe_search."+letter;
+    if(capability(profile,key)){
+     result[key]=true;
+     if(letter=="Z"&&capability(profile,"probe_sample.Z"))result["probe_sample.Z"]=true;
+    }
+   }
+  }
   bool linear=false,rotary=false;
   for(const auto& [id,letter]:profile.axis_map){
    auto unit=profile.units.find(id);
@@ -56,6 +71,7 @@ std::map<std::string,bool> effective_capabilities(const MachineProfile& profile)
   if(profile.capabilities.count("babystep.during_job"))result["babystep.during_job"]=result["babystep"]&&capability(profile,"babystep.during_job");
   bool has_z=false;for(const auto& axis:profile.axis_map)has_z=has_z||axis.second=="Z";result["z_offset"]=result["z_offset"]&&has_z;
   auto mode=profile.capabilities.find("protocol.grbl_mode");if(profile.firmware_generation==MachineProfile::Generation::v2&&(mode==profile.capabilities.end()||mode->second))result["job.list"]=false;
+  if(profile.firmware_generation!=MachineProfile::Generation::v2||!result["job.list"])result["job.move"]=result["job.delete"]=false;
  }return result;
 }
 static bool switch_code(const std::string& code){

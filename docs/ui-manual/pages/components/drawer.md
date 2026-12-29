@@ -28,6 +28,179 @@ children: [{id: menu_files, kind: label, text: Files}]
 
 This is a node fragment. Put it in a screen's `root` or in the `children` of a container or another library component. Library props are written directly on the node next to `kind`.
 
+## Screenshots
+
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `drawer` component with different settings, themes, panel shapes and neighbours.
+
+{% endraw %}
+<div class="shot-list">
+<section class="shot" id="shot-opened_from_button">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/drawer/opened_from_button.png' | relative_url }}" alt="Opened from a button on the screen: The drawer is closed at first; the Quick settings button sets its open key, so the panel slides in from the left over a dimmed scrim." loading="lazy" width="508" height="388"><figcaption>light theme, 420 x 300 panel</figcaption></figure>
+<div class="shot-code"><h3>Opened from a button on the screen</h3><p>The drawer is closed at first; the Quick settings button sets its open key, so the panel slides in from the left over a dimmed scrim.</p><pre><code class="language-yaml">container: {padding: 12, gap: 10}
+content:
+  - id: quick_button
+    kind: button
+    text: Quick settings
+    layout: {height: 48}
+    a11y: {label: Open quick settings}
+    events:
+      activate:
+        - {kind: set_state, scope: screen, key: quick_open, value: true}
+  - id: quick
+    kind: drawer
+    title: Quick settings
+    open_key: quick_open
+    size: medium
+    children:
+      - {id: quick_light, kind: label, text: Light on}
+      - {id: quick_fan, kind: label, text: Fan 50 %}
+after: [{tap: quick_button}, {wait_ms: 300}]</code></pre></div>
+</section>
+<section class="shot" id="shot-right_outlined">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/drawer/right_outlined.png' | relative_url }}" alt="Right edge, outlined and small: The small outlined drawer hugs the right edge and leaves the scrim tap off, so only its close button dismisses it." loading="lazy" width="508" height="348"><figcaption>cyberpunk-dark theme, 420 x 260 panel</figcaption></figure>
+<div class="shot-code"><h3>Right edge, outlined and small</h3><p>The small outlined drawer hugs the right edge and leaves the scrim tap off, so only its close button dismisses it.</p><pre><code class="language-yaml">content:
+  - id: axis_drawer
+    kind: drawer
+    title: Axis limits
+    open: true
+    side: right
+    size: small
+    variant: outlined
+    dismiss_on_scrim: false
+    children:
+      - {id: axis_x, kind: label, text: X max 300 mm}
+      - {id: axis_y, kind: label, text: Y max 200 mm}
+      - {id: axis_z, kind: label, text: Z max 80 mm}</code></pre></div>
+</section>
+<section class="shot" id="shot-round_tonal">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/drawer/round_tonal.png' | relative_url }}" alt="Tonal drawer on a round panel: On a round display the tonal panel keeps its title inside the circle, with the content scrolling when it is taller than the space." loading="lazy" width="388" height="388"><figcaption>blueprint-dark theme, 300 x 300 round panel</figcaption></figure>
+<div class="shot-code"><h3>Tonal drawer on a round panel</h3><p>On a round display the tonal panel keeps its title inside the circle, with the content scrolling when it is taller than the space.</p><pre><code class="language-yaml">content:
+  - id: round_drawer
+    kind: drawer
+    title: Probe
+    open: true
+    variant: tonal
+    size: medium
+    children:
+      - {id: probe_z, kind: label, text: Z offset 0.12 mm}
+      - {id: probe_last, kind: label, text: "Last probe 14:02"}</code></pre></div>
+</section>
+<section class="shot" id="shot-settings_in_panel">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/drawer/settings_in_panel.png' | relative_url }}" alt="Settings drawer over a live screen: On a tall panel the drawer opens from a Settings button placed under the spindle readout, and its large size fills most of the width." loading="lazy" width="408" height="608"><figcaption>material-dark theme, 320 x 520 panel</figcaption></figure>
+<div class="shot-code"><h3>Settings drawer over a live screen</h3><p>On a tall panel the drawer opens from a Settings button placed under the spindle readout, and its large size fills most of the width.</p><pre><code class="language-yaml">content:
+  - {id: spindle_readout, kind: label, text: Spindle 12000 rpm}
+  - id: settings_button
+    kind: button
+    text: Settings
+    layout: {height: 48}
+    a11y: {label: Open settings}
+    events:
+      activate:
+        - {kind: set_state, scope: screen, key: settings_open, value: true}
+  - id: settings_drawer
+    kind: drawer
+    title: Settings
+    open_key: settings_open
+    side: left
+    size: large
+    variant: filled
+    children:
+      - {id: set_units, kind: label, text: Units mm}
+      - {id: set_feed, kind: label, text: Feed limit 3000 mm/min}
+      - {id: set_sound, kind: label, text: Sound on}
+after: [{tap: settings_button}, {wait_ms: 300}]</code></pre></div>
+</section>
+<section class="shot" id="shot-large_filled_material">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/drawer/large_filled_material.png' | relative_url }}" alt="Large filled drawer on material dark: The large filled panel covers most of the width, so the dimmed strip at the right is the only part of the screen still visible behind it." loading="lazy" width="568" height="388"><figcaption>material-dark theme, 480 x 300 panel</figcaption></figure>
+<div class="shot-code"><h3>Large filled drawer on material dark</h3><p>The large filled panel covers most of the width, so the dimmed strip at the right is the only part of the screen still visible behind it.</p><pre><code class="language-yaml">content:
+  - id: filters_drawer
+    kind: drawer
+    title: Filters
+    open: true
+    size: large
+    variant: filled
+    children:
+      - {id: filter_done, kind: label, text: Done only}
+      - {id: filter_week, kind: label, text: Last 7 days}
+      - {id: filter_file, kind: label, text: Bracket v2}</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_opened_by_button">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/drawer/portrait_opened_by_button.png' | relative_url }}" alt="Portrait panel opened by a button: On a tall portrait screen the drawer is closed at first; the Menu button opens the medium panel from the left over the full height of the screen." loading="lazy" width="348" height="568"><figcaption>light theme, 260 x 480 panel</figcaption></figure>
+<div class="shot-code"><h3>Portrait panel opened by a button</h3><p>On a tall portrait screen the drawer is closed at first; the Menu button opens the medium panel from the left over the full height of the screen.</p><pre><code class="language-yaml">content:
+  - id: menu_button
+    kind: button
+    text: Menu
+    layout: {height: 48}
+    a11y: {label: Open menu}
+    events:
+      activate:
+        - {kind: set_state, scope: screen, key: menu_open, value: true}
+  - id: menu_drawer
+    kind: drawer
+    title: Menu
+    open_key: menu_open
+    size: medium
+    children:
+      - {id: menu_files, kind: label, text: Files}
+      - {id: menu_setup, kind: label, text: Setup}
+      - {id: menu_about, kind: label, text: About}
+after: [{tap: menu_button}, {wait_ms: 300}]</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport_menu">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/drawer/small_viewport_menu.png' | relative_url }}" alt="Small screen with a small drawer: On a narrow 160 by 130 px screen the small drawer leaves a visible strip of the screen so the operator keeps their place." loading="lazy" width="248" height="218"><figcaption>blueprint-dark theme, 160 x 130 panel</figcaption></figure>
+<div class="shot-code"><h3>Small screen with a small drawer</h3><p>On a narrow 160 by 130 px screen the small drawer leaves a visible strip of the screen so the operator keeps their place.</p><pre><code class="language-yaml">content:
+  - id: tiny_drawer
+    kind: drawer
+    title: Menu
+    open: true
+    size: small
+    variant: tonal
+    children:
+      - {id: tiny_files, kind: label, text: Files}
+      - {id: tiny_jobs, kind: label, text: Jobs}</code></pre></div>
+</section>
+<section class="shot" id="shot-panel_context_with_neighbours">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/drawer/panel_context_with_neighbours.png' | relative_url }}" alt="Menu drawer over a machine screen: The Menu button sits beside a status label and a heading; tapping it opens a left drawer whose buttons sit over the dimmed screen." loading="lazy" width="568" height="408"><figcaption>light theme, 480 x 320 panel</figcaption></figure>
+<div class="shot-code"><h3>Menu drawer over a machine screen</h3><p>The Menu button sits beside a status label and a heading; tapping it opens a left drawer whose buttons sit over the dimmed screen.</p><pre><code class="language-yaml">container: {padding: 12, gap: 10}
+content:
+  - id: mill_title
+    kind: text
+    text: Mill control
+    layout: {height: 28}
+  - id: mill_menu_button
+    kind: button
+    text: Menu
+    layout: {height: 44}
+    a11y: {label: Open menu}
+    events:
+      activate:
+        - {kind: set_state, scope: screen, key: mill_menu_open, value: true}
+  - id: mill_status
+    kind: label
+    text: Machine idle
+    layout: {height: 28}
+  - id: mill_menu
+    kind: drawer
+    title: Menu
+    open_key: mill_menu_open
+    size: medium
+    variant: filled
+    children:
+      - id: mill_files
+        kind: button
+        text: Files
+        layout: {height: 40}
+        a11y: {label: Files}
+      - id: mill_setup
+        kind: button
+        text: Setup
+        layout: {height: 40}
+        a11y: {label: Setup}
+after: [{tap: mill_menu_button}, {wait_ms: 300}]</code></pre></div>
+</section>
+</div>
+{% raw %}
+
 ## Props
 
 | Prop | Type | Default | Bindable | Description |

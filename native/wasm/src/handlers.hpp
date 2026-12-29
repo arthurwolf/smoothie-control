@@ -23,9 +23,11 @@ private:
     std::map<std::string, Handler> handlers_;
 };
 
+void register_machine_handlers(HandlerTable& table);
 void register_content_handlers(HandlerTable& table);
 void register_screen_handlers(HandlerTable& table);
 void register_runtime_handlers(HandlerTable& table);
+void register_entry_handlers(HandlerTable& table);
 void register_host_handlers(HandlerTable& table);
 /** `registry` argument: the id of a registered registry, an object of component definitions (kept in `owned`), or absent.
  *  The browser build embeds no component library: the page registers the contracts package's COMPONENT_REGISTRY once. */

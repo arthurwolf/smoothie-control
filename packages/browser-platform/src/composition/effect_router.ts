@@ -1,4 +1,4 @@
-import { is_ownerless_system_request } from './system_machine_request';
+import { is_ownerless_system_request, is_screen_unlock } from './system_machine_request';
 import type { CoreEffect, CoreEvent, MachineEffect, MachineEvent, PluginEffect, PluginEvent, Result, JsonValue, Origin, MachineIntent, RequestKey, RuntimeSnapshot, PackageMetadata, PluginRequest, ScError, DeliveryState } from '@smoothie-control/contracts';
 import { ReadGate } from '../content/read_gate';
 import { decode_package_metadata, normalize_content_path } from '@smoothie-control/core';
@@ -15,7 +15,7 @@ import type { ContentMirror } from '../content/content_files';
 import type { DirectoryHandle } from '../content/directory_source';
 import { save_card_source } from '../content/sd_card_screens';
 import type { PackageSource } from '../content/source';
-import type { ContentFileWrite } from '../content/content_files';
+import { read_inventory } from '../content/read_inventory';
 import { browser_interface_id, parse_interface_id } from '../content/interface_ids';
 /** What `select` admits: an interface to (re)import from a source, or one already in content storage. */
 export type InterfaceSelection={readonly source:PackageSource;readonly interface_id?:string}|{readonly source?:undefined;readonly interface_id:string};
@@ -30,7 +30,7 @@ export interface EffectRouterPorts {
  readonly config:BrowserApplicationConfig;readonly registry:SessionRegistry;readonly authorization:BrowserAuthorizationPolicy;readonly transport:TransportRegistry;readonly audio:AudioService;readonly dialogs:DialogService;readonly screen_edits:ScreenEditService;
  readonly enqueue:(value:ServiceEvent,replace_key?:string)=>Result<void>;readonly snapshot:()=>RuntimeSnapshot;readonly report:(service:string,operation:string,error:ScError,key?:RequestKey)=>void;
  readonly render:(effect:Extract<CoreEffect,{kind:'render'}>)=>void;readonly machine_changed:(effect:Extract<MachineEffect,{kind:'snapshot_changed'}>)=>void;readonly activated:(interface_id:string,metadata:PackageMetadata,signal:AbortSignal)=>Promise<void>;
- readonly prepare_assets?:(interface_id:string,metadata:PackageMetadata)=>Promise<Result<void>>;
+ readonly prepare_assets?:(interface_id:string,metadata:PackageMetadata,signal:AbortSignal)=>Promise<Result<void>>;
  readonly committed?:(interface_id:string,metadata:PackageMetadata)=>void;
  /** Stored files of an interface changed outside selection (a committed screen edit). */
  readonly content_changed?:(interface_id:string)=>void;
@@ -103,19 +103,27 @@ export class EffectRouter {
     return;
    }
    case 'machine_request':{
-    if(effect.intent.kind==='move_absolute_xy'){
+    const probing=effect.intent.kind==='probe_cycle';
+    if(probing||effect.intent.kind==='move_absolute_xy'){
      const active=p.snapshot();
      const origin=effect.origin;
      if(!effect.direct_activation||origin.service!=='core'||origin.session_id!==effect.key.session_id||
-        origin.screen_instance_id!==active.screen_instance_id||!origin.node_id||origin.plugin_id){
+        !active.screen_instance_id||origin.screen_instance_id!==active.screen_instance_id||!origin.node_id||origin.plugin_id||
+        (effect.intent.kind==='probe_cycle'&&origin.node_id!=='probe_'+effect.intent.target)){
       this.enqueue({service:'core',event:{kind:'machine_completed',key:effect.key,
-       result:failure('permission_denied','Absolute move requires an active operator control.',false),
+       result:failure('permission_denied',probing?'Probing requires an active operator control.':'Absolute move requires an active operator control.',false),
        delivery_state:'not_sent',now_ms:this.now()}});
       return;
      }
     }
-    const ownerless=is_ownerless_system_request(effect,p.snapshot().session_id);
-    this.machine_request('core',effect.key,effect.intent,undefined,ownerless ? effect.origin : undefined);return;
+    const active=p.snapshot();
+    const system=is_ownerless_system_request(effect,active.session_id)||is_screen_unlock(effect,active);
+    if(effect.intent.kind==='unlock'&&!system){
+     this.enqueue({service:'core',event:{kind:'machine_completed',key:effect.key,
+      result:failure('permission_denied','Unlock requires the active alarm controls.',false),delivery_state:'not_sent',now_ms:this.now()}});
+     return;
+    }
+    this.machine_request('core',effect.key,effect.intent,undefined,system||probing ? effect.origin : undefined);return;
    }
    case 'plugin_request':{
     const request=effect.request;
@@ -200,7 +208,10 @@ export class EffectRouter {
   else if(service==='plugin'){const owner=plugin_session_id===undefined?undefined:this.plugin_sessions.get(plugin_session_id);if(!owner){this.plugin_response(key,failure('retired_session','Plugin owner retired.',false),'not_sent');return;}origin={service:'plugin',session_id:plugin_session_id??key.session_id,plugin_id:owner.plugin_id};}
   else origin={service:'platform',session_id:key.session_id};
   const child=p.registry.route(service,key,'machine',plugin_session_id);if(!child.ok){if(service==='platform')p.host_completed(key,child);else if(service==='plugin')this.plugin_response(key,child,'not_sent');else this.enqueue({service:'core',event:{kind:'machine_completed',key,result:child,delivery_state:'not_sent',now_ms:this.now()}});return;}
-  const kinds:readonly MachineIntent['kind'][]=service==='platform'?(intent.kind==='query'&&intent.query_kind==='machine_config'?['query']:['connect','disconnect']):p.allowed_intents();const grant=p.authorization.mint(origin,kinds,this.now()+30000);
+  const kinds:readonly MachineIntent['kind'][]=service==='platform'?(intent.kind==='query'&&intent.query_kind==='machine_config'?['query']:['connect','disconnect']):p.allowed_intents();
+  const grant=intent.kind==='probe_cycle'&&kinds.includes('probe_cycle')
+   ?p.authorization.mint_probe(origin,intent,this.now())
+   :p.authorization.mint(origin,kinds,this.now()+30000);
   if(!grant.ok){this.machine({kind:'request_completed',key:child.value,result:grant,delivery_state:'not_sent'});return;}
   const grant_ref=grant.value;p.registry.own('machine',child.value,()=>p.authorization.revoke(grant_ref));
   this.enqueue({service:'machine',event:{kind:'request',request:{key:child.value,intent,origin,grant_ref},now_ms:this.now()}});
@@ -223,7 +234,7 @@ export class EffectRouter {
  private broadcast_machine(snapshot:Extract<MachineEffect,{kind:'snapshot_changed'}>['snapshot'],replace_key:string):void{
   const measurement=(value:Extract<MachineEffect,{kind:'snapshot_changed'}>['snapshot']['axes'][string]):JsonValue=>({value:value.value,unit:value.unit,observed_at:value.observed_at,validity:value.validity});
   const measurements=(values:typeof snapshot.axes):JsonValue=>Object.fromEntries(Object.entries(values).map(([id,value])=>[id,measurement(value)]));
-  const event:JsonValue={kind:'machine_snapshot',session_id:snapshot.session_id,connection_state:snapshot.connection_state,machine_state:snapshot.machine_state,timestamp:snapshot.timestamp,capabilities:{...snapshot.capabilities},axes:measurements(snapshot.axes),...(snapshot.machine_axes?{machine_axes:measurements(snapshot.machine_axes)}:{}),...(snapshot.work_axes?{work_axes:measurements(snapshot.work_axes)}:{}),...(snapshot.status_work_axes?{status_work_axes:measurements(snapshot.status_work_axes)}:{}),...(snapshot.status_machine_axes?{status_machine_axes:measurements(snapshot.status_machine_axes)}:{}),...(snapshot.homed?{homed:{...snapshot.homed}}:{}),...(snapshot.endstops?{endstops:{...snapshot.endstops}}:{}),outputs:measurements(snapshot.outputs),temperatures:measurements(snapshot.temperatures),job:{state:snapshot.job.state,...(snapshot.job.path?{path:snapshot.job.path}:{}),...(snapshot.job.progress?{progress:measurement(snapshot.job.progress)}:{})},alarms:snapshot.alarms.map(alarm=>({code:alarm.code,message:alarm.message}))};
+  const event:JsonValue={kind:'machine_snapshot',session_id:snapshot.session_id,connection_state:snapshot.connection_state,machine_state:snapshot.machine_state,timestamp:snapshot.timestamp,...(snapshot.status_observed_at===undefined?{}:{status_observed_at:snapshot.status_observed_at}),capabilities:{...snapshot.capabilities},axes:measurements(snapshot.axes),...(snapshot.machine_axes?{machine_axes:measurements(snapshot.machine_axes)}:{}),...(snapshot.work_axes?{work_axes:measurements(snapshot.work_axes)}:{}),...(snapshot.status_work_axes?{status_work_axes:measurements(snapshot.status_work_axes)}:{}),...(snapshot.status_machine_axes?{status_machine_axes:measurements(snapshot.status_machine_axes)}:{}),...(snapshot.homed?{homed:{...snapshot.homed}}:{}),...(snapshot.endstops?{endstops:{...snapshot.endstops}}:{}),outputs:measurements(snapshot.outputs),temperatures:measurements(snapshot.temperatures),job:{state:snapshot.job.state,...(snapshot.job.path?{path:snapshot.job.path}:{}),...(snapshot.job.progress?{progress:measurement(snapshot.job.progress)}:{})},alarms:snapshot.alarms.map(alarm=>({code:alarm.code,message:alarm.message}))};
   for(const [session_id,owner]of this.plugin_sessions){this.ports.plugin_capabilities(session_id,owner.permissions);if(!owner.permissions.includes('machine.observe'))continue;const key=this.ports.registry.allocate();if(!key.ok){this.ports.report('plugin','snapshot',key.error);return;}this.enqueue({service:'plugin',event:{kind:'request',key:key.value,request:{kind:'event',session_id,event},now_ms:this.now()}},replace_key+':plugin:'+session_id);}
  }
  /**
@@ -261,40 +272,36 @@ export class EffectRouter {
   const limits=this.ports.config.package_limits;
   const listed=await source.paths(signal);if(!listed.ok)return listed;
   if(listed.value.length>limits.max_files)return failure('file_limit','Selected interface has more files than the host limit.',false);
-  const folded=new Set<string>();const paths:string[]=[];
+  const folded=new Set<string>();const paths=new Set<string>();
   for(const path of listed.value){
    const normalized=normalize_content_path(path);if(!normalized.ok)return normalized;
-   const lower=normalized.value.toLocaleLowerCase('en-US');if(folded.has(lower))return failure('path_collision','Selected inventory has duplicate or case-colliding paths.',false);
-   folded.add(lower);paths.push(normalized.value);
+   const lower=normalized.value.toLowerCase();if(folded.has(lower))return failure('path_collision','Selected inventory has duplicate or case-colliding paths.',false);
+   folded.add(lower);paths.add(normalized.value);
   }
-  if(!paths.includes('package.yaml'))return failure('missing_manifest','Selected interface must include package.yaml at its root.',false);
+  if(!paths.has('package.yaml'))return failure('missing_manifest','Selected interface must include package.yaml at its root.',false);
   const package_bytes=await source.read('package.yaml',this.ports.config.limits.max_document_bytes,signal);if(!package_bytes.ok)return package_bytes;
   const metadata=this.decode_manifest(package_bytes.value);if(!metadata.ok)return metadata;
-  if(source.inventory==='complete'&&!paths.includes(metadata.value.entry_screen))return failure('missing_file',`Entry screen ${metadata.value.entry_screen} is not in the selected interface.`,false);
+  if(source.inventory==='complete'&&!paths.has(metadata.value.entry_screen))return failure('missing_file',`Entry screen ${metadata.value.entry_screen} is not in the selected interface.`,false);
+  // A partial source has no directory listing. Keep the dependencies we
+  // already need to fetch for admission, so opening them needs no second GET.
+  const inventory=source.inventory==='complete'?paths:new Set(['package.yaml']);
   for(const path of metadata.value.required_content??[]){
    if(source.inventory==='complete'){
-    if(!paths.includes(path))return failure('missing_file',`Required content ${path} is not in the selected interface.`,false);
-   }else{
-    const required=await source.read(path,limits.max_file_bytes,signal);
-    if(!required.ok)return required;
-   }
+    if(!paths.has(path))return failure('missing_file',`Required content ${path} is not in the selected interface.`,false);
+   }else inventory.add(path);
   }
+  if(inventory.size>limits.max_files)return failure('file_limit','Required files exceed the host limit.',false);
   const interface_id=requested_id??source.interface_id??browser_interface_id(metadata.value.package_id);
   if(!parse_interface_id(interface_id))return failure('invalid_interface_id',`Invalid interface id ${interface_id}.`,false);
   // Read every byte before the storage transaction: IndexedDB transactions close across unrelated awaits.
-  const files:ContentFileWrite[]=[{path:'package.yaml',bytes:package_bytes.value}];let total=package_bytes.value.byteLength;
-  if(source.inventory==='complete')for(const path of paths){
-   if(path==='package.yaml')continue;
-   const bytes=await source.read(path,limits.max_file_bytes,signal);if(!bytes.ok)return bytes;
-   if(signal.aborted||this.closed)return failure('cancelled','Interface import retired.');
-   total+=bytes.value.byteLength;if(total>limits.max_package_bytes)return failure('byte_limit','Selected interface exceeds the host byte limit.',false);
-   files.push({path,bytes:bytes.value});
-  }
+  const files=await read_inventory({source,paths:inventory,manifest:package_bytes.value,limits,signal});
+  if(!files.ok)return files;
   if(signal.aborted||this.closed)return failure('cancelled','Interface import retired.');
-  const stored=await this.ports.config.content_files.replace_interface(interface_id,files);if(!stored.ok)return stored;
+  const stored=await this.ports.config.content_files.replace_interface(interface_id,files.value);if(!stored.ok)return stored;
   // A re-import from anywhere else detaches the previous card.
   this.ports.config.content_files.attach_mirror(interface_id,source.card?this.card_mirror(interface_id,source.card):undefined);
   const keep_source=source.inventory!=='complete';
+  if(!keep_source)this.drop_remote(interface_id);
   if(keep_source){this.drop_remote();this.remote={interface_id,source,detach:this.ports.config.content_files.attach_remote(interface_id,(path,max,read_signal)=>source.read(path,max,read_signal))};}
   return success({interface_id,metadata:metadata.value,keep_source});
  }
@@ -321,8 +328,11 @@ export class EffectRouter {
  private async read_stored(interface_id:string,signal:AbortSignal):Promise<Result<AdmittedInterface>>{
   const bytes=await this.ports.config.content_files.read(interface_id,'package.yaml',this.ports.config.limits.max_document_bytes,signal);if(!bytes.ok)return bytes;
   const metadata=this.decode_manifest(bytes.value);if(!metadata.ok)return metadata;
-  for(const path of metadata.value.required_content??[]){
-   const required=await this.ports.config.content_files.read(interface_id,path,this.ports.config.package_limits.max_file_bytes,signal);
+  const paths=metadata.value.required_content;
+  if(paths?.length){
+   const required=await this.ports.config.content_files.check_required({
+    interface_id,paths,signal,max_bytes:this.ports.config.package_limits.max_file_bytes,
+   });
    if(!required.ok)return required;
   }
   return success({interface_id,metadata:metadata.value,keep_source:false});
@@ -342,7 +352,10 @@ export class EffectRouter {
    return {ok:false,error};
   };
   try{
-   const assets=await p.prepare_assets?.(interface_id,metadata);if(assets&&!assets.ok)return await rollback(assets.error);
+   if(this.closed||signal.aborted)return failure('cancelled','Interface activation retired.');
+   const assets=await p.prepare_assets?.(interface_id,metadata,signal);
+   if(this.closed||signal.aborted)return failure('cancelled','Interface activation retired.');
+   if(assets&&!assets.ok)return await rollback(assets.error);
    await p.activated(interface_id,metadata,signal);
    if(this.closed||signal.aborted)return await rollback({code:'cancelled',message:'Runtime activation retired.',retryable:true});
    this.metadata.set(interface_id,metadata);

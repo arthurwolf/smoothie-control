@@ -88,22 +88,36 @@ inline bool valid_generated_font(const uint8_t* p, size_t size, unsigned expecte
 // always rejected, even if subsequent structure checks happen to accept zeroes.
 template<class Read>
 inline bool valid_generated_font_stream(size_t size, unsigned expected_size, Read read) {
+    // Glyph checks alternate between the offset table and raster data.
+    // Keep both sectors resident rather than fetching both for each glyph.
+    struct Sector {
+        std::array<uint8_t, 512> bytes;
+        size_t start = 0, count = 0;
+        bool contains(size_t at) const { return at >= start && at - start < count; }
+    };
     struct Window {
         Read& read;
         size_t size;
-        std::array<uint8_t,512> bytes{};
-        size_t start=0, count=0;
-        bool ok=true;
+        Sector sectors[2]{};
+        unsigned recent = 0;
+        bool ok = true;
+
         uint8_t operator[](size_t at) {
-            if (!ok || at>=size) { ok=false; return 0; }
-            if (at<start || at-start>=count) {
-                start=(at/bytes.size())*bytes.size();
-                count=size-start<bytes.size() ? size-start : bytes.size();
-                if (!read(start,bytes.data(),count)) { ok=false; return 0; }
+            if (!ok || at >= size) { ok = false; return 0; }
+            if (!sectors[recent].contains(at)) {
+                recent ^= 1;
+                auto& page = sectors[recent];
+                if (!page.contains(at)) {
+                    const auto length = page.bytes.size();
+                    page.start = (at / length) * length;
+                    page.count = size - page.start < length ? size - page.start : length;
+                    if (!read(page.start, page.bytes.data(), page.count)) { ok = false; return 0; }
+                }
             }
-            return bytes[at-start];
+            const auto& page = sectors[recent];
+            return page.bytes[at - page.start];
         }
-    } window{read,size};
+    } window{read, size};
     return validate_generated_font_bytes(window,size,expected_size) && window.ok;
 }
 
@@ -116,9 +130,11 @@ inline FontFileValidation validate_generated_font_file(std::FILE* file, unsigned
     if (end<0) return FontFileValidation::io_error;
     if (end<48 || end>256*1024) return FontFileValidation::invalid;
     bool failed=false;
+    size_t position = static_cast<size_t>(end);
     const auto read=[&](size_t offset,uint8_t* out,size_t count) {
-        if (std::fseek(file,static_cast<long>(offset),SEEK_SET)!=0 ||
+        if ((offset != position && std::fseek(file,static_cast<long>(offset),SEEK_SET)!=0) ||
             std::fread(out,1,count,file)!=count || std::ferror(file)) { failed=true; return false; }
+        position = offset + count;
         return true;
     };
     const bool valid=valid_generated_font_stream(static_cast<size_t>(end),expected_size,read);

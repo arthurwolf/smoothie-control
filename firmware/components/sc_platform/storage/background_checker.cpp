@@ -7,9 +7,7 @@ namespace {
 constexpr size_t kMaxListEntries = 4096;
 std::string source_relative_path(const std::string& below_src) { return std::string(content_layout::kSourcePrefix) + below_src; }
 std::string join(const std::string& directory, const std::string& name) { return directory.empty() ? name : directory + "/" + name; }
-bool is_temporary(const std::string& name) { return name.find(".sc-tmp-") != std::string::npos; }
-bool is_trash(const std::string& name) { return content_layout::starts_with(name, ".trash-"); }
-std::string name_of(const std::string& path) {
+std::string_view name_of(std::string_view path) {
     const auto slash = path.rfind('/');
     return slash == std::string::npos ? path : path.substr(slash + 1);
 }
@@ -18,7 +16,9 @@ std::string name_of(const std::string& path) {
 BackgroundChecker::BackgroundChecker(ContentStore& store, CheckedSet& checked, CompileService& compiler, Viewport target,
                                      std::array<uint8_t, 32> registry_sha256, Options options)
     : store_(store), checked_(checked), compiler_(compiler), viewport_(target), target_(target_key(target)),
-      registry_sha256_(registry_sha256), format_line_(compiled_format_line(registry_sha256)), options_(options) {}
+      registry_sha256_(registry_sha256), format_line_(compiled_format_line(registry_sha256)), options_(options) {
+    options_.slice_bytes = std::clamp<size_t>(options_.slice_bytes, 1, Limits{}.max_document_bytes);
+}
 
 BackgroundChecker::BackgroundChecker(ContentStore& store, CheckedSet& checked, CompileService& compiler, Viewport target,
                                      std::array<uint8_t, 32> registry_sha256)
@@ -37,29 +37,34 @@ BackgroundChecker::Counters BackgroundChecker::counters() const {
 
 void BackgroundChecker::set_interface(ContentRoot root, std::string folder, std::string entry_screen, std::optional<std::string> theme) {
     std::lock_guard<std::mutex> lock(mutex_);
-    if (root != root_) known_serial_.reset();
-    root_ = root;
-    folder_ = std::move(folder);
-    entry_ = std::move(entry_screen);
-    theme_ = std::move(theme);
+    pending_interface_ = Interface{root, std::move(folder), std::move(entry_screen), std::move(theme)};
+    focus_.clear();
+    focus_dependencies_.clear();
+    focus_links_.clear();
     rebuild_ = true;
 }
 void BackgroundChecker::set_focus(const ContentPath& displayed, const PackHeader& displayed_header) {
     std::lock_guard<std::mutex> lock(mutex_);
-    const auto below = content_layout::source_relative(displayed.relative);
-    focus_ = below ? *below : std::string();
+    if (displayed.root != (pending_interface_ ? pending_interface_->root : root_)) return;
+    auto below = content_layout::source_relative(displayed.relative);
+    if (below && *below == focus_ && displayed_header.links == focus_links_ &&
+        std::equal(focus_dependencies_.begin(), focus_dependencies_.end(),
+                   displayed_header.dependencies.begin(), displayed_header.dependencies.end(),
+                   [](const auto& path, const auto& dep) { return path == dep.path; })) return;
+    focus_ = below ? std::move(*below) : std::string();
     focus_dependencies_.clear();
     for (const auto& dependency : displayed_header.dependencies) focus_dependencies_.push_back(dependency.path);
     focus_links_ = displayed_header.links;
     rebuild_ = true;
 }
-void BackgroundChecker::on_change(const ChangeEvent& event) {
+void BackgroundChecker::on_change(const ChangeEvent& event, CheckedSet::Effect effect) {
     // Our own work (packs, restamps, FORMAT, sweeping) must not restart the rotation it belongs to.
     if (event.kind != ChangeKind::volume_reset && (event.origin == ChangeOrigin::compiler || event.origin == ChangeOrigin::sweeper))
         return;
+    // Job files, logs and other non-screen writes do not affect this rotation.
+    if (effect.kind == CheckedSet::Effect::Kind::none) return;
     std::lock_guard<std::mutex> lock(mutex_);
     if (event.path.root != root_) return;
-    if (event.kind == ChangeKind::volume_reset) format_ok_generation_.reset();
     rebuild_ = true;
 }
 void BackgroundChecker::on_input() {
@@ -82,19 +87,27 @@ bool BackgroundChecker::is_candidate(const std::string& below_src) {
 }
 void BackgroundChecker::enqueue(const std::string& below_src) {
     if (below_src.empty() || !is_candidate(below_src) || queue_.size() >= options_.max_queue) return;
-    if (std::find(queue_.begin(), queue_.end(), below_src) != queue_.end()) return;
+    const auto at = std::lower_bound(by_name_.begin(), by_name_.end(), below_src,
+        [&](size_t index, const std::string& path) { return queue_[index] < path; });
+    if (at != by_name_.end() && queue_[*at] == below_src) return;
+    by_name_.insert(at, queue_.size());
     queue_.push_back(below_src);
 }
 
-void BackgroundChecker::start_rotation(bool deep, uint64_t now_ms) {
+void BackgroundChecker::clear_rotation() {
     work_.reset();
-    deep_rotation_ = deep;
-    rotation_start_ = now_ms;
+    by_name_.clear();
     queue_.clear();
     next_file_ = 0;
     directories_.clear();
     sweep_directories_.clear();
     sweep_candidates_.clear();
+}
+
+void BackgroundChecker::start_rotation(bool deep, uint64_t now_ms) {
+    clear_rotation();
+    deep_rotation_ = deep;
+    rotation_start_ = now_ms;
     {
         std::lock_guard<std::mutex> lock(mutex_);
         enqueue(focus_);
@@ -113,21 +126,17 @@ void BackgroundChecker::start_rotation(bool deep, uint64_t now_ms) {
     phase_ = Phase::serial;
 }
 void BackgroundChecker::end_rotation(uint64_t now_ms) {
+    // Drop path storage while idle. Keep capacity across the immediate quick
+    // to deep handoff, then release the index and queue between rotations.
+    clear_rotation();
+    if (deep_rotation_) {
+        decltype(queue_){}.swap(queue_);
+        decltype(by_name_){}.swap(by_name_);
+    }
     phase_ = Phase::done;
     if (deep_rotation_) deep_interrupted_ = false;
     std::lock_guard<std::mutex> lock(mutex_);
     counters_.last_rotation_ms = now_ms - rotation_start_;
-}
-
-bool BackgroundChecker::format_matches(uint64_t generation) {
-    if (format_ok_generation_ == generation) return true;
-    Bytes bytes;
-    if (!store_.read(ContentPath{root_, std::string(content_layout::kCompiledPrefix) + "FORMAT"}, 256, bytes).ok()) return false;
-    std::string line(bytes.begin(), bytes.end());
-    while (!line.empty() && (line.back() == '\n' || line.back() == '\r' || line.back() == ' ')) line.pop_back();
-    if (line != format_line_) return false;
-    format_ok_generation_ = generation;
-    return true;
 }
 
 void BackgroundChecker::submit_compile(const std::string& below_src) {
@@ -148,8 +157,8 @@ void BackgroundChecker::stat_round(Work& work) {
     std::optional<PackHeader> header;
     if (store_.read(ContentPath{root_, content_layout::pack_relative(target_, work.below_src)}, pack_freshness::kMaxPackBytes, work.pack).ok()) {
         auto parsed = read_pack_header(work.pack.data(), work.pack.size(), Limits{});
-        if (parsed.ok && parsed.value.target == target_ && parsed.value.registry_sha256 == registry_sha256_ &&
-            format_matches(work.generation))
+        if (parsed.ok && pack_freshness::matches_request(parsed.value, work.below_src, target_, registry_sha256_) &&
+            pack_freshness::format_matches(store_, checked_, root_, work.generation, format_line_))
             header = std::move(parsed.value);
     }
     if (!header) {
@@ -172,7 +181,7 @@ void BackgroundChecker::stat_round(Work& work) {
     }
     if (work.deep) {
         // Full hash of the source whatever the stamps say: the same-size, same-mtime edit (U7).
-        work.to_hash.push_back(Hashing{work.below_src, work.header.source.sha256, 0, {}});
+        work.to_hash.push_back(Hashing{work.below_src, work.header.source.sha256, 0});
         // Deep checks never restamp. Keep only the digest and streaming state.
         Bytes{}.swap(work.pack);
         work.header = PackHeader{};
@@ -185,10 +194,10 @@ void BackgroundChecker::stat_round(Work& work) {
         finish_file();
         return;
     }
-    work.to_hash.push_back(Hashing{work.below_src, work.header.source.sha256, 0, {}});
+    work.to_hash.push_back(Hashing{work.below_src, work.header.source.sha256, 0});
     for (size_t i = 0; i < work.header.dependencies.size(); ++i)
         if (work.header.pc_stamps || !pack_freshness::same_stamp(work.dependency_stamps[i], work.header.dependencies[i].stamp))
-            work.to_hash.push_back(Hashing{work.header.dependencies[i].path, work.header.dependencies[i].stamp.sha256, 0, {}});
+            work.to_hash.push_back(Hashing{work.header.dependencies[i].path, work.header.dependencies[i].stamp.sha256, 0});
 }
 
 void BackgroundChecker::hash_slice(Work& work) {
@@ -196,7 +205,7 @@ void BackgroundChecker::hash_slice(Work& work) {
     if (!work.sha_open) {
         mbedtls_sha256_init(&work.sha);
         work.sha_open = true;
-        mbedtls_sha256_starts(&work.sha, 0);
+        if (mbedtls_sha256_starts(&work.sha, 0) != 0) { finish_file(); return; }
     }
     auto& chunk = work.chunk;
     const auto limit = Limits{}.max_document_bytes;
@@ -206,12 +215,14 @@ void BackgroundChecker::hash_slice(Work& work) {
         finish_file();
         return;
     }
-    mbedtls_sha256_update(&work.sha, chunk.data(), chunk.size());
-    if (!work.deep) item.bytes.insert(item.bytes.end(), chunk.begin(), chunk.end());
+    if (!chunk.empty() && mbedtls_sha256_update(&work.sha, chunk.data(), chunk.size()) != 0) {
+        finish_file();
+        return;
+    }
     item.offset += chunk.size();
     if (chunk.size() == options_.slice_bytes) return;  // more to read in the next slice
     std::array<uint8_t, 32> digest{};
-    mbedtls_sha256_finish(&work.sha, digest.data());
+    if (mbedtls_sha256_finish(&work.sha, digest.data()) != 0) { finish_file(); return; }
     work.close_sha();
     if (digest != item.expected) {
         if (work.deep) {
@@ -242,7 +253,8 @@ void BackgroundChecker::restamp(Work& work) {
     std::vector<ContentWriteExpectation> expected;
     expected.reserve(work.to_hash.size());
     for (const auto& item : work.to_hash)
-        expected.push_back(ContentWriteExpectation{ContentPath{root_, source_relative_path(item.below_src)}, &item.bytes});
+        expected.push_back(ContentWriteExpectation{ContentPath{root_, source_relative_path(item.below_src)},
+                                                   nullptr, 0, ContentDigest{work.generation, item.offset, item.expected}});
     if (!store_.write_atomic_if(ContentPath{root_, content_layout::pack_relative(target_, work.below_src)}, work.pack,
                                 ChangeOrigin::compiler, expected)
              .ok())
@@ -267,7 +279,7 @@ BackgroundChecker::Slice BackgroundChecker::files_step() {
             std::vector<std::string> subdirectories;
             for (const auto& entry : entries) {
                 const auto path = join(directory, entry.name);
-                if (is_temporary(entry.name) || is_trash(entry.name)) {
+                if (!entry.is_directory && content_layout::temporary_name(entry.name)) {
                     if (!deep_rotation_) sweep_candidates_.push_back(source_relative_path(path));
                 } else if (entry.is_directory) {
                     if (entry.name[0] != '.') subdirectories.push_back(path);
@@ -292,15 +304,20 @@ BackgroundChecker::Slice BackgroundChecker::sweep_step() {
         sweep_candidates_.pop_back();
         const auto name = name_of(path);
         const ContentPath target{root_, path};
-        if (is_trash(name)) {
-            if (store_.remove_tree(target, ChangeOrigin::sweeper, Operation(OperationId{}, UINT64_MAX)).ok()) bump(&Counters::orphans_removed);
-        } else if (is_temporary(name)) {
+        if (const auto original = content_layout::replaced_folder(name)) {
+            // Between the two publication renames the old interface may be
+            // the only remaining copy. Preserve it until its replacement exists.
+            FileStamp stamp;
+            if (store_.stat({root_, source_relative_path(std::string(*original))}, stamp).ok() &&
+                store_.remove_tree(target, ChangeOrigin::sweeper, Operation(OperationId{}, UINT64_MAX)).ok())
+                bump(&Counters::orphans_removed);
+        } else if (content_layout::temporary_name(name)) {
             // A streaming write in progress owns its temporary file; a later rotation removes leftovers.
             if (store_.open_sessions() == 0 && store_.remove(target, ChangeOrigin::sweeper).ok()) bump(&Counters::orphans_removed);
         } else if (const auto stem = content_layout::source_stem_for_pack(path)) {
             FileStamp stamp;
-            if (!store_.stat(ContentPath{root_, source_relative_path(*stem + ".yaml")}, stamp).ok() &&
-                !store_.stat(ContentPath{root_, source_relative_path(*stem + ".yml")}, stamp).ok() &&
+            if (store_.stat(ContentPath{root_, source_relative_path(*stem + ".yaml")}, stamp).code == "content_not_found" &&
+                store_.stat(ContentPath{root_, source_relative_path(*stem + ".yml")}, stamp).code == "content_not_found" &&
                 store_.remove(target, ChangeOrigin::sweeper).ok())
                 bump(&Counters::orphans_removed);
         }
@@ -314,7 +331,9 @@ BackgroundChecker::Slice BackgroundChecker::sweep_step() {
     if (!store_.list(ContentPath{root_, directory}, kMaxListEntries, entries).ok()) return Slice::io;
     for (const auto& entry : entries) {
         const auto path = directory + "/" + entry.name;
-        if (is_temporary(entry.name) || is_trash(entry.name)) sweep_candidates_.push_back(path);
+        if ((!entry.is_directory && content_layout::temporary_name(entry.name)) ||
+            (!compiled && entry.is_directory && content_layout::replaced_folder(entry.name)))
+            sweep_candidates_.push_back(path);
         else if (compiled && entry.is_directory) sweep_directories_.push_back(path);
         else if (compiled && content_layout::ends_with(entry.name, content_layout::kPackExtension)) sweep_candidates_.push_back(path);
     }
@@ -325,16 +344,27 @@ BackgroundChecker::Step BackgroundChecker::poll(uint64_t now_ms) {
     bool rebuild = false, deep_request = false;
     {
         std::lock_guard<std::mutex> lock(mutex_);
+        if (pending_interface_) {
+            auto next = std::move(*pending_interface_);
+            pending_interface_.reset();
+            if (next.root != root_) known_serial_.reset();
+            if (next.root != root_ || next.folder != folder_) last_deep_start_.reset();
+            root_ = next.root;
+            folder_ = std::move(next.folder);
+            entry_ = std::move(next.entry);
+            theme_ = std::move(next.theme);
+            phase_ = Phase::done;
+            clear_rotation();
+        }
         if (input_) {
             input_ = false;
             any_input_ = true;
             last_input_ = now_ms;
             // The partial read is discarded; the file starts again from its stat.
             if (work_) {
-                const auto path = work_->below_src;
+                auto path = std::move(work_->below_src);
                 const bool deep = work_->deep;
-                work_.reset();
-                work_.emplace(path, deep);
+                work_.emplace(std::move(path), deep);
             }
         }
         if (any_input_ && now_ms - last_input_ < options_.quiet_period_ms) return Step::waiting_quiet;

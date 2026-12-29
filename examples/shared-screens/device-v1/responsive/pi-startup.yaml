@@ -1,0 +1,292 @@
+schema_version: "0.1"
+id: pi-startup
+title: Startup and desktop
+root:
+  kind: container
+  id: pi_startup_root
+  layout: {direction: column, height: {percent: 100}, width: {percent: 100}, gap: 8, padding: 8}
+  style: {background: background}
+  children:
+    - kind: container
+      id: pi_startup_body
+      visible_when: '(!(live.pi_desktop_review ?? false) && !(live.pi_power_review ?? false)) || (settings.probe.pending ?? false) || (settings.probe.unsaved_present ?? false)'
+      layout: {direction: column, grow: 1, min_height: 0, overflow: scroll, gap: 4}
+      children:
+        - kind: heading
+          level: h3
+          id: pi_startup_title
+          text: Startup and desktop
+          layout: {height: auto, shrink: 0}
+        - kind: text
+          id: pi_startup_probe_warning
+          visible_when: '(settings.probe.pending ?? false) || (settings.probe.unsaved_present ?? false)'
+          text: Unsaved probe edits
+          bindings:
+            text: >-
+              (settings.probe.pending ?? false) ? "Probe settings pending. Wait before leaving." :
+              "Unsaved probe edits. Review them before leaving."
+          wrap: word
+          style: {text_role: caption, foreground: warning}
+          layout: {height: auto, shrink: 0}
+        - kind: text
+          id: pi_startup_status
+          visible_when: >-
+            (live.pi_startup.pending ?? false) || (live.pi_startup.error ?? "") != "" ||
+            (live.pi_startup.message ?? "") != "" ||
+            ((live.pi_startup.mode ?? "") != "desktop" && (live.pi_startup.mode ?? "") != "smoothie-control")
+          text: Startup mode unknown
+          wrap: word
+          layout: {height: auto, shrink: 0}
+          bindings:
+            text: >-
+              (live.pi_startup.pending ?? false) ? "Checking startup settings…" :
+              (live.pi_startup.error ?? "") != "" ? live.pi_startup.error :
+              (live.pi_startup.message ?? "") != "" ? live.pi_startup.message :
+              "Startup mode unknown"
+        - kind: key_value
+          id: pi_startup_mode
+          label: Next startup
+          layout_mode: stacked
+          layout: {shrink: 0}
+          visible_when: >-
+            !(live.pi_startup.pending ?? false) && (live.pi_startup.error ?? "") == "" &&
+            ((live.pi_startup.mode ?? "") == "desktop" || (live.pi_startup.mode ?? "") == "smoothie-control")
+          bindings:
+            value: 'live.pi_startup.mode == "desktop" ? "Desktop" : "Smoothie Control"'
+        - kind: text
+          id: pi_startup_lite
+          text: No desktop installed
+          visible_when: '(live.pi_startup.mode ?? "") != "" && !(live.pi_startup.desktop ?? false)'
+          layout: {height: auto, shrink: 0}
+          wrap: word
+        - kind: button
+          id: pi_startup_panel
+          enabled_when: '!(live.pi_startup.pending ?? false)'
+          text: Start with Smoothie Control
+          visible_when: '(live.pi_startup.mode ?? "") == "desktop" && !(live.pi_desktop_review ?? false)'
+          layout: {height: 50, shrink: 0}
+          style: {background: raised, foreground: foreground, radius: 8}
+          events: {activate: [{kind: set_setting, key: pi_startup.panel, value: true}]}
+        - kind: button
+          id: pi_startup_desktop
+          enabled_when: '!(live.pi_startup.pending ?? false)'
+          text: Start with desktop
+          visible_when: '(live.pi_startup.desktop ?? false) && (live.pi_startup.mode ?? "") == "smoothie-control" && !(live.pi_desktop_review ?? false)'
+          layout: {height: 50, shrink: 0}
+          style: {background: raised, foreground: foreground, radius: 8}
+          events: {activate: [{kind: set_setting, key: pi_startup.desktop, value: true}]}
+        - kind: divider
+          id: pi_startup_separator
+          size: small
+          visible_when: '(live.pi_startup.mode ?? "") == "desktop" || ((live.pi_startup.desktop ?? false) && (live.pi_startup.mode ?? "") == "smoothie-control")'
+          layout: {shrink: 0}
+        - kind: button
+          id: pi_startup_review
+          enabled_when: '!(live.pi_startup.pending ?? false) && !(settings.probe.pending ?? false) && !(settings.probe.unsaved_present ?? false)'
+          text: Switch to desktop…
+          visible_when: '(live.pi_startup.desktop ?? false) && !(live.pi_desktop_review ?? false)'
+          layout: {height: 50, shrink: 0}
+          style: {background: raised, foreground: foreground, radius: 8}
+          events: {activate: [{kind: set_setting, key: pi_startup.review, value: true}]}
+        - kind: button
+          id: pi_startup_check
+          text: Check again
+          enabled_when: '!(live.pi_startup.pending ?? false)'
+          layout: {height: 46, shrink: 0}
+          style: {background: raised, foreground: foreground, radius: 8}
+          events: {activate: [{kind: set_setting, key: pi_startup.check, value: true}]}
+        - kind: button
+          id: pi_startup_power_review
+          text: Shut down Pi…
+          enabled_when: '!(live.pi_startup.pending ?? false) && !(settings.probe.pending ?? false) && !(settings.probe.unsaved_present ?? false)'
+          layout: {height: 50, shrink: 0}
+          style: {background: raised, foreground: foreground, radius: 8}
+          events: {activate: [{kind: set_setting, key: pi_startup.power_review, value: true}]}
+    - kind: alert
+      id: pi_startup_power_warning
+      tone: warning
+      size: small
+      closable: false
+      text: Shutting down the Pi does not stop the machine.
+      visible_when: '(live.pi_power_review ?? false) && !(settings.probe.pending ?? false) && !(settings.probe.unsaved_present ?? false)'
+      layout: {height: auto, shrink: 0}
+    - kind: alert
+      id: pi_startup_warning
+      tone: warning
+      size: small
+      closable: false
+      text: Leaving closes the panel. It does not stop the machine.
+      visible_when: '(live.pi_desktop_review ?? false) && !(settings.probe.pending ?? false) && !(settings.probe.unsaved_present ?? false)'
+      layout: {height: auto, shrink: 0}
+    - kind: container
+      id: pi_startup_actions
+      layout: {direction: row, wrap: true, gap: 8, height: auto, shrink: 0, align: center}
+      children:
+        - kind: button
+          id: pi_startup_poweroff
+          text: Shut down Pi
+          visible_when: '(live.pi_power_review ?? false) && !(settings.probe.pending ?? false) && !(settings.probe.unsaved_present ?? false)'
+          layout: {height: 50, basis: 148, grow: 2, shrink: 0}
+          style: {background: accent, foreground: on_accent, radius: 8}
+          events: {activate: [{kind: set_setting, key: pi_startup.poweroff, value: true}]}
+        - kind: button
+          id: pi_startup_exit
+          text: Leave panel now
+          visible_when: '(live.pi_desktop_review ?? false) && !(settings.probe.pending ?? false) && !(settings.probe.unsaved_present ?? false)'
+          layout: {height: 50, basis: 148, grow: 2, shrink: 0}
+          style: {background: accent, foreground: on_accent, radius: 8}
+          events: {activate: [{kind: set_setting, key: pi_startup.exit, value: true}]}
+        - kind: button
+          id: pi_startup_back
+          text: Back
+          layout: {height: 46, basis: 74, grow: 1, shrink: 0}
+          style: {background: raised, foreground: foreground, radius: 8}
+          events: {activate: [{kind: back}]}
+variants:
+  - max_height: 200
+    shape: rect
+    priority: 10
+    root:
+      kind: container
+      id: pi_startup_root
+      layout: {direction: column, height: {percent: 100}, width: {percent: 100}, gap: 2, padding: {top: 2, bottom: 2, left: 4, right: 4}}
+      style: {background: background}
+      children:
+        - kind: container
+          id: pi_startup_body
+          visible_when: '(!(live.pi_desktop_review ?? false) && !(live.pi_power_review ?? false)) || (settings.probe.pending ?? false) || (settings.probe.unsaved_present ?? false)'
+          layout: {direction: column, grow: 1, min_height: 0, overflow: scroll, gap: 2}
+          children:
+            - kind: stack
+              id: pi_startup_summary
+              direction: column
+              gap: none
+              align: stretch
+              layout: {shrink: 0}
+              children:
+                - kind: heading
+                  level: h4
+                  id: pi_startup_title
+                  text: Startup and desktop
+                  layout: {height: auto, shrink: 0}
+                - kind: text
+                  id: pi_startup_probe_warning
+                  visible_when: '(settings.probe.pending ?? false) || (settings.probe.unsaved_present ?? false)'
+                  text: Unsaved probe edits
+                  bindings:
+                    text: >-
+                      (settings.probe.pending ?? false) ? "Probe settings pending. Wait before leaving." :
+                      "Unsaved probe edits. Review them before leaving."
+                  wrap: word
+                  style: {text_role: caption, foreground: warning}
+                  layout: {height: auto, shrink: 0}
+                - kind: text
+                  id: pi_startup_status
+                  text: Startup mode unknown
+                  style: {text_role: caption, foreground: foreground}
+                  wrap: word
+                  layout: {height: auto, shrink: 0}
+                  bindings:
+                    text: >-
+                      (live.pi_startup.pending ?? false) ? "Checking startup settings…" :
+                      (live.pi_startup.error ?? "") != "" ? live.pi_startup.error :
+                      (live.pi_startup.message ?? "") != "" ? live.pi_startup.message :
+                      (live.pi_startup.mode ?? "") == "desktop" ? "Next startup: Desktop" :
+                      (live.pi_startup.mode ?? "") == "smoothie-control" ? "Next startup: Smoothie Control" :
+                      "Startup mode unknown"
+                - kind: text
+                  id: pi_startup_lite
+                  text: No desktop installed
+                  style: {text_role: caption, foreground: foreground}
+                  visible_when: '(live.pi_startup.mode ?? "") != "" && !(live.pi_startup.desktop ?? false)'
+                  layout: {height: auto, shrink: 0}
+                  wrap: word
+            - kind: button
+              id: pi_startup_panel
+              enabled_when: '!(live.pi_startup.pending ?? false)'
+              text: Start with Smoothie Control
+              visible_when: '(live.pi_startup.mode ?? "") == "desktop" && !(live.pi_desktop_review ?? false)'
+              layout: {height: 38, shrink: 0}
+              style: {background: raised, foreground: foreground, radius: 8}
+              events: {activate: [{kind: set_setting, key: pi_startup.panel, value: true}]}
+            - kind: button
+              id: pi_startup_desktop
+              enabled_when: '!(live.pi_startup.pending ?? false)'
+              text: Start with desktop
+              visible_when: '(live.pi_startup.desktop ?? false) && (live.pi_startup.mode ?? "") == "smoothie-control" && !(live.pi_desktop_review ?? false)'
+              layout: {height: 38, shrink: 0}
+              style: {background: raised, foreground: foreground, radius: 8}
+              events: {activate: [{kind: set_setting, key: pi_startup.desktop, value: true}]}
+            - kind: divider
+              id: pi_startup_separator
+              size: small
+              visible_when: '(live.pi_startup.mode ?? "") == "desktop" || ((live.pi_startup.desktop ?? false) && (live.pi_startup.mode ?? "") == "smoothie-control")'
+              layout: {shrink: 0}
+            - kind: button
+              id: pi_startup_review
+              enabled_when: '!(live.pi_startup.pending ?? false) && !(settings.probe.pending ?? false) && !(settings.probe.unsaved_present ?? false)'
+              text: Switch to desktop…
+              visible_when: '(live.pi_startup.desktop ?? false) && !(live.pi_desktop_review ?? false)'
+              layout: {height: 38, shrink: 0}
+              style: {background: raised, foreground: foreground, radius: 8}
+              events: {activate: [{kind: set_setting, key: pi_startup.review, value: true}]}
+            - kind: container
+              id: pi_startup_utilities
+              layout: {direction: row, wrap: true, gap: 6, height: auto, shrink: 0}
+              children:
+                - kind: button
+                  id: pi_startup_check
+                  text: Check again
+                  enabled_when: '!(live.pi_startup.pending ?? false)'
+                  layout: {height: 38, basis: 111, grow: 1, shrink: 0}
+                  extensions: {"smoothie:font-size": 14}
+                  style: {text_role: caption, background: raised, foreground: foreground, radius: 8}
+                  events: {activate: [{kind: set_setting, key: pi_startup.check, value: true}]}
+                - kind: button
+                  id: pi_startup_power_review
+                  text: Shut down Pi…
+                  enabled_when: '!(live.pi_startup.pending ?? false) && !(settings.probe.pending ?? false) && !(settings.probe.unsaved_present ?? false)'
+                  layout: {height: 38, basis: 129, grow: 1, shrink: 0}
+                  extensions: {"smoothie:font-size": 14}
+                  style: {text_role: caption, background: raised, foreground: foreground, radius: 8}
+                  events: {activate: [{kind: set_setting, key: pi_startup.power_review, value: true}]}
+        - kind: alert
+          id: pi_startup_power_warning
+          tone: warning
+          size: small
+          closable: false
+          text: Shutting down the Pi does not stop the machine.
+          visible_when: '(live.pi_power_review ?? false) && !(settings.probe.pending ?? false) && !(settings.probe.unsaved_present ?? false)'
+          layout: {height: auto, shrink: 0}
+        - kind: alert
+          id: pi_startup_warning
+          tone: warning
+          size: small
+          closable: false
+          text: Leaving closes the panel. It does not stop the machine.
+          visible_when: '(live.pi_desktop_review ?? false) && !(settings.probe.pending ?? false) && !(settings.probe.unsaved_present ?? false)'
+          layout: {height: auto, shrink: 0}
+        - kind: container
+          id: pi_startup_actions
+          layout: {direction: row, wrap: true, gap: 8, height: auto, shrink: 0, align: center}
+          children:
+            - kind: button
+              id: pi_startup_poweroff
+              text: Shut down Pi
+              visible_when: '(live.pi_power_review ?? false) && !(settings.probe.pending ?? false) && !(settings.probe.unsaved_present ?? false)'
+              layout: {height: 50, basis: 148, grow: 2, shrink: 0}
+              style: {background: accent, foreground: on_accent, radius: 8}
+              events: {activate: [{kind: set_setting, key: pi_startup.poweroff, value: true}]}
+            - kind: button
+              id: pi_startup_exit
+              text: Leave panel now
+              visible_when: '(live.pi_desktop_review ?? false) && !(settings.probe.pending ?? false) && !(settings.probe.unsaved_present ?? false)'
+              layout: {height: 50, basis: 148, grow: 2, shrink: 0}
+              style: {background: accent, foreground: on_accent, radius: 8}
+              events: {activate: [{kind: set_setting, key: pi_startup.exit, value: true}]}
+            - kind: button
+              id: pi_startup_back
+              text: Back
+              layout: {height: 38, basis: 74, grow: 1, shrink: 0}
+              style: {background: raised, foreground: foreground, radius: 8}
+              events: {activate: [{kind: back}]}

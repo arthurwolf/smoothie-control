@@ -1,4 +1,7 @@
-import type { HostRoot, InterfaceMetadata, JsonValue, Result } from '@smoothie-control/contracts';
+import { freeze_snapshot } from './freeze_snapshot';
+import { ProbeArchive } from './probe_archive';
+import { ProbePreferences } from './probe_preferences';
+import type { HostRoot, InterfaceMetadata, JsonValue, MachineSnapshot, Result } from '@smoothie-control/contracts';
 
 /**
  * PREVIEW-ONLY host services for the three host-owned roots (`settings`, `network`, `live`).
@@ -43,7 +46,7 @@ export interface HostPreviewPorts {
 }
 
 /** Same registry as the firmware (docs/wifi-setup/DESIGN.md section 2). */
-type Rule = {readonly kind: 'number'; readonly min: number; readonly max: number; readonly default: number}
+type Rule = {readonly kind: 'number'; readonly min: number; readonly max: number; readonly default: number; readonly integer?: boolean}
  | {readonly kind: 'boolean'; readonly default: boolean}
  | {readonly kind: 'string'; readonly min: number; readonly max: number; readonly default: string; readonly pattern?: RegExp}
  | {readonly kind: 'input_availability'; readonly default: 'auto'};
@@ -55,9 +58,10 @@ export const SETTINGS_REGISTRY: Readonly<Record<string, Rule>> = {
  'display.reduced_motion': {kind: 'boolean', default: false},
  'display.timeout_s': {kind: 'number', min: 0, max: 3600, default: 0},
  'sound.enabled': {kind: 'boolean', default: true},
+ 'sound.volume_percent': {kind: 'number', min: 0, max: 100, default: 100, integer: true},
  'wifi.enabled': {kind: 'boolean', default: true},
  'wifi.ssid': {kind: 'string', min: 0, max: 32, default: ''},
- 'wifi.password': {kind: 'string', min: 0, max: 63, default: ''},
+ 'wifi.password': {kind: 'string', min: 0, max: 64, default: ''},
  'network.hostname': {kind: 'string', min: 1, max: 32, default: 'smoothie-control', pattern: /^[A-Za-z0-9][A-Za-z0-9-]*$/},
  'live.enabled': {kind: 'boolean', default: true},
 };
@@ -73,7 +77,7 @@ const PREVIEW_PUBLIC_IP = '198.51.100.10';
 
 const is_object = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
 function validate(key: string, value: JsonValue): {ok: true; value: JsonValue} | {ok: false; message: string} {
- const rule = SETTINGS_REGISTRY[key];
+ const rule = Object.hasOwn(SETTINGS_REGISTRY,key) ? SETTINGS_REGISTRY[key] : undefined;
  if (!rule) return {ok: false, message: 'unknown setting'};
  if (rule.kind === 'input_availability') {
   if (value === 'auto' || value === 'available' || value === 'unavailable') return {ok: true, value};
@@ -83,6 +87,7 @@ function validate(key: string, value: JsonValue): {ok: true; value: JsonValue} |
  if (rule.kind === 'number') {
   if (typeof value !== 'number' || !Number.isFinite(value)) return {ok: false, message: 'must be a number'};
   if (value < rule.min || value > rule.max) return {ok: false, message: `must be between ${rule.min} and ${rule.max}`};
+  if (rule.integer && !Number.isInteger(value)) return {ok: false, message: 'must be an integer'};
   return {ok: true, value: Math.round(value)};
  }
  if (typeof value !== 'string') return {ok: false, message: 'must be text'};
@@ -102,10 +107,26 @@ function nest(flat: Readonly<Record<string, JsonValue>>): Record<string, JsonVal
 }
 
 export class HostPreview {
+ private readonly probe: ProbePreferences;
+ private readonly archive: ProbeArchive;
+ /** Archive only completed controller reports. Tool changes do not replace the machine archive. */
+ observe_history(owner:string,snapshot:MachineSnapshot):void {
+  if(!this.disposed&&this.archive.observe(owner,snapshot))this.ports.emit('settings',this.settings_root());
+ }
+ private probe_owner = '';
+ /** Change only the probe preference root when the active controller or tool changes. */
+ select_probe(owner:string):void {
+  if(this.disposed||this.probe_owner===owner)return;
+  this.probe_owner=owner;
+  this.probe.select(owner);
+  this.ports.emit('settings',this.settings_root());
+ }
  private flat: Record<string, JsonValue> = {};
+ private nested_settings?: JsonObject;
+ private catalogue_view?: { entries: JsonObject; ids: ReadonlySet<string> };
  private storage_available = false;
  private override: NetworkOverride = 'auto';
- private network: JsonObject = {state: 'off', internet: 'unknown', scanning: false, networks: []};
+ private network: JsonObject = {state: 'off', internet: 'unknown', scanning: false, simulated_scan: true, networks: []};
  private live: JsonObject = {status: 'idle'};
  private connection_paused = false;
  private internet_test: JsonObject = {};
@@ -115,6 +136,8 @@ export class HostPreview {
  private started = false;private disposed = false;private live_generation = 0;
 
  constructor(private readonly ports: HostPreviewPorts) {
+  this.archive=new ProbeArchive(ports.storage);
+  this.probe=new ProbePreferences(ports,()=>this.ports.emit('settings',this.settings_root()));
   for (const [key, rule] of Object.entries(SETTINGS_REGISTRY)) this.flat[key] = rule.default;
   this.load();
  }
@@ -151,8 +174,37 @@ export class HostPreview {
   this.ports.changed?.();
  }
  /** Read-only catalogue is host-owned and is never persisted as arbitrary settings. */
- set_interface_catalogue(entries:readonly InterfaceMetadata[]):void{this.interface_catalogue=entries;this.ports.emit('settings',this.settings_root());}
- settings_root(): JsonObject {const entries=this.interface_catalogue??this.ports.interface_catalogue??[];const active=this.ports.active_interface?.();return {...nest(this.flat), available: this.storage_available,interfaces:{count:entries.length,...(this.pending_interface ? {loading:this.pending_interface} : {}),...(active && entries.some(entry=>entry.id===active) ? {active} : {}),...(this.interface_error ? {error:this.interface_error} : {}),entries:Object.fromEntries(entries.map((entry,index)=>[String(index),{id:entry.id,title:entry.title,description:entry.description}]))}};}
+ set_interface_catalogue(entries:readonly InterfaceMetadata[]):void{
+  this.interface_catalogue=entries;
+  this.catalogue_view=undefined;
+  this.ports.emit('settings',this.settings_root());
+ }
+ /** Reuse unchanged settings and catalogue rows on every input and status tick.
+  * The selection, pending commands and probe belong to the current session. */
+ settings_root(): JsonObject {
+  const catalogue=this.interface_catalogue??this.ports.interface_catalogue;
+  if(!this.catalogue_view){
+   const entries:Record<string,JsonValue>={};
+   const ids=new Set<string>();
+   for(const [index,entry] of (catalogue??[]).entries()){
+    entries[index]=Object.freeze({id:entry.id,title:entry.title,description:entry.description});
+    ids.add(entry.id);
+   }
+   this.catalogue_view={entries:Object.freeze(entries),ids};
+  }
+  const {entries,ids}=this.catalogue_view;
+  const active=this.ports.active_interface?.();
+  this.nested_settings??=freeze_snapshot(nest(this.flat));
+  return {
+   ...this.nested_settings,probe:this.probe.view(),probe_archive:this.archive.view(),available:this.storage_available,
+   interfaces:{
+    count:catalogue?.length??0,entries,
+    ...(this.pending_interface?{loading:this.pending_interface}:{}),
+    ...(active&&ids.has(active)?{active}:{}),
+    ...(this.interface_error?{error:this.interface_error}:{}),
+   },
+  };
+ }
  state(): HostPreviewState {return {settings: this.settings_root(), network: this.network, live: this.live_root(), network_override: this.override, live_source: this.live_source, storage_available: this.storage_available};}
 
  /** Deliver the three roots; called once when the application is created. */
@@ -166,6 +218,11 @@ export class HostPreview {
  /** The `setting_write` host effect: validate, persist, apply side effects, answer with the authoritative root. */
  write_setting(key: string, value: JsonValue): void {
   if (this.disposed) return;
+  if (key === 'probe.save') {
+   const accepted=this.probe.write(value);
+   this.ports.emit('settings',this.settings_root(),accepted?undefined:[{key,message:'Invalid or expired probe preferences'}]);
+   return;
+  }
   if (key === 'interface.select') {
    if(this.pending_interface){
     this.ports.emit('settings',this.settings_root(),[{key,message:'An interface is already loading.'}]);
@@ -192,7 +249,8 @@ export class HostPreview {
    this.ports.emit('settings', this.settings_root(), [{key, message: checked.message}]);
    return;
   }
-  const changed = JSON.stringify(this.flat[key]) !== JSON.stringify(checked.value);
+  const changed = this.flat[key] !== checked.value;
+  if(changed)this.nested_settings=undefined;
   this.flat[key] = checked.value;
   this.save();
   this.ports.emit('settings', this.settings_root());
@@ -214,7 +272,7 @@ export class HostPreview {
   this.ports.emit('network', this.network);
   this.ports.changed?.();
   this.scan_timer = this.ports.set_timeout(() => {
-   this.network = {...this.network, scanning: false, networks: PREVIEW_NETWORKS.map(item => ({...item}))};
+   this.network = this.with_preview_networks(this.network);
    this.ports.emit('network', this.network);
    this.ports.changed?.();
   }, SCAN_MS);
@@ -231,6 +289,7 @@ export class HostPreview {
   if (this.disposed) return;
   this.connection_paused = false;
   this.override = 'auto';
+  this.nested_settings=undefined;
   for (const [key, rule] of Object.entries(SETTINGS_REGISTRY)) this.flat[key] = rule.default;
   const storage = this.ports.storage;
   try {storage?.removeItem(STORAGE_KEY);} catch { /* nothing persisted to forget */ }
@@ -274,10 +333,14 @@ export class HostPreview {
   this.ports.clear_timeout(this.debounce_timer);
   this.debounce_timer = this.ports.set_timeout(() => this.restart_network(), DEBOUNCE_MS);
  }
+ /** Keep the source marker with the fixture, independent of which interface opens Wi-Fi. */
+ private with_preview_networks(value: JsonObject): JsonObject {
+  return {...value, scanning:false, simulated_scan:true, networks:PREVIEW_NETWORKS.map(item => ({...item}))};
+ }
  private publish_network(value: JsonObject): void {
   this.ports.clear_timeout(this.internet_test_timer);
   if (this.internet_test.ip_test) this.publish_internet_test({});
-  this.network = {...value, scanning: false, networks: PREVIEW_NETWORKS.map(item => ({...item}))};
+  this.network = this.with_preview_networks(value);
   this.ports.emit('network', this.network);
   this.ports.changed?.();
  }
@@ -368,6 +431,7 @@ export class HostPreview {
  }
 
  dispose(): void {
+  this.probe.flush();
   this.disposed = true;
   this.stop_live();
   this.ports.clear_timeout(this.network_timer);this.ports.clear_timeout(this.debounce_timer);this.ports.clear_timeout(this.scan_timer);

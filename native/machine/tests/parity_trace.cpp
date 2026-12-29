@@ -41,8 +41,10 @@ JsonValue snapshot(const MachineSnapshot& s){
  for(const auto& p:s.alarms)alarms.emplace_back(O{{"code",p.code},{"message",p.message}});
  O job{{"state",s.job.state}};
  if(s.job.path)job["path"]=*s.job.path;
+ if(s.job.reported_name)job["reported_name"]=*s.job.reported_name;
  optional_measure(job,"progress",s.job.progress);optional_measure(job,"total",s.job.total);optional_measure(job,"percent",s.job.percent);optional_measure(job,"elapsed_s",s.job.elapsed_s);optional_measure(job,"remaining_s",s.job.remaining_s);optional_measure(job,"layer",s.job.layer);optional_measure(job,"layer_count",s.job.layer_count);
  O o{{"session_id",double(s.session_id)},{"connection_state",states[int(s.connection_state)]},{"machine_state",s.machine_state},{"timestamp",double(s.timestamp)},{"capabilities",caps},{"axes",measurements(s.axes)},{"work_axes",measurements(s.work_axes)},{"machine_axes",measurements(s.machine_axes)},{"outputs",measurements(s.outputs)},{"temperatures",measurements(s.temperatures)},{"homed",homed},{"endstops",endstops},{"job",job},{"alarms",alarms},{"interface_profile",interface_profile_json(s.interface_profile)}};
+ if(s.status_observed_at)o["status_observed_at"]=double(*s.status_observed_at);
  o["status_work_axes"]=measurements(s.status_work_axes);
  o["status_machine_axes"]=measurements(s.status_machine_axes);
  if(s.configured_axes){O axes;for(const auto& [letter,id]:*s.configured_axes)axes[letter]=id;o["configured_axes"]=std::move(axes);}
@@ -153,7 +155,7 @@ JsonValue checked_snapshot(const MachineSnapshot& value){
    more.emplace_back(O{{"key",entry.path},{"text",dir?"—":"…"}});
    items.emplace_back(O{{"key",entry.path},{"text",dir?"›  "+name+"/":(name.empty()?entry.path:name)}});
    select_actions.emplace_back(O{{"key",entry.path},{"text",!allowed?"—":chosen?"●":"✓"}});
-   play_actions.emplace_back(O{{"key",entry.path},{"text",allowed?"▶":"—"}});
+   play_actions.emplace_back(O{{"key",entry.path},{"text",allowed?"›":"—"}});
   }
   listing["folder"]=folder;
   listing["sizes"]=sizes;
@@ -232,6 +234,7 @@ MachineIntent intent(const O& o){MachineIntent i;const std::vector<std::string> 
 JsonValue run(const O& scenario){current_scenario=text(scenario,"name");Authority authority;MachineConfig c;c.authorization_port=&authority;c.profile.id="regression-profile";c.profile.firmware_generation=text(scenario,"generation","v2")=="v1"?MachineProfile::Generation::v1:MachineProfile::Generation::v2;c.profile.axis_map={{"x","X"},{"y","Y"},{"z","Z"}};c.profile.units={{"x","mm"},{"y","mm"},{"z","mm"}};
  for(const auto* name:{"query.modal_state","query.status","query.temperature","query.endstops","query.homing","query.position","query.job_progress","job.list","job.select","job.start","job.pause","job.resume","job.cancel","home","jog","console","stop","override","override.feed","override.flow","babystep","z_offset","tool","work_offset","query.job_time"})c.profile.capabilities[name]=true;c.profile.capabilities["protocol.grbl_mode"]=false;
  if(boolean(scenario,"output_mapping")){c.profile.units["laser"]="normalized";OutputMapping output;output.id="laser";output.kind=OutputMapping::Kind::spindle;output.unit="normalized";output.min=0;output.max=1;output.write.on_code="M3";output.write.off_code="M5";output.write.parameter="S";c.profile.output_map.push_back(output);}
+ if(scenario.count("firmware_version"))c.profile.firmware_version=text(scenario,"firmware_version");
  if(scenario.count("capabilities"))for(const auto& p:object(scenario.at("capabilities")))c.profile.capabilities[p.first]=std::get<bool>(p.second.data);
  c.limits.max_receive_bytes=4096;c.limits.max_write_bytes=128;c.limits.max_queue_depth=4;c.limits.max_receive_work_per_turn=4096;c.limits.connect_timeout_ms=100;c.limits.read_timeout_ms=100;c.limits.write_timeout_ms=50;c.telemetry_policy.stale_after_ms=100;c.telemetry_policy.poll_interval_ms=0;
  if(scenario.count("limits")){const auto& limits=object(scenario.at("limits"));if(limits.count("max_write_bytes"))c.limits.max_write_bytes=std::size_t(number(limits,"max_write_bytes"));if(limits.count("max_response_bytes"))c.limits.max_response_bytes=std::size_t(number(limits,"max_response_bytes"));}

@@ -26,6 +26,185 @@ a11y: {label: Loading}
 
 This is a node fragment. Put it in a screen's `root` or in the `children` of a container or another library component. Library props are written directly on the node next to `kind`.
 
+## Screenshots
+
+7 pictures of the real web renderer, each with the YAML it was made from. They show the `progress_circular` component with different settings, themes, panel shapes and neighbours.
+
+{% endraw %}
+<div class="shot-list">
+<section class="shot" id="shot-sizes">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/progress_circular/sizes.png' | relative_url }}" alt="Three sizes on a light panel: The small ring has no room for text, so its label is hidden. The medium ring prints its percentage in the centre, and the large ring is the hero size with a thinner ring and the label Heating." loading="lazy" width="508" height="258"><figcaption>light theme, 420 x 170 panel</figcaption></figure>
+<div class="shot-code"><h3>Three sizes on a light panel</h3><p>The small ring has no room for text, so its label is hidden. The medium ring prints its percentage in the centre, and the large ring is the hero size with a thinner ring and the label Heating.</p><pre><code class="language-yaml">container:
+  direction: row
+  align: center
+  justify: center
+  gap: 18
+  padding: 12
+content:
+  - id: pc_small
+    kind: progress_circular
+    size: small
+    value: 30
+    show_label: false
+    a11y: {label: Small progress}
+  - id: pc_medium
+    kind: progress_circular
+    size: medium
+    value: 65
+    a11y: {label: Medium progress}
+  - id: pc_large
+    kind: progress_circular
+    size: large
+    value: 72
+    label: Heating
+    a11y: {label: Large progress}</code></pre></div>
+</section>
+<section class="shot" id="shot-unknown_and_tones">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/progress_circular/unknown_and_tones.png' | relative_url }}" alt="Unknown spinner and three tones on cyberpunk: With no value the ring shows a quarter arc to say the amount is unknown. The success, warning and error tones colour the filled part of a known value." loading="lazy" width="508" height="258"><figcaption>cyberpunk-dark theme, 420 x 170 panel</figcaption></figure>
+<div class="shot-code"><h3>Unknown spinner and three tones on cyberpunk</h3><p>With no value the ring shows a quarter arc to say the amount is unknown. The success, warning and error tones colour the filled part of a known value.</p><pre><code class="language-yaml">container:
+  direction: row
+  align: center
+  justify: center
+  gap: 14
+  padding: 12
+content:
+  - id: pc_unknown
+    kind: progress_circular
+    size: medium
+    a11y: {label: Loading}
+  - id: pc_success
+    kind: progress_circular
+    size: medium
+    value: 100
+    tone: success
+    a11y: {label: Finished}
+  - id: pc_warning
+    kind: progress_circular
+    size: medium
+    value: 60
+    tone: warning
+    a11y: {label: Warming}
+  - id: pc_error
+    kind: progress_circular
+    size: medium
+    value: 25
+    tone: error
+    a11y: {label: Failed}</code></pre></div>
+</section>
+<section class="shot" id="shot-round_hero">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/progress_circular/round_hero.png' | relative_url }}" alt="Hero ring on a round panel: The large ring is the single hero element of a round panel, with the percentage printed in the centre inside the safe square." loading="lazy" width="388" height="388"><figcaption>blueprint-dark theme, 300 x 300 round panel</figcaption></figure>
+<div class="shot-code"><h3>Hero ring on a round panel</h3><p>The large ring is the single hero element of a round panel, with the percentage printed in the centre inside the safe square.</p><pre><code class="language-yaml">container: {padding: 24, justify: center, align: center}
+content:
+  - id: pc_hero
+    kind: progress_circular
+    size: large
+    value: 48
+    tone: accent
+    a11y: {label: Print progress}</code></pre></div>
+</section>
+<section class="shot" id="shot-panel_context">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/progress_circular/panel_context.png' | relative_url }}" alt="Heat-up rings under a heading in a panel: Two rings sit in a tonal panel under a heading, one for the bed and one for the nozzle. Each ring carries its own accessible label and shows its percentage." loading="lazy" width="448" height="508"><figcaption>material-dark theme, 360 x 420 panel</figcaption></figure>
+<div class="shot-code"><h3>Heat-up rings under a heading in a panel</h3><p>Two rings sit in a tonal panel under a heading, one for the bed and one for the nozzle. Each ring carries its own accessible label and shows its percentage.</p><pre><code class="language-yaml">content:
+  - id: pc_panel_heading
+    kind: heading
+    text: Heat-up
+    a11y: {label: Heat-up heading}
+  - id: pc_panel
+    kind: panel
+    variant: tonal
+    padding: small
+    gap: small
+    children:
+      - id: pc_bed
+        kind: progress_circular
+        size: medium
+        value: 55
+        tone: warning
+        a11y: {label: Bed heating}
+      - id: pc_nozzle
+        kind: progress_circular
+        size: medium
+        value: 80
+        tone: success
+        a11y: {label: Nozzle heating}</code></pre></div>
+</section>
+<section class="shot" id="shot-range_and_labels">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/progress_circular/range_and_labels.png' | relative_url }}" alt="Custom range and a fixed label on a temperature ring: The ring uses min 20 and max 260, so value 180 fills about two thirds of it. The centre shows the fixed text Nozzle instead of a percentage, and the small ring beside it hides its label." loading="lazy" width="508" height="258"><figcaption>cyberpunk-dark theme, 420 x 170 panel</figcaption></figure>
+<div class="shot-code"><h3>Custom range and a fixed label on a temperature ring</h3><p>The ring uses min 20 and max 260, so value 180 fills about two thirds of it. The centre shows the fixed text Nozzle instead of a percentage, and the small ring beside it hides its label.</p><pre><code class="language-yaml">container:
+  direction: row
+  align: center
+  justify: center
+  gap: 18
+  padding: 12
+content:
+  - id: pc_nozzle_range
+    kind: progress_circular
+    size: large
+    min: 20
+    max: 260
+    value: 180
+    label: Nozzle
+    tone: warning
+    a11y: {label: Nozzle temperature}
+  - id: pc_small_hidden
+    kind: progress_circular
+    size: small
+    min: 20
+    max: 260
+    value: 120
+    show_label: false
+    a11y: {label: Bed temperature}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/progress_circular/small_viewport.png' | relative_url }}" alt="Two rings on a small 160 by 120 screen: On a small screen the medium ring still prints its percentage, and the small ring without a label fits beside it. Text next to the ring must stay short so it does not crowd the rings." loading="lazy" width="248" height="208"><figcaption>blueprint-dark theme, 160 x 120 panel</figcaption></figure>
+<div class="shot-code"><h3>Two rings on a small 160 by 120 screen</h3><p>On a small screen the medium ring still prints its percentage, and the small ring without a label fits beside it. Text next to the ring must stay short so it does not crowd the rings.</p><pre><code class="language-yaml">container:
+  direction: row
+  align: center
+  justify: center
+  gap: 12
+  padding: 8
+content:
+  - id: pc_small_view
+    kind: progress_circular
+    size: small
+    value: 40
+    show_label: false
+    a11y: {label: Small view progress}
+  - id: pc_medium_view
+    kind: progress_circular
+    size: medium
+    value: 75
+    tone: success
+    a11y: {label: Medium view progress}</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_stack">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/progress_circular/portrait_stack.png' | relative_url }}" alt="Stacked rings on a portrait screen with status text: On a tall portrait screen the rings stack in one column, each with a text heading. The unknown spinner shows a quarter arc beside a ring that has a known value." loading="lazy" width="348" height="568"><figcaption>light theme, 260 x 480 panel</figcaption></figure>
+<div class="shot-code"><h3>Stacked rings on a portrait screen with status text</h3><p>On a tall portrait screen the rings stack in one column, each with a text heading. The unknown spinner shows a quarter arc beside a ring that has a known value.</p><pre><code class="language-yaml">container:
+  direction: column
+  align: center
+  justify: start
+  gap: 14
+  padding: 16
+content:
+  - id: pc_portrait_heading
+    kind: heading
+    text: Job status
+    a11y: {label: Job status heading}
+  - id: pc_portrait_print
+    kind: progress_circular
+    size: large
+    value: 58
+    label: Printing
+    tone: accent
+    a11y: {label: Print progress}
+  - id: pc_portrait_spin
+    kind: progress_circular
+    size: medium
+    a11y: {label: Waiting for host}</code></pre></div>
+</section>
+</div>
+{% raw %}
+
 ## Props
 
 | Prop | Type | Default | Bindable | Description |

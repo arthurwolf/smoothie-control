@@ -116,11 +116,15 @@ JsonValue live_root(const LiveData &data) {
 }
 void OnlineServices::live_enabled(bool enabled) {
     std::lock_guard<std::mutex> lock(mutex_);
+    if (enabled == live_enabled_) return;
     live_enabled_ = enabled;
+    ++live_revision_;
+    if (!enabled) live_state_locked(LiveData::State::idle);
 }
 void OnlineServices::request_public_ip() {
-    const bool connected = network_.status().state == NetworkStatus::State::connected;
-    const auto generation = network_.ip_generation();
+    const auto link = network_.link();
+    const bool connected = link.state == NetworkStatus::State::connected;
+    const auto generation = link.generation;
     std::lock_guard<std::mutex> lock(mutex_);
     ++ip_test_request_;
     ip_test_generation_ = generation;
@@ -134,16 +138,15 @@ LiveData OnlineServices::live() const {
     std::lock_guard<std::mutex> lock(mutex_);
     return live_;
 }
-void OnlineServices::set_live(const std::function<void(LiveData &)> &change) {
-    std::lock_guard<std::mutex> lock(mutex_);
-    const auto before = live_;
-    change(live_);
-    if (live_.state != before.state || live_.has_data != before.has_data || live_.updated_ms != before.updated_ms)
-        live_dirty_.store(true);
+void OnlineServices::live_state_locked(LiveData::State state) {
+    if (live_.state == state) return;
+    live_.state = state;
+    live_dirty_.store(true);
 }
 void OnlineServices::tick(uint64_t now) {
-    const auto status = network_.status();
-    const auto generation = network_.ip_generation();
+    const auto status = network_.link();
+    const auto generation = status.generation;
+    uint32_t revision;
     bool live_wanted = false;
     bool ip_pending = false;
     uint32_t ip_request = 0;
@@ -165,13 +168,15 @@ void OnlineServices::tick(uint64_t now) {
         ip_pending = ip_test_pending_;
         ip_request = ip_test_request_;
         live_wanted = live_enabled_;
+        revision = live_revision_;
         probed = probed_generation_;
         next_probe = next_probe_;
         next_live = next_live_;
     }
     if (in_flight_.load()) return;
     if (status.state != NetworkStatus::State::connected) {
-        set_live([](LiveData &data) { data.state = LiveData::State::idle; });
+        std::lock_guard<std::mutex> lock(mutex_);
+        live_state_locked(LiveData::State::idle);
         return;
     }
     if (ip_pending) {
@@ -195,25 +200,40 @@ void OnlineServices::tick(uint64_t now) {
     if (generation != probed || now >= next_probe) {
         in_flight_.store(true);
         if (generation != probed && status.internet == NetworkStatus::Internet::unknown)
-            network_.set_internet(NetworkStatus::Internet::checking);
+            network_.set_internet(NetworkStatus::Internet::checking, generation);
         if (!submit_([this, generation] { run_probe(generation); }))
             in_flight_.store(false);
         return;
     }
     if (status.internet != NetworkStatus::Internet::online || !live_wanted) {
-        set_live([](LiveData &data) { data.state = LiveData::State::idle; });
+        std::lock_guard<std::mutex> lock(mutex_);
+        live_state_locked(LiveData::State::idle);
         return;
     }
     if (now >= next_live) {
         in_flight_.store(true);
-        if (!submit_([this] { run_live(); }))
+        if (!submit_([this, generation, revision] { run_live(generation, revision); }))
             in_flight_.store(false);
     }
 }
 void OnlineServices::run_public_ip(uint32_t request, uint32_t generation) {
+    ScopeExit finish([this] { in_flight_.store(false); });
+    {
+        std::lock_guard<std::mutex> lock(mutex_);
+        if (request != ip_test_request_) return;
+    }
+    if (!network_.link().current(generation)) {
+        std::lock_guard<std::mutex> lock(mutex_);
+        if (request == ip_test_request_) {
+            live_.ip_test = LiveData::IpTest::failure;
+            live_.ip_test_error = "Connection changed";
+            live_dirty_.store(true);
+        }
+        return;
+    }
     const auto reply = get_(public_ip_url);
     const auto ip = reply.status.ok() && reply.code == 200 ? parse_public_ipv4(reply.body) : std::nullopt;
-    const bool same_link = network_.status().state == NetworkStatus::State::connected && network_.ip_generation() == generation;
+    const bool same_link = network_.link().current(generation);
     {
         std::lock_guard<std::mutex> lock(mutex_);
         if (request == ip_test_request_) {
@@ -226,53 +246,67 @@ void OnlineServices::run_public_ip(uint32_t request, uint32_t generation) {
             live_dirty_.store(true);
         }
     }
-    in_flight_.store(false);
 }
 void OnlineServices::run_probe(uint32_t generation) {
+    ScopeExit finish([this] { in_flight_.store(false); });
+    if (!network_.link().current(generation)) return;
     const auto reply = get_(probe_url);
-    // A captive portal answers 200 or 302: only the 204 proves unfiltered internet.
     const bool online = reply.status.ok() && reply.code == 204;
-    // Ignore the result when the link was lost or renewed while the request ran.
-    if (network_.status().state == NetworkStatus::State::connected && network_.ip_generation() == generation)
-        network_.set_internet(online ? NetworkStatus::Internet::online : NetworkStatus::Internet::offline);
+    // Apply the answer and check the generation under the same radio lock.
+    if (!network_.set_internet(online ? NetworkStatus::Internet::online : NetworkStatus::Internet::offline,
+                               generation)) return;
+    std::lock_guard<std::mutex> lock(mutex_);
+    probed_generation_ = generation;
+    next_probe_ = now_ms() + probe_interval_ms;
+    if (online && !live_.has_data) next_live_ = 0;
+}
+void OnlineServices::run_live(uint32_t generation, uint32_t revision) {
+    ScopeExit finish([this] { in_flight_.store(false); });
+    const auto current = [&] {
+        const auto link = network_.link();
+        return link.current(generation) && link.internet == NetworkStatus::Internet::online;
+    };
+    if (!current()) return;
     {
         std::lock_guard<std::mutex> lock(mutex_);
-        probed_generation_ = generation;
-        next_probe_ = now_ms() + probe_interval_ms;
-        if (online && !live_.has_data)
-            next_live_ = 0;
+        if (!live_enabled_ || live_revision_ != revision) return;
+        if (!live_.has_data) live_state_locked(LiveData::State::loading);
     }
-    in_flight_.store(false);
-}
-void OnlineServices::run_live() {
-    set_live([](LiveData &data) { if (!data.has_data) data.state = LiveData::State::loading; });
-    const auto position_reply = get_(iss_url);
-    const auto position = position_reply.status.ok() && position_reply.code == 200 ? parse_iss_position(position_reply.body) : std::nullopt;
+    std::optional<IssPosition> position;
+    {
+        const auto reply = get_(iss_url);
+        if (reply.status.ok() && reply.code == 200) position = parse_iss_position(reply.body);
+    }
     std::optional<Astros> crew;
-    if (position) {
-        const auto crew_reply = get_(astros_url);
-        if (crew_reply.status.ok() && crew_reply.code == 200)
-            crew = parse_astros(crew_reply.body);
+    if (position && current()) {
+        {
+            std::lock_guard<std::mutex> lock(mutex_);
+            if (!live_enabled_ || live_revision_ != revision) return;
+        }
+        const auto reply = get_(astros_url);
+        if (reply.status.ok() && reply.code == 200) crew = parse_astros(reply.body);
     }
     const auto finished = now_ms();
-    set_live([&](LiveData &data) {
-        if (!position || !crew) {
-            data.state = LiveData::State::error;
-            return;
-        }
-        data.state = LiveData::State::ok;
-        data.has_data = true;
-        data.iss_lat = position->lat;
-        data.iss_lon = position->lon;
-        data.iss_time = position->time;
-        data.people_in_space = crew->people;
-        data.craft_count = crew->crafts;
-        data.updated_ms = finished;
-    });
-    {
-        std::lock_guard<std::mutex> lock(mutex_);
-        next_live_ = finished + live_interval_ms;
+    const bool same_link = current();
+    std::lock_guard<std::mutex> lock(mutex_);
+    if (!live_enabled_ || live_revision_ != revision) return;
+    if (!same_link) {
+        live_state_locked(LiveData::State::idle);
+        return;
     }
-    in_flight_.store(false);
+    next_live_ = finished + live_interval_ms;
+    if (!position || !crew) {
+        live_state_locked(LiveData::State::error);
+        return;
+    }
+    live_.state = LiveData::State::ok;
+    live_.has_data = true;
+    live_.iss_lat = position->lat;
+    live_.iss_lon = position->lon;
+    live_.iss_time = position->time;
+    live_.people_in_space = crew->people;
+    live_.craft_count = crew->crafts;
+    live_.updated_ms = finished;
+    live_dirty_.store(true);
 }
 } // namespace smoothie_control::platform

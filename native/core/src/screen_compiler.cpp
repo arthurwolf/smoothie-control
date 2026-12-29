@@ -86,6 +86,27 @@ public:
             h.dependencies = dependency_list();
             h.links = links_of(screen.value);
             pack = encode_pack(h, screen.value);
+            if (prune_viewport() && pack.size() > in_.limits.max_document_bytes &&
+                (!screen.value.frame || *screen.value.frame == "none")) {
+                // Fixed panels can match both a general layout and a dedicated
+                // rail. Drop only roots that can never win on this viewport.
+                // Keep indices, validated bindings, defaults and link metadata.
+                auto& variants = screen.value.variants;
+                bool reduced = false;
+                for (auto& candidate : variants) {
+                    if (candidate.root.id.empty()) continue;
+                    for (const auto& other : variants) {
+                        if (other.root.id.empty() || !detail::variant_fits(other, in_.target)) continue;
+                        if (other.priority < candidate.priority ||
+                            (other.priority == candidate.priority && &other >= &candidate)) continue;
+                        if (other.when && other.when != candidate.when) continue;
+                        candidate.root = NodeDefinition{};
+                        reduced = true;
+                        break;
+                    }
+                }
+                if (reduced) pack = encode_pack(h, screen.value);
+            }
         }
         if (pack.empty()) { fail(in_.source_path, "internal_encode", "The pack encoder rejected the compiled definition"); return finish(out); }
         out.pack = std::move(pack);

@@ -181,6 +181,39 @@ void missing_local_callback_leaves_standalone_selectable() {
     CHECK(choose_interface(entries, std::string("sd:laser")) == "sd:laser");
     fs::remove_all(sd);
 }
+void grouped_requirements_observe_directories_and_changes() {
+    const auto sd = make_root();
+    const auto src = sd / "data/screens/src";
+    interface_folder(sd, "laser", kPackage +
+        "required_content: [shared/z.yaml, shared/a.yaml, shared/c.yaml, shared/b.yaml, x.yaml, z.yaml, a.yaml, b.yaml]\n");
+    for (const auto* name : {"shared/z.yaml", "shared/a.yaml", "shared/c.yaml", "shared/b.yaml",
+                             "laser/x.yaml", "laser/z.yaml", "laser/a.yaml", "laser/b.yaml"})
+        put(src / name, "id: screen\n");
+    ContentFiles files(sd.string(), "");
+    const auto inspect = [&] { return InterfaceCatalogue().inspect(files, ContentRoot::sd, "laser"); };
+    CHECK(inspect().valid());
+    CHECK(inspect().metadata.required_content.size() == 8);
+    std::vector<InterfaceEntry> entries;
+    CHECK(InterfaceCatalogue().scan(files, entries).ok());
+    CHECK(entries.size() == 1 && entries.front().valid() && entries.front().metadata.required_content.capacity() == 0);
+    fs::remove(src / "shared/z.yaml");
+    fs::create_directory(src / "shared/z.yaml");
+    fs::remove(src / "shared/a.yaml");
+    CHECK(inspect().error.message == "Required content shared/z.yaml not found");
+    fs::remove(src / "shared/z.yaml");
+    put(src / "shared/z.yaml", "id: z\n");
+    CHECK(inspect().error.message == "Required content shared/a.yaml not found");
+    put(src / "shared/a.yaml", "id: a\n");
+    fs::remove(src / "laser/z.yaml");
+    CHECK(inspect().error.message == "Required content z.yaml not found");
+    put(src / "laser/z.yaml", "id: z\n");
+    CHECK(inspect().valid());
+    fs::remove(src / "laser/home.yaml");
+    fs::create_directory(src / "laser/home.yaml");
+    CHECK(inspect().error.code == "entry_screen_missing");
+    fs::remove_all(sd);
+}
+
 void boot_candidates_order_and_pending_switch() {
     const auto sd = make_root();
     const auto flash = make_root();
@@ -323,6 +356,60 @@ void replace_source_restores_backup_on_failure_when_requested() {
     CHECK(text_of(root / "data/screens/src/cnc/home.yaml") == replacement);
     fs::remove_all(root);
 }
+void concurrent_edits_win_during_backup_and_rollback() {
+    using smoothie_control::Bytes;
+    const auto root = make_root();
+    ContentFiles files(root.string(), "");
+    const ContentPath target{ContentRoot::sd, "data/screens/src/cnc/home.yaml"};
+    const auto source = root / target.relative;
+    put(source, kEditScreen);
+    const Bytes previous(kEditScreen.begin(), kEditScreen.end());
+    const Bytes candidate{'n', 'e', 'w'};
+    Operation save({44, 1}, UINT64_MAX);
+    const auto during = files.subscribe([&](const ChangeEvent& event) {
+        if (event.kind == ChangeKind::written && event.path.relative == target.relative + ".bak")
+            put(source, "external edit");
+    });
+    ContentEditService editor(files, smoothie_control::Limits{}, nullptr);
+    const auto result = editor.publish_customization(target, previous, candidate, save);
+    CHECK(!result.ok && result.error.code == "edit_conflict");
+    CHECK(text_of(source) == "external edit");
+    CHECK(text_of(source.string() + ".bak") == kEditScreen);
+    files.unsubscribe(during);
+
+    Operation stale({44, 2}, UINT64_MAX);
+    put(source.string() + ".bak", "keep backup");
+    const auto conflict = editor.publish_customization(target, previous, candidate, stale);
+    CHECK(!conflict.ok && conflict.error.code == "edit_conflict");
+    CHECK(text_of(source.string() + ".bak") == "keep backup");
+
+    ContentEditService failing(files, smoothie_control::Limits{}, nullptr, [&](const ContentPath&, Operation&) {
+        put(source, "newer edit");
+        return Status::failure("compile_failed", "injected");
+    });
+    Operation rollback({44, 3}, UINT64_MAX);
+    const auto restored = failing.replace_source(target, candidate, ChangeOrigin::llm, true, rollback);
+    CHECK(!restored.ok && restored.error.code == "edit_conflict");
+    CHECK(text_of(source) == "newer edit" && text_of(source.string() + ".bak") == "external edit");
+    fs::remove_all(root);
+}
+
+void cancelled_after_backup_does_not_publish() {
+    const auto root = make_root();
+    const ContentPath target{ContentRoot::sd, "data/screens/src/cnc/home.yaml"};
+    put(root / target.relative, kEditScreen);
+    ContentFiles files(root.string(), "");
+    Operation save({44, 4}, UINT64_MAX);
+    files.subscribe([&](const ChangeEvent& event) {
+        if (event.kind == ChangeKind::written && event.path.relative == target.relative + ".bak") CHECK(save.cancel());
+    });
+    ContentEditService editor(files, smoothie_control::Limits{}, nullptr);
+    const auto result = editor.customize(target, increment(0.25), save);
+    CHECK(!result.ok && result.error.code == "cancelled");
+    CHECK(text_of(root / target.relative) == kEditScreen);
+    fs::remove_all(root);
+}
+
 void unchanged_customization_writes_nothing() {
     const auto root = make_root();
     put(root / "data/screens/src/cnc/home.yaml", kEditScreen);
@@ -558,6 +645,7 @@ int main() {
     paths_resolve_to_folder_or_shared_library();
     shared_entry_screen_is_found_in_the_library();
     missing_local_callback_leaves_standalone_selectable();
+    grouped_requirements_observe_directories_and_changes();
     boot_candidates_order_and_pending_switch();
     lists_valid_folders_sorted();
     legacy_files_list_is_ignored_with_warning();
@@ -570,6 +658,8 @@ int main() {
     customize_writes_backup_then_source();
     customize_uses_the_customizer_hook();
     replace_source_restores_backup_on_failure_when_requested();
+    concurrent_edits_win_during_backup_and_rollback();
+    cancelled_after_backup_does_not_publish();
     unchanged_customization_writes_nothing();
     parameter_override_round_trip();
     if (failures) {

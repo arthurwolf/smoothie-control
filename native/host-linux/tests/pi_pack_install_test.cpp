@@ -1,0 +1,132 @@
+#include "../src/pi_pack_install.hpp"
+#include <cassert>
+#include <filesystem>
+#include <fstream>
+#include <iostream>
+
+using namespace smoothie_control::linux_host;
+namespace fs = std::filesystem;
+
+int main(int argc, char** argv) {
+    if (argc != 2 || !fs::create_directory(argv[1])) return 64;
+    using namespace std::chrono_literals;
+    const auto reviewed = PiPackInstall::Clock::now();
+    assert(!PiPackInstall::fresh(reviewed, reviewed, reviewed + 1s));
+    assert(!PiPackInstall::fresh(reviewed, reviewed + 3s, reviewed + 1s));
+    assert(PiPackInstall::fresh(reviewed, reviewed + 1ms, reviewed + 1s));
+    assert(!PiPackInstall::fresh(reviewed, reviewed + 1s, reviewed + 60s));
+    PiControlActivation press;
+    smoothie_control::InputEvent input;
+    using Kind = smoothie_control::InputEvent::Kind;
+    using Source = smoothie_control::InputEvent::Source;
+    input.kind = Kind::pointer_down;
+    input.source = Source::touch;
+    press.observe(input, reviewed);
+    press.presented(reviewed + 1ms);
+    input.kind = Kind::pointer_up;
+    press.observe(input, reviewed + 2ms);
+    assert(!press.consume(reviewed + 2ms));
+    input.kind = Kind::pointer_down;
+    press.observe(input, reviewed + 3ms);
+    input.kind = Kind::pointer_cancel;
+    press.observe(input, {});
+    input.kind = Kind::pointer_up;
+    press.observe(input, reviewed + 4ms);
+    assert(!press.consume(reviewed + 4ms));
+    input.kind = Kind::pointer_down;
+    press.observe(input, reviewed + 5ms);
+    input.kind = Kind::pointer_up;
+    press.observe(input, reviewed + 6ms);
+    assert(press.consume(reviewed + 6ms));
+    assert(!press.consume(reviewed + 6ms));
+    input.kind = Kind::activate;
+    input.source = Source::keyboard;
+    press.observe(input, {});
+    assert(!press.consume(reviewed + 7ms));
+    input.repeat = true;
+    press.observe(input, reviewed + 8ms);
+    assert(!press.consume(reviewed + 8ms));
+    input.repeat = false;
+    press.observe(input, reviewed + 9ms);
+    assert(press.consume(reviewed + 9ms));
+    const fs::path root(argv[1]);
+    const auto screens = root / "data/screens";
+    const auto installed = screens / "src";
+    const auto incoming = screens / "incoming";
+    const auto pack = incoming / "workshop";
+    fs::create_directories(installed / "original");
+    fs::create_directories(pack);
+    const auto selection = root / "interface";
+    std::ofstream(selection) << "v2:sd:original\n";
+    std::atomic_bool canceled{false};
+    auto review = [&] { return inspect_pi_pack(root, {}, canceled); };
+    auto install = [&](const PiPackOffer& offer) { return inspect_pi_pack(root, offer, canceled); };
+    const char* home = "schema_version: '0.1'\nid: workshop\nroot: {kind: text, id: name, text: Ready}\n";
+    const char* declaration = "schema_version: '0.1'\npackage_id: workshop\npackage_version: '1.0.0'\nentry_screen: home.yaml\n";
+    assert(!review().offer);
+    std::ofstream(pack / "interface.yaml") << "schema_version: '0.1'\nid: workshop\ntitle: Workshop\ndescription: Trial\n";
+    std::ofstream(pack / "package.yaml") << declaration;
+    std::ofstream(pack / "home.yaml") << "not a screen";
+    assert(!review().offer);
+    std::ofstream(pack / "home.yaml") << home;
+    std::ofstream(pack / "home.yaml", std::ios::app)
+        << "on_enter: [{kind: set_setting, key: display.brightness, value: 5}]\n";
+    assert(!review().offer);
+    std::ofstream(pack / "home.yaml") << home;
+    const auto first = review();
+    // Same three files as the computer-side preparation test.
+    assert(first.offer && first.offer->files == 3 && first.offer->bytes == 239);
+    assert(first.offer->digest == "90fa610b8fb181656f6d9af638af71aee9657d2d7c5f92f4b4d4099067fddf1e");
+    assert(fs::exists(pack) && !fs::exists(installed / "workshop"));
+    std::ofstream(pack / "home.yaml", std::ios::app) << "# changed since review\n";
+    assert(!install(*first.offer).published && fs::exists(pack));
+    std::ofstream(pack / "home.yaml") << home;
+    std::ofstream(pack / "package.yaml") << declaration << "required_content: [missing.yaml]\n";
+    assert(!review().offer);
+    std::ofstream(pack / "package.yaml") << declaration << "plugins: [{id: foo, wasm_path: foo.wasm, permissions: [scene]}]\n";
+    assert(!review().offer);
+    std::ofstream(pack / "package.yaml") << declaration;
+    std::ofstream(pack / "guest.wasm") << "file";
+    assert(!review().offer);
+    fs::remove(pack / "guest.wasm");
+    fs::create_symlink(selection, pack / "other.yaml");
+    assert(!review().offer);
+    fs::remove(pack / "other.yaml");
+    fs::create_hard_link(selection, pack / "other.yaml");
+    assert(!review().offer);
+    fs::remove(pack / "other.yaml");
+    assert(::mkfifo((pack / "pipe").c_str(), 0600) == 0);
+    assert(!review().offer);
+    fs::remove(pack / "pipe");
+    fs::create_directory(incoming / "second");
+    assert(!review().offer);
+    fs::remove(incoming / "second");
+    canceled.store(true);
+    assert(!install(*first.offer).published && fs::exists(pack));
+    canceled.store(false);
+    fs::create_directory(installed / "workshop");
+    assert(!install(*first.offer).published && fs::exists(pack));
+    fs::remove(installed / "workshop");
+    // Keep the reviewed leaves and bytes, but replace their common parent.
+    const auto detached = root / "detached";
+    fs::rename(screens, detached);
+    fs::create_directory(screens);
+    fs::rename(detached / "src", installed);
+    fs::rename(detached / "incoming", incoming);
+    assert(!install(*first.offer).published && fs::exists(pack));
+    const auto rechecked = review();
+    assert(rechecked.offer && rechecked.offer->digest == first.offer->digest);
+    fs::rename(pack, root / "moved");
+    fs::copy(root / "moved", pack, fs::copy_options::recursive);
+    assert(!install(*rechecked.offer).published);
+    const auto latest = review();
+    assert(latest.offer && latest.offer->digest == first.offer->digest);
+    assert(install(*latest.offer).published);
+    assert(fs::exists(installed / "workshop/home.yaml") && !fs::exists(pack));
+    assert(!install(*latest.offer).published);
+    assert(fs::is_directory(installed / "original"));
+    std::string choice;
+    std::getline(std::ifstream(selection), choice);
+    assert(choice == "v2:sd:original");
+    std::cout << R"({"type":"result","suite":"pi-pack-install","status":"passed"})" << '\n';
+}

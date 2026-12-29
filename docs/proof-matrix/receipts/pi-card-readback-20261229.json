@@ -1,0 +1,32 @@
+{
+  "schema": "proof-receipt/v1",
+  "id": "pi-card-readback-20261229",
+  "case": "control.pi.installation.readback",
+  "fixture": "pi-readback-v1",
+  "scope": "source",
+  "criterion": "Compare the raw factory extent in a regular card copy before first boot. Reject corruption, partial sectors and file replacement. Report any unchecked tail.",
+  "run": "2026-12-29 Linux one-core fallback, Python test_update.py",
+  "recorded_at": "2026-12-29T02:41:33.189498+00:00",
+  "revision": "8e1fc1463845f5a5668daa292bcba664aea987e9ef28c217dd59ace89ae73577",
+  "inputs": {
+    "distribution/pi-image/verify_image.py": "c9f93b1bf0ce3e5e5a245b82e66fdbc393d6c9dbeb943a47d3555eef58f3c20d",
+    "distribution/pi-image/test_update.py": "f19a7fc1b7dd8d9190d9435945b2bbe58f0d4e22110c5c622d700638050440c9",
+    "distribution/pi-image/prepare_update.py": "f039fa8f1346d294b0c2a348b259300511b30adc55dd2325f8cb1aef557fc616"
+  },
+  "outcome": "passed",
+  "summary": "Raw file checked against each archive. Replaced copy, short sector and mismatched bytes rejected. 512 extra bytes reported separately.",
+  "evidence": [
+    {
+      "path": "docs/proof-matrix/pi-readback-20261229.json",
+      "sha256": "8e1fc1463845f5a5668daa292bcba664aea987e9ef28c217dd59ace89ae73577",
+      "label": "Offline installation and update tests"
+    }
+  ],
+  "assertions": [
+    {
+      "check": "Compare the raw factory extent in a regular card copy before first boot. Reject corruption, partial sectors and file replacement. Report any unchecked tail.",
+      "observed": "Raw file checked against each archive. Replaced copy, short sector and mismatched bytes rejected. 512 extra bytes reported separately.",
+      "result": "met"
+    }
+  ]
+}

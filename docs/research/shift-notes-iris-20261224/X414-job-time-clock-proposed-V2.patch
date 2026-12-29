@@ -1,0 +1,238 @@
+--- a/examples/interface-sets/universal-small/live-job-time.yaml
++++ b/examples/interface-sets/universal-small/live-job-time.yaml
+@@ -95,7 +95,7 @@
+                         foreground: foreground
+                         background: transparent
+                       bindings:
+-                        text: '(machine.job.elapsed_s.validity ?? "unknown") == "stale" ? "Stale" : (machine.job.elapsed_s.validity ?? "unknown") == "known" && (machine.job.elapsed_s.unit ?? "") == "second" && (machine.job.elapsed_s.value ?? -1) >= 0 ? concat(text(floor(machine.job.elapsed_s.value / 60)), "m ", mod(floor(machine.job.elapsed_s.value), 60) < 10 ? "0" : "", text(mod(floor(machine.job.elapsed_s.value), 60)), "s") : "No reading"'
++                        text: '(machine.job.elapsed_s.validity ?? "unknown") == "stale" ? "Stale" : (machine.job.elapsed_s.validity ?? "unknown") == "known" && (machine.job.elapsed_s.unit ?? "") == "second" && (machine.job.elapsed_s.value ?? -1) >= 0 ? (machine.job.elapsed_s.value >= 3600 ? concat(text(floor(machine.job.elapsed_s.value / 3600)), ":", floor(mod(floor(machine.job.elapsed_s.value), 3600) / 60) < 10 ? "0" : "", text(floor(mod(floor(machine.job.elapsed_s.value), 3600) / 60)), ":", mod(floor(machine.job.elapsed_s.value), 60) < 10 ? "0" : "", text(mod(floor(machine.job.elapsed_s.value), 60))) : concat(text(floor(machine.job.elapsed_s.value / 60)), "m ", mod(floor(machine.job.elapsed_s.value), 60) < 10 ? "0" : "", text(mod(floor(machine.job.elapsed_s.value), 60)), "s")) : "No reading"'
+                       id: n9
+                       max_lines: 1
+                       overflow: ellipsis
+@@ -140,7 +140,7 @@
+                         foreground: foreground
+                         background: transparent
+                       bindings:
+-                        text: '(machine.job.remaining_s.validity ?? "unknown") == "stale" ? "Stale" : (machine.job.remaining_s.validity ?? "unknown") == "known" && (machine.job.remaining_s.unit ?? "") == "second" && (machine.job.remaining_s.value ?? -1) >= 0 ? concat(text(floor(machine.job.remaining_s.value / 60)), "m ", mod(floor(machine.job.remaining_s.value), 60) < 10 ? "0" : "", text(mod(floor(machine.job.remaining_s.value), 60)), "s") : "No reading"'
++                        text: '(machine.job.remaining_s.validity ?? "unknown") == "stale" ? "Stale" : (machine.job.remaining_s.validity ?? "unknown") == "known" && (machine.job.remaining_s.unit ?? "") == "second" && (machine.job.remaining_s.value ?? -1) >= 0 ? (machine.job.remaining_s.value >= 3600 ? concat(text(floor(machine.job.remaining_s.value / 3600)), ":", floor(mod(floor(machine.job.remaining_s.value), 3600) / 60) < 10 ? "0" : "", text(floor(mod(floor(machine.job.remaining_s.value), 3600) / 60)), ":", mod(floor(machine.job.remaining_s.value), 60) < 10 ? "0" : "", text(mod(floor(machine.job.remaining_s.value), 60))) : concat(text(floor(machine.job.remaining_s.value / 60)), "m ", mod(floor(machine.job.remaining_s.value), 60) < 10 ? "0" : "", text(mod(floor(machine.job.remaining_s.value), 60)), "s")) : "No reading"'
+                       id: n12
+                       max_lines: 1
+                       overflow: ellipsis
+@@ -485,7 +485,7 @@
+                             foreground: foreground
+                             background: transparent
+                           bindings:
+-                            text: '(machine.job.elapsed_s.validity ?? "unknown") == "stale" ? "Stale" : (machine.job.elapsed_s.validity ?? "unknown") == "known" && (machine.job.elapsed_s.unit ?? "") == "second" && (machine.job.elapsed_s.value ?? -1) >= 0 ? concat(text(floor(machine.job.elapsed_s.value / 60)), "m ", mod(floor(machine.job.elapsed_s.value), 60) < 10 ? "0" : "", text(mod(floor(machine.job.elapsed_s.value), 60)), "s") : "No reading"'
++                            text: '(machine.job.elapsed_s.validity ?? "unknown") == "stale" ? "Stale" : (machine.job.elapsed_s.validity ?? "unknown") == "known" && (machine.job.elapsed_s.unit ?? "") == "second" && (machine.job.elapsed_s.value ?? -1) >= 0 ? (machine.job.elapsed_s.value >= 3600 ? concat(text(floor(machine.job.elapsed_s.value / 3600)), ":", floor(mod(floor(machine.job.elapsed_s.value), 3600) / 60) < 10 ? "0" : "", text(floor(mod(floor(machine.job.elapsed_s.value), 3600) / 60)), ":", mod(floor(machine.job.elapsed_s.value), 60) < 10 ? "0" : "", text(mod(floor(machine.job.elapsed_s.value), 60))) : concat(text(floor(machine.job.elapsed_s.value / 60)), "m ", mod(floor(machine.job.elapsed_s.value), 60) < 10 ? "0" : "", text(mod(floor(machine.job.elapsed_s.value), 60)), "s")) : "No reading"'
+                           id: n9
+                           max_lines: 1
+                           overflow: ellipsis
+@@ -529,7 +529,7 @@
+                             foreground: foreground
+                             background: transparent
+                           bindings:
+-                            text: '(machine.job.remaining_s.validity ?? "unknown") == "stale" ? "Stale" : (machine.job.remaining_s.validity ?? "unknown") == "known" && (machine.job.remaining_s.unit ?? "") == "second" && (machine.job.remaining_s.value ?? -1) >= 0 ? concat(text(floor(machine.job.remaining_s.value / 60)), "m ", mod(floor(machine.job.remaining_s.value), 60) < 10 ? "0" : "", text(mod(floor(machine.job.remaining_s.value), 60)), "s") : "No reading"'
++                            text: '(machine.job.remaining_s.validity ?? "unknown") == "stale" ? "Stale" : (machine.job.remaining_s.validity ?? "unknown") == "known" && (machine.job.remaining_s.unit ?? "") == "second" && (machine.job.remaining_s.value ?? -1) >= 0 ? (machine.job.remaining_s.value >= 3600 ? concat(text(floor(machine.job.remaining_s.value / 3600)), ":", floor(mod(floor(machine.job.remaining_s.value), 3600) / 60) < 10 ? "0" : "", text(floor(mod(floor(machine.job.remaining_s.value), 3600) / 60)), ":", mod(floor(machine.job.remaining_s.value), 60) < 10 ? "0" : "", text(mod(floor(machine.job.remaining_s.value), 60))) : concat(text(floor(machine.job.remaining_s.value / 60)), "m ", mod(floor(machine.job.remaining_s.value), 60) < 10 ? "0" : "", text(mod(floor(machine.job.remaining_s.value), 60)), "s")) : "No reading"'
+                           id: n12
+                           max_lines: 1
+                           overflow: ellipsis
+@@ -867,7 +867,7 @@
+                             foreground: foreground
+                             background: transparent
+                           bindings:
+-                            text: '(machine.job.elapsed_s.validity ?? "unknown") == "stale" ? "Stale" : (machine.job.elapsed_s.validity ?? "unknown") == "known" && (machine.job.elapsed_s.unit ?? "") == "second" && (machine.job.elapsed_s.value ?? -1) >= 0 ? concat(text(floor(machine.job.elapsed_s.value / 60)), "m ", mod(floor(machine.job.elapsed_s.value), 60) < 10 ? "0" : "", text(mod(floor(machine.job.elapsed_s.value), 60)), "s") : "No reading"'
++                            text: '(machine.job.elapsed_s.validity ?? "unknown") == "stale" ? "Stale" : (machine.job.elapsed_s.validity ?? "unknown") == "known" && (machine.job.elapsed_s.unit ?? "") == "second" && (machine.job.elapsed_s.value ?? -1) >= 0 ? (machine.job.elapsed_s.value >= 3600 ? concat(text(floor(machine.job.elapsed_s.value / 3600)), ":", floor(mod(floor(machine.job.elapsed_s.value), 3600) / 60) < 10 ? "0" : "", text(floor(mod(floor(machine.job.elapsed_s.value), 3600) / 60)), ":", mod(floor(machine.job.elapsed_s.value), 60) < 10 ? "0" : "", text(mod(floor(machine.job.elapsed_s.value), 60))) : concat(text(floor(machine.job.elapsed_s.value / 60)), "m ", mod(floor(machine.job.elapsed_s.value), 60) < 10 ? "0" : "", text(mod(floor(machine.job.elapsed_s.value), 60)), "s")) : "No reading"'
+                           id: n9
+                           max_lines: 1
+                           overflow: ellipsis
+@@ -912,7 +912,7 @@
+                             foreground: foreground
+                             background: transparent
+                           bindings:
+-                            text: '(machine.job.remaining_s.validity ?? "unknown") == "stale" ? "Stale" : (machine.job.remaining_s.validity ?? "unknown") == "known" && (machine.job.remaining_s.unit ?? "") == "second" && (machine.job.remaining_s.value ?? -1) >= 0 ? concat(text(floor(machine.job.remaining_s.value / 60)), "m ", mod(floor(machine.job.remaining_s.value), 60) < 10 ? "0" : "", text(mod(floor(machine.job.remaining_s.value), 60)), "s") : "No reading"'
++                            text: '(machine.job.remaining_s.validity ?? "unknown") == "stale" ? "Stale" : (machine.job.remaining_s.validity ?? "unknown") == "known" && (machine.job.remaining_s.unit ?? "") == "second" && (machine.job.remaining_s.value ?? -1) >= 0 ? (machine.job.remaining_s.value >= 3600 ? concat(text(floor(machine.job.remaining_s.value / 3600)), ":", floor(mod(floor(machine.job.remaining_s.value), 3600) / 60) < 10 ? "0" : "", text(floor(mod(floor(machine.job.remaining_s.value), 3600) / 60)), ":", mod(floor(machine.job.remaining_s.value), 60) < 10 ? "0" : "", text(mod(floor(machine.job.remaining_s.value), 60))) : concat(text(floor(machine.job.remaining_s.value / 60)), "m ", mod(floor(machine.job.remaining_s.value), 60) < 10 ? "0" : "", text(mod(floor(machine.job.remaining_s.value), 60)), "s")) : "No reading"'
+                           id: n12
+                           max_lines: 1
+                           overflow: ellipsis
+@@ -1230,6 +1230,9 @@
+                           layout:
+                             height: auto
+                             shrink: 0
++                            grow: 1
++                            basis: 0
++                            min_width: 0
+                           style:
+                             text_role: caption
+                             foreground: muted
+@@ -1244,18 +1247,23 @@
+                           layout:
+                             height: auto
+                             shrink: 0
+-                          style:
+-                            text_role: body
++                            grow: 1
++                            basis: 0
++                            min_width: 0
++                          style:
++                            text_role: caption
+                             foreground: foreground
+                             background: transparent
+                           bindings:
+-                            text: '(machine.job.elapsed_s.validity ?? "unknown") == "stale" ? "Stale" : (machine.job.elapsed_s.validity ?? "unknown") == "known" && (machine.job.elapsed_s.unit ?? "") == "second" && (machine.job.elapsed_s.value ?? -1) >= 0 ? concat(text(floor(machine.job.elapsed_s.value / 60)), "m ", mod(floor(machine.job.elapsed_s.value), 60) < 10 ? "0" : "", text(mod(floor(machine.job.elapsed_s.value), 60)), "s") : "No reading"'
++                            text: '(machine.job.elapsed_s.validity ?? "unknown") == "stale" ? "Stale" : (machine.job.elapsed_s.validity ?? "unknown") == "known" && (machine.job.elapsed_s.unit ?? "") == "second" && (machine.job.elapsed_s.value ?? -1) >= 0 ? (machine.job.elapsed_s.value >= 3600 ? concat(text(floor(machine.job.elapsed_s.value / 3600)), ":", floor(mod(floor(machine.job.elapsed_s.value), 3600) / 60) < 10 ? "0" : "", text(floor(mod(floor(machine.job.elapsed_s.value), 3600) / 60)), ":", mod(floor(machine.job.elapsed_s.value), 60) < 10 ? "0" : "", text(mod(floor(machine.job.elapsed_s.value), 60))) : concat(text(floor(machine.job.elapsed_s.value / 60)), "m ", mod(floor(machine.job.elapsed_s.value), 60) < 10 ? "0" : "", text(mod(floor(machine.job.elapsed_s.value), 60)), "s")) : "No reading"'
+                           id: n9
+                           max_lines: 1
+                           overflow: ellipsis
+                           text_align: center
+                       layout:
+-                        gap: 1
++                        direction: row
++                        align: center
++                        gap: 2
+                         padding: 2
+                         shrink: 0
+                         grow: 1
+@@ -1274,6 +1282,9 @@
+                           layout:
+                             height: auto
+                             shrink: 0
++                            grow: 1
++                            basis: 0
++                            min_width: 0
+                           style:
+                             text_role: caption
+                             foreground: muted
+@@ -1288,18 +1299,23 @@
+                           layout:
+                             height: auto
+                             shrink: 0
+-                          style:
+-                            text_role: body
++                            grow: 1
++                            basis: 0
++                            min_width: 0
++                          style:
++                            text_role: caption
+                             foreground: foreground
+                             background: transparent
+                           bindings:
+-                            text: '(machine.job.remaining_s.validity ?? "unknown") == "stale" ? "Stale" : (machine.job.remaining_s.validity ?? "unknown") == "known" && (machine.job.remaining_s.unit ?? "") == "second" && (machine.job.remaining_s.value ?? -1) >= 0 ? concat(text(floor(machine.job.remaining_s.value / 60)), "m ", mod(floor(machine.job.remaining_s.value), 60) < 10 ? "0" : "", text(mod(floor(machine.job.remaining_s.value), 60)), "s") : "No reading"'
++                            text: '(machine.job.remaining_s.validity ?? "unknown") == "stale" ? "Stale" : (machine.job.remaining_s.validity ?? "unknown") == "known" && (machine.job.remaining_s.unit ?? "") == "second" && (machine.job.remaining_s.value ?? -1) >= 0 ? (machine.job.remaining_s.value >= 3600 ? concat(text(floor(machine.job.remaining_s.value / 3600)), ":", floor(mod(floor(machine.job.remaining_s.value), 3600) / 60) < 10 ? "0" : "", text(floor(mod(floor(machine.job.remaining_s.value), 3600) / 60)), ":", mod(floor(machine.job.remaining_s.value), 60) < 10 ? "0" : "", text(mod(floor(machine.job.remaining_s.value), 60))) : concat(text(floor(machine.job.remaining_s.value / 60)), "m ", mod(floor(machine.job.remaining_s.value), 60) < 10 ? "0" : "", text(mod(floor(machine.job.remaining_s.value), 60)), "s")) : "No reading"'
+                           id: n12
+                           max_lines: 1
+                           overflow: ellipsis
+                           text_align: center
+                       layout:
+-                        gap: 1
++                        direction: row
++                        align: center
++                        gap: 2
+                         padding: 2
+                         shrink: 0
+                         grow: 1
+@@ -1343,6 +1359,9 @@
+                           layout:
+                             height: auto
+                             shrink: 0
++                            grow: 1
++                            basis: 0
++                            min_width: 0
+                           style:
+                             text_role: caption
+                             foreground: muted
+@@ -1357,8 +1376,11 @@
+                           layout:
+                             height: auto
+                             shrink: 0
+-                          style:
+-                            text_role: body
++                            grow: 1
++                            basis: 0
++                            min_width: 0
++                          style:
++                            text_role: caption
+                             foreground: foreground
+                             background: transparent
+                           bindings:
+@@ -1368,7 +1390,9 @@
+                           overflow: ellipsis
+                           text_align: center
+                       layout:
+-                        gap: 1
++                        direction: row
++                        align: center
++                        gap: 2
+                         padding: 2
+                         shrink: 0
+                         grow: 1
+@@ -1387,6 +1411,9 @@
+                           layout:
+                             height: auto
+                             shrink: 0
++                            grow: 1
++                            basis: 0
++                            min_width: 0
+                           style:
+                             text_role: caption
+                             foreground: muted
+@@ -1401,8 +1428,11 @@
+                           layout:
+                             height: auto
+                             shrink: 0
+-                          style:
+-                            text_role: body
++                            grow: 1
++                            basis: 0
++                            min_width: 0
++                          style:
++                            text_role: caption
+                             foreground: foreground
+                             background: transparent
+                           bindings:
+@@ -1412,7 +1442,9 @@
+                           overflow: ellipsis
+                           text_align: center
+                       layout:
+-                        gap: 1
++                        direction: row
++                        align: center
++                        gap: 2
+                         padding: 2
+                         shrink: 0
+                         grow: 1
+@@ -1632,7 +1664,7 @@
+                             foreground: foreground
+                             background: transparent
+                           bindings:
+-                            text: '(machine.job.elapsed_s.validity ?? "unknown") == "stale" ? "Stale" : (machine.job.elapsed_s.validity ?? "unknown") == "known" && (machine.job.elapsed_s.unit ?? "") == "second" && (machine.job.elapsed_s.value ?? -1) >= 0 ? concat(text(floor(machine.job.elapsed_s.value / 60)), "m ", mod(floor(machine.job.elapsed_s.value), 60) < 10 ? "0" : "", text(mod(floor(machine.job.elapsed_s.value), 60)), "s") : "No reading"'
++                            text: '(machine.job.elapsed_s.validity ?? "unknown") == "stale" ? "Stale" : (machine.job.elapsed_s.validity ?? "unknown") == "known" && (machine.job.elapsed_s.unit ?? "") == "second" && (machine.job.elapsed_s.value ?? -1) >= 0 ? (machine.job.elapsed_s.value >= 3600 ? concat(text(floor(machine.job.elapsed_s.value / 3600)), ":", floor(mod(floor(machine.job.elapsed_s.value), 3600) / 60) < 10 ? "0" : "", text(floor(mod(floor(machine.job.elapsed_s.value), 3600) / 60)), ":", mod(floor(machine.job.elapsed_s.value), 60) < 10 ? "0" : "", text(mod(floor(machine.job.elapsed_s.value), 60))) : concat(text(floor(machine.job.elapsed_s.value / 60)), "m ", mod(floor(machine.job.elapsed_s.value), 60) < 10 ? "0" : "", text(mod(floor(machine.job.elapsed_s.value), 60)), "s")) : "No reading"'
+                           id: n8
+                           max_lines: 1
+                           overflow: ellipsis
+@@ -1676,7 +1708,7 @@
+                             foreground: foreground
+                             background: transparent
+                           bindings:
+-                            text: '(machine.job.remaining_s.validity ?? "unknown") == "stale" ? "Stale" : (machine.job.remaining_s.validity ?? "unknown") == "known" && (machine.job.remaining_s.unit ?? "") == "second" && (machine.job.remaining_s.value ?? -1) >= 0 ? concat(text(floor(machine.job.remaining_s.value / 60)), "m ", mod(floor(machine.job.remaining_s.value), 60) < 10 ? "0" : "", text(mod(floor(machine.job.remaining_s.value), 60)), "s") : "No reading"'
++                            text: '(machine.job.remaining_s.validity ?? "unknown") == "stale" ? "Stale" : (machine.job.remaining_s.validity ?? "unknown") == "known" && (machine.job.remaining_s.unit ?? "") == "second" && (machine.job.remaining_s.value ?? -1) >= 0 ? (machine.job.remaining_s.value >= 3600 ? concat(text(floor(machine.job.remaining_s.value / 3600)), ":", floor(mod(floor(machine.job.remaining_s.value), 3600) / 60) < 10 ? "0" : "", text(floor(mod(floor(machine.job.remaining_s.value), 3600) / 60)), ":", mod(floor(machine.job.remaining_s.value), 60) < 10 ? "0" : "", text(mod(floor(machine.job.remaining_s.value), 60))) : concat(text(floor(machine.job.remaining_s.value / 60)), "m ", mod(floor(machine.job.remaining_s.value), 60) < 10 ? "0" : "", text(mod(floor(machine.job.remaining_s.value), 60)), "s")) : "No reading"'
+                           id: n11
+                           max_lines: 1
+                           overflow: ellipsis
+@@ -2012,7 +2044,7 @@
+                             foreground: foreground
+                             background: transparent
+                           bindings:
+-                            text: '(machine.job.elapsed_s.validity ?? "unknown") == "stale" ? "Stale" : (machine.job.elapsed_s.validity ?? "unknown") == "known" && (machine.job.elapsed_s.unit ?? "") == "second" && (machine.job.elapsed_s.value ?? -1) >= 0 ? concat(text(floor(machine.job.elapsed_s.value / 60)), "m ", mod(floor(machine.job.elapsed_s.value), 60) < 10 ? "0" : "", text(mod(floor(machine.job.elapsed_s.value), 60)), "s") : "No reading"'
++                            text: '(machine.job.elapsed_s.validity ?? "unknown") == "stale" ? "Stale" : (machine.job.elapsed_s.validity ?? "unknown") == "known" && (machine.job.elapsed_s.unit ?? "") == "second" && (machine.job.elapsed_s.value ?? -1) >= 0 ? (machine.job.elapsed_s.value >= 3600 ? concat(text(floor(machine.job.elapsed_s.value / 3600)), ":", floor(mod(floor(machine.job.elapsed_s.value), 3600) / 60) < 10 ? "0" : "", text(floor(mod(floor(machine.job.elapsed_s.value), 3600) / 60)), ":", mod(floor(machine.job.elapsed_s.value), 60) < 10 ? "0" : "", text(mod(floor(machine.job.elapsed_s.value), 60))) : concat(text(floor(machine.job.elapsed_s.value / 60)), "m ", mod(floor(machine.job.elapsed_s.value), 60) < 10 ? "0" : "", text(mod(floor(machine.job.elapsed_s.value), 60)), "s")) : "No reading"'
+                           id: n9
+                           max_lines: 1
+                           overflow: ellipsis
+@@ -2056,7 +2088,7 @@
+                             foreground: foreground
+                             background: transparent
+                           bindings:
+-                            text: '(machine.job.remaining_s.validity ?? "unknown") == "stale" ? "Stale" : (machine.job.remaining_s.validity ?? "unknown") == "known" && (machine.job.remaining_s.unit ?? "") == "second" && (machine.job.remaining_s.value ?? -1) >= 0 ? concat(text(floor(machine.job.remaining_s.value / 60)), "m ", mod(floor(machine.job.remaining_s.value), 60) < 10 ? "0" : "", text(mod(floor(machine.job.remaining_s.value), 60)), "s") : "No reading"'
++                            text: '(machine.job.remaining_s.validity ?? "unknown") == "stale" ? "Stale" : (machine.job.remaining_s.validity ?? "unknown") == "known" && (machine.job.remaining_s.unit ?? "") == "second" && (machine.job.remaining_s.value ?? -1) >= 0 ? (machine.job.remaining_s.value >= 3600 ? concat(text(floor(machine.job.remaining_s.value / 3600)), ":", floor(mod(floor(machine.job.remaining_s.value), 3600) / 60) < 10 ? "0" : "", text(floor(mod(floor(machine.job.remaining_s.value), 3600) / 60)), ":", mod(floor(machine.job.remaining_s.value), 60) < 10 ? "0" : "", text(mod(floor(machine.job.remaining_s.value), 60))) : concat(text(floor(machine.job.remaining_s.value / 60)), "m ", mod(floor(machine.job.remaining_s.value), 60) < 10 ? "0" : "", text(mod(floor(machine.job.remaining_s.value), 60)), "s")) : "No reading"'
+                           id: n12
+                           max_lines: 1
+                           overflow: ellipsis

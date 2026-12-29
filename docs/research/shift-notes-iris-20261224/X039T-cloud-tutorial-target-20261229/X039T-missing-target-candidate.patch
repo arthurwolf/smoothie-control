@@ -1,0 +1,11 @@
+--- a/docs/ui-manual/examples/status/home.yaml
++++ b/docs/ui-manual/examples/status/home.yaml
+@@ -9,7 +9,7 @@
+     - {id: target_label, kind: text, text: Requested nozzle target}
+     - id: target
+       kind: value
+-      bindings: {text: 'unit(session.nozzle_target ?? 0, "°C", 0)'}
++      bindings: {text: '(session.nozzle_target ?? null) == null ? "No target requested" : unit(session.nozzle_target, "°C", 0)'}
+     - {id: observed, kind: text, text: Actual temperature unavailable}
+     - id: apply
+       kind: button

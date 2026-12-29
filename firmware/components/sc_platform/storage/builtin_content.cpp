@@ -2,6 +2,7 @@
 #include "sc_platform/builtin_demo.hpp"
 #include "sc_platform/content_files.hpp"
 #include "sc_platform/storage.hpp"
+#include <mbedtls/sha256.h>
 namespace smoothie_control::platform {
 bool builtin_content_available() { return builtin_file("package.yaml") != nullptr; }
 Status list_builtin_files(size_t max_files, std::vector<std::string>& paths) {
@@ -24,13 +25,19 @@ Status read_builtin_file(const std::string& path, size_t limit, Bytes& out, cons
     if (member->bytes > limit) return {"resource_limit", "Internal package member bound"};
     if (operation && (operation->cancelled() || operation->expired()))
         return {"cancelled", "Internal package read retired"};
-    Bytes decoded(member->bytes);
-    if (!builtin_unpack(*member, decoded.data(), decoded.size()))
+    // The caller supplies the output buffer. Reuse its capacity across
+    // repeated reads and never expose bytes that failed verification.
+    out.resize(member->bytes);
+    if (!builtin_unpack(*member, out.data(), out.size())) {
+        out.clear();
         return {"content_decode_failed", "Internal package decompression"};
-    auto digest = sha256_hex(decoded.data(), decoded.size());
-    if (digest != member->sha256) return {"content_digest_mismatch", "Internal flash member integrity"};
-    out = std::move(decoded);
-    if (sha256) *sha256 = std::move(digest);
+    }
+    std::array<uint8_t, 32> digest{};
+    if (mbedtls_sha256(out.data(), out.size(), digest.data(), 0) != 0 || digest != member->sha256) {
+        out.clear();
+        return {"content_digest_mismatch", "Internal flash member integrity"};
+    }
+    if (sha256) *sha256 = format_sha256(digest);
     return {};
 }
 }

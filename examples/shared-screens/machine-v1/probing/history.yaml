@@ -1,0 +1,77 @@
+schema_version: "0.1"
+id: "probe-history"
+title: "Probe history"
+requires: 'machine.interface_profile.probe == true && at(machine.capabilities, "probing.available") == true'
+root:
+  id: "root"
+  kind: "container"
+  layout: {"gap":4,"padding":4}
+  children:
+    - kind: "text"
+      id: "heading"
+      text: "History"
+      style: {"text_role":"section","foreground":"foreground"}
+      bindings: {"text":"screen.records.reference"}
+      layout: {"height":"auto","shrink":0}
+    - kind: "container"
+      id: "results"
+      layout: {"grow":1,"basis":0,"overflow":"scroll"}
+      children:
+        - kind: "text"
+          id: "empty"
+          text: "No saved measurements"
+          wrap: "word"
+          visible_when: "(len(screen.records.items) ?? 0) == 0"
+          layout: {"height":"auto","shrink":0}
+        - kind: "list"
+          id: "reports"
+          window_size: 80
+          layout: {"height":0,"shrink":0}
+          style: {"text_role":"body","foreground":"foreground","background":"surface"}
+          a11y: {"label":"Choose a measurement"}
+          visible_when: '!(screen.records.selected ?? false) && (len(screen.records.items) ?? 0) > 0'
+          bindings:
+            items: "screen.records.items"
+            height: "(len(screen.records.items) ?? 0) * 48"
+          events:
+            change:
+              - kind: "set_state"
+                scope: "screen"
+                key: "selected_run"
+                value: {"expr":"screen.draft_reports"}
+        - kind: "text"
+          id: "detail"
+          text: "Measurement"
+          visible_when: "screen.records.selected == true"
+          bindings: {"text":"screen.records.detail"}
+          wrap: "word"
+          layout: {"height":"auto","shrink":0}
+    - kind: "container"
+      id: "actions"
+      layout: {"direction":"row","gap":4,"shrink":0,"height":44}
+      children:
+        - kind: "button"
+          id: "back"
+          text: "Back"
+          layout: {"grow":1,"basis":0}
+          events:
+            activate:
+              - kind: "back"
+        - kind: "button"
+          id: "list_again"
+          text: "History"
+          layout: {"grow":1,"basis":0}
+          visible_when: "screen.records.selected == true"
+          events:
+            activate:
+              - {"kind":"set_state","scope":"screen","key":"selected_run","value":""}
+              - {"kind":"set_state","scope":"screen","key":"reference_run","value":""}
+        - kind: "button"
+          id: "compare"
+          text: "Compare"
+          layout: {"grow":1,"basis":0}
+          visible_when: "screen.records.point == true"
+          events:
+            activate:
+              - {"kind":"set_state","scope":"screen","key":"reference_run","value":{"expr":"screen.selected_run"}}
+              - {"kind":"set_state","scope":"screen","key":"selected_run","value":""}

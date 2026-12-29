@@ -8,12 +8,67 @@ constexpr std::string_view extension = "smoothie-control:short-display-rail";
 constexpr double width = 480;
 constexpr double height = 220;
 
+enum class StopAction { none, review, send };
+
+inline const Action* activation(const NodeDefinition& button) {
+    const auto found = button.events.find("activate");
+    return button.kind == PrimitiveKind::button && found != button.events.end() &&
+           found->second.size() == 1 ? &found->second.front() : nullptr;
+}
+
+inline bool back_button(const NodeDefinition& button) {
+    const auto* action = activation(button);
+    if (action) return action->kind == Action::Kind::back;
+    // A parameterized return replaces the menu or pops the caller's history.
+    // Keep the authored actions together when the footer moves to the rail.
+    const auto found = button.events.find("activate");
+    if (button.kind != PrimitiveKind::button || found == button.events.end() ||
+        found->second.size() < 2) return false;
+    const auto& choices = found->second;
+    return choices.back().kind == Action::Kind::back && choices.back().condition &&
+           std::all_of(choices.begin(), choices.end()-1, [](const Action& choice) {
+               return choice.kind == Action::Kind::navigate &&
+                      choice.mode == Action::NavigationMode::replace && choice.condition;
+           });
+}
+
+inline bool home_button(const NodeDefinition& button, const std::string& home) {
+    const auto* action = activation(button);
+    return action && !home.empty() && action->kind == Action::Kind::navigate && action->target == home;
+}
+
+inline bool reorder_button(const NodeDefinition& button, GestureAction::ReorderOperation operation) {
+    const auto* action = activation(button);
+    return action && action->kind == Action::Kind::gesture &&
+           action->gesture.kind == GestureAction::Kind::reorder && action->gesture.reorder_operation == operation;
+}
+
+inline bool demo_review(const Action& action) {
+    if (action.kind != Action::Kind::navigate || action.mode != Action::NavigationMode::replace ||
+        action.target != "stop-confirm.yaml" || action.condition) return false;
+    const auto origin = action.arguments.find("job_screen");
+    return origin != action.arguments.end() && (origin->second == "printing" || origin->second == "paused");
+}
+
+inline StopAction stop_action(const NodeDefinition& button, bool simulated = false) {
+    const auto found = button.events.find("activate");
+    if (found == button.events.end() || found->second.size() != 1) return StopAction::none;
+    const auto& action = found->second.front();
+    if (action.kind == Action::Kind::machine_request && action.intent.kind == MachineIntent::Kind::stop)
+        return StopAction::send;
+    if (action.kind == Action::Kind::navigate &&
+        (action.target == "stop.yaml" || action.target == "shared/machine-v1/common/stop.yaml" ||
+         (simulated && demo_review(action))))
+        return StopAction::review;
+    return StopAction::none;
+}
+
 inline bool matches(const Viewport& viewport) {
     return viewport.shape == Viewport::Shape::rect && viewport.width == width && viewport.height == height;
 }
 
 inline const NodeDefinition* stale_warning(const NodeDefinition& root) {
-    if (root.visible_when && root.text && root.text->find("Position data is stale") == 0) return &root;
+    if (root.visible_when && root.id == "position_stale") return &root;
     for (const auto& child : root.children) {
         if (auto warning = stale_warning(child)) return warning;
     }
@@ -34,7 +89,7 @@ inline void flexible_column(NodeDefinition& node) {
 }
 
 inline NodeDefinition control(std::string label, const char* icon, std::optional<NodeDefinition> original,
-                              const Object& options, std::optional<Action> default_action = {}) {
+                              const Object& options, std::optional<Action> default_action = {}, bool stop_control = false) {
     auto node = original ? std::move(*original) : named_node("short-rail-" + label, PrimitiveKind::button);
     if (!original) {
         node.text = label;
@@ -58,9 +113,9 @@ inline NodeDefinition control(std::string label, const char* icon, std::optional
     node.style.text_role = "caption";
     node.style.radius = 7;
     node.style.border_width = 1;
-    node.style.border_color = label == "Stop" ? "error" : "outline";
-    node.style.background = label == "Stop" ? "danger_surface" : "raised";
-    node.style.foreground = label == "Stop" ? "error" : "foreground";
+    node.style.border_color = stop_control ? "error" : "outline";
+    node.style.background = stop_control ? "danger_surface" : "raised";
+    node.style.foreground = stop_control ? "error" : "foreground";
     return node;
 }
 
@@ -130,17 +185,14 @@ inline NodeDefinition transform(NodeDefinition content, const ScreenDefinition& 
         header.children.push_back(std::move(badge));
     }
 
+    const auto flag = field(screen.extensions, "smoothie-control:simulated-print");
+    const bool simulated = flag && std::get_if<bool>(&flag->data) && std::get<bool>(flag->data);
     std::optional<NodeDefinition> back, home, stop;
     auto extract = [&](NodeDefinition& button) {
         if (button.kind != PrimitiveKind::button) return false;
-        if (button.text == "Back" && !back) { back = std::move(button); return true; }
-        if (button.text == "Stop" && !stop) { stop = std::move(button); return true; }
-        if (button.text != "Home" || home || home_target.empty()) return false;
-        const auto actions = button.events.find("activate");
-        if (actions == button.events.end() ||
-            std::none_of(actions->second.begin(), actions->second.end(), [&](const auto& action) {
-                return action.kind == Action::Kind::navigate && action.target == home_target;
-            })) return false;
+        if (back_button(button) && !back) { back = std::move(button); return true; }
+        if (!stop && stop_action(button, simulated) != StopAction::none) { stop = std::move(button); return true; }
+        if (home || !home_button(button, home_target)) return false;
         home = std::move(button);
         return true;
     };
@@ -152,7 +204,19 @@ inline NodeDefinition transform(NodeDefinition content, const ScreenDefinition& 
                      return item.kind == PrimitiveKind::button;
                  })) {
             auto& actions = footer.children;
-            actions.erase(std::remove_if(actions.begin(), actions.end(), extract), actions.end());
+            const bool paired_home = simulated && actions.size() == 3 &&
+                home_button(actions[0], home_target) && home_button(actions[1], home_target) &&
+                stop_action(actions[2], simulated) != StopAction::none;
+            if (paired_home) {
+                // Demo navigation can make both Back and Home replace the current
+                // screen with the dashboard. Preserve their order and actions.
+                back = std::move(actions[0]);
+                home = std::move(actions[1]);
+                stop = std::move(actions[2]);
+                actions.clear();
+            } else {
+                actions.erase(std::remove_if(actions.begin(), actions.end(), extract), actions.end());
+            }
             if (actions.empty()) children.pop_back();
         }
     }
@@ -194,7 +258,7 @@ inline NodeDefinition transform(NodeDefinition content, const ScreenDefinition& 
         rail.children.push_back(control("Back", "arrow-left", std::move(back), options, back_action));
         rail.children.push_back(control("Home", "home", std::move(home), options, std::move(home_action)));
     }
-    rail.children.push_back(control("Stop", "player-stop", std::move(stop), options));
+    rail.children.push_back(control("Stop", "player-stop", std::move(stop), options, {}, true));
 
     if (content.kind != PrimitiveKind::container || content.widget->outlet) {
         auto scroll = named_node("short-rail-scroll");

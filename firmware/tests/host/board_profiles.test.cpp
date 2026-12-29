@@ -11,9 +11,22 @@ int main(){auto selected=selected_profile();
 #elif CONFIG_SC_BOARD_CROWPANEL_ADVANCE_50
     CHECK(selected.complete);CHECK(selected.id=="elecrow-crowpanel-advance-50");CHECK(selected.width==800);CHECK(selected.height==480);CHECK(selected.panel==PanelKind::rgb_parallel);CHECK(selected.touch_kind==TouchKind::gt911);CHECK(selected.stc_address==0x30);CHECK(selected.touch_address==0x5d);CHECK(selected.sd==Presence::present);CHECK(selected.sd_transport==SdTransport::spi);CHECK(selected.sd_clock==5);CHECK(selected.sd_mosi==6);CHECK(selected.sd_miso==4);CHECK(validate_profile(selected,false).code=="board_profile_unconfirmed");CHECK(validate_profile(selected,true).ok());
 #elif CONFIG_SC_BOARD_WS_349_BAR
-    // An unverified long-bar revision must never cause Board::reset_panel to drive EXIO5.
+#if CONFIG_SC_BAR_REVISION_2
+    CHECK(selected.lcd_reset.number == -1);
+    CHECK(selected.lcd_reset_alt.domain == PinDomain::expander);
+    CHECK(selected.lcd_reset_alt.number == 5 && !selected.lcd_reset_alt.active_high);
+    CHECK(selected.backlight == 42);
+    CHECK(selected.backlight_enable.domain == PinDomain::expander);
+    CHECK(selected.backlight_enable.number == 1 && selected.backlight_enable.active_high);
+    for (const auto& pin : selected.pins)
+        if (pin.pin.domain == PinDomain::gpio && (pin.pin.number == 8 || pin.pin.number == 21))
+            CHECK(!pin.output);
+#else
     CHECK(selected.lcd_reset_alt.number == -1);
-    CHECK(selected.complete);CHECK(selected.id=="waveshare-349-bar");CHECK(selected.width==172);CHECK(selected.height==640);CHECK(!selected.round_panel);CHECK(selected.panel==PanelKind::axs15231b);CHECK(selected.touch_kind==TouchKind::axs15231b);CHECK(selected.touch_address==0x3b);CHECK(selected.controls==smoothie_control::ControlScheme::two_button);CHECK(selected.navigation_button==0);CHECK(selected.select_button==16);CHECK(selected.lcd_cs==9);CHECK(selected.lcd_clock==10);CHECK(selected.lcd_data[0]==11);CHECK(selected.lcd_data[3]==14);CHECK(selected.lcd_reset.number==21);CHECK(selected.backlight==8);CHECK(selected.sd==Presence::present);CHECK(selected.sd_transport==SdTransport::sdmmc_1bit);CHECK(selected.sd_clock==41);CHECK(selected.sd_cmd==39);CHECK(selected.sd_d0==40);CHECK(validate_profile(selected,false).code=="board_profile_unconfirmed");CHECK(validate_profile(selected,true).ok());
+    CHECK(selected.lcd_reset.number == 21 && selected.backlight == 8);
+    CHECK(selected.backlight_enable.number == -1);
+#endif
+    CHECK(selected.complete);CHECK(selected.id=="waveshare-349-bar");CHECK(selected.width==172);CHECK(selected.height==640);CHECK(!selected.round_panel);CHECK(selected.panel==PanelKind::axs15231b);CHECK(selected.touch_kind==TouchKind::axs15231b);CHECK(selected.touch_address==0x3b);CHECK(selected.controls==smoothie_control::ControlScheme::two_button);CHECK(selected.navigation_button==0);CHECK(selected.select_button==16);CHECK(selected.lcd_cs==9);CHECK(selected.lcd_clock==10);CHECK(selected.lcd_data[0]==11);CHECK(selected.lcd_data[3]==14);CHECK(selected.sd==Presence::present);CHECK(selected.sd_transport==SdTransport::sdmmc_1bit);CHECK(selected.sd_clock==41);CHECK(selected.sd_cmd==39);CHECK(selected.sd_d0==40);CHECK(validate_profile(selected,false).code=="board_profile_unconfirmed");CHECK(validate_profile(selected,true).ok());
 #elif CONFIG_SC_BOARD_WS_241_AMOLED
     CHECK(selected.complete);CHECK(selected.id=="waveshare-241-amoled");CHECK(selected.width==600);CHECK(selected.height==450);CHECK(!selected.round_panel);CHECK(selected.panel==PanelKind::rm690b0);CHECK(selected.touch_kind==TouchKind::ft6336);CHECK(selected.touch_address==0x38);CHECK(selected.touch_reset.number==3);CHECK(selected.lcd_reset.number==21);CHECK(selected.lcd_reset_alt.number==0);CHECK(selected.lcd_reset_alt.domain==PinDomain::expander);CHECK(selected.expander_address==0x20);CHECK(selected.touch_sda==selected.system_sda);CHECK(selected.touch_scl==selected.system_scl);CHECK(selected.sd==Presence::present);CHECK(selected.sd_transport==SdTransport::spi);CHECK(selected.sd_cs.number==2);CHECK(selected.sd_clock==4);CHECK(selected.sd_mosi==5);CHECK(selected.sd_miso==6);CHECK(selected.brightness_dcs&&selected.backlight==-1);CHECK(selected.controls==smoothie_control::ControlScheme::none);CHECK(selected.navigation_button==0);CHECK(validate_profile(selected,false).code=="board_profile_unconfirmed");CHECK(validate_profile(selected,true).ok());
 #elif CONFIG_SC_BOARD_WS_185B

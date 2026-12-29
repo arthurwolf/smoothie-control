@@ -54,6 +54,18 @@ class EmbeddedSharedScreens(unittest.TestCase):
 
     def test_standalone_demo_omits_machine_tasks_for_other_interfaces(self):
         (self.source / 'home.yaml').write_bytes(b'target: shared/' + self.relative.encode())
+        self.check_standalone_membership()
+
+    def test_explicit_library_policy(self):
+        (self.source / "home.yaml").write_bytes(b"target: shared/" + self.relative.encode())
+        (self.library / 'source').mkdir()
+        (self.library / 'source/library.json').write_text(json.dumps({
+            'common': ['device-v1/'], 'declared': ['machine-v1/'],
+            'icons': 'icons/', 'runtime_icons': [],
+        }))
+        self.check_standalone_membership()
+
+    def check_standalone_membership(self):
         (self.library / 'machine-v1').mkdir()
         (self.library / 'machine-v1/jobs.yaml').write_text('target: job-review.yaml\n')
         self.assertEqual(self.names(), ['package.yaml', 'home.yaml', 'shared/' + self.relative])
@@ -81,6 +93,39 @@ class EmbeddedSharedScreens(unittest.TestCase):
         self.shared.write_bytes(b'changed')
         embedder.generate(self.source, self.output)
         self.assertNotEqual(self.output.read_text(), first)
+
+    def test_duplicate_assets_keep_both_paths_and_share_one_compressed_array(self):
+        data = b'shared/' * 1024
+        (self.source / 'home.yaml').write_bytes(data)
+        self.shared.write_bytes(data)
+        for _ in range(2):
+            embedder.generate(self.source, self.output, compress=True)
+            generated = self.output.read_text()
+            self.assertIn('{"home.yaml",demo_1,7168,', generated)
+            self.assertIn('{"shared/' + self.relative + '",demo_1,7168,', generated)
+            self.assertNotIn('uint8_t demo_2[]', generated)
+            expected = (self.source / 'package.yaml').stat().st_size + len(embedder.stored_form('home.yaml', data, True)[0])
+            self.assertEqual(embedder.STORED['members'], expected)
+
+    def test_unchanged_output_and_failed_generation_preserve_previous_header(self):
+        (self.source / 'home.yaml').write_bytes(b'local home')
+        embedder.generate(self.source, self.output, compress=True)
+        previous = self.output.read_bytes()
+        os.utime(self.output, (1234567890, 1234567890))
+        embedder.generate(self.source, self.output, compress=True)
+        self.assertEqual(self.output.stat().st_mtime, 1234567890)
+        with patch.object(embedder, 'write_array', side_effect=OSError('full')):
+            with self.assertRaisesRegex(OSError, 'full'):
+                embedder.generate(self.source, self.output, compress=True)
+        self.assertEqual(self.output.read_bytes(), previous)
+
+    def test_missing_compiler_summary_is_an_error(self):
+        completed = embedder.subprocess.CompletedProcess([], 0, stdout='', stderr='')
+        (self.source / 'home.yaml').write_bytes(b'local home')
+        with patch.object(embedder.subprocess, 'run', return_value=completed):
+            with self.assertRaisesRegex(ValueError, 'Incomplete sc-compile'):
+                embedder.generate(self.source, self.output, compiler=Path('ignored'), target_key='round-360')
+        self.assertFalse(self.output.exists())
 
     def test_application_budget_counts_stored_bytes(self):
         (self.source / 'home.yaml').write_bytes(b'a' * 1024)

@@ -1,0 +1,36 @@
+{
+  "schema": "proof-receipt/v1",
+  "id": "pi-probe-ack-typescript-b1a4ec1c496b",
+  "case": "control.pi.inputs.probe-ack-typescript",
+  "criterion": "In the TypeScript machine service, publish probe contact only after acknowledgement on both firmware generations. Reject damaged, duplicate and failed replies. Keep the report's original timestamp.",
+  "scope": "source",
+  "fixture": "probe-m119-ack-ts-v1",
+  "inputs": {
+    "packages/machine/src/command_arbiter.ts": "fa809c8f3c290ec7a56e01309f23407c09f7fe465307d34468b7692b03195f4b",
+    "packages/machine/src/telemetry_store.ts": "6c52de85a956098e6d9b67d4a83069bbf107f243887d59e935d9a4f787ab4324",
+    "packages/machine/src/service.ts": "cddad373a7a09ea0a40ccd3ae3ff2d3ab597525a875fc2a6152201503cb57899",
+    "packages/machine/src/protocol/numeric_fields.ts": "71e57d222c4e14bc37132ca047e86cb709130f0df526d5a4323dd3537eda2cd0",
+    "packages/machine/src/protocol/response_assembler.ts": "8b1c3a9fbd3d4824bdbd619b3efb2e3f85e7c4abd1cdd53989bb6dcc2badc6fb",
+    "packages/machine/src/test/030-operations-unit.test.ts": "8b1fb041a238f6805eb9c7787209dfe1323edfdd9fec5e5efb8670e3c507f9fa",
+    "packages/machine/src/test/harness.ts": "0c604d1640e7ccb36cf803cda8ef1f289c34cffff22761693267a9bc7a2ffda3"
+  },
+  "run": "2026-12-29T05:02:31.743128+00:00 · Linux one-core fallback, bun test v1.4.0 (34cbb9a40)",
+  "revision": "9bac1aaef4f0577482bf13deec4424bc6b50d7e5afe8538d28dd222d75a02a8e",
+  "recorded_at": "2026-12-29T05:04:10.434483+00:00",
+  "outcome": "passed",
+  "summary": "Both Smoothieware generations passed split, rejected, duplicate, malformed and stale contact checks in the TypeScript service. The full machine suite passed 301 tests with 2880 assertions.",
+  "assertions": [
+    {
+      "check": "In the TypeScript machine service, publish probe contact only after acknowledgement on both firmware generations. Reject damaged, duplicate and failed replies. Keep the report's original timestamp.",
+      "observed": "Both Smoothieware generations passed split, rejected, duplicate, malformed and stale contact checks in the TypeScript service. The full machine suite passed 301 tests with 2880 assertions.",
+      "result": "met"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "docs/proof-matrix/pi-probe-ack-typescript-b1a4ec1c496b.json",
+      "sha256": "974aa0d19170004ce61e783524544de342d5314c281cd523fadd35ee90bb4602",
+      "label": "Probe reply tests and source hashes"
+    }
+  ]
+}

@@ -1,0 +1,2435 @@
+# --- screen notes ---
+# description: "The controller's power state, voltage and current."
+# paths:
+#   - "Machine dashboard > [Settings] Settings and information > [Diagnostics] Machine diagnostics > [Power] Power observations"
+# --- end screen notes ---
+# Edit this YAML directly, including individual size variants.
+schema_version: "0.1"
+id: "universal-small-live-power"
+title: "Power observations"
+session_defaults:
+  jog_step: 0.1
+  job_path: ""
+root:
+  kind: "container"
+  children:
+    -
+      kind: "container"
+      children:
+        -
+          kind: "icon"
+          asset: "shared/icons/bolt.png"
+          layout:
+            width: 20
+            height: 20
+            shrink: 0
+          style:
+            foreground: "accent"
+            background: "transparent"
+          a11y:
+            label: "Power observations"
+          id: "n3"
+        -
+          kind: "text"
+          text: "Power observations"
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 1
+            min_width: 0
+          style:
+            text_role: "section"
+            foreground: "foreground"
+            background: "transparent"
+          max_lines: 2
+          overflow: "ellipsis"
+          id: "n4"
+          short_text: "Power"
+      layout:
+        direction: "row"
+        align: "center"
+        justify: "center"
+        gap: 6
+        height: "auto"
+        shrink: 0
+        min_height: 20
+        padding:
+          top: 0
+          right: 8
+          bottom: 0
+          left: 8
+      style:
+        background: "transparent"
+      id: "n2"
+    -
+      kind: "container"
+      children:
+        - kind: container
+          children:
+            - kind: container
+              id: prow1
+              children:
+                - kind: container
+                  children:
+                    - kind: container
+                      id: symbol_n10_row
+                      layout:
+                        direction: row
+                        height: 16
+                        justify: center
+                        shrink: 0
+                      style:
+                        background: transparent
+                      children:
+                        - kind: icon
+                          id: symbol_n10
+                          asset: shared/icons/power.png
+                          layout:
+                            width: 16
+                            height: 16
+                            shrink: 0
+                          style:
+                            background: transparent
+                            foreground: accent
+                          a11y:
+                            label: Power state
+                    - kind: text
+                      text: Power state
+                      wrap: none
+                      layout:
+                        height: auto
+                        shrink: 0
+                      style:
+                        text_role: caption
+                        foreground: muted
+                        background: transparent
+                      id: n9
+                      max_lines: 1
+                      overflow: ellipsis
+                      text_align: center
+                    - kind: text
+                      text: —
+                      wrap: word
+                      layout:
+                        height: auto
+                        shrink: 0
+                      style:
+                        text_role: body
+                        foreground: foreground
+                        background: transparent
+                      bindings:
+                        text: '(machine.power.state ?? "") == "" ? "No reading" : machine.power.state'
+                      id: n10
+                      max_lines: 2
+                      overflow: ellipsis
+                      text_align: center
+                  layout:
+                    gap: 2
+                    padding: 2
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                    justify: center
+                  style:
+                    background: surface
+                    radius: 12
+                  id: n8
+                - kind: container
+                  children:
+                    - kind: container
+                      id: symbol_n13_row
+                      layout:
+                        direction: row
+                        height: 16
+                        justify: center
+                        shrink: 0
+                      style:
+                        background: transparent
+                      children:
+                        - kind: icon
+                          id: symbol_n13
+                          asset: shared/icons/bolt.png
+                          layout:
+                            width: 16
+                            height: 16
+                            shrink: 0
+                          style:
+                            background: transparent
+                            foreground: accent
+                          a11y:
+                            label: Voltage (V)
+                    - kind: text
+                      text: Voltage (V)
+                      wrap: none
+                      layout:
+                        height: auto
+                        shrink: 0
+                      style:
+                        text_role: caption
+                        foreground: muted
+                        background: transparent
+                      id: n12
+                      max_lines: 1
+                      overflow: ellipsis
+                      text_align: center
+                    - kind: text
+                      text: —
+                      wrap: word
+                      layout:
+                        height: auto
+                        shrink: 0
+                      style:
+                        text_role: body
+                        foreground: foreground
+                        background: transparent
+                      bindings:
+                        text: '(machine.power.voltage.validity ?? "") == "known" && (machine.power.voltage.unit ?? "") == "volt" && (machine.power.voltage.value ?? null) != null && machine.power.voltage.value >= 0 && machine.power.voltage.value <= 1000 ? concat(text(machine.power.voltage.value), " V") : (machine.power.voltage.validity ?? "") == "stale" ? ((machine.power.voltage.observed_at ?? 0) > 0 && (time.ms ?? 0) >= (machine.power.voltage.observed_at ?? 0) ? concat("Stale · ", text(floor((time.ms - (machine.power.voltage.observed_at ?? 0)) / 1000)), " s") : "Stale") : "No reading"'
+                      id: n13
+                      max_lines: 2
+                      overflow: ellipsis
+                      text_align: center
+                  layout:
+                    gap: 2
+                    padding: 2
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                    justify: center
+                  style:
+                    background: surface
+                    radius: 12
+                  id: n11
+                - kind: container
+                  children:
+                    - kind: container
+                      id: symbol_n16_row
+                      layout:
+                        direction: row
+                        height: 16
+                        justify: center
+                        shrink: 0
+                      style:
+                        background: transparent
+                      children:
+                        - kind: icon
+                          id: symbol_n16
+                          asset: shared/icons/wave-sine.png
+                          layout:
+                            width: 16
+                            height: 16
+                            shrink: 0
+                          style:
+                            background: transparent
+                            foreground: accent
+                          a11y:
+                            label: Current (A)
+                    - kind: text
+                      text: Current (A)
+                      wrap: none
+                      layout:
+                        height: auto
+                        shrink: 0
+                      style:
+                        text_role: caption
+                        foreground: muted
+                        background: transparent
+                      id: n15
+                      max_lines: 1
+                      overflow: ellipsis
+                      text_align: center
+                    - kind: text
+                      text: —
+                      wrap: word
+                      layout:
+                        height: auto
+                        shrink: 0
+                      style:
+                        text_role: body
+                        foreground: foreground
+                        background: transparent
+                      bindings:
+                        text: '(machine.power.current.validity ?? "") == "known" && (machine.power.current.unit ?? "") == "ampere" && (machine.power.current.value ?? null) != null && machine.power.current.value >= 0 && machine.power.current.value <= 1000 ? concat(text(machine.power.current.value), " A") : (machine.power.current.validity ?? "") == "stale" ? ((machine.power.current.observed_at ?? 0) > 0 && (time.ms ?? 0) >= (machine.power.current.observed_at ?? 0) ? concat("Stale · ", text(floor((time.ms - (machine.power.current.observed_at ?? 0)) / 1000)), " s") : "Stale") : "No reading"'
+                      id: n16
+                      max_lines: 2
+                      overflow: ellipsis
+                      text_align: center
+                  layout:
+                    gap: 2
+                    padding: 2
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                    justify: center
+                  style:
+                    background: surface
+                    radius: 12
+                  id: n14
+              style:
+                background: transparent
+              layout:
+                direction: row
+                gap: 5
+                basis: 62
+                min_height: 62
+                max_height: 360
+                grow: 1
+                shrink: 0
+          layout:
+            gap: 5
+            shrink: 0
+            grow: 1
+            basis: 62
+            min_height: 62
+            max_height: 490
+          style:
+            background: transparent
+          id: n7
+        - kind: button
+          text: Refresh
+          layout:
+            shrink: 0
+            basis: 38
+            min_height: 38
+            max_height: 96
+            grow: 0
+          style:
+            text_role: label
+            background: raised
+            foreground: foreground
+            radius: 8
+          a11y:
+            label: Refresh observations
+            disabled_reason: Requires the appropriate observed state, connection, capability and host authorization.
+          enabled_when: '(screen.status_refresh_delivery ?? "") != "pending"'
+          events:
+            activate:
+              - kind: machine_request
+                intent:
+                  kind: refresh_status
+          id: n6
+          asset: shared/icons/refresh.png
+          bindings:
+            text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : "Refresh"'
+      layout:
+        gap: 10
+        grow: 1
+        basis: 0
+        overflow: "scroll"
+      style:
+        background: "transparent"
+      id: "n5"
+    -
+      kind: "container"
+      children:
+        -
+          kind: "button"
+          text: "Back"
+          layout:
+            height: 38
+            shrink: 0
+            grow: 1
+            basis: 0
+          style:
+            text_role: "label"
+            background: "raised"
+            foreground: "foreground"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "back"
+          id: "n18"
+          asset: "shared/icons/arrow-left.png"
+        -
+          kind: "button"
+          text: "Stop"
+          layout:
+            height: 38
+            shrink: 0
+            grow: 1
+            basis: 0
+          style:
+            text_role: "label"
+            background: "danger_surface"
+            foreground: "error"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "navigate"
+                target: "stop.yaml"
+                mode: "push"
+          id: "n19"
+          asset: "shared/icons/player-stop.png"
+      layout:
+        direction: "row"
+        gap: 6
+        shrink: 0
+        height: 38
+      style:
+        background: "transparent"
+      id: "n17"
+  layout:
+    width:
+      percent: 100
+    height:
+      percent: 100
+    gap: 3
+    padding: 3
+  style:
+    background: "background"
+  id: "n1"
+variants:
+  -
+    shape: "rect"
+    min_width: 400
+    min_height: 180
+    max_height: 360
+    priority: 8
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/bolt.png"
+              layout:
+                width: 20
+                height: 20
+                shrink: 0
+              style:
+                foreground: "accent"
+                background: "transparent"
+              a11y:
+                label: "Power observations"
+              id: "n3"
+            -
+              kind: "text"
+              text: "Power observations"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 1
+                min_width: 0
+              style:
+                text_role: "tiny_title"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 2
+              overflow: "ellipsis"
+              id: "n4"
+              short_text: "Power"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 4
+            height: "auto"
+            shrink: 0
+            min_height: 20
+            padding:
+              top: 0
+              right: 8
+              bottom: 0
+              left: 8
+          style:
+            background: "transparent"
+          id: "n2"
+        -
+          kind: "container"
+          children:
+            - kind: container
+              children:
+                - kind: container
+                  id: prow1
+                  children:
+                    - kind: container
+                      children:
+                        - kind: container
+                          id: symbol_n10_row
+                          layout:
+                            direction: row
+                            height: 16
+                            justify: center
+                            shrink: 0
+                          style:
+                            background: transparent
+                          children:
+                            - kind: icon
+                              id: symbol_n10
+                              asset: shared/icons/power.png
+                              layout:
+                                width: 16
+                                height: 16
+                                shrink: 0
+                              style:
+                                background: transparent
+                                foreground: accent
+                              a11y:
+                                label: Power state
+                        - kind: text
+                          text: Power state
+                          wrap: none
+                          layout:
+                            height: auto
+                            shrink: 0
+                          style:
+                            text_role: caption
+                            foreground: muted
+                            background: transparent
+                          id: n9
+                          max_lines: 1
+                          overflow: ellipsis
+                          text_align: center
+                        - kind: text
+                          text: —
+                          wrap: word
+                          layout:
+                            height: auto
+                            shrink: 0
+                          style:
+                            text_role: body
+                            foreground: foreground
+                            background: transparent
+                          bindings:
+                            text: '(machine.power.state ?? "") == "" ? "No reading" : machine.power.state'
+                          id: n10
+                          max_lines: 2
+                          overflow: ellipsis
+                          text_align: center
+                      layout:
+                        gap: 2
+                        padding: 2
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                        justify: center
+                      style:
+                        background: surface
+                        radius: 12
+                      id: n8
+                    - kind: container
+                      children:
+                        - kind: container
+                          id: symbol_n13_row
+                          layout:
+                            direction: row
+                            height: 16
+                            justify: center
+                            shrink: 0
+                          style:
+                            background: transparent
+                          children:
+                            - kind: icon
+                              id: symbol_n13
+                              asset: shared/icons/bolt.png
+                              layout:
+                                width: 16
+                                height: 16
+                                shrink: 0
+                              style:
+                                background: transparent
+                                foreground: accent
+                              a11y:
+                                label: Voltage (V)
+                        - kind: text
+                          text: Voltage (V)
+                          wrap: none
+                          layout:
+                            height: auto
+                            shrink: 0
+                          style:
+                            text_role: caption
+                            foreground: muted
+                            background: transparent
+                          id: n12
+                          max_lines: 1
+                          overflow: ellipsis
+                          text_align: center
+                        - kind: text
+                          text: —
+                          wrap: word
+                          layout:
+                            height: auto
+                            shrink: 0
+                          style:
+                            text_role: body
+                            foreground: foreground
+                            background: transparent
+                          bindings:
+                            text: '(machine.power.voltage.validity ?? "") == "known" && (machine.power.voltage.unit ?? "") == "volt" && (machine.power.voltage.value ?? null) != null && machine.power.voltage.value >= 0 && machine.power.voltage.value <= 1000 ? concat(text(machine.power.voltage.value), " V") : (machine.power.voltage.validity ?? "") == "stale" ? ((machine.power.voltage.observed_at ?? 0) > 0 && (time.ms ?? 0) >= (machine.power.voltage.observed_at ?? 0) ? concat("Stale · ", text(floor((time.ms - (machine.power.voltage.observed_at ?? 0)) / 1000)), " s") : "Stale") : "No reading"'
+                          id: n13
+                          max_lines: 2
+                          overflow: ellipsis
+                          text_align: center
+                      layout:
+                        gap: 2
+                        padding: 2
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                        justify: center
+                      style:
+                        background: surface
+                        radius: 12
+                      id: n11
+                    - kind: container
+                      children:
+                        - kind: container
+                          id: symbol_n16_row
+                          layout:
+                            direction: row
+                            height: 16
+                            justify: center
+                            shrink: 0
+                          style:
+                            background: transparent
+                          children:
+                            - kind: icon
+                              id: symbol_n16
+                              asset: shared/icons/wave-sine.png
+                              layout:
+                                width: 16
+                                height: 16
+                                shrink: 0
+                              style:
+                                background: transparent
+                                foreground: accent
+                              a11y:
+                                label: Current (A)
+                        - kind: text
+                          text: Current (A)
+                          wrap: none
+                          layout:
+                            height: auto
+                            shrink: 0
+                          style:
+                            text_role: caption
+                            foreground: muted
+                            background: transparent
+                          id: n15
+                          max_lines: 1
+                          overflow: ellipsis
+                          text_align: center
+                        - kind: text
+                          text: —
+                          wrap: word
+                          layout:
+                            height: auto
+                            shrink: 0
+                          style:
+                            text_role: body
+                            foreground: foreground
+                            background: transparent
+                          bindings:
+                            text: '(machine.power.current.validity ?? "") == "known" && (machine.power.current.unit ?? "") == "ampere" && (machine.power.current.value ?? null) != null && machine.power.current.value >= 0 && machine.power.current.value <= 1000 ? concat(text(machine.power.current.value), " A") : (machine.power.current.validity ?? "") == "stale" ? ((machine.power.current.observed_at ?? 0) > 0 && (time.ms ?? 0) >= (machine.power.current.observed_at ?? 0) ? concat("Stale · ", text(floor((time.ms - (machine.power.current.observed_at ?? 0)) / 1000)), " s") : "Stale") : "No reading"'
+                          id: n16
+                          max_lines: 2
+                          overflow: ellipsis
+                          text_align: center
+                      layout:
+                        gap: 2
+                        padding: 2
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                        justify: center
+                      style:
+                        background: surface
+                        radius: 12
+                      id: n14
+                  style:
+                    background: transparent
+                  layout:
+                    direction: row
+                    gap: 5
+                    basis: 62
+                    min_height: 62
+                    max_height: 360
+                    grow: 1
+                    shrink: 0
+              layout:
+                gap: 5
+                shrink: 0
+                grow: 1
+                basis: 62
+                min_height: 62
+                max_height: 490
+              style:
+                background: transparent
+              id: n7
+            - kind: button
+              text: Refresh
+              layout:
+                shrink: 0
+                basis: 38
+                min_height: 38
+                max_height: 52
+                grow: 0
+              style:
+                text_role: tiny_button
+                background: raised
+                foreground: foreground
+                radius: 8
+              a11y:
+                label: Refresh observations
+                disabled_reason: Requires the appropriate observed state, connection, capability and host authorization.
+              enabled_when: '(screen.status_refresh_delivery ?? "") != "pending"'
+              events:
+                activate:
+                  - kind: machine_request
+                    intent:
+                      kind: refresh_status
+              id: n6
+              wrap: none
+              max_lines: 1
+              overflow: ellipsis
+              asset: shared/icons/refresh.png
+              bindings:
+                text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : "Refresh"'
+          layout:
+            gap: 4
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n5"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n18"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/arrow-left.png"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "stop.yaml"
+                    mode: "push"
+              id: "n19"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/player-stop.png"
+          layout:
+            direction: "row"
+            gap: 4
+            shrink: 0
+            height: 28
+          style:
+            background: "transparent"
+          id: "n17"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 3
+        padding: 3
+      style:
+        background: "background"
+      id: "n1"
+  -
+    max_width: 319
+    priority: 10
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "text"
+              text: "Power observations"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 1
+                min_width: 0
+              style:
+                text_role: "tiny_title"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 2
+              overflow: "ellipsis"
+              id: "n4"
+              short_text: "Power"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 6
+            height: "auto"
+            shrink: 0
+            min_height: 20
+            padding:
+              top: 0
+              right: 8
+              bottom: 0
+              left: 8
+          style:
+            background: "transparent"
+          id: "n2"
+        -
+          kind: "container"
+          children:
+            - kind: container
+              children:
+                - kind: container
+                  id: prow1
+                  children:
+                    - kind: container
+                      children:
+                        - kind: text
+                          text: Power state
+                          wrap: none
+                          layout:
+                            height: auto
+                            shrink: 0
+                          style:
+                            text_role: caption
+                            foreground: muted
+                            background: transparent
+                          id: n9
+                          max_lines: 1
+                          overflow: ellipsis
+                          text_align: center
+                        - kind: text
+                          text: —
+                          wrap: word
+                          layout:
+                            height: auto
+                            shrink: 0
+                          style:
+                            text_role: body
+                            foreground: foreground
+                            background: transparent
+                          bindings:
+                            text: '(machine.power.state ?? "") == "" ? "No reading" : machine.power.state'
+                          id: n10
+                          max_lines: 2
+                          overflow: ellipsis
+                          text_align: center
+                      layout:
+                        gap: 2
+                        padding: 2
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                        justify: center
+                      style:
+                        background: surface
+                        radius: 12
+                      id: n8
+                    - kind: container
+                      children:
+                        - kind: text
+                          text: Voltage (V)
+                          wrap: none
+                          layout:
+                            height: auto
+                            shrink: 0
+                          style:
+                            text_role: caption
+                            foreground: muted
+                            background: transparent
+                          id: n12
+                          max_lines: 1
+                          overflow: ellipsis
+                          text_align: center
+                        - kind: text
+                          text: —
+                          wrap: word
+                          layout:
+                            height: auto
+                            shrink: 0
+                          style:
+                            text_role: body
+                            foreground: foreground
+                            background: transparent
+                          bindings:
+                            text: '(machine.power.voltage.validity ?? "") == "known" && (machine.power.voltage.unit ?? "") == "volt" && (machine.power.voltage.value ?? null) != null && machine.power.voltage.value >= 0 && machine.power.voltage.value <= 1000 ? concat(text(machine.power.voltage.value), " V") : (machine.power.voltage.validity ?? "") == "stale" ? ((machine.power.voltage.observed_at ?? 0) > 0 && (time.ms ?? 0) >= (machine.power.voltage.observed_at ?? 0) ? concat("Stale · ", text(floor((time.ms - (machine.power.voltage.observed_at ?? 0)) / 1000)), " s") : "Stale") : "No reading"'
+                          id: n13
+                          max_lines: 2
+                          overflow: ellipsis
+                          text_align: center
+                      layout:
+                        gap: 2
+                        padding: 2
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                        justify: center
+                      style:
+                        background: surface
+                        radius: 12
+                      id: n11
+                  style:
+                    background: transparent
+                  layout:
+                    direction: column
+                    gap: 5
+                    basis: 44
+                    min_height: 44
+                    max_height: 360
+                    grow: 2
+                    shrink: 0
+                - kind: container
+                  id: prow2
+                  children:
+                    - kind: container
+                      children:
+                        - kind: text
+                          text: Current (A)
+                          wrap: none
+                          layout:
+                            height: auto
+                            shrink: 0
+                          style:
+                            text_role: caption
+                            foreground: muted
+                            background: transparent
+                          id: n15
+                          max_lines: 1
+                          overflow: ellipsis
+                          text_align: center
+                        - kind: text
+                          text: —
+                          wrap: word
+                          layout:
+                            height: auto
+                            shrink: 0
+                          style:
+                            text_role: body
+                            foreground: foreground
+                            background: transparent
+                          bindings:
+                            text: '(machine.power.current.validity ?? "") == "known" && (machine.power.current.unit ?? "") == "ampere" && (machine.power.current.value ?? null) != null && machine.power.current.value >= 0 && machine.power.current.value <= 1000 ? concat(text(machine.power.current.value), " A") : (machine.power.current.validity ?? "") == "stale" ? ((machine.power.current.observed_at ?? 0) > 0 && (time.ms ?? 0) >= (machine.power.current.observed_at ?? 0) ? concat("Stale · ", text(floor((time.ms - (machine.power.current.observed_at ?? 0)) / 1000)), " s") : "Stale") : "No reading"'
+                          id: n16
+                          max_lines: 2
+                          overflow: ellipsis
+                          text_align: center
+                      layout:
+                        gap: 2
+                        padding: 2
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                        justify: center
+                      style:
+                        background: surface
+                        radius: 12
+                      id: n14
+                  style:
+                    background: transparent
+                  layout:
+                    direction: row
+                    gap: 5
+                    basis: 44
+                    min_height: 44
+                    max_height: 360
+                    grow: 1
+                    shrink: 0
+              layout:
+                gap: 5
+                shrink: 0
+                grow: 2
+                basis: 93
+                min_height: 93
+                max_height: 490
+              style:
+                background: transparent
+              id: n7
+            - kind: button
+              text: Refresh
+              layout:
+                shrink: 0
+                basis: 38
+                min_height: 38
+                max_height: 60
+                grow: 0
+              style:
+                text_role: tiny_button
+                background: raised
+                foreground: foreground
+                radius: 8
+              a11y:
+                label: Refresh observations
+                disabled_reason: Requires the appropriate observed state, connection, capability and host authorization.
+              enabled_when: '(screen.status_refresh_delivery ?? "") != "pending"'
+              events:
+                activate:
+                  - kind: machine_request
+                    intent:
+                      kind: refresh_status
+              id: n6
+              wrap: none
+              max_lines: 1
+              overflow: ellipsis
+              asset: shared/icons/refresh.png
+              bindings:
+                text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : "Refresh"'
+          layout:
+            gap: 4
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n5"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n18"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/arrow-left.png"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "stop.yaml"
+                    mode: "push"
+              id: "n19"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/player-stop.png"
+          layout:
+            direction: "row"
+            gap: 6
+            shrink: 0
+            height: 28
+          style:
+            background: "transparent"
+          id: "n17"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 3
+        padding: 3
+      style:
+        background: "background"
+      id: "n1"
+  -
+    max_height: 159
+    priority: 20
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/bolt.png"
+              layout:
+                width: 12
+                height: 12
+                shrink: 0
+              style:
+                foreground: "accent"
+                background: "transparent"
+              id: "n2-title-icon"
+            -
+              kind: "text"
+              text: "Power observations"
+              wrap: "word"
+              layout:
+                height: 12
+                shrink: 1
+                min_width: 0
+              style:
+                text_role: "tiny_button"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 1
+              overflow: "ellipsis"
+              id: "n3"
+              short_text: "Power"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 6
+            height: 12
+            shrink: 0
+            padding:
+              top: 0
+              right: 3
+              bottom: 0
+              left: 3
+          style:
+            background: "transparent"
+          id: "n2"
+        -
+          kind: "container"
+          children:
+            - kind: container
+              children:
+                - kind: container
+                  id: prow1
+                  children:
+                    - kind: container
+                      children:
+                        - kind: text
+                          text: Power
+                          wrap: none
+                          layout:
+                            height: auto
+                            shrink: 0
+                          style:
+                            text_role: tiny_button
+                            foreground: muted
+                            background: transparent
+                          id: n8
+                          max_lines: 1
+                          overflow: ellipsis
+                          a11y:
+                            label: Power state
+                          text_align: center
+                        - kind: text
+                          text: —
+                          wrap: word
+                          layout:
+                            height: auto
+                            shrink: 0
+                          style:
+                            text_role: tiny_button
+                            foreground: foreground
+                            background: transparent
+                          bindings:
+                            text: '(machine.power.state ?? "") == "" ? "No reading" : machine.power.state'
+                          id: n9
+                          max_lines: 2
+                          overflow: ellipsis
+                          text_align: center
+                      layout:
+                        gap: 2
+                        padding: 2
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                        justify: center
+                      style:
+                        background: surface
+                        radius: 12
+                      id: n7
+                    - kind: container
+                      children:
+                        - kind: text
+                          text: Volts
+                          wrap: none
+                          layout:
+                            height: auto
+                            shrink: 0
+                          style:
+                            text_role: tiny_button
+                            foreground: muted
+                            background: transparent
+                          id: n11
+                          max_lines: 1
+                          overflow: ellipsis
+                          a11y:
+                            label: Voltage (V)
+                          text_align: center
+                        - kind: text
+                          text: —
+                          wrap: word
+                          layout:
+                            height: auto
+                            shrink: 0
+                          style:
+                            text_role: tiny_button
+                            foreground: foreground
+                            background: transparent
+                          bindings:
+                            text: '(machine.power.voltage.validity ?? "") == "known" && (machine.power.voltage.unit ?? "") == "volt" && (machine.power.voltage.value ?? null) != null && machine.power.voltage.value >= 0 && machine.power.voltage.value <= 1000 ? concat(text(machine.power.voltage.value), " V") : (machine.power.voltage.validity ?? "") == "stale" ? ((machine.power.voltage.observed_at ?? 0) > 0 && (time.ms ?? 0) >= (machine.power.voltage.observed_at ?? 0) ? concat("Stale · ", text(floor((time.ms - (machine.power.voltage.observed_at ?? 0)) / 1000)), " s") : "Stale") : "No reading"'
+                          id: n12
+                          max_lines: 2
+                          overflow: ellipsis
+                          text_align: center
+                      layout:
+                        gap: 2
+                        padding: 2
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                        justify: center
+                      style:
+                        background: surface
+                        radius: 12
+                      id: n10
+                  style:
+                    background: transparent
+                  layout:
+                    direction: row
+                    gap: 3
+                    basis: 32
+                    min_height: 32
+                    max_height: 360
+                    grow: 1
+                    shrink: 0
+                - kind: container
+                  id: prow2
+                  children:
+                    - kind: container
+                      children:
+                        - kind: text
+                          text: Current (A)
+                          wrap: none
+                          layout:
+                            height: auto
+                            shrink: 0
+                          style:
+                            text_role: tiny_button
+                            foreground: muted
+                            background: transparent
+                          id: n14
+                          max_lines: 1
+                          overflow: ellipsis
+                          text_align: center
+                        - kind: text
+                          text: —
+                          wrap: word
+                          layout:
+                            height: auto
+                            shrink: 0
+                          style:
+                            text_role: tiny_button
+                            foreground: foreground
+                            background: transparent
+                          bindings:
+                            text: '(machine.power.current.validity ?? "") == "known" && (machine.power.current.unit ?? "") == "ampere" && (machine.power.current.value ?? null) != null && machine.power.current.value >= 0 && machine.power.current.value <= 1000 ? concat(text(machine.power.current.value), " A") : (machine.power.current.validity ?? "") == "stale" ? ((machine.power.current.observed_at ?? 0) > 0 && (time.ms ?? 0) >= (machine.power.current.observed_at ?? 0) ? concat("Stale · ", text(floor((time.ms - (machine.power.current.observed_at ?? 0)) / 1000)), " s") : "Stale") : "No reading"'
+                          id: n15
+                          max_lines: 2
+                          overflow: ellipsis
+                          text_align: center
+                      layout:
+                        gap: 2
+                        padding: 2
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                        justify: center
+                      style:
+                        background: surface
+                        radius: 12
+                      id: n13
+                  style:
+                    background: transparent
+                  layout:
+                    direction: row
+                    gap: 3
+                    basis: 32
+                    min_height: 32
+                    max_height: 360
+                    grow: 1
+                    shrink: 0
+              layout:
+                gap: 3
+                shrink: 0
+                grow: 2
+                basis: 67
+                min_height: 67
+                max_height: 490
+              style:
+                background: transparent
+              id: n6
+            - kind: button
+              text: Refresh
+              layout:
+                shrink: 0
+                basis: 24
+                min_height: 24
+                max_height: 30
+                grow: 0
+              style:
+                text_role: tiny_button
+                background: raised
+                foreground: foreground
+                radius: 8
+              a11y:
+                label: Refresh observations
+                disabled_reason: Requires the appropriate observed state, connection, capability and host authorization.
+              enabled_when: '(screen.status_refresh_delivery ?? "") != "pending"'
+              events:
+                activate:
+                  - kind: machine_request
+                    intent:
+                      kind: refresh_status
+              id: n5
+              wrap: none
+              max_lines: 1
+              overflow: ellipsis
+              bindings:
+                text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : "Refresh"'
+          layout:
+            gap: 4
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n4"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 18
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n17"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 18
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "stop.yaml"
+                    mode: "push"
+              id: "n18"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+          layout:
+            direction: "row"
+            gap: 6
+            shrink: 0
+            height: 18
+          style:
+            background: "transparent"
+          id: "n16"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 1
+        padding: 1
+      style:
+        background: "background"
+      id: "n1"
+  -
+    max_width: 319
+    priority: 40
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/bolt.png"
+              layout:
+                width: 12
+                height: 12
+                shrink: 0
+              style:
+                foreground: "accent"
+                background: "transparent"
+              id: "n2-title-icon"
+            -
+              kind: "text"
+              text: "Power"
+              wrap: "none"
+              layout:
+                height: "auto"
+                shrink: 1
+                min_width: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 1
+              overflow: "ellipsis"
+              id: "n4"
+              a11y:
+                label: "Power observations"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 6
+            height: "auto"
+            shrink: 0
+            min_height: 14
+          style:
+            background: "transparent"
+          id: "n2"
+        -
+          kind: "container"
+          children:
+            - kind: container
+              children:
+                - kind: container
+                  id: prow1
+                  children:
+                    - kind: container
+                      children:
+                        - kind: text
+                          text: Power state
+                          wrap: none
+                          layout:
+                            height: auto
+                            shrink: 0
+                          style:
+                            text_role: caption
+                            foreground: muted
+                            background: transparent
+                          id: n9
+                          max_lines: 1
+                          overflow: ellipsis
+                          text_align: center
+                        - kind: text
+                          text: —
+                          wrap: word
+                          layout:
+                            height: auto
+                            shrink: 0
+                          style:
+                            text_role: body
+                            foreground: foreground
+                            background: transparent
+                          bindings:
+                            text: '(machine.power.state ?? "") == "" ? "No reading" : machine.power.state'
+                          id: n10
+                          max_lines: 2
+                          overflow: ellipsis
+                          text_align: center
+                      layout:
+                        gap: 2
+                        padding: 2
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                        justify: center
+                      style:
+                        background: surface
+                        radius: 12
+                      id: n8
+                    - kind: container
+                      children:
+                        - kind: text
+                          text: Voltage (V)
+                          wrap: none
+                          layout:
+                            height: auto
+                            shrink: 0
+                          style:
+                            text_role: caption
+                            foreground: muted
+                            background: transparent
+                          id: n12
+                          max_lines: 1
+                          overflow: ellipsis
+                          text_align: center
+                        - kind: text
+                          text: —
+                          wrap: word
+                          layout:
+                            height: auto
+                            shrink: 0
+                          style:
+                            text_role: body
+                            foreground: foreground
+                            background: transparent
+                          bindings:
+                            text: '(machine.power.voltage.validity ?? "") == "known" && (machine.power.voltage.unit ?? "") == "volt" && (machine.power.voltage.value ?? null) != null && machine.power.voltage.value >= 0 && machine.power.voltage.value <= 1000 ? concat(text(machine.power.voltage.value), " V") : (machine.power.voltage.validity ?? "") == "stale" ? ((machine.power.voltage.observed_at ?? 0) > 0 && (time.ms ?? 0) >= (machine.power.voltage.observed_at ?? 0) ? concat("Stale · ", text(floor((time.ms - (machine.power.voltage.observed_at ?? 0)) / 1000)), " s") : "Stale") : "No reading"'
+                          id: n13
+                          max_lines: 2
+                          overflow: ellipsis
+                          text_align: center
+                      layout:
+                        gap: 2
+                        padding: 2
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                        justify: center
+                      style:
+                        background: surface
+                        radius: 12
+                      id: n11
+                  style:
+                    background: transparent
+                  layout:
+                    direction: row
+                    gap: 5
+                    basis: 44
+                    min_height: 44
+                    max_height: 360
+                    grow: 1
+                    shrink: 0
+                - kind: container
+                  id: prow2
+                  children:
+                    - kind: container
+                      children:
+                        - kind: text
+                          text: Current (A)
+                          wrap: none
+                          layout:
+                            height: auto
+                            shrink: 0
+                          style:
+                            text_role: caption
+                            foreground: muted
+                            background: transparent
+                          id: n15
+                          max_lines: 1
+                          overflow: ellipsis
+                          text_align: center
+                        - kind: text
+                          text: —
+                          wrap: word
+                          layout:
+                            height: auto
+                            shrink: 0
+                          style:
+                            text_role: body
+                            foreground: foreground
+                            background: transparent
+                          bindings:
+                            text: '(machine.power.current.validity ?? "") == "known" && (machine.power.current.unit ?? "") == "ampere" && (machine.power.current.value ?? null) != null && machine.power.current.value >= 0 && machine.power.current.value <= 1000 ? concat(text(machine.power.current.value), " A") : (machine.power.current.validity ?? "") == "stale" ? ((machine.power.current.observed_at ?? 0) > 0 && (time.ms ?? 0) >= (machine.power.current.observed_at ?? 0) ? concat("Stale · ", text(floor((time.ms - (machine.power.current.observed_at ?? 0)) / 1000)), " s") : "Stale") : "No reading"'
+                          id: n16
+                          max_lines: 2
+                          overflow: ellipsis
+                          text_align: center
+                      layout:
+                        gap: 2
+                        padding: 2
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                        justify: center
+                      style:
+                        background: surface
+                        radius: 12
+                      id: n14
+                  style:
+                    background: transparent
+                  layout:
+                    direction: row
+                    gap: 5
+                    basis: 44
+                    min_height: 44
+                    max_height: 360
+                    grow: 1
+                    shrink: 0
+              layout:
+                gap: 5
+                shrink: 0
+                grow: 2
+                basis: 93
+                min_height: 93
+                max_height: 490
+              style:
+                background: transparent
+              id: n7
+            - kind: button
+              text: Refresh
+              layout:
+                shrink: 0
+                basis: 38
+                min_height: 38
+                max_height: 40
+                grow: 0
+              style:
+                text_role: caption
+                background: raised
+                foreground: foreground
+                radius: 8
+              a11y:
+                label: Refresh observations
+                disabled_reason: Requires the appropriate observed state, connection, capability and host authorization.
+              enabled_when: '(screen.status_refresh_delivery ?? "") != "pending"'
+              events:
+                activate:
+                  - kind: machine_request
+                    intent:
+                      kind: refresh_status
+              id: n6
+              wrap: none
+              max_lines: 1
+              asset: shared/icons/refresh.png
+              bindings:
+                text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : "Refresh"'
+          layout:
+            gap: 4
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n5"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 22
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "caption"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n18"
+              wrap: "none"
+              max_lines: 1
+              text_align: "center"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 22
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "caption"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "stop.yaml"
+                    mode: "push"
+              id: "n19"
+              wrap: "none"
+              max_lines: 1
+              text_align: "center"
+          layout:
+            direction: "row"
+            gap: 2
+            shrink: 0
+            height: 22
+          style:
+            background: "transparent"
+          id: "n17"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 0
+        padding:
+          top: 3
+          right: 0
+          bottom: 4
+          left: 0
+      style:
+        background: "background"
+      id: "n1"
+    shape: "round"
+    min_height: 160
+    max_height: 319
+  -
+    shape: "round"
+    min_width: 320
+    min_height: 320
+    priority: 40
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/bolt.png"
+              layout:
+                width: 12
+                height: 12
+                shrink: 0
+              style:
+                foreground: "accent"
+                background: "transparent"
+              id: "n2-title-icon"
+            -
+              kind: "text"
+              text: "Power"
+              wrap: "none"
+              layout:
+                height: "auto"
+                shrink: 1
+                min_width: 0
+              style:
+                text_role: "tiny_title"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 1
+              overflow: "ellipsis"
+              id: "n4"
+              a11y:
+                label: "Power observations"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 6
+            height: "auto"
+            shrink: 0
+            min_height: 20
+          style:
+            background: "transparent"
+          id: "n2"
+        -
+          kind: "container"
+          children:
+            - kind: container
+              children:
+                - kind: container
+                  id: prow1
+                  children:
+                    - kind: container
+                      children:
+                        - kind: key_value
+                          id: n10
+                          label: Power state
+                          layout_mode: stacked
+                          layout: {shrink: 0}
+                          bindings:
+                            value: '(machine.power.state ?? "") == "" ? "No reading" : machine.power.state'
+                      layout:
+                        gap: 2
+                        padding: 2
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                        justify: center
+                      style:
+                        background: surface
+                        radius: 12
+                      id: n8
+                    - kind: container
+                      children:
+                        - kind: text
+                          text: Voltage (V)
+                          wrap: none
+                          layout:
+                            height: auto
+                            shrink: 0
+                          style:
+                            text_role: caption
+                            foreground: muted
+                            background: transparent
+                          id: n12
+                          max_lines: 1
+                          overflow: ellipsis
+                          text_align: center
+                        - kind: text
+                          text: —
+                          wrap: word
+                          layout:
+                            height: auto
+                            shrink: 0
+                          style:
+                            text_role: body
+                            foreground: foreground
+                            background: transparent
+                          bindings:
+                            text: '(machine.power.voltage.validity ?? "") == "known" && (machine.power.voltage.unit ?? "") == "volt" && (machine.power.voltage.value ?? null) != null && machine.power.voltage.value >= 0 && machine.power.voltage.value <= 1000 ? concat(text(machine.power.voltage.value), " V") : (machine.power.voltage.validity ?? "") == "stale" ? ((machine.power.voltage.observed_at ?? 0) > 0 && (time.ms ?? 0) >= (machine.power.voltage.observed_at ?? 0) ? concat("Stale · ", text(floor((time.ms - (machine.power.voltage.observed_at ?? 0)) / 1000)), " s") : "Stale") : "No reading"'
+                          id: n13
+                          max_lines: 2
+                          overflow: ellipsis
+                          text_align: center
+                      layout:
+                        gap: 2
+                        padding: 2
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                        justify: center
+                      style:
+                        background: surface
+                        radius: 12
+                      id: n11
+                  style:
+                    background: transparent
+                  layout:
+                    direction: row
+                    gap: 5
+                    basis: 44
+                    min_height: 44
+                    max_height: 360
+                    grow: 1
+                    shrink: 0
+                - kind: container
+                  id: prow2
+                  children:
+                    - kind: container
+                      children:
+                        - kind: text
+                          text: Current (A)
+                          wrap: none
+                          layout:
+                            height: auto
+                            shrink: 0
+                          style:
+                            text_role: caption
+                            foreground: muted
+                            background: transparent
+                          id: n15
+                          max_lines: 1
+                          overflow: ellipsis
+                          text_align: center
+                        - kind: text
+                          text: —
+                          wrap: word
+                          layout:
+                            height: auto
+                            shrink: 0
+                          style:
+                            text_role: body
+                            foreground: foreground
+                            background: transparent
+                          bindings:
+                            text: '(machine.power.current.validity ?? "") == "known" && (machine.power.current.unit ?? "") == "ampere" && (machine.power.current.value ?? null) != null && machine.power.current.value >= 0 && machine.power.current.value <= 1000 ? concat(text(machine.power.current.value), " A") : (machine.power.current.validity ?? "") == "stale" ? ((machine.power.current.observed_at ?? 0) > 0 && (time.ms ?? 0) >= (machine.power.current.observed_at ?? 0) ? concat("Stale · ", text(floor((time.ms - (machine.power.current.observed_at ?? 0)) / 1000)), " s") : "Stale") : "No reading"'
+                          id: n16
+                          max_lines: 2
+                          overflow: ellipsis
+                          text_align: center
+                      layout:
+                        gap: 2
+                        padding: 2
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                        justify: center
+                      style:
+                        background: surface
+                        radius: 12
+                      id: n14
+                  style:
+                    background: transparent
+                  layout:
+                    direction: row
+                    gap: 5
+                    basis: 44
+                    min_height: 44
+                    max_height: 360
+                    grow: 1
+                    shrink: 0
+              layout:
+                gap: 5
+                shrink: 0
+                grow: 2
+                basis: 93
+                min_height: 93
+                max_height: 490
+              style:
+                background: transparent
+              id: n7
+            - kind: button
+              text: Refresh
+              layout:
+                shrink: 0
+                basis: 38
+                min_height: 38
+                max_height: 46
+                grow: 0
+              style:
+                text_role: tiny_button
+                background: raised
+                foreground: foreground
+                radius: 8
+              a11y:
+                label: Refresh observations
+                disabled_reason: Requires the appropriate observed state, connection, capability and host authorization.
+              enabled_when: '(screen.status_refresh_delivery ?? "") != "pending"'
+              events:
+                activate:
+                  - kind: machine_request
+                    intent:
+                      kind: refresh_status
+              id: n6
+              wrap: none
+              max_lines: 1
+              overflow: ellipsis
+              asset: shared/icons/refresh.png
+              bindings:
+                text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : "Refresh"'
+          layout:
+            gap: 4
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n5"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n18"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/arrow-left.png"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "stop.yaml"
+                    mode: "push"
+              id: "n19"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/player-stop.png"
+          layout:
+            direction: "row"
+            gap: 6
+            shrink: 0
+            height: 28
+          style:
+            background: "transparent"
+          id: "n17"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 3
+        padding: 3
+      style:
+        background: "background"
+      id: "n1"
+  -
+    shape: "rect"
+    min_width: 640
+    max_width: 640
+    min_height: 172
+    max_height: 172
+    priority: 41
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/bolt.png"
+              layout:
+                width: 18
+                height: 18
+                shrink: 0
+              style:
+                foreground: "accent"
+                background: "transparent"
+              a11y:
+                label: "Power observations"
+              id: "n3"
+            -
+              kind: "text"
+              text: "Power"
+              wrap: "none"
+              layout:
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 1
+              overflow: "ellipsis"
+              id: "n4"
+              text_rotation: -90
+          layout:
+            align: "center"
+            justify: "center"
+            gap: 6
+            padding: 6
+            shrink: 0
+          style:
+            background: "surface"
+            radius: 8
+          id: "n2"
+        -
+          kind: "container"
+          children:
+            - kind: container
+              children:
+                - kind: container
+                  id: prow1
+                  children:
+                    - kind: container
+                      children:
+                        - kind: container
+                          id: symbol_n10_row
+                          layout:
+                            direction: row
+                            height: 16
+                            justify: center
+                            shrink: 0
+                          style:
+                            background: transparent
+                          children:
+                            - kind: icon
+                              id: symbol_n10
+                              asset: shared/icons/power.png
+                              layout:
+                                width: 16
+                                height: 16
+                                shrink: 0
+                              style:
+                                background: transparent
+                                foreground: accent
+                              a11y:
+                                label: Power state
+                        - kind: text
+                          text: Power state
+                          wrap: none
+                          layout:
+                            height: auto
+                            shrink: 0
+                          style:
+                            text_role: caption
+                            foreground: muted
+                            background: transparent
+                          id: n9
+                          max_lines: 1
+                          overflow: ellipsis
+                          text_align: center
+                        - kind: text
+                          text: —
+                          wrap: word
+                          layout:
+                            height: auto
+                            shrink: 0
+                          style:
+                            text_role: body
+                            foreground: foreground
+                            background: transparent
+                          bindings:
+                            text: '(machine.power.state ?? "") == "" ? "No reading" : machine.power.state'
+                          id: n10
+                          max_lines: 2
+                          overflow: ellipsis
+                          text_align: center
+                      layout:
+                        gap: 2
+                        padding: 2
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                        justify: center
+                      style:
+                        background: surface
+                        radius: 12
+                      id: n8
+                    - kind: container
+                      children:
+                        - kind: container
+                          id: symbol_n13_row
+                          layout:
+                            direction: row
+                            height: 16
+                            justify: center
+                            shrink: 0
+                          style:
+                            background: transparent
+                          children:
+                            - kind: icon
+                              id: symbol_n13
+                              asset: shared/icons/bolt.png
+                              layout:
+                                width: 16
+                                height: 16
+                                shrink: 0
+                              style:
+                                background: transparent
+                                foreground: accent
+                              a11y:
+                                label: Voltage (V)
+                        - kind: text
+                          text: Voltage (V)
+                          wrap: none
+                          layout:
+                            height: auto
+                            shrink: 0
+                          style:
+                            text_role: caption
+                            foreground: muted
+                            background: transparent
+                          id: n12
+                          max_lines: 1
+                          overflow: ellipsis
+                          text_align: center
+                        - kind: text
+                          text: —
+                          wrap: word
+                          layout:
+                            height: auto
+                            shrink: 0
+                          style:
+                            text_role: body
+                            foreground: foreground
+                            background: transparent
+                          bindings:
+                            text: '(machine.power.voltage.validity ?? "") == "known" && (machine.power.voltage.unit ?? "") == "volt" && (machine.power.voltage.value ?? null) != null && machine.power.voltage.value >= 0 && machine.power.voltage.value <= 1000 ? concat(text(machine.power.voltage.value), " V") : (machine.power.voltage.validity ?? "") == "stale" ? ((machine.power.voltage.observed_at ?? 0) > 0 && (time.ms ?? 0) >= (machine.power.voltage.observed_at ?? 0) ? concat("Stale · ", text(floor((time.ms - (machine.power.voltage.observed_at ?? 0)) / 1000)), " s") : "Stale") : "No reading"'
+                          id: n13
+                          max_lines: 2
+                          overflow: ellipsis
+                          text_align: center
+                      layout:
+                        gap: 2
+                        padding: 2
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                        justify: center
+                      style:
+                        background: surface
+                        radius: 12
+                      id: n11
+                    - kind: container
+                      children:
+                        - kind: container
+                          id: symbol_n16_row
+                          layout:
+                            direction: row
+                            height: 16
+                            justify: center
+                            shrink: 0
+                          style:
+                            background: transparent
+                          children:
+                            - kind: icon
+                              id: symbol_n16
+                              asset: shared/icons/wave-sine.png
+                              layout:
+                                width: 16
+                                height: 16
+                                shrink: 0
+                              style:
+                                background: transparent
+                                foreground: accent
+                              a11y:
+                                label: Current (A)
+                        - kind: text
+                          text: Current (A)
+                          wrap: none
+                          layout:
+                            height: auto
+                            shrink: 0
+                          style:
+                            text_role: caption
+                            foreground: muted
+                            background: transparent
+                          id: n15
+                          max_lines: 1
+                          overflow: ellipsis
+                          text_align: center
+                        - kind: text
+                          text: —
+                          wrap: word
+                          layout:
+                            height: auto
+                            shrink: 0
+                          style:
+                            text_role: body
+                            foreground: foreground
+                            background: transparent
+                          bindings:
+                            text: '(machine.power.current.validity ?? "") == "known" && (machine.power.current.unit ?? "") == "ampere" && (machine.power.current.value ?? null) != null && machine.power.current.value >= 0 && machine.power.current.value <= 1000 ? concat(text(machine.power.current.value), " A") : (machine.power.current.validity ?? "") == "stale" ? ((machine.power.current.observed_at ?? 0) > 0 && (time.ms ?? 0) >= (machine.power.current.observed_at ?? 0) ? concat("Stale · ", text(floor((time.ms - (machine.power.current.observed_at ?? 0)) / 1000)), " s") : "Stale") : "No reading"'
+                          id: n16
+                          max_lines: 2
+                          overflow: ellipsis
+                          text_align: center
+                      layout:
+                        gap: 2
+                        padding: 2
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                        justify: center
+                      style:
+                        background: surface
+                        radius: 12
+                      id: n14
+                  style:
+                    background: transparent
+                  layout:
+                    direction: row
+                    gap: 5
+                    basis: 62
+                    min_height: 62
+                    max_height: 360
+                    grow: 1
+                    shrink: 0
+              layout:
+                gap: 5
+                shrink: 0
+                grow: 1
+                basis: 62
+                min_height: 62
+                max_height: 490
+              style:
+                background: transparent
+              id: n7
+            - kind: button
+              text: Refresh
+              layout:
+                shrink: 0
+                basis: 38
+                min_height: 38
+                max_height: 44
+                grow: 0
+              style:
+                text_role: tiny_button
+                background: raised
+                foreground: foreground
+                radius: 8
+              a11y:
+                label: Refresh observations
+                disabled_reason: Requires the appropriate observed state, connection, capability and host authorization.
+              enabled_when: '(screen.status_refresh_delivery ?? "") != "pending"'
+              events:
+                activate:
+                  - kind: machine_request
+                    intent:
+                      kind: refresh_status
+              id: n6
+              wrap: none
+              max_lines: 1
+              overflow: ellipsis
+              asset: shared/icons/refresh.png
+              bindings:
+                text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : "Refresh"'
+          layout:
+            gap: 4
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n5"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                basis: 0
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n18"
+              asset: "shared/icons/arrow-left.png"
+              icon_stack: true
+              wrap: "none"
+              max_lines: 1
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                basis: 0
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "stop.yaml"
+                    mode: "push"
+              id: "n19"
+              asset: "shared/icons/player-stop.png"
+              icon_stack: true
+              wrap: "none"
+              max_lines: 1
+          layout:
+            shrink: 0
+            gap: 6
+          style:
+            background: "transparent"
+          id: "n17"
+      layout:
+        direction: "row"
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 8
+        padding: 8
+      style:
+        background: "background"
+      id: "n1"
+extensions:
+  smoothie:button-fit: "page"
+  smoothie-control:short-display-rail:
+    home: "home.yaml"
+    icons: "shared/icons/"
+    machine_status: true
+state_defaults:
+  status_refresh_delivery: ""

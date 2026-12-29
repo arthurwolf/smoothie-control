@@ -146,86 +146,56 @@ with tempfile.TemporaryDirectory(dir=volume, prefix="intake-full-") as directory
     assert existing.read_bytes() == b"G20\n"
 
 boot_args = pathlib.Path("/proc/cmdline").read_text().split()
-if "smoothie_control.intake_usb_fixture=exfat" in boot_args:
-    def find_exfat_mount():
-        for _ in range(60):
-            scan = subprocess.run(
-                ["findmnt", "--json", "--types", "exfat", "--output", "TARGET,OPTIONS"],
-                capture_output=True, text=True)
-            if scan.returncode == 0:
-                for mount in json.loads(scan.stdout)["filesystems"]:
-                    directory = pathlib.Path(mount["target"])
-                    if directory.parent == volume.parent:
-                        assert {"ro", "nodev", "nosuid", "noexec"} <= set(mount["options"].split(","))
-                        return directory
-            time.sleep(1)
-        raise AssertionError("The virtual exFAT partition was not mounted")
-
-    print("pi-packaged-program-intake phase: virtual exFAT storage discovery", flush=True)
-    usb_partition = find_exfat_mount()
-    assert not list(usb_partition.iterdir()), usb_partition
-    print("pi-packaged-program-intake phase: request virtual USB removal", flush=True)
-    for _ in range(60):
-        if not usb_partition.is_mount():
-            break
-        time.sleep(1)
-    assert not usb_partition.is_mount(), usb_partition
-    print("pi-packaged-program-intake phase: request virtual USB reinsertion", flush=True)
-    assert not list(find_exfat_mount().iterdir())
-elif "smoothie_control.intake_usb_fixture=1" in boot_args:
-    print("pi-packaged-program-intake phase: virtual USB storage discovery", flush=True)
-    for _ in range(60):
-        entries = importer_module["mounted_programs"](volume.parent)["entries"]
-        matches = [entry["key"] for entry in entries
-                   if entry["text"].split("/")[-1].casefold() == "usbtest.nc"]
-        if matches:
-            break
-        time.sleep(1)
-    assert len(matches) == 1, entries
-    usb_partition = volume.parent / matches[0].split(":", 1)[1].split("/")[0]
-    mount_options = subprocess.check_output(
-        ["findmnt", "--noheadings", "--output", "OPTIONS", "--mountpoint", usb_partition],
-        text=True).strip().split(",")
-    assert {"ro", "nodev", "nosuid", "noexec"} <= set(mount_options), mount_options
+if {"smoothie_control.intake_usb_fixture=1", "smoothie_control.intake_usb_fixture=exfat"}.intersection(boot_args):
+    filesystem = "exfat" if "smoothie_control.intake_usb_fixture=exfat" in boot_args else "vfat"
     expected_data = b"G21\nG90\nG0 X1\n"
-    copied = subprocess.check_output(
-        [importer, "--import-mounted-selection", matches[0], "--expect-sha256", hashlib.sha256(expected_data).hexdigest()],
-        text=True)
-    copied_result = json.loads(copied)
-    usb_program = pathlib.Path(copied_result["path"])
-    selected_mount, selected_path = matches[0].split(":", 1)[1].split("/", 1)
-    assert copied_result["mounted_source"] == {
-        "mount": selected_mount, "relative_path": selected_path,
-    }, copied_result
-    assert usb_program.read_bytes() == expected_data
-    usb_program.unlink()
 
+    def import_virtual_usb(previous_key=None):
+        for _ in range(60):
+            entries = importer_module["mounted_programs"](volume.parent)["entries"]
+            matches = [entry["key"] for entry in entries
+                       if entry["text"].split("/")[-1].casefold() == "usbtest.nc"]
+            if matches:
+                break
+            time.sleep(1)
+        assert len(matches) == 1, entries
+        key = matches[0]
+        selected_mount, selected_path = key.split(":", 1)[1].split("/", 1)
+        mount = volume.parent / selected_mount
+        kind, options = subprocess.check_output(
+            ["findmnt", "--noheadings", "--output", "FSTYPE,OPTIONS", "--mountpoint", mount],
+            text=True).strip().split()
+        assert kind == filesystem, (mount, kind)
+        assert {"ro", "nodev", "nosuid", "noexec"} <= set(options.split(",")), options
+        if previous_key is not None:
+            assert key != previous_key
+            stale = subprocess.run([importer, "--import-mounted-selection", previous_key],
+                                   capture_output=True, text=True)
+            assert stale.returncode == 1, stale
+        result = json.loads(subprocess.check_output(
+            [importer, "--import-mounted-selection", key, "--expect-sha256", hashlib.sha256(expected_data).hexdigest()],
+            text=True))
+        assert result["mounted_source"] == {"mount": selected_mount, "relative_path": selected_path}, result
+        program = pathlib.Path(result["path"])
+        assert program.read_bytes() == expected_data
+        program.unlink()
+        return key, mount, program
+
+    print("pi-packaged-program-intake phase: virtual USB storage discovery", flush=True)
+    key, usb_partition, usb_program = import_virtual_usb()
     print("pi-packaged-program-intake phase: request virtual USB removal", flush=True)
     for _ in range(60):
         if not usb_partition.is_mount():
             break
         time.sleep(1)
     assert not usb_partition.is_mount(), usb_partition
-    attempt = subprocess.run([importer, "--import-mounted-selection", matches[0]], capture_output=True, text=True)
+    attempt = subprocess.run([importer, "--import-mounted-selection", key], capture_output=True, text=True)
     assert attempt.returncode == 1 and not usb_program.exists(), attempt
     entries = importer_module["mounted_programs"](volume.parent)["entries"]
-    assert not any(entry["key"] == matches[0] for entry in entries), entries
-
+    assert not any(entry["key"] == key for entry in entries), entries
     print("pi-packaged-program-intake phase: request virtual USB reinsertion", flush=True)
-    for _ in range(60):
-        entries = importer_module["mounted_programs"](volume.parent)["entries"]
-        reinserted = [entry["key"] for entry in entries
-                      if entry["text"].split("/")[-1].casefold() == "usbtest.nc"]
-        if reinserted:
-            break
-        time.sleep(1)
-    assert len(reinserted) == 1, entries
-    copied = subprocess.check_output(
-        [importer, "--import-mounted-selection", reinserted[0], "--expect-sha256", hashlib.sha256(expected_data).hexdigest()],
-        text=True)
-    usb_program = pathlib.Path(json.loads(copied)["path"])
-    assert usb_program.read_bytes() == expected_data
-    usb_program.unlink()
+    import_virtual_usb(key)
+    print(f"SC_USB_IMPORT {filesystem} {hashlib.sha256(expected_data).hexdigest()}", flush=True)
 
 with tempfile.TemporaryDirectory(dir="/data/home", prefix="unmounted-picker-") as staging:
     root = pathlib.Path(staging)

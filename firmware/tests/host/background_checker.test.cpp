@@ -238,6 +238,23 @@ void requested_deep_rotation_starts_at_once() {
     f.now += 1000;
     CHECK(f.checker.poll(f.now) == Step::idle);
 }
+void unchanged_focus_and_unrelated_writes_do_no_io() {
+    Fixture f;
+    f.compile_all();
+    const auto focus = header_with({"cnc/frame.yaml"}, {"cnc/plain.yaml"});
+    f.checker.set_focus(src("cnc/home.yaml"), focus);
+    f.settle();
+    f.store.reset_counts();
+    f.checker.on_change({{ContentRoot::sd, "jobs/test.gcode"}, ChangeKind::written, ChangeOrigin::mtp, f.gen()});
+    f.checker.set_focus(src("cnc/home.yaml"), focus);
+    CHECK(f.checker.poll(f.now += 50) == Step::idle);
+    CHECK(f.io() == 0);
+    f.checker.set_focus(src("cnc/home.yaml"), header_with({}, {"cnc/a.yaml"}));
+    CHECK(f.checker.poll(f.now += 50) == Step::worked);
+    f.checker.set_interface(ContentRoot::builtin, {}, {}, std::nullopt);
+    CHECK(f.checker.poll(f.now += 50) == Step::idle);
+    CHECK(f.checked.open_tickets() == 0);
+}
 void volume_serial_change_resets() {
     Fixture f;
     f.compile_all();
@@ -256,14 +273,23 @@ void volume_serial_change_resets() {
 void orphan_pack_and_tmp_removed() {
     Fixture f;
     f.compile_all();
+    put(f.root / "data/screens/compiled/round-360/cnc/unreadable.scpk", "keep");
+    f.store.fail_stat_path = "data/screens/src/cnc/unreadable.yaml";
     put(f.root / "data/screens/compiled/round-360/cnc/gone.scpk", "orphan");
     put(f.root / "data/screens/src/cnc/.x.sc-tmp-1", "partial");
     put(f.root / "data/screens/src/.trash-cnc-1/home.yaml", "old");
+    const std::vector<std::string> keep = {
+        "cnc/part.sc-tmp-notes.txt", "cnc/.x.sc-tmp-1.txt", "cnc/.trash-cnc-1/user",
+        ".trash-cnc-backup/home.yaml", ".trash-absent-1/home.yaml", ".trash-cnc-2"
+    };
+    for (const auto& path : keep) put(f.root / "data/screens/src" / path, "retain");
     f.pump();
     CHECK(!fs::exists(f.root / "data/screens/compiled/round-360/cnc/gone.scpk"));
     CHECK(!fs::exists(f.root / "data/screens/src/cnc/.x.sc-tmp-1"));
     CHECK(!fs::exists(f.root / "data/screens/src/.trash-cnc-1"));
     CHECK(fs::exists(f.root / "data/screens/compiled/round-360/cnc/home.scpk"));
+    for (const auto& path : keep) CHECK(fs::exists(f.root / "data/screens/src" / path));
+    CHECK(fs::exists(f.root / "data/screens/compiled/round-360/cnc/unreadable.scpk"));
     CHECK(f.checker.counters().orphans_removed == 3);
     for (const auto& [path, origin] : f.store.remove_log) CHECK(origin == ChangeOrigin::sweeper);
     CHECK(f.store.remove_log.size() == 3);
@@ -312,6 +338,7 @@ int main() {
     deep_pass_bounds_a_source_that_grew_after_compilation();
     deep_rotation_respects_period();
     requested_deep_rotation_starts_at_once();
+    unchanged_focus_and_unrelated_writes_do_no_io();
     volume_serial_change_resets();
     orphan_pack_and_tmp_removed();
     input_aborts_slice_and_restarts_file();

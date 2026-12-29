@@ -306,6 +306,9 @@ opt-in through `common: [density, color]`.
 
 ## Accessibility, panels, safety
 
+
+Project-wide UI feedback applies to each relevant component consumer and authored size variant. For the R40 reference-pending indicator, use the actual typed request-owner state and the existing icon slot; do not infer the request from text, modify authorization, or replace every generic busy indicator. The desired design and evidence gates live in the [screen design rules](../../docs/screen-design-rules.md) and [V08 source/evidence note](../../docs/research/v08-reference-spinner.md); the candidate is not yet a verified component/runtime contract. Before changing a common component, audit exact consumers and matched before/after evidence.
+
 * `a11y.role` (ARIA-like role, fixed list in the schema) is applied to the generated root; `label_required: true` means the
   author must supply `a11y.label`; `label_from: <prop>` derives the label from a literal text prop; `keyboard` documents
   focus behavior for the manual.

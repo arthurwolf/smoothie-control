@@ -1,0 +1,24 @@
+schema_version: "0.1"
+id: draft_setting
+root:
+  id: page
+  kind: container
+  layout: {direction: column, padding: 12, gap: 8, overflow: scroll}
+  children:
+    - {id: title, kind: text, text: Draft temperature}
+    - id: target
+      kind: number_input
+      value: 200
+      min: 0
+      max: 250
+      step: 1
+      layout: {height: 44, shrink: 0}
+      a11y: {label: Local draft temperature in degrees Celsius}
+      events: {submit: []}
+    - id: committed
+      kind: value
+      bindings:
+        text: 'unit(screen.draft_target ?? 200, "°C", 0)'
+    - id: note
+      kind: text
+      text: Local draft only.

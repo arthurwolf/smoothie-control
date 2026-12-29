@@ -12,26 +12,24 @@ root:
     -
       kind: "container"
       children:
-        -
-          kind: "container"
-          children: [{kind: "icon", asset: "icons/check.png", layout: {width: 26, height: 26, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "check"}, id: "standard-13"}, {kind: "text", text: "Print complete", layout: {height: 38, shrink: 0, grow: 1, basis: 0}, style: {text_role: "title", foreground: "foreground", background: "transparent"}, id: "n2"}]
-          layout: {direction: "row", align: "center", gap: 8, height: 38, shrink: 0}
-          style: {background: "transparent"}
-          id: "standard-12"
-        - {kind: "text", text: "DEMO · No machine commands", layout: {height: 18, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+        - {"kind": "heading", "level": "h1", "align": "center", "tone": "accent", "text": "Print complete", "layout": {"height": 38, "shrink": 0}, "id": "standard-12", "icon": "icons/check.png"}
+        - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 18, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "small"}, {kind: "text", id: "demo_notice", text: "No machine commands", style: {text_role: "caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
       layout: {direction: "column", gap: 3, shrink: 0}
       style: {background: "transparent"}
       id: "standard-11"
     -
       kind: "container"
       children:
-        - {kind: "text", text: "Simulated job: 100%", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, id: "standard-14", bindings: {text: "concat(session.filename ?? \"Calibration cube\", \" · \", unit(100, \"%\", 0))"}}
+        - {kind: "label", layout: {height: "auto", min_height: 26, shrink: 0}, role: "body", tone: "foreground", id: "standard-14", bindings: {text: 'concat((session.filename ?? "") != "" ? session.filename : "File name unavailable", " · ", ((session.progress >= 0 && session.progress <= 100) ?? false) ? unit(session.progress, "%", 0) : "Progress unavailable")'}}
         -
-          kind: "container"
+          kind: stack
+          direction: row
+          gap: large
+          align: stretch
           children:
-            - {kind: "button", style: {background: "accent", foreground: "on_accent", text_role: "button", radius: 10}, text: "Print again", layout: {height: 60, shrink: 0, basis: {percent: 48}, grow: 1}, events: {activate: [{kind: "navigate", target: "print-confirm.yaml", mode: "replace", arguments: {review_origin: "completion"}}]}, a11y: {label: "Print again"}, asset: "icons/player-play.png", id: "standard-17"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}, text: "Choose another file", layout: {height: 60, shrink: 0, basis: {percent: 48}, grow: 1}, events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, a11y: {label: "Choose another file"}, asset: "icons/folder.png", id: "standard-18"}
-          layout: {direction: "row", wrap: true, gap: 12, height: 132, shrink: 0}
+            - {kind: "button", style: {background: "accent", foreground: "on_accent", text_role: "button", radius: 10}, bindings: {text: '(session.filename ?? "") != "" && session.filename == (session.chosen_filename ?? "") ? "Print again…" : "Review print…"'}, layout: {shrink: 0, basis: 0, grow: 1}, events: {activate: [{kind: "navigate", target: "print-confirm.yaml", mode: "replace", arguments: {review_origin: "completion"}}]}, a11y: {label: "Review print"}, asset: "icons/player-play.png", id: "standard-17"}
+            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}, text: "Choose another file", layout: {shrink: 0, basis: 0, grow: 1}, events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, a11y: {label: "Choose another file"}, asset: "icons/folder.png", id: "standard-18"}
+          layout: {height: 132, shrink: 0}
           style: {background: "transparent"}
           id: "standard-16"
       layout: {direction: "column", grow: 1, gap: 16, overflow: "scroll", padding: 20}
@@ -40,7 +38,6 @@ root:
     -
       kind: "container"
       children:
-        - {kind: "text", text: "Your print is complete", layout: {height: 36, shrink: 0, grow: 3, basis: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "standard-21"}
         - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "standard-23"}
       layout: {direction: "row", height: 44, gap: 8, shrink: 0}
       style: {background: "transparent"}
@@ -79,30 +76,28 @@ variants:
             -
               kind: "container"
               children:
-                -
-                  kind: "container"
-                  children: [{kind: "icon", asset: "icons/check.png", layout: {width: 26, height: 26, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "check"}, id: "wide-24"}, {kind: "text", text: "Print complete", layout: {height: 38, shrink: 0, grow: 1, basis: 0}, style: {text_role: "title", foreground: "foreground", background: "transparent"}, id: "n2"}]
-                  layout: {direction: "row", align: "center", gap: 8, height: 38, shrink: 0}
-                  style: {background: "transparent"}
-                  id: "wide-23"
-                - {kind: "text", text: "DEMO · No machine commands", layout: {height: 18, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+                - {"kind": "heading", "level": "h1", "align": "center", "tone": "accent", "text": "Print complete", "layout": {"height": 38, "shrink": 0}, "id": "wide-23", "icon": "icons/check.png"}
+                - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 18, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "small"}, {kind: "text", id: "demo_notice", text: "No machine commands", style: {text_role: "caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
               layout: {direction: "column", gap: 3, shrink: 0}
               style: {background: "transparent"}
               id: "wide-22"
             -
               kind: "container"
               children:
-                - {kind: "text", text: "Simulated job: 100%", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, id: "wide-25", bindings: {text: "concat(session.filename ?? \"Calibration cube\", \" · \", unit(100, \"%\", 0))"}}
+                - {kind: "label", layout: {height: "auto", min_height: 26, shrink: 0}, role: "body", tone: "foreground", id: "wide-25", bindings: {text: 'concat((session.filename ?? "") != "" ? session.filename : "File name unavailable", " · ", ((session.progress >= 0 && session.progress <= 100) ?? false) ? unit(session.progress, "%", 0) : "Progress unavailable")'}}
                 -
-                  kind: "container"
+                  kind: stack
+                  direction: row
+                  gap: large
+                  align: stretch
                   children:
                     -
                       kind: "button"
                       style: {background: "accent", foreground: "on_accent", text_role: "section", radius: 10}
-                      text: "Print again"
-                      layout: {height: 60, shrink: 0, basis: {percent: 48}, grow: 1}
+                      bindings: {text: '(session.filename ?? "") != "" && session.filename == (session.chosen_filename ?? "") ? "Print again…" : "Review print…"'}
+                      layout: {shrink: 0, basis: 0, grow: 1}
                       events: {activate: [{kind: "navigate", target: "print-confirm.yaml", mode: "replace", arguments: {review_origin: "completion"}}]}
-                      a11y: {label: "Print again"}
+                      a11y: {label: "Review print"}
                       asset: "icons/player-play.png"
                       id: "wide-28"
                       extensions:
@@ -112,7 +107,7 @@ variants:
                       kind: "button"
                       style: {background: "raised", foreground: "foreground", text_role: "section", radius: 10}
                       text: "Choose another file"
-                      layout: {height: 60, shrink: 0, basis: {percent: 48}, grow: 1}
+                      layout: {shrink: 0, basis: 0, grow: 1}
                       events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}
                       a11y: {label: "Choose another file"}
                       asset: "icons/folder.png"
@@ -120,7 +115,7 @@ variants:
                       extensions:
                         smoothie:font-size: 22
                         smoothie:icon-size: 26
-                  layout: {direction: "row", wrap: true, gap: 12, height: 132, shrink: 0}
+                  layout: {height: 132, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-27"
               layout: {direction: "column", grow: 1, gap: 16, overflow: "scroll", padding: 20}
@@ -129,7 +124,6 @@ variants:
             -
               kind: "container"
               children:
-                - {kind: "text", text: "Your print is complete", layout: {height: 36, shrink: 0, grow: 3, basis: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "wide-32"}
                 -
                   kind: "button"
                   asset: "icons/home.png"
@@ -187,24 +181,27 @@ variants:
                   layout: {direction: "row", align: "center", gap: 11.2, height: 53.2, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-23"
-                - {kind: "text", text: "DEMO · No machine commands", layout: {height: 25.2, shrink: 0}, style: {text_role: "medium_caption", foreground: "muted", background: "transparent"}, id: "n3"}
+                - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 25.2, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "medium"}, {kind: "text", id: "demo_notice", text: "No machine commands", style: {text_role: "medium_caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
               layout: {direction: "column", gap: 4.2, shrink: 0}
               style: {background: "transparent"}
               id: "wide-22"
             -
               kind: "container"
               children:
-                - {kind: "text", text: "Simulated job: 100%", layout: {height: "auto", min_height: 36.4, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "medium_body"}, id: "wide-25", bindings: {text: "concat(session.filename ?? \"Calibration cube\", \" · \", unit(100, \"%\", 0))"}}
+                - {kind: "label", layout: {height: "auto", min_height: 36.4, shrink: 0}, role: "body", tone: "foreground", id: "wide-25", bindings: {text: 'concat((session.filename ?? "") != "" ? session.filename : "File name unavailable", " · ", ((session.progress >= 0 && session.progress <= 100) ?? false) ? unit(session.progress, "%", 0) : "Progress unavailable")'}}
                 -
-                  kind: "container"
+                  kind: stack
+                  direction: row
+                  gap: large
+                  align: stretch
                   children:
                     -
                       kind: "button"
                       style: {background: "accent", foreground: "on_accent", text_role: "large_button", radius: 14.0}
-                      text: "Print again"
-                      layout: {height: 84.0, shrink: 0, basis: {percent: 48}, grow: 1}
+                      bindings: {text: '(session.filename ?? "") != "" && session.filename == (session.chosen_filename ?? "") ? "Print again…" : "Review print…"'}
+                      layout: {shrink: 0, basis: 0, grow: 1}
                       events: {activate: [{kind: "navigate", target: "print-confirm.yaml", mode: "replace", arguments: {review_origin: "completion"}}]}
-                      a11y: {label: "Print again"}
+                      a11y: {label: "Review print"}
                       asset: "icons/player-play.png"
                       id: "wide-28"
                       extensions:
@@ -214,7 +211,7 @@ variants:
                       kind: "button"
                       style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 14.0}
                       text: "Choose another file"
-                      layout: {height: 84.0, shrink: 0, basis: {percent: 48}, grow: 1}
+                      layout: {shrink: 0, basis: 0, grow: 1}
                       events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}
                       a11y: {label: "Choose another file"}
                       asset: "icons/folder.png"
@@ -222,7 +219,7 @@ variants:
                       extensions:
                         smoothie:font-size: 29
                         smoothie:icon-size: 42
-                  layout: {direction: "row", wrap: true, gap: 16.8, height: 184.8, shrink: 0}
+                  layout: {height: 184.8, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-27"
               layout: {direction: "column", grow: 1, gap: 22.4, overflow: "scroll", padding: 28.0}
@@ -231,7 +228,6 @@ variants:
             -
               kind: "container"
               children:
-                - {kind: "text", text: "Your print is complete", layout: {height: 50.4, shrink: 0, grow: 3, basis: 0.0}, style: {text_role: "medium_caption", foreground: "muted", background: "transparent"}, id: "wide-32"}
                 -
                   kind: "button"
                   asset: "icons/home.png"
@@ -289,24 +285,27 @@ variants:
                   layout: {direction: "row", align: "center", gap: 14.4, height: 68.4, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-23"
-                - {kind: "text", text: "DEMO · No machine commands", layout: {height: 32.4, shrink: 0}, style: {text_role: "large_caption", foreground: "muted", background: "transparent"}, id: "n3"}
+                - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 32.4, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "medium"}, {kind: "text", id: "demo_notice", text: "No machine commands", style: {text_role: "large_caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
               layout: {direction: "column", gap: 5.4, shrink: 0}
               style: {background: "transparent"}
               id: "wide-22"
             -
               kind: "container"
               children:
-                - {kind: "text", text: "Simulated job: 100%", layout: {height: "auto", min_height: 46.8, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "large_body"}, id: "wide-25", bindings: {text: "concat(session.filename ?? \"Calibration cube\", \" · \", unit(100, \"%\", 0))"}}
+                - {kind: "label", layout: {height: "auto", min_height: 46.8, shrink: 0}, role: "body", tone: "foreground", id: "wide-25", bindings: {text: 'concat((session.filename ?? "") != "" ? session.filename : "File name unavailable", " · ", ((session.progress >= 0 && session.progress <= 100) ?? false) ? unit(session.progress, "%", 0) : "Progress unavailable")'}}
                 -
-                  kind: "container"
+                  kind: stack
+                  direction: row
+                  gap: large
+                  align: stretch
                   children:
                     -
                       kind: "button"
                       style: {background: "accent", foreground: "on_accent", text_role: "large_button", radius: 18.0}
-                      text: "Print again"
-                      layout: {height: 108.0, shrink: 0, basis: {percent: 48}, grow: 1}
+                      bindings: {text: '(session.filename ?? "") != "" && session.filename == (session.chosen_filename ?? "") ? "Print again…" : "Review print…"'}
+                      layout: {shrink: 0, basis: 0, grow: 1}
                       events: {activate: [{kind: "navigate", target: "print-confirm.yaml", mode: "replace", arguments: {review_origin: "completion"}}]}
-                      a11y: {label: "Print again"}
+                      a11y: {label: "Review print"}
                       asset: "icons/player-play.png"
                       id: "wide-28"
                       extensions:
@@ -316,7 +315,7 @@ variants:
                       kind: "button"
                       style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 18.0}
                       text: "Choose another file"
-                      layout: {height: 108.0, shrink: 0, basis: {percent: 48}, grow: 1}
+                      layout: {shrink: 0, basis: 0, grow: 1}
                       events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}
                       a11y: {label: "Choose another file"}
                       asset: "icons/folder.png"
@@ -324,7 +323,7 @@ variants:
                       extensions:
                         smoothie:font-size: 29
                         smoothie:icon-size: 42
-                  layout: {direction: "row", wrap: true, gap: 21.6, height: 237.6, shrink: 0}
+                  layout: {height: 237.6, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-27"
               layout: {direction: "column", grow: 1, gap: 28.8, overflow: "scroll", padding: 36.0}
@@ -333,7 +332,6 @@ variants:
             -
               kind: "container"
               children:
-                - {kind: "text", text: "Your print is complete", layout: {height: 64.8, shrink: 0, grow: 3, basis: 0.0}, style: {text_role: "large_caption", foreground: "muted", background: "transparent"}, id: "wide-32"}
                 -
                   kind: "button"
                   asset: "icons/home.png"
@@ -391,28 +389,31 @@ variants:
                   layout: {direction: "row", align: "center", gap: 20.0, height: 95.0, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-23"
-                - {kind: "text", text: "DEMO · No machine commands", layout: {height: 45.0, shrink: 0}, style: {text_role: "huge_caption", foreground: "muted", background: "transparent"}, id: "n3"}
+                - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 45.0, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "medium"}, {kind: "text", id: "demo_notice", text: "No machine commands", style: {text_role: "huge_caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
               layout: {direction: "column", gap: 7.5, shrink: 0}
               style: {background: "transparent"}
               id: "wide-22"
             -
               kind: "container"
               children:
-                - {kind: "text", text: "Simulated job: 100%", layout: {height: "auto", min_height: 65.0, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "huge_body"}, id: "wide-25", bindings: {text: "concat(session.filename ?? \"Calibration cube\", \" · \", unit(100, \"%\", 0))"}}
+                - {kind: "label", layout: {height: "auto", min_height: 65.0, shrink: 0}, role: "body", tone: "foreground", id: "wide-25", bindings: {text: 'concat((session.filename ?? "") != "" ? session.filename : "File name unavailable", " · ", ((session.progress >= 0 && session.progress <= 100) ?? false) ? unit(session.progress, "%", 0) : "Progress unavailable")'}}
                 -
-                  kind: "container"
+                  kind: stack
+                  direction: row
+                  gap: large
+                  align: stretch
                   children:
                     -
                       kind: "button"
                       style: {background: "accent", foreground: "on_accent", text_role: "huge_button", radius: 25.0}
-                      text: "Print again"
-                      layout: {height: 150.0, shrink: 0, basis: {percent: 48}, grow: 1}
+                      bindings: {text: '(session.filename ?? "") != "" && session.filename == (session.chosen_filename ?? "") ? "Print again…" : "Review print…"'}
+                      layout: {shrink: 0, basis: 0, grow: 1}
                       events: {activate: [{kind: "navigate", target: "print-confirm.yaml", mode: "replace", arguments: {review_origin: "completion"}}]}
-                      a11y: {label: "Print again"}
+                      a11y: {label: "Review print"}
                       asset: "icons/player-play.png"
                       id: "wide-28"
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "huge_button", radius: 25.0}, text: "Choose another file", layout: {height: 150.0, shrink: 0, basis: {percent: 48}, grow: 1}, events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, a11y: {label: "Choose another file"}, asset: "icons/folder.png", id: "wide-29"}
-                  layout: {direction: "row", wrap: true, gap: 30.0, height: 330.0, shrink: 0}
+                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "huge_button", radius: 25.0}, text: "Choose another file", layout: {shrink: 0, basis: 0, grow: 1}, events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, a11y: {label: "Choose another file"}, asset: "icons/folder.png", id: "wide-29"}
+                  layout: {height: 330.0, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-27"
               layout: {direction: "column", grow: 1, gap: 40.0, overflow: "scroll", padding: 50.0}
@@ -421,7 +422,6 @@ variants:
             -
               kind: "container"
               children:
-                - {kind: "text", text: "Your print is complete", layout: {height: 90.0, shrink: 0, grow: 3, basis: 0.0}, style: {text_role: "huge_caption", foreground: "muted", background: "transparent"}, id: "wide-32"}
                 -
                   kind: "button"
                   asset: "icons/home.png"
@@ -452,21 +452,16 @@ variants:
         -
           kind: "container"
           children:
-            -
-              kind: "container"
-              children: [{kind: "icon", asset: "icons/check.png", layout: {width: 18, height: 18, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "check"}, id: "compact-13"}, {kind: "text", text: "Print complete", layout: {height: 26, shrink: 0, grow: 1, basis: 0}, style: {text_role: "compact_title", foreground: "foreground", background: "transparent"}, id: "n2"}]
-              layout: {direction: "row", align: "center", gap: 8, height: 26, shrink: 0}
-              style: {background: "transparent"}
-              id: "compact-12"
-            - {kind: "text", text: "Demo: no commands", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+            - {"kind": "heading", "level": "h2", "align": "center", "tone": "accent", "text": "Print complete", "layout": {"height": 26, "shrink": 0}, "id": "compact-12", "icon": "icons/check.png"}
+            - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 16, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "small"}, {kind: "text", id: "demo_notice", text: "No commands", style: {text_role: "caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
           id: "compact-11"
         -
           kind: "container"
           children:
-            - {kind: "text", text: "Simulated job: 100%", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-14", bindings: {text: "concat(session.filename ?? \"Calibration cube\", \" · \", unit(100, \"%\", 0))"}}
-            - {kind: "button", style: {background: "accent", foreground: "on_accent", text_role: "button", radius: 6}, text: "Print again", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "print-confirm.yaml", mode: "replace", arguments: {review_origin: "completion"}}]}, a11y: {label: "Print again"}, asset: "icons/player-play.png", id: "compact-16"}
+            - {kind: "label", layout: {height: "auto", min_height: 16, shrink: 0}, role: "caption", tone: "foreground", id: "compact-14", bindings: {text: 'concat((session.filename ?? "") != "" ? session.filename : "File name unavailable", " · ", ((session.progress >= 0 && session.progress <= 100) ?? false) ? unit(session.progress, "%", 0) : "Progress unavailable")'}}
+            - {kind: "button", style: {background: "accent", foreground: "on_accent", text_role: "button", radius: 6}, bindings: {text: '(session.filename ?? "") != "" && session.filename == (session.chosen_filename ?? "") ? "Print again…" : "Review print…"'}, layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "print-confirm.yaml", mode: "replace", arguments: {review_origin: "completion"}}]}, a11y: {label: "Review print"}, asset: "icons/player-play.png", id: "compact-16"}
             - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "button", radius: 6}, text: "Choose another file", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, a11y: {label: "Choose another file"}, asset: "icons/folder.png", id: "compact-17"}
           layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll"}
           style: {background: "transparent"}
@@ -489,27 +484,22 @@ variants:
         -
           kind: "container"
           children:
-            -
-              kind: "container"
-              children: [{kind: "icon", asset: "icons/check.png", layout: {width: 18, height: 18, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "check"}, id: "compact-13"}, {kind: "text", text: "Print complete", layout: {height: 26, shrink: 0, grow: 1, basis: 0}, style: {text_role: "compact_title", foreground: "foreground", background: "transparent"}, id: "n2"}]
-              layout: {direction: "row", align: "center", gap: 8, height: 26, shrink: 0}
-              style: {background: "transparent"}
-              id: "compact-12"
-            - {kind: "text", text: "Demo: no commands", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+            - {"kind": "heading", "level": "h2", "align": "center", "tone": "accent", "text": "Print complete", "layout": {"height": 26, "shrink": 0}, "id": "compact-12", "icon": "icons/check.png"}
+            - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 16, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "small"}, {kind: "text", id: "demo_notice", text: "No commands", style: {text_role: "caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
           id: "compact-11"
         -
           kind: "container"
           children:
-            - {kind: "text", text: "Simulated job: 100%", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-14", bindings: {text: "concat(session.filename ?? \"Calibration cube\", \" · \", unit(100, \"%\", 0))"}}
+            - {kind: "label", layout: {height: "auto", min_height: 16, shrink: 0}, role: "caption", tone: "foreground", id: "compact-14", bindings: {text: 'concat((session.filename ?? "") != "" ? session.filename : "File name unavailable", " · ", ((session.progress >= 0 && session.progress <= 100) ?? false) ? unit(session.progress, "%", 0) : "Progress unavailable")'}}
             -
               kind: "button"
               style: {background: "accent", foreground: "on_accent", text_role: "button", radius: 6}
-              text: "Print again"
+              bindings: {text: '(session.filename ?? "") != "" && session.filename == (session.chosen_filename ?? "") ? "Print again…" : "Review print…"'}
               layout: {height: 44, shrink: 0}
               events: {activate: [{kind: "navigate", target: "print-confirm.yaml", mode: "replace", arguments: {review_origin: "completion"}}]}
-              a11y: {label: "Print again"}
+              a11y: {label: "Review print"}
               asset: "icons/player-play.png"
               id: "compact-16"
               wrap: "word"
@@ -537,21 +527,16 @@ variants:
         -
           kind: "container"
           children:
-            -
-              kind: "container"
-              children: [{kind: "icon", asset: "icons/check.png", layout: {width: 18, height: 18, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "check"}, id: "compact-13"}, {kind: "text", text: "Print complete", layout: {height: 26, shrink: 0, grow: 1, basis: 0}, style: {text_role: "compact_title", foreground: "foreground", background: "transparent"}, id: "n2"}]
-              layout: {direction: "row", align: "center", gap: 8, height: 26, shrink: 0}
-              style: {background: "transparent"}
-              id: "compact-12"
-            - {kind: "text", text: "Demo: no commands", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+            - {"kind": "heading", "level": "h2", "align": "center", "tone": "accent", "text": "Print complete", "layout": {"height": 26, "shrink": 0}, "id": "compact-12", "icon": "icons/check.png"}
+            - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 16, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "small"}, {kind: "text", id: "demo_notice", text: "No commands", style: {text_role: "caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
           id: "compact-11"
         -
           kind: "container"
           children:
-            - {kind: "text", text: "Simulated job: 100%", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-14", bindings: {text: "concat(session.filename ?? \"Calibration cube\", \" · \", unit(100, \"%\", 0))"}}
-            - {kind: "button", style: {background: "accent", foreground: "on_accent", text_role: "label", radius: 6}, text: "Print again", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "print-confirm.yaml", mode: "replace", arguments: {review_origin: "completion"}}]}, a11y: {label: "Print again"}, asset: "icons/player-play.png", id: "compact-16"}
+            - {kind: "label", layout: {height: "auto", min_height: 16, shrink: 0}, role: "caption", tone: "foreground", id: "compact-14", bindings: {text: 'concat((session.filename ?? "") != "" ? session.filename : "File name unavailable", " · ", ((session.progress >= 0 && session.progress <= 100) ?? false) ? unit(session.progress, "%", 0) : "Progress unavailable")'}}
+            - {kind: "button", style: {background: "accent", foreground: "on_accent", text_role: "label", radius: 6}, bindings: {text: '(session.filename ?? "") != "" && session.filename == (session.chosen_filename ?? "") ? "Print again…" : "Review print…"'}, layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "print-confirm.yaml", mode: "replace", arguments: {review_origin: "completion"}}]}, a11y: {label: "Review print"}, asset: "icons/player-play.png", id: "compact-16"}
             - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Choose another file", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, a11y: {label: "Choose another file"}, asset: "icons/folder.png", id: "compact-17"}
           layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll"}
           style: {background: "transparent"}
@@ -574,12 +559,7 @@ variants:
         -
           kind: "container"
           children:
-            -
-              kind: "container"
-              children: [{kind: "icon", asset: "icons/check.png", layout: {width: 12, height: 12, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "check"}, id: "compact-13"}, {kind: "text", text: "Print complete", layout: {height: 20, shrink: 0, grow: 1, basis: 0}, style: {text_role: "tiny_title", foreground: "foreground", background: "transparent"}, id: "n2"}]
-              layout: {direction: "row", align: "center", gap: 4, height: 20, shrink: 0}
-              style: {background: "transparent"}
-              id: "compact-12"
+            - {"kind": "heading", "level": "h3", "align": "center", "tone": "accent", "text": "Print complete", "layout": {"height": 20, "shrink": 0}, "id": "compact-12", "icon": "icons/check.png"}
             - {kind: "text", text: "DEMO · No machine commands", layout: {height: 14, shrink: 0}, style: {text_role: "micro", foreground: "muted", background: "transparent"}, id: "n3"}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
@@ -587,31 +567,42 @@ variants:
         -
           kind: "container"
           children:
-            - {kind: "text", text: "Simulated job: 100%", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-14", bindings: {text: "concat(session.filename ?? \"Calibration cube\", \" · \", unit(100, \"%\", 0))"}}
-            -
-              kind: "button"
-              style: {background: "accent", foreground: "on_accent", text_role: "tiny_button", radius: 6}
-              text: "Print again"
-              layout: {height: 32, shrink: 0}
-              events: {activate: [{kind: "navigate", target: "print-confirm.yaml", mode: "replace", arguments: {review_origin: "completion"}}]}
-              a11y: {label: "Print again"}
-              asset: "icons/player-play.png"
-              id: "compact-16"
-              extensions:
-                smoothie:font-size: 11
-                smoothie:icon-size: 14
-            -
-              kind: "button"
-              style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}
-              text: "Choose another file"
-              layout: {height: 32, shrink: 0}
-              events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}
-              a11y: {label: "Choose another file"}
-              asset: "icons/folder.png"
-              id: "compact-17"
-              extensions:
-                smoothie:font-size: 11
-                smoothie:icon-size: 14
+            - {kind: "label", layout: {height: "auto", min_height: 16, shrink: 0}, role: "caption", tone: "foreground", id: "compact-14", bindings: {text: 'concat((session.filename ?? "") != "" ? session.filename : "File name unavailable", " · ", ((session.progress >= 0 && session.progress <= 100) ?? false) ? unit(session.progress, "%", 0) : "Progress unavailable")'}}
+            - kind: stack
+              id: completion_choices
+              direction: row
+              align: stretch
+              gap: small
+              layout: {height: 40, shrink: 0}
+              children:
+                -
+                  kind: "button"
+                  style: {background: "accent", foreground: "on_accent", text_role: "tiny_button", radius: 6}
+                  bindings: {text: '(session.filename ?? "") != "" && session.filename == (session.chosen_filename ?? "") ? "Print again…" : "Review print…"'}
+                  layout: {grow: 1, basis: 0, shrink: 0}
+                  wrap: word
+                  max_lines: 2
+                  events: {activate: [{kind: "navigate", target: "print-confirm.yaml", mode: "replace", arguments: {review_origin: "completion"}}]}
+                  a11y: {label: "Review print"}
+                  asset: "icons/player-play.png"
+                  id: "compact-16"
+                  extensions:
+                    smoothie:font-size: 11
+                    smoothie:icon-size: 14
+                -
+                  kind: "button"
+                  style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}
+                  text: "Choose another file"
+                  layout: {grow: 1, basis: 0, shrink: 0}
+                  wrap: word
+                  max_lines: 2
+                  events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}
+                  a11y: {label: "Choose another file"}
+                  asset: "icons/folder.png"
+                  id: "compact-17"
+                  extensions:
+                    smoothie:font-size: 11
+                    smoothie:icon-size: 14
           layout: {direction: "column", grow: 1, gap: 4, overflow: "scroll"}
           style: {background: "transparent"}
           id: "n4"
@@ -633,7 +624,7 @@ variants:
           layout: {direction: "row", height: 28, gap: 8, shrink: 0}
           style: {background: "transparent"}
           id: "compact-19"
-      layout: {direction: "column", grow: 1, gap: 4, padding: 4, width: {percent: 100}, height: {percent: 100}}
+      layout: {direction: "column", grow: 1, gap: 2, padding: 4, width: {percent: 100}, height: {percent: 100}}
       style: {background: "background"}
       id: "n1"
   -
@@ -646,12 +637,7 @@ variants:
         -
           kind: "container"
           children:
-            -
-              kind: "container"
-              children: [{kind: "text", text: "Demo complete", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "foreground", background: "transparent"}, id: "n2", a11y: {label: "Demo print complete. No machine commands."}, wrap: "none", max_lines: 1}]
-              layout: {direction: "row", align: "center", gap: 4, height: 16, shrink: 0, justify: "center"}
-              style: {background: "transparent"}
-              id: "compact-12"
+            - {"kind": "heading", "level": "h4", "align": "center", "tone": "accent", "text": "Demo complete", "layout": {"height": 16, "shrink": 0}, "id": "compact-12", "a11y": {"label": "Demo print complete. No machine commands."}}
             - {kind: "text", text: "No commands", layout: {height: 14, shrink: 0}, style: {text_role: "micro", foreground: "muted", background: "transparent"}, id: "n3"}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
@@ -659,11 +645,11 @@ variants:
         -
           kind: "container"
           children:
-            - {kind: "button", style: {background: "accent", foreground: "on_accent", text_role: "tiny_button", radius: 6}, text: "Print again", layout: {height: 32, shrink: 0}, events: {activate: [{kind: "navigate", target: "print-confirm.yaml", mode: "replace", arguments: {review_origin: "completion"}}]}, a11y: {label: "Print again"}, id: "compact-16", wrap: "word"}
+            - {kind: "button", style: {background: "accent", foreground: "on_accent", text_role: "tiny_button", radius: 6}, bindings: {text: '(session.filename ?? "") != "" && session.filename == (session.chosen_filename ?? "") ? "Print again…" : "Review print…"'}, layout: {height: 32, shrink: 0}, events: {activate: [{kind: "navigate", target: "print-confirm.yaml", mode: "replace", arguments: {review_origin: "completion"}}]}, a11y: {label: "Review print"}, id: "compact-16", wrap: "word"}
             - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}, text: "Choose another file", layout: {height: 32, shrink: 0}, events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, a11y: {label: "Choose another file"}, id: "compact-17", wrap: "word"}
             -
               kind: "container"
-              children: [{kind: "text", text: "Simulated job: 100%", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-14", bindings: {text: "concat(session.filename ?? \"Calibration cube\", \" · \", unit(100, \"%\", 0))"}, wrap: "word"}]
+              children: [{kind: "label", layout: {height: "auto", min_height: 16, shrink: 0}, role: "caption", tone: "foreground", id: "compact-14", bindings: {text: 'concat((session.filename ?? "") != "" ? session.filename : "File name unavailable", " · ", ((session.progress >= 0 && session.progress <= 100) ?? false) ? unit(session.progress, "%", 0) : "Progress unavailable")'}}]
               layout: {direction: "column", height: 32, shrink: 0, overflow: "scroll"}
               style: {background: "transparent"}
               id: "demo_completion_information"

@@ -38,12 +38,89 @@ async function read_below(directory:DirectoryHandle,relative:string,max:number,s
   for(const part of parts.slice(0,-1))current=await current.getDirectoryHandle(part);
   const file=await(await current.getFileHandle(parts.at(-1)!)).getFile();
   if(file.size>max)return failure('byte_limit',`${relative} exceeds its read limit.`,false);
-  return bounded_stream(file.stream(),max,signal);
+  return bounded_stream(file,max,signal);
  }catch(error){return {ok:false,error:boundary_error(error,`Read SD interface file ${relative}`)};}
 }
-/** True when a file exists at the relative path. */
-async function file_exists(directory:DirectoryHandle,relative:string):Promise<boolean>{
- try{const parts=relative.split('/');let current=directory;for(const part of parts.slice(0,-1))current=await current.getDirectoryHandle(part);await current.getFileHandle(parts.at(-1)!);return true;}catch{return false;}
+interface RequiredFolder {
+    root: DirectoryHandle;
+    parent: string;
+    missing: Map<string, string>;
+}
+
+/** Resolve one parent per set of siblings. Keep the requested order for diagnostics. */
+async function check_folder(group: RequiredFolder): Promise<void> {
+    let directory = group.root;
+    try {
+        if (group.parent) {
+            for (const segment of group.parent.split('/')) directory = await directory.getDirectoryHandle(segment);
+        }
+    } catch { return; }
+    if (group.missing.size >= 4) {
+        try {
+            let scanned = 0;
+            for await (const [name, handle] of directory.entries()) {
+                if (handle.kind === 'file') group.missing.delete(name);
+                if (!group.missing.size) return;
+                if (++scanned >= DEFAULT_PACKAGE_LIMITS.max_files) break;
+            }
+        } catch {
+            // Some grants allow direct reads but cannot enumerate the directory.
+        }
+    }
+    for (const name of group.missing.keys()) {
+        try {
+            await directory.getFileHandle(name);
+            group.missing.delete(name);
+        } catch { /* Leave this name for the caller's diagnostic. */ }
+    }
+}
+
+/** Validate paths using the same engine as the card reader before any lookup. */
+async function missing_member(input: {
+    interface_id: string;
+    folder: DirectoryHandle;
+    shared: DirectoryHandle | undefined;
+    paths: readonly string[];
+}): Promise<string | undefined> {
+    const groups = new Map<string, RequiredFolder>();
+    const missing = new Set<string>();
+    const prefix = SHARED_FOLDER + '/';
+    for (const path of input.paths) {
+        const is_shared = path.startsWith(prefix);
+        const root = is_shared ? input.shared : input.folder;
+        if (!root || !interface_content_path(input.interface_id, path)) {
+            missing.add(path);
+            break;
+        }
+        const relative = is_shared ? path.slice(prefix.length) : path;
+        const slash = relative.lastIndexOf('/');
+        const key = path.slice(0, path.lastIndexOf('/') + 1);
+        let group = groups.get(key);
+        if (!group) {
+            group = { root, parent: slash < 0 ? '' : relative.slice(0, slash), missing: new Map() };
+            groups.set(key, group);
+        }
+        group.missing.set(relative.slice(slash + 1), path);
+    }
+    for (const group of groups.values()) {
+        await check_folder(group);
+        for (const path of group.missing.values()) missing.add(path);
+    }
+    return input.paths.find(path => missing.has(path));
+}
+
+/** Prune unused machine tasks before walking their subdirectories. */
+function shared_filter(required: ReadonlySet<string>): (name: string, is_directory: boolean) => boolean {
+    const parents = new Set<string>();
+    for (const path of required) {
+        for (let at = path.indexOf('/'); at >= 0; at = path.indexOf('/', at + 1)) {
+            parents.add(path.slice(0, at + 1));
+        }
+    }
+    return (name, is_directory) => {
+        const path = SHARED_FOLDER + '/' + name + (is_directory ? '/' : '');
+        return shared_package_path(path, is_directory ? parents : required);
+    };
 }
 
 /**
@@ -51,15 +128,22 @@ async function file_exists(directory:DirectoryHandle,relative:string):Promise<bo
  * (firmware `interface_content_path`). A local `shared/` subfolder is unreachable on the device and is not listed.
  */
 function folder_source(input:{interface_id:string;title:string;card:DirectoryHandle;folder:DirectoryHandle;shared?:DirectoryHandle;required:ReadonlySet<string>}):PackageSource{
- const local=directory_source(input.folder,DEFAULT_PACKAGE_LIMITS);const shared=input.shared?directory_source(input.shared,DEFAULT_PACKAGE_LIMITS):undefined;let disposed=false;
- const prefix=`${SHARED_FOLDER}/`;
- return {label:input.title,inventory:'complete',interface_id:input.interface_id,card:input.card,
+ const prefix = SHARED_FOLDER + '/';
+ const local = directory_source(input.folder, {
+    ...DEFAULT_PACKAGE_LIMITS,
+    include: (path, is_directory) => !is_directory || path !== SHARED_FOLDER,
+ });
+ const shared = input.shared ? directory_source(input.shared, {
+    ...DEFAULT_PACKAGE_LIMITS,
+    include: shared_filter(input.required),
+ }) : undefined;
+ let disposed = false;
+ return {label:input.title,inventory:'complete', independent_reads: true,interface_id:input.interface_id,card:input.card,
   async paths(signal){
    if(disposed)return failure('disposed','SD source closed.',false);
    const own=await local.paths(signal);if(!own.ok)return own;
    const library=shared?await shared.paths(signal):success<readonly string[]>([]);if(!library.ok)return library;
-   return success([...own.value.filter(path=>!path.startsWith(prefix)),
-    ...library.value.map(path=>prefix+path).filter(path=>shared_package_path(path,input.required))]);
+   return success([...own.value, ...library.value.map(path => prefix + path)]);
   },
   async read(path,max_bytes,signal){
    if(disposed||signal.aborted)return failure('cancelled','SD source closed or cancelled.');
@@ -103,20 +187,15 @@ export async function discover_sd_interfaces(root:DirectoryHandle,content_root:'
    if(!interface_bytes.ok){reject(`interface.yaml: ${interface_bytes.error.message}`);continue;}
    const metadata=decode_interface_metadata(interface_bytes.value,folder,DEFAULT_LIMITS);
    if(!metadata.ok){reject(`interface.yaml: ${metadata.error.message}`);continue;}
-   const entry=package_metadata.value.entry_screen;const mapped=interface_content_path(interface_id,entry);
-   const entry_exists=mapped!==undefined&&(entry.startsWith(`${SHARED_FOLDER}/`)?shared!==undefined&&await file_exists(shared,entry.slice(SHARED_FOLDER.length+1)):await file_exists(handle,entry));
-   if(!entry_exists){reject(`Entry screen ${entry} not found.`);continue;}
-   let missing:string|undefined;
-   for(const path of package_metadata.value.required_content??[]){
-    const is_shared=path.startsWith(`${SHARED_FOLDER}/`);
-    const directory=is_shared?shared:handle;
-    if(!interface_content_path(interface_id,path)||!directory||
-       !await file_exists(directory,is_shared?path.slice(SHARED_FOLDER.length+1):path)){
-     missing=path;
-     break;
-    }
+   const entry = package_metadata.value.entry_screen;
+   const missing = await missing_member({
+       interface_id, folder: handle, shared,
+       paths: [entry, ...(package_metadata.value.required_content ?? [])],
+   });
+   if (missing !== undefined) {
+       reject(missing === entry ? `Entry screen ${entry} not found.` : `Required content ${missing} not found.`);
+       continue;
    }
-   if(missing){reject(`Required content ${missing} not found.`);continue;}
    const folder_handle=handle;const shared_handle=shared;
    const required=new Set(package_metadata.value.required_content);
    interfaces.push({interface_id,folder,metadata:metadata.value,package:package_metadata.value,source:()=>folder_source({interface_id,title:metadata.value.title,card:root,folder:folder_handle,required,...(shared_handle?{shared:shared_handle}:{})})});

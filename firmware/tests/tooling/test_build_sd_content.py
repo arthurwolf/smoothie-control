@@ -76,6 +76,35 @@ class BuildSdContentPacksTest(unittest.TestCase):
                 self.assertEqual((other.returncode, other.stdout), (result.returncode, result.stdout))
                 self.assertEqual((card / 'native' / relative).read_bytes(), (card / 'wasm' / relative).read_bytes())
 
+    def test_screens_compile_preserves_equal_outputs_and_detects_conflicts(self):
+        with scratch() as folder:
+            card = Path(folder)
+            shutil.copytree(GOLDEN / 'src', card / 'src')
+            source = card / 'src/3d-printer/home.yaml'
+            pack = card / 'compiled/round-360/3d-printer/home.scpk'
+
+            def compile_folder(*extra):
+                return subprocess.run([BUN, str(stager.SCREEN_COMPILER), '--src', str(card), '--out', str(card),
+                                       '--target', 'round-360', '--jsonl', *extra],
+                                      capture_output=True, text=True, timeout=120)
+
+            initial = compile_folder()
+            self.assertEqual(initial.returncode, 0, initial.stdout + initial.stderr)
+            expected = pack.read_bytes()
+            os.utime(pack, (1234567890, 1234567890))
+            self.assertEqual(compile_folder().returncode, 0)
+            self.assertEqual(pack.stat().st_mtime, 1234567890)
+            pack.write_bytes(expected[:-1] + bytes([expected[-1] ^ 1]))
+            busy = pack.with_name('.home.scpk.sc-tmp.0')
+            busy.write_bytes(b'other writer')
+            self.assertEqual(compile_folder().returncode, 0)
+            self.assertEqual(pack.read_bytes(), expected)
+            self.assertEqual(busy.read_bytes(), b'other writer')
+            self.assertEqual(compile_folder('--only', '3d-printer/../3d-printer/home.yaml').returncode, 3)
+            source.with_suffix('.yml').write_bytes(source.read_bytes())
+            self.assertEqual(compile_folder().returncode, 3)
+            self.assertEqual(pack.read_bytes(), expected)
+
     def test_a_broken_screen_fails_staging_with_its_error_line(self):
         with scratch() as folder:
             screens = Path(folder)

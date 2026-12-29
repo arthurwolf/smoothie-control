@@ -1,6 +1,7 @@
 #pragma once
 #include "sc_platform/sd_shell.hpp"
 #include <sc_platform/renderer.hpp>
+#include <sc_platform/executor_backlog.hpp>
 #include <sc_platform/asset_retry.hpp>
 #include <sc_platform/validation_worker_budget.hpp>
 #include <sc_platform/input.hpp>
@@ -13,9 +14,12 @@
 #include <sc_platform/update_trust.hpp>
 #include <sc_platform/online.hpp>
 #include <sc_platform/settings_store.hpp>
+#include <sc_platform/card_settings.hpp>
 #include <sc_platform/wifi_startup_retry.hpp>
 #include <sc_platform/gesture_preferences.hpp>
 #include <sc_platform/preference_targets.hpp>
+#include <sc_platform/probe_preference_owner.hpp>
+#include <sc_platform/probe_preferences.hpp>
 #include <sc_platform/console_input_origins.hpp>
 #include <sc_platform/debug.hpp>
 #include <sc_platform/import_command_controller.hpp>
@@ -25,6 +29,7 @@
 #include <sc_platform/theme_read_ledger.hpp>
 #include <sc_platform/interface_trial.hpp>
 #include <sc_platform/interface_catalogue.hpp>
+#include <sc_platform/interface_changes.hpp>
 #include <sc_platform/content_files.hpp>
 #include <sc_platform/screen_edit.hpp>
 #include <sc_platform/screen_source.hpp>
@@ -54,11 +59,12 @@ namespace smoothie_control::platform {
 struct AdminResult {RequestKey key;std::string operation;Result<JsonValue> result;};
 using AdminSink=std::function<void(AdminResult)>;
 using RetiredMachineOutcomes=std::vector<std::pair<RequestKey,MachineRequestCompleted>>;
+struct ProbeCardArchive;
 class Application {
     struct EditorInput {InputEvent input;std::optional<U32> screen,plugin;};
     struct AdminFinished {AdminSink sink;AdminResult result;};
     struct PluginAssetReady {PluginAssetCompletion completion;};
-    struct AssetReady {AssetReference reference;std::string digest;Bytes bytes;Status status;uint64_t frame_revision;};
+    struct AssetReady {AssetReference reference;std::string digest;Bytes bytes;Status status;uint64_t frame_revision;uint32_t asset_revision;};
     // Boot: the folder catalogue, the stored choice and the candidates to try (plan §3.2).
     struct CatalogueReady {Status status;std::vector<InterfaceEntry> entries;std::vector<std::string> candidates;bool pending_switch=false;std::string previous;};
     /** The interface folders after an upload published one (the chooser and settings list them). */
@@ -71,27 +77,63 @@ class Application {
     struct ScreenAiPreviewReady {RequestKey request;uint64_t sequence;Bytes candidate;Result<ScreenEditPreview> preview;};
     struct ScreenAiSaveReady {RequestKey request;bool undo;Status status;};
     using Event=std::variant<EditorInput,CoreEvent,MachineEvent,PluginEvent,PluginAssetReady,AssetReady,AdminFinished,CatalogueReady,InterfacesRescanned,InterfaceLoaded,ScreenEditReady,ScreenAiSourceReady,ScreenAiGenerationReady,ScreenAiPreviewReady,ScreenAiSaveReady>;
-    struct ScreenAiEditor {
-        ContentPath path;
-        std::map<std::string,std::string> arguments;
-        bool stale_override;
-        bool has_override;
-        std::optional<Bytes> stale_record;
-        ScreenAiEditSession session;
-        std::string draft;
-        RequestKey generation{};
-        std::shared_ptr<Operation> operation;
-        std::optional<ScreenEditPreview> preview;
-        std::optional<RenderFrame> preview_frame;
-        std::optional<RenderFrame> baseline_frame;
-        bool allow_fallback = false;
-        std::string edit_id;
-        std::optional<bool> reload_undo;
-        bool checking_preview = false;
-        std::map<std::string,ScreenParameter> review_parameters;
-        std::map<std::string,std::string> review_arguments;
+    class EditorService {
+        Application& host_;
+        struct ScreenAiEditor {
+            ContentPath path;
+            std::map<std::string,std::string> arguments;
+            bool stale_override;
+            bool has_override;
+            std::optional<Bytes> stale_record;
+            ScreenAiEditSession session;
+            std::string draft;
+            RequestKey generation{};
+            std::shared_ptr<Operation> operation;
+            std::optional<ScreenEditPreview> preview;
+            std::optional<RenderFrame> preview_frame;
+            std::optional<RenderFrame> baseline_frame;
+            bool allow_fallback = false;
+            std::string edit_id;
+            std::optional<bool> reload_undo;
+            bool checking_preview = false;
+            std::map<std::string,ScreenParameter> review_parameters;
+            std::map<std::string,std::string> review_arguments;
+        };
+        std::optional<ScreenAiEditor> session_;
+        bool screen_ai_origin_active(const OpenScreenAiEditor&) const;
+        void show_screen_ai_scope();
+        void show_screen_ai_prompt();
+        void confirm_screen_ai_generation();
+        void generate_screen_ai_preview(bool allow_fallback, bool retry = false);
+        void show_screen_ai_failure(const ScError&);
+        void show_screen_ai_review(bool candidate);
+        void show_screen_ai_review_parameters(bool candidate, std::optional<std::string> name = {});
+        Result<RenderFrame> render_screen_ai_review(const Bytes& pack, const std::map<std::string,std::string>& arguments);
+        void save_screen_ai_edit(bool undo);
+        void show_screen_ai_saved(bool reloaded = true);
+    public:
+        explicit EditorService(Application& host) : host_(host) {}
+        EditorService(const EditorService&) = delete;
+        EditorService& operator=(const EditorService&) = delete;
+        bool active() const { return session_.has_value(); }
+        bool awaiting_reload(RequestKey request) const {
+            return session_ && session_->reload_undo && session_->generation == request;
+        }
+        bool reloading(const std::string& interface_id, const std::string& path) const {
+            return session_ && session_->reload_undo && session_->session.target().interface_id == interface_id &&
+                   session_->session.target().path == path;
+        }
+        void synchronize(const RuntimeSnapshot&);
+        void expire();
+        void append_status(std::string&) const;
+        void capture_screen_ai_source(OpenScreenAiEditor);
+        void accept_screen_ai_source(ScreenAiSourceReady);
+        void accept_screen_ai_generation(ScreenAiGenerationReady);
+        void accept_screen_ai_preview(ScreenAiPreviewReady);
+        void accept_screen_ai_save(ScreenAiSaveReady);
+        void accept_screen_ai_reload(RequestCompleted);
     };
-    std::optional<ScreenAiEditor> screen_ai_editor_;
+    EditorService editor_{*this};
     using Effect=std::variant<CoreEffect,MachineEffect,PluginEffect>;
     enum class Service {core,machine,plugin};
     struct Link {Service parent;RequestKey parent_key,child_key;Origin origin;HostGrantRef grant;bool retired=false;};
@@ -99,6 +141,7 @@ class Application {
     struct DialogLink {RequestKey child_key;std::optional<RequestKey> modal_key;std::string dialog_id;};
     Board board_;Diagnostics diagnostics_;Volume store_;Settings settings_;
     // Reads (and later writes) of the SD and interface-flash roots by plain path; created before mount.
+    InterfaceChanges interface_changes_;
     std::unique_ptr<ContentFiles> files_;
 #if CONFIG_SC_USB_COMPOSITE
     // MTP protocol over files_ (declared after it: destroyed first, unsubscribing from files_).
@@ -153,11 +196,20 @@ class Application {
     std::string wifi_apply_error_;
     uint64_t settings_retry_at_=0,last_host_services_=0;
     uint64_t wifi_preferences_retry_at_=0,wifi_preferences_debounce_until_=0;
-    std::atomic<bool> settings_persisting_{false},wifi_preferences_persisting_{false},settings_changed_externally_{false};
-    std::atomic<int> settings_persist_result_{0},wifi_preferences_result_{0};
-    BoundedQueue<Event> incoming_;std::deque<Event> events_;std::deque<Effect> effects_;size_t effect_payload_bytes_=0;
-    struct StorageWork {std::shared_ptr<Operation> operation;std::function<void()> call,allocation_failure;};
-    std::deque<StorageWork> pending_storage_;
+    CardSettings card_settings_;
+    enum class SaveState { idle, queued, saved, retry, rejected };
+    std::atomic<SaveState> card_save_{SaveState::idle}, wifi_save_{SaveState::idle};
+    std::atomic<bool> settings_changed_externally_{false};
+    struct QueuedEffect {
+        Effect value;
+        size_t cost;
+        template<class E> explicit QueuedEffect(E&& e)
+            : value(std::forward<E>(e)), cost(Application::effect_bytes(value)) {}
+    };
+    BoundedQueue<Event> incoming_;
+    std::deque<QueuedEffect> effects_;
+    size_t effect_payload_bytes_ = 0;
+    ExecutorBacklog pending_storage_{640};
 #if CONFIG_SC_DEBUG_USB || CONFIG_SC_USB_COMPOSITE
     std::unique_ptr<ImportCommandController> sd_import_controller_;
     std::unique_ptr<SdShell> sd_shell_;
@@ -198,6 +250,8 @@ class Application {
     std::map<RequestKey,DialogLink> plugin_dialogs_;
     std::map<RequestKey,Service> sounds_;std::map<RequestKey,AdminSink> admin_core_;
     AssetRetry asset_retry_;
+    uint32_t asset_revision_ = 0, preference_revision_ = 0;
+    void refresh_assets(bool opening);
     std::vector<InterfaceEntry> interfaces_;  // every scanned folder, invalid ones with their error
     std::optional<Status> recovery_catalogue_warning_;
     void present_recovery_catalogue_warning();
@@ -228,8 +282,26 @@ class Application {
     std::unique_ptr<FavoritePreferenceEditor> favorite_editor_;
     std::unique_ptr<FavoritePreferenceSave> favorite_save_;
     std::string favorite_settings_status_="Favorite preferences unavailable";
-    // Scheduler-owned catalogue; workers build private copies and publish only
-    // into the matching immutable revision. Four files bound each read batch.
+    ProbePreferenceOwner probe_preference_owner_;
+    struct ArchiveState {
+        std::shared_ptr<ProbeCardArchive> document;
+        std::string owner,identity,report,warning;
+        std::vector<ProbeRecord> rows;
+        JsonValue visible=JsonValue::Array{};
+        U32 session=0,run=0;
+        uint64_t generation=0,timestamp=0;
+        bool active=false,pending=false,busy=false;
+    } archive_;
+    uint64_t archive_generation_=0;
+    void archive_observe(const MachineSnapshot&);
+    void archive_turn(uint64_t);
+    ProbePreferences probe_settings_;
+    std::string probe_settings_identity_;
+    void probe_settings_select(const MachineSnapshot&);
+    void probe_settings_turn(uint64_t);
+    Status probe_settings_write(const SettingWrite&);
+    // Workers decode four documents at a time. The scheduler alone merges
+    // validated choices after checking the active interface.
     PreferenceTargetCatalogue preference_targets_;
     std::string preference_targets_revision_,preference_targets_status_="Open an editor to load destinations";
     size_t preference_targets_index_=0;
@@ -250,18 +322,36 @@ class Application {
     RequestKey key();
     void diagnostic(const ScError&,const char*);
     BootHealth boot_health() const;
+    template<class E, class Payload, class Matches>
+    void remove_replaced(Matches matches) {
+        for (auto it = effects_.begin(); it != effects_.end();) {
+            auto* service = std::get_if<E>(&it->value);
+            auto* payload = service ? std::get_if<Payload>(service) : nullptr;
+            if (payload && matches(*payload)) {
+                effect_payload_bytes_ -= it->cost;
+                it = effects_.erase(it);
+            } else ++it;
+        }
+    }
     template<class E> void add_effects(Result<std::vector<E>> result,const char* operation){
         if(!result.ok){diagnostic(result.error,operation);return;}
         for(auto& effect:result.value){
-            // Only replaceable visual/telemetry effects are coalesced, and only
-            // within the same immutable screen or machine session identity.
-            if constexpr(std::is_same_v<E,CoreEffect>){if(auto render=std::get_if<Render>(&effect)){
-                for(auto i=effects_.begin();i!=effects_.end();)if(auto core=std::get_if<CoreEffect>(&*i);core&&std::holds_alternative<Render>(*core)&&std::get<Render>(*core).frame().screen_instance_id==render->frame().screen_instance_id){effect_payload_bytes_-=std::min(effect_payload_bytes_,effect_bytes(*i));i=effects_.erase(i);}else ++i;
-            }}
-            if constexpr(std::is_same_v<E,MachineEffect>){if(auto snapshot=std::get_if<SnapshotChanged>(&effect)){
-                for(auto i=effects_.begin();i!=effects_.end();)if(auto machine=std::get_if<MachineEffect>(&*i);machine&&std::holds_alternative<SnapshotChanged>(*machine)&&std::get<SnapshotChanged>(*machine).snapshot.session_id==snapshot->snapshot.session_id){effect_payload_bytes_-=std::min(effect_payload_bytes_,effect_bytes(*i));i=effects_.erase(i);}else ++i;
-            }}
-            effects_.emplace_back(std::move(effect));effect_payload_bytes_+=effect_bytes(effects_.back());
+            // Coalesce only replaceable visuals and telemetry from the same
+            // immutable screen or machine session. Preserve every other effect.
+            if constexpr (std::is_same_v<E, CoreEffect>) {
+                if (auto* render = std::get_if<Render>(&effect))
+                    remove_replaced<CoreEffect, Render>([&](const Render& previous) {
+                        return previous.frame().screen_instance_id == render->frame().screen_instance_id;
+                    });
+            }
+            if constexpr (std::is_same_v<E, MachineEffect>) {
+                if (auto* snapshot = std::get_if<SnapshotChanged>(&effect))
+                    remove_replaced<MachineEffect, SnapshotChanged>([&](const SnapshotChanged& previous) {
+                        return previous.snapshot.session_id == snapshot->snapshot.session_id;
+                    });
+            }
+            effects_.emplace_back(std::move(effect));
+            effect_payload_bytes_ += effects_.back().cost;
         }
         // Configured service ceilings bound the journal: at most 128 admitted
         // events, 64 effects per machine/core turn plus package inspection wave.
@@ -303,11 +393,13 @@ class Application {
     void read_plugin(const ReadPluginAsset&);
     bool trusted_plugin(const std::string& package,const std::string& plugin,const std::string& digest)const;
     // Reads of interface files by plain path (plan Task 1.5). prepare_read runs on the scheduler and
-    // refuses invalid paths; read_interface runs on a worker and fills document, bytes and sha256.
+    // refuses invalid paths. On the worker, read_document handles plain data.
+    // read_interface adds metadata for consumers that need a verified digest.
     struct InterfaceRead {std::string interface_id,path;};
     static bool is_bundled_screen_context(std::string_view path);
     std::optional<InterfaceRead> prepare_read(const std::string& interface_id,const std::string& path,ScError& refused)const;
-    Status read_interface(const InterfaceRead&,size_t limit,FileInfo& out,const Operation* operation);
+    Status read_document(const InterfaceRead&, size_t limit, Bytes& out, const Operation*, std::string* digest = nullptr) const;
+    Status read_interface(const InterfaceRead&, size_t limit, FileInfo& out, const Operation*) const;
     Audio::Reader sound_reader(const AssetReference&)const;
     void frame(std::shared_ptr<const RenderFrame>);
     void inspect_asset(AssetReference,uint64_t);
@@ -326,23 +418,6 @@ class Application {
     Result<ThemeTokens> package_theme(const std::string& interface_id,const std::optional<std::string>& theme,
                                       const std::shared_ptr<Operation>&);
     void synchronize_lifetimes();
-    bool screen_ai_origin_active(const OpenScreenAiEditor&) const;
-    void capture_screen_ai_source(OpenScreenAiEditor);
-    void accept_screen_ai_source(ScreenAiSourceReady);
-    void show_screen_ai_scope();
-    void show_screen_ai_prompt();
-    void confirm_screen_ai_generation();
-    void generate_screen_ai_preview(bool allow_fallback, bool retry = false);
-    void accept_screen_ai_generation(ScreenAiGenerationReady);
-    void accept_screen_ai_preview(ScreenAiPreviewReady);
-    void show_screen_ai_failure(const ScError&);
-    void show_screen_ai_review(bool candidate);
-    void show_screen_ai_review_parameters(bool candidate, std::optional<std::string> name = {});
-    Result<RenderFrame> render_screen_ai_review(const Bytes& pack, const std::map<std::string,std::string>& arguments);
-    void save_screen_ai_edit(bool undo);
-    void accept_screen_ai_save(ScreenAiSaveReady);
-    void accept_screen_ai_reload(RequestCompleted);
-    void show_screen_ai_saved(bool reloaded = true);
     uint64_t core_tick_due_at() const;
     void cancel(RequestKey);
     void start_pump();

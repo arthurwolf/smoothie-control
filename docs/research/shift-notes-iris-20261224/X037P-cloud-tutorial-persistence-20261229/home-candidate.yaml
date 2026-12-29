@@ -1,0 +1,63 @@
+schema_version: "0.1"
+id: settings_home
+title: Settings example
+root:
+  id: page
+  kind: container
+  layout: {direction: column, padding: 12, gap: 8, overflow: scroll}
+  children:
+    - {id: title, kind: text, text: Settings, style: {text_role: title, foreground: accent}}
+    - kind: "container"
+      id: "brightness_row"
+      layout: {direction: "row", align: "stretch", gap: 4, grow: 0, height: 56, shrink: 0}
+      children:
+        - kind: slider
+          id: "brightness"
+          label: "Brightness"
+          unit: "%"
+          size: "medium"
+          variant: "tonal"
+          min: 5
+          max: 100
+          step: 5
+          bind: "range_brightness"
+          bindings: {"value": "(screen.preview_brightness ?? false) ? screen.range_brightness : (settings.display.brightness ?? 80)"}
+          events: {"change": [{"kind": "set_state", "scope": "screen", "key": "preview_brightness", "value": true}], "commit": [{"kind": "set_setting", "key": "display.brightness", "value_expr": "screen.range_brightness"}, {"kind": "set_state", "scope": "screen", "key": "preview_brightness", "value": false}]}
+          show_value: false
+          layout: {"grow": 1, "basis": 0, "min_width": 0}
+        - kind: text
+          id: "brightness_reading"
+          text: "%"
+          bindings: {"text": "unit(((screen.preview_brightness ?? false) ? screen.range_brightness : (settings.display.brightness ?? 80)),\"%\",0)"}
+          text_align: "center"
+          wrap: "none"
+          max_lines: 1
+          layout: {"width": {"percent": 23}, "min_width": 56, "max_width": 168, "shrink": 0}
+          style: {"background": "raised", "foreground": "foreground", "text_role": "mono", "radius": 8, "border_color": "border", "border_width": 1}
+    - id: sound
+      kind: switch
+      label: Sound
+      layout: {min_height: 44, shrink: 0}
+      bindings: {value: 'settings.sound.enabled ?? true'}
+      events:
+        change:
+          - {kind: set_setting, key: sound.enabled, value_expr: '!(settings.sound.enabled ?? true)'}
+    - id: wifi
+      kind: button
+      text: Wi-Fi
+      layout: {height: 44, shrink: 0}
+      events:
+        activate:
+          - {kind: navigate, target: wifi.yaml}
+    - id: no_sd
+      kind: text
+      text: Settings storage unavailable. Changes last until restart.
+      visible_when: '(settings.available ?? true) == false'
+    - id: note
+      kind: text
+      text: Changes save automatically.
+      visible_when: '(settings.available ?? null) == true'
+    - id: storage_unknown
+      kind: text
+      text: Settings storage availability unknown.
+      visible_when: '(settings.available ?? null) == null'

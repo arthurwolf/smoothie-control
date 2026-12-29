@@ -1,0 +1,33 @@
+{
+  "schema": "proof-receipt/v1",
+  "id": "pi-connection-rotation-interlock-20261229",
+  "case": "control.pi.inputs.rotation-interlock",
+  "fixture": "pi-inputs-rotation-interlock-v1",
+  "scope": "source",
+  "criterion": "Refuse display changes on transient link errors, a reported job or a live connection. Accept explicit disconnect with a closed or failed transport",
+  "run": "2026-12-29 Linux CPU 0 · g++ -Werror · read_only_machine_access_test.cpp",
+  "recorded_at": "2026-12-29T03:17:17.004969+00:00",
+  "revision": "91a748d105cf95f0bef2c54dd01e414a44d95fcd35536aed036fe0ab79509549",
+  "inputs": {
+    "native/host-linux/tests/read_only_machine_access_test.cpp": "2e18b9ca095778a1ddc974c337799b738e157b530b2b832d8b898234d0afe56b",
+    "native/host-linux/src/operator_control_policy.hpp": "593ba9463cbd9f72fc6ee4befb930d9f6c962529a384cf28740502b5c7c0c9bc",
+    "native/host-linux/src/pi_operator_presentations.hpp": "d58fd57122b707e31d6eeaee19f5199f084c7b5a6814e94b27920690b5d14b1f",
+    "contracts/native/include/smoothie_control/contracts.hpp": "6e490a930a538f98b84b7e97ed7e47c4c2ca7e506d1230014289c8868504685f"
+  },
+  "outcome": "passed",
+  "summary": "allows_display_trial · disconnected, error, connected, paused, idle + /sd/job.nc · exit 0",
+  "evidence": [
+    {
+      "path": "docs/proof-matrix/pi-connection-policy-20261229.json",
+      "sha256": "91a748d105cf95f0bef2c54dd01e414a44d95fcd35536aed036fe0ab79509549",
+      "label": "read_only_machine_access_test.cpp"
+    }
+  ],
+  "assertions": [
+    {
+      "check": "Refuse display changes on transient link errors, a reported job or a live connection. Accept explicit disconnect with a closed or failed transport",
+      "observed": "allows_display_trial · disconnected, error, connected, paused, idle + /sd/job.nc · exit 0",
+      "result": "met"
+    }
+  ]
+}

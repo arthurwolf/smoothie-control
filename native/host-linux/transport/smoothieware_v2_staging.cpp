@@ -1,3 +1,4 @@
+#include "../src/controller_identity.hpp"
 #include "smoothieware_v2_staging.hpp"
 #include "network_transport.hpp"
 #include "../../core/src/internal.hpp"
@@ -44,7 +45,7 @@ bool verify_http_readback(const std::string& origin, const std::string& path, st
             retryable = code == "transport_unavailable" || code == "transport_write_failed" || code == "timeout";
         }
         return true;
-    }, limits);
+    }, limits, [&] { return !may_continue(); });
     const RequestKey key{1, 1};
     readback.open({key, {TransportConfig::Kind::http, 115200, {}, origin, {}}});
     // V2 may briefly reset new connections after the previous socket closes.
@@ -90,8 +91,7 @@ std::string staging_name() {
 bool verify_v2_installation_file(const std::string& origin, const std::string& installation_id,
                                  const std::function<bool()>& still_current) {
     ParsedUrl endpoint;
-    if (!still_current || !controller_origin(origin, endpoint) || installation_id.size() != 32 ||
-        installation_id.find_first_not_of("0123456789abcdef") != std::string::npos) return false;
+    if (!still_current || !controller_origin(origin, endpoint) || !valid_installation_id(installation_id)) return false;
     const auto line = "sc-installation-v1:" + installation_id + "\n";
     const Bytes expected(line.begin(), line.end());
     return verify_http_file(origin, "/sd/www/sc-installation-id.txt", &expected, still_current);
@@ -112,7 +112,8 @@ bool verify_v2_published_program_digest(const std::string& origin, const std::st
 }
 
 V2StagingResult stage_v2_program(const std::string& http_origin, const Bytes& bytes,
-                                 const std::function<bool()>& still_authorized) {
+                                 const V2WriteChecks& checks) {
+    const auto& still_authorized = checks.current;
     constexpr std::size_t frame_bytes = 1024;
     ParsedUrl endpoint;
     if (!controller_origin(http_origin, endpoint)) {
@@ -145,22 +146,27 @@ V2StagingResult stage_v2_program(const std::string& http_origin, const Bytes& by
     };
     const RequestKey key{1, 1};
     {
-        NetworkTransport upload(receive, limits);
+        NetworkTransport upload(receive, limits, [&] { return !may_continue(); });
         OpenTransport request;
         request.key = key;
         request.config.kind = TransportConfig::Kind::websocket;
         request.config.url = "ws://" + endpoint.host + ":" + std::to_string(endpoint.port) + "/upload";
         upload.open(request);
         if (!upload.is_open()) return {{}, "Controller upload socket unavailable"};
-        if (!may_continue()) return {{}, "Staging canceled or timed out"};
+        if (!may_continue() || !checks.idle_fresh || !checks.idle_fresh())
+            return {{}, "Staging canceled or idle confirmation expired"};
         upload.websocket_send({key, Bytes(remote_path.begin(), remote_path.end())});
-        if (failed || !may_continue()) return {{}, "Staging filename delivery failed or was canceled"};
+        if (failed || !may_continue() || !checks.idle_fresh())
+            return {remote_path, "Staging filename unconfirmed or idle confirmation expired"};
         const auto size = std::to_string(bytes.size());
         upload.websocket_send({key, Bytes(size.begin(), size.end())});
+        if (failed || !may_continue() || !checks.idle_fresh())
+            return {remote_path, "Staging size unconfirmed or idle confirmation expired"};
         for (std::size_t offset = 0; offset < bytes.size() && !failed && may_continue(); offset += frame_bytes) {
             const auto end = std::min(bytes.size(), offset + frame_bytes);
             upload.websocket_send({key, Bytes(bytes.begin() + offset, bytes.begin() + end)},
                                   WebsocketFrameType::binary);
+            if (!failed && checks.sent_bytes) checks.sent_bytes(end);
         }
         while (!failed && !acknowledged && upload.is_open() && may_continue()) {
             upload.poll();
@@ -176,7 +182,8 @@ V2StagingResult stage_v2_program(const std::string& http_origin, const Bytes& by
 }
 
 V2StagingResult publish_v2_program(const std::string& origin, const V2StagingResult& staged,
-                                   const Bytes& bytes, const std::function<bool()>& still_authorized) {
+                                   const Bytes& bytes, const V2WriteChecks& checks) {
+    const auto& still_authorized = checks.current;
     const auto& source = staged.remote_path;
     ParsedUrl endpoint;
     if (!staged.verified || staged.verified_origin != origin || bytes.empty() || bytes.size() > max_program_bytes ||
@@ -198,12 +205,14 @@ V2StagingResult publish_v2_program(const std::string& origin, const V2StagingRes
                 else reply = "invalid response";
             }
             return true;
-        }, transfer_limits());
+        }, transfer_limits(), [&] { return !may_continue(); });
         const RequestKey key{1, 1};
         command.open({key, {TransportConfig::Kind::websocket, 115200, {}, {},
                             "ws://" + endpoint.host + ":" + std::to_string(endpoint.port) + "/command"}});
         if (!command.is_open() || !may_continue()) return {source, "Controller publication socket unavailable or canceled"};
         const auto request = "mv " + source + " " + destination + "\n";
+        if (!checks.idle_fresh || !checks.idle_fresh())
+            return {source, "Idle confirmation expired before publication"};
         command.websocket_send({key, Bytes(request.begin(), request.end())});
         const auto reply_deadline = Clock::now() + std::chrono::seconds(5);
         while (command.is_open() && may_continue() && Clock::now() < reply_deadline) {

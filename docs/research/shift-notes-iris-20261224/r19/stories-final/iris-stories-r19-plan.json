@@ -1,0 +1,97 @@
+[
+  {
+    "id": "universal-axis-detail-retry",
+    "family": "universal-large",
+    "preset": "1080p",
+    "title": "Inspect X-axis observations with distinct reported machine and work values",
+    "fixture": "read-only-preparation",
+    "profile": {
+      "modal": "G54",
+      "axes": [
+        "X",
+        "Y",
+        "Z"
+      ],
+      "probe": false,
+      "status": "Idle"
+    },
+    "route": [
+      {
+        "from": "home.yaml",
+        "to": "axis-info.yaml",
+        "action": "axis-info.yaml",
+        "node_ids": [
+          "n17.destination"
+        ],
+        "source": "examples/interface-sets/universal-large/home.yaml",
+        "source_sha256": "dc200bf1787e843eae984d973c2f983023516dbc22c538ee23b2851583103e18",
+        "target_source": "examples/interface-sets/universal-large/axis-info.yaml",
+        "target_sha256": "8541f3c40a853d528a87d6fa80362cc2170fd668df65a7f53ade51379c752b86",
+        "param": null
+      }
+    ],
+    "actions": [
+      {
+        "kind": "nav",
+        "path": "observe-axis.yaml",
+        "param": {
+          "axis": "x"
+        },
+        "edge": {
+          "from": "axis-info.yaml",
+          "to": "observe-axis.yaml",
+          "action": "observe-axis.yaml",
+          "node_ids": [
+            "n49"
+          ],
+          "source": "examples/interface-sets/universal-large/axis-info.yaml",
+          "source_sha256": "8541f3c40a853d528a87d6fa80362cc2170fd668df65a7f53ade51379c752b86",
+          "target_source": "examples/interface-sets/universal-large/observe-axis.yaml",
+          "target_sha256": "7a6405fde94fc71e282c6c33789d554602cb8109144e207d6f3f762aff6c1a5b",
+          "param": {
+            "axis": "x"
+          }
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "X observations"
+        ],
+        "machine_axis": "x",
+        "path": "observe-axis.yaml",
+        "source": "examples/interface-sets/universal-large/observe-axis.yaml",
+        "source_sha256": "7a6405fde94fc71e282c6c33789d554602cb8109144e207d6f3f762aff6c1a5b"
+      }
+    ],
+    "returns": [
+      {
+        "from": "observe-axis.yaml",
+        "to": "axis-info.yaml",
+        "action": "back",
+        "node_ids": [
+          "n46",
+          "n9"
+        ],
+        "source": "examples/interface-sets/universal-large/observe-axis.yaml",
+        "source_sha256": "7a6405fde94fc71e282c6c33789d554602cb8109144e207d6f3f762aff6c1a5b",
+        "target_source": "examples/interface-sets/universal-large/axis-info.yaml",
+        "target_sha256": "8541f3c40a853d528a87d6fa80362cc2170fd668df65a7f53ade51379c752b86",
+        "param": null
+      },
+      {
+        "from": "axis-info.yaml",
+        "to": "home.yaml",
+        "action": "back",
+        "node_ids": [
+          "n58"
+        ],
+        "source": "examples/interface-sets/universal-large/axis-info.yaml",
+        "source_sha256": "8541f3c40a853d528a87d6fa80362cc2170fd668df65a7f53ade51379c752b86",
+        "target_source": "examples/interface-sets/universal-large/home.yaml",
+        "target_sha256": "dc200bf1787e843eae984d973c2f983023516dbc22c538ee23b2851583103e18",
+        "param": null
+      }
+    ]
+  }
+]

@@ -35,3 +35,35 @@ describe('request notification lifecycle', () => {
   } finally { driver.runtime.dispose(); }
  });
 });
+
+it.each(['replacement','reconnect'] as const)('retires old setpoint feedback on %s', change => {
+ const driver = new Driver({request_toasts:true});
+ try {
+  const snapshot = {
+   session_id:1,connection_state:'connected',machine_state:'Idle',timestamp:1000,
+   capabilities:{},axes:{},outputs:{},temperatures:{},job:{state:'idle'},alarms:[],
+  } as const;
+  driver.send({kind:'machine_snapshot',snapshot});
+  driver.load(screen('toast-link',[
+   {id:'apply',kind:'button',text:'Apply',events:{activate:[
+    {kind:'machine_request',intent:{kind:'set_output',output_id:'heater',unit:'celsius',value:185}},
+   ]}},
+   {id:'receipt',kind:'text',bindings:{text:'screen.output_setpoint_delivery'}},
+  ],{initial_focus:'apply',state_defaults:{output_setpoint_delivery:'',output_zero_delivery:''}}));
+  const sent = driver.send({kind:'input',event:{kind:'activate',source:'button',timestamp:driver.now+1,repeat:false}});
+  const request = sent.find(effect=>effect.kind==='machine_request');
+  if (!request) throw new Error('Missing isolated heater request');
+  expect(frame(sent).nodes.some(node=>node.id==='~toast.0.box')).toBe(true);
+  if (change==='reconnect') {
+   const lost = driver.send({kind:'machine_snapshot',snapshot:{...snapshot,connection_state:'disconnected'}});
+   expect(lost.some(effect=>effect.kind==='machine_request')).toBe(false);
+  }
+  const changed = driver.send({kind:'machine_snapshot',snapshot:{...snapshot,session_id:change==='replacement'?2:1,timestamp:1001}});
+  expect(changed.some(effect=>effect.kind==='machine_request')).toBe(false);
+  const late = driver.send({kind:'machine_completed',key:request.key,delivery_state:'acknowledged',result:{ok:true,value:null}});
+  expect(late.some(effect=>effect.kind==='machine_request')).toBe(false);
+  const shown = frame(late);
+  expect(shown.nodes.some(node=>node.id.startsWith('~toast.'))).toBe(false);
+  expect(shown.nodes.find(node=>node.id==='receipt')?.text).toBe('uncertain');
+ } finally { driver.runtime.dispose(); }
+});

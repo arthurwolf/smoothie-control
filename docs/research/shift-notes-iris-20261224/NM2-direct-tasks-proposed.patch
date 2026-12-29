@@ -1,0 +1,575 @@
+--- a/examples/interface-sets/universal-large/workspace-guide.yaml
++++ b/examples/interface-sets/universal-large/workspace-guide.yaml
+@@ -298,284 +298,7 @@
+           layout:
+             shrink: 0
+           id: n20
+-        - kind: container
+-          children:
+-            - kind: container
+-              children:
+-                - kind: container
+-                  id: tasks_start
+-                  layout:
+-                    direction: row
+-                    gap: 5
+-                    grow: 1
+-                    basis: 40
+-                    min_height: 40
+-                    shrink: 0
+-                  style:
+-                    background: transparent
+-                  children:
+-                    - kind: button
+-                      text: Prepare
+-                      layout:
+-                        grow: 1
+-                        basis: 0
+-                        shrink: 0
+-                        min_width: 0
+-                      style:
+-                        text_role: button
+-                        background: surface
+-                        foreground: foreground
+-                        radius: 8
+-                      events:
+-                        activate:
+-                          - kind: navigate
+-                            target: print-preflight.yaml
+-                            mode: push
+-                      visible_when: ((machine.interface_profile.status ?? "unknown") == "ready" && (machine.interface_profile.printer ?? false) == true && (machine.interface_profile.cnc ?? false) != true && (machine.interface_profile.laser ?? false) != true && (machine.interface_profile.plotter ?? false) != true && (machine.interface_profile.lathe ?? false) != true) && (machine.interface_profile.printer == true)
+-                      id: n25
+-                      text_align: center
+-                      asset: shared/icons/stack-2.png
+-                      wrap: none
+-                      max_lines: 1
+-                      overflow: ellipsis
+-                    - kind: button
+-                      text: Prepare
+-                      layout:
+-                        grow: 1
+-                        basis: 0
+-                        shrink: 0
+-                        min_width: 0
+-                      style:
+-                        text_role: button
+-                        background: surface
+-                        foreground: foreground
+-                        radius: 8
+-                      events:
+-                        activate:
+-                          - kind: navigate
+-                            target: milling-preflight.yaml
+-                            mode: push
+-                      visible_when: ((machine.interface_profile.status ?? "unknown") == "ready" && (machine.interface_profile.cnc ?? false) == true && (machine.interface_profile.printer ?? false) != true && (machine.interface_profile.laser ?? false) != true && (machine.interface_profile.plotter ?? false) != true && (machine.interface_profile.lathe ?? false) != true) && (machine.interface_profile.cnc == true)
+-                      id: n26
+-                      text_align: center
+-                      asset: shared/icons/hammer-drill.png
+-                      wrap: none
+-                      max_lines: 1
+-                      overflow: ellipsis
+-                    - kind: button
+-                      text: Prepare
+-                      layout:
+-                        grow: 1
+-                        basis: 0
+-                        shrink: 0
+-                        min_width: 0
+-                      style:
+-                        text_role: button
+-                        background: surface
+-                        foreground: foreground
+-                        radius: 8
+-                      events:
+-                        activate:
+-                          - kind: navigate
+-                            target: laser-preflight.yaml
+-                            mode: push
+-                      visible_when: ((machine.interface_profile.status ?? "unknown") == "ready" && (machine.interface_profile.laser ?? false) == true && (machine.interface_profile.printer ?? false) != true && (machine.interface_profile.cnc ?? false) != true && (machine.interface_profile.plotter ?? false) != true && (machine.interface_profile.lathe ?? false) != true) && (machine.interface_profile.laser == true)
+-                      id: n27
+-                      text_align: center
+-                      asset: shared/icons/bolt.png
+-                      wrap: none
+-                      max_lines: 1
+-                      overflow: ellipsis
+-                    - kind: button
+-                      text: Prepare
+-                      layout:
+-                        grow: 1
+-                        basis: 0
+-                        shrink: 0
+-                        min_width: 0
+-                      style:
+-                        text_role: button
+-                        background: surface
+-                        foreground: foreground
+-                        radius: 8
+-                      events:
+-                        activate:
+-                          - kind: navigate
+-                            target: drawing-preflight.yaml
+-                            mode: push
+-                      visible_when: ((machine.interface_profile.status ?? "unknown") == "ready" && (machine.interface_profile.plotter ?? false) == true && (machine.interface_profile.printer ?? false) != true && (machine.interface_profile.cnc ?? false) != true && (machine.interface_profile.laser ?? false) != true && (machine.interface_profile.lathe ?? false) != true) && (machine.interface_profile.plotter == true)
+-                      id: n28
+-                      text_align: center
+-                      asset: shared/icons/ballpen.png
+-                      wrap: none
+-                      max_lines: 1
+-                      overflow: ellipsis
+-                    - kind: button
+-                      text: Prepare
+-                      layout:
+-                        grow: 1
+-                        basis: 0
+-                        shrink: 0
+-                        min_width: 0
+-                      style:
+-                        text_role: button
+-                        background: surface
+-                        foreground: foreground
+-                        radius: 8
+-                      events:
+-                        activate:
+-                          - kind: navigate
+-                            target: turning-preflight.yaml
+-                            mode: push
+-                      visible_when: ((machine.interface_profile.status ?? "unknown") == "ready" && (machine.interface_profile.lathe ?? false) == true && (machine.interface_profile.printer ?? false) != true && (machine.interface_profile.cnc ?? false) != true && (machine.interface_profile.laser ?? false) != true && (machine.interface_profile.plotter ?? false) != true) && (machine.interface_profile.lathe == true)
+-                      id: n29
+-                      text_align: center
+-                      asset: shared/icons/cylinder.png
+-                      wrap: none
+-                      max_lines: 1
+-                      overflow: ellipsis
+-                    - kind: button
+-                      text: Prepare
+-                      layout:
+-                        grow: 1
+-                        basis: 0
+-                        shrink: 0
+-                        min_width: 0
+-                      style:
+-                        text_role: button
+-                        background: surface
+-                        foreground: foreground
+-                        radius: 8
+-                      events:
+-                        activate:
+-                          - kind: navigate
+-                            target: preflight-center.yaml
+-                            mode: push
+-                      visible_when: '!(((machine.interface_profile.status ?? "unknown") == "ready" && (machine.interface_profile.printer ?? false) == true && (machine.interface_profile.cnc ?? false) != true && (machine.interface_profile.laser ?? false) != true && (machine.interface_profile.plotter ?? false) != true && (machine.interface_profile.lathe ?? false) != true) || ((machine.interface_profile.status ?? "unknown") == "ready" && (machine.interface_profile.cnc ?? false) == true && (machine.interface_profile.printer ?? false) != true && (machine.interface_profile.laser ?? false) != true && (machine.interface_profile.plotter ?? false) != true && (machine.interface_profile.lathe ?? false) != true) || ((machine.interface_profile.status ?? "unknown") == "ready" && (machine.interface_profile.laser ?? false) == true && (machine.interface_profile.printer ?? false) != true && (machine.interface_profile.cnc ?? false) != true && (machine.interface_profile.plotter ?? false) != true && (machine.interface_profile.lathe ?? false) != true) || ((machine.interface_profile.status ?? "unknown") == "ready" && (machine.interface_profile.plotter ?? false) == true && (machine.interface_profile.printer ?? false) != true && (machine.interface_profile.cnc ?? false) != true && (machine.interface_profile.laser ?? false) != true && (machine.interface_profile.lathe ?? false) != true) || ((machine.interface_profile.status ?? "unknown") == "ready" && (machine.interface_profile.lathe ?? false) == true && (machine.interface_profile.printer ?? false) != true && (machine.interface_profile.cnc ?? false) != true && (machine.interface_profile.laser ?? false) != true && (machine.interface_profile.plotter ?? false) != true))'
+-                      id: n30
+-                      text_align: center
+-                      asset: shared/icons/clipboard-check.png
+-                      wrap: none
+-                      max_lines: 1
+-                      overflow: ellipsis
+-                    - kind: button
+-                      text: Jobs
+-                      layout:
+-                        grow: 1
+-                        basis: 0
+-                        shrink: 0
+-                        min_width: 0
+-                      style:
+-                        text_role: button
+-                        background: surface
+-                        foreground: foreground
+-                        radius: 8
+-                      events:
+-                        activate:
+-                          - kind: navigate
+-                            target: job-center.yaml
+-                            mode: push
+-                      id: n31
+-                      text_align: center
+-                      asset: shared/icons/list-details.png
+-                      wrap: none
+-                      max_lines: 1
+-                      overflow: ellipsis
+-                - kind: container
+-                  id: tasks_machine
+-                  layout:
+-                    direction: row
+-                    gap: 5
+-                    grow: 1
+-                    basis: 40
+-                    min_height: 40
+-                    shrink: 0
+-                  style:
+-                    background: transparent
+-                  children:
+-                    - kind: button
+-                      text: Machine health
+-                      layout:
+-                        grow: 1
+-                        basis: 0
+-                        shrink: 0
+-                        min_width: 0
+-                      style:
+-                        text_role: button
+-                        background: surface
+-                        foreground: foreground
+-                        radius: 8
+-                      events:
+-                        activate:
+-                          - kind: navigate
+-                            target: health-center.yaml
+-                            mode: push
+-                      id: n32
+-                      text_align: center
+-                      asset: shared/icons/heartbeat.png
+-                      wrap: none
+-                      max_lines: 1
+-                      overflow: ellipsis
+-                    - kind: button
+-                      text: Coordinates
+-                      layout:
+-                        grow: 1
+-                        basis: 0
+-                        shrink: 0
+-                        min_width: 0
+-                      style:
+-                        text_role: button
+-                        background: surface
+-                        foreground: foreground
+-                        radius: 8
+-                      events:
+-                        activate:
+-                          - kind: navigate
+-                            target: coordinate-center.yaml
+-                            mode: push
+-                      id: n33
+-                      text_align: center
+-                      asset: shared/icons/crosshair.png
+-                      wrap: none
+-                      max_lines: 1
+-                      overflow: ellipsis
+-              layout:
+-                gap: 5
+-                shrink: 0
+-                grow: 2
+-                basis: 0
+-                min_height: 85
+-              style:
+-                background: transparent
+-              id: n22
+-            - kind: button
+-              text: Readings and controls
+-              layout:
+-                grow: 1
+-                shrink: 0
+-                min_height: 40
+-                basis: 0
+-              style:
+-                text_role: button
+-                background: surface
+-                foreground: foreground
+-                radius: 8
+-              events:
+-                activate:
+-                  - kind: navigate
+-                    target: observation-center.yaml
+-                    mode: push
+-              id: n34
+-              text_align: center
+-              asset: shared/icons/eye.png
+-          layout:
+-            gap: 5
+-            grow: 1
+-            basis: 0
+-            overflow: scroll
+-          id: n21
+-          style:
+-            background: transparent
++        - {"kind": "container", "children": [{"kind": "text", "id": "common_tasks_title", "text": "Common tasks", "layout": {"height": "auto", "shrink": 0}, "style": {"foreground": "foreground", "background": "transparent", "text_role": "body"}}, {"kind": "container", "id": "common_tasks_1", "layout": {"direction": "row", "height": 46, "shrink": 0, "gap": 5}, "style": {"background": "transparent"}, "children": [{"kind": "button", "text": "Manual console", "layout": {"grow": 1, "basis": 0, "shrink": 0, "min_width": 0, "min_height": 43}, "style": {"text_role": "button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "console.yaml", "mode": "push"}]}, "id": "common_console", "text_align": "start", "asset": "shared/icons/terminal-2.png", "wrap": "word"}, {"kind": "button", "text": "Alarms", "layout": {"grow": 1, "basis": 0, "shrink": 0, "min_width": 0, "min_height": 43}, "style": {"text_role": "compact_title", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "alarms.yaml", "mode": "push"}]}, "id": "common_alarms", "text_align": "start", "asset": "shared/icons/alert-triangle.png", "wrap": "word"}]}, {"kind": "container", "id": "common_tasks_2", "layout": {"direction": "row", "height": 46, "shrink": 0, "gap": 5}, "style": {"background": "transparent"}, "children": [{"kind": "button", "text": "Files", "layout": {"grow": 1, "basis": 0, "shrink": 0, "min_width": 0, "min_height": 43}, "style": {"text_role": "compact_title", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "jobs.yaml", "mode": "push"}]}, "id": "common_files", "text_align": "start", "asset": "shared/icons/folder.png", "wrap": "word"}, {"kind": "button", "text": "Axis positions", "layout": {"grow": 1, "basis": 0, "shrink": 0, "min_width": 0, "min_height": 43}, "style": {"text_role": "compact_title", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "axis-info.yaml", "mode": "push"}]}, "id": "common_axes", "text_align": "start", "asset": "shared/icons/ruler-measure.png", "wrap": "word"}]}, {"kind": "text", "id": "task_groups_title", "text": "Task groups", "layout": {"height": "auto", "shrink": 0}, "style": {"foreground": "foreground", "background": "transparent", "text_role": "body"}}, {"kind": "container", "children": [{"kind": "container", "id": "tasks_start", "layout": {"direction": "row", "gap": 5, "height": 46, "shrink": 0}, "style": {"background": "transparent"}, "children": [{"kind": "button", "text": "Prepare", "layout": {"grow": 1, "basis": 0, "shrink": 0, "min_width": 0}, "style": {"text_role": "button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "print-preflight.yaml", "mode": "push"}]}, "visible_when": "((machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.printer ?? false) == true && (machine.interface_profile.cnc ?? false) != true && (machine.interface_profile.laser ?? false) != true && (machine.interface_profile.plotter ?? false) != true && (machine.interface_profile.lathe ?? false) != true) && (machine.interface_profile.printer == true)", "id": "n25", "text_align": "center", "asset": "shared/icons/stack-2.png", "wrap": "none", "max_lines": 1, "overflow": "ellipsis"}, {"kind": "button", "text": "Prepare", "layout": {"grow": 1, "basis": 0, "shrink": 0, "min_width": 0}, "style": {"text_role": "button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "milling-preflight.yaml", "mode": "push"}]}, "visible_when": "((machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.cnc ?? false) == true && (machine.interface_profile.printer ?? false) != true && (machine.interface_profile.laser ?? false) != true && (machine.interface_profile.plotter ?? false) != true && (machine.interface_profile.lathe ?? false) != true) && (machine.interface_profile.cnc == true)", "id": "n26", "text_align": "center", "asset": "shared/icons/hammer-drill.png", "wrap": "none", "max_lines": 1, "overflow": "ellipsis"}, {"kind": "button", "text": "Prepare", "layout": {"grow": 1, "basis": 0, "shrink": 0, "min_width": 0}, "style": {"text_role": "button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "laser-preflight.yaml", "mode": "push"}]}, "visible_when": "((machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.laser ?? false) == true && (machine.interface_profile.printer ?? false) != true && (machine.interface_profile.cnc ?? false) != true && (machine.interface_profile.plotter ?? false) != true && (machine.interface_profile.lathe ?? false) != true) && (machine.interface_profile.laser == true)", "id": "n27", "text_align": "center", "asset": "shared/icons/bolt.png", "wrap": "none", "max_lines": 1, "overflow": "ellipsis"}, {"kind": "button", "text": "Prepare", "layout": {"grow": 1, "basis": 0, "shrink": 0, "min_width": 0}, "style": {"text_role": "button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "drawing-preflight.yaml", "mode": "push"}]}, "visible_when": "((machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.plotter ?? false) == true && (machine.interface_profile.printer ?? false) != true && (machine.interface_profile.cnc ?? false) != true && (machine.interface_profile.laser ?? false) != true && (machine.interface_profile.lathe ?? false) != true) && (machine.interface_profile.plotter == true)", "id": "n28", "text_align": "center", "asset": "shared/icons/ballpen.png", "wrap": "none", "max_lines": 1, "overflow": "ellipsis"}, {"kind": "button", "text": "Prepare", "layout": {"grow": 1, "basis": 0, "shrink": 0, "min_width": 0}, "style": {"text_role": "button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "turning-preflight.yaml", "mode": "push"}]}, "visible_when": "((machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.lathe ?? false) == true && (machine.interface_profile.printer ?? false) != true && (machine.interface_profile.cnc ?? false) != true && (machine.interface_profile.laser ?? false) != true && (machine.interface_profile.plotter ?? false) != true) && (machine.interface_profile.lathe == true)", "id": "n29", "text_align": "center", "asset": "shared/icons/cylinder.png", "wrap": "none", "max_lines": 1, "overflow": "ellipsis"}, {"kind": "button", "text": "Prepare", "layout": {"grow": 1, "basis": 0, "shrink": 0, "min_width": 0}, "style": {"text_role": "button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "preflight-center.yaml", "mode": "push"}]}, "visible_when": "!(((machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.printer ?? false) == true && (machine.interface_profile.cnc ?? false) != true && (machine.interface_profile.laser ?? false) != true && (machine.interface_profile.plotter ?? false) != true && (machine.interface_profile.lathe ?? false) != true) || ((machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.cnc ?? false) == true && (machine.interface_profile.printer ?? false) != true && (machine.interface_profile.laser ?? false) != true && (machine.interface_profile.plotter ?? false) != true && (machine.interface_profile.lathe ?? false) != true) || ((machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.laser ?? false) == true && (machine.interface_profile.printer ?? false) != true && (machine.interface_profile.cnc ?? false) != true && (machine.interface_profile.plotter ?? false) != true && (machine.interface_profile.lathe ?? false) != true) || ((machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.plotter ?? false) == true && (machine.interface_profile.printer ?? false) != true && (machine.interface_profile.cnc ?? false) != true && (machine.interface_profile.laser ?? false) != true && (machine.interface_profile.lathe ?? false) != true) || ((machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.lathe ?? false) == true && (machine.interface_profile.printer ?? false) != true && (machine.interface_profile.cnc ?? false) != true && (machine.interface_profile.laser ?? false) != true && (machine.interface_profile.plotter ?? false) != true))", "id": "n30", "text_align": "center", "asset": "shared/icons/clipboard-check.png", "wrap": "none", "max_lines": 1, "overflow": "ellipsis"}, {"kind": "button", "text": "Jobs", "layout": {"grow": 1, "basis": 0, "shrink": 0, "min_width": 0}, "style": {"text_role": "button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "job-center.yaml", "mode": "push"}]}, "id": "n31", "text_align": "center", "asset": "shared/icons/list-details.png", "wrap": "none", "max_lines": 1, "overflow": "ellipsis"}]}, {"kind": "container", "id": "tasks_machine", "layout": {"direction": "row", "gap": 5, "height": 46, "shrink": 0}, "style": {"background": "transparent"}, "children": [{"kind": "button", "text": "Machine health", "layout": {"grow": 1, "basis": 0, "shrink": 0, "min_width": 0}, "style": {"text_role": "button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "health-center.yaml", "mode": "push"}]}, "id": "n32", "text_align": "center", "asset": "shared/icons/heartbeat.png", "wrap": "none", "max_lines": 1, "overflow": "ellipsis"}, {"kind": "button", "text": "Coordinates", "layout": {"grow": 1, "basis": 0, "shrink": 0, "min_width": 0}, "style": {"text_role": "button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "coordinate-center.yaml", "mode": "push"}]}, "id": "n33", "text_align": "center", "asset": "shared/icons/crosshair.png", "wrap": "none", "max_lines": 1, "overflow": "ellipsis"}]}], "layout": {"gap": 5, "shrink": 0, "height": "auto"}, "style": {"background": "transparent"}, "id": "n22"}, {"kind": "button", "text": "Readings and controls", "layout": {"height": 46, "shrink": 0}, "style": {"text_role": "button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "observation-center.yaml", "mode": "push"}]}, "id": "n34", "text_align": "center", "asset": "shared/icons/eye.png"}], "layout": {"gap": 5, "grow": 1, "basis": 0, "overflow": "scroll"}, "id": "n21", "style": {"background": "transparent"}}
+       layout:
+         direction: row
+         gap: 14
+@@ -701,285 +424,7 @@
+           style:
+             background: "transparent"
+           id: "n2"
+-        -
+-          kind: container
+-          children:
+-            - kind: container
+-              children:
+-                - kind: container
+-                  id: tasks_start
+-                  layout:
+-                    direction: row
+-                    gap: 5
+-                    grow: 1
+-                    basis: 40
+-                    min_height: 40
+-                    shrink: 0
+-                  style:
+-                    background: transparent
+-                  children:
+-                    - kind: button
+-                      text: Prepare
+-                      layout:
+-                        grow: 1
+-                        basis: 0
+-                        shrink: 0
+-                        min_width: 0
+-                      style:
+-                        text_role: button
+-                        background: surface
+-                        foreground: foreground
+-                        radius: 8
+-                      events:
+-                        activate:
+-                          - kind: navigate
+-                            target: print-preflight.yaml
+-                            mode: push
+-                      visible_when: ((machine.interface_profile.status ?? "unknown") == "ready" && (machine.interface_profile.printer ?? false) == true && (machine.interface_profile.cnc ?? false) != true && (machine.interface_profile.laser ?? false) != true && (machine.interface_profile.plotter ?? false) != true && (machine.interface_profile.lathe ?? false) != true) && (machine.interface_profile.printer == true)
+-                      id: n9
+-                      text_align: center
+-                      asset: shared/icons/stack-2.png
+-                      wrap: none
+-                      max_lines: 1
+-                      overflow: ellipsis
+-                    - kind: button
+-                      text: Prepare
+-                      layout:
+-                        grow: 1
+-                        basis: 0
+-                        shrink: 0
+-                        min_width: 0
+-                      style:
+-                        text_role: button
+-                        background: surface
+-                        foreground: foreground
+-                        radius: 8
+-                      events:
+-                        activate:
+-                          - kind: navigate
+-                            target: milling-preflight.yaml
+-                            mode: push
+-                      visible_when: ((machine.interface_profile.status ?? "unknown") == "ready" && (machine.interface_profile.cnc ?? false) == true && (machine.interface_profile.printer ?? false) != true && (machine.interface_profile.laser ?? false) != true && (machine.interface_profile.plotter ?? false) != true && (machine.interface_profile.lathe ?? false) != true) && (machine.interface_profile.cnc == true)
+-                      id: n10
+-                      text_align: center
+-                      asset: shared/icons/hammer-drill.png
+-                      wrap: none
+-                      max_lines: 1
+-                      overflow: ellipsis
+-                    - kind: button
+-                      text: Prepare
+-                      layout:
+-                        grow: 1
+-                        basis: 0
+-                        shrink: 0
+-                        min_width: 0
+-                      style:
+-                        text_role: button
+-                        background: surface
+-                        foreground: foreground
+-                        radius: 8
+-                      events:
+-                        activate:
+-                          - kind: navigate
+-                            target: laser-preflight.yaml
+-                            mode: push
+-                      visible_when: ((machine.interface_profile.status ?? "unknown") == "ready" && (machine.interface_profile.laser ?? false) == true && (machine.interface_profile.printer ?? false) != true && (machine.interface_profile.cnc ?? false) != true && (machine.interface_profile.plotter ?? false) != true && (machine.interface_profile.lathe ?? false) != true) && (machine.interface_profile.laser == true)
+-                      id: n11
+-                      text_align: center
+-                      asset: shared/icons/bolt.png
+-                      wrap: none
+-                      max_lines: 1
+-                      overflow: ellipsis
+-                    - kind: button
+-                      text: Prepare
+-                      layout:
+-                        grow: 1
+-                        basis: 0
+-                        shrink: 0
+-                        min_width: 0
+-                      style:
+-                        text_role: button
+-                        background: surface
+-                        foreground: foreground
+-                        radius: 8
+-                      events:
+-                        activate:
+-                          - kind: navigate
+-                            target: drawing-preflight.yaml
+-                            mode: push
+-                      visible_when: ((machine.interface_profile.status ?? "unknown") == "ready" && (machine.interface_profile.plotter ?? false) == true && (machine.interface_profile.printer ?? false) != true && (machine.interface_profile.cnc ?? false) != true && (machine.interface_profile.laser ?? false) != true && (machine.interface_profile.lathe ?? false) != true) && (machine.interface_profile.plotter == true)
+-                      id: n12
+-                      text_align: center
+-                      asset: shared/icons/ballpen.png
+-                      wrap: none
+-                      max_lines: 1
+-                      overflow: ellipsis
+-                    - kind: button
+-                      text: Prepare
+-                      layout:
+-                        grow: 1
+-                        basis: 0
+-                        shrink: 0
+-                        min_width: 0
+-                      style:
+-                        text_role: button
+-                        background: surface
+-                        foreground: foreground
+-                        radius: 8
+-                      events:
+-                        activate:
+-                          - kind: navigate
+-                            target: turning-preflight.yaml
+-                            mode: push
+-                      visible_when: ((machine.interface_profile.status ?? "unknown") == "ready" && (machine.interface_profile.lathe ?? false) == true && (machine.interface_profile.printer ?? false) != true && (machine.interface_profile.cnc ?? false) != true && (machine.interface_profile.laser ?? false) != true && (machine.interface_profile.plotter ?? false) != true) && (machine.interface_profile.lathe == true)
+-                      id: n13
+-                      text_align: center
+-                      asset: shared/icons/cylinder.png
+-                      wrap: none
+-                      max_lines: 1
+-                      overflow: ellipsis
+-                    - kind: button
+-                      text: Prepare
+-                      layout:
+-                        grow: 1
+-                        basis: 0
+-                        shrink: 0
+-                        min_width: 0
+-                      style:
+-                        text_role: button
+-                        background: surface
+-                        foreground: foreground
+-                        radius: 8
+-                      events:
+-                        activate:
+-                          - kind: navigate
+-                            target: preflight-center.yaml
+-                            mode: push
+-                      visible_when: '!(((machine.interface_profile.status ?? "unknown") == "ready" && (machine.interface_profile.printer ?? false) == true && (machine.interface_profile.cnc ?? false) != true && (machine.interface_profile.laser ?? false) != true && (machine.interface_profile.plotter ?? false) != true && (machine.interface_profile.lathe ?? false) != true) || ((machine.interface_profile.status ?? "unknown") == "ready" && (machine.interface_profile.cnc ?? false) == true && (machine.interface_profile.printer ?? false) != true && (machine.interface_profile.laser ?? false) != true && (machine.interface_profile.plotter ?? false) != true && (machine.interface_profile.lathe ?? false) != true) || ((machine.interface_profile.status ?? "unknown") == "ready" && (machine.interface_profile.laser ?? false) == true && (machine.interface_profile.printer ?? false) != true && (machine.interface_profile.cnc ?? false) != true && (machine.interface_profile.plotter ?? false) != true && (machine.interface_profile.lathe ?? false) != true) || ((machine.interface_profile.status ?? "unknown") == "ready" && (machine.interface_profile.plotter ?? false) == true && (machine.interface_profile.printer ?? false) != true && (machine.interface_profile.cnc ?? false) != true && (machine.interface_profile.laser ?? false) != true && (machine.interface_profile.lathe ?? false) != true) || ((machine.interface_profile.status ?? "unknown") == "ready" && (machine.interface_profile.lathe ?? false) == true && (machine.interface_profile.printer ?? false) != true && (machine.interface_profile.cnc ?? false) != true && (machine.interface_profile.laser ?? false) != true && (machine.interface_profile.plotter ?? false) != true))'
+-                      id: n14
+-                      text_align: center
+-                      asset: shared/icons/clipboard-check.png
+-                      wrap: none
+-                      max_lines: 1
+-                      overflow: ellipsis
+-                    - kind: button
+-                      text: Jobs
+-                      layout:
+-                        grow: 1
+-                        basis: 0
+-                        shrink: 0
+-                        min_width: 0
+-                      style:
+-                        text_role: button
+-                        background: surface
+-                        foreground: foreground
+-                        radius: 8
+-                      events:
+-                        activate:
+-                          - kind: navigate
+-                            target: job-center.yaml
+-                            mode: push
+-                      id: n15
+-                      text_align: center
+-                      asset: shared/icons/list-details.png
+-                      wrap: none
+-                      max_lines: 1
+-                      overflow: ellipsis
+-                - kind: container
+-                  id: tasks_machine
+-                  layout:
+-                    direction: row
+-                    gap: 5
+-                    grow: 1
+-                    basis: 40
+-                    min_height: 40
+-                    shrink: 0
+-                  style:
+-                    background: transparent
+-                  children:
+-                    - kind: button
+-                      text: Machine health
+-                      layout:
+-                        grow: 1
+-                        basis: 0
+-                        shrink: 0
+-                        min_width: 0
+-                      style:
+-                        text_role: button
+-                        background: surface
+-                        foreground: foreground
+-                        radius: 8
+-                      events:
+-                        activate:
+-                          - kind: navigate
+-                            target: health-center.yaml
+-                            mode: push
+-                      id: n16
+-                      text_align: center
+-                      asset: shared/icons/heartbeat.png
+-                      wrap: none
+-                      max_lines: 1
+-                      overflow: ellipsis
+-                    - kind: button
+-                      text: Coordinates
+-                      layout:
+-                        grow: 1
+-                        basis: 0
+-                        shrink: 0
+-                        min_width: 0
+-                      style:
+-                        text_role: button
+-                        background: surface
+-                        foreground: foreground
+-                        radius: 8
+-                      events:
+-                        activate:
+-                          - kind: navigate
+-                            target: coordinate-center.yaml
+-                            mode: push
+-                      id: n17
+-                      text_align: center
+-                      asset: shared/icons/crosshair.png
+-                      wrap: none
+-                      max_lines: 1
+-                      overflow: ellipsis
+-              layout:
+-                gap: 5
+-                shrink: 0
+-                grow: 2
+-                basis: 0
+-                min_height: 85
+-              style:
+-                background: transparent
+-              id: n6
+-            - kind: button
+-              text: Readings and controls
+-              layout:
+-                grow: 1
+-                shrink: 0
+-                min_height: 40
+-                basis: 0
+-              style:
+-                text_role: button
+-                background: surface
+-                foreground: foreground
+-                radius: 8
+-              events:
+-                activate:
+-                  - kind: navigate
+-                    target: observation-center.yaml
+-                    mode: push
+-              id: n18
+-              text_align: center
+-              asset: shared/icons/eye.png
+-          layout:
+-            gap: 5
+-            grow: 1
+-            basis: 0
+-            overflow: scroll
+-          style:
+-            background: transparent
+-          id: n5
++        - {"kind": "container", "children": [{"kind": "text", "id": "common_tasks_title", "text": "Common tasks", "layout": {"height": "auto", "shrink": 0}, "style": {"foreground": "foreground", "background": "transparent", "text_role": "body"}}, {"kind": "container", "id": "common_tasks_1", "layout": {"direction": "row", "height": 46, "shrink": 0, "gap": 5}, "style": {"background": "transparent"}, "children": [{"kind": "button", "text": "Manual console", "layout": {"grow": 1, "basis": 0, "shrink": 0, "min_width": 0, "min_height": 43}, "style": {"text_role": "button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "console.yaml", "mode": "push"}]}, "id": "common_console", "text_align": "start", "asset": "shared/icons/terminal-2.png", "wrap": "word"}, {"kind": "button", "text": "Alarms", "layout": {"grow": 1, "basis": 0, "shrink": 0, "min_width": 0, "min_height": 43}, "style": {"text_role": "compact_title", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "alarms.yaml", "mode": "push"}]}, "id": "common_alarms", "text_align": "start", "asset": "shared/icons/alert-triangle.png", "wrap": "word"}]}, {"kind": "container", "id": "common_tasks_2", "layout": {"direction": "row", "height": 46, "shrink": 0, "gap": 5}, "style": {"background": "transparent"}, "children": [{"kind": "button", "text": "Files", "layout": {"grow": 1, "basis": 0, "shrink": 0, "min_width": 0, "min_height": 43}, "style": {"text_role": "compact_title", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "jobs.yaml", "mode": "push"}]}, "id": "common_files", "text_align": "start", "asset": "shared/icons/folder.png", "wrap": "word"}, {"kind": "button", "text": "Axis positions", "layout": {"grow": 1, "basis": 0, "shrink": 0, "min_width": 0, "min_height": 43}, "style": {"text_role": "compact_title", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "axis-info.yaml", "mode": "push"}]}, "id": "common_axes", "text_align": "start", "asset": "shared/icons/ruler-measure.png", "wrap": "word"}]}, {"kind": "text", "id": "task_groups_title", "text": "Task groups", "layout": {"height": "auto", "shrink": 0}, "style": {"foreground": "foreground", "background": "transparent", "text_role": "body"}}, {"kind": "container", "children": [{"kind": "container", "id": "tasks_start", "layout": {"direction": "row", "gap": 5, "height": 46, "shrink": 0}, "style": {"background": "transparent"}, "children": [{"kind": "button", "text": "Prepare", "layout": {"grow": 1, "basis": 0, "shrink": 0, "min_width": 0}, "style": {"text_role": "button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "print-preflight.yaml", "mode": "push"}]}, "visible_when": "((machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.printer ?? false) == true && (machine.interface_profile.cnc ?? false) != true && (machine.interface_profile.laser ?? false) != true && (machine.interface_profile.plotter ?? false) != true && (machine.interface_profile.lathe ?? false) != true) && (machine.interface_profile.printer == true)", "id": "n9", "text_align": "center", "asset": "shared/icons/stack-2.png", "wrap": "none", "max_lines": 1, "overflow": "ellipsis"}, {"kind": "button", "text": "Prepare", "layout": {"grow": 1, "basis": 0, "shrink": 0, "min_width": 0}, "style": {"text_role": "button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "milling-preflight.yaml", "mode": "push"}]}, "visible_when": "((machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.cnc ?? false) == true && (machine.interface_profile.printer ?? false) != true && (machine.interface_profile.laser ?? false) != true && (machine.interface_profile.plotter ?? false) != true && (machine.interface_profile.lathe ?? false) != true) && (machine.interface_profile.cnc == true)", "id": "n10", "text_align": "center", "asset": "shared/icons/hammer-drill.png", "wrap": "none", "max_lines": 1, "overflow": "ellipsis"}, {"kind": "button", "text": "Prepare", "layout": {"grow": 1, "basis": 0, "shrink": 0, "min_width": 0}, "style": {"text_role": "button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "laser-preflight.yaml", "mode": "push"}]}, "visible_when": "((machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.laser ?? false) == true && (machine.interface_profile.printer ?? false) != true && (machine.interface_profile.cnc ?? false) != true && (machine.interface_profile.plotter ?? false) != true && (machine.interface_profile.lathe ?? false) != true) && (machine.interface_profile.laser == true)", "id": "n11", "text_align": "center", "asset": "shared/icons/bolt.png", "wrap": "none", "max_lines": 1, "overflow": "ellipsis"}, {"kind": "button", "text": "Prepare", "layout": {"grow": 1, "basis": 0, "shrink": 0, "min_width": 0}, "style": {"text_role": "button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "drawing-preflight.yaml", "mode": "push"}]}, "visible_when": "((machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.plotter ?? false) == true && (machine.interface_profile.printer ?? false) != true && (machine.interface_profile.cnc ?? false) != true && (machine.interface_profile.laser ?? false) != true && (machine.interface_profile.lathe ?? false) != true) && (machine.interface_profile.plotter == true)", "id": "n12", "text_align": "center", "asset": "shared/icons/ballpen.png", "wrap": "none", "max_lines": 1, "overflow": "ellipsis"}, {"kind": "button", "text": "Prepare", "layout": {"grow": 1, "basis": 0, "shrink": 0, "min_width": 0}, "style": {"text_role": "button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "turning-preflight.yaml", "mode": "push"}]}, "visible_when": "((machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.lathe ?? false) == true && (machine.interface_profile.printer ?? false) != true && (machine.interface_profile.cnc ?? false) != true && (machine.interface_profile.laser ?? false) != true && (machine.interface_profile.plotter ?? false) != true) && (machine.interface_profile.lathe == true)", "id": "n13", "text_align": "center", "asset": "shared/icons/cylinder.png", "wrap": "none", "max_lines": 1, "overflow": "ellipsis"}, {"kind": "button", "text": "Prepare", "layout": {"grow": 1, "basis": 0, "shrink": 0, "min_width": 0}, "style": {"text_role": "button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "preflight-center.yaml", "mode": "push"}]}, "visible_when": "!(((machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.printer ?? false) == true && (machine.interface_profile.cnc ?? false) != true && (machine.interface_profile.laser ?? false) != true && (machine.interface_profile.plotter ?? false) != true && (machine.interface_profile.lathe ?? false) != true) || ((machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.cnc ?? false) == true && (machine.interface_profile.printer ?? false) != true && (machine.interface_profile.laser ?? false) != true && (machine.interface_profile.plotter ?? false) != true && (machine.interface_profile.lathe ?? false) != true) || ((machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.laser ?? false) == true && (machine.interface_profile.printer ?? false) != true && (machine.interface_profile.cnc ?? false) != true && (machine.interface_profile.plotter ?? false) != true && (machine.interface_profile.lathe ?? false) != true) || ((machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.plotter ?? false) == true && (machine.interface_profile.printer ?? false) != true && (machine.interface_profile.cnc ?? false) != true && (machine.interface_profile.laser ?? false) != true && (machine.interface_profile.lathe ?? false) != true) || ((machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.lathe ?? false) == true && (machine.interface_profile.printer ?? false) != true && (machine.interface_profile.cnc ?? false) != true && (machine.interface_profile.laser ?? false) != true && (machine.interface_profile.plotter ?? false) != true))", "id": "n14", "text_align": "center", "asset": "shared/icons/clipboard-check.png", "wrap": "none", "max_lines": 1, "overflow": "ellipsis"}, {"kind": "button", "text": "Jobs", "layout": {"grow": 1, "basis": 0, "shrink": 0, "min_width": 0}, "style": {"text_role": "button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "job-center.yaml", "mode": "push"}]}, "id": "n15", "text_align": "center", "asset": "shared/icons/list-details.png", "wrap": "none", "max_lines": 1, "overflow": "ellipsis"}]}, {"kind": "container", "id": "tasks_machine", "layout": {"direction": "row", "gap": 5, "height": 46, "shrink": 0}, "style": {"background": "transparent"}, "children": [{"kind": "button", "text": "Machine health", "layout": {"grow": 1, "basis": 0, "shrink": 0, "min_width": 0}, "style": {"text_role": "button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "health-center.yaml", "mode": "push"}]}, "id": "n16", "text_align": "center", "asset": "shared/icons/heartbeat.png", "wrap": "none", "max_lines": 1, "overflow": "ellipsis"}, {"kind": "button", "text": "Coordinates", "layout": {"grow": 1, "basis": 0, "shrink": 0, "min_width": 0}, "style": {"text_role": "button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "coordinate-center.yaml", "mode": "push"}]}, "id": "n17", "text_align": "center", "asset": "shared/icons/crosshair.png", "wrap": "none", "max_lines": 1, "overflow": "ellipsis"}]}], "layout": {"gap": 5, "shrink": 0, "height": "auto"}, "style": {"background": "transparent"}, "id": "n6"}, {"kind": "button", "text": "Readings and controls", "layout": {"height": 46, "shrink": 0}, "style": {"text_role": "button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "observation-center.yaml", "mode": "push"}]}, "id": "n18", "text_align": "center", "asset": "shared/icons/eye.png"}], "layout": {"gap": 5, "grow": 1, "basis": 0, "overflow": "scroll"}, "style": {"background": "transparent"}, "id": "n5"}
+         -
+           kind: "container"
+           children:

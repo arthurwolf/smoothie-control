@@ -1,0 +1,35 @@
+{
+  "type": "result",
+  "inputs": {
+    "native/host-linux/src/pi_program_record.hpp": "1c9d57f286b13e8a551891475df1893259268bab54988d3ff3dd8f15ff8edcc7",
+    "native/host-linux/src/pi_record_write.hpp": "f2e305d264a95eff6d33b33264a8731389a4c6d6bb2b25dfc55cbcf3305d5274",
+    "native/host-linux/tests/pi_program_record_test.cpp": "6d65eaf2b6220f41f5ef4b28188ca99eb7716ff4ee1eab67f0af930b8355fcb8",
+    "contracts/native/include/smoothie_control/contracts.hpp": "6e490a930a538f98b84b7e97ed7e47c4c2ca7e506d1230014289c8868504685f",
+    "native/host-linux/tests/run_pi_records.sh": "b07c95450783bb5c3329d86139129e8a961077438f04e6760e7716dd14b79a16"
+  },
+  "command": [
+    "g++",
+    "-std=c++17",
+    "-O0",
+    "-pthread",
+    "-ffunction-sections",
+    "-fdata-sections",
+    "-Icontracts/native/include",
+    "-Inative/core/include",
+    "-Inative/core/src",
+    "-Inative/machine/include",
+    "-Inative/machine/src",
+    "-Wall",
+    "-Wextra",
+    "-Wpedantic",
+    "-Werror",
+    "-DSC_TEST_PROGRAM_SYNC",
+    "-Wl,--wrap=fsync",
+    "native/host-linux/tests/pi_program_record_test.cpp",
+    "-o",
+    "request-sync"
+  ],
+  "exit": 0,
+  "output": "",
+  "stderr": ""
+}

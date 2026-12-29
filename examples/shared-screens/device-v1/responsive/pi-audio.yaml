@@ -1,0 +1,85 @@
+schema_version: "0.1"
+id: pi-audio
+title: Sound output
+root:
+  kind: container
+  id: pi_audio_root
+  layout: {direction: column, height: {percent: 100}, width: {percent: 100}, padding: 6, gap: 6}
+  style: {background: background}
+  children:
+    - kind: container
+      id: pi_audio_body
+      layout: {direction: column, grow: 1, min_height: 0, overflow: scroll, gap: 6}
+      children:
+        - kind: text
+          id: pi_audio_title
+          text: Sound output
+          style: {text_role: title, foreground: foreground}
+          layout: {height: auto, shrink: 0}
+          wrap: word
+        - kind: text
+          id: pi_audio_status
+          text: Refresh to check outputs.
+          bindings: {text: 'live.pi_audio.status ?? "Refresh to check outputs."'}
+          layout: {height: auto, shrink: 0}
+          wrap: word
+        - kind: label
+          id: pi_audio_test_label
+          text: Saved output test
+          visible_when: '(live.pi_audio_test ?? "") != ""'
+          layout: {shrink: 0}
+        - kind: text
+          id: pi_audio_test_status
+          visible_when: '(live.pi_audio_test ?? "") != ""'
+          text: ""
+          bindings: {text: 'live.pi_audio_test ?? ""'}
+          layout: {height: auto, shrink: 0}
+          wrap: word
+        - kind: button
+          id: pi_audio_test
+          text: Test saved output
+          enabled_when: '!(live.pi_audio.pending ?? false) && !(live.pi_audio_testing ?? false)'
+          layout: {height: 48, shrink: 0}
+          style: {background: raised, foreground: foreground, radius: 8}
+          events: {activate: [{kind: play_sound, tone: {frequency_hz: 600, duration_ms: 70}}]}
+        - kind: fieldset
+          id: pi_audio_draft
+          legend: Output to save
+          variant: plain
+          gap: small
+          layout: {padding: 0, shrink: 0}
+          children:
+            - kind: list
+              id: pi_audio_devices
+              visible_when: '(len(live.pi_audio.choices) ?? 0) > 0'
+              a11y: {label: Playback devices}
+              extensions: {"smoothie-control:equal-rows": true}
+              window_size: 32
+              layout: {height: 0, shrink: 0}
+              bindings:
+                items: 'live.pi_audio.choices'
+                height: '(len(live.pi_audio.choices) ?? 0) * 48'
+            - kind: button
+              id: pi_audio_apply
+              text: Save output
+              enabled_when: '!(live.pi_audio.pending ?? false) && !(live.pi_audio_testing ?? false) && (screen.draft_pi_audio_devices ?? "") != "" && (len(live.pi_audio.choices) ?? 0) > 0'
+              layout: {height: 48, shrink: 0}
+              style: {background: accent, foreground: on_accent, radius: 8}
+              events: {activate: [{kind: set_setting, key: pi_audio.apply, value_expr: screen.draft_pi_audio_devices}]}
+    - kind: container
+      id: pi_audio_actions
+      layout: {direction: row, height: 44, gap: 6, shrink: 0}
+      children:
+        - kind: button
+          id: pi_audio_back
+          text: Back
+          layout: {grow: 1, basis: 0, min_width: 0}
+          style: {background: raised, foreground: foreground, radius: 8}
+          events: {activate: [{kind: back}]}
+        - kind: button
+          id: pi_audio_refresh
+          text: Refresh
+          enabled_when: '!(live.pi_audio.pending ?? false) && !(live.pi_audio_testing ?? false)'
+          layout: {grow: 1, basis: 0, min_width: 0}
+          style: {background: raised, foreground: foreground, radius: 8}
+          events: {activate: [{kind: set_setting, key: pi_audio.refresh, value: true}]}

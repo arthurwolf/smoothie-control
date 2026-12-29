@@ -1,0 +1,11 @@
+--- a/docs/ui-manual/examples/settings/wifi.yaml
++++ b/docs/ui-manual/examples/settings/wifi.yaml
+@@ -14,7 +14,7 @@
+           kind: text
+           text: Wi-Fi is off
+           layout: {shrink: 0}
+-          bindings: {text: '(network.state ?? "off") == "connected" ? concat("Connected to ", network.ssid ?? "") : (network.state ?? "off") == "connecting" ? "Connecting..." : (network.state ?? "off") == "failed" ? concat("Failed: ", network.error ?? "") : (network.state ?? "off") == "no_credentials" ? "Choose a network" : (network.state ?? "off") == "disconnected" ? "Disconnected" : "Wi-Fi is off"'}
++          bindings: {text: '(network.state ?? "unknown") == "connected" ? ((network.ssid ?? "") == "" ? "Connected · network name unavailable" : concat("Connected to ", network.ssid)) : (network.state ?? "unknown") == "connecting" ? "Connecting..." : (network.state ?? "unknown") == "failed" ? ((network.error ?? "") == "" ? "Connection failed" : concat("Failed: ", network.error)) : (network.state ?? "unknown") == "no_credentials" ? "Choose a network" : (network.state ?? "unknown") == "disconnected" ? "Disconnected" : (network.state ?? "unknown") == "off" ? "Wi-Fi is off" : "Wi-Fi state unknown"'}
+         - id: entry_row
+           kind: container
+           layout: {direction: row, gap: 8, shrink: 0, wrap: true}

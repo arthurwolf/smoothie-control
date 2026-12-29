@@ -161,37 +161,25 @@ describe('entry screen geometry', () => {
   expect(boundary.counter_box.h).toBeGreaterThanOrEqual(14);
   expect(boundary.cells.every(cell => cell.box.y >= boundary.counter_box.y + boundary.counter_box.h)).toBe(true);
  });
- it('should wrap portrait keyboard commands without changing touch order, directional focus or the draft on resize', () => {
+ it('keeps all letters directly accessible and preserves the edit across mode and size changes', () => {
   const model = new EntryModel(default_entry_config({ charset: 'ssid', initial: 'Panel' }));
-  const commands = model.layout(172, 640, false, 0).cells.slice(-6);
-  expect(commands.map(cell => cell.label)).toEqual(['Esc', 'aA', '123', 'Space', 'Del', 'Done']);
-  expect(commands[0]!.box.y).toBeLessThan(commands[3]!.box.y);
-  expect(commands.every(cell => cell.box.w >= 32)).toBe(true);
-  const wrapped_edge = model.layout(255, 208, false, 0).cells.slice(-6);
-  expect(wrapped_edge[0]!.box.y).toBeLessThan(wrapped_edge[5]!.box.y);
-  const wide_edge = model.layout(256, 208, false, 0).cells.slice(-6);
-  expect(wide_edge[0]!.box.y).toBe(wide_edge[5]!.box.y);
-  model.layout(172, 640, false, 0);
-
-  model.apply({ op: 'previous' });
-  expect(model.focus_label()).toBe('Done');
-  model.apply({ op: 'right' });
-  expect(model.focus_label()).toBe('Space');
-  model.apply({ op: 'up' });
-  expect(model.focus_label()).toBe('Esc');
-  const landscape = model.layout(640, 172, false, 0).cells.slice(-6);
-  expect(landscape[0]!.box.y).toBe(landscape[5]!.box.y);
-  expect(model.focus_label()).toBe('Esc');
-  expect(model.draft).toBe('Panel');
-
-  model.set_viewport({ width: 172, height: 640, round: false });
-  model.apply({ op: 'pick', index: model.key_count() - 4 });
-  expect(model.focus_label()).toBe('abc');
-  const symbols = model.layout(172, 640, false, 0).cells;
-  expect(symbols.at(-5)!.box.y).toBeLessThan(symbols.at(-1)!.box.y);
-  model.apply({ op: 'pick', index: symbols.length - 2 });
-  expect(model.draft).toBe('Pane');
-  model.apply({ op: 'pick', index: symbols.length - 1 });
+  for (const [width,height] of [[172,640],[360,360],[640,172],[600,450],[800,480],[255,208],[256,208]] as const) {
+   const cells = () => model.layout(width,height,width===height,0).cells;
+   const pick = (label:string) => {
+    const index = cells().findIndex(k=>k.label===label);
+    expect(index).toBeGreaterThanOrEqual(0);
+    model.apply({op:'pick',index});
+   };
+   expect(cells().filter(k=>/^[a-z]$/.test(k.label)).map(k=>k.label).sort().join('')).toBe('abcdefghijklmnopqrstuvwxyz');
+   if (width===172) expect(cells().every(k=>k.box.w>=32 && k.box.h>=40)).toBe(true);
+   pick('<'); pick('123'); pick('0'); pick('#+='); pick('!'); pick('ABC');
+   expect(model.draft).toBe('Pane0!l');
+   pick('Del'); pick('Del'); pick('>'); pick('z'); pick('Del');
+   expect(model.draft).toBe('Panel');
+  }
+  model.layout(172,640,false,0);
+  expect(model.focus_label()).toBe('Del');
+  model.apply({op:'pick',index:model.key_count()-1});
   expect(model.outcome).toBe('committed');
  });
 });
@@ -235,8 +223,8 @@ describe('entry screen helpers', () => {
   model.set_mode('scan');
   expect([model.draft, model.mode, model.level, model.focus_label()]).toEqual(['keep', 'scan', 1, 'abc']);
   model.set_mode('grid');
-  expect(model.focus_label()).toBe('1');
-  expect(new EntryModel(default_entry_config()).key_count()).toBe(45);
+  expect(model.focus_label()).toBe('ABC');
+  expect(new EntryModel(default_entry_config()).key_count()).toBe(36);
   expect(new EntryModel(default_entry_config({ mode: 'scan' })).key_count()).toBe(26);
  });
 });
@@ -302,6 +290,9 @@ describe('entry screen controller', () => {
    overlay.render();
    const first = host.querySelector('.entry-key');
    expect(first).not.toBeNull();
+   const numbers = host.querySelector<HTMLButtonElement>('.entry-key[aria-label="123"]')!;
+   numbers.dispatchEvent(new window.MouseEvent('click', { detail: 1 }) as unknown as Event);
+   expect(host.querySelectorAll('.entry-key[data-kind="character"]')).toHaveLength(26);
    controller.intercept({ ...base, kind: 'key', key: 'x', pressed: true, modifiers: [] });
    overlay.render();
    expect(host.querySelector('.entry-key')).toBe(first);
@@ -368,10 +359,10 @@ describe('entry screen controller', () => {
   const { controller, emitted } = make('cross');
   controller.intercept({ ...base, kind: 'activate' });
   const before = controller.view()?.cells.findIndex(cell => cell.selected);
-  controller.intercept({ ...base, kind: 'focus_move', direction: 'right' });
+  controller.intercept({ ...base, kind: 'focus_move', direction: 'down' });
   expect(controller.view()?.cells.findIndex(cell => cell.selected)).not.toBe(before);
   controller.intercept({ ...base, kind: 'activate' });
-  expect(controller.draft?.length).toBe(3);
+  expect(controller.draft).toBe('aba');
   expect(controller.intercept({ ...base, kind: 'back' })).toBe(true);
   expect([controller.is_open, emitted.length]).toEqual([false, 0]);
  });

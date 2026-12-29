@@ -8,15 +8,38 @@ export function unknown_interface_profile(status: MachineInterfaceProfile['statu
 /** Normalize the documented flat V1 and section/key V2 configuration syntax. Raw configuration is never exported. */
 export function parse_interface_profile(text: string, profile: MachineProfile, source: string): MachineInterfaceProfile {
   const values = new Map<string,string>(); let section = ''; let malformed = false;
+  const v2 = profile.firmware_generation === 'v2';
+  let ambiguous_probe = false;
+  let probe_section = false;
+  let seen_probe = false;
   for (const raw of text.split('\n')) {
     const line = raw.replace(/[;#].*$/, '').trim();
     if (!line || line === 'you have 5 seconds to initiate the upload command on the host...') continue;
     const heading = /^\[([a-zA-Z0-9_. -]+)\]$/.exec(line);
-    if (heading) { section = heading[1]!.trim().toLowerCase().replace(/ +/g,'_'); continue; }
+    if (heading) {
+      probe_section = heading[1] === 'zprobe';
+      section = heading[1]!.trim().toLowerCase().replace(/ +/g,'_');
+      if (v2 && section === 'zprobe') {
+        if (seen_probe || !probe_section) ambiguous_probe = true;
+        seen_probe = true;
+      }
+      continue;
+    }
     const pair = /^([a-zA-Z0-9_.-]+)\s*(?:=\s*|\s+)(.*?)\s*$/.exec(line);
     if (!pair?.[1] || !pair[2]) { malformed = true; continue; }
-    values.set(`${section ? `${section}.` : ''}${pair[1].toLowerCase()}`, pair[2].trim());
+    const key = (section ? section+'.' : '')+pair[1].toLowerCase();
+    if (key === 'zprobe.enable' || key === 'zprobe.probe_pin') {
+      const valid = v2 ? probe_section && /^(enable|probe_pin)\s*=/.test(line)
+                       : !section && /^zprobe\.(enable|probe_pin)\s+/.test(line);
+      if (!valid || values.has(key) || (v2 && /^[^#]*;/.test(raw))) ambiguous_probe = true;
+    }
+    values.set(key, pair[2].trim());
   }
+  const pin = values.get('zprobe.probe_pin') ?? '';
+  const flag = values.get('zprobe.enable') ?? '';
+  const probe = !ambiguous_probe && (v2
+    ? /^(true|t|1)$/.test(flag) && /^[Pp][A-Ka-k][._]?(?:0?[0-9]|1[0-5])[!o^v-]*$/.test(pin)
+    : profile.firmware_generation === 'v1' && /^(true|t|1|yes|y)$/.test(flag) && /^[0-4]\.(?:[0-2]?[0-9]|3[01])[!o^v@]*$/.test(pin));
   if (malformed) return unknown_interface_profile('error',source);
   const enabled = (value: string | undefined): boolean => value !== undefined && /^(?:true|1|yes|on)$/i.test(value);
   const active = (pattern: RegExp): boolean => [...values].some(([key,value])=>pattern.test(key) && enabled(value));
@@ -51,5 +74,5 @@ export function parse_interface_profile(text: string, profile: MachineProfile, s
   const extruders = [...values].filter(([key,value])=>/^extruder\.[^.]+\.enable$/.test(key) && enabled(value)).length;
   const tool_count = Math.min(32,Math.max(extruders,devices.filter(item=>item.kind === 'hotend').length));
   const unmapped_count = modules.filter(item=>item.wired && !mapped_codes.has(item.on)).length;
-  return {...unknown_interface_profile(values.size ? 'ready' : 'unknown',source),...(devices.length ? {devices} : {}),tool_count,unmapped_count,extruder,printer:extruder || type.includes('printer'),laser:laser || type.includes('laser'),spindle,heated_bed,fan:fan || fans.length > 0,probe:active(/^(?:zprobe|probe)\.enable$/),cnc:type.includes('cnc') || (spindle && !type.includes('lathe')),plotter:type.includes('plotter'),lathe:type.includes('lathe'),hotend_output:output('heater','M104'),bed_output:output('heater','M140'),fan_output:fans[0]?.id ?? '',spindle_output:output('spindle'),hotend_unit:unit(output('heater','M104')),bed_unit:unit(output('heater','M140')),fan_unit:fans[0]?.unit ?? '',...(fans.length ? {fan_outputs:fans} : {}),spindle_unit:unit(output('spindle'))};
+  return {...unknown_interface_profile(values.size ? 'ready' : 'unknown',source),...(devices.length ? {devices} : {}),tool_count,unmapped_count,extruder,printer:extruder || type.includes('printer'),laser:laser || type.includes('laser'),spindle,heated_bed,fan:fan || fans.length > 0,probe,cnc:type.includes('cnc') || (spindle && !type.includes('lathe')),plotter:type.includes('plotter'),lathe:type.includes('lathe'),hotend_output:output('heater','M104'),bed_output:output('heater','M140'),fan_output:fans[0]?.id ?? '',spindle_output:output('spindle'),hotend_unit:unit(output('heater','M104')),bed_unit:unit(output('heater','M140')),fan_unit:fans[0]?.unit ?? '',...(fans.length ? {fan_outputs:fans} : {}),spindle_unit:unit(output('spindle'))};
 }

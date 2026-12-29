@@ -121,9 +121,10 @@ const std::vector<SettingSpec>& SettingsStore::registry() {
         {"display.timeout_s", T::integer, 0, 3600, 0},
         {"display.reduced_motion", T::boolean, 0, 0, false},
         {"sound.enabled", T::boolean, 0, 0, false},
+        {"sound.volume_percent", T::integer, 0, 100, 100},
         {"wifi.enabled", T::boolean, 0, 0, true},
         {"wifi.ssid", T::text, 0, 32, ""},
-        {"wifi.password", T::text, 0, 63, ""},
+        {"wifi.password", T::text, 0, 64, ""},
         {"network.hostname", T::text, 1, 32, "smoothie-control"},
         {"live.enabled", T::boolean, 0, 0, true},
         {"usb.mtp_name", T::text, 0, 40, ""},  // USB product / MTP device name; read at boot, empty keeps the default
@@ -163,7 +164,7 @@ SettingsStore::SettingsStore() {
     for (const auto& spec : registry())
         values_.emplace(spec.key, Setting{spec.fallback});
 }
-unsigned SettingsStore::load(const std::string& text) {
+unsigned SettingsStore::load(std::string_view text) {
     std::lock_guard<std::mutex> lock(mutex_);
     unsigned rejected = 0;
     size_t pos = 0;
@@ -171,7 +172,7 @@ unsigned SettingsStore::load(const std::string& text) {
         auto end = text.find('\n', pos);
         if (end == std::string::npos)
             end = text.size();
-        const auto line = trim(std::string_view(text).substr(pos, end - pos));
+        const auto line = trim(text.substr(pos, end - pos));
         pos = end + 1;
         if (line.empty() || line[0] == '#')
             continue;
@@ -193,6 +194,7 @@ unsigned SettingsStore::load(const std::string& text) {
             ++rejected;
             continue;
         }
+        card_wifi_.erase(key);
         values_.at(key) = Setting{std::move(*value), true};
     }
     ++revision_;
@@ -204,19 +206,38 @@ void SettingsStore::seed(const std::string& key, const JsonValue& value) {
     if (found != values_.end() && !found->second.written && validate(key, value).ok())
         found->second.value = value;
 }
+bool SettingsStore::assign_locked(std::string_view key, const JsonValue& value, bool panel_only) {
+    auto entry = values_.find(key);
+    auto& setting = entry->second;
+    if (panel_only) card_wifi_.try_emplace(entry->first, setting);
+    const bool removed_overlay = !panel_only && card_wifi_.erase(key);
+    if (!removed_overlay && setting.written && setting.value == value) return false;
+    setting = Setting{value, true};
+    ++revision_;
+    return true;
+}
 Status SettingsStore::set(const std::string& key, const JsonValue& value, bool& changed) {
     changed = false;
-    auto status = validate(key, value);
-    if (!status.ok())
-        return status;
+    if (auto status = validate(key, value); !status.ok()) return status;
     std::lock_guard<std::mutex> lock(mutex_);
-    auto& setting = values_.at(key);
-    changed = !setting.written || setting.value != value;
-    if (changed) {
-        setting.value = value;
-        setting.written = true;
-        ++revision_;
-    }
+    changed = assign_locked(key, value, false);
+    return {};
+}
+Status SettingsStore::set_panel_wifi(const std::string& key, const JsonValue& value, bool& changed) {
+    changed = false;
+    if (key.compare(0, 5, "wifi.") != 0) return Status::failure("setting_unknown", "Expected a Wi-Fi preference");
+    if (auto status = validate(key, value); !status.ok()) return status;
+    std::lock_guard<std::mutex> lock(mutex_);
+    changed = assign_locked(key, value, true);
+    return {};
+}
+Status SettingsStore::provision_wifi(const std::string& ssid, const std::string& password) {
+    const JsonValue name(ssid), secret(password);
+    if (auto status = validate("wifi.ssid", name); !status.ok()) return status;
+    if (auto status = validate("wifi.password", secret); !status.ok()) return status;
+    std::lock_guard<std::mutex> lock(mutex_);
+    assign_locked("wifi.ssid", name, false);
+    assign_locked("wifi.password", secret, false);
     return {};
 }
 JsonValue SettingsStore::get(const std::string& key) const {
@@ -242,7 +263,8 @@ std::string SettingsStore::serialize() const {
     std::lock_guard<std::mutex> lock(mutex_);
     std::string out = "# Smoothie Control settings\n# Edited on the panel or by hand. The Wi-Fi password is stored here in plain text.\n";
     for (const auto& spec : registry()) {
-        const auto& setting = values_.at(spec.key);
+        const auto card = card_wifi_.find(spec.key);
+        const auto& setting = card == card_wifi_.end() ? values_.at(spec.key) : card->second;
         if (!setting.written)
             continue;
         const auto& value = setting.value;

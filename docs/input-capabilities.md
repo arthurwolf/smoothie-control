@@ -52,3 +52,8 @@ bindings:
 Keep the generic instruction usable with every supported control. If several inputs are available, keep any input-specific text optional and leave essential controls and exits reachable. Preview screens with the capability both on and off, including the smallest relevant display.
 
 The settings declare hardware availability to screens. The host adapters still determine which events arrive and how they are routed. Machine actions and plugins continue to use their own capabilities and authorization policies.
+
+
+## Recording input indications (R40 V04/V07)
+
+For demonstration recordings, use actual visible navigation and real event evidence. Show a mouse and brief click indicator for desktop/workshop mouse interaction; inside a demonstrated physical touch panel show a contact/press cue instead of a mouse pointer. This is presentation only, not a new input capability, gesture, simulated hit target or change to dispatch. Preserve keyboard/encoder/button supported operation in the real application; when those are being explicitly demonstrated use their truthful input cue. See [operator recording guidance](operator-recording-guidance.md).

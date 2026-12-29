@@ -26,6 +26,187 @@ text: benchy.gcode
 
 This is a node fragment. Put it in a screen's `root` or in the `children` of a container or another library component. Library props are written directly on the node next to `kind`.
 
+## Screenshots
+
+7 pictures of the real web renderer, each with the YAML it was made from. They show the `code` component with different settings, themes, panel shapes and neighbours.
+
+{% endraw %}
+<div class="shot-list">
+<section class="shot" id="shot-inline_in_line">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/code/inline_in_line.png' | relative_url }}" alt="Inline snippets inside a line of text: The inline variant is a short snippet with a tight background that sits within a sentence, such as a file name or a setting key. Two examples sit inside labels here." loading="lazy" width="508" height="288"><figcaption>light theme, 420 x 200 panel</figcaption></figure>
+<div class="shot-code"><h3>Inline snippets inside a line of text</h3><p>The inline variant is a short snippet with a tight background that sits within a sentence, such as a file name or a setting key. Two examples sit inside labels here.</p><pre><code class="language-yaml">container: {padding: 16, gap: 10, justify: center}
+content:
+  - id: inl_line_a
+    kind: label
+    text: Copy the file config.yaml to the card
+    a11y: {label: First line}
+  - id: inl_code_a
+    kind: code
+    variant: inline
+    text: config.yaml
+    a11y: {label: Inline file name}
+  - id: inl_line_b
+    kind: label
+    text: Then set the value of the key
+    a11y: {label: Second line}
+  - id: inl_code_b
+    kind: code
+    variant: inline
+    tone: accent
+    size: medium
+    text: "bed_temp_max = 110"
+    a11y: {label: Inline setting}</code></pre></div>
+</section>
+<section class="shot" id="shot-block_scroll">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/code/block_scroll.png' | relative_url }}" alt="A long G-code line in a block on the cyberpunk theme: The block variant is full width with padding. A line longer than the viewport scrolls sideways instead of wrapping, so the start of the command stays visible." loading="lazy" width="448" height="248"><figcaption>cyberpunk-dark theme, 360 x 160 panel</figcaption></figure>
+<div class="shot-code"><h3>A long G-code line in a block on the cyberpunk theme</h3><p>The block variant is full width with padding. A line longer than the viewport scrolls sideways instead of wrapping, so the start of the command stays visible.</p><pre><code class="language-yaml">container: {padding: 12, gap: 8, justify: center}
+content:
+  - id: blk_code
+    kind: code
+    variant: block
+    tone: accent
+    text: "G1 X120.500 Y84.250 Z0.300 E4.812 F3000 ; perimeter segment of the outer wall"
+    a11y: {label: G-code block}</code></pre></div>
+</section>
+<section class="shot" id="shot-tones_sizes">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/code/tones_sizes.png' | relative_url }}" alt="Tones and both sizes on the material theme: The text tone sets the snippet colour, from neutral foreground through muted to the status colours. The small size is for dense panels." loading="lazy" width="508" height="468"><figcaption>material-dark theme, 420 x 380 panel</figcaption></figure>
+<div class="shot-code"><h3>Tones and both sizes on the material theme</h3><p>The text tone sets the snippet colour, from neutral foreground through muted to the status colours. The small size is for dense panels.</p><pre><code class="language-yaml">container: {padding: 14, gap: 8, justify: center}
+content:
+  - id: tn_fg
+    kind: code
+    variant: block
+    tone: foreground
+    text: M104 S210
+    a11y: {label: Foreground snippet}
+  - id: tn_muted
+    kind: code
+    variant: block
+    tone: muted
+    text: M140 S60
+    a11y: {label: Muted snippet}
+  - id: tn_accent
+    kind: code
+    variant: block
+    tone: accent
+    text: G28 X Y
+    a11y: {label: Accent snippet}
+  - id: tn_success
+    kind: code
+    variant: inline
+    tone: success
+    size: small
+    text: M400 done
+    a11y: {label: Success snippet}
+  - id: tn_warning
+    kind: code
+    variant: inline
+    tone: warning
+    size: small
+    text: M600 pause
+    a11y: {label: Warning snippet}
+  - id: tn_error
+    kind: code
+    variant: inline
+    tone: error
+    size: medium
+    text: M112 emergency stop
+    a11y: {label: Error snippet}</code></pre></div>
+</section>
+<section class="shot" id="shot-round_inline">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/code/round_inline.png' | relative_url }}" alt="Inline snippet on a round display: On a round display the inline snippet is centred in the chord, so a short command stays inside the circle rather than running off the edge." loading="lazy" width="388" height="388"><figcaption>blueprint-dark theme, 300 x 300 round panel</figcaption></figure>
+<div class="shot-code"><h3>Inline snippet on a round display</h3><p>On a round display the inline snippet is centred in the chord, so a short command stays inside the circle rather than running off the edge.</p><pre><code class="language-yaml">container: {padding: 24, gap: 10, justify: center, align: center}
+content:
+  - id: rnd_label
+    kind: label
+    text: Next command
+    a11y: {label: Next command label}
+  - id: rnd_code
+    kind: code
+    variant: inline
+    tone: accent
+    text: G28 Z
+    a11y: {label: Home Z command}</code></pre></div>
+</section>
+<section class="shot" id="shot-panel_context">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/code/panel_context.png' | relative_url }}" alt="Live G-code line in a job panel: A bound block shows the G-code line the machine is executing, inside a tonal panel under a heading on a phone-width portrait screen." loading="lazy" width="478" height="648"><figcaption>light theme, 390 x 560 panel</figcaption></figure>
+<div class="shot-code"><h3>Live G-code line in a job panel</h3><p>A bound block shows the G-code line the machine is executing, inside a tonal panel under a heading on a phone-width portrait screen.</p><pre><code class="language-yaml">content:
+  - id: ctx_heading
+    kind: heading
+    text: Executing
+    a11y: {label: Executing heading}
+  - id: ctx_panel
+    kind: panel
+    variant: tonal
+    padding: small
+    gap: small
+    children:
+      - id: ctx_live
+        kind: code
+        variant: block
+        tone: accent
+        bindings: {text: "session.gcode_line ?? 'G1 X10 Y10 F3000'"}
+        a11y: {label: Live G-code line}
+      - id: ctx_note
+        kind: label
+        text: Line 1042 of 5310
+        a11y: {label: Line position}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/code/small_viewport.png' | relative_url }}" alt="Single G-code line at the small size on a small panel: The small size with the block variant keeps one G-code line on a small monochrome panel. The line is longer than the panel, so it scrolls sideways and the command letters at the start stay in view." loading="lazy" width="288" height="208"><figcaption>blueprint-dark theme, 200 x 120 panel</figcaption></figure>
+<div class="shot-code"><h3>Single G-code line at the small size on a small panel</h3><p>The small size with the block variant keeps one G-code line on a small monochrome panel. The line is longer than the panel, so it scrolls sideways and the command letters at the start stay in view.</p><pre><code class="language-yaml">container: {padding: 10, gap: 6, justify: center}
+content:
+  - id: sm_label
+    kind: label
+    text: Sending
+    a11y: {label: Sending label}
+  - id: sm_code
+    kind: code
+    variant: block
+    size: small
+    tone: accent
+    text: "G1 X120.500 Y84.250 F3000 ; outer wall"
+    a11y: {label: Small G-code line}</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_queue">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/code/portrait_queue.png' | relative_url }}" alt="A queue of snippets on a portrait screen: On a tall portrait screen several block snippets stack in a column, each with its own tone, so the operator can read the queued commands and their status at a glance." loading="lazy" width="348" height="528"><figcaption>cyberpunk-dark theme, 260 x 440 panel</figcaption></figure>
+<div class="shot-code"><h3>A queue of snippets on a portrait screen</h3><p>On a tall portrait screen several block snippets stack in a column, each with its own tone, so the operator can read the queued commands and their status at a glance.</p><pre><code class="language-yaml">container: {padding: 12, gap: 8, justify: start}
+content:
+  - id: pq_heading
+    kind: heading
+    text: Queue
+    a11y: {label: Queue heading}
+  - id: pq_done
+    kind: code
+    variant: block
+    tone: success
+    size: small
+    text: "M400 ; done"
+    a11y: {label: Finished command}
+  - id: pq_now
+    kind: code
+    variant: block
+    tone: accent
+    size: medium
+    text: G1 X10 Y10 F3000
+    a11y: {label: Running command}
+  - id: pq_next
+    kind: code
+    variant: block
+    tone: muted
+    size: small
+    text: M104 S210
+    a11y: {label: Queued command}
+  - id: pq_warn
+    kind: code
+    variant: block
+    tone: warning
+    size: small
+    text: "M600 ; filament change"
+    a11y: {label: Pending pause}</code></pre></div>
+</section>
+</div>
+{% raw %}
+
 ## Props
 
 | Prop | Type | Default | Bindable | Description |

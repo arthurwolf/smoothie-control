@@ -1,0 +1,72 @@
+schema_version: "0.1"
+id: pi-first-boot
+title: Choose interface
+root:
+  kind: container
+  id: pi_first_boot
+  layout: {direction: column, width: {percent: 100}, height: {percent: 100}, padding: 8, gap: 6}
+  style: {background: background}
+  children:
+    - kind: heading
+      id: pi_first_title
+      text: Choose interface
+      level: h3
+      align: center
+      layout: {height: auto, shrink: 0}
+    - kind: container
+      id: pi_first_choices
+      layout: {direction: column, grow: 1, gap: 6, overflow: scroll}
+      children:
+        - kind: button
+          id: pi_first_cnc
+          text: CNC mill
+          layout: {grow: 1, basis: 0, min_height: 40}
+          style: {background: raised, foreground: foreground, text_role: button}
+          events:
+            activate:
+              - {kind: set_setting, key: interface.select, value: "sd:cnc"}
+        - kind: button
+          id: pi_first_printer
+          text: "3D printer"
+          layout: {grow: 1, basis: 0, min_height: 40}
+          style: {background: raised, foreground: foreground, text_role: button}
+          events:
+            activate:
+              - {kind: set_setting, key: interface.select, value: "sd:printer"}
+        - kind: button
+          id: pi_first_laser
+          text: Laser cutter
+          layout: {grow: 1, basis: 0, min_height: 40}
+          style: {background: raised, foreground: foreground, text_role: button}
+          events:
+            activate:
+              - {kind: set_setting, key: interface.select, value: "sd:laser"}
+        - kind: divider
+          id: pi_first_demo_separator
+          orientation: horizontal
+          size: small
+          layout: {height: 1, shrink: 0}
+        - kind: button
+          id: pi_first_demo
+          text: Printer demo
+          layout: {grow: 1, basis: 0, min_height: 40}
+          style: {background: raised, foreground: foreground, text_role: button}
+          events:
+            activate:
+              - {kind: set_setting, key: interface.select, value: "sd:demo"}
+        - kind: button
+          id: pi_first_more
+          text: All installed interfaces
+          visible_when: '(capabilities.target_pi ?? false) && (settings.interfaces.additional ?? false)'
+          layout: {min_height: 40, shrink: 0}
+          style: {background: raised, foreground: foreground, text_role: button}
+          events: {activate: [{kind: navigate, target: shared/device-v1/responsive/interfaces.yaml, mode: push}]}
+    - kind: button
+      id: pi_first_back
+      text: Back
+      visible_when: "live.pi_interface_change_available ?? false"
+      layout: {height: 40, shrink: 0}
+      style: {background: accent, foreground: on_accent, text_role: button}
+      events: {activate: [{kind: back}]}
+extensions:
+  smoothie:button-fit: page

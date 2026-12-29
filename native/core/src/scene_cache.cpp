@@ -149,6 +149,45 @@ bool reveal_focus(ScreenSession& screen, const SceneEnvironment& environment, co
     return reveal_node(frame.nodes, definitions, metrics, screen.scroll, id, row);
 }
 
+// A setting row disables its selected value. Keep navigation in that row by
+// returning to the previously selected value when it becomes available.
+std::optional<std::string> setting_peer(const ScreenSession& screen, const RenderFrame& next,
+                                        const NodeDefinitions& definitions) {
+    if (!screen.frame || !screen.input.focus_id) return {};
+    const auto& id = *screen.input.focus_id;
+    const auto target = definitions.find(id);
+    if (target == definitions.end() || target->second->kind != PrimitiveKind::button) return {};
+    const auto context = [](const NodeDefinition& button) -> const std::string* {
+        const auto& ext = button.widget->extensions;
+        const auto entry = ext.find("smoothie-control:focus-context");
+        return entry == ext.end() ? nullptr : std::get_if<std::string>(&entry->second.data);
+    };
+    const auto choice = [](const NodeDefinition& button) -> const Action* {
+        const auto actions = button.events.find("activate");
+        if (actions == button.events.end() || actions->second.size() != 1) return nullptr;
+        const auto& action = actions->second.front();
+        return action.kind == Action::Kind::set_setting && !action.condition ? &action : nullptr;
+    };
+    const auto* group = context(*target->second);
+    const auto* setting = choice(*target->second);
+    if (!group || !setting) return {};
+    const auto enabled = [](const RenderFrame& frame, const std::string& key, bool expected) {
+        return std::any_of(frame.nodes.begin(), frame.nodes.end(), [&](const RenderNode& n) {
+            return n.id == key && n.interaction.enabled == expected;
+        });
+    };
+    if (!enabled(next, id, false) || !enabled(*screen.frame, id, true)) return {};
+    for (const auto& peer : focus_order(next, definitions)) {
+        const auto node = definitions.find(peer);
+        if (node == definitions.end() || node->second->kind != PrimitiveKind::button) continue;
+        const auto* other = context(*node->second);
+        const auto* action = choice(*node->second);
+        if (other && *other == *group && action && action->key == setting->key &&
+            enabled(*screen.frame, peer, false)) return peer;
+    }
+    return {};
+}
+
 /** The full layout pass, plus everything needed to re-stamp its result later. */
 Result<ProducedScene> build_full(ScreenSession& screen, const SceneEnvironment& environment) {
     const BindingSnapshot snapshot = environment.snapshot();
@@ -160,8 +199,13 @@ Result<ProducedScene> build_full(ScreenSession& screen, const SceneEnvironment& 
     };
     auto built = layout();
     if (!built.ok) return Result<ProducedScene>::failure(built.error);
+    const auto peer = setting_peer(screen, built.value.frame, built.value.definitions);
+    if (peer) {
+        screen.input.focus_id = peer;
+        screen.reveal_id = peer;
+    }
     // Focus reveal (controls-and-indicators-v0.1 section 7): offsets are exact, so one more layout pass settles them.
-    if (reveal_focus(screen, environment, built.value.frame, built.value.definitions, record.scroll_metrics)) {
+    if (reveal_focus(screen, environment, built.value.frame, built.value.definitions, record.scroll_metrics) || peer) {
         built = layout();
         if (!built.ok) return Result<ProducedScene>::failure(built.error);
     }

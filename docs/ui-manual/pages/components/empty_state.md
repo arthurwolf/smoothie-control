@@ -26,6 +26,111 @@ title: No jobs found
 
 This is a node fragment. Put it in a screen's `root` or in the `children` of a container or another library component. Library props are written directly on the node next to `kind`.
 
+## Screenshots
+
+7 pictures of the real web renderer, each with the YAML it was made from. They show the `empty_state` component with different settings, themes, panel shapes and neighbours.
+
+{% endraw %}
+<div class="shot-list">
+<section class="shot" id="shot-plain_message">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/empty_state/plain_message.png' | relative_url }}" alt="Plain message in a job list panel: With no action text the state is only a centered title and one line saying what to do next; here it fills the list area under a heading, with an upload button beside it as the real next step." loading="lazy" width="428" height="338"><figcaption>light theme, 340 x 250 panel</figcaption></figure>
+<div class="shot-code"><h3>Plain message in a job list panel</h3><p>With no action text the state is only a centered title and one line saying what to do next; here it fills the list area under a heading, with an upload button beside it as the real next step.</p><pre><code class="language-yaml">content:
+  - id: jobs_heading
+    kind: label
+    text: Jobs
+    layout: {shrink: 0}
+  - id: no_jobs
+    kind: empty_state
+    title: No jobs found
+    description: Upload a G-code file to start a job.
+    layout: {height: 120, shrink: 0}
+    a11y: {label: No jobs found}
+  - id: upload_job
+    kind: button
+    text: Upload file
+    layout: {shrink: 0}
+    a11y: {label: Upload file}</code></pre></div>
+</section>
+<section class="shot" id="shot-warning_with_action">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/empty_state/warning_with_action.png' | relative_url }}" alt="Missing SD card with a retry action: The warning tone colors the title, and the action button offers the next step, so the operator knows the card is the cause and what to try." loading="lazy" width="388" height="348"><figcaption>cyberpunk-dark theme, 300 x 260 panel</figcaption></figure>
+<div class="shot-code"><h3>Missing SD card with a retry action</h3><p>The warning tone colors the title, and the action button offers the next step, so the operator knows the card is the cause and what to try.</p><pre><code class="language-yaml">content:
+  - id: no_card
+    kind: empty_state
+    title: No SD card
+    description: "Insert a card, then refresh."
+    tone: warning
+    size: medium
+    action_text: Refresh
+    a11y: {label: No SD card}</code></pre></div>
+</section>
+<section class="shot" id="shot-round_small_retry">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/empty_state/round_small_retry.png' | relative_url }}" alt="Small state on a round display: On a small round panel the small size leaves out the description and keeps the action button tall enough to touch." loading="lazy" width="348" height="348"><figcaption>blueprint-dark theme, 260 x 260 round panel</figcaption></figure>
+<div class="shot-code"><h3>Small state on a round display</h3><p>On a small round panel the small size leaves out the description and keeps the action button tall enough to touch.</p><pre><code class="language-yaml">content:
+  - id: no_probe
+    kind: empty_state
+    title: No probe data
+    size: small
+    action_text: Retry
+    a11y: {label: No probe data}</code></pre></div>
+</section>
+<section class="shot" id="shot-files_panel_bound_title">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/empty_state/files_panel_bound_title.png' | relative_url }}" alt="Filtered list in a panel: The title is bound to a filter key, so the same empty state reads No files match Gcode in a file browser panel instead of a fixed message." loading="lazy" width="408" height="608"><figcaption>material-dark theme, 320 x 520 panel</figcaption></figure>
+<div class="shot-code"><h3>Filtered list in a panel</h3><p>The title is bound to a filter key, so the same empty state reads No files match Gcode in a file browser panel instead of a fixed message.</p><pre><code class="language-yaml">state_defaults: {file_filter_title: No files match Gcode}
+container: {padding: 12, gap: 10}
+content:
+  - {id: files_heading, kind: label, text: Files}
+  - id: files_empty
+    kind: empty_state
+    bindings: {title: screen.file_filter_title}
+    description: Clear the filter to see every file.
+    action_text: Clear filter
+    a11y: {label: File filter empty}</code></pre></div>
+</section>
+<section class="shot" id="shot-error_tone_retry_icon">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/empty_state/error_tone_retry_icon.png' | relative_url }}" alt="Connection lost with an icon and retry: The error tone colors the icon and the title, and the icon sits above the explanation, so the operator sees the failure and the retry action in one glance." loading="lazy" width="388" height="368"><figcaption>cyberpunk-dark theme, 300 x 280 panel</figcaption></figure>
+<div class="shot-code"><h3>Connection lost with an icon and retry</h3><p>The error tone colors the icon and the title, and the icon sits above the explanation, so the operator sees the failure and the retry action in one glance.</p><pre><code class="language-yaml">content:
+  - id: link_heading
+    kind: label
+    text: Network
+    layout: {shrink: 0}
+  - id: link_lost
+    kind: empty_state
+    title: Connection lost
+    description: "Check the cable, then retry."
+    icon: icons/file.png
+    tone: error
+    size: medium
+    action_text: Retry
+    layout: {height: 200, shrink: 0}
+    a11y: {label: Connection lost}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_accent_strip">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/empty_state/small_accent_strip.png' | relative_url }}" alt="Small accent state in a narrow strip: In a narrow strip the small size keeps only the title and the action, so a list with no items still gives a clear next step without taking the whole height." loading="lazy" width="268" height="228"><figcaption>light theme, 180 x 140 panel</figcaption></figure>
+<div class="shot-code"><h3>Small accent state in a narrow strip</h3><p>In a narrow strip the small size keeps only the title and the action, so a list with no items still gives a clear next step without taking the whole height.</p><pre><code class="language-yaml">content:
+  - id: macros_empty
+    kind: empty_state
+    title: No macros
+    size: small
+    tone: accent
+    action_text: Add macro
+    a11y: {label: No macros}</code></pre></div>
+</section>
+<section class="shot" id="shot-round_medium_accent_icon">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/empty_state/round_medium_accent_icon.png' | relative_url }}" alt="Medium accent state on a round display: On a round panel the centered column keeps the icon, a short title and one line of explanation inside the safe square, which is what the round layout is for." loading="lazy" width="388" height="388"><figcaption>material-dark theme, 300 x 300 round panel</figcaption></figure>
+<div class="shot-code"><h3>Medium accent state on a round display</h3><p>On a round panel the centered column keeps the icon, a short title and one line of explanation inside the safe square, which is what the round layout is for.</p><pre><code class="language-yaml">content:
+  - id: no_points
+    kind: empty_state
+    title: No probe points
+    description: Add one to start.
+    icon: icons/file.png
+    tone: accent
+    size: medium
+    action_text: Add point
+    a11y: {label: No probe points}</code></pre></div>
+</section>
+</div>
+{% raw %}
+
 ## Props
 
 | Prop | Type | Default | Bindable | Description |

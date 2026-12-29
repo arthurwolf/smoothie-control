@@ -26,9 +26,16 @@ bool debug_schedule_normal_restart();
 void debug_console_extension(std::function<std::string(const std::vector<std::string>&)> provider);
 bool debug_maintenance_mode();
 /** Runs one console command (without the request id, e.g. "fs ls /") on the scheduler turn on behalf of another task
- *  (the HTTP console). Blocks the caller up to timeout_ms; reply is the text after "SCDBG1 <id> " without the newline.
+ *  (the HTTP console). The timeout bounds admission after acquiring the caller gate. Once accepted the
+ *  caller waits for completion. Reply is the text after "SCDBG1 <id> " without the newline.
+ *  An exception after acceptance reports "ERR uncertain" because the command may have acted.
  *  Returns false when the scheduler did not take the command in time. One command at a time; concurrent callers wait. */
 bool debug_remote_command(const std::string& line,std::string& reply,unsigned timeout_ms);
+#if CONFIG_SC_WEB_CONSOLE
+namespace http_file { class Download; }
+void debug_download_provider(std::function<bool(http_file::Download&)> provider);
+bool debug_remote_download(http_file::Download& file, unsigned timeout_ms);
+#endif
 // A pending trial requires a current CDC ping. An SDK-valid ordinary boot may
 // reuse that historical proof if the composite session starts this boot.
 bool debug_recovery_usable(bool sdk_valid_at_boot);

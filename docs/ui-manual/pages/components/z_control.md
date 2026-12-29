@@ -26,6 +26,145 @@ a11y: {label: Z axis control}
 
 This is a node fragment. Put it in a screen's `root` or in the `children` of a container or another library component. Library props are written directly on the node next to `kind`.
 
+## Screenshots
+
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `z_control` component with different settings, themes, panel shapes and neighbours.
+
+{% endraw %}
+<div class="shot-list">
+<section class="shot" id="shot-default_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/z_control/default_light.png' | relative_url }}" alt="Default Z column at 12.5 mm: Up and Down sit above and below the live height, and Home sits at the bottom. Down stays active because the height is known and the default floor is open." loading="lazy" width="328" height="408"><figcaption>light theme, 240 x 320 panel</figcaption></figure>
+<div class="shot-code"><h3>Default Z column at 12.5 mm</h3><p>Up and Down sit above and below the live height, and Home sits at the bottom. Down stays active because the height is known and the default floor is open.</p><pre><code class="language-yaml">content:
+  - id: z_default
+    kind: z_control
+    value: 12.5
+    a11y: {label: Z axis control}</code></pre></div>
+</section>
+<section class="shot" id="shot-steps_cyberpunk_floor">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/z_control/steps_cyberpunk_floor.png' | relative_url }}" alt="Step row with a floor and a confirmation limit: The step row lists the four steps. Steps above 0.5 mm need two presses, and Down is refused below the minus 2 mm floor." loading="lazy" width="308" height="488"><figcaption>cyberpunk-dark theme, 220 x 400 panel</figcaption></figure>
+<div class="shot-code"><h3>Step row with a floor and a confirmation limit</h3><p>The step row lists the four steps. Steps above 0.5 mm need two presses, and Down is refused below the minus 2 mm floor.</p><pre><code class="language-yaml">content:
+  - id: z_floor
+    kind: z_control
+    axis: z
+    value: -1.2
+    show_steps: true
+    steps: [0.05, 0.1, 0.5, 1]
+    initial_step: 0.1
+    max_step: 10
+    confirm_above: 0.5
+    min_z: -2
+    feed_rate: 120
+    decimals: 3
+    variant: outlined
+    size: small
+    tone: warning
+    a11y: {label: Z axis control with a floor}</code></pre></div>
+</section>
+<section class="shot" id="shot-round_small_material">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/z_control/round_small_material.png' | relative_url }}" alt="Compact column on a round display: Without the Home row, the small Z column fits inside a round display and keeps the height readable at its center." loading="lazy" width="428" height="428"><figcaption>material-dark theme, 340 x 340 round panel</figcaption></figure>
+<div class="shot-code"><h3>Compact column on a round display</h3><p>Without the Home row, the small Z column fits inside a round display and keeps the height readable at its center.</p><pre><code class="language-yaml">content:
+  - id: z_round
+    kind: z_control
+    value: 5
+    show_home: false
+    size: small
+    variant: text
+    a11y: {label: Z axis on round panel}</code></pre></div>
+</section>
+<section class="shot" id="shot-panel_context_blueprint">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/z_control/panel_context_blueprint.png' | relative_url }}" alt="Beside a step selector and the XY map: In a panel, the Z column shares its step key with a step selector and sits next to the XY map. Its unit line shows the height in millimetres." loading="lazy" width="508" height="648"><figcaption>blueprint-dark theme, 420 x 560 panel</figcaption></figure>
+<div class="shot-code"><h3>Beside a step selector and the XY map</h3><p>In a panel, the Z column shares its step key with a step selector and sits next to the XY map. Its unit line shows the height in millimetres.</p><pre><code class="language-yaml">content:
+  - id: motion_panel
+    kind: panel
+    children:
+      - {id: motion_heading, kind: heading, text: Motion}
+      - id: motion_row
+        kind: container
+        layout: {direction: row, gap: 12}
+        children:
+          - id: motion_z
+            kind: z_control
+            value: 0.75
+            step_key: motion_step
+            initial_step: 0.1
+            steps: [0.1, 1, 10]
+            show_steps: false
+            confirm_above: 5
+            min_z: -1
+            size: medium
+            variant: tonal
+            a11y: {label: Z axis in motion panel}
+          - id: motion_xy
+            kind: xy_pad
+            size: small
+            head_x: 60
+            head_y: 40
+            a11y: {label: Move head in motion panel}
+      - id: motion_step_pick
+        kind: step_selector
+        step_key: motion_step
+        a11y: {label: Jog step}
+      - id: motion_status
+        kind: label
+        text: Z is 0.75 mm above the bed
+        role: caption
+        tone: muted</code></pre></div>
+</section>
+<section class="shot" id="shot-disabled_during_job">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/z_control/disabled_during_job.png' | relative_url }}" alt="Disabled while a job runs: With disabled on, Up, Down and Home are all inactive, and the filled card keeps the height readable while the job runs." loading="lazy" width="448" height="328"><figcaption>light theme, 360 x 240 panel</figcaption></figure>
+<div class="shot-code"><h3>Disabled while a job runs</h3><p>With disabled on, Up, Down and Home are all inactive, and the filled card keeps the height readable while the job runs.</p><pre><code class="language-yaml">content:
+  - id: z_disabled
+    kind: z_control
+    value: 1.25
+    disabled: true
+    variant: filled
+    decimals: 3
+    a11y: {label: Z axis control while job runs}</code></pre></div>
+</section>
+<section class="shot" id="shot-unknown_height_small">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/z_control/unknown_height_small.png' | relative_url }}" alt="Unknown height on a small panel: Before the machine reports a height the readout shows two dashes, and Down is refused, so the small text column never shows a made-up value." loading="lazy" width="248" height="388"><figcaption>material-dark theme, 160 x 300 panel</figcaption></figure>
+<div class="shot-code"><h3>Unknown height on a small panel</h3><p>Before the machine reports a height the readout shows two dashes, and Down is refused, so the small text column never shows a made-up value.</p><pre><code class="language-yaml">content:
+  - id: z_unknown
+    kind: z_control
+    size: small
+    variant: text
+    unit: none
+    a11y: {label: Z axis control with unknown height}</code></pre></div>
+</section>
+<section class="shot" id="shot-large_step_confirm_outlined">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/z_control/large_step_confirm_outlined.png' | relative_url }}" alt="Large step needs a second press: The step is 10, above the confirm limit of 5, so Up reads Z+10 and its first press only arms it; the step row shows the shared step." loading="lazy" width="288" height="448"><figcaption>cyberpunk-dark theme, 200 x 360 panel</figcaption></figure>
+<div class="shot-code"><h3>Large step needs a second press</h3><p>The step is 10, above the confirm limit of 5, so Up reads Z+10 and its first press only arms it; the step row shows the shared step.</p><pre><code class="language-yaml">state_defaults: {z_big_step: 10}
+content:
+  - id: z_big
+    kind: z_control
+    value: 30
+    step_key: z_big_step
+    steps: [1, 10, 20]
+    show_steps: true
+    confirm_above: 5
+    max_step: 50
+    variant: outlined
+    size: medium
+    tone: error
+    a11y: {label: Z axis control with large step}</code></pre></div>
+</section>
+<section class="shot" id="shot-inch_unit_success">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/z_control/inch_unit_success.png' | relative_url }}" alt="Imperial machine in inches: The same column on an imperial machine prints the height in inches, with a success-toned Home confirm and a 1 inch step." loading="lazy" width="328" height="408"><figcaption>blueprint-dark theme, 240 x 320 panel</figcaption></figure>
+<div class="shot-code"><h3>Imperial machine in inches</h3><p>The same column on an imperial machine prints the height in inches, with a success-toned Home confirm and a 1 inch step.</p><pre><code class="language-yaml">content:
+  - id: z_inch
+    kind: z_control
+    value: 0.5
+    unit: inch
+    initial_step: 0.1
+    steps: [0.1, 0.5, 1]
+    step_key: inch_step
+    tone: success
+    decimals: 2
+    a11y: {label: Z axis control in inches}</code></pre></div>
+</section>
+</div>
+{% raw %}
+
 ## Props
 
 | Prop | Type | Default | Bindable | Description |
@@ -182,7 +321,9 @@ children:
   - kind: button
     part: up
     if: "{{direct_steps}} == false"
-    text: Z+
+    asset: shared/icons/square-rounded-plus.png
+    extensions: {"smoothie:step-sign": "+"}
+    text: Z
     a11y: {label: Raise Z by one step}
     layout: {height: "{{size_px}}"}
     enabled_when: >-
@@ -208,7 +349,7 @@ children:
     bindings:
       text: >-
         {{state.armed}} == {{state.step}} ? concat('Confirm Z+',
-        fmt({{state.step}})) : concat('Z+', fmt({{state.step}}))
+        fmt({{state.step}})) : concat('Z ', fmt({{state.step}}))
     events:
       activate:
         - kind: machine_request
@@ -238,7 +379,9 @@ children:
       - kind: button
         part: raise_step
         for: {each: steps, as: amount}
-        text: "+{{amount}}"
+        asset: shared/icons/square-rounded-plus.png
+        extensions: {"smoothie:step-sign": "+"}
+        text: "{{amount}}"
         a11y: {label: "Raise Z by {{amount}} {{unit_suffix}}"}
         layout: {height: "{{size_px}}", grow: 1, basis: 0}
         enabled_when: >-
@@ -263,7 +406,7 @@ children:
           floor({{amount}} * 1000000 + 0.5) / 1000000) <=
           at(at(machine.configured_axis_limits, {{axis}}), 'max')))
         bindings:
-          text: "{{state.armed}} == {{amount}} ? 'Confirm' : '+{{amount}}'"
+          text: "{{state.armed}} == {{amount}} ? 'Confirm' : '{{amount}}'"
         events:
           activate:
             - kind: machine_request
@@ -302,7 +445,9 @@ children:
   - kind: button
     part: down
     if: "{{direct_steps}} == false"
-    text: Z-
+    asset: shared/icons/square-rounded-minus.png
+    extensions: {"smoothie:step-sign": "−"}
+    text: Z
     a11y: {label: Lower Z by one step}
     layout: {height: "{{size_px}}"}
     enabled_when: >-
@@ -330,7 +475,7 @@ children:
     bindings:
       text: >-
         {{state.armed}} == -{{state.step}} ? concat('Confirm Z-',
-        fmt({{state.step}})) : concat('Z-', fmt({{state.step}}))
+        fmt({{state.step}})) : concat('Z ', fmt({{state.step}}))
     events:
       activate:
         - kind: machine_request
@@ -360,7 +505,9 @@ children:
       - kind: button
         part: lower_step
         for: {each: steps, as: amount}
-        text: "−{{amount}}"
+        asset: shared/icons/square-rounded-minus.png
+        extensions: {"smoothie:step-sign": "−"}
+        text: "{{amount}}"
         a11y: {label: "Lower Z by {{amount}} {{unit_suffix}}"}
         layout: {height: "{{size_px}}", grow: 1, basis: 0}
         enabled_when: >-
@@ -387,7 +534,7 @@ children:
           floor({{amount}} * 1000000 + 0.5) / 1000000) >=
           at(at(machine.configured_axis_limits, {{axis}}), 'min')))
         bindings:
-          text: "{{state.armed}} == -{{amount}} ? 'Confirm' : '−{{amount}}'"
+          text: "{{state.armed}} == -{{amount}} ? 'Confirm' : '{{amount}}'"
         events:
           activate:
             - kind: machine_request

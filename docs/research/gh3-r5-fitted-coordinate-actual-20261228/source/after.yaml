@@ -1,0 +1,413 @@
+# --- screen notes ---
+# description: "Lists the special presses (long press, double press) configured on the device and illustrates how each works."
+# paths:
+#   - "Opened by a special press (long, double or repeated press) configured on the device, not by a link on a screen."
+# --- end screen notes ---
+schema_version: "0.1"
+id: gesture_help
+title: Special presses
+extensions:
+  smoothie:button-fit: "page"
+  smoothie-control:short-display-rail: {"home": "home.yaml", "icons": "shared/device-v1/responsive/icons/", "machine_status": false}
+  smoothie:navigation: {utility: true}
+session_defaults:
+  gesture_help_preview: {button: enter, gesture: long, action_kind: context_menu, long_ms: 650, gap_ms: 300, caption: No press selected.}
+animate: {fps: 20}
+root:
+  id: gesture_help_root
+  kind: container
+  layout: {direction: column, gap: 4, padding: 8, height: {percent: 100}}
+  children:
+    - id: gesture_help_body
+      kind: container
+      layout: {direction: column, gap: 4, grow: 1, min_height: 0, overflow: scroll}
+      children:
+        - {id: gesture_help_title, kind: text, text: Special presses, layout: {shrink: 0}}
+        - id: gesture_help_entries
+          kind: list
+          style: {text_role: caption}
+          layout: {height: 112, min_height: 112, shrink: 0}
+          window_size: 2
+          visible_when: '(len(session.gesture_help_entries) ?? 0) > 0'
+          bindings: {items: session.gesture_help_entries}
+          a11y: {label: Configured special presses}
+        - id: gesture_help_caption
+          kind: text
+          layout: {shrink: 0}
+          text: No press selected.
+          bindings:
+            text: >-
+              (len(session.gesture_help_entries) ?? 0) == 0 ? "No special presses to show." :
+              concat("Example · ", session.gesture_help_preview.action_label ?? "No action",
+              " · ", session.gesture_help_preview.gesture == "long" ?
+              concat("hold ", text(session.gesture_help_preview.long_ms), " ms") :
+              concat("gap ", text(session.gesture_help_preview.gap_ms), " ms"))
+          wrap: word
+        - id: gesture_help_demo
+          kind: canvas
+          visible_when: '(len(session.gesture_help_entries) ?? 0) > 0'
+          layout: {height: 64, shrink: 0}
+          view_box: [0, 0, 240, 88]
+          a11y: {label: Illustrative press demonstration; no action is executed}
+          draw:
+            - {kind: rounded_rect, x: 4, y: 20, width: 72, height: 48, radius: 8, fill: surface, stroke: accent, stroke_width: 2}
+            - kind: rounded_rect
+              x: 8
+              y: 56
+              width: 64
+              height: 6
+              radius: 3
+              fill: accent
+              opacity: >-
+                =((capabilities.motion ?? true) == false ||
+                (settings.display.reduced_motion ?? false)) ? 0.25 :
+                (session.gesture_help_preview.gesture == "long" ? (time.ms %
+                (session.gesture_help_preview.long_ms + 1200) <
+                session.gesture_help_preview.long_ms ? 0.65 : 0.12) : (time.ms %
+                (session.gesture_help_preview.gap_ms * 5 + 1000) <
+                (session.gesture_help_preview.gesture == "triple" ? 3 : 2) *
+                session.gesture_help_preview.gap_ms && time.ms %
+                session.gesture_help_preview.gap_ms < 120 ? 0.65 : 0.12))
+            - kind: text
+              x: 40
+              y: 44
+              anchor: middle
+              baseline: middle
+              text_role: caption
+              text: '=session.gesture_help_preview.button == "previous" ? "prev" : session.gesture_help_preview.button'
+              color: foreground
+            - kind: rect
+              if: '=session.gesture_help_preview.gesture == "long"'
+              x: 80
+              y: 40
+              width: >-
+                =((capabilities.motion ?? true) == false ||
+                (settings.display.reduced_motion ?? false)) ? 68 : 68 *
+                clamp((time.ms % (session.gesture_help_preview.long_ms + 1200)) /
+                session.gesture_help_preview.long_ms, 0, 1)
+              height: 8
+              fill: accent
+            - {kind: circle, if: '=session.gesture_help_preview.gesture != "long"', x: 90, y: 44, radius: 7, fill: accent}
+            - {kind: circle, if: '=session.gesture_help_preview.gesture != "long"', x: 115, y: 44, radius: 7, fill: accent}
+            - {kind: circle, if: '=session.gesture_help_preview.gesture == "triple"', x: 140, y: 44, radius: 7, fill: accent}
+            - {kind: rounded_rect, x: 156, y: 20, width: 80, height: 48, radius: 4, fill: surface, stroke: foreground, stroke_width: 1}
+            - {kind: rect, x: 162, y: 27, width: 68, height: 7, fill: accent, opacity: '=((capabilities.motion ?? true) == false || (settings.display.reduced_motion ?? false)) ? 0.5 : 0.35 + 0.3 * sin(time.ms / 8)'}
+            - kind: text
+              x: 196
+              y: 51
+              anchor: middle
+              baseline: middle
+              text_role: caption
+              text: >-
+                =session.gesture_help_preview.action_kind == "home" ? "HOME" :
+                session.gesture_help_preview.action_kind == "history_back" ||
+                session.gesture_help_preview.action_kind == "parent" ||
+                session.gesture_help_preview.action_kind == "previous_screen" ?
+                "BACK" : session.gesture_help_preview.action_kind == "context_menu"
+                ? "MENU" : session.gesture_help_preview.action_kind == "favorites" ?
+                "SAVED" : session.gesture_help_preview.action_kind == "run_macro" ?
+                "MACRO" : session.gesture_help_preview.action_kind == "none" ?
+                "NONE" : session.gesture_help_preview.action_kind == "open_screen" ?
+                "OPEN" : session.gesture_help_preview.action_kind == "reset_default"
+                || session.gesture_help_preview.action_kind == "revert_edit" ?
+                "RESET" : session.gesture_help_preview.action_kind == "increment" ||
+                session.gesture_help_preview.action_kind == "fine_coarse" ? "STEP" :
+                session.gesture_help_preview.action_kind == "brightness" ||
+                session.gesture_help_preview.action_kind == "brightness_presets" ?
+                "LIGHT" : session.gesture_help_preview.action_kind == "first" ?
+                "FIRST" : session.gesture_help_preview.action_kind == "last" ?
+                "LAST" : session.gesture_help_preview.action_kind ==
+                "machine_controls" ? "TOOLS" : "HELP"
+              color: foreground
+    - id: gesture_help_close
+      kind: button
+      style: {background: raised, foreground: foreground, text_role: button}
+      text: Back
+      layout: {height: 44, shrink: 0}
+      events: {activate: [{kind: back}]}
+variants:
+  - shape: round
+    min_height: 160
+    max_width: 240
+    max_height: 240
+    priority: 10
+    root:
+      id: gesture_help_root
+      kind: container
+      layout:
+        direction: column
+        gap: 4
+        padding:
+          top: 20
+          right: 2
+          bottom: 8
+          left: 2
+        height:
+          percent: 100
+      children:
+        - id: gesture_help_body
+          kind: container
+          layout:
+            direction: column
+            gap: 4
+            grow: 1
+            min_height: 0
+            overflow: scroll
+          children:
+            - id: gesture_help_title
+              kind: text
+              text: Special presses
+              layout:
+                shrink: 0
+              style:
+                text_role: caption
+              wrap: word
+            - id: gesture_help_entries
+              kind: list
+              style: {text_role: caption}
+              layout:
+                height: 112
+                min_height: 112
+                shrink: 0
+              window_size: 2
+              visible_when: (len(session.gesture_help_entries) ?? 0) > 0
+              bindings:
+                items: session.gesture_help_entries
+              a11y:
+                label: Configured special presses
+            - id: gesture_help_caption
+              kind: text
+              layout:
+                shrink: 0
+              text: No press selected.
+              bindings:
+                text: >-
+                  (len(session.gesture_help_entries) ?? 0) == 0 ? "No special presses to show." :
+                  concat("Example · ", session.gesture_help_preview.action_label ?? "No action",
+                  " · ", session.gesture_help_preview.gesture == "long" ?
+                  concat("hold ", text(session.gesture_help_preview.long_ms), " ms") :
+                  concat("gap ", text(session.gesture_help_preview.gap_ms), " ms"))
+              wrap: word
+              style:
+                text_role: caption
+            - id: gesture_help_demo
+              kind: canvas
+              visible_when: (len(session.gesture_help_entries) ?? 0) > 0
+              layout:
+                height: 64
+                shrink: 0
+              view_box:
+                - 0
+                - 0
+                - 240
+                - 88
+              a11y:
+                label: Illustrative press demonstration; no action is executed
+              draw:
+                - kind: rounded_rect
+                  x: 4
+                  y: 20
+                  width: 72
+                  height: 48
+                  radius: 8
+                  fill: surface
+                  stroke: accent
+                  stroke_width: 2
+                - kind: rounded_rect
+                  x: 8
+                  y: 56
+                  width: 64
+                  height: 6
+                  radius: 3
+                  fill: accent
+                  opacity: '=((capabilities.motion ?? true) == false || (settings.display.reduced_motion ?? false)) ? 0.25 : (session.gesture_help_preview.gesture == "long" ? (time.ms % (session.gesture_help_preview.long_ms + 1200) < session.gesture_help_preview.long_ms ? 0.65 : 0.12) : (time.ms % (session.gesture_help_preview.gap_ms * 5 + 1000) < (session.gesture_help_preview.gesture == "triple" ? 3 : 2) * session.gesture_help_preview.gap_ms && time.ms % session.gesture_help_preview.gap_ms < 120 ? 0.65 : 0.12))'
+                - kind: text
+                  x: 40
+                  y: 44
+                  anchor: middle
+                  baseline: middle
+                  text_role: caption
+                  text: '=session.gesture_help_preview.button == "previous" ? "prev" : session.gesture_help_preview.button'
+                  color: foreground
+                - kind: rect
+                  if: =session.gesture_help_preview.gesture == "long"
+                  x: 80
+                  y: 40
+                  width: '=((capabilities.motion ?? true) == false || (settings.display.reduced_motion ?? false)) ? 68 : 68 * clamp((time.ms % (session.gesture_help_preview.long_ms + 1200)) / session.gesture_help_preview.long_ms, 0, 1)'
+                  height: 8
+                  fill: accent
+                - kind: circle
+                  if: =session.gesture_help_preview.gesture != "long"
+                  x: 90
+                  y: 44
+                  radius: 7
+                  fill: accent
+                - kind: circle
+                  if: =session.gesture_help_preview.gesture != "long"
+                  x: 115
+                  y: 44
+                  radius: 7
+                  fill: accent
+                - kind: circle
+                  if: =session.gesture_help_preview.gesture == "triple"
+                  x: 140
+                  y: 44
+                  radius: 7
+                  fill: accent
+                - kind: rounded_rect
+                  x: 156
+                  y: 20
+                  width: 80
+                  height: 48
+                  radius: 4
+                  fill: surface
+                  stroke: foreground
+                  stroke_width: 1
+                - kind: rect
+                  x: 162
+                  y: 27
+                  width: 68
+                  height: 7
+                  fill: accent
+                  opacity: '=((capabilities.motion ?? true) == false || (settings.display.reduced_motion ?? false)) ? 0.5 : 0.35 + 0.3 * sin(time.ms / 8)'
+                - kind: text
+                  x: 196
+                  y: 51
+                  anchor: middle
+                  baseline: middle
+                  text_role: caption
+                  text: '=session.gesture_help_preview.action_kind == "home" ? "HOME" : session.gesture_help_preview.action_kind == "history_back" || session.gesture_help_preview.action_kind == "parent" || session.gesture_help_preview.action_kind == "previous_screen" ? "BACK" : session.gesture_help_preview.action_kind == "context_menu" ? "MENU" : session.gesture_help_preview.action_kind == "favorites" ? "SAVED" : session.gesture_help_preview.action_kind == "run_macro" ? "MACRO" : session.gesture_help_preview.action_kind == "none" ? "NONE" : session.gesture_help_preview.action_kind == "open_screen" ? "OPEN" : session.gesture_help_preview.action_kind == "reset_default" || session.gesture_help_preview.action_kind == "revert_edit" ? "RESET" : session.gesture_help_preview.action_kind == "increment" || session.gesture_help_preview.action_kind == "fine_coarse" ? "STEP" : session.gesture_help_preview.action_kind == "brightness" || session.gesture_help_preview.action_kind == "brightness_presets" ? "LIGHT" : session.gesture_help_preview.action_kind == "first" ? "FIRST" : session.gesture_help_preview.action_kind == "last" ? "LAST" : session.gesture_help_preview.action_kind == "machine_controls" ? "TOOLS" : "HELP"'
+                  color: foreground
+        - id: gesture_help_close
+          kind: button
+          text: Back
+          layout:
+            height: 28
+            shrink: 0
+          events:
+            activate:
+              - kind: back
+          style:
+            text_role: caption
+
+  - shape: rect
+    min_width: 1100
+    min_height: 560
+    priority: 10
+    root:
+      id: gesture_help_root
+      kind: container
+      layout: {direction: column, gap: 4, padding: 8, height: {percent: 100}}
+      children:
+        - id: gesture_help_body
+          kind: container
+          layout: {direction: column, gap: 4, grow: 1, min_height: 0, overflow: scroll}
+          children:
+            - id: gesture_help_title
+              kind: text
+              text: Special presses
+              layout: {shrink: 0}
+              style: {text_role: title}
+            - id: gesture_help_entries
+              kind: list
+              style: {text_role: large_body}
+              layout: {height: 152, min_height: 152, shrink: 0}
+              window_size: 2
+              visible_when: '(len(session.gesture_help_entries) ?? 0) > 0'
+              bindings: {items: session.gesture_help_entries}
+              a11y: {label: Configured special presses}
+            - id: gesture_help_caption
+              kind: text
+              layout: {shrink: 0}
+              text: No press selected.
+              style: {text_role: large_body}
+              bindings:
+                text: >-
+                  (len(session.gesture_help_entries) ?? 0) == 0 ? "No special presses to show." :
+                  concat("Example · ", session.gesture_help_preview.action_label ?? "No action",
+                  " · ", session.gesture_help_preview.gesture == "long" ?
+                  concat("hold ", text(session.gesture_help_preview.long_ms), " ms") :
+                  concat("gap ", text(session.gesture_help_preview.gap_ms), " ms"))
+              wrap: word
+            - id: gesture_help_demo
+              kind: canvas
+              visible_when: '(len(session.gesture_help_entries) ?? 0) > 0'
+              layout: {height: 152, shrink: 0}
+              view_box: [0, 0, 240, 88]
+              a11y: {label: Illustrative press demonstration; no action is executed}
+              draw:
+                - {kind: rounded_rect, x: 4, y: 20, width: 72, height: 48, radius: 8, fill: surface, stroke: accent, stroke_width: 2}
+                - kind: rounded_rect
+                  x: 8
+                  y: 56
+                  width: 64
+                  height: 6
+                  radius: 3
+                  fill: accent
+                  opacity: >-
+                    =((capabilities.motion ?? true) == false ||
+                    (settings.display.reduced_motion ?? false)) ? 0.25 :
+                    (session.gesture_help_preview.gesture == "long" ? (time.ms %
+                    (session.gesture_help_preview.long_ms + 1200) <
+                    session.gesture_help_preview.long_ms ? 0.65 : 0.12) : (time.ms %
+                    (session.gesture_help_preview.gap_ms * 5 + 1000) <
+                    (session.gesture_help_preview.gesture == "triple" ? 3 : 2) *
+                    session.gesture_help_preview.gap_ms && time.ms %
+                    session.gesture_help_preview.gap_ms < 120 ? 0.65 : 0.12))
+                - kind: text
+                  x: 40
+                  y: 44
+                  anchor: middle
+                  baseline: middle
+                  text_role: medium_body
+                  text: '=session.gesture_help_preview.button == "previous" ? "prev" : session.gesture_help_preview.button'
+                  color: foreground
+                - kind: rect
+                  if: '=session.gesture_help_preview.gesture == "long"'
+                  x: 80
+                  y: 40
+                  width: >-
+                    =((capabilities.motion ?? true) == false ||
+                    (settings.display.reduced_motion ?? false)) ? 68 : 68 *
+                    clamp((time.ms % (session.gesture_help_preview.long_ms + 1200)) /
+                    session.gesture_help_preview.long_ms, 0, 1)
+                  height: 8
+                  fill: accent
+                - {kind: circle, if: '=session.gesture_help_preview.gesture != "long"', x: 90, y: 44, radius: 7, fill: accent}
+                - {kind: circle, if: '=session.gesture_help_preview.gesture != "long"', x: 115, y: 44, radius: 7, fill: accent}
+                - {kind: circle, if: '=session.gesture_help_preview.gesture == "triple"', x: 140, y: 44, radius: 7, fill: accent}
+                - {kind: rounded_rect, x: 148, y: 20, width: 88, height: 48, radius: 4, fill: surface, stroke: foreground, stroke_width: 1}
+                - {kind: rect, x: 158, y: 27, width: 68, height: 7, fill: accent, opacity: '=((capabilities.motion ?? true) == false || (settings.display.reduced_motion ?? false)) ? 0.5 : 0.35 + 0.3 * sin(time.ms / 8)'}
+                - kind: text
+                  x: 192
+                  y: 51
+                  anchor: middle
+                  baseline: middle
+                  text_role: medium_body
+                  text: >-
+                    =session.gesture_help_preview.action_kind == "home" ? "HOME" :
+                    session.gesture_help_preview.action_kind == "history_back" ||
+                    session.gesture_help_preview.action_kind == "parent" ||
+                    session.gesture_help_preview.action_kind == "previous_screen" ?
+                    "BACK" : session.gesture_help_preview.action_kind == "context_menu"
+                    ? "MENU" : session.gesture_help_preview.action_kind == "favorites" ?
+                    "SAVED" : session.gesture_help_preview.action_kind == "run_macro" ?
+                    "MACRO" : session.gesture_help_preview.action_kind == "none" ?
+                    "NONE" : session.gesture_help_preview.action_kind == "open_screen" ?
+                    "OPEN" : session.gesture_help_preview.action_kind == "reset_default"
+                    || session.gesture_help_preview.action_kind == "revert_edit" ?
+                    "RESET" : session.gesture_help_preview.action_kind == "increment" ||
+                    session.gesture_help_preview.action_kind == "fine_coarse" ? "STEP" :
+                    session.gesture_help_preview.action_kind == "brightness" ||
+                    session.gesture_help_preview.action_kind == "brightness_presets" ?
+                    "LIGHT" : session.gesture_help_preview.action_kind == "first" ?
+                    "FIRST" : session.gesture_help_preview.action_kind == "last" ?
+                    "LAST" : session.gesture_help_preview.action_kind ==
+                    "machine_controls" ? "TOOLS" : "HELP"
+                  color: foreground
+        - id: gesture_help_close
+          kind: button
+          style: {background: raised, foreground: foreground, text_role: button}
+          text: Back
+          layout: {height: 44, shrink: 0}
+          events: {activate: [{kind: back}]}

@@ -1,3 +1,6 @@
 #!/bin/sh
 # "Exit to desktop": hand the display from Smoothie Control to the desktop session.
-exec /usr/libexec/smoothie-switch-display desktop
+set -eu
+test -x /usr/bin/labwc || { printf '{"error":"Desktop unavailable on this image."}\n'; exit 1; }
+sudo -n /usr/bin/systemctl --no-block start smoothie-desktop.service
+printf '{"message":"Desktop requested. Check the display."}\n'

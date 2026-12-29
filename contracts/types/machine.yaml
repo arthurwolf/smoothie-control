@@ -9,14 +9,16 @@ types:
       - "origin_y:f64"
       - "session_id:u32"
       - "work_offset:u32"
+  - name: ProbeSelection
+    doc: "Operator choices. The service supplies machine limits, calibration, observed start and clearance."
+    fields:
+      - "routine:string"
+      - "session:u32=0"
+      - "run:u32=0"
+      - "values:map<f64>"
+      - "options:map<bool>"
   - name: MachineIntent
-    cpp: |-
-      struct MachineIntent {
-       enum class Kind{connect,disconnect,refresh_status,query,home,jog,set_output,job_list,job_select,job_start,job_pause,job_resume,job_cancel,stop,console_command,set_override,set_babystep,set_z_offset,set_tool,set_work_offset,move_absolute_xy,unlock};
-       Kind kind=Kind::refresh_status;std::string query_kind,axis,output_id,unit,path,text;std::vector<std::string> axes,zero_axes;double delta=0,feed_rate=0,value=0,percent=0,tool=0,index=1;std::string target;bool zero_axes_present=false;std::optional<AbsoluteMoveTarget> absolute_target;
-      };
-    ts: |-
-      export type MachineIntent = {readonly kind:"connect"|"disconnect"|"refresh_status"|"job_pause"|"job_resume"|"stop"|"unlock"} | {readonly kind:"query";readonly query_kind:string} | {readonly kind:"home";readonly axes:readonly string[]} | {readonly kind:"jog";readonly axis:string;readonly delta:number;readonly feed_rate:number} | {readonly kind:"move_absolute_xy";readonly absolute_target:AbsoluteMoveTarget;readonly feed_rate:number} | {readonly kind:"set_output";readonly output_id:string;readonly value:number;readonly unit:string} | {readonly kind:"job_list";readonly path?:string} | {readonly kind:"job_select";readonly path:string} | {readonly kind:"job_start";readonly path?:string} | {readonly kind:"job_cancel";readonly path?:string} | {readonly kind:"console_command";readonly text:string} | {readonly kind:"set_override";readonly target:"feed"|"speed"|"flow";readonly percent:number} | {readonly kind:"set_babystep";readonly axis:string;readonly delta:number} | {readonly kind:"set_z_offset";readonly value:number} | {readonly kind:"set_tool";readonly tool:number} | {readonly kind:"set_work_offset";readonly index:number;readonly zero_axes?:readonly string[]};
+    # Derived from the ordered operations and fields in machine_catalog.json.
   - name: MachineRequest
     fields:
       - "key:RequestKey"
@@ -95,21 +97,53 @@ types:
     fields:
       - "entries:MachineJobFile[]@ts(readonly {readonly path:string;readonly kind:\"directory\"|\"unknown\";readonly selectable:boolean;readonly bytes?:string}[])"
       - "complete:bool=false"
+      - "prefix?:string@cpp(std::optional<std::string>)"
   - name: job_listing_json
     only: cpp
     cpp: |-
-      inline JsonValue job_listing_json(const MachineJobListing& listing){JsonValue::Array entries;for(const auto& entry:listing.entries)entries.emplace_back(JsonValue::Object{{"path",entry.path},{"kind",entry.kind},{"selectable",entry.selectable},{"bytes",entry.bytes}});return JsonValue::Object{{"entries",std::move(entries)},{"complete",listing.complete}};}
+      inline JsonValue job_listing_json(const MachineJobListing& listing){JsonValue::Array entries;for(const auto& entry:listing.entries)entries.emplace_back(JsonValue::Object{{"path",entry.path},{"kind",entry.kind},{"selectable",entry.selectable},{"bytes",entry.bytes}});JsonValue::Object result{{"entries",std::move(entries)},{"complete",listing.complete}};if(listing.prefix)result["prefix"]=*listing.prefix;return result;}
   - name: AxisLimits
     fields:
       - "min?:f64"
       - "max?:f64"
       - "max_feed_rate?:f64"
+  - name: ProbeRecord
+    doc: "Bounded report for the panel. Coordinates are machine millimetres. Point-only entries outlive a report when non-position measurements fill the report list."
+    fields:
+      - "routine:string"
+      - "machine:string"
+      - "session:u32=0"
+      - "run:u32=0"
+      - "epoch:u32=0"
+      - "configuration:u32=0"
+      - "tool:u32=0"
+      - "calibration:u32=0"
+      - "system:u32=0"
+      - "timestamp:u64=0"
+      - "report:string"
+      - "x?:f64"
+      - "y?:f64"
+  - name: ProbeProgress
+    doc: "Machine-frame millimetres. Each accepted contact has XYZ followed by its approach unit vector. Position is empty when stale."
+    fields:
+      - "routine:string"
+      - "run:u32=0"
+      - "session:u32=0"
+      - "stage:string"
+      - "review:string"
+      - "position:f64[]"
+      - "leg_start:f64[] // Last confirmed machine XYZ at the start of this leg. Never a live position."
+      - "destination:f64[]"
+      - "contacts:f64[]"
+      - "scan_samples:f64[] // Last top hit and first clear endpoint per side in scan order, each XYZ followed by 1 for contact or 0 for clear. Excluded from the fit."
+      - "verified:bool=false"
   - name: MachineSnapshot
     fields:
       - "session_id:u32=0"
       - "connection_state:enum ConnectionState(disconnected|connecting|connected|closing|error)=disconnected"
       - "machine_state:string=\"unknown\""
       - "timestamp:u64=0"
+      - "status_observed_at?:u64"
       - "capabilities:map<bool>"
       - "axes:map<Measurement>"
       - "outputs:map<Measurement>"
@@ -132,6 +166,8 @@ types:
       - "laser?:MachineLaser@ts({readonly power?:Measurement})"
       - "tool?:Measurement"
       - "work_offset?:Measurement"
+      - "probing?:ProbeProgress@cpp(std::optional<ProbeProgress>)"
+      - "probe_history?:ProbeRecord[]@cpp(std::optional<std::vector<ProbeRecord>>)"
       - "probe?:string@ts(\"triggered\"|\"open\"|\"unknown\")"
       - "door?:string@ts(\"open\"|\"closed\"|\"unknown\")"
       - "coolant?:string@ts(\"on\"|\"off\"|\"unknown\")"
@@ -152,6 +188,7 @@ types:
       - "remaining_s?:Measurement"
       - "layer?:Measurement"
       - "layer_count?:Measurement"
+      - "reported_name?:string"
   - name: MachineAlarm
     only: cpp
     cpp: "struct MachineAlarm {std::string code,message;};"

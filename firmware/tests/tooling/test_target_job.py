@@ -1,11 +1,14 @@
 """Target-job protocol and emulator readiness regression tests."""
 import importlib.util
 import hashlib
+import io
 from pathlib import Path
+import tarfile
 import tempfile
 import time
 from types import SimpleNamespace
 import unittest
+import zipfile
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -15,6 +18,94 @@ SPEC.loader.exec_module(TARGET_JOB)
 
 
 class VerifiedDependencyReuse(unittest.TestCase):
+    def test_private_extraction_publishes_only_an_intact_release(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            archive = root / "sdk.zip"
+            for bad in ("sdk/../escape", "/absolute", "another/tools/idf.py", "sdk/path\\file"):
+                with zipfile.ZipFile(archive, "w") as fixture:
+                    fixture.writestr("sdk/tools/idf.py", b"fixture")
+                    fixture.writestr(bad, b"wrong")
+                with self.assertRaises(ValueError):
+                    TARGET_JOB.extract_sdk(archive, root)
+                self.assertEqual(list(root.iterdir()), [archive])
+            with zipfile.ZipFile(archive, "w") as fixture:
+                fixture.writestr("sdk/tools/idf.py", b"fixture")
+            TARGET_JOB.extract_sdk(archive, root)
+            with patch.object(zipfile, "ZipFile", side_effect=AssertionError("unexpected second extraction")):
+                TARGET_JOB.extract_sdk(archive, root)
+            self.assertEqual((root / "sdk/tools/idf.py").read_bytes(), b"fixture")
+
+    def test_extraction_preserves_an_existing_unmarked_directory(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "sdk").mkdir()
+            (root / "sdk/original").write_bytes(b"preserve")
+            with self.assertRaises(FileExistsError):
+                TARGET_JOB.extract_sdk(root / "sdk.zip", root)
+            self.assertEqual((root / "sdk/original").read_bytes(), b"preserve")
+
+    def test_cold_and_warm_runtime_sources_preserve_active_build_inputs(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            old = root / "wasm-micro-runtime-WAMR-2.4.4"
+            old.mkdir()
+            (old / "active").write_bytes(b"untouched")
+            archive = root / "runtime.tar.gz"
+            with tarfile.open(archive, "w:gz") as bundle:
+                item = tarfile.TarInfo(old.name + "/build-scripts/runtime_lib.cmake")
+                item.size = 7
+                bundle.addfile(item, io.BytesIO(b"fixture"))
+            digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+            runtime = TARGET_JOB.prepare_wamr(archive, digest)
+            self.assertNotEqual(runtime, old)
+            entry = runtime / "build-scripts/runtime_lib.cmake"
+            self.assertEqual(entry.read_bytes(), b"fixture")
+            with patch.object(tarfile, "open", side_effect=AssertionError("unexpected second extraction")):
+                self.assertEqual(TARGET_JOB.prepare_wamr(archive, digest), runtime)
+            self.assertEqual((old / "active").read_bytes(), b"untouched")
+            entry.unlink()
+            with self.assertRaises(FileExistsError):
+                TARGET_JOB.prepare_wamr(archive, digest)
+
+    def test_incomplete_runtime_bundle_is_not_published(self):
+        with tempfile.TemporaryDirectory() as folder:
+            archive = Path(folder) / "runtime.tar.gz"
+            with tarfile.open(archive, "w:gz") as bundle:
+                bundle.addfile(tarfile.TarInfo("runtime/readme"))
+            with self.assertRaisesRegex(ValueError, "runtime source tree"):
+                TARGET_JOB.prepare_wamr(archive, hashlib.sha256(archive.read_bytes()).hexdigest())
+            self.assertEqual(list(Path(folder).iterdir()), [archive])
+
+    def test_bad_download_never_becomes_a_cached_archive(self):
+        body = bytes(range(256)) * 1025
+        expected = hashlib.sha256(body).hexdigest()
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            path = root / "toolchain.zip"
+            with patch.object(TARGET_JOB.urllib.request, "urlopen", side_effect=[io.BytesIO(body[:-1]), io.BytesIO(body)]):
+                with self.assertRaisesRegex(ValueError, "checksum mismatch"):
+                    TARGET_JOB.download("test-only://archive", path, expected)
+                self.assertEqual(list(root.iterdir()), [])
+                TARGET_JOB.download("test-only://archive", path, expected)
+            self.assertEqual(path.read_bytes(), body)
+            with patch.object(TARGET_JOB.urllib.request, "urlopen", side_effect=AssertionError("unexpected network")):
+                TARGET_JOB.download("test-only://archive", path, expected)
+                with self.assertRaisesRegex(ValueError, "checksum mismatch"):
+                    TARGET_JOB.download("test-only://archive", path, "0" * 64)
+
+    def test_concurrent_publication_checks_the_winning_bytes(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "sdk.zip"
+            def open_fixture(*args, **kwargs):
+                path.write_bytes(b"other writer")
+                return io.BytesIO(b"fixture")
+            with patch.object(TARGET_JOB.urllib.request, "urlopen", side_effect=open_fixture):
+                with self.assertRaisesRegex(ValueError, "checksum mismatch"):
+                    TARGET_JOB.download("test-only://archive", path, hashlib.sha256(b"fixture").hexdigest())
+            self.assertEqual(path.read_bytes(), b"other writer")
+            self.assertEqual(list(path.parent.iterdir()), [path])
+
     def test_matching_archive_is_copied_without_altering_source(self):
         reuse = getattr(TARGET_JOB, "reuse_verified_archive", None)
         self.assertIsNotNone(reuse, "verified dependency reuse is unavailable")
@@ -110,50 +201,30 @@ class ContentFrameReadiness(unittest.TestCase):
     def test_navigation_wait_drains_a_stable_snapshot_of_a_busy_trace(self):
         class BusyTraceClient:
             def __init__(self):
-                self.frozen = False
-                self.records = ["1 10 input_dispatch 0 0", "2 11 frame_scene 3 91",
-                                "3 12 frame_submit 44 91", "4 13 frame_complete 2 44"]
+                self.commands = []
 
             def request(self, command):
-                if command == "trace 0":
-                    self.frozen = True
-                    return ""
-                if command == "trace navigation":
-                    self.frozen = False
-                    return ""
-                if not self.frozen:
-                    raise RuntimeError("live trace advances faster than it can be read")
-                cursor = int(command.split()[1])
-                return self.records[cursor - 1] if 1 <= cursor <= len(self.records) else "end 5"
+                self.commands.append(command)
+                if command != "log-batch 1":
+                    raise RuntimeError("the live trace advanced past the initial snapshot")
+                return "1 10 input_dispatch 0 0|2 11 frame_scene 3 91|3 12 frame_submit 44 91|4 13 frame_complete 2 44"
 
         client = BusyTraceClient()
-        cursor = TARGET_JOB.wait_after_input(client, 1, True, 1, "busy animation")
-        self.assertEqual(cursor, 5)
-        self.assertFalse(client.frozen)
+        self.assertEqual(TARGET_JOB.wait_after_input(client, 1, True, 1, "busy animation"), 5)
+        self.assertEqual(client.commands, ["log-batch 1"])
 
     def test_navigation_wait_correlates_frame_across_snapshots(self):
         class TraceClient:
-            def __init__(self):
-                self.round = 0
-                self.frozen = False
-
             def request(self, command):
-                if command == "trace 0":
-                    self.frozen = True
-                    self.round += 1
-                    return ""
-                if command == "trace navigation":
-                    self.frozen = False
-                    return ""
-                records = {1: "1 10 input_dispatch 0 0", 2: "2 11 frame_scene 3 91"}
-                if self.round > 1:
-                    records.update({3: "3 12 frame_submit 44 91", 4: "4 13 frame_complete 2 44"})
-                cursor = int(command.split()[1])
-                return records.get(cursor, f"end {len(records) + 1}")
+                return {"log-batch 1": "1 10 input_dispatch 0 0|2 11 frame_scene 3 91",
+                        "log-batch 3": "3 12 frame_submit 44 91|4 13 frame_complete 2 44"}[command]
 
-        client = TraceClient()
-        self.assertEqual(TARGET_JOB.wait_after_input(client, 1, True, 1, "split frame"), 5)
-        self.assertFalse(client.frozen)
+        self.assertEqual(TARGET_JOB.wait_after_input(TraceClient(), 1, True, 1, "split frame"), 5)
+
+    def test_trace_window_rejects_gaps_and_mixed_replies(self):
+        for response in ("2 11 frame_scene 3 91", "lost 2|2 11 frame_scene 3 91", "bad", "|" * 16):
+            with self.assertRaises(RuntimeError):
+                TARGET_JOB.TraceWindow(SimpleNamespace(request=lambda command: response)).request("log 1")
 
     def test_internal_demo_skips_the_sd_content_delay_gate(self):
         self.assertFalse(TARGET_JOB.defer_emulator_probe_for_sd(True, 10, 0))
@@ -244,7 +315,7 @@ class ContentFrameReadiness(unittest.TestCase):
         self.assertEqual(TARGET_JOB.parse_trace_record("end 18"), (18, None))
         self.assertEqual(TARGET_JOB.parse_trace_record("lost 24"), (24, None))
 
-    def test_trace_cursor_freezes_a_live_navigation_trace_before_draining(self):
+    def test_trace_cursor_reads_one_boundary_without_draining_the_ring(self):
         class TraceClient:
             def __init__(self):
                 self.commands = []
@@ -273,8 +344,20 @@ class ContentFrameReadiness(unittest.TestCase):
         cursor = TARGET_JOB.trace_next_cursor(client)
 
         self.assertEqual(cursor, 2)
-        self.assertEqual(client.commands, ["trace 0", "log 0", "log 2", "trace navigation"])
+        self.assertEqual(client.commands, ["trace 0", "log 18446744073709551615", "trace navigation"])
         self.assertTrue(client.tracing)
+
+    def test_trace_boundary_rejects_lost_reset_and_non_end_replies(self):
+        for reply in ("lost 22", "end 3", "50 1 frame_scene 3 2", "end invalid"):
+            commands = []
+
+            def request(command):
+                commands.append(command)
+                return reply
+
+            with self.assertRaises(RuntimeError):
+                TARGET_JOB.trace_next_cursor(SimpleNamespace(request=request), 40)
+            self.assertEqual(commands[-1], "trace navigation")
 
     def test_startup_wait_requires_a_completed_package_frame(self):
         class TraceClient:

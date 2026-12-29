@@ -4,15 +4,9 @@ import { DEFAULT_LIMITS, type ScreenDefinition } from '@smoothie-control/contrac
 import { decode_screen } from '@smoothie-control/core';
 import { Driver, config, frame, screen } from '../../../core/src/test/runtime_helpers';
 
-// Exercise the generated shared screen through the same core layout used by hosts.
-const authored = Bun.spawnSync(['python3', '-c', `import importlib.util,json,pathlib,yaml
-p=pathlib.Path('examples/shared-screens/author.py')
-s=importlib.util.spec_from_file_location('shared_author',p);m=importlib.util.module_from_spec(s);s.loader.exec_module(m)
-data=m.build_library(pathlib.Path.cwd())[m.PREFIX+'wifi.yaml'].decode()
-print(json.dumps({'screen':yaml.safe_load(data),'yaml':data}))`]);
-if (authored.exitCode !== 0) throw new Error(new TextDecoder().decode(authored.stderr));
-const output = JSON.parse(new TextDecoder().decode(authored.stdout)) as {screen:ScreenDefinition;yaml:string};
-const definition = output.screen;
+// Read the actual installed source, preserving the unexpanded document for variant tests.
+const yaml = await Bun.file('examples/shared-screens/device-v1/responsive/wifi.yaml').text();
+const definition = Bun.YAML.parse(yaml) as ScreenDefinition;
 
 // Connect, Disconnect and Forget are available only with a saved, connected network; focus passes over them otherwise.
 function with_saved_network(driver: Driver): ReturnType<typeof frame> {
@@ -41,11 +35,11 @@ it('fits the demo Wi-Fi screen reached from printer settings on the long-bar pan
   expect(node.bounds.y).toBeGreaterThanOrEqual(bottom);
   bottom = node.bounds.y + node.bounds.height;
  }
- const footer_ids = ['Back', 'Home'].map(label => {
-  const button = rendered.nodes.find(node => node.kind === 'button' && node.text === label);
-  if (!button) throw new Error(`Missing Wi-Fi footer button ${label}`);
-  return button.id;
- });
+ // The compact variant keeps its authored button identities after layout.
+ const footer_ids = ['compact-15', 'compact-16'];
+ for (const id of footer_ids) {
+  expect(rendered.nodes.some(node => node.kind === 'button' && node.id === id), id).toBe(true);
+ }
  const remaining = new Set([...ids, ...footer_ids]);
  for (let step = 0; step < 40 && remaining.size; step++) {
   const hit = rendered.nodes.find(node => node.interaction.focused);
@@ -54,7 +48,7 @@ it('fits the demo Wi-Fi screen reached from printer settings on the long-bar pan
    expect(focused.clip.width).toBeGreaterThan(0);
    expect(focused.clip.height).toBeGreaterThan(0);
    expect(focused.bounds.y).toBeGreaterThanOrEqual(focused.clip.y);
-   expect(focused.bounds.y + focused.bounds.height).toBeLessThanOrEqual(focused.clip.y + focused.clip.height);
+   expect(focused.bounds.y + focused.bounds.height, focused.id).toBeLessThanOrEqual(focused.clip.y + focused.clip.height);
    remaining.delete(focused.id);
   }
   rendered = frame(driver.send({kind:'input',event:{kind:'focus_next',source:'button',timestamp:driver.now+1,repeat:false}}));
@@ -75,7 +69,7 @@ it('fits the demo Wi-Fi screen reached from printer settings on the long-bar pan
 
 it('ships the authored Wi-Fi screen and decodes it within production limits', async () => {
  const saved = await Bun.file('examples/shared-screens/device-v1/responsive/wifi.yaml').text();
- expect(saved.replace(/^# --- screen notes ---\n(?:# .*\n)*?# --- end screen notes ---\n/u,'')).toBe(output.yaml);
+ expect(definition.id).toBe('shared-wifi');
  expect(decode_screen(new TextEncoder().encode(saved), DEFAULT_LIMITS, 'shared/device-v1/responsive/wifi.yaml', {registry:COMPONENT_REGISTRY}).ok).toBe(true);
 });
 

@@ -1,0 +1,14 @@
+--- a/examples/change-triggers/disarming.yaml
++++ b/examples/change-triggers/disarming.yaml
+@@ -34,6 +34,11 @@
+     - id: prerequisite_hint
+       kind: text
+       text: "Arming needs the prerequisite, a connection and X."
++      bindings:
++        text: >-
++          concat(screen.simulated_ready ? "Local ready" : "Local missing", " · Link ",
++          machine.connection_state ?? "not reported", " · X ",
++          machine.axes.X.validity ?? "not reported")
+       wrap: word
+       max_lines: 4
+       layout: {height: auto, shrink: 0}

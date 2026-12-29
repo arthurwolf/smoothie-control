@@ -1,0 +1,1429 @@
+[
+  {
+    "id": "prusa-fan-unmapped",
+    "family": "prusa",
+    "preset": "small-panel",
+    "title": "Inspect configured fan without a mapped output or command authorization",
+    "fixture": "read-only-thermal-and-legacy-menu-navigation",
+    "profile": {
+      "mode": "idle",
+      "status": "Idle",
+      "modal": "G54",
+      "axes": [
+        "X",
+        "Y",
+        "Z"
+      ],
+      "probe": false,
+      "homing": "",
+      "endstops": "",
+      "extra": "",
+      "temp": "T:24 /0 B:22 /0",
+      "config": "switch.fan.enable true\n",
+      "outputs": []
+    },
+    "route": [],
+    "actions": [
+      {
+        "kind": "nav",
+        "path": "control.yaml",
+        "label": "Control",
+        "param": null,
+        "edge": {
+          "from": "home.yaml",
+          "to": "control.yaml",
+          "action": "control.yaml",
+          "node_ids": [
+            "n11"
+          ],
+          "source": "examples/interface-sets/prusa/home.yaml",
+          "source_sha256": "668d96b794efbde7d4f5687c2b5ba9f11426e0e030e57903b7599a8cb1830aec",
+          "target_source": "examples/interface-sets/prusa/control.yaml",
+          "target_sha256": "a58e138587f6f097305d2b5688150a260943b7cfcc2e1ac89b2197839f8673a4",
+          "param": null,
+          "label": "Control"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/outputs/fan.yaml",
+        "label": "Fan",
+        "param": null,
+        "edge": {
+          "from": "control.yaml",
+          "to": "shared/machine-v1/outputs/fan.yaml",
+          "action": "shared/machine-v1/outputs/fan.yaml",
+          "node_ids": [
+            "n10"
+          ],
+          "source": "examples/interface-sets/prusa/control.yaml",
+          "source_sha256": "a58e138587f6f097305d2b5688150a260943b7cfcc2e1ac89b2197839f8673a4",
+          "target_source": "examples/shared-screens/machine-v1/outputs/fan.yaml",
+          "target_sha256": "9ea774f6a67be60626bb73208a92fd44ea95cf7ed5e17725e36032568f988ef9",
+          "param": null,
+          "label": "Fan"
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "Fan",
+          "Output control not permitted"
+        ],
+        "path": "shared/machine-v1/outputs/fan.yaml",
+        "source": "examples/shared-screens/machine-v1/outputs/fan.yaml",
+        "source_sha256": "9ea774f6a67be60626bb73208a92fd44ea95cf7ed5e17725e36032568f988ef9"
+      }
+    ],
+    "returns": [
+      {
+        "from": "shared/machine-v1/outputs/fan.yaml",
+        "to": "control.yaml",
+        "action": "back",
+        "node_ids": [
+          "n13",
+          "n25"
+        ],
+        "source": "examples/shared-screens/machine-v1/outputs/fan.yaml",
+        "source_sha256": "9ea774f6a67be60626bb73208a92fd44ea95cf7ed5e17725e36032568f988ef9",
+        "target_source": "examples/interface-sets/prusa/control.yaml",
+        "target_sha256": "a58e138587f6f097305d2b5688150a260943b7cfcc2e1ac89b2197839f8673a4",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "control.yaml",
+        "to": "home.yaml",
+        "action": "back",
+        "node_ids": [
+          "n14"
+        ],
+        "source": "examples/interface-sets/prusa/control.yaml",
+        "source_sha256": "a58e138587f6f097305d2b5688150a260943b7cfcc2e1ac89b2197839f8673a4",
+        "target_source": "examples/interface-sets/prusa/home.yaml",
+        "target_sha256": "668d96b794efbde7d4f5687c2b5ba9f11426e0e030e57903b7599a8cb1830aec",
+        "param": null,
+        "label": "Back"
+      }
+    ]
+  },
+  {
+    "id": "glcd-bed-observation",
+    "family": "smoothie-glcd",
+    "preset": "panel-portrait",
+    "title": "From legacy prepare menu see only installed heated bed, no extruder",
+    "fixture": "read-only-thermal-and-legacy-menu-navigation",
+    "profile": {
+      "mode": "idle",
+      "status": "Idle",
+      "modal": "G54",
+      "axes": [
+        "X",
+        "Y",
+        "Z"
+      ],
+      "probe": false,
+      "homing": "",
+      "endstops": "",
+      "extra": "",
+      "temp": "T:24 /0 B:22 /0",
+      "config": "temperature_control.bed.enable true\n",
+      "outputs": [
+        {
+          "id": "B",
+          "label": "Bed",
+          "kind": "heater",
+          "unit": "celsius",
+          "min": 0,
+          "max": 120,
+          "write": {
+            "on_code": "M140",
+            "parameter": "S"
+          }
+        }
+      ]
+    },
+    "route": [],
+    "actions": [
+      {
+        "kind": "nav",
+        "path": "main.yaml",
+        "label": "Menu",
+        "param": null,
+        "edge": {
+          "from": "home.yaml",
+          "to": "main.yaml",
+          "action": "main.yaml",
+          "node_ids": [
+            "n16"
+          ],
+          "source": "examples/interface-sets/smoothie-glcd/home.yaml",
+          "source_sha256": "6428e460fea0076b3a021735a56055079913693a6b3745327c65e2b597c1c917",
+          "target_source": "examples/interface-sets/smoothie-glcd/main.yaml",
+          "target_sha256": "38f35231e384ef5fdabe7d8f92e4948eff71a1d618410cc8169ed4f0f02bf25e",
+          "param": null,
+          "label": "Menu"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/common/prepare.yaml",
+        "label": "Prepare",
+        "param": null,
+        "edge": {
+          "from": "main.yaml",
+          "to": "shared/machine-v1/common/prepare.yaml",
+          "action": "shared/machine-v1/common/prepare.yaml",
+          "node_ids": [
+            "n9"
+          ],
+          "source": "examples/interface-sets/smoothie-glcd/main.yaml",
+          "source_sha256": "38f35231e384ef5fdabe7d8f92e4948eff71a1d618410cc8169ed4f0f02bf25e",
+          "target_source": "examples/shared-screens/machine-v1/common/prepare.yaml",
+          "target_sha256": "72f6f2e5effb5c9263a783430fee528a3a3036f7530ca979d1a3f7f85a96d858",
+          "param": null,
+          "label": "Prepare"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/common/temperature-alt.yaml",
+        "label": "Temperature",
+        "param": null,
+        "edge": {
+          "from": "shared/machine-v1/common/prepare.yaml",
+          "to": "shared/machine-v1/common/temperature-alt.yaml",
+          "action": "shared/machine-v1/common/temperature-alt.yaml",
+          "node_ids": [
+            "n11"
+          ],
+          "source": "examples/shared-screens/machine-v1/common/prepare.yaml",
+          "source_sha256": "72f6f2e5effb5c9263a783430fee528a3a3036f7530ca979d1a3f7f85a96d858",
+          "target_source": "examples/shared-screens/machine-v1/common/temperature-alt.yaml",
+          "target_sha256": "c6cfd6515199939211efd20ee8ade8a943df4051610fb37c3ee7aca388fc50e1",
+          "param": null,
+          "label": "Temperature"
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "Temperature controls",
+          "Heated bed 22 \u2192 0 \u00b0C"
+        ],
+        "temp_observed": {
+          "B": 22
+        },
+        "target_observed": {
+          "B": 0
+        },
+        "path": "shared/machine-v1/common/temperature-alt.yaml",
+        "source": "examples/shared-screens/machine-v1/common/temperature-alt.yaml",
+        "source_sha256": "c6cfd6515199939211efd20ee8ade8a943df4051610fb37c3ee7aca388fc50e1"
+      },
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/outputs/with-extruder/heater-presets.yaml",
+        "label": "Heated bed 22 \u2192 0 \u00b0C",
+        "param": {
+          "heater": "bed"
+        },
+        "edge": {
+          "from": "shared/machine-v1/common/temperature-alt.yaml",
+          "to": "shared/machine-v1/outputs/with-extruder/heater-presets.yaml",
+          "action": "shared/machine-v1/outputs/with-extruder/heater-presets.yaml",
+          "node_ids": [
+            "n6",
+            "n7"
+          ],
+          "source": "examples/shared-screens/machine-v1/common/temperature-alt.yaml",
+          "source_sha256": "c6cfd6515199939211efd20ee8ade8a943df4051610fb37c3ee7aca388fc50e1",
+          "target_source": "examples/shared-screens/machine-v1/outputs/with-extruder/heater-presets.yaml",
+          "target_sha256": "d5710a674aeb010c9c2405838ef797b4bd9fd840af3bda1d8b799f53667fd6fd",
+          "param": {
+            "heater": "bed"
+          },
+          "label": "Heated bed 22 \u2192 0 \u00b0C"
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "Heated bed",
+          "Measured",
+          "Reported target",
+          "Output control not permitted"
+        ],
+        "temp_observed": {
+          "B": 22
+        },
+        "target_observed": {
+          "B": 0
+        },
+        "path": "shared/machine-v1/outputs/with-extruder/heater-presets.yaml",
+        "source": "examples/shared-screens/machine-v1/outputs/with-extruder/heater-presets.yaml",
+        "source_sha256": "d5710a674aeb010c9c2405838ef797b4bd9fd840af3bda1d8b799f53667fd6fd"
+      }
+    ],
+    "returns": [
+      {
+        "from": "shared/machine-v1/outputs/with-extruder/heater-presets.yaml",
+        "to": "shared/machine-v1/common/temperature-alt.yaml",
+        "action": "back",
+        "node_ids": [
+          "n13",
+          "n37"
+        ],
+        "source": "examples/shared-screens/machine-v1/outputs/with-extruder/heater-presets.yaml",
+        "source_sha256": "d5710a674aeb010c9c2405838ef797b4bd9fd840af3bda1d8b799f53667fd6fd",
+        "target_source": "examples/shared-screens/machine-v1/common/temperature-alt.yaml",
+        "target_sha256": "c6cfd6515199939211efd20ee8ade8a943df4051610fb37c3ee7aca388fc50e1",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "shared/machine-v1/common/temperature-alt.yaml",
+        "to": "shared/machine-v1/common/prepare.yaml",
+        "action": "back",
+        "node_ids": [
+          "n11"
+        ],
+        "source": "examples/shared-screens/machine-v1/common/temperature-alt.yaml",
+        "source_sha256": "c6cfd6515199939211efd20ee8ade8a943df4051610fb37c3ee7aca388fc50e1",
+        "target_source": "examples/shared-screens/machine-v1/common/prepare.yaml",
+        "target_sha256": "72f6f2e5effb5c9263a783430fee528a3a3036f7530ca979d1a3f7f85a96d858",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "shared/machine-v1/common/prepare.yaml",
+        "to": "main.yaml",
+        "action": "back",
+        "node_ids": [
+          "n17"
+        ],
+        "source": "examples/shared-screens/machine-v1/common/prepare.yaml",
+        "source_sha256": "72f6f2e5effb5c9263a783430fee528a3a3036f7530ca979d1a3f7f85a96d858",
+        "target_source": "examples/interface-sets/smoothie-glcd/main.yaml",
+        "target_sha256": "38f35231e384ef5fdabe7d8f92e4948eff71a1d618410cc8169ed4f0f02bf25e",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "main.yaml",
+        "to": "home.yaml",
+        "action": "back",
+        "node_ids": [
+          "n16",
+          "n6"
+        ],
+        "source": "examples/interface-sets/smoothie-glcd/main.yaml",
+        "source_sha256": "38f35231e384ef5fdabe7d8f92e4948eff71a1d618410cc8169ed4f0f02bf25e",
+        "target_source": "examples/interface-sets/smoothie-glcd/home.yaml",
+        "target_sha256": "6428e460fea0076b3a021735a56055079913693a6b3745327c65e2b597c1c917",
+        "param": null,
+        "label": "Back"
+      }
+    ]
+  },
+  {
+    "id": "prusa-sensor-diagnostics",
+    "family": "prusa",
+    "preset": "esp-square",
+    "title": "From familiar Info menu inspect diagnostic route with no physical sensor assumptions",
+    "fixture": "read-only-thermal-and-legacy-menu-navigation",
+    "profile": {
+      "mode": "idle",
+      "status": "Idle",
+      "modal": "G54",
+      "axes": [
+        "X",
+        "Y",
+        "Z"
+      ],
+      "probe": false,
+      "homing": "",
+      "endstops": "",
+      "extra": "",
+      "temp": "T:24 /0 B:22 /0",
+      "config": "",
+      "outputs": []
+    },
+    "route": [],
+    "actions": [
+      {
+        "kind": "nav",
+        "path": "info.yaml",
+        "label": "Info",
+        "param": null,
+        "edge": {
+          "from": "home.yaml",
+          "to": "info.yaml",
+          "action": "info.yaml",
+          "node_ids": [
+            "n13"
+          ],
+          "source": "examples/interface-sets/prusa/home.yaml",
+          "source_sha256": "668d96b794efbde7d4f5687c2b5ba9f11426e0e030e57903b7599a8cb1830aec",
+          "target_source": "examples/interface-sets/prusa/info.yaml",
+          "target_sha256": "337859139f6a507d4ada0148711b0ee8a4dc1a2df142f069f740ec668f026317",
+          "param": null,
+          "label": "Info"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/diagnostics/overview.yaml",
+        "label": "Sensor info",
+        "param": null,
+        "edge": {
+          "from": "info.yaml",
+          "to": "shared/machine-v1/diagnostics/overview.yaml",
+          "action": "shared/machine-v1/diagnostics/overview.yaml",
+          "node_ids": [
+            "n6"
+          ],
+          "source": "examples/interface-sets/prusa/info.yaml",
+          "source_sha256": "337859139f6a507d4ada0148711b0ee8a4dc1a2df142f069f740ec668f026317",
+          "target_source": "examples/shared-screens/machine-v1/diagnostics/overview.yaml",
+          "target_sha256": "601480596f767b26d2f3aee83e8fbdffc9864ed33af22d721ee15721983093a5",
+          "param": null,
+          "label": "Sensor info"
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "Machine diagnostics",
+          "Idle"
+        ],
+        "path": "shared/machine-v1/diagnostics/overview.yaml",
+        "source": "examples/shared-screens/machine-v1/diagnostics/overview.yaml",
+        "source_sha256": "601480596f767b26d2f3aee83e8fbdffc9864ed33af22d721ee15721983093a5"
+      }
+    ],
+    "returns": [
+      {
+        "from": "shared/machine-v1/diagnostics/overview.yaml",
+        "to": "info.yaml",
+        "action": "back",
+        "node_ids": [
+          "n29"
+        ],
+        "source": "examples/shared-screens/machine-v1/diagnostics/overview.yaml",
+        "source_sha256": "601480596f767b26d2f3aee83e8fbdffc9864ed33af22d721ee15721983093a5",
+        "target_source": "examples/interface-sets/prusa/info.yaml",
+        "target_sha256": "337859139f6a507d4ada0148711b0ee8a4dc1a2df142f069f740ec668f026317",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "info.yaml",
+        "to": "home.yaml",
+        "action": "back",
+        "node_ids": [
+          "n9"
+        ],
+        "source": "examples/interface-sets/prusa/info.yaml",
+        "source_sha256": "337859139f6a507d4ada0148711b0ee8a4dc1a2df142f069f740ec668f026317",
+        "target_source": "examples/interface-sets/prusa/home.yaml",
+        "target_sha256": "668d96b794efbde7d4f5687c2b5ba9f11426e0e030e57903b7599a8cb1830aec",
+        "param": null,
+        "label": "Back"
+      }
+    ]
+  },
+  {
+    "id": "marlin-advanced-diagnostics",
+    "family": "marlin",
+    "preset": "panel-landscape",
+    "title": "Navigate Main Configuration Advanced settings Diagnostics without editing firmware configuration",
+    "fixture": "read-only-thermal-and-legacy-menu-navigation",
+    "profile": {
+      "mode": "idle",
+      "status": "Idle",
+      "modal": "G54",
+      "axes": [
+        "X",
+        "Y",
+        "Z"
+      ],
+      "probe": false,
+      "homing": "",
+      "endstops": "",
+      "extra": "",
+      "temp": "T:24 /0 B:22 /0",
+      "config": "",
+      "outputs": []
+    },
+    "route": [],
+    "actions": [
+      {
+        "kind": "nav",
+        "path": "main.yaml",
+        "label": "Menu",
+        "param": null,
+        "edge": {
+          "from": "home.yaml",
+          "to": "main.yaml",
+          "action": "main.yaml",
+          "node_ids": [
+            "n16"
+          ],
+          "source": "examples/interface-sets/marlin/home.yaml",
+          "source_sha256": "69df83c738004cb730c2e03eabaef879b10fa743fdd649f2480e9f6ee509c9d9",
+          "target_source": "examples/interface-sets/marlin/main.yaml",
+          "target_sha256": "52655d840eb1ff42243b116cfef444bb31f4dd760aa083b18ed9306591ce42a8",
+          "param": null,
+          "label": "Menu"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "configuration.yaml",
+        "label": "Configuration",
+        "param": null,
+        "edge": {
+          "from": "main.yaml",
+          "to": "configuration.yaml",
+          "action": "configuration.yaml",
+          "node_ids": [
+            "n12"
+          ],
+          "source": "examples/interface-sets/marlin/main.yaml",
+          "source_sha256": "52655d840eb1ff42243b116cfef444bb31f4dd760aa083b18ed9306591ce42a8",
+          "target_source": "examples/interface-sets/marlin/configuration.yaml",
+          "target_sha256": "d611814e8c178b85bffd78e6158e866fcdf0cd9b3abc5d60965c0779826f6fa6",
+          "param": null,
+          "label": "Configuration"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "advanced.yaml",
+        "label": "Advanced settings",
+        "param": null,
+        "edge": {
+          "from": "configuration.yaml",
+          "to": "advanced.yaml",
+          "action": "advanced.yaml",
+          "node_ids": [
+            "n6"
+          ],
+          "source": "examples/interface-sets/marlin/configuration.yaml",
+          "source_sha256": "d611814e8c178b85bffd78e6158e866fcdf0cd9b3abc5d60965c0779826f6fa6",
+          "target_source": "examples/interface-sets/marlin/advanced.yaml",
+          "target_sha256": "5f922da278e1aa186001b15252d13cb6c1dbe73918cc4ace221f6d1b63520250",
+          "param": null,
+          "label": "Advanced settings"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/diagnostics/overview.yaml",
+        "label": "Diagnostics",
+        "param": null,
+        "edge": {
+          "from": "advanced.yaml",
+          "to": "shared/machine-v1/diagnostics/overview.yaml",
+          "action": "shared/machine-v1/diagnostics/overview.yaml",
+          "node_ids": [
+            "n8"
+          ],
+          "source": "examples/interface-sets/marlin/advanced.yaml",
+          "source_sha256": "5f922da278e1aa186001b15252d13cb6c1dbe73918cc4ace221f6d1b63520250",
+          "target_source": "examples/shared-screens/machine-v1/diagnostics/overview.yaml",
+          "target_sha256": "601480596f767b26d2f3aee83e8fbdffc9864ed33af22d721ee15721983093a5",
+          "param": null,
+          "label": "Diagnostics"
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "Machine diagnostics",
+          "Idle"
+        ],
+        "path": "shared/machine-v1/diagnostics/overview.yaml",
+        "source": "examples/shared-screens/machine-v1/diagnostics/overview.yaml",
+        "source_sha256": "601480596f767b26d2f3aee83e8fbdffc9864ed33af22d721ee15721983093a5"
+      }
+    ],
+    "returns": [
+      {
+        "from": "shared/machine-v1/diagnostics/overview.yaml",
+        "to": "advanced.yaml",
+        "action": "back",
+        "node_ids": [
+          "n29"
+        ],
+        "source": "examples/shared-screens/machine-v1/diagnostics/overview.yaml",
+        "source_sha256": "601480596f767b26d2f3aee83e8fbdffc9864ed33af22d721ee15721983093a5",
+        "target_source": "examples/interface-sets/marlin/advanced.yaml",
+        "target_sha256": "5f922da278e1aa186001b15252d13cb6c1dbe73918cc4ace221f6d1b63520250",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "advanced.yaml",
+        "to": "configuration.yaml",
+        "action": "back",
+        "node_ids": [
+          "n10"
+        ],
+        "source": "examples/interface-sets/marlin/advanced.yaml",
+        "source_sha256": "5f922da278e1aa186001b15252d13cb6c1dbe73918cc4ace221f6d1b63520250",
+        "target_source": "examples/interface-sets/marlin/configuration.yaml",
+        "target_sha256": "d611814e8c178b85bffd78e6158e866fcdf0cd9b3abc5d60965c0779826f6fa6",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "configuration.yaml",
+        "to": "main.yaml",
+        "action": "back",
+        "node_ids": [
+          "n11"
+        ],
+        "source": "examples/interface-sets/marlin/configuration.yaml",
+        "source_sha256": "d611814e8c178b85bffd78e6158e866fcdf0cd9b3abc5d60965c0779826f6fa6",
+        "target_source": "examples/interface-sets/marlin/main.yaml",
+        "target_sha256": "52655d840eb1ff42243b116cfef444bb31f4dd760aa083b18ed9306591ce42a8",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "main.yaml",
+        "to": "home.yaml",
+        "action": "back",
+        "node_ids": [
+          "n11",
+          "n14"
+        ],
+        "source": "examples/interface-sets/marlin/main.yaml",
+        "source_sha256": "52655d840eb1ff42243b116cfef444bb31f4dd760aa083b18ed9306591ce42a8",
+        "target_source": "examples/interface-sets/marlin/home.yaml",
+        "target_sha256": "69df83c738004cb730c2e03eabaef879b10fa743fdd649f2480e9f6ee509c9d9",
+        "param": null,
+        "label": "Back"
+      }
+    ]
+  },
+  {
+    "id": "cnc-ethernet-sim-readonly",
+    "family": "cnc",
+    "preset": "wide",
+    "title": "Read simulated Ethernet availability and unverified active mode without changing network",
+    "fixture": "read-only-thermal-and-legacy-menu-navigation",
+    "profile": {
+      "mode": "idle",
+      "status": "Idle",
+      "modal": "G54",
+      "axes": [
+        "X",
+        "Y",
+        "Z"
+      ],
+      "probe": false,
+      "homing": "",
+      "endstops": "",
+      "extra": "",
+      "temp": "T:24 /0 B:22 /0",
+      "config": "",
+      "outputs": []
+    },
+    "route": [],
+    "actions": [
+      {
+        "kind": "nav",
+        "path": "settings.yaml",
+        "label": "Settings",
+        "param": null,
+        "edge": {
+          "from": "home.yaml",
+          "to": "settings.yaml",
+          "action": "settings.yaml",
+          "node_ids": [
+            "n32"
+          ],
+          "source": "examples/interface-sets/cnc/home.yaml",
+          "source_sha256": "23144d0143a8a295fbb718874a282f4086fba226f65c0ea1cbb0e33664461f7b",
+          "target_source": "examples/interface-sets/cnc/settings.yaml",
+          "target_sha256": "7a11e74d1fbb00890624f1fe448a2c67f5b042e3a975f6dcb882121deea9583b",
+          "param": null,
+          "label": "Settings"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "shared/device-v1/responsive/ethernet.yaml",
+        "label": "Ethernet",
+        "param": null,
+        "edge": {
+          "from": "settings.yaml",
+          "to": "shared/device-v1/responsive/ethernet.yaml",
+          "action": "shared/device-v1/responsive/ethernet.yaml",
+          "node_ids": [
+            "ethernet-settings"
+          ],
+          "source": "examples/interface-sets/cnc/settings.yaml",
+          "source_sha256": "7a11e74d1fbb00890624f1fe448a2c67f5b042e3a975f6dcb882121deea9583b",
+          "target_source": "examples/shared-screens/device-v1/responsive/ethernet.yaml",
+          "target_sha256": "f752251d210824258065deacaa0c74eb7f2491c20c306a9e949bea70b4d149bb",
+          "param": null,
+          "label": "Ethernet"
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "Ethernet",
+          "Active mode not verified",
+          "Ethernet unavailable"
+        ],
+        "path": "shared/device-v1/responsive/ethernet.yaml",
+        "source": "examples/shared-screens/device-v1/responsive/ethernet.yaml",
+        "source_sha256": "f752251d210824258065deacaa0c74eb7f2491c20c306a9e949bea70b4d149bb"
+      }
+    ],
+    "returns": [
+      {
+        "from": "shared/device-v1/responsive/ethernet.yaml",
+        "to": "settings.yaml",
+        "action": "back",
+        "node_ids": [
+          "ethernet_back",
+          "ethernet_unavailable_back"
+        ],
+        "source": "examples/shared-screens/device-v1/responsive/ethernet.yaml",
+        "source_sha256": "f752251d210824258065deacaa0c74eb7f2491c20c306a9e949bea70b4d149bb",
+        "target_source": "examples/interface-sets/cnc/settings.yaml",
+        "target_sha256": "7a11e74d1fbb00890624f1fe448a2c67f5b042e3a975f6dcb882121deea9583b",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "settings.yaml",
+        "to": "home.yaml",
+        "action": "back",
+        "node_ids": [
+          "n25"
+        ],
+        "source": "examples/interface-sets/cnc/settings.yaml",
+        "source_sha256": "7a11e74d1fbb00890624f1fe448a2c67f5b042e3a975f6dcb882121deea9583b",
+        "target_source": "examples/interface-sets/cnc/home.yaml",
+        "target_sha256": "23144d0143a8a295fbb718874a282f4086fba226f65c0ea1cbb0e33664461f7b",
+        "param": null,
+        "label": "Back"
+      }
+    ]
+  },
+  {
+    "id": "lathe-interface-catalog",
+    "family": "lathe",
+    "preset": "panel-portrait",
+    "title": "Inspect available interface packages and current active selection without replacing it",
+    "fixture": "read-only-thermal-and-legacy-menu-navigation",
+    "profile": {
+      "mode": "idle",
+      "status": "Idle",
+      "modal": "G54",
+      "axes": [
+        "X",
+        "Z"
+      ],
+      "probe": false,
+      "homing": "",
+      "endstops": "",
+      "extra": "",
+      "temp": "T:24 /0 B:22 /0",
+      "config": "",
+      "outputs": []
+    },
+    "route": [],
+    "actions": [
+      {
+        "kind": "nav",
+        "path": "settings.yaml",
+        "label": "Settings",
+        "param": null,
+        "edge": {
+          "from": "home.yaml",
+          "to": "settings.yaml",
+          "action": "settings.yaml",
+          "node_ids": [
+            "n38"
+          ],
+          "source": "examples/interface-sets/lathe/home.yaml",
+          "source_sha256": "4cad06111002e85e6e672bfb0462d75476b0db9a956c8958f6eee1f5dddc1fbe",
+          "target_source": "examples/interface-sets/lathe/settings.yaml",
+          "target_sha256": "7437c248c98009a20c4d31d2f714b9b419ff11723156fcab113fae5bf58df082",
+          "param": null,
+          "label": "Settings"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "shared/device-v1/responsive/interfaces.yaml",
+        "label": "Interface",
+        "param": null,
+        "edge": {
+          "from": "settings.yaml",
+          "to": "shared/device-v1/responsive/interfaces.yaml",
+          "action": "shared/device-v1/responsive/interfaces.yaml",
+          "node_ids": [
+            "n10"
+          ],
+          "source": "examples/interface-sets/lathe/settings.yaml",
+          "source_sha256": "7437c248c98009a20c4d31d2f714b9b419ff11723156fcab113fae5bf58df082",
+          "target_source": "examples/shared-screens/device-v1/responsive/interfaces.yaml",
+          "target_sha256": "0083f369265dd2f0295c145b498e0540af94797c0054e7330bd422ee6b3a5682",
+          "param": null,
+          "label": "Interface"
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "Interfaces",
+          "Active"
+        ],
+        "path": "shared/device-v1/responsive/interfaces.yaml",
+        "source": "examples/shared-screens/device-v1/responsive/interfaces.yaml",
+        "source_sha256": "0083f369265dd2f0295c145b498e0540af94797c0054e7330bd422ee6b3a5682"
+      }
+    ],
+    "returns": [
+      {
+        "from": "shared/device-v1/responsive/interfaces.yaml",
+        "to": "settings.yaml",
+        "action": "back",
+        "node_ids": [
+          "shared_back"
+        ],
+        "source": "examples/shared-screens/device-v1/responsive/interfaces.yaml",
+        "source_sha256": "0083f369265dd2f0295c145b498e0540af94797c0054e7330bd422ee6b3a5682",
+        "target_source": "examples/interface-sets/lathe/settings.yaml",
+        "target_sha256": "7437c248c98009a20c4d31d2f714b9b419ff11723156fcab113fae5bf58df082",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "settings.yaml",
+        "to": "home.yaml",
+        "action": "back",
+        "node_ids": [
+          "n25"
+        ],
+        "source": "examples/interface-sets/lathe/settings.yaml",
+        "source_sha256": "7437c248c98009a20c4d31d2f714b9b419ff11723156fcab113fae5bf58df082",
+        "target_source": "examples/interface-sets/lathe/home.yaml",
+        "target_sha256": "4cad06111002e85e6e672bfb0462d75476b0db9a956c8958f6eee1f5dddc1fbe",
+        "param": null,
+        "label": "Back"
+      }
+    ]
+  },
+  {
+    "id": "plotter-favorites-editor",
+    "family": "plotter",
+    "preset": "small-panel",
+    "title": "Inspect editor for favorites without adding, reordering, or running macros",
+    "fixture": "read-only-thermal-and-legacy-menu-navigation",
+    "profile": {
+      "mode": "idle",
+      "status": "Idle",
+      "modal": "G54",
+      "axes": [
+        "X",
+        "Y"
+      ],
+      "probe": false,
+      "homing": "",
+      "endstops": "",
+      "extra": "",
+      "temp": "T:24 /0 B:22 /0",
+      "config": "",
+      "outputs": []
+    },
+    "route": [],
+    "actions": [
+      {
+        "kind": "nav",
+        "path": "settings.yaml",
+        "label": "Settings",
+        "param": null,
+        "edge": {
+          "from": "home.yaml",
+          "to": "settings.yaml",
+          "action": "settings.yaml",
+          "node_ids": [
+            "n38"
+          ],
+          "source": "examples/interface-sets/plotter/home.yaml",
+          "source_sha256": "7b17ae84e01af36eaf26f7ce9d4424e48e63d3d929cd7b294bad2fd289ff7e4a",
+          "target_source": "examples/interface-sets/plotter/settings.yaml",
+          "target_sha256": "f71e6f94675349cbd2c664cdb5bb5a887058a519516b3ab1f97ec4f1983737e7",
+          "param": null,
+          "label": "Settings"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "shared/gestures-v1/settings.yaml",
+        "label": "Special presses",
+        "param": null,
+        "edge": {
+          "from": "settings.yaml",
+          "to": "shared/gestures-v1/settings.yaml",
+          "action": "shared/gestures-v1/settings.yaml",
+          "node_ids": [
+            "n14"
+          ],
+          "source": "examples/interface-sets/plotter/settings.yaml",
+          "source_sha256": "f71e6f94675349cbd2c664cdb5bb5a887058a519516b3ab1f97ec4f1983737e7",
+          "target_source": "examples/shared-screens/gestures-v1/settings.yaml",
+          "target_sha256": "5efa119e476f5ef0450b8bec3c53865c5e1f950f361a972618464e0e4ea1440e",
+          "param": null,
+          "label": "Special presses"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "shared/gestures-v1/favorite-settings.yaml",
+        "label": "Edit favorites",
+        "param": null,
+        "edge": {
+          "from": "shared/gestures-v1/settings.yaml",
+          "to": "shared/gestures-v1/favorite-settings.yaml",
+          "action": "shared/gestures-v1/favorite-settings.yaml",
+          "node_ids": [
+            "gesture_settings_edit_favorites.destination"
+          ],
+          "source": "examples/shared-screens/gestures-v1/settings.yaml",
+          "source_sha256": "5efa119e476f5ef0450b8bec3c53865c5e1f950f361a972618464e0e4ea1440e",
+          "target_source": "examples/shared-screens/gestures-v1/favorite-settings.yaml",
+          "target_sha256": "af06a233d9be10d9e50b3f4941588e0861137e6a1d2d544b84955c7e99239946",
+          "param": null,
+          "label": "Edit favorites"
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "Edit favorites",
+          "Favorite label",
+          "Add favorite"
+        ],
+        "path": "shared/gestures-v1/favorite-settings.yaml",
+        "source": "examples/shared-screens/gestures-v1/favorite-settings.yaml",
+        "source_sha256": "af06a233d9be10d9e50b3f4941588e0861137e6a1d2d544b84955c7e99239946"
+      }
+    ],
+    "returns": [
+      {
+        "from": "shared/gestures-v1/favorite-settings.yaml",
+        "to": "shared/gestures-v1/settings.yaml",
+        "action": "back",
+        "node_ids": [
+          "favorite_settings_close"
+        ],
+        "source": "examples/shared-screens/gestures-v1/favorite-settings.yaml",
+        "source_sha256": "af06a233d9be10d9e50b3f4941588e0861137e6a1d2d544b84955c7e99239946",
+        "target_source": "examples/shared-screens/gestures-v1/settings.yaml",
+        "target_sha256": "5efa119e476f5ef0450b8bec3c53865c5e1f950f361a972618464e0e4ea1440e",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "shared/gestures-v1/settings.yaml",
+        "to": "settings.yaml",
+        "action": "back",
+        "node_ids": [
+          "gesture_settings_close"
+        ],
+        "source": "examples/shared-screens/gestures-v1/settings.yaml",
+        "source_sha256": "5efa119e476f5ef0450b8bec3c53865c5e1f950f361a972618464e0e4ea1440e",
+        "target_source": "examples/interface-sets/plotter/settings.yaml",
+        "target_sha256": "f71e6f94675349cbd2c664cdb5bb5a887058a519516b3ab1f97ec4f1983737e7",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "settings.yaml",
+        "to": "home.yaml",
+        "action": "back",
+        "node_ids": [
+          "n25"
+        ],
+        "source": "examples/interface-sets/plotter/settings.yaml",
+        "source_sha256": "f71e6f94675349cbd2c664cdb5bb5a887058a519516b3ab1f97ec4f1983737e7",
+        "target_source": "examples/interface-sets/plotter/home.yaml",
+        "target_sha256": "7b17ae84e01af36eaf26f7ce9d4424e48e63d3d929cd7b294bad2fd289ff7e4a",
+        "param": null,
+        "label": "Back"
+      }
+    ]
+  },
+  {
+    "id": "cnc-workflow-library-idle",
+    "family": "cnc",
+    "preset": "esp-square",
+    "title": "Locate the job workflow in All tasks and inspect idle choices without choosing a program",
+    "fixture": "read-only-thermal-and-legacy-menu-navigation",
+    "profile": {
+      "mode": "idle",
+      "status": "Idle",
+      "modal": "G54",
+      "axes": [
+        "X",
+        "Y",
+        "Z"
+      ],
+      "probe": false,
+      "homing": "",
+      "endstops": "",
+      "extra": "",
+      "temp": "T:24 /0 B:22 /0",
+      "config": "",
+      "outputs": []
+    },
+    "route": [],
+    "actions": [
+      {
+        "kind": "nav",
+        "path": "settings.yaml",
+        "label": "Settings",
+        "param": null,
+        "edge": {
+          "from": "home.yaml",
+          "to": "settings.yaml",
+          "action": "settings.yaml",
+          "node_ids": [
+            "n32"
+          ],
+          "source": "examples/interface-sets/cnc/home.yaml",
+          "source_sha256": "23144d0143a8a295fbb718874a282f4086fba226f65c0ea1cbb0e33664461f7b",
+          "target_source": "examples/interface-sets/cnc/settings.yaml",
+          "target_sha256": "7a11e74d1fbb00890624f1fe448a2c67f5b042e3a975f6dcb882121deea9583b",
+          "param": null,
+          "label": "Settings"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "workspace-guide.yaml",
+        "label": "All tasks",
+        "param": null,
+        "edge": {
+          "from": "settings.yaml",
+          "to": "workspace-guide.yaml",
+          "action": "workspace-guide.yaml",
+          "node_ids": [
+            "n16"
+          ],
+          "source": "examples/interface-sets/cnc/settings.yaml",
+          "source_sha256": "7a11e74d1fbb00890624f1fe448a2c67f5b042e3a975f6dcb882121deea9583b",
+          "target_source": "examples/interface-sets/cnc/workspace-guide.yaml",
+          "target_sha256": "aa92e754a848d448a5af2557f12de11cac86919dc42bb8a47d2f4935b513c2cd",
+          "param": null,
+          "label": "All tasks"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/jobs/workflow.yaml",
+        "label": "Job workflow",
+        "param": null,
+        "edge": {
+          "from": "workspace-guide.yaml",
+          "to": "shared/machine-v1/jobs/workflow.yaml",
+          "action": "shared/machine-v1/jobs/workflow.yaml",
+          "node_ids": [
+            "n10"
+          ],
+          "source": "examples/interface-sets/cnc/workspace-guide.yaml",
+          "source_sha256": "aa92e754a848d448a5af2557f12de11cac86919dc42bb8a47d2f4935b513c2cd",
+          "target_source": "examples/shared-screens/machine-v1/jobs/workflow.yaml",
+          "target_sha256": "00b76aa694fe1b9006ebcbd35e52c1bf1e4215e2d5ecf97f30531280e5af980c",
+          "param": null,
+          "label": "Job workflow"
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "Job workflow",
+          "Choose file",
+          "Current job",
+          "Job recovery"
+        ],
+        "absent": [
+          "Review cancellation",
+          "Review job"
+        ],
+        "path": "shared/machine-v1/jobs/workflow.yaml",
+        "source": "examples/shared-screens/machine-v1/jobs/workflow.yaml",
+        "source_sha256": "00b76aa694fe1b9006ebcbd35e52c1bf1e4215e2d5ecf97f30531280e5af980c"
+      }
+    ],
+    "returns": [
+      {
+        "from": "shared/machine-v1/jobs/workflow.yaml",
+        "to": "workspace-guide.yaml",
+        "action": "back",
+        "node_ids": [
+          "n12"
+        ],
+        "source": "examples/shared-screens/machine-v1/jobs/workflow.yaml",
+        "source_sha256": "00b76aa694fe1b9006ebcbd35e52c1bf1e4215e2d5ecf97f30531280e5af980c",
+        "target_source": "examples/interface-sets/cnc/workspace-guide.yaml",
+        "target_sha256": "aa92e754a848d448a5af2557f12de11cac86919dc42bb8a47d2f4935b513c2cd",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "workspace-guide.yaml",
+        "to": "settings.yaml",
+        "action": "back",
+        "node_ids": [
+          "n15"
+        ],
+        "source": "examples/interface-sets/cnc/workspace-guide.yaml",
+        "source_sha256": "aa92e754a848d448a5af2557f12de11cac86919dc42bb8a47d2f4935b513c2cd",
+        "target_source": "examples/interface-sets/cnc/settings.yaml",
+        "target_sha256": "7a11e74d1fbb00890624f1fe448a2c67f5b042e3a975f6dcb882121deea9583b",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "settings.yaml",
+        "to": "home.yaml",
+        "action": "back",
+        "node_ids": [
+          "n25"
+        ],
+        "source": "examples/interface-sets/cnc/settings.yaml",
+        "source_sha256": "7a11e74d1fbb00890624f1fe448a2c67f5b042e3a975f6dcb882121deea9583b",
+        "target_source": "examples/interface-sets/cnc/home.yaml",
+        "target_sha256": "23144d0143a8a295fbb718874a282f4086fba226f65c0ea1cbb0e33664461f7b",
+        "param": null,
+        "label": "Back"
+      }
+    ]
+  },
+  {
+    "id": "laser-workflow-library-recovery",
+    "family": "laser",
+    "preset": "panel-landscape",
+    "title": "Find job recovery via task catalog rather than running job",
+    "fixture": "read-only-thermal-and-legacy-menu-navigation",
+    "profile": {
+      "mode": "idle",
+      "status": "Idle",
+      "modal": "G54",
+      "axes": [
+        "X",
+        "Y",
+        "Z"
+      ],
+      "probe": false,
+      "homing": "",
+      "endstops": "",
+      "extra": "",
+      "temp": "T:24 /0 B:22 /0",
+      "config": "",
+      "outputs": []
+    },
+    "route": [],
+    "actions": [
+      {
+        "kind": "nav",
+        "path": "settings.yaml",
+        "label": "Settings",
+        "param": null,
+        "edge": {
+          "from": "home.yaml",
+          "to": "settings.yaml",
+          "action": "settings.yaml",
+          "node_ids": [
+            "n41"
+          ],
+          "source": "examples/interface-sets/laser/home.yaml",
+          "source_sha256": "c24d302a018a353c000349cb991f2295fa1463530516cfef4a0f50b89a8c2312",
+          "target_source": "examples/interface-sets/laser/settings.yaml",
+          "target_sha256": "3382c5332bff4141bc7346a7be28cfa1ce168aad14561c35bf52d7c1a865babb",
+          "param": null,
+          "label": "Settings"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "workspace-guide.yaml",
+        "label": "All tasks",
+        "param": null,
+        "edge": {
+          "from": "settings.yaml",
+          "to": "workspace-guide.yaml",
+          "action": "workspace-guide.yaml",
+          "node_ids": [
+            "n16"
+          ],
+          "source": "examples/interface-sets/laser/settings.yaml",
+          "source_sha256": "3382c5332bff4141bc7346a7be28cfa1ce168aad14561c35bf52d7c1a865babb",
+          "target_source": "examples/interface-sets/laser/workspace-guide.yaml",
+          "target_sha256": "0e77f3e49d9c9cf4ca437b3e6fb2a2ae15996daa570bd0598ee71421f5d67bf6",
+          "param": null,
+          "label": "All tasks"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/jobs/workflow.yaml",
+        "label": "Job workflow",
+        "param": null,
+        "edge": {
+          "from": "workspace-guide.yaml",
+          "to": "shared/machine-v1/jobs/workflow.yaml",
+          "action": "shared/machine-v1/jobs/workflow.yaml",
+          "node_ids": [
+            "n10"
+          ],
+          "source": "examples/interface-sets/laser/workspace-guide.yaml",
+          "source_sha256": "0e77f3e49d9c9cf4ca437b3e6fb2a2ae15996daa570bd0598ee71421f5d67bf6",
+          "target_source": "examples/shared-screens/machine-v1/jobs/workflow.yaml",
+          "target_sha256": "00b76aa694fe1b9006ebcbd35e52c1bf1e4215e2d5ecf97f30531280e5af980c",
+          "param": null,
+          "label": "Job workflow"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/jobs/recovery.yaml",
+        "label": "Job recovery",
+        "param": null,
+        "edge": {
+          "from": "shared/machine-v1/jobs/workflow.yaml",
+          "to": "shared/machine-v1/jobs/recovery.yaml",
+          "action": "shared/machine-v1/jobs/recovery.yaml",
+          "node_ids": [
+            "n10"
+          ],
+          "source": "examples/shared-screens/machine-v1/jobs/workflow.yaml",
+          "source_sha256": "00b76aa694fe1b9006ebcbd35e52c1bf1e4215e2d5ecf97f30531280e5af980c",
+          "target_source": "examples/shared-screens/machine-v1/jobs/recovery.yaml",
+          "target_sha256": "1425467e4f1c1b13b017cfe4c34e2e002689f81b61add143b1e16ccab5bc23a1",
+          "param": null,
+          "label": "Job recovery"
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "Job recovery",
+          "Job state unconfirmed",
+          "Job path unavailable"
+        ],
+        "path": "shared/machine-v1/jobs/recovery.yaml",
+        "source": "examples/shared-screens/machine-v1/jobs/recovery.yaml",
+        "source_sha256": "1425467e4f1c1b13b017cfe4c34e2e002689f81b61add143b1e16ccab5bc23a1"
+      }
+    ],
+    "returns": [
+      {
+        "from": "shared/machine-v1/jobs/recovery.yaml",
+        "to": "shared/machine-v1/jobs/workflow.yaml",
+        "action": "back",
+        "node_ids": [
+          "n16"
+        ],
+        "source": "examples/shared-screens/machine-v1/jobs/recovery.yaml",
+        "source_sha256": "1425467e4f1c1b13b017cfe4c34e2e002689f81b61add143b1e16ccab5bc23a1",
+        "target_source": "examples/shared-screens/machine-v1/jobs/workflow.yaml",
+        "target_sha256": "00b76aa694fe1b9006ebcbd35e52c1bf1e4215e2d5ecf97f30531280e5af980c",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "shared/machine-v1/jobs/workflow.yaml",
+        "to": "workspace-guide.yaml",
+        "action": "back",
+        "node_ids": [
+          "n12"
+        ],
+        "source": "examples/shared-screens/machine-v1/jobs/workflow.yaml",
+        "source_sha256": "00b76aa694fe1b9006ebcbd35e52c1bf1e4215e2d5ecf97f30531280e5af980c",
+        "target_source": "examples/interface-sets/laser/workspace-guide.yaml",
+        "target_sha256": "0e77f3e49d9c9cf4ca437b3e6fb2a2ae15996daa570bd0598ee71421f5d67bf6",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "workspace-guide.yaml",
+        "to": "settings.yaml",
+        "action": "back",
+        "node_ids": [
+          "n15"
+        ],
+        "source": "examples/interface-sets/laser/workspace-guide.yaml",
+        "source_sha256": "0e77f3e49d9c9cf4ca437b3e6fb2a2ae15996daa570bd0598ee71421f5d67bf6",
+        "target_source": "examples/interface-sets/laser/settings.yaml",
+        "target_sha256": "3382c5332bff4141bc7346a7be28cfa1ce168aad14561c35bf52d7c1a865babb",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "settings.yaml",
+        "to": "home.yaml",
+        "action": "back",
+        "node_ids": [
+          "n25"
+        ],
+        "source": "examples/interface-sets/laser/settings.yaml",
+        "source_sha256": "3382c5332bff4141bc7346a7be28cfa1ce168aad14561c35bf52d7c1a865babb",
+        "target_source": "examples/interface-sets/laser/home.yaml",
+        "target_sha256": "c24d302a018a353c000349cb991f2295fa1463530516cfef4a0f50b89a8c2312",
+        "param": null,
+        "label": "Back"
+      }
+    ]
+  },
+  {
+    "id": "prusa-info-detected-profile",
+    "family": "prusa",
+    "preset": "1080p",
+    "title": "From legacy Info route verify configured extruder and bed detected without granting outputs",
+    "fixture": "read-only-thermal-and-legacy-menu-navigation",
+    "profile": {
+      "mode": "idle",
+      "status": "Idle",
+      "modal": "G54",
+      "axes": [
+        "X",
+        "Y",
+        "Z"
+      ],
+      "probe": false,
+      "homing": "",
+      "endstops": "",
+      "extra": "",
+      "temp": "T:24 /0 B:22 /0",
+      "config": "extruder.hotend.enable true\ntemperature_control.bed.enable true\n",
+      "outputs": [
+        {
+          "id": "T",
+          "label": "Hotend",
+          "kind": "heater",
+          "unit": "celsius",
+          "min": 0,
+          "max": 300,
+          "write": {
+            "on_code": "M104",
+            "parameter": "S"
+          }
+        },
+        {
+          "id": "B",
+          "label": "Bed",
+          "kind": "heater",
+          "unit": "celsius",
+          "min": 0,
+          "max": 120,
+          "write": {
+            "on_code": "M140",
+            "parameter": "S"
+          }
+        }
+      ]
+    },
+    "route": [],
+    "actions": [
+      {
+        "kind": "nav",
+        "path": "info.yaml",
+        "label": "Info",
+        "param": null,
+        "edge": {
+          "from": "home.yaml",
+          "to": "info.yaml",
+          "action": "info.yaml",
+          "node_ids": [
+            "n13"
+          ],
+          "source": "examples/interface-sets/prusa/home.yaml",
+          "source_sha256": "668d96b794efbde7d4f5687c2b5ba9f11426e0e030e57903b7599a8cb1830aec",
+          "target_source": "examples/interface-sets/prusa/info.yaml",
+          "target_sha256": "337859139f6a507d4ada0148711b0ee8a4dc1a2df142f069f740ec668f026317",
+          "param": null,
+          "label": "Info"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/connection/discovery.yaml",
+        "label": "Machine profile",
+        "param": null,
+        "edge": {
+          "from": "info.yaml",
+          "to": "shared/machine-v1/connection/discovery.yaml",
+          "action": "shared/machine-v1/connection/discovery.yaml",
+          "node_ids": [
+            "n7"
+          ],
+          "source": "examples/interface-sets/prusa/info.yaml",
+          "source_sha256": "337859139f6a507d4ada0148711b0ee8a4dc1a2df142f069f740ec668f026317",
+          "target_source": "examples/shared-screens/machine-v1/connection/discovery.yaml",
+          "target_sha256": "25cdd38d411f64c3a98cc584269e80958a496a67b678a38d31254777f90106f9",
+          "param": null,
+          "label": "Machine profile"
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "Detected hardware",
+          "Configuration read",
+          "Extruder detected",
+          "Heated bed detected"
+        ],
+        "profile_flags": {
+          "extruder": true,
+          "heated_bed": true
+        },
+        "path": "shared/machine-v1/connection/discovery.yaml",
+        "source": "examples/shared-screens/machine-v1/connection/discovery.yaml",
+        "source_sha256": "25cdd38d411f64c3a98cc584269e80958a496a67b678a38d31254777f90106f9"
+      }
+    ],
+    "returns": [
+      {
+        "from": "shared/machine-v1/connection/discovery.yaml",
+        "to": "info.yaml",
+        "action": "back",
+        "node_ids": [
+          "n23"
+        ],
+        "source": "examples/shared-screens/machine-v1/connection/discovery.yaml",
+        "source_sha256": "25cdd38d411f64c3a98cc584269e80958a496a67b678a38d31254777f90106f9",
+        "target_source": "examples/interface-sets/prusa/info.yaml",
+        "target_sha256": "337859139f6a507d4ada0148711b0ee8a4dc1a2df142f069f740ec668f026317",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "info.yaml",
+        "to": "home.yaml",
+        "action": "back",
+        "node_ids": [
+          "n9"
+        ],
+        "source": "examples/interface-sets/prusa/info.yaml",
+        "source_sha256": "337859139f6a507d4ada0148711b0ee8a4dc1a2df142f069f740ec668f026317",
+        "target_source": "examples/interface-sets/prusa/home.yaml",
+        "target_sha256": "668d96b794efbde7d4f5687c2b5ba9f11426e0e030e57903b7599a8cb1830aec",
+        "param": null,
+        "label": "Back"
+      }
+    ]
+  }
+]

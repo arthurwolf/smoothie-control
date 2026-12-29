@@ -3,6 +3,7 @@
 #include <cmath>
 #include <optional>
 #include <string>
+#include <string_view>
 // Size and geometry admission of a frame. The painter casts node and canvas numbers to int32 coordinates, so a NaN,
 // infinity or huge value is refused before it can reach it. This runs once where the frame is produced
 // (Application::frame); present() runs again for the same frame whenever an asset arrives and only keeps the O(1)
@@ -24,9 +25,15 @@ inline bool alarm_overlay(const RenderFrame &frame) {
     }
     if (frame.nodes.size() < 4 || frame.nodes.size() > 10 || frame.nodes[0].id != "~home.backdrop" ||
         frame.nodes[1].id != "~home.panel" || frame.nodes[2].id != "~home.title" || frame.nodes.back().id != "~home.cancel") return false;
+    constexpr std::string_view prefix = "~home.axis.";
+    constexpr std::string_view axes = "XYZABC";
+    unsigned seen = 0;
     for (std::size_t i = 3; i + 1 < frame.nodes.size(); ++i) {
-        const auto &id = frame.nodes[i].id;
-        if (id.size() != 11 || id.compare(0, 10, "~home.axis.") != 0 || std::string("XYZABC").find(id.back()) == std::string::npos) return false;
+        const std::string_view id = frame.nodes[i].id;
+        if (id.size() != prefix.size() + 1 || id.substr(0, prefix.size()) != prefix) return false;
+        const auto axis = axes.find(id.back());
+        if (axis == axes.npos || (seen & (1u << axis))) return false;
+        seen |= 1u << axis;
     }
     return true;
 }

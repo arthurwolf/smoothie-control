@@ -1,0 +1,112 @@
+[
+  {
+    "id": "cnc-console-denied-longbar",
+    "family": "cnc",
+    "preset": "long-bar-landscape",
+    "title": "Verify console access notice and disabled Send on very short display",
+    "fixture": "read-only-utility-navigation",
+    "profile": {
+      "mode": "idle",
+      "status": "Idle",
+      "modal": "G54",
+      "axes": [
+        "X",
+        "Y",
+        "Z"
+      ],
+      "probe": false,
+      "homing": "",
+      "endstops": "",
+      "extra": "",
+      "temp": "T:24 /0 B:22 /0",
+      "config": "",
+      "outputs": []
+    },
+    "route": [],
+    "actions": [
+      {
+        "kind": "nav",
+        "path": "settings.yaml",
+        "label": "Settings",
+        "param": null,
+        "edge": {
+          "from": "home.yaml",
+          "to": "settings.yaml",
+          "action": "settings.yaml",
+          "node_ids": [
+            "n26"
+          ],
+          "source": "examples/interface-sets/cnc/home.yaml",
+          "source_sha256": "23144d0143a8a295fbb718874a282f4086fba226f65c0ea1cbb0e33664461f7b",
+          "target_source": "examples/interface-sets/cnc/settings.yaml",
+          "target_sha256": "7a11e74d1fbb00890624f1fe448a2c67f5b042e3a975f6dcb882121deea9583b",
+          "param": null,
+          "label": "Settings"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/connection/console.yaml",
+        "label": "Manual console",
+        "param": null,
+        "edge": {
+          "from": "settings.yaml",
+          "to": "shared/machine-v1/connection/console.yaml",
+          "action": "shared/machine-v1/connection/console.yaml",
+          "node_ids": [
+            "n21"
+          ],
+          "source": "examples/interface-sets/cnc/settings.yaml",
+          "source_sha256": "7a11e74d1fbb00890624f1fe448a2c67f5b042e3a975f6dcb882121deea9583b",
+          "target_source": "examples/shared-screens/machine-v1/connection/console.yaml",
+          "target_sha256": "5ca2037dd88eb7289ea67c0daa32145ad13aee005203fde42227bdd275b481b0",
+          "param": null,
+          "label": "Manual console"
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "Manual console",
+          "Console disabled for this controller"
+        ],
+        "disable": [
+          "Send command"
+        ],
+        "path": "shared/machine-v1/connection/console.yaml",
+        "source": "examples/shared-screens/machine-v1/connection/console.yaml",
+        "source_sha256": "5ca2037dd88eb7289ea67c0daa32145ad13aee005203fde42227bdd275b481b0"
+      }
+    ],
+    "returns": [
+      {
+        "from": "shared/machine-v1/connection/console.yaml",
+        "to": "settings.yaml",
+        "action": "back",
+        "node_ids": [
+          "n13"
+        ],
+        "source": "examples/shared-screens/machine-v1/connection/console.yaml",
+        "source_sha256": "5ca2037dd88eb7289ea67c0daa32145ad13aee005203fde42227bdd275b481b0",
+        "target_source": "examples/interface-sets/cnc/settings.yaml",
+        "target_sha256": "7a11e74d1fbb00890624f1fe448a2c67f5b042e3a975f6dcb882121deea9583b",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "settings.yaml",
+        "to": "home.yaml",
+        "action": "back",
+        "node_ids": [
+          "n25"
+        ],
+        "source": "examples/interface-sets/cnc/settings.yaml",
+        "source_sha256": "7a11e74d1fbb00890624f1fe448a2c67f5b042e3a975f6dcb882121deea9583b",
+        "target_source": "examples/interface-sets/cnc/home.yaml",
+        "target_sha256": "23144d0143a8a295fbb718874a282f4086fba226f65c0ea1cbb0e33664461f7b",
+        "param": null,
+        "label": "Back"
+      }
+    ]
+  }
+]

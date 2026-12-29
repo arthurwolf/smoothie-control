@@ -14,9 +14,9 @@
 #include <cstring>
 #include <ctime>
 #include <functional>
-#include <map>
+#include "sc_platform/shell_fields.hpp"
 #include <set>
-#include <sstream>
+#include <string_view>
 #include <string>
 #include <utility>
 #include <vector>
@@ -70,51 +70,70 @@ public:
         return generic(cmd, run_((fs_verb ? "fs " : "") + full));
     }
 
-    // Machine-format counterpart of execute(): every command a person can type also answers here in the compact
-    // "OK key=value ..." / "ERR code" format. Commands the board itself knows pass through unchanged (the optional
-    // "fs" prefix is added or removed as needed); the ones ShellText implements on the host (free, uptime, help, man,
-    // apropos, and the aliases dir/crc/cksum) are synthesised in that same format.
-    std::string execute_machine(const std::string& line) {
-        std::vector<std::string> t = split(line);
-        if (!t.empty() && t[0] == "fs") t.erase(t.begin());
-        if (t.empty()) return "";
-        const std::string cmd = t[0];
-        t.erase(t.begin());
+    // A standalone --machine token selects compact replies anywhere on the
+    // request line. Keep the original text intact for human-readable commands.
+    std::string execute_web(const std::string& line) {
+        std::string_view rest(line);
+        while (!rest.empty()) {
+            if (shell_fields::word(rest) == "--machine") return execute_machine(line);
+        }
+        return execute(line);
+    }
+
+    std::string execute_machine(std::string_view line) {
+        calls_ = 0;
+        limited_ = false;
+        auto cmd = shell_fields::word(line, true);
+        if (cmd == "fs") cmd = shell_fields::word(line, true);
+        if (cmd.empty()) return {};
         if (cmd == "free" || cmd == "uptime") {
             const auto r = run_("info");
             if (!starts(r, "OK")) return r;
-            const auto m = kv(body_of(r));
-            auto field = [&](const char* k) { return std::string(k) + "=" + std::to_string(num(m, k)); };
-            return cmd == "uptime" ? "OK " + field("uptime_us")
-                                   : "OK " + field("int8_free") + " " + field("int8_min") + " " + field("int8_largest") + " " + field("ext8_free");
+            const shell_fields::MemoryInfo m(r);
+            if (cmd == "uptime") return "OK uptime_us=" + std::to_string(m.uptime_us);
+            return "OK int8_free=" + std::to_string(m.internal_free) +
+                   " int8_min=" + std::to_string(m.internal_min) +
+                   " int8_largest=" + std::to_string(m.internal_largest) +
+                   " ext8_free=" + std::to_string(m.external_free);
         }
         if (cmd == "help" || cmd == "?") {
-            if (t.empty()) {
+            const auto topic = shell_fields::word(line, true);
+            if (topic.empty()) {
                 std::string names;
-                for (const auto& d : doc_list()) names += (names.empty() ? "" : " ") + std::string(d.name);
+                for (const auto& d : docs) names += (names.empty() ? "" : " ") + std::string(d.name);
                 return "OK " + names;
             }
-            const Doc* d = find_doc(t[0]);
+            const Doc* d = find_doc(topic);
             return d ? std::string("OK usage=") + d->usage : "ERR unknown_command";
         }
         if (cmd == "man" || cmd == "apropos") {
-            Args a = parse(t);
+            Args a = parse(split(line, true));
             a.longs.insert("machine");
             if (cmd == "apropos") a.flags.insert('k');
             return man(a);
         }
-        std::string full = cmd;
-        for (const auto& w : t) full += " " + w;
+        // A base64 upload can fill most of the request. Normalize it directly
+        // into one owned command instead of splitting and rejoining its payload.
+        std::string full;
+        full.reserve(3 + cmd.size() + line.size());
         static const char* const fs_verbs[] = {"ls", "dir", "df", "stat", "cat", "put", "cp", "mkdir", "rmdir", "rm", "mv", "crc", "cksum", "close", "settime", "reboot", "ota", "ota-status", "ota-reboot"};
         for (const char* v : fs_verbs) if (cmd == v) {
-            if (cmd == "dir") full.replace(0, 3, "ls");
-            else if (cmd == "cksum") full.replace(0, 5, "crc");
-            return run_("fs " + full);
+            full = "fs ";
+            if (cmd == "dir") cmd = "ls";
+            else if (cmd == "cksum") cmd = "crc";
+            break;
+        }
+        full += cmd;
+        while (!line.empty()) {
+            const auto arg = shell_fields::word(line, true);
+            if (arg.empty()) break;
+            full.push_back(' ');
+            full += arg;
         }
         return run_(full);
     }
 
-    static std::vector<std::string> doc_names() { std::vector<std::string> n; for (const auto& d : doc_list()) n.push_back(d.name); return n; }
+    static std::vector<std::string> doc_names() { std::vector<std::string> n; for (const auto& d : docs) n.push_back(d.name); return n; }
     // ---- formatting helpers (public for tests) ----
     static std::string human_size(uint64_t n, bool ls_style = true) {
         if (n < 1024) return std::to_string(n) + (ls_style ? "" : "B");
@@ -147,10 +166,13 @@ private:
     bool limited_ = false;
     std::string run_(const std::string& l) { if (++calls_ > max_calls) { limited_ = true; return "ERR limit"; } return raw_(l); }
 
-    static std::vector<std::string> split(const std::string& s) {
-        std::istringstream in(s); std::vector<std::string> v; std::string w;
-        while (in >> w) v.push_back(w);
-        return v;
+    static std::vector<std::string> split(std::string_view line, bool skip_machine = false) {
+        std::vector<std::string> words;
+        while (!line.empty()) {
+            const auto token = shell_fields::word(line, skip_machine);
+            if (!token.empty()) words.emplace_back(token);
+        }
+        return words;
     }
     static bool starts(const std::string& s, const char* p) { return s.rfind(p, 0) == 0; }
     static bool is_fs_verb(const std::string& c) {
@@ -183,6 +205,10 @@ private:
         if (code == "unsupported") return "not supported on this board";
         if (code == "busy") return "board busy, try again";
         if (code == "limit") return "stopped early";
+        if (code == "incomplete_copy") return "incomplete copy";
+        if (code == "source_changed") return "source file changed";
+        if (code == "inconsistent_listing") return "directory changed or listing incomplete";
+        if (code == "malformed_stat") return "invalid file metadata";
         if (code == "base64") return "bad data";
         return code;
     }
@@ -202,51 +228,88 @@ private:
     bool stat_of(const std::string& p, Entry& e, std::string* error = nullptr) {
         const auto r = run_("fs stat " + p);
         if (!starts(r, "OK")) { if (error) *error = r; return false; }
-        std::istringstream in(body_of(r)); std::string k; uint64_t size = 0; int64_t mt = 0;
-        in >> k >> size >> mt;
-        e.name = base(p); e.dir = k == "d"; e.size = size; e.mtime = mt;
+        std::string_view fields(r);
+        shell_fields::word(fields);
+        const auto kind = shell_fields::word(fields);
+        const auto size = shell_fields::word(fields);
+        const auto time = shell_fields::word(fields);
+        if (!read_entry(kind, size, time, e) || !shell_fields::word(fields).empty()) {
+            if (error) *error = "ERR malformed_stat";
+            return false;
+        }
+        e.name = base(p);
         return true;
     }
-    bool list_dir(const std::string& p, std::vector<Entry>& out, std::string& error) {
-        unsigned start = 0;
-        for (int guard = 0; guard < 200; ++guard) {
-            const auto r = run_("fs ls " + p + " " + std::to_string(start) + " 3600");
-            if (!starts(r, "OK")) { error = r; return false; }
-            const auto sp = r.rfind(' ');
-            const std::string head = r.substr(0, sp == std::string::npos ? r.size() : sp);
-            const std::string body = sp == std::string::npos ? "" : r.substr(sp + 1);
-            if (body.find(':') != std::string::npos) {
-                size_t pos = 0;
-                while (pos < body.size()) {
-                    auto semi = body.find(';', pos); if (semi == std::string::npos) semi = body.size();
-                    const auto item = body.substr(pos, semi - pos); pos = semi + 1;
-                    std::vector<std::string> q; size_t s = 0;
-                    for (size_t i = 0; i <= item.size(); ++i) if (i == item.size() || item[i] == ':') { q.push_back(item.substr(s, i - s)); s = i + 1; }
-                    if (q.size() < 3) continue;
-                    Entry e; e.name = q[0]; e.dir = q[1] == "d"; e.size = strtoull(q[2].c_str(), nullptr, 10);
-                    e.mtime = q.size() > 3 ? strtoll(q[3].c_str(), nullptr, 10) : 0;
-                    out.push_back(e);
-                }
-            }
-            const auto nx = head.find("next=");
-            if (nx == std::string::npos) return true;
-            start = static_cast<unsigned>(strtoul(head.c_str() + nx + 5, nullptr, 10));
+
+    static bool read_entry(std::string_view kind, std::string_view size, std::string_view time, Entry& entry) {
+        if (kind != "f" && kind != "d") return false;
+        entry.dir = kind == "d";
+        return shell_fields::decimal(size, entry.size) && shell_fields::decimal(time, entry.mtime);
+    }
+
+    static bool parse_page(std::string_view reply, size_t& total, std::vector<Entry>& out) {
+        using namespace shell_fields;
+        if (take(reply, ' ') != "OK") return false;
+        auto count = take(reply, ' ');
+        size_t current = 0;
+        if (take(count, '=') != "total" || !decimal(count, current) || current > SdShell::max_list_entries)
+            return false;
+        if (!out.empty() && total != current) return false;
+        total = current;
+        size_t next = total;
+        if (reply.substr(0, 5) == "next=") {
+            reply.remove_prefix(5);
+            if (!decimal(take(reply, ' '), next) || next <= out.size() || next >= total) return false;
         }
+        while (!reply.empty()) {
+            if (out.size() >= next || reply.find(';') == reply.npos) return false;
+            auto item = take(reply, ';');
+            const auto name = take(item, ':');
+            const auto kind = take(item, ':');
+            const auto size = take(item, ':');
+            Entry entry;
+            if (name.empty() || name == "." || name == ".." || name.find('/') != name.npos ||
+                !read_entry(kind, size, item, entry)) return false;
+            entry.name = name;
+            out.emplace_back(std::move(entry));
+        }
+        return out.size() == next;
+    }
+
+    bool list_dir(const std::string& p, std::vector<Entry>& out, std::string& error) {
+        size_t total = 0;
+        const auto prefix = "fs ls " + p + " ";
+        do {
+            const auto r = run_(prefix + std::to_string(out.size()) + " 3600");
+            if (!starts(r, "OK")) { error = r; return false; }
+            if (!parse_page(r, total, out)) {
+                error = "ERR inconsistent_listing";
+                return false;
+            }
+        } while (out.size() < total);
         return true;
     }
 
     // ---- ls ----
-    static std::string colour(const Entry& e, bool on, bool classify) {
-        std::string n = e.name;
-        if (!on) return n + (classify && e.dir ? "/" : "");
-        std::string ext; const auto d = n.rfind('.'); if (d != std::string::npos) { ext = n.substr(d + 1); for (auto& c : ext) c = char(tolower(c)); }
+    static void append_name(std::string& out, const Entry& e, bool colour, bool classify) {
         const char* code = nullptr;
-        if (e.dir) code = "1;34";
-        else if (ext == "bin" || ext == "zip" || ext == "gz" || ext == "tar" || ext == "elf") code = "1;31";
-        else if (ext == "png" || ext == "jpg" || ext == "jpeg" || ext == "bmp" || ext == "gif") code = "1;35";
-        else if (ext == "yaml" || ext == "yml" || ext == "json") code = "36";
-        return code ? std::string("\x1b[") + code + "m" + n + "\x1b[0m" + (classify && e.dir ? "/" : "") : n + (classify && e.dir ? "/" : "");
+        if (colour && e.dir) code = "1;34";
+        else if (colour) {
+            const auto dot = e.name.rfind('.');
+            if (dot != e.name.npos && e.name.size() - dot <= 5) {
+                auto ext = e.name.substr(dot + 1);
+                for (auto& c : ext) c = char(tolower(static_cast<unsigned char>(c)));
+                if (ext == "bin" || ext == "zip" || ext == "gz" || ext == "tar" || ext == "elf") code = "1;31";
+                else if (ext == "png" || ext == "jpg" || ext == "jpeg" || ext == "bmp" || ext == "gif") code = "1;35";
+                else if (ext == "yaml" || ext == "yml" || ext == "json") code = "36";
+            }
+        }
+        if (code) { out += "\x1b["; out += code; out.push_back('m'); }
+        out += e.name;
+        if (code) out += "\x1b[0m";
+        if (classify && e.dir) out.push_back('/');
     }
+
     static size_t visible_len(const Entry& e, bool classify) { return e.name.size() + (classify && e.dir ? 1 : 0); }
     static bool ci_less(const std::string& a, const std::string& b) {
         const size_t n = std::min(a.size(), b.size());
@@ -256,9 +319,10 @@ private:
     std::string render(std::vector<Entry> v, const Args& a, int64_t now) {
         const bool all = a.flags.count('a') || a.flags.count('A');
         if (!all) v.erase(std::remove_if(v.begin(), v.end(), [](const Entry& e) { return !e.name.empty() && e.name[0] == '.'; }), v.end());
+        const bool by_size = a.flags.count('S'), by_time = a.flags.count('t');
         std::stable_sort(v.begin(), v.end(), [&](const Entry& x, const Entry& y) {
-            if (a.flags.count('S')) return x.size != y.size ? x.size > y.size : ci_less(x.name, y.name);
-            if (a.flags.count('t')) return x.mtime != y.mtime ? x.mtime > y.mtime : ci_less(x.name, y.name);
+            if (by_size) return x.size != y.size ? x.size > y.size : ci_less(x.name, y.name);
+            if (by_time) return x.mtime != y.mtime ? x.mtime > y.mtime : ci_less(x.name, y.name);
             return ci_less(x.name, y.name);
         });
         if (a.flags.count('r')) std::reverse(v.begin(), v.end());
@@ -269,19 +333,24 @@ private:
         if (a.flags.count('l')) {
             uint64_t blocks = 0; size_t w = 1;
             std::vector<std::string> sz;
+            sz.reserve(v.size());
             for (const auto& e : v) { blocks += (e.size + 1023) / 1024; sz.push_back(human ? human_size(e.size) : std::to_string(e.size)); w = std::max(w, sz.back().size()); }
             out += "total " + std::to_string(blocks) + "\n";
             for (size_t i = 0; i < v.size(); ++i) {
                 out += v[i].dir ? "drwxr-xr-x " : "-rwxr-xr-x ";
                 out += std::string(w - sz[i].size(), ' ') + sz[i] + " ";
                 out += (v[i].mtime > 0 ? date_text(v[i].mtime, now) : std::string("            ")) + " ";
-                out += colour(v[i], col, cls) + "\n";
+                append_name(out, v[i], col, cls);
+                out.push_back('\n');
             }
             if (!out.empty()) out.pop_back();
             return out;
         }
         if (a.flags.count('1') || v.empty()) {
-            for (const auto& e : v) out += colour(e, col, cls) + "\n";
+            for (const auto& e : v) {
+                append_name(out, e, col, cls);
+                out.push_back('\n');
+            }
             if (!out.empty()) out.pop_back();
             return out;
         }
@@ -290,8 +359,8 @@ private:
         for (size_t r = 0; r < rows; ++r) {
             for (size_t c = 0; c < cols; ++c) {
                 const size_t i = c * rows + r; if (i >= v.size()) break;
-                out += colour(v[i], col, cls);
-                if (c + 1 < cols && (c + 1) * rows + r < v.size()) out += std::string(cw - visible_len(v[i], cls), ' ');
+                append_name(out, v[i], col, cls);
+                if (c + 1 < cols && (c + 1) * rows + r < v.size()) out.append(cw - visible_len(v[i], cls), ' ');
             }
             out += "\n";
         }
@@ -300,30 +369,56 @@ private:
     }
     std::string ls(const Args& a) {
         const int64_t now = static_cast<int64_t>(time(nullptr));
-        std::vector<std::string> paths = a.words; if (paths.empty()) paths.push_back("/");
-        std::string out; int budget = 400; bool first = true;
-        std::function<void(const std::string&, bool)> one = [&](const std::string& raw, bool header) {
-            const std::string p = clean(raw);
-            Entry self; std::string e;
-            if (!stat_of(p, self, &e)) { out += (out.empty() ? "" : "\n") + fail("ls", "cannot access '" + raw + "'", e); return; }
-            std::string block;
+        const bool recursive = a.flags.count('R');
+        const bool header = recursive || a.words.size() > 1;
+        const bool show_hidden = a.flags.count('a') || a.flags.count('A');
+        std::vector<std::string> pending(a.words.rbegin(), a.words.rend());
+        if (pending.empty()) pending.emplace_back("/");
+        std::string out;
+        bool first = true, truncated = false;
+        size_t left = 400;
+        while (!pending.empty() && !limited_) {
+            auto raw = std::move(pending.back());
+            pending.pop_back();
+            const auto path = clean(raw);
+            Entry self;
+            std::string error;
+            if (!stat_of(path, self, &error)) {
+                if (!out.empty()) out.push_back('\n');
+                out += fail("ls", "cannot access '" + raw + "'", error);
+                continue;
+            }
             std::vector<Entry> items;
             if (self.dir && !a.flags.count('d')) {
-                if (!list_dir(p, items, e)) { out += (out.empty() ? "" : "\n") + fail("ls", "cannot open directory '" + raw + "'", e); return; }
-            } else { self.name = a.flags.count('d') || !self.dir ? p : self.name; items.push_back(self); }
-            if (header) block += p + ":\n";
-            const auto body = render(items, a, now);
-            block += body;
-            if (!first) {
-                out += "\n\n";
+                if (!list_dir(path, items, error)) {
+                    if (!out.empty()) out.push_back('\n');
+                    out += fail("ls", "cannot open directory '" + raw + "'", error);
+                    continue;
+                }
+                if (recursive) {
+                    const auto from = pending.size();
+                    for (const auto& item : items) {
+                        if (!item.dir || (!show_hidden && item.name.front() == '.')) continue;
+                        if (!left) { truncated = true; break; }
+                        --left;
+                        pending.push_back(join(path, item.name));
+                    }
+                    // Reverse just this directory's children so pop_back
+                    // preserves the listing's depth-first visitation order.
+                    std::reverse(pending.begin() + from, pending.end());
+                }
+            } else {
+                self.name = path;
+                items.emplace_back(std::move(self));
             }
+            if (!first) out += "\n\n";
             first = false;
-            out += block;
-            if (a.flags.count('R') && self.dir && !a.flags.count('d'))
-                for (const auto& it : items) if (it.dir && budget-- > 0) { out += "\n\n"; first = true; one(join(p, it.name), true); first = false; }
-        };
-        for (const auto& p : paths) one(p, paths.size() > 1 || a.flags.count('R'));
-        if (budget <= 0) out += "\nls: output truncated (more than 400 folders)";
+            if (header) { out += path; out += ":\n"; }
+            auto body = render(std::move(items), a, now);
+            if (out.empty()) out = std::move(body);
+            else out += body;
+        }
+        if (truncated) out += "\nls: output truncated (more than 400 folders)";
         return out;
     }
 
@@ -357,12 +452,28 @@ private:
         Entry e; if (!stat_of(p, e, &error)) return false;
         if (e.dir) { error = "ERR not_a_file"; return false; }
         if (e.size > limit) { too_big = true; return false; }
-        for (uint64_t off = 0; off < e.size;) {
-            const auto r = run_("fs cat " + p + " " + std::to_string(off) + " 1152");
-            if (!starts(r, "OK")) { error = r; return false; }
-            const auto sp = r.find(' ', 3);
-            std::vector<uint8_t> chunk; if (sp == std::string::npos || !SdShell::b64_decode(r.substr(sp + 1), chunk) || chunk.empty()) { error = "ERR base64"; return false; }
-            data.append(chunk.begin(), chunk.end()); off += chunk.size();
+        return read_text(p, 0, size_t(e.size), data, error);
+    }
+
+    // Both cat and the manual reader run on the web task. Keep one bounded
+    // output allocation, and reject replies that fail to advance as declared.
+    bool read_text(const std::string& path, uint64_t start, size_t length, std::string& data, std::string& error) {
+        data.clear();
+        data.reserve(length);
+        const auto prefix = "fs cat " + path + " ";
+        while (data.size() < length) {
+            const size_t want = std::min(length - data.size(), SdShell::max_chunk_bytes);
+            const auto response = run_(prefix + std::to_string(start + data.size()) + " " + std::to_string(want));
+            std::string_view fields(response);
+            if (shell_fields::take(fields, ' ') != "OK") { error = response; return false; }
+            const auto before = data.size();
+            size_t declared = 0;
+            if (!shell_fields::decimal(shell_fields::take(fields, ' '), declared) ||
+                !declared || declared > want || fields.size() != (declared + 2) / 3 * 4 ||
+                !append_transfer_base64(fields, data) || data.size() - before != declared) {
+                error = "ERR base64";
+                return false;
+            }
         }
         return true;
     }
@@ -377,10 +488,11 @@ private:
             if (a.flags.count('n')) {
                 std::string n; unsigned ln = 1; size_t s = 0;
                 while (s < data.size()) { auto nl = data.find('\n', s); const bool last = nl == std::string::npos; if (last) nl = data.size(); char b[16]; snprintf(b, sizeof b, "%6u  ", ln++); n += b + data.substr(s, nl - s) + (last ? "" : "\n"); s = nl + 1; }
-                data = n;
+                data = std::move(n);
             }
             while (!data.empty() && (data.back() == '\n' || data.back() == '\r')) data.pop_back();
-            out += (out.empty() ? "" : "\n") + data;
+            if (out.empty()) out = std::move(data);
+            else { out.push_back('\n'); out += data; }
         }
         return out;
     }
@@ -390,57 +502,120 @@ private:
         for (const auto& w : a.words) { const auto r = run_(prefix + clean(w)); if (!starts(r, "OK")) out += (out.empty() ? "" : "\n") + fail(name, "cannot " + std::string(name) + " '" + w + "'", r); }
         return out;
     }
-    bool remove_tree(const std::string& p, std::string& error, int& budget) {
-        Entry e; if (!stat_of(p, e, &error)) return false;
-        if (e.dir) {
-            std::vector<Entry> items; if (!list_dir(p, items, error)) return false;
-            for (const auto& it : items) { if (--budget < 0) { error = "ERR too_many"; return false; } if (!remove_tree(join(p, it.name), error, budget)) return false; }
-            const auto r = run_("fs rmdir " + p); if (!starts(r, "OK")) { error = r; return false; }
-            return true;
-        }
-        const auto r = run_("fs rm " + p); if (!starts(r, "OK")) { error = r; return false; }
-        return true;
+    // The web task has a small fixed stack. Keep the traversal state on
+    // the heap and consume each listing once, including its type and size.
+    struct Directory {
+        std::string path;
+        std::vector<Entry> children;
+        size_t next = 0;
+    };
+
+    bool apply(const std::string& command, std::string& error) {
+        const auto result = run_(command);
+        if (result == "OK") return true;
+        error = result;
+        return false;
     }
+
+    enum class TreeAction { copy, remove };
+    bool walk_tree(TreeAction action, const std::string& src, const Entry& initial,
+                   const std::string& dst, std::string& error) {
+        if (src == "/" || !SdShell::valid_path(src)) { error = "ERR syntax"; return false; }
+        const bool copy = action == TreeAction::copy;
+        std::vector<Directory> parents;
+        size_t remaining = copy ? 200 : 500;
+        uint64_t bytes = 1u << 20;
+        std::string path = src;
+        const Entry* current = &initial;
+        for (;;) {
+            if (!SdShell::valid_path(path)) { error = "ERR syntax"; return false; }
+            const auto target = copy ? dst + path.substr(src.size()) : std::string{};
+            if (copy && !SdShell::valid_path(target)) { error = "ERR syntax"; return false; }
+            if (current->dir) {
+                Directory dir{std::move(path), {}, 0};
+                if (!list_dir(dir.path, dir.children, error)) return false;
+                // A name outside the shell grammar cannot be safely passed
+                // through a whitespace-delimited command.
+                for (const auto& child : dir.children) {
+                    if (!SdShell::valid_path(join(dir.path, child.name))) { error = "ERR syntax"; return false; }
+                }
+                if (copy && !apply("fs mkdir " + target, error)) return false;
+                parents.emplace_back(std::move(dir));
+            } else if (copy) {
+                if (!remaining) { error = "ERR too_many"; return false; }
+                --remaining;
+                if (!copy_file(path, target, current->size, bytes, error)) return false;
+            } else if (!apply("fs rm " + path, error)) return false;
+
+            // Delete directories in postorder. Never remove a parent after
+            // an incomplete listing, failed child or exhausted call budget.
+            while (!parents.empty() && parents.back().next == parents.back().children.size()) {
+                if (!copy && !apply("fs rmdir " + parents.back().path, error)) return false;
+                parents.pop_back();
+            }
+            if (parents.empty()) return true;
+            if (!copy) {
+                if (!remaining) { error = "ERR too_many"; return false; }
+                --remaining;
+            }
+            auto& parent = parents.back();
+            current = &parent.children[parent.next++];
+            path = join(parent.path, current->name);
+        }
+    }
+
     std::string rm(const Args& a) {
         if (a.words.empty()) return "rm: missing operand";
         const bool rec = a.flags.count('r') || a.flags.count('R'), force = a.flags.count('f');
         std::string out;
         for (const auto& w : a.words) {
             const auto p = clean(w); Entry e; std::string er;
+            if (p == "/") {
+                if (!out.empty()) out += "\n";
+                out += "rm: cannot remove the card root";
+                continue;
+            }
             if (!stat_of(p, e, &er)) { if (!force) out += (out.empty() ? "" : "\n") + fail("rm", "cannot remove '" + w + "'", er); continue; }
             if (e.dir && !rec) { out += (out.empty() ? "" : "\n") + std::string("rm: cannot remove '") + w + "': Is a directory (use -r)"; continue; }
-            int budget = 500; std::string re;
-            if (!remove_tree(p, re, budget)) out += (out.empty() ? "" : "\n") + (re == "ERR too_many" ? "rm: '" + w + "': more than 500 entries; delete in parts" : fail("rm", "cannot remove '" + w + "'", re));
+            std::string re;
+            if (!walk_tree(TreeAction::remove, p, e, {}, re)) out += (out.empty() ? "" : "\n") + (re == "ERR too_many" ? "rm: '" + w + "': more than 500 entries; delete in parts" : fail("rm", "cannot remove '" + w + "'", re));
         }
         return out;
     }
     std::string mv(const Args& a) {
         if (a.words.size() != 2) return "mv: usage: mv SOURCE DEST";
         std::string src = clean(a.words[0]), dst = clean(a.words[1]); Entry d;
-        if (stat_of(dst, d) && d.dir) dst = join(dst, base(src));
+        std::string error;
+        if (stat_of(dst, d, &error)) {
+            if (d.dir) dst = join(dst, base(src));
+        } else if (error != "ERR missing") return fail("mv", dst, error);
         const auto r = run_("fs mv " + src + " " + dst);
         return starts(r, "OK") ? "" : fail("mv", "cannot move '" + a.words[0] + "'", r);
     }
-    bool copy_file(const std::string& src, const std::string& dst, uint64_t& total_budget, std::string& error) {
-        Entry e; if (!stat_of(src, e, &error)) return false;
-        if (e.size > total_budget) { error = "ERR too_large"; return false; }
-        total_budget -= e.size;
+    bool copy_file(const std::string& src, const std::string& dst, uint64_t size,
+                   uint64_t& total_budget, std::string& error) {
+        if (size > total_budget) { error = "ERR too_large"; return false; }
+        total_budget -= size;
+        const auto limit = std::to_string(SdShell::max_copy_bytes);
+        const auto total = std::to_string(size);
+        // Reuse the command buffer to check the exact reply. The runner is
+        // synchronous and no longer borrows the command once it returns.
+        std::string command;
+        command.reserve(11 + src.size() + dst.size() + limit.size() + 2 * total.size());
         uint64_t off = 0;
         do {
-            const auto r = run_("fs cp " + src + " " + dst + " " + std::to_string(off) + " 32768");
+            command.assign("fs cp ").append(src).append(" ").append(dst).append(" ");
+            command.append(std::to_string(off)).append(" ").append(limit).append(" @").append(total);
+            const auto r = run_(command);
             if (!starts(r, "OK")) { error = r; return false; }
-            const auto c = r.find("copied="); const uint64_t n = c == std::string::npos ? 0 : strtoull(r.c_str() + c + 7, nullptr, 10);
-            if (n == 0) break;
-            off += n;
-        } while (off < e.size);
-        return true;
-    }
-    bool copy_tree(const std::string& src, const std::string& dst, uint64_t& budget, int& files, std::string& error) {
-        Entry e; if (!stat_of(src, e, &error)) return false;
-        if (!e.dir) { if (--files < 0) { error = "ERR too_many"; return false; } return copy_file(src, dst, budget, error); }
-        const auto m = run_("fs mkdir " + dst); if (!starts(m, "OK")) { error = m; return false; }
-        std::vector<Entry> items; if (!list_dir(src, items, error)) return false;
-        for (const auto& it : items) if (!copy_tree(join(src, it.name), join(dst, it.name), budget, files, error)) return false;
+            const auto bytes = std::min<uint64_t>(size - off, SdShell::max_copy_bytes);
+            command.assign("OK copied=").append(std::to_string(bytes)).append(" size=").append(total);
+            if (r != command) {
+                error = "ERR incomplete_copy";
+                return false;
+            }
+            off += bytes;
+        } while (off < size);
         return true;
     }
     std::string cp(const Args& a) {
@@ -449,11 +624,14 @@ private:
         Entry s, d; std::string er;
         if (!stat_of(src, s, &er)) return fail("cp", "cannot stat '" + a.words[0] + "'", er);
         if (s.dir && !a.flags.count('r') && !a.flags.count('R')) return "cp: -r not specified; omitting directory '" + a.words[0] + "'";
-        if (stat_of(dst, d) && d.dir) dst = join(dst, base(src));
-        if (src == dst) return "cp: '" + a.words[0] + "' and '" + a.words[1] + "' are the same file";
-        if (s.dir && (dst + "/").rfind(src + "/", 0) == 0) return "cp: cannot copy a directory into itself";
-        uint64_t budget = 1u << 20; int files = 200;
-        if (!copy_tree(src, dst, budget, files, er)) return er == "ERR too_large" || er == "ERR too_many" ? "cp: more than 1 MiB or 200 files; use the Files tab (drag and drop) for big copies" : fail("cp", "cannot copy '" + a.words[0] + "'", er);
+        if (stat_of(dst, d, &er)) {
+            if (d.dir) dst = join(dst, base(src));
+        } else if (er != "ERR missing") return fail("cp", dst, er);
+        if (SdShell::same_path(src, dst)) return "cp: '" + a.words[0] + "' and '" + a.words[1] + "' are the same file";
+        if (s.dir && (src == "/" || (dst.size() > src.size() && dst[src.size()] == '/' &&
+            SdShell::same_path(src, std::string_view(dst).substr(0, src.size())))))
+            return "cp: cannot copy a directory into itself";
+        if (!walk_tree(TreeAction::copy, src, s, dst, er)) return er == "ERR too_large" || er == "ERR too_many" ? "cp: more than 1 MiB or 200 files; use the Files tab (drag and drop) for big copies" : fail("cp", "cannot copy '" + a.words[0] + "'", er);
         return "";
     }
     std::string cksum(const Args& a) {
@@ -470,78 +648,70 @@ private:
     }
 
     // ---- system ----
-    static std::map<std::string, std::string> kv(const std::string& body) {
-        std::map<std::string, std::string> m;
-        for (const auto& w : split(body)) { const auto e = w.find('='); if (e != std::string::npos) m[w.substr(0, e)] = w.substr(e + 1); }
-        return m;
-    }
-    static uint64_t num(const std::map<std::string, std::string>& m, const char* k) { const auto i = m.find(k); return i == m.end() ? 0 : strtoull(i->second.c_str(), nullptr, 10); }
     std::string memory() {
         const auto r = run_("info"); if (!starts(r, "OK")) return fail("free", "", r);
-        const auto m = kv(body_of(r));
+        const shell_fields::MemoryInfo m(r);
         auto row = [&](const char* name, uint64_t free_b, const std::string& extra) { return std::string(name) + human_size(free_b, false) + " free" + extra; };
-        return row("Internal RAM  ", num(m, "int8_free"), "   (lowest ever " + human_size(num(m, "int8_min"), false) + ", largest block " + human_size(num(m, "int8_largest"), false) + ")") +
-               "\n" + row("PSRAM         ", num(m, "ext8_free"), "");
+        return row("Internal RAM  ", m.internal_free, "   (lowest ever " + human_size(m.internal_min, false) + ", largest block " + human_size(m.internal_largest, false) + ")") +
+               "\n" + row("PSRAM         ", m.external_free, "");
     }
     std::string uptime() {
         const auto r = run_("info"); if (!starts(r, "OK")) return fail("uptime", "", r);
-        const uint64_t s = num(kv(body_of(r)), "uptime_us") / 1000000;
+        const uint64_t s = shell_fields::MemoryInfo(r).uptime_us / 1000000;
         char b[64]; snprintf(b, sizeof b, "up %llu:%02llu:%02llu", (unsigned long long)(s / 3600), (unsigned long long)(s / 60 % 60), (unsigned long long)(s % 60));
         return b;
     }
     // ---- manual pages (/data/man/NAME.txt on the card) and per-command usage ----
     struct Doc { const char* name; const char* usage; const char* desc; };
-    static const std::vector<Doc>& doc_list() {
-        static const std::vector<Doc> docs = {
-            {"help", "help [COMMAND]", "list the commands, or show one command's usage"},
-            {"man", "man [SECTION] NAME | man -k WORD | man -l | man NAME --from=OFFSET", "show a manual page from the card"},
-            {"apropos", "apropos WORD", "search manual page descriptions (same as man -k)"},
-            {"ls", "ls [-1alhSrtdFR] [--color] [PATH...]", "list files and folders"},
-            {"df", "df [-h]", "show free space on the card"},
-            {"stat", "stat PATH...", "show size, type and modification date"},
-            {"cat", "cat [-n] FILE...", "show a text file (up to 32 KiB)"},
-            {"mkdir", "mkdir DIR...", "create folders (with parents)"},
-            {"rmdir", "rmdir DIR...", "remove empty folders"},
-            {"rm", "rm [-rf] PATH...", "delete files or folders"},
-            {"mv", "mv SOURCE DEST", "move or rename"},
-            {"cp", "cp [-r] SOURCE DEST", "copy files or folders (up to 1 MiB)"},
-            {"cksum", "cksum FILE...", "print CRC32 and size"},
-            {"put", "put PATH OFFSET BASE64", "upload data (machine form only; use the Files tab)"},
-            {"free", "free [-h]", "show internal RAM and PSRAM free (sizes are always human readable)"},
-            {"uptime", "uptime", "show time since boot"},
-            {"reboot", "reboot", "restart the board"},
-            {"info", "info", "show board and firmware information"},
-            {"health", "health", "show health counters"},
-            {"network", "network", "show Wi-Fi and network state"},
-            {"settings", "settings", "show persisted settings"},
-            {"storage", "storage [status]", "show interface storage, or (status) the screen pack, compiler and checker counters"},
-            {"compile", "compile PATH", "compile one screen now (PATH below data/screens/src/, e.g. cnc/home.yaml)"},
-            {"checked", "checked clear", "forget which screens were checked, so every screen is checked again"},
-            {"hello", "hello", "check the debug link"},
-            {"enable", "enable 0|1", "allow or block simulated input"},
-            {"input", "input KIND...", "send simulated input"},
-            {"snapshot", "snapshot", "capture the display"},
-            {"capture", "capture 0|1", "hold or release the display for a screenshot"},
-            {"bmp", "bmp GENERATION OFFSET COUNT", "read snapshot pixels as BMP data"},
-            {"pixels", "pixels GENERATION OFFSET COUNT", "read snapshot pixels as RGB565 hex"},
-            {"trace", "trace 0|1|navigation", "start or stop the event trace"},
-            {"log", "log CURSOR", "read one trace record"},
-            {"buttons", "buttons", "show button and gesture state"},
-            {"asset-status", "asset-status", "show background asset loading state"},
-            {"scan", "scan", "scan for Wi-Fi networks"},
-            {"stages", "stages", "show how long each boot stage took"},
-            {"netstat", "netstat", "show the lwIP TCP connections the board holds"},
-            {"ota", "ota PATH SHA256", "install firmware from the card"},
-            {"ota-status", "ota-status", "show the firmware update state"},
-            {"ota-reboot", "ota-reboot", "reboot into the new firmware"},
-            {"settime", "settime SECONDS", "set the board clock"},
-            {"close", "close", "close an open upload file"},
-        };
-        return docs;
-    }
-    static const Doc* find_doc(std::string n) {
+    inline static constexpr Doc docs[] = {
+        {"help", "help [COMMAND]", "list the commands, or show one command's usage"},
+        {"man", "man [SECTION] NAME | man -k WORD | man -l | man NAME --from=OFFSET", "show a manual page from the card"},
+        {"apropos", "apropos WORD", "search manual page descriptions (same as man -k)"},
+        {"ls", "ls [-1alhSrtdFR] [--color] [PATH...]", "list files and folders"},
+        {"df", "df [-h]", "show free space on the card"},
+        {"stat", "stat PATH...", "show size, type and modification date"},
+        {"cat", "cat [-n] FILE...", "show a text file (up to 32 KiB)"},
+        {"mkdir", "mkdir DIR...", "create folders (with parents)"},
+        {"rmdir", "rmdir DIR...", "remove empty folders"},
+        {"rm", "rm [-rf] PATH...", "delete files or folders"},
+        {"mv", "mv SOURCE DEST", "move or rename"},
+        {"cp", "cp [-r] SOURCE DEST", "copy files or folders (up to 1 MiB)"},
+        {"cksum", "cksum FILE...", "print CRC32 and size"},
+        {"put", "put PATH OFFSET BASE64", "upload data (machine form only; use the Files tab)"},
+        {"free", "free [-h]", "show internal RAM and PSRAM free (sizes are always human readable)"},
+        {"uptime", "uptime", "show time since boot"},
+        {"reboot", "reboot", "restart the board"},
+        {"info", "info", "show board and firmware information"},
+        {"health", "health", "show health counters"},
+        {"network", "network", "show Wi-Fi and network state"},
+        {"settings", "settings", "show persisted settings"},
+        {"storage", "storage [status]", "show interface storage, or (status) the screen pack, compiler and checker counters"},
+        {"compile", "compile PATH", "compile one screen now (PATH below data/screens/src/, e.g. cnc/home.yaml)"},
+        {"checked", "checked clear", "forget which screens were checked, so every screen is checked again"},
+        {"hello", "hello", "check the debug link"},
+        {"enable", "enable 0|1", "allow or block simulated input"},
+        {"input", "input KIND...", "send simulated input"},
+        {"snapshot", "snapshot", "capture the display"},
+        {"capture", "capture 0|1", "hold or release the display for a screenshot"},
+        {"bmp", "bmp GENERATION OFFSET COUNT", "read snapshot pixels as BMP data"},
+        {"pixels", "pixels GENERATION OFFSET COUNT", "read snapshot pixels as RGB565 hex"},
+        {"trace", "trace 0|1|navigation", "start or stop the event trace"},
+        {"log", "log CURSOR", "read one trace record"},
+        {"buttons", "buttons", "show button and gesture state"},
+        {"asset-status", "asset-status", "show background asset loading state"},
+        {"scan", "scan", "scan for Wi-Fi networks"},
+        {"stages", "stages", "show how long each boot stage took"},
+        {"netstat", "netstat", "show the lwIP TCP connections the board holds"},
+        {"ota", "ota PATH SHA256", "install firmware from the card"},
+        {"ota-status", "ota-status", "show the firmware update state"},
+        {"ota-reboot", "ota-reboot", "reboot into the new firmware"},
+        {"settime", "settime SECONDS", "set the board clock"},
+        {"close", "close", "close an open upload file"},
+    };
+
+    static const Doc* find_doc(std::string_view n) {
         if (n == "dir") n = "ls"; else if (n == "crc") n = "cksum";
-        for (const auto& d : doc_list()) if (n == d.name) return &d;
+        for (const auto& d : docs) if (n == d.name) return &d;
         return nullptr;
     }
     static std::string command_help(const std::string& n) {
@@ -558,15 +728,18 @@ private:
         return n.find("..") == std::string::npos;
     }
     static std::string man_desc(const std::string& text, std::string* full = nullptr) {  // the line after NAME
-        std::istringstream in(text); std::string l; bool seen = false;
-        while (std::getline(in, l)) {
-            while (!l.empty() && (l.back() == '\r' || l.back() == ' ')) l.pop_back();
-            size_t b = l.find_first_not_of(' '); if (b == std::string::npos) continue;
-            l = l.substr(b);
+        bool seen = false;
+        std::string_view remaining(text);
+        while (!remaining.empty()) {
+            auto l = shell_fields::take(remaining, '\n');
+            const auto first = l.find_first_not_of(' ');
+            const auto last = l.find_last_not_of(" \r");
+            if (last == l.npos || first > last) continue;
+            l = l.substr(first, last - first + 1);
             if (!seen) { seen = l == "NAME"; continue; }
             if (full) *full = l;
             const auto d = l.find(" - ");
-            return d == std::string::npos ? l : l.substr(d + 3);
+            return std::string(d == l.npos ? l : l.substr(d + 3));
         }
         if (full) full->clear();
         return "";
@@ -583,7 +756,7 @@ private:
         for (; i < names.size() && read < cap; ++i, ++read) {
             const auto r = run_("fs cat /data/man/" + names[i] + ".txt 0 512");
             std::string head, full;
-            if (starts(r, "OK")) { const auto sp = r.find(' ', 3); std::vector<uint8_t> c; if (sp != std::string::npos && SdShell::b64_decode(r.substr(sp + 1), c)) head.assign(c.begin(), c.end()); }
+            if (starts(r, "OK")) { const auto sp = r.find(' ', 3); if (sp != std::string::npos) decode_transfer_base64(std::string_view(r).substr(sp + 1), head); }
             const std::string d = man_desc(head, &full);
             if (!needles.empty()) {
                 std::string hay = names[i] + " " + full; for (auto& c : hay) c = char(tolower((unsigned char)c));
@@ -626,24 +799,21 @@ private:
         if (!stat_of(path, e, &er)) return er == "ERR missing" ? "No manual entry for " + name + "\n(is /data/man on the card? try: man -l)" : fail("man", name, er);
         if (e.dir) return "No manual entry for " + name + "\n(is /data/man on the card? try: man -l)";
         if (from > 0 && from >= e.size) return "man: " + name + ": offset " + std::to_string(from) + " is past the end (" + std::to_string(e.size) + " bytes)";
-        std::string data; uint64_t off = from;
-        while (off < e.size && data.size() < man_page_bytes) {
-            const auto len = std::min<uint64_t>(1152, man_page_bytes - data.size());
-            const auto r = run_("fs cat " + path + " " + std::to_string(off) + " " + std::to_string(len));
-            if (!starts(r, "OK")) { if (data.empty()) return fail("man", name, r); break; }
-            const auto sp = r.find(' ', 3);
-            std::vector<uint8_t> chunk; if (sp == std::string::npos || !SdShell::b64_decode(r.substr(sp + 1), chunk) || chunk.empty()) { if (data.empty()) return fail("man", name, "ERR base64"); break; }
-            data.append(chunk.begin(), chunk.end()); off += chunk.size();
-        }
-        data.erase(std::remove(data.begin(), data.end(), '\r'), data.end());
+        std::string data;
+        const size_t count = size_t(std::min<uint64_t>(man_page_bytes, e.size - from));
+        if (!read_text(path, from, count, data, er)) return fail("man", name, er);
+        // --from is a file byte offset. Removing CR before choosing a line
+        // boundary made the next page repeat text from CRLF documents.
         std::string foot;
         if (!machine && from + data.size() < e.size) {
             const auto nl = data.rfind('\n');
             if (nl != std::string::npos) data.resize(nl + 1);
             foot = "\n-- more: man " + name + " --from=" + std::to_string(from + data.size()) + " (" + std::to_string(e.size) + " bytes in all) --";
         }
+        data.erase(std::remove(data.begin(), data.end(), '\r'), data.end());
         if (!machine) while (!data.empty() && data.back() == '\n') data.pop_back();
-        return data + foot;
+        data += foot;
+        return data;
     }
     std::string help() {
         return "File commands (paths start with /, flags work like the real tools):\n"

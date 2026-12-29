@@ -248,6 +248,20 @@ std::string join_list(const std::vector<std::string>& v){std::string out;for(con
 ScreenDefinition decode_ok(const std::string& children,const MapRegistry& registry,const Limits& limits,const std::string& extra=""){auto r=decode_children(children,registry,limits,extra);if(!r.ok)throw std::runtime_error(r.error.code+": "+r.error.message);return std::move(r.value);}
 std::string run_wave6_expander_checks(){
  const Limits limits;const MapRegistry registry=wave6_registry();
+ {
+  const auto screen=require(parse_json_text(R"({
+   "schema_version":"0.1","id":"observations","state_defaults":{"stale":false},
+   "root":{"id":"root","kind":"container","children":[
+    {"id":"position_stale","kind":"banner","text":"Position is stale",
+     "a11y":{"label":"Position is stale"},"visible_when":"screen.stale"}
+   ]}})"),"axis warning fixture");
+  const auto decoded=require(decode_screen_value(screen,limits,&generated_component_registry()),"axis warning");
+  const auto* warning=find_node(decoded.root,"position_stale");
+  check(warning && warning->visible_when=="screen.stale","short display lost its stale condition");
+  const auto& visible=warning->bindings.at("visible");
+  check(visible.find("screen.stale")!=std::string::npos && visible.find("dismissed")!=std::string::npos &&
+        visible.find("&&")!=std::string::npos,"banner must require stale position and no dismissal");
+ }
  auto expect=[](bool condition,const std::string& what)->std::string{return condition?"":"wave6 expander: "+what;};
  std::string problem;
  {auto s=decode_ok(R"({"id":"b","kind":"bars","n":4})",registry,limits);problem=expect(join_list(texts_of(s,"b"))=="1|11|21|31","count loop texts "+join_list(texts_of(s,"b")));if(!problem.empty())return problem;}

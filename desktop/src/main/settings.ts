@@ -40,12 +40,17 @@ export function sanitize(input: Partial<DesktopSettings>, base: DesktopSettings)
 /** JSON settings file with debounced atomic writes and change listeners. */
 export class SettingsStore {
  private data: DesktopSettings = { ...DEFAULT_SETTINGS };
+ private saved?: string;
  private readonly file = join(app.getPath('userData'), 'desktop-settings.json');
  private timer: ReturnType<typeof setTimeout> | undefined;
  private readonly listeners = new Set<(settings: DesktopSettings, previous: DesktopSettings) => void>();
 
  constructor() {
-  try { this.data = sanitize(JSON.parse(readFileSync(this.file, 'utf8')) as Partial<DesktopSettings>, DEFAULT_SETTINGS); } catch { /* first run or unreadable file: defaults */ }
+  try {
+   const stored = JSON.parse(readFileSync(this.file, 'utf8')) as Partial<DesktopSettings>;
+   this.data = sanitize(stored, DEFAULT_SETTINGS);
+   this.saved = JSON.stringify(stored, null, 1);
+  } catch { /* first run or unreadable file: defaults */ }
  }
  get(): DesktopSettings { return this.data; }
  set(patch: Partial<DesktopSettings>): DesktopSettings {
@@ -56,12 +61,20 @@ export class SettingsStore {
   this.schedule();
   return this.data;
  }
- reset(): DesktopSettings { const keep = { serial_known: this.data.serial_known }; this.data = { ...DEFAULT_SETTINGS }; return this.set({ ...keep, position: null }); }
+ reset(): DesktopSettings { return this.set({ ...DEFAULT_SETTINGS, serial_known: this.data.serial_known }); }
  onChange(listener: (settings: DesktopSettings, previous: DesktopSettings) => void): void { this.listeners.add(listener); }
  flush(): void {
   if (this.timer) clearTimeout(this.timer);
   this.timer = undefined;
-  try { mkdirSync(app.getPath('userData'), { recursive: true }); const temp = `${this.file}.tmp`; writeFileSync(temp, JSON.stringify(this.data, null, 1)); renameSync(temp, this.file); } catch (error) { console.error('Could not save desktop settings', error); }
+  try {
+   const next = JSON.stringify(this.data, null, 1);
+   if (next === this.saved) return;
+   mkdirSync(app.getPath('userData'), { recursive: true });
+   const temp = `${this.file}.tmp`;
+   writeFileSync(temp, next);
+   renameSync(temp, this.file);
+   this.saved = next;
+  } catch (error) { console.error('Could not save desktop settings', error); }
  }
  private schedule(): void { if (this.timer) clearTimeout(this.timer); this.timer = setTimeout(() => this.flush(), 400); }
 }

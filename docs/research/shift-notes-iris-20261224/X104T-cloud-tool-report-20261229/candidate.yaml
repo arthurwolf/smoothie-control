@@ -1,0 +1,3286 @@
+# --- screen notes ---
+# description: "Choose the active tool (T0 to T3) and see which one is reported."
+# paths:
+#   - "Lathe: Lathe operating modes > [Prepare] Turning preparation > [Tool selection] Tool selection"
+#   - "CNC: CNC operating modes > [Files] Files > [Review] Review job > [Tool selection] Tool selection"
+#   - "CNC: CNC operating modes > [Settings] Settings and information > [Tools and coordinates] Tools and coordinates > [Tool selection] Tool selection"
+# --- end screen notes ---
+# Edit this YAML directly, including individual size variants.
+schema_version: "0.1"
+id: "machine-v1-motion-tools"
+title: "Tool selection"
+session_defaults:
+  jog_step: 0.1
+  job_path: ""
+  tool_selection_delivery: ""
+root:
+  kind: "container"
+  children:
+    -
+      kind: "container"
+      children:
+        -
+          kind: "icon"
+          asset: "shared/icons/tools.png"
+          layout:
+            width: 24
+            height: 24
+            shrink: 0
+          style:
+            foreground: "accent"
+            background: "transparent"
+          a11y:
+            label: "Tool selection"
+          id: "n3"
+        -
+          kind: "text"
+          text: "Tool selection"
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 1
+            min_width: 0
+          style:
+            text_role: "section"
+            foreground: "foreground"
+            background: "transparent"
+          max_lines: 2
+          overflow: "ellipsis"
+          id: "n4"
+      layout:
+        direction: "row"
+        align: "center"
+        justify: "center"
+        gap: 6
+        height: "auto"
+        shrink: 0
+        min_height: 34
+        padding:
+          top: 0
+          right: 8
+          bottom: 0
+          left: 8
+      style:
+        background: "transparent"
+      id: "n2"
+    -
+      kind: "text"
+      text: ""
+      wrap: "word"
+      layout:
+        height: "auto"
+        shrink: 0
+      style:
+        text_role: "caption"
+        foreground: "foreground"
+        background: "transparent"
+      bindings:
+        text: >-
+          session.tool_selection_delivery == "pending" ? "Request pending." :
+          session.tool_selection_delivery == "acknowledged" ? "Request accepted"
+          : session.tool_selection_delivery == "not_sent" ? "Request not sent" :
+          session.tool_selection_delivery == "uncertain" ? "Delivery not
+          confirmed" : ""
+      visible_when: "(session.tool_selection_delivery ?? \"\") != \"\""
+      id: "n5"
+    -
+      kind: "container"
+      children:
+        -
+          kind: "text"
+          text: "Current tool unavailable"
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            text_role: "section"
+            foreground: "foreground"
+            background: "transparent"
+          bindings:
+            text: >-
+              ((machine.connection_state == "connected" &&
+              (machine.tool.validity ?? "") == "known" && (machine.tool.value ??
+              -1) >= 0 && (machine.tool.unit ?? "") == "index" && floor(machine.tool.value) == machine.tool.value) ?? false) ? concat("Controller reports T",
+              text(machine.tool.value)) : "Current tool unavailable"
+          id: "n7"
+          text_align: "center"
+        -
+          kind: "text"
+          id: "tool_stale"
+          wrap: "word"
+          text_align: "center"
+          text: "Stale tool report"
+          style: {text_role: "caption", foreground: "foreground", background: "transparent"}
+          layout: {height: "auto", shrink: 0}
+          visible_when: '(machine.tool.validity ?? "") == "stale"'
+        -
+          kind: "empty_state"
+          id: "tool_empty"
+          size: "small"
+          bindings:
+            title: >-
+              (machine.interface_profile.status ?? "") == "ready" ? "No tools configured" :
+              (machine.interface_profile.status ?? "") == "loading" ? "Reading configuration…" :
+              (machine.interface_profile.status ?? "") == "error" ? "Cannot read configuration" :
+              "Tool list unavailable"
+          layout: {padding: 4, shrink: 0}
+          visible_when: '(len(machine.devices.tool) ?? 0) == 0'
+        -
+          kind: "alert"
+          tone: "warning"
+          size: "small"
+          dismiss_key: "tool_notice_dismissed"
+          id: "n8"
+          layout: {height: "auto", shrink: 0}
+          visible_when: '(len(machine.devices.tool) ?? 0) > 0'
+          bindings:
+            text: >-
+              (machine.timestamp ?? 0) <= 0 ? "No status yet" :
+              (machine.capabilities.tool ?? false) != true ?
+                ((machine.interface_profile.status ?? "") == "loading" ? "Reading configuration…" :
+                 (machine.interface_profile.status ?? "") == "error" ? "Cannot read configuration" :
+                 (machine.capabilities.tool ?? null) == null ? "Tool selection support unreported" : "Tool selection unavailable on this controller") :
+              (machine.job.state ?? "") == "paused" ? "Job paused" :
+              (machine.job.state ?? "") == "suspended" ? "Job suspended" :
+              (machine.machine_state ?? "") != "Idle" ? "Wait for Idle" :
+              (machine.job.state ?? "") == "running" || (machine.job.state ?? "") == "starting" ||
+              (machine.job.state ?? "") == "pause_requested" || (machine.job.state ?? "") == "resume_requested" ||
+              (machine.job.state ?? "") == "cancelling" ? "Job still active" :
+              (len(machine.devices.tool) ?? 0) == 1 && machine.connection_state == "connected" &&
+              (machine.tool.validity ?? "") == "known" && (machine.tool.value ?? -1) == 0 ?
+              "Tool already selected" : "Selection may move the machine"
+        -
+          kind: "container"
+          visible_when: '(len(machine.devices.tool) ?? 0) > 0'
+          id: "tool_buttons"
+          children:
+            -
+              kind: "button"
+              text: "Tool"
+              layout:
+                height: 48
+                shrink: 0
+                grow: 1
+                basis: 72
+                min_width: 56
+              style:
+                text_role: "button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                label: "Select tool $index"
+                disabled_reason: >-
+                  Requires the appropriate observed state, connection,
+                  capability and host authorization.
+              events:
+                activate:
+                  -
+                    kind: "machine_request"
+                    intent:
+                      kind: "set_tool"
+                      tool: "$number"
+              enabled_when: >-
+                (((machine.machine_state == "Idle" && (machine.timestamp ?? 0) >
+                0 && (machine.job.state ?? "") != "running" &&
+                (machine.job.state ?? "") != "starting" && (machine.job.state ??
+                "") != "pause_requested" && (machine.job.state ?? "") !=
+                "resume_requested" && (machine.job.state ?? "") != "cancelling"
+                && (machine.job.state ?? "") != "suspended" &&
+                (machine.job.state ?? "") != "paused") &&
+                machine.capabilities.tool == true) &&
+                (session.tool_selection_delivery ?? "") != "pending") &&
+                !((machine.connection_state == "connected" &&
+                machine.tool.validity == "known" && (machine.tool.value ?? -1)
+                >= 0) && machine.tool.value == $item.value)
+              id: "select_tool"
+              bindings:
+                text: "$item.label"
+              repeat:
+                items: "machine.devices.tool"
+                max: 16
+          layout:
+            direction: "row"
+            wrap: true
+            gap: 6
+            shrink: 0
+          style:
+            background: "transparent"
+        -
+          kind: "container"
+          visible_when: '(len(machine.devices.tool) ?? 0) > 0'
+          children:
+            -
+              kind: "button"
+              text: "T0 details"
+              layout:
+                height: 48
+                shrink: 0
+                grow: 1
+                basis: 72
+                min_width: 56
+              style:
+                text_role: "button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                label: "Tool 0 details"
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/motion/tool-detail.yaml"
+                    mode: "push"
+                    arguments:
+                      tool: "0"
+              visible_when: "(len(machine.devices.tool) ?? 0) > 0"
+              id: "n12"
+              text_align: "start"
+              asset: "shared/icons/tool.png"
+            -
+              kind: "button"
+              text: "T1 details"
+              layout:
+                height: 48
+                shrink: 0
+                grow: 1
+                basis: 72
+                min_width: 56
+              style:
+                text_role: "button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                label: "Tool 1 details"
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/motion/tool-detail.yaml"
+                    mode: "push"
+                    arguments:
+                      tool: "1"
+              visible_when: "(len(machine.devices.tool) ?? 0) > 1"
+              id: "n13"
+              text_align: "start"
+              asset: "shared/icons/tool.png"
+            -
+              kind: "button"
+              text: "T2 details"
+              layout:
+                height: 48
+                shrink: 0
+                grow: 1
+                basis: 72
+                min_width: 56
+              style:
+                text_role: "button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                label: "Tool 2 details"
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/motion/tool-detail.yaml"
+                    mode: "push"
+                    arguments:
+                      tool: "2"
+              visible_when: "(len(machine.devices.tool) ?? 0) > 2"
+              id: "n14"
+              text_align: "start"
+              asset: "shared/icons/tool.png"
+            -
+              kind: "button"
+              text: "T3 details"
+              layout:
+                height: 48
+                shrink: 0
+                grow: 1
+                basis: 72
+                min_width: 56
+              style:
+                text_role: "button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                label: "Tool 3 details"
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/motion/tool-detail.yaml"
+                    mode: "push"
+                    arguments:
+                      tool: "3"
+              visible_when: "(len(machine.devices.tool) ?? 0) > 3"
+              id: "n15"
+              text_align: "start"
+              asset: "shared/icons/tool.png"
+          layout:
+            direction: "row"
+            wrap: true
+            gap: 6
+            shrink: 0
+          id: "n11"
+          style:
+            background: "transparent"
+      layout:
+        gap: 12
+        grow: 1
+        basis: 0
+        overflow: "scroll"
+      style:
+        background: "transparent"
+      id: "n6"
+    -
+      kind: "container"
+      children:
+        -
+          kind: "button"
+          text: "Back"
+          layout:
+            height: 40
+            shrink: 0
+            grow: 1
+            basis: 0
+          style:
+            text_role: "button"
+            background: "raised"
+            foreground: "foreground"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "back"
+          id: "n21"
+          asset: "shared/icons/arrow-left.png"
+        -
+          kind: "button"
+          text: "Stop"
+          layout:
+            height: 40
+            shrink: 0
+            grow: 1
+            basis: 0
+          style:
+            text_role: "button"
+            background: "danger_surface"
+            foreground: "error"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "navigate"
+                target: "shared/machine-v1/common/stop.yaml"
+                mode: "push"
+          id: "n22"
+          asset: "shared/icons/player-stop.png"
+      layout:
+        direction: "row"
+        gap: 6
+        shrink: 0
+        height: 40
+      style:
+        background: "transparent"
+      id: "n20"
+  layout:
+    width:
+      percent: 100
+    height:
+      percent: 100
+    gap: 3
+    padding: 8
+  style:
+    background: "background"
+  id: "n1"
+variants:
+  -
+    shape: "rect"
+    min_width: 700
+    min_height: 400
+    priority: 9
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/tools.png"
+              layout:
+                width: 34
+                height: 34
+                shrink: 0
+              style:
+                foreground: "accent"
+                background: "transparent"
+              a11y:
+                label: "Tool selection"
+              id: "n3"
+            -
+              kind: "text"
+              text: "Tool selection"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 1
+                min_width: 0
+              style:
+                text_role: "medium_section"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 2
+              overflow: "ellipsis"
+              id: "n4"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 8
+            height: "auto"
+            shrink: 0
+            min_height: 48
+            padding:
+              top: 0
+              right: 8
+              bottom: 0
+              left: 8
+          style:
+            background: "transparent"
+          id: "n2"
+        -
+          kind: "text"
+          text: ""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            text_role: "medium_caption"
+            foreground: "foreground"
+            background: "transparent"
+          bindings:
+            text: >-
+              session.tool_selection_delivery == "pending" ? "Request pending."
+              : session.tool_selection_delivery == "acknowledged" ? "Request
+              accepted" : session.tool_selection_delivery == "not_sent" ?
+              "Request not sent" : session.tool_selection_delivery ==
+              "uncertain" ? "Delivery not confirmed" : ""
+          visible_when: "(session.tool_selection_delivery ?? \"\") != \"\""
+          id: "n5"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "text"
+              text: "Current tool unavailable"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "medium_body"
+                foreground: "foreground"
+                background: "transparent"
+              bindings:
+                text: >-
+                  ((machine.connection_state == "connected" &&
+                  (machine.tool.validity ?? "") == "known" &&
+                  (machine.tool.value ?? -1) >= 0 && (machine.tool.unit ?? "") == "index" && floor(machine.tool.value) == machine.tool.value) ?? false) ?
+                  concat("Controller reports T", text(machine.tool.value)) :
+                  "Current tool unavailable"
+              id: "n7"
+              text_align: "center"
+            -
+              kind: "text"
+              id: "tool_stale"
+              wrap: "word"
+              text_align: "center"
+              text: "Stale tool report"
+              style: {text_role: "caption", foreground: "foreground", background: "transparent"}
+              layout: {height: "auto", shrink: 0}
+              visible_when: '(machine.tool.validity ?? "") == "stale"'
+            -
+              kind: "empty_state"
+              id: "tool_empty"
+              size: "small"
+              bindings:
+                title: >-
+                  (machine.interface_profile.status ?? "") == "ready" ? "No tools configured" :
+                  (machine.interface_profile.status ?? "") == "loading" ? "Reading configuration…" :
+                  (machine.interface_profile.status ?? "") == "error" ? "Cannot read configuration" :
+                  "Tool list unavailable"
+              layout: {padding: 4, shrink: 0}
+              visible_when: '(len(machine.devices.tool) ?? 0) == 0'
+            -
+              kind: "alert"
+              tone: "warning"
+              size: "small"
+              dismiss_key: "tool_notice_dismissed"
+              id: "n8"
+              layout: {height: "auto", shrink: 0}
+              visible_when: '(len(machine.devices.tool) ?? 0) > 0'
+              bindings:
+                text: >-
+                  (machine.timestamp ?? 0) <= 0 ? "No status yet" :
+                  (machine.capabilities.tool ?? false) != true ?
+                    ((machine.interface_profile.status ?? "") == "loading" ? "Reading configuration…" :
+                     (machine.interface_profile.status ?? "") == "error" ? "Cannot read configuration" :
+                     (machine.capabilities.tool ?? null) == null ? "Tool selection support unreported" : "Tool selection unavailable on this controller") :
+                  (machine.job.state ?? "") == "paused" ? "Job paused" :
+                  (machine.job.state ?? "") == "suspended" ? "Job suspended" :
+                  (machine.machine_state ?? "") != "Idle" ? "Wait for Idle" :
+                  (machine.job.state ?? "") == "running" || (machine.job.state ?? "") == "starting" ||
+                  (machine.job.state ?? "") == "pause_requested" || (machine.job.state ?? "") == "resume_requested" ||
+                  (machine.job.state ?? "") == "cancelling" ? "Job still active" :
+                  (len(machine.devices.tool) ?? 0) == 1 && machine.connection_state == "connected" &&
+                  (machine.tool.validity ?? "") == "known" && (machine.tool.value ?? -1) == 0 ?
+                  "Tool already selected" : "Selection may move the machine"
+            -
+              kind: "container"
+              visible_when: '(len(machine.devices.tool) ?? 0) > 0'
+              id: "tool_buttons"
+              children:
+                -
+                  kind: "button"
+                  text: "Tool"
+                  layout:
+                    height: 67
+                    shrink: 0
+                    grow: 1
+                    basis: 101
+                    min_width: 78
+                  style:
+                    text_role: "medium_button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 11
+                  a11y:
+                    label: "Select tool $index"
+                    disabled_reason: >-
+                      Requires the appropriate observed state, connection,
+                      capability and host authorization.
+                  events:
+                    activate:
+                      -
+                        kind: "machine_request"
+                        intent:
+                          kind: "set_tool"
+                          tool: "$number"
+                  enabled_when: >-
+                    (((machine.machine_state == "Idle" && (machine.timestamp ??
+                    0) > 0 && (machine.job.state ?? "") != "running" &&
+                    (machine.job.state ?? "") != "starting" &&
+                    (machine.job.state ?? "") != "pause_requested" &&
+                    (machine.job.state ?? "") != "resume_requested" &&
+                    (machine.job.state ?? "") != "cancelling" &&
+                    (machine.job.state ?? "") != "suspended" &&
+                    (machine.job.state ?? "") != "paused") &&
+                    machine.capabilities.tool == true) &&
+                    (session.tool_selection_delivery ?? "") != "pending") &&
+                    !((machine.connection_state == "connected" &&
+                    machine.tool.validity == "known" && (machine.tool.value ??
+                    -1) >= 0) && machine.tool.value == $item.value)
+                  id: "select_tool"
+                  bindings:
+                    text: "$item.label"
+                  repeat:
+                    items: "machine.devices.tool"
+                    max: 16
+              layout:
+                direction: "row"
+                wrap: true
+                gap: 8
+                shrink: 0
+              style:
+                background: "transparent"
+            -
+              kind: "container"
+              visible_when: '(len(machine.devices.tool) ?? 0) > 0'
+              children:
+                -
+                  kind: "button"
+                  text: "T0 details"
+                  layout:
+                    height: 67
+                    shrink: 0
+                    grow: 1
+                    basis: 101
+                    min_width: 78
+                  style:
+                    text_role: "medium_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 11
+                  a11y:
+                    label: "Tool 0 details"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/motion/tool-detail.yaml"
+                        mode: "push"
+                        arguments:
+                          tool: "0"
+                  visible_when: "(len(machine.devices.tool) ?? 0) > 0"
+                  id: "n12"
+                  text_align: "start"
+                  asset: "shared/icons/tool.png"
+                -
+                  kind: "button"
+                  text: "T1 details"
+                  layout:
+                    height: 67
+                    shrink: 0
+                    grow: 1
+                    basis: 101
+                    min_width: 78
+                  style:
+                    text_role: "medium_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 11
+                  a11y:
+                    label: "Tool 1 details"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/motion/tool-detail.yaml"
+                        mode: "push"
+                        arguments:
+                          tool: "1"
+                  visible_when: "(len(machine.devices.tool) ?? 0) > 1"
+                  id: "n13"
+                  text_align: "start"
+                  asset: "shared/icons/tool.png"
+                -
+                  kind: "button"
+                  text: "T2 details"
+                  layout:
+                    height: 67
+                    shrink: 0
+                    grow: 1
+                    basis: 101
+                    min_width: 78
+                  style:
+                    text_role: "medium_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 11
+                  a11y:
+                    label: "Tool 2 details"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/motion/tool-detail.yaml"
+                        mode: "push"
+                        arguments:
+                          tool: "2"
+                  visible_when: "(len(machine.devices.tool) ?? 0) > 2"
+                  id: "n14"
+                  text_align: "start"
+                  asset: "shared/icons/tool.png"
+                -
+                  kind: "button"
+                  text: "T3 details"
+                  layout:
+                    height: 67
+                    shrink: 0
+                    grow: 1
+                    basis: 101
+                    min_width: 78
+                  style:
+                    text_role: "medium_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 11
+                  a11y:
+                    label: "Tool 3 details"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/motion/tool-detail.yaml"
+                        mode: "push"
+                        arguments:
+                          tool: "3"
+                  visible_when: "(len(machine.devices.tool) ?? 0) > 3"
+                  id: "n15"
+                  text_align: "start"
+                  asset: "shared/icons/tool.png"
+              layout:
+                direction: "row"
+                wrap: true
+                gap: 8
+                shrink: 0
+              id: "n11"
+              style:
+                background: "transparent"
+          layout:
+            gap: 17
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n6"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 56
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "medium_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 11
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n21"
+              asset: "shared/icons/arrow-left.png"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 56
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "medium_button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 11
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/common/stop.yaml"
+                    mode: "push"
+              id: "n22"
+              asset: "shared/icons/player-stop.png"
+          layout:
+            direction: "row"
+            gap: 8
+            shrink: 0
+            height: 56
+          style:
+            background: "transparent"
+          id: "n20"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 4
+        padding: 11
+      style:
+        background: "background"
+      id: "n1"
+  -
+    max_width: 319
+    priority: 10
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "text"
+              text: "Tool selection"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 1
+                min_width: 0
+              style:
+                text_role: "tiny_title"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 2
+              overflow: "ellipsis"
+              id: "n4"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 6
+            height: "auto"
+            shrink: 0
+            min_height: 20
+            padding:
+              top: 0
+              right: 8
+              bottom: 0
+              left: 8
+          style:
+            background: "transparent"
+          id: "n2"
+        -
+          kind: "text"
+          text: ""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            text_role: "caption"
+            foreground: "foreground"
+            background: "transparent"
+          bindings:
+            text: >-
+              session.tool_selection_delivery == "pending" ? "Request pending."
+              : session.tool_selection_delivery == "acknowledged" ? "Request
+              accepted" : session.tool_selection_delivery == "not_sent" ?
+              "Request not sent" : session.tool_selection_delivery ==
+              "uncertain" ? "Delivery not confirmed" : ""
+          visible_when: "(session.tool_selection_delivery ?? \"\") != \"\""
+          id: "n5"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "text"
+              text: "Current tool unavailable"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "body"
+                foreground: "foreground"
+                background: "transparent"
+              bindings:
+                text: >-
+                  ((machine.connection_state == "connected" &&
+                  (machine.tool.validity ?? "") == "known" &&
+                  (machine.tool.value ?? -1) >= 0 && (machine.tool.unit ?? "") == "index" && floor(machine.tool.value) == machine.tool.value) ?? false) ?
+                  concat("Controller reports T", text(machine.tool.value)) :
+                  "Current tool unavailable"
+              id: "n7"
+              text_align: "center"
+            -
+              kind: "text"
+              id: "tool_stale"
+              wrap: "word"
+              text_align: "center"
+              text: "Stale tool report"
+              style: {text_role: "caption", foreground: "foreground", background: "transparent"}
+              layout: {height: "auto", shrink: 0}
+              visible_when: '(machine.tool.validity ?? "") == "stale"'
+            -
+              kind: "empty_state"
+              id: "tool_empty"
+              size: "small"
+              bindings:
+                title: >-
+                  (machine.interface_profile.status ?? "") == "ready" ? "No tools configured" :
+                  (machine.interface_profile.status ?? "") == "loading" ? "Reading configuration…" :
+                  (machine.interface_profile.status ?? "") == "error" ? "Cannot read configuration" :
+                  "Tool list unavailable"
+              layout: {padding: 4, shrink: 0}
+              visible_when: '(len(machine.devices.tool) ?? 0) == 0'
+            -
+              kind: "text"
+              wrap: "word"
+              text_align: "center"
+              style: {text_role: "caption", foreground: "foreground", background: "transparent"}
+              id: "n8"
+              layout: {height: "auto", shrink: 0}
+              visible_when: '(len(machine.devices.tool) ?? 0) > 0'
+              bindings:
+                text: >-
+                  (machine.timestamp ?? 0) <= 0 ? "No status yet" :
+                  (machine.capabilities.tool ?? false) != true ?
+                    ((machine.interface_profile.status ?? "") == "loading" ? "Reading configuration…" :
+                     (machine.interface_profile.status ?? "") == "error" ? "Cannot read configuration" :
+                     (machine.capabilities.tool ?? null) == null ? "Tool selection support unreported" : "Tool selection unavailable on this controller") :
+                  (machine.job.state ?? "") == "paused" ? "Job paused" :
+                  (machine.job.state ?? "") == "suspended" ? "Job suspended" :
+                  (machine.machine_state ?? "") != "Idle" ? "Wait for Idle" :
+                  (machine.job.state ?? "") == "running" || (machine.job.state ?? "") == "starting" ||
+                  (machine.job.state ?? "") == "pause_requested" || (machine.job.state ?? "") == "resume_requested" ||
+                  (machine.job.state ?? "") == "cancelling" ? "Job still active" :
+                  (len(machine.devices.tool) ?? 0) == 1 && machine.connection_state == "connected" &&
+                  (machine.tool.validity ?? "") == "known" && (machine.tool.value ?? -1) == 0 ?
+                  "Tool already selected" : "Selection may move the machine"
+            -
+              kind: "container"
+              visible_when: '(len(machine.devices.tool) ?? 0) > 0'
+              id: "tool_buttons"
+              children:
+                -
+                  kind: "button"
+                  text: "Tool"
+                  layout:
+                    height: 44
+                    shrink: 0
+                    grow: 1
+                    basis: 72
+                    min_width: 56
+                  style:
+                    text_role: "tiny_button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    label: "Select tool $index"
+                    disabled_reason: >-
+                      Requires the appropriate observed state, connection,
+                      capability and host authorization.
+                  events:
+                    activate:
+                      -
+                        kind: "machine_request"
+                        intent:
+                          kind: "set_tool"
+                          tool: "$number"
+                  enabled_when: >-
+                    (((machine.machine_state == "Idle" && (machine.timestamp ??
+                    0) > 0 && (machine.job.state ?? "") != "running" &&
+                    (machine.job.state ?? "") != "starting" &&
+                    (machine.job.state ?? "") != "pause_requested" &&
+                    (machine.job.state ?? "") != "resume_requested" &&
+                    (machine.job.state ?? "") != "cancelling" &&
+                    (machine.job.state ?? "") != "suspended" &&
+                    (machine.job.state ?? "") != "paused") &&
+                    machine.capabilities.tool == true) &&
+                    (session.tool_selection_delivery ?? "") != "pending") &&
+                    !((machine.connection_state == "connected" &&
+                    machine.tool.validity == "known" && (machine.tool.value ??
+                    -1) >= 0) && machine.tool.value == $item.value)
+                  id: "select_tool"
+                  bindings:
+                    text: "$item.label"
+                  repeat:
+                    items: "machine.devices.tool"
+                    max: 16
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+              layout:
+                direction: "row"
+                wrap: true
+                gap: 6
+                shrink: 0
+              style:
+                background: "transparent"
+            -
+              kind: "container"
+              visible_when: '(len(machine.devices.tool) ?? 0) > 0'
+              children:
+                -
+                  kind: "button"
+                  text: "T0 details"
+                  layout:
+                    height: 28
+                    shrink: 0
+                    grow: 1
+                    basis: 72
+                    min_width: 56
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    label: "Tool 0 details"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/motion/tool-detail.yaml"
+                        mode: "push"
+                        arguments:
+                          tool: "0"
+                  visible_when: "(len(machine.devices.tool) ?? 0) > 0"
+                  id: "n12"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/tool.png"
+                -
+                  kind: "button"
+                  text: "T1 details"
+                  layout:
+                    height: 28
+                    shrink: 0
+                    grow: 1
+                    basis: 72
+                    min_width: 56
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    label: "Tool 1 details"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/motion/tool-detail.yaml"
+                        mode: "push"
+                        arguments:
+                          tool: "1"
+                  visible_when: "(len(machine.devices.tool) ?? 0) > 1"
+                  id: "n13"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/tool.png"
+                -
+                  kind: "button"
+                  text: "T2 details"
+                  layout:
+                    height: 28
+                    shrink: 0
+                    grow: 1
+                    basis: 72
+                    min_width: 56
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    label: "Tool 2 details"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/motion/tool-detail.yaml"
+                        mode: "push"
+                        arguments:
+                          tool: "2"
+                  visible_when: "(len(machine.devices.tool) ?? 0) > 2"
+                  id: "n14"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/tool.png"
+                -
+                  kind: "button"
+                  text: "T3 details"
+                  layout:
+                    height: 28
+                    shrink: 0
+                    grow: 1
+                    basis: 72
+                    min_width: 56
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    label: "Tool 3 details"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/motion/tool-detail.yaml"
+                        mode: "push"
+                        arguments:
+                          tool: "3"
+                  visible_when: "(len(machine.devices.tool) ?? 0) > 3"
+                  id: "n15"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/tool.png"
+              layout:
+                direction: "row"
+                wrap: true
+                gap: 6
+                shrink: 0
+              id: "n11"
+              style:
+                background: "transparent"
+          layout:
+            gap: 8
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n6"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n21"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/arrow-left.png"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/common/stop.yaml"
+                    mode: "push"
+              id: "n22"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/player-stop.png"
+          layout:
+            direction: "row"
+            gap: 6
+            shrink: 0
+            height: 28
+          style:
+            background: "transparent"
+          id: "n20"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 3
+        padding: 3
+      style:
+        background: "background"
+      id: "n1"
+  -
+    max_height: 159
+    priority: 20
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/tools.png"
+              layout:
+                width: 12
+                height: 12
+                shrink: 0
+              style:
+                foreground: "accent"
+                background: "transparent"
+              id: "n2-title-icon"
+            -
+              kind: "text"
+              text: "Tool selection"
+              wrap: "word"
+              layout:
+                height: 12
+                shrink: 1
+                min_width: 0
+              style:
+                text_role: "tiny_button"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 1
+              overflow: "ellipsis"
+              id: "n3"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 6
+            height: 12
+            shrink: 0
+            padding:
+              top: 0
+              right: 3
+              bottom: 0
+              left: 3
+          style:
+            background: "transparent"
+          id: "n2"
+        -
+          kind: "text"
+          text: ""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            text_role: "tiny_button"
+            foreground: "foreground"
+            background: "transparent"
+          bindings:
+            text: >-
+              session.tool_selection_delivery == "pending" ? "Request pending."
+              : session.tool_selection_delivery == "acknowledged" ? "Request
+              accepted" : session.tool_selection_delivery == "not_sent" ?
+              "Request not sent" : session.tool_selection_delivery ==
+              "uncertain" ? "Delivery not confirmed" : ""
+          visible_when: "(session.tool_selection_delivery ?? \"\") != \"\""
+          id: "n4"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "text"
+              text: "Current tool unavailable"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "tiny_button"
+                foreground: "foreground"
+                background: "transparent"
+              bindings:
+                text: >-
+                  ((machine.connection_state == "connected" &&
+                  (machine.tool.validity ?? "") == "known" &&
+                  (machine.tool.value ?? -1) >= 0 && (machine.tool.unit ?? "") == "index" && floor(machine.tool.value) == machine.tool.value) ?? false) ?
+                  concat("Controller reports T", text(machine.tool.value)) :
+                  "Current tool unavailable"
+              id: "n6"
+              text_align: "center"
+            -
+              kind: "text"
+              id: "tool_stale"
+              wrap: "word"
+              text_align: "center"
+              text: "Stale tool report"
+              style: {text_role: "caption", foreground: "foreground", background: "transparent"}
+              layout: {height: "auto", shrink: 0}
+              visible_when: '(machine.tool.validity ?? "") == "stale"'
+            -
+              kind: "empty_state"
+              id: "tool_empty"
+              size: "small"
+              bindings:
+                title: >-
+                  (machine.interface_profile.status ?? "") == "ready" ? "No tools configured" :
+                  (machine.interface_profile.status ?? "") == "loading" ? "Reading configuration…" :
+                  (machine.interface_profile.status ?? "") == "error" ? "Cannot read configuration" :
+                  "Tool list unavailable"
+              layout: {padding: 4, shrink: 0}
+              visible_when: '(len(machine.devices.tool) ?? 0) == 0'
+            -
+              kind: "text"
+              wrap: "word"
+              text_align: "center"
+              style: {text_role: "tiny_button", foreground: "foreground", background: "transparent"}
+              id: "n7"
+              layout: {height: "auto", shrink: 0}
+              visible_when: '(len(machine.devices.tool) ?? 0) > 0'
+              bindings:
+                text: >-
+                  (machine.timestamp ?? 0) <= 0 ? "No status yet" :
+                  (machine.capabilities.tool ?? false) != true ?
+                    ((machine.interface_profile.status ?? "") == "loading" ? "Reading configuration…" :
+                     (machine.interface_profile.status ?? "") == "error" ? "Cannot read configuration" :
+                     (machine.capabilities.tool ?? null) == null ? "Tool selection support unreported" : "Tool selection unavailable on this controller") :
+                  (machine.job.state ?? "") == "paused" ? "Job paused" :
+                  (machine.job.state ?? "") == "suspended" ? "Job suspended" :
+                  (machine.machine_state ?? "") != "Idle" ? "Wait for Idle" :
+                  (machine.job.state ?? "") == "running" || (machine.job.state ?? "") == "starting" ||
+                  (machine.job.state ?? "") == "pause_requested" || (machine.job.state ?? "") == "resume_requested" ||
+                  (machine.job.state ?? "") == "cancelling" ? "Job still active" :
+                  (len(machine.devices.tool) ?? 0) == 1 && machine.connection_state == "connected" &&
+                  (machine.tool.validity ?? "") == "known" && (machine.tool.value ?? -1) == 0 ?
+                  "Tool already selected" : "Selection may move the machine"
+            -
+              kind: "container"
+              visible_when: '(len(machine.devices.tool) ?? 0) > 0'
+              id: "tool_buttons"
+              children:
+                -
+                  kind: "button"
+                  text: "Tool"
+                  layout:
+                    height: 18
+                    shrink: 0
+                    grow: 1
+                    basis: 72
+                    min_width: 56
+                  style:
+                    text_role: "tiny_button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    label: "Select tool $index"
+                    disabled_reason: >-
+                      Requires the appropriate observed state, connection,
+                      capability and host authorization.
+                  events:
+                    activate:
+                      -
+                        kind: "machine_request"
+                        intent:
+                          kind: "set_tool"
+                          tool: "$number"
+                  enabled_when: >-
+                    (((machine.machine_state == "Idle" && (machine.timestamp ??
+                    0) > 0 && (machine.job.state ?? "") != "running" &&
+                    (machine.job.state ?? "") != "starting" &&
+                    (machine.job.state ?? "") != "pause_requested" &&
+                    (machine.job.state ?? "") != "resume_requested" &&
+                    (machine.job.state ?? "") != "cancelling" &&
+                    (machine.job.state ?? "") != "suspended" &&
+                    (machine.job.state ?? "") != "paused") &&
+                    machine.capabilities.tool == true) &&
+                    (session.tool_selection_delivery ?? "") != "pending") &&
+                    !((machine.connection_state == "connected" &&
+                    machine.tool.validity == "known" && (machine.tool.value ??
+                    -1) >= 0) && machine.tool.value == $item.value)
+                  id: "select_tool"
+                  bindings:
+                    text: "$item.label"
+                  repeat:
+                    items: "machine.devices.tool"
+                    max: 16
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+              layout:
+                direction: "row"
+                wrap: true
+                gap: 6
+                shrink: 0
+              style:
+                background: "transparent"
+            -
+              kind: "container"
+              visible_when: '(len(machine.devices.tool) ?? 0) > 0'
+              children:
+                -
+                  kind: "button"
+                  text: "T0 details"
+                  layout:
+                    height: 18
+                    shrink: 0
+                    grow: 1
+                    basis: 72
+                    min_width: 56
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    label: "Tool 0 details"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/motion/tool-detail.yaml"
+                        mode: "push"
+                        arguments:
+                          tool: "0"
+                  visible_when: "(len(machine.devices.tool) ?? 0) > 0"
+                  id: "n11"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/tool.png"
+                -
+                  kind: "button"
+                  text: "T1 details"
+                  layout:
+                    height: 18
+                    shrink: 0
+                    grow: 1
+                    basis: 72
+                    min_width: 56
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    label: "Tool 1 details"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/motion/tool-detail.yaml"
+                        mode: "push"
+                        arguments:
+                          tool: "1"
+                  visible_when: "(len(machine.devices.tool) ?? 0) > 1"
+                  id: "n12"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/tool.png"
+                -
+                  kind: "button"
+                  text: "T2 details"
+                  layout:
+                    height: 18
+                    shrink: 0
+                    grow: 1
+                    basis: 72
+                    min_width: 56
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    label: "Tool 2 details"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/motion/tool-detail.yaml"
+                        mode: "push"
+                        arguments:
+                          tool: "2"
+                  visible_when: "(len(machine.devices.tool) ?? 0) > 2"
+                  id: "n13"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/tool.png"
+                -
+                  kind: "button"
+                  text: "T3 details"
+                  layout:
+                    height: 18
+                    shrink: 0
+                    grow: 1
+                    basis: 72
+                    min_width: 56
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    label: "Tool 3 details"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/motion/tool-detail.yaml"
+                        mode: "push"
+                        arguments:
+                          tool: "3"
+                  visible_when: "(len(machine.devices.tool) ?? 0) > 3"
+                  id: "n14"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/tool.png"
+              layout:
+                direction: "row"
+                wrap: true
+                gap: 6
+                shrink: 0
+              id: "n10"
+              style:
+                background: "transparent"
+          layout:
+            gap: 4
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n5"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 18
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n20"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 18
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/common/stop.yaml"
+                    mode: "push"
+              id: "n21"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+          layout:
+            direction: "row"
+            gap: 6
+            shrink: 0
+            height: 18
+          style:
+            background: "transparent"
+          id: "n19"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 1
+        padding: 1
+      style:
+        background: "background"
+      id: "n1"
+  -
+    shape: "rect"
+    min_height: 160
+    max_height: 240
+    min_width: 420
+    priority: 25
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/tools.png"
+              layout:
+                width: 20
+                height: 20
+                shrink: 0
+              style:
+                foreground: "accent"
+                background: "transparent"
+              a11y:
+                label: "Tool selection"
+              id: "n3"
+            -
+              kind: "text"
+              text: "Tool selection"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 1
+                min_width: 0
+              style:
+                text_role: "tiny_title"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 2
+              overflow: "ellipsis"
+              id: "n4"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 6
+            height: "auto"
+            shrink: 0
+            min_height: 20
+            padding:
+              top: 0
+              right: 8
+              bottom: 0
+              left: 8
+          style:
+            background: "transparent"
+          id: "n2"
+        -
+          kind: "text"
+          text: ""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            text_role: "caption"
+            foreground: "foreground"
+            background: "transparent"
+          bindings:
+            text: >-
+              session.tool_selection_delivery == "pending" ? "Request pending."
+              : session.tool_selection_delivery == "acknowledged" ? "Request
+              accepted" : session.tool_selection_delivery == "not_sent" ?
+              "Request not sent" : session.tool_selection_delivery ==
+              "uncertain" ? "Delivery not confirmed" : ""
+          visible_when: "(session.tool_selection_delivery ?? \"\") != \"\""
+          id: "n5"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "text"
+              text: "Current tool unavailable"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+                background: "transparent"
+              bindings:
+                text: >-
+                  ((machine.connection_state == "connected" &&
+                  (machine.tool.validity ?? "") == "known" &&
+                  (machine.tool.value ?? -1) >= 0 && (machine.tool.unit ?? "") == "index" && floor(machine.tool.value) == machine.tool.value) ?? false) ?
+                  concat("Controller reports T", text(machine.tool.value)) :
+                  "Current tool unavailable"
+              id: "n7"
+              text_align: "center"
+            -
+              kind: "text"
+              id: "tool_stale"
+              wrap: "word"
+              text_align: "center"
+              text: "Stale tool report"
+              style: {text_role: "caption", foreground: "foreground", background: "transparent"}
+              layout: {height: "auto", shrink: 0}
+              visible_when: '(machine.tool.validity ?? "") == "stale"'
+            -
+              kind: "empty_state"
+              id: "tool_empty"
+              size: "small"
+              bindings:
+                title: >-
+                  (machine.interface_profile.status ?? "") == "ready" ? "No tools configured" :
+                  (machine.interface_profile.status ?? "") == "loading" ? "Reading configuration…" :
+                  (machine.interface_profile.status ?? "") == "error" ? "Cannot read configuration" :
+                  "Tool list unavailable"
+              layout: {padding: 4, shrink: 0}
+              visible_when: '(len(machine.devices.tool) ?? 0) == 0'
+            -
+              kind: "text"
+              wrap: "word"
+              text_align: "center"
+              style: {text_role: "caption", foreground: "foreground", background: "transparent"}
+              id: "n8"
+              layout: {height: "auto", shrink: 0}
+              visible_when: '(len(machine.devices.tool) ?? 0) > 0'
+              bindings:
+                text: >-
+                  (machine.timestamp ?? 0) <= 0 ? "No status yet" :
+                  (machine.capabilities.tool ?? false) != true ?
+                    ((machine.interface_profile.status ?? "") == "loading" ? "Reading configuration…" :
+                     (machine.interface_profile.status ?? "") == "error" ? "Cannot read configuration" :
+                     (machine.capabilities.tool ?? null) == null ? "Tool selection support unreported" : "Tool selection unavailable on this controller") :
+                  (machine.job.state ?? "") == "paused" ? "Job paused" :
+                  (machine.job.state ?? "") == "suspended" ? "Job suspended" :
+                  (machine.machine_state ?? "") != "Idle" ? "Wait for Idle" :
+                  (machine.job.state ?? "") == "running" || (machine.job.state ?? "") == "starting" ||
+                  (machine.job.state ?? "") == "pause_requested" || (machine.job.state ?? "") == "resume_requested" ||
+                  (machine.job.state ?? "") == "cancelling" ? "Job still active" :
+                  (len(machine.devices.tool) ?? 0) == 1 && machine.connection_state == "connected" &&
+                  (machine.tool.validity ?? "") == "known" && (machine.tool.value ?? -1) == 0 ?
+                  "Tool already selected" : "Selection may move the machine"
+            -
+              kind: "container"
+              visible_when: '(len(machine.devices.tool) ?? 0) > 0'
+              id: "tool_buttons"
+              children:
+                -
+                  kind: "button"
+                  text: "Tool"
+                  layout:
+                    height: 28
+                    shrink: 0
+                    grow: 1
+                    basis: 72
+                    min_width: 56
+                  style:
+                    text_role: "tiny_button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    label: "Select tool $index"
+                    disabled_reason: >-
+                      Requires the appropriate observed state, connection,
+                      capability and host authorization.
+                  events:
+                    activate:
+                      -
+                        kind: "machine_request"
+                        intent:
+                          kind: "set_tool"
+                          tool: "$number"
+                  enabled_when: >-
+                    (((machine.machine_state == "Idle" && (machine.timestamp ??
+                    0) > 0 && (machine.job.state ?? "") != "running" &&
+                    (machine.job.state ?? "") != "starting" &&
+                    (machine.job.state ?? "") != "pause_requested" &&
+                    (machine.job.state ?? "") != "resume_requested" &&
+                    (machine.job.state ?? "") != "cancelling" &&
+                    (machine.job.state ?? "") != "suspended" &&
+                    (machine.job.state ?? "") != "paused") &&
+                    machine.capabilities.tool == true) &&
+                    (session.tool_selection_delivery ?? "") != "pending") &&
+                    !((machine.connection_state == "connected" &&
+                    machine.tool.validity == "known" && (machine.tool.value ??
+                    -1) >= 0) && machine.tool.value == $item.value)
+                  id: "select_tool"
+                  bindings:
+                    text: "$item.label"
+                  repeat:
+                    items: "machine.devices.tool"
+                    max: 16
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+              layout:
+                direction: "row"
+                wrap: true
+                gap: 6
+                shrink: 0
+              style:
+                background: "transparent"
+            -
+              kind: "container"
+              visible_when: '(len(machine.devices.tool) ?? 0) > 0'
+              children:
+                -
+                  kind: "button"
+                  text: "T0 details"
+                  layout:
+                    height: 28
+                    shrink: 0
+                    grow: 1
+                    basis: 72
+                    min_width: 56
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    label: "Tool 0 details"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/motion/tool-detail.yaml"
+                        mode: "push"
+                        arguments:
+                          tool: "0"
+                  visible_when: "(len(machine.devices.tool) ?? 0) > 0"
+                  id: "n12"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/tool.png"
+                -
+                  kind: "button"
+                  text: "T1 details"
+                  layout:
+                    height: 28
+                    shrink: 0
+                    grow: 1
+                    basis: 72
+                    min_width: 56
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    label: "Tool 1 details"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/motion/tool-detail.yaml"
+                        mode: "push"
+                        arguments:
+                          tool: "1"
+                  visible_when: "(len(machine.devices.tool) ?? 0) > 1"
+                  id: "n13"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/tool.png"
+                -
+                  kind: "button"
+                  text: "T2 details"
+                  layout:
+                    height: 28
+                    shrink: 0
+                    grow: 1
+                    basis: 72
+                    min_width: 56
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    label: "Tool 2 details"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/motion/tool-detail.yaml"
+                        mode: "push"
+                        arguments:
+                          tool: "2"
+                  visible_when: "(len(machine.devices.tool) ?? 0) > 2"
+                  id: "n14"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/tool.png"
+                -
+                  kind: "button"
+                  text: "T3 details"
+                  layout:
+                    height: 28
+                    shrink: 0
+                    grow: 1
+                    basis: 72
+                    min_width: 56
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    label: "Tool 3 details"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/motion/tool-detail.yaml"
+                        mode: "push"
+                        arguments:
+                          tool: "3"
+                  visible_when: "(len(machine.devices.tool) ?? 0) > 3"
+                  id: "n15"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/tool.png"
+              layout:
+                direction: "row"
+                wrap: true
+                gap: 6
+                shrink: 0
+              id: "n11"
+              style:
+                background: "transparent"
+          layout:
+            gap: 4
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n6"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n21"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/arrow-left.png"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/common/stop.yaml"
+                    mode: "push"
+              id: "n22"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/player-stop.png"
+          layout:
+            direction: "row"
+            gap: 6
+            shrink: 0
+            height: 28
+          style:
+            background: "transparent"
+          id: "n20"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 3
+        padding: 3
+      style:
+        background: "background"
+      id: "n1"
+  -
+    max_width: 319
+    priority: 40
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/tools.png"
+              layout:
+                width: 12
+                height: 12
+                shrink: 0
+              style:
+                foreground: "accent"
+                background: "transparent"
+              id: "n2-title-icon"
+            -
+              kind: "text"
+              text: "Tools"
+              wrap: "none"
+              layout:
+                height: "auto"
+                shrink: 1
+                min_width: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 1
+              overflow: "ellipsis"
+              id: "n4"
+              a11y:
+                label: "Tool selection"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 6
+            height: "auto"
+            shrink: 0
+            min_height: 14
+          style:
+            background: "transparent"
+          id: "n2"
+        -
+          kind: "text"
+          text: "Tool unknown"
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            text_role: "caption"
+            foreground: "foreground"
+            background: "transparent"
+          bindings:
+            text: >-
+              ((machine.connection_state == "connected" &&
+              (machine.tool.validity ?? "") == "known" && (machine.tool.value ??
+              -1) >= 0 && (machine.tool.unit ?? "") == "index" && floor(machine.tool.value) == machine.tool.value) ?? false) ? concat("Reported T",
+              text(machine.tool.value)) : "Tool unknown"
+          id: "n7"
+          text_align: "center"
+        -
+          kind: "text"
+          text: ""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            text_role: "caption"
+            foreground: "foreground"
+            background: "transparent"
+          bindings:
+            text: >-
+              session.tool_selection_delivery == "pending" ? "Pending" :
+              session.tool_selection_delivery == "acknowledged" ? "Accepted" :
+              session.tool_selection_delivery == "not_sent" ? "Not sent" :
+              session.tool_selection_delivery == "uncertain" ? "Uncertain" : ""
+          visible_when: "(session.tool_selection_delivery ?? \"\") != \"\""
+          id: "n5"
+          text_align: "center"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "text"
+              text: ""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+                background: "transparent"
+              bindings:
+                text: >-
+                  session.tool_selection_delivery == "uncertain" ? "Not
+                  confirmed" : "Check the reported tool."
+              visible_when: >-
+                session.tool_selection_delivery == "uncertain" ||
+                session.tool_selection_delivery == "acknowledged"
+              id: "tool_delivery_guidance"
+            -
+              kind: "text"
+              id: "tool_stale"
+              wrap: "word"
+              text_align: "center"
+              text: "Stale tool report"
+              style: {text_role: "caption", foreground: "foreground", background: "transparent"}
+              layout: {height: "auto", shrink: 0}
+              visible_when: '(machine.tool.validity ?? "") == "stale"'
+            -
+              kind: "empty_state"
+              id: "tool_empty"
+              size: "small"
+              bindings:
+                title: >-
+                  (machine.interface_profile.status ?? "") == "ready" ? "No tools configured" :
+                  (machine.interface_profile.status ?? "") == "loading" ? "Reading configuration…" :
+                  (machine.interface_profile.status ?? "") == "error" ? "Cannot read configuration" :
+                  "Tool list unavailable"
+              layout: {padding: 4, shrink: 0}
+              visible_when: '(len(machine.devices.tool) ?? 0) == 0'
+            -
+              kind: "text"
+              wrap: "word"
+              text_align: "center"
+              style: {text_role: "caption", foreground: "foreground", background: "transparent"}
+              id: "n8"
+              layout: {height: "auto", shrink: 0}
+              visible_when: '(len(machine.devices.tool) ?? 0) > 0'
+              bindings:
+                text: >-
+                  (machine.timestamp ?? 0) <= 0 ? "No status yet" :
+                  (machine.capabilities.tool ?? false) != true ?
+                    ((machine.interface_profile.status ?? "") == "loading" ? "Reading configuration…" :
+                     (machine.interface_profile.status ?? "") == "error" ? "Cannot read configuration" :
+                     (machine.capabilities.tool ?? null) == null ? "Tool selection support unreported" : "Tool selection unavailable on this controller") :
+                  (machine.job.state ?? "") == "paused" ? "Job paused" :
+                  (machine.job.state ?? "") == "suspended" ? "Job suspended" :
+                  (machine.machine_state ?? "") != "Idle" ? "Wait for Idle" :
+                  (machine.job.state ?? "") == "running" || (machine.job.state ?? "") == "starting" ||
+                  (machine.job.state ?? "") == "pause_requested" || (machine.job.state ?? "") == "resume_requested" ||
+                  (machine.job.state ?? "") == "cancelling" ? "Job still active" :
+                  (len(machine.devices.tool) ?? 0) == 1 && machine.connection_state == "connected" &&
+                  (machine.tool.validity ?? "") == "known" && (machine.tool.value ?? -1) == 0 ?
+                  "Tool already selected" : "May move machine"
+            -
+              kind: "container"
+              visible_when: '(len(machine.devices.tool) ?? 0) > 0'
+              id: "tool_buttons"
+              children:
+                -
+                  kind: "button"
+                  text: "Tool"
+                  layout:
+                    height: 28
+                    shrink: 0
+                    grow: 1
+                    basis: 72
+                    min_width: 56
+                  style:
+                    text_role: "tiny_button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    label: "Select tool $index"
+                    disabled_reason: >-
+                      Requires the appropriate observed state, connection,
+                      capability and host authorization.
+                  events:
+                    activate:
+                      -
+                        kind: "machine_request"
+                        intent:
+                          kind: "set_tool"
+                          tool: "$number"
+                  enabled_when: >-
+                    (((machine.machine_state == "Idle" && (machine.timestamp ??
+                    0) > 0 && (machine.job.state ?? "") != "running" &&
+                    (machine.job.state ?? "") != "starting" &&
+                    (machine.job.state ?? "") != "pause_requested" &&
+                    (machine.job.state ?? "") != "resume_requested" &&
+                    (machine.job.state ?? "") != "cancelling" &&
+                    (machine.job.state ?? "") != "suspended" &&
+                    (machine.job.state ?? "") != "paused") &&
+                    machine.capabilities.tool == true) &&
+                    (session.tool_selection_delivery ?? "") != "pending") &&
+                    !((machine.connection_state == "connected" &&
+                    machine.tool.validity == "known" && (machine.tool.value ??
+                    -1) >= 0) && machine.tool.value == $item.value)
+                  id: "select_tool"
+                  bindings:
+                    text: "$item.label"
+                  repeat:
+                    items: "machine.devices.tool"
+                    max: 16
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+              layout:
+                direction: "row"
+                wrap: true
+                gap: 6
+                shrink: 0
+              style:
+                background: "transparent"
+            -
+              kind: "container"
+              visible_when: '(len(machine.devices.tool) ?? 0) > 0'
+              children:
+                -
+                  kind: "button"
+                  text: "T0 details"
+                  layout:
+                    height: 28
+                    shrink: 0
+                    grow: 1
+                    basis: 72
+                    min_width: 56
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    label: "Tool 0 details"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/motion/tool-detail.yaml"
+                        mode: "push"
+                        arguments:
+                          tool: "0"
+                  visible_when: "(len(machine.devices.tool) ?? 0) > 0"
+                  id: "n12"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/tool.png"
+                -
+                  kind: "button"
+                  text: "T1 details"
+                  layout:
+                    height: 28
+                    shrink: 0
+                    grow: 1
+                    basis: 72
+                    min_width: 56
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    label: "Tool 1 details"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/motion/tool-detail.yaml"
+                        mode: "push"
+                        arguments:
+                          tool: "1"
+                  visible_when: "(len(machine.devices.tool) ?? 0) > 1"
+                  id: "n13"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/tool.png"
+                -
+                  kind: "button"
+                  text: "T2 details"
+                  layout:
+                    height: 28
+                    shrink: 0
+                    grow: 1
+                    basis: 72
+                    min_width: 56
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    label: "Tool 2 details"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/motion/tool-detail.yaml"
+                        mode: "push"
+                        arguments:
+                          tool: "2"
+                  visible_when: "(len(machine.devices.tool) ?? 0) > 2"
+                  id: "n14"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/tool.png"
+                -
+                  kind: "button"
+                  text: "T3 details"
+                  layout:
+                    height: 28
+                    shrink: 0
+                    grow: 1
+                    basis: 72
+                    min_width: 56
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    label: "Tool 3 details"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/motion/tool-detail.yaml"
+                        mode: "push"
+                        arguments:
+                          tool: "3"
+                  visible_when: "(len(machine.devices.tool) ?? 0) > 3"
+                  id: "n15"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/tool.png"
+              layout:
+                direction: "row"
+                wrap: true
+                gap: 6
+                shrink: 0
+              id: "n11"
+              style:
+                background: "transparent"
+          layout:
+            gap: 4
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n6"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 22
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "caption"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n21"
+              wrap: "none"
+              max_lines: 1
+              text_align: "center"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 22
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "caption"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/common/stop.yaml"
+                    mode: "push"
+              id: "n22"
+              wrap: "none"
+              max_lines: 1
+              text_align: "center"
+          layout:
+            direction: "row"
+            gap: 2
+            shrink: 0
+            height: 22
+          style:
+            background: "transparent"
+          id: "n20"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 0
+        padding:
+          top: 1
+          right: 0
+          bottom: 6
+          left: 0
+      style:
+        background: "background"
+      id: "n1"
+    shape: "round"
+    min_height: 160
+    max_height: 319
+  -
+    shape: "round"
+    min_width: 320
+    min_height: 320
+    priority: 40
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/tools.png"
+              layout:
+                width: 12
+                height: 12
+                shrink: 0
+              style:
+                foreground: "accent"
+                background: "transparent"
+              id: "n2-title-icon"
+            -
+              kind: "text"
+              text: "Tools"
+              wrap: "none"
+              layout:
+                height: "auto"
+                shrink: 1
+                min_width: 0
+              style:
+                text_role: "tiny_title"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 1
+              overflow: "ellipsis"
+              id: "n4"
+              a11y:
+                label: "Tool selection"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 6
+            height: "auto"
+            shrink: 0
+            min_height: 34
+          style:
+            background: "transparent"
+          id: "n2"
+        -
+          kind: "text"
+          text: ""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            text_role: "caption"
+            foreground: "foreground"
+            background: "transparent"
+          bindings:
+            text: >-
+              session.tool_selection_delivery == "pending" ? "Request pending."
+              : session.tool_selection_delivery == "acknowledged" ? "Request
+              accepted" : session.tool_selection_delivery == "not_sent" ?
+              "Request not sent" : session.tool_selection_delivery ==
+              "uncertain" ? "Delivery not confirmed" : ""
+          visible_when: "(session.tool_selection_delivery ?? \"\") != \"\""
+          id: "n5"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "text"
+              text: "Current tool unavailable"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "section"
+                foreground: "foreground"
+                background: "transparent"
+              bindings:
+                text: >-
+                  ((machine.connection_state == "connected" &&
+                  (machine.tool.validity ?? "") == "known" &&
+                  (machine.tool.value ?? -1) >= 0 && (machine.tool.unit ?? "") == "index" && floor(machine.tool.value) == machine.tool.value) ?? false) ?
+                  concat("Controller reports T", text(machine.tool.value)) :
+                  "Current tool unavailable"
+              id: "n7"
+              text_align: "center"
+            -
+              kind: "text"
+              id: "tool_stale"
+              wrap: "word"
+              text_align: "center"
+              text: "Stale tool report"
+              style: {text_role: "caption", foreground: "foreground", background: "transparent"}
+              layout: {height: "auto", shrink: 0}
+              visible_when: '(machine.tool.validity ?? "") == "stale"'
+            -
+              kind: "empty_state"
+              id: "tool_empty"
+              size: "small"
+              bindings:
+                title: >-
+                  (machine.interface_profile.status ?? "") == "ready" ? "No tools configured" :
+                  (machine.interface_profile.status ?? "") == "loading" ? "Reading configuration…" :
+                  (machine.interface_profile.status ?? "") == "error" ? "Cannot read configuration" :
+                  "Tool list unavailable"
+              layout: {padding: 4, shrink: 0}
+              visible_when: '(len(machine.devices.tool) ?? 0) == 0'
+            -
+              kind: "alert"
+              tone: "warning"
+              size: "small"
+              dismiss_key: "tool_notice_dismissed"
+              id: "n8"
+              layout: {height: "auto", shrink: 0}
+              visible_when: '(len(machine.devices.tool) ?? 0) > 0'
+              bindings:
+                text: >-
+                  (machine.timestamp ?? 0) <= 0 ? "No status yet" :
+                  (machine.capabilities.tool ?? false) != true ?
+                    ((machine.interface_profile.status ?? "") == "loading" ? "Reading configuration…" :
+                     (machine.interface_profile.status ?? "") == "error" ? "Cannot read configuration" :
+                     (machine.capabilities.tool ?? null) == null ? "Tool selection support unreported" : "Tool selection unavailable on this controller") :
+                  (machine.job.state ?? "") == "paused" ? "Job paused" :
+                  (machine.job.state ?? "") == "suspended" ? "Job suspended" :
+                  (machine.machine_state ?? "") != "Idle" ? "Wait for Idle" :
+                  (machine.job.state ?? "") == "running" || (machine.job.state ?? "") == "starting" ||
+                  (machine.job.state ?? "") == "pause_requested" || (machine.job.state ?? "") == "resume_requested" ||
+                  (machine.job.state ?? "") == "cancelling" ? "Job still active" :
+                  (len(machine.devices.tool) ?? 0) == 1 && machine.connection_state == "connected" &&
+                  (machine.tool.validity ?? "") == "known" && (machine.tool.value ?? -1) == 0 ?
+                  "Tool already selected" : "Selection may move the machine"
+            -
+              kind: "container"
+              visible_when: '(len(machine.devices.tool) ?? 0) > 0'
+              id: "tool_buttons"
+              children:
+                -
+                  kind: "button"
+                  text: "Tool"
+                  layout:
+                    height: 48
+                    shrink: 0
+                    grow: 1
+                    basis: 72
+                    min_width: 56
+                  style:
+                    text_role: "button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    label: "Select tool $index"
+                    disabled_reason: >-
+                      Requires the appropriate observed state, connection,
+                      capability and host authorization.
+                  events:
+                    activate:
+                      -
+                        kind: "machine_request"
+                        intent:
+                          kind: "set_tool"
+                          tool: "$number"
+                  enabled_when: >-
+                    (((machine.machine_state == "Idle" && (machine.timestamp ??
+                    0) > 0 && (machine.job.state ?? "") != "running" &&
+                    (machine.job.state ?? "") != "starting" &&
+                    (machine.job.state ?? "") != "pause_requested" &&
+                    (machine.job.state ?? "") != "resume_requested" &&
+                    (machine.job.state ?? "") != "cancelling" &&
+                    (machine.job.state ?? "") != "suspended" &&
+                    (machine.job.state ?? "") != "paused") &&
+                    machine.capabilities.tool == true) &&
+                    (session.tool_selection_delivery ?? "") != "pending") &&
+                    !((machine.connection_state == "connected" &&
+                    machine.tool.validity == "known" && (machine.tool.value ??
+                    -1) >= 0) && machine.tool.value == $item.value)
+                  id: "select_tool"
+                  bindings:
+                    text: "$item.label"
+                  repeat:
+                    items: "machine.devices.tool"
+                    max: 16
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+              layout:
+                direction: "row"
+                wrap: true
+                gap: 6
+                shrink: 0
+              style:
+                background: "transparent"
+            -
+              kind: "container"
+              visible_when: '(len(machine.devices.tool) ?? 0) > 0'
+              children:
+                -
+                  kind: "button"
+                  text: "T0 details"
+                  layout:
+                    height: 48
+                    shrink: 0
+                    grow: 1
+                    basis: 72
+                    min_width: 56
+                  style:
+                    text_role: "button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    label: "Tool 0 details"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/motion/tool-detail.yaml"
+                        mode: "push"
+                        arguments:
+                          tool: "0"
+                  visible_when: "(len(machine.devices.tool) ?? 0) > 0"
+                  id: "n12"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/tool.png"
+                -
+                  kind: "button"
+                  text: "T1 details"
+                  layout:
+                    height: 48
+                    shrink: 0
+                    grow: 1
+                    basis: 72
+                    min_width: 56
+                  style:
+                    text_role: "button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    label: "Tool 1 details"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/motion/tool-detail.yaml"
+                        mode: "push"
+                        arguments:
+                          tool: "1"
+                  visible_when: "(len(machine.devices.tool) ?? 0) > 1"
+                  id: "n13"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/tool.png"
+                -
+                  kind: "button"
+                  text: "T2 details"
+                  layout:
+                    height: 48
+                    shrink: 0
+                    grow: 1
+                    basis: 72
+                    min_width: 56
+                  style:
+                    text_role: "button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    label: "Tool 2 details"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/motion/tool-detail.yaml"
+                        mode: "push"
+                        arguments:
+                          tool: "2"
+                  visible_when: "(len(machine.devices.tool) ?? 0) > 2"
+                  id: "n14"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/tool.png"
+                -
+                  kind: "button"
+                  text: "T3 details"
+                  layout:
+                    height: 48
+                    shrink: 0
+                    grow: 1
+                    basis: 72
+                    min_width: 56
+                  style:
+                    text_role: "button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    label: "Tool 3 details"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/motion/tool-detail.yaml"
+                        mode: "push"
+                        arguments:
+                          tool: "3"
+                  visible_when: "(len(machine.devices.tool) ?? 0) > 3"
+                  id: "n15"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/tool.png"
+              layout:
+                direction: "row"
+                wrap: true
+                gap: 6
+                shrink: 0
+              id: "n11"
+              style:
+                background: "transparent"
+          layout:
+            gap: 12
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n6"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 40
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n21"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/arrow-left.png"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 40
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/common/stop.yaml"
+                    mode: "push"
+              id: "n22"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/player-stop.png"
+          layout:
+            direction: "row"
+            gap: 6
+            shrink: 0
+            height: 40
+          style:
+            background: "transparent"
+          id: "n20"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 3
+        padding: 8
+      style:
+        background: "background"
+      id: "n1"
+  -
+    shape: "rect"
+    min_width: 640
+    max_width: 640
+    min_height: 172
+    max_height: 172
+    priority: 42
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/tools.png"
+              layout:
+                width: 18
+                height: 18
+                shrink: 0
+              style:
+                foreground: "accent"
+                background: "transparent"
+              a11y:
+                label: "Tool selection"
+              id: "n3"
+            -
+              kind: "text"
+              text: "Tool selection"
+              wrap: "none"
+              layout:
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 1
+              overflow: "ellipsis"
+              id: "n4"
+              text_rotation: -90
+          layout:
+            align: "center"
+            justify: "center"
+            gap: 6
+            padding: 6
+            shrink: 0
+          style:
+            background: "surface"
+            radius: 8
+          id: "n2"
+        -
+          kind: "container"
+          id: "long_bar_body"
+          children:
+            -
+              kind: "text"
+              text: ""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+                background: "transparent"
+              bindings:
+                text: >-
+                  session.tool_selection_delivery == "pending" ? "Request
+                  pending." : session.tool_selection_delivery == "acknowledged"
+                  ? "Request accepted" : session.tool_selection_delivery ==
+                  "not_sent" ? "Request not sent" :
+                  session.tool_selection_delivery == "uncertain" ? "Delivery not
+                  confirmed" : ""
+              visible_when: "(session.tool_selection_delivery ?? \"\") != \"\""
+              id: "n5"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  text: "Current tool unavailable"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "caption"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: >-
+                      ((machine.connection_state == "connected" &&
+                      (machine.tool.validity ?? "") == "known" &&
+                      (machine.tool.value ?? -1) >= 0 && (machine.tool.unit ?? "") == "index" && floor(machine.tool.value) == machine.tool.value) ?? false) ?
+                      concat("Controller reports T", text(machine.tool.value)) :
+                      "Current tool unavailable"
+                  id: "n7"
+                  text_align: "center"
+                -
+                  kind: "text"
+                  id: "tool_stale"
+                  wrap: "word"
+                  text_align: "center"
+                  text: "Stale tool report"
+                  style: {text_role: "caption", foreground: "foreground", background: "transparent"}
+                  layout: {height: "auto", shrink: 0}
+                  visible_when: '(machine.tool.validity ?? "") == "stale"'
+                -
+                  kind: "empty_state"
+                  id: "tool_empty"
+                  size: "small"
+                  bindings:
+                    title: >-
+                      (machine.interface_profile.status ?? "") == "ready" ? "No tools configured" :
+                      (machine.interface_profile.status ?? "") == "loading" ? "Reading configuration…" :
+                      (machine.interface_profile.status ?? "") == "error" ? "Cannot read configuration" :
+                      "Tool list unavailable"
+                  layout: {padding: 4, shrink: 0}
+                  visible_when: '(len(machine.devices.tool) ?? 0) == 0'
+                -
+                  kind: "text"
+                  wrap: "word"
+                  text_align: "center"
+                  style: {text_role: "caption", foreground: "foreground", background: "transparent"}
+                  id: "n8"
+                  layout: {height: "auto", shrink: 0}
+                  visible_when: '(len(machine.devices.tool) ?? 0) > 0'
+                  bindings:
+                    text: >-
+                      (machine.timestamp ?? 0) <= 0 ? "No status yet" :
+                      (machine.capabilities.tool ?? false) != true ?
+                        ((machine.interface_profile.status ?? "") == "loading" ? "Reading configuration…" :
+                         (machine.interface_profile.status ?? "") == "error" ? "Cannot read configuration" :
+                         (machine.capabilities.tool ?? null) == null ? "Tool selection support unreported" : "Tool selection unavailable on this controller") :
+                      (machine.job.state ?? "") == "paused" ? "Job paused" :
+                      (machine.job.state ?? "") == "suspended" ? "Job suspended" :
+                      (machine.machine_state ?? "") != "Idle" ? "Wait for Idle" :
+                      (machine.job.state ?? "") == "running" || (machine.job.state ?? "") == "starting" ||
+                      (machine.job.state ?? "") == "pause_requested" || (machine.job.state ?? "") == "resume_requested" ||
+                      (machine.job.state ?? "") == "cancelling" ? "Job still active" :
+                      (len(machine.devices.tool) ?? 0) == 1 && machine.connection_state == "connected" &&
+                      (machine.tool.validity ?? "") == "known" && (machine.tool.value ?? -1) == 0 ?
+                      "Tool already selected" : "Selection may move the machine"
+                -
+                  kind: "container"
+                  visible_when: '(len(machine.devices.tool) ?? 0) > 0'
+                  id: "tool_buttons"
+                  children:
+                    -
+                      kind: "button"
+                      text: "Tool"
+                      layout:
+                        height: 28
+                        shrink: 0
+                        grow: 1
+                        basis: 72
+                        min_width: 56
+                      style:
+                        text_role: "tiny_button"
+                        background: "raised"
+                        foreground: "foreground"
+                        radius: 8
+                      a11y:
+                        label: "Select tool $index"
+                        disabled_reason: >-
+                          Requires the appropriate observed state, connection,
+                          capability and host authorization.
+                      events:
+                        activate:
+                          -
+                            kind: "machine_request"
+                            intent:
+                              kind: "set_tool"
+                              tool: "$number"
+                      enabled_when: >-
+                        (((machine.machine_state == "Idle" && (machine.timestamp
+                        ?? 0) > 0 && (machine.job.state ?? "") != "running" &&
+                        (machine.job.state ?? "") != "starting" &&
+                        (machine.job.state ?? "") != "pause_requested" &&
+                        (machine.job.state ?? "") != "resume_requested" &&
+                        (machine.job.state ?? "") != "cancelling" &&
+                        (machine.job.state ?? "") != "suspended" &&
+                        (machine.job.state ?? "") != "paused") &&
+                        machine.capabilities.tool == true) &&
+                        (session.tool_selection_delivery ?? "") != "pending") &&
+                        !((machine.connection_state == "connected" &&
+                        machine.tool.validity == "known" && (machine.tool.value
+                        ?? -1) >= 0) && machine.tool.value == $item.value)
+                      id: "select_tool"
+                      bindings:
+                        text: "$item.label"
+                      repeat:
+                        items: "machine.devices.tool"
+                        max: 16
+                      wrap: "none"
+                      max_lines: 1
+                      overflow: "ellipsis"
+                  layout:
+                    direction: "row"
+                    wrap: true
+                    gap: 6
+                    shrink: 0
+                  style:
+                    background: "transparent"
+                -
+                  kind: "container"
+                  visible_when: '(len(machine.devices.tool) ?? 0) > 0'
+                  children:
+                    -
+                      kind: "button"
+                      text: "T0 details"
+                      layout:
+                        height: 28
+                        shrink: 0
+                        grow: 1
+                        basis: 72
+                        min_width: 56
+                      style:
+                        text_role: "tiny_button"
+                        background: "surface"
+                        foreground: "foreground"
+                        radius: 8
+                      a11y:
+                        label: "Tool 0 details"
+                      events:
+                        activate:
+                          -
+                            kind: "navigate"
+                            target: "shared/machine-v1/motion/tool-detail.yaml"
+                            mode: "push"
+                            arguments:
+                              tool: "0"
+                      visible_when: "(len(machine.devices.tool) ?? 0) > 0"
+                      id: "n12"
+                      wrap: "none"
+                      max_lines: 1
+                      overflow: "ellipsis"
+                      text_align: "start"
+                      asset: "shared/icons/tool.png"
+                    -
+                      kind: "button"
+                      text: "T1 details"
+                      layout:
+                        height: 28
+                        shrink: 0
+                        grow: 1
+                        basis: 72
+                        min_width: 56
+                      style:
+                        text_role: "tiny_button"
+                        background: "surface"
+                        foreground: "foreground"
+                        radius: 8
+                      a11y:
+                        label: "Tool 1 details"
+                      events:
+                        activate:
+                          -
+                            kind: "navigate"
+                            target: "shared/machine-v1/motion/tool-detail.yaml"
+                            mode: "push"
+                            arguments:
+                              tool: "1"
+                      visible_when: "(len(machine.devices.tool) ?? 0) > 1"
+                      id: "n13"
+                      wrap: "none"
+                      max_lines: 1
+                      overflow: "ellipsis"
+                      text_align: "start"
+                      asset: "shared/icons/tool.png"
+                    -
+                      kind: "button"
+                      text: "T2 details"
+                      layout:
+                        height: 28
+                        shrink: 0
+                        grow: 1
+                        basis: 72
+                        min_width: 56
+                      style:
+                        text_role: "tiny_button"
+                        background: "surface"
+                        foreground: "foreground"
+                        radius: 8
+                      a11y:
+                        label: "Tool 2 details"
+                      events:
+                        activate:
+                          -
+                            kind: "navigate"
+                            target: "shared/machine-v1/motion/tool-detail.yaml"
+                            mode: "push"
+                            arguments:
+                              tool: "2"
+                      visible_when: "(len(machine.devices.tool) ?? 0) > 2"
+                      id: "n14"
+                      wrap: "none"
+                      max_lines: 1
+                      overflow: "ellipsis"
+                      text_align: "start"
+                      asset: "shared/icons/tool.png"
+                    -
+                      kind: "button"
+                      text: "T3 details"
+                      layout:
+                        height: 28
+                        shrink: 0
+                        grow: 1
+                        basis: 72
+                        min_width: 56
+                      style:
+                        text_role: "tiny_button"
+                        background: "surface"
+                        foreground: "foreground"
+                        radius: 8
+                      a11y:
+                        label: "Tool 3 details"
+                      events:
+                        activate:
+                          -
+                            kind: "navigate"
+                            target: "shared/machine-v1/motion/tool-detail.yaml"
+                            mode: "push"
+                            arguments:
+                              tool: "3"
+                      visible_when: "(len(machine.devices.tool) ?? 0) > 3"
+                      id: "n15"
+                      wrap: "none"
+                      max_lines: 1
+                      overflow: "ellipsis"
+                      text_align: "start"
+                      asset: "shared/icons/tool.png"
+                  layout:
+                    direction: "row"
+                    wrap: true
+                    gap: 6
+                    shrink: 0
+                  id: "n11"
+                  style:
+                    background: "transparent"
+              layout:
+                gap: 4
+                grow: 1
+                basis: 0
+                overflow: "scroll"
+              style:
+                background: "transparent"
+              id: "n6"
+          layout:
+            grow: 1
+            basis: 0
+            min_width: 0
+            gap: 4
+            overflow: "scroll"
+          style:
+            background: "transparent"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                basis: 0
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n21"
+              asset: "shared/icons/arrow-left.png"
+              icon_stack: true
+              wrap: "none"
+              max_lines: 1
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                basis: 0
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/common/stop.yaml"
+                    mode: "push"
+              id: "n22"
+              asset: "shared/icons/player-stop.png"
+              icon_stack: true
+              wrap: "none"
+              max_lines: 1
+          layout:
+            shrink: 0
+            gap: 6
+          style:
+            background: "transparent"
+          id: "n20"
+      layout:
+        direction: "row"
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 8
+        padding: 8
+      style:
+        background: "background"
+      id: "n1"
+extensions:
+  smoothie:button-fit: "page"
+  smoothie-control:short-display-rail:
+    home: "home.yaml"
+    icons: "shared/icons/"
+    machine_status: true

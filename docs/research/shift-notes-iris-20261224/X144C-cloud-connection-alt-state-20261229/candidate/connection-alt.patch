@@ -1,0 +1,389 @@
+--- a/examples/shared-screens/machine-v1/common/connection-alt.yaml
++++ b/examples/shared-screens/machine-v1/common/connection-alt.yaml
+@@ -79,7 +79,7 @@
+           bindings:
+             text: >-
+               (machine.connection_state ?? "disconnected") == "connected" ?
+-              ((machine.machine_state ?? "") == "" || machine.machine_state ==
++              ((machine.status_observed_at ?? machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? "") == "" || machine.machine_state ==
+               "unknown" || machine.machine_state == "Unknown" ? "Connected ·
+               waiting for status" : concat("Connected · ",
+               text(machine.machine_state))) : (machine.connection_state ??
+@@ -92,7 +92,7 @@
+           text_align: "center"
+         -
+           kind: "text"
+-          text: "No controller selected"
++          text: "Connection changing"
+           wrap: "word"
+           layout:
+             height: "auto"
+@@ -101,17 +101,11 @@
+             text_role: "body"
+             foreground: "foreground"
+             background: "transparent"
+-          bindings:
+-            text: >-
+-              (machine.connection_state ?? "disconnected") == "connected" ? "" :
+-              (machine.connection_state ?? "disconnected") == "connecting" ||
+-              (machine.connection_state ?? "disconnected") == "closing" ?
+-              "Connection changing" : "No controller selected"
+           id: "n7"
+           text_align: "center"
+           visible_when: >-
+-            (capabilities.target_pi ?? false) || (machine.connection_state ??
+-            "disconnected") != "connected"
++            (machine.connection_state ?? "disconnected") == "connecting" ||
++            (machine.connection_state ?? "disconnected") == "closing"
+         -
+           kind: "container"
+           children:
+@@ -449,7 +443,7 @@
+               bindings:
+                 text: >-
+                   (machine.connection_state ?? "disconnected") == "connected" ?
+-                  ((machine.machine_state ?? "") == "" || machine.machine_state
++                  ((machine.status_observed_at ?? machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? "") == "" || machine.machine_state
+                   == "unknown" || machine.machine_state == "Unknown" ?
+                   "Connected · waiting for status" : concat("Connected · ",
+                   text(machine.machine_state))) : (machine.connection_state ??
+@@ -462,7 +456,7 @@
+               text_align: "center"
+             -
+               kind: "text"
+-              text: "No controller selected"
++              text: "Connection changing"
+               wrap: "word"
+               layout:
+                 height: "auto"
+@@ -471,18 +465,11 @@
+                 text_role: "medium_body"
+                 foreground: "foreground"
+                 background: "transparent"
+-              bindings:
+-                text: >-
+-                  (machine.connection_state ?? "disconnected") == "connected" ?
+-                  "" : (machine.connection_state ?? "disconnected") ==
+-                  "connecting" || (machine.connection_state ?? "disconnected")
+-                  == "closing" ? "Connection changing" : "No controller
+-                  selected"
+               id: "n7"
+               text_align: "center"
+               visible_when: >-
+-                (capabilities.target_pi ?? false) || (machine.connection_state
+-                ?? "disconnected") != "connected"
++                (machine.connection_state ?? "disconnected") == "connecting" ||
++                (machine.connection_state ?? "disconnected") == "closing"
+             -
+               kind: "container"
+               children:
+@@ -805,7 +792,7 @@
+               bindings:
+                 text: >-
+                   (machine.connection_state ?? "disconnected") == "connected" ?
+-                  ((machine.machine_state ?? "") == "" || machine.machine_state
++                  ((machine.status_observed_at ?? machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? "") == "" || machine.machine_state
+                   == "unknown" || machine.machine_state == "Unknown" ?
+                   "Connected · waiting for status" : concat("Connected · ",
+                   text(machine.machine_state))) : (machine.connection_state ??
+@@ -818,7 +805,7 @@
+               text_align: "center"
+             -
+               kind: "text"
+-              text: "No controller selected"
++              text: "Connection changing"
+               wrap: "word"
+               layout:
+                 height: "auto"
+@@ -827,18 +814,11 @@
+                 text_role: "caption"
+                 foreground: "foreground"
+                 background: "transparent"
+-              bindings:
+-                text: >-
+-                  (machine.connection_state ?? "disconnected") == "connected" ?
+-                  "" : (machine.connection_state ?? "disconnected") ==
+-                  "connecting" || (machine.connection_state ?? "disconnected")
+-                  == "closing" ? "Connection changing" : "No controller
+-                  selected"
+               id: "n7"
+               text_align: "center"
+               visible_when: >-
+-                (capabilities.target_pi ?? false) || (machine.connection_state
+-                ?? "disconnected") != "connected"
++                (machine.connection_state ?? "disconnected") == "connecting" ||
++                (machine.connection_state ?? "disconnected") == "closing"
+             -
+               kind: "container"
+               children:
+@@ -1193,7 +1173,7 @@
+               bindings:
+                 text: >-
+                   (machine.connection_state ?? "disconnected") == "connected" ?
+-                  ((machine.machine_state ?? "") == "" || machine.machine_state
++                  ((machine.status_observed_at ?? machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? "") == "" || machine.machine_state
+                   == "unknown" || machine.machine_state == "Unknown" ?
+                   "Connected · waiting for status" : concat("Connected · ",
+                   text(machine.machine_state))) : (machine.connection_state ??
+@@ -1206,7 +1186,7 @@
+               text_align: "center"
+             -
+               kind: "text"
+-              text: "No controller selected"
++              text: "Connection changing"
+               wrap: "word"
+               layout:
+                 height: "auto"
+@@ -1215,18 +1195,11 @@
+                 text_role: "tiny_button"
+                 foreground: "foreground"
+                 background: "transparent"
+-              bindings:
+-                text: >-
+-                  (machine.connection_state ?? "disconnected") == "connected" ?
+-                  "" : (machine.connection_state ?? "disconnected") ==
+-                  "connecting" || (machine.connection_state ?? "disconnected")
+-                  == "closing" ? "Connection changing" : "No controller
+-                  selected"
+               id: "n6"
+               text_align: "center"
+               visible_when: >-
+-                (capabilities.target_pi ?? false) || (machine.connection_state
+-                ?? "disconnected") != "connected"
++                (machine.connection_state ?? "disconnected") == "connecting" ||
++                (machine.connection_state ?? "disconnected") == "closing"
+             -
+               kind: "container"
+               children:
+@@ -1580,7 +1553,7 @@
+               bindings:
+                 text: >-
+                   (machine.connection_state ?? "disconnected") == "connected" ?
+-                  ((machine.machine_state ?? "") == "" || machine.machine_state
++                  ((machine.status_observed_at ?? machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? "") == "" || machine.machine_state
+                   == "unknown" || machine.machine_state == "Unknown" ?
+                   "Connected · waiting for status" : concat("Connected · ",
+                   text(machine.machine_state))) : (machine.connection_state ??
+@@ -1593,7 +1566,7 @@
+               text_align: "center"
+             -
+               kind: "text"
+-              text: "No controller selected"
++              text: "Connection changing"
+               wrap: "word"
+               layout:
+                 height: "auto"
+@@ -1602,18 +1575,11 @@
+                 text_role: "caption"
+                 foreground: "foreground"
+                 background: "transparent"
+-              bindings:
+-                text: >-
+-                  (machine.connection_state ?? "disconnected") == "connected" ?
+-                  "" : (machine.connection_state ?? "disconnected") ==
+-                  "connecting" || (machine.connection_state ?? "disconnected")
+-                  == "closing" ? "Connection changing" : "No controller
+-                  selected"
+               id: "n7"
+               text_align: "center"
+               visible_when: >-
+-                (capabilities.target_pi ?? false) || (machine.connection_state
+-                ?? "disconnected") != "connected"
++                (machine.connection_state ?? "disconnected") == "connecting" ||
++                (machine.connection_state ?? "disconnected") == "closing"
+             -
+               kind: "container"
+               children:
+@@ -1954,7 +1920,7 @@
+               bindings:
+                 text: >-
+                   (machine.connection_state ?? "disconnected") == "connected" ?
+-                  ((machine.machine_state ?? "") == "" || machine.machine_state
++                  ((machine.status_observed_at ?? machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? "") == "" || machine.machine_state
+                   == "unknown" || machine.machine_state == "Unknown" ?
+                   "Connected · waiting for status" : concat("Connected · ",
+                   text(machine.machine_state))) : (machine.connection_state ??
+@@ -1967,7 +1933,7 @@
+               text_align: "center"
+             -
+               kind: "text"
+-              text: "No controller selected"
++              text: "Connection changing"
+               wrap: "word"
+               layout:
+                 height: "auto"
+@@ -1976,18 +1942,11 @@
+                 text_role: "caption"
+                 foreground: "foreground"
+                 background: "transparent"
+-              bindings:
+-                text: >-
+-                  (machine.connection_state ?? "disconnected") == "connected" ?
+-                  "" : (machine.connection_state ?? "disconnected") ==
+-                  "connecting" || (machine.connection_state ?? "disconnected")
+-                  == "closing" ? "Connection changing" : "No controller
+-                  selected"
+               id: "n7"
+               text_align: "center"
+               visible_when: >-
+-                (capabilities.target_pi ?? false) || (machine.connection_state
+-                ?? "disconnected") != "connected"
++                (machine.connection_state ?? "disconnected") == "connecting" ||
++                (machine.connection_state ?? "disconnected") == "closing"
+             -
+               kind: "container"
+               children:
+@@ -2323,7 +2282,7 @@
+               bindings:
+                 text: >-
+                   (machine.connection_state ?? "disconnected") == "connected" ?
+-                  ((machine.machine_state ?? "") == "" || machine.machine_state
++                  ((machine.status_observed_at ?? machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? "") == "" || machine.machine_state
+                   == "unknown" || machine.machine_state == "Unknown" ?
+                   "Connected · waiting for status" : concat("Connected · ",
+                   text(machine.machine_state))) : (machine.connection_state ??
+@@ -2470,7 +2429,7 @@
+                 background: "transparent"
+             -
+               kind: "text"
+-              text: "No controller selected"
++              text: "Connection changing"
+               wrap: "word"
+               layout:
+                 height: "auto"
+@@ -2479,17 +2438,10 @@
+                 text_role: "caption"
+                 foreground: "foreground"
+                 background: "transparent"
+-              bindings:
+-                text: >-
+-                  (machine.connection_state ?? "disconnected") == "connected" ?
+-                  "" : (machine.connection_state ?? "disconnected") ==
+-                  "connecting" || (machine.connection_state ?? "disconnected")
+-                  == "closing" ? "Connection changing" : "No controller
+-                  selected"
+               id: "n7"
+               visible_when: >-
+-                (capabilities.target_pi ?? false) || (machine.connection_state
+-                ?? "disconnected") != "connected"
++                (machine.connection_state ?? "disconnected") == "connecting" ||
++                (machine.connection_state ?? "disconnected") == "closing"
+             -
+               kind: "text"
+               text: "Configuration"
+@@ -2693,7 +2645,7 @@
+               bindings:
+                 text: >-
+                   (machine.connection_state ?? "disconnected") == "connected" ?
+-                  ((machine.machine_state ?? "") == "" || machine.machine_state
++                  ((machine.status_observed_at ?? machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? "") == "" || machine.machine_state
+                   == "unknown" || machine.machine_state == "Unknown" ?
+                   "Connected · waiting for status" : concat("Connected · ",
+                   text(machine.machine_state))) : (machine.connection_state ??
+@@ -2840,7 +2792,7 @@
+                 background: "transparent"
+             -
+               kind: "text"
+-              text: "No controller selected"
++              text: "Connection changing"
+               wrap: "word"
+               layout:
+                 height: "auto"
+@@ -2849,17 +2801,10 @@
+                 text_role: "caption"
+                 foreground: "foreground"
+                 background: "transparent"
+-              bindings:
+-                text: >-
+-                  (machine.connection_state ?? "disconnected") == "connected" ?
+-                  "" : (machine.connection_state ?? "disconnected") ==
+-                  "connecting" || (machine.connection_state ?? "disconnected")
+-                  == "closing" ? "Wait for the connection." : "No controller
+-                  selected"
+               id: "n7"
+               visible_when: >-
+-                (capabilities.target_pi ?? false) || (machine.connection_state
+-                ?? "disconnected") != "connected"
++                (machine.connection_state ?? "disconnected") == "connecting" ||
++                (machine.connection_state ?? "disconnected") == "closing"
+             -
+               kind: "text"
+               text: "Configuration"
+@@ -3061,7 +3006,7 @@
+               bindings:
+                 text: >-
+                   (machine.connection_state ?? "disconnected") == "connected" ?
+-                  ((machine.machine_state ?? "") == "" || machine.machine_state
++                  ((machine.status_observed_at ?? machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? "") == "" || machine.machine_state
+                   == "unknown" || machine.machine_state == "Unknown" ?
+                   "Connected · waiting for status" : concat("Connected · ",
+                   text(machine.machine_state))) : (machine.connection_state ??
+@@ -3074,7 +3019,7 @@
+               text_align: "center"
+             -
+               kind: "text"
+-              text: "No controller selected"
++              text: "Connection changing"
+               wrap: "word"
+               layout:
+                 height: "auto"
+@@ -3083,18 +3028,11 @@
+                 text_role: "caption"
+                 foreground: "foreground"
+                 background: "transparent"
+-              bindings:
+-                text: >-
+-                  (machine.connection_state ?? "disconnected") == "connected" ?
+-                  "" : (machine.connection_state ?? "disconnected") ==
+-                  "connecting" || (machine.connection_state ?? "disconnected")
+-                  == "closing" ? "Connection changing" : "No controller
+-                  selected"
+               id: "n7"
+               text_align: "center"
+               visible_when: >-
+-                (capabilities.target_pi ?? false) || (machine.connection_state
+-                ?? "disconnected") != "connected"
++                (machine.connection_state ?? "disconnected") == "connecting" ||
++                (machine.connection_state ?? "disconnected") == "closing"
+             -
+               kind: "container"
+               children:
+@@ -3442,7 +3380,7 @@
+               bindings:
+                 text: >-
+                   (machine.connection_state ?? "disconnected") == "connected" ?
+-                  ((machine.machine_state ?? "") == "" || machine.machine_state
++                  ((machine.status_observed_at ?? machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? "") == "" || machine.machine_state
+                   == "unknown" || machine.machine_state == "Unknown" ?
+                   "Connected · waiting for status" : concat("Connected · ",
+                   text(machine.machine_state))) : (machine.connection_state ??
+@@ -3455,7 +3393,7 @@
+               text_align: "center"
+             -
+               kind: "text"
+-              text: "No controller selected"
++              text: "Connection changing"
+               wrap: "word"
+               layout:
+                 height: "auto"
+@@ -3464,18 +3402,11 @@
+                 text_role: "caption"
+                 foreground: "foreground"
+                 background: "transparent"
+-              bindings:
+-                text: >-
+-                  (machine.connection_state ?? "disconnected") == "connected" ?
+-                  "" : (machine.connection_state ?? "disconnected") ==
+-                  "connecting" || (machine.connection_state ?? "disconnected")
+-                  == "closing" ? "Connection changing" : "No controller
+-                  selected"
+               id: "n7"
+               text_align: "center"
+               visible_when: >-
+-                (capabilities.target_pi ?? false) || (machine.connection_state
+-                ?? "disconnected") != "connected"
++                (machine.connection_state ?? "disconnected") == "connecting" ||
++                (machine.connection_state ?? "disconnected") == "closing"
+             -
+               kind: "container"
+               children:

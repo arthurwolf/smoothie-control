@@ -4,7 +4,8 @@
 using namespace smoothie_control;
 using namespace smoothie_control::machine_detail;
 namespace {
-void check(bool condition){if(!condition)throw std::runtime_error("machine telemetry parity regression");}
+void check_at(bool condition,int line){if(!condition)throw std::runtime_error("machine telemetry parity regression at line "+std::to_string(line));}
+#define check(condition) check_at((condition),__LINE__)
 void check_status_work_axes(MachineProfile::Generation generation){
  MachineConfig config;
  config.profile.firmware_generation=generation;
@@ -22,6 +23,12 @@ void check_status_work_axes(MachineProfile::Generation generation){
  check(work().at("y").validity==Validity::unknown);
  check(store.observe("[GC:G55 G21]","modal_state",2));
  check(store.export_snapshot().work_offset->value==2);
+ check(store.origin_context()&&store.origin_context()->first=="mm"&&store.origin_context()->second==2);
+ store.extras.at("work_offset").unit="wcs";
+ check(store.origin_context().has_value());
+ store.extras.at("work_offset").unit="mm";
+ check(!store.origin_context());
+ store.extras.at("work_offset").unit="index";
  check(store.observe("<Idle|WPos:10,20,0|MPos:30,40,0>","status",2));
  check(store.export_snapshot().status_machine_axes.at("x").value==30);
  check(store.observe("<Idle|WPos:10,20,0>","status",2));
@@ -31,6 +38,7 @@ void check_status_work_axes(MachineProfile::Generation generation){
  check(!store.export_snapshot().work_offset);
  check(store.observe("X:99 Y:98","position",3));
  check(store.export_snapshot().axes.at("x").value==99&&work().at("x").value==10);
+ check(store.export_snapshot().timestamp==3&&store.export_snapshot().status_observed_at==2);
  check(store.observe("<Run|WPos:11>","status",4));
  check(work().count("x")==1&&work().count("y")==0);
  check(store.observe("<Run|WPos:11,20|WPos:12,21>","status",5));
@@ -38,10 +46,11 @@ void check_status_work_axes(MachineProfile::Generation generation){
  check(store.observe("<Idle|WPos:15,25,0>","status",6));
  check(work().at("y").value==25&&work().at("y").validity==Validity::known);
  check(store.stale(7,true)&&work().empty());
+ check(!store.export_snapshot().status_observed_at);
  check(store.observe("[GC:G21]","modal_state",8));
  check(store.observe("<Idle|WPos:15,25,0>","status",9));
  store.invalidate_motion();
- check(work().empty());
+ check(work().empty()&&!store.export_snapshot().status_observed_at);
  check(store.observe("ALARM:fixture","status",10)&&work().empty());
  check(store.observe("<Run|WPos:18,28,0>","status",11));
  check(work().at("x").validity==Validity::unknown);
@@ -65,6 +74,21 @@ void telemetry_parity_tests(){
  store.stale(110);snapshot=store.export_snapshot();check(snapshot.probe=="unknown"&&snapshot.spindle->speed->validity==Validity::stale&&snapshot.sd_present&&!snapshot.sd_present->has_value());check(snapshot.power->state=="off");store.stale(120);check(store.export_snapshot().power->state=="unknown");
  check(store.observe("<Idle|F:100,120|S:1500>","status",130));snapshot=store.export_snapshot();check(snapshot.overrides->feed->value==120&&snapshot.spindle->speed->value==1500);store.stale(131,true);snapshot=store.export_snapshot();check(snapshot.overrides->feed->validity==Validity::stale);
  check(store.observe("<Idle|L:50|S:1500>","status",140));snapshot=store.export_snapshot();check(snapshot.laser->power->value==50&&!snapshot.spindle);
+ check(snapshot.overrides&&!snapshot.overrides->feed);
+ check(snapshot.overrides->speed->validity==Validity::stale&&snapshot.overrides->flow->validity==Validity::stale);
+ check(store.observe("<Run|F:x,100|L:40|L:41|S:0.5>","status",141));
+ snapshot=store.export_snapshot();check(!snapshot.laser&&!snapshot.spindle&&snapshot.overrides&&!snapshot.overrides->feed);
+ store.snapshot.interface_profile.laser=true;
+ check(store.observe("<Run|F:20,30,90|S:0.5>","status",142));
+ snapshot=store.export_snapshot();check(!snapshot.spindle&&snapshot.overrides->feed->value==90);
+ check(store.observe("<Run|L:0|S:0.5>","status",143));
+ snapshot=store.export_snapshot();check(snapshot.laser->power->value==0&&!snapshot.spindle);
+ check(store.observe("<Idle|WPos:0,0,0>","status",144));
+ check(!store.export_snapshot().laser);
+ store.snapshot.interface_profile.laser=false;
+ check(store.host_observation(JsonValue::Object{{"spindle_rpm",900}},145).ok);
+ check(store.observe("<Idle|WPos:0,0,0>","status",146));
+ check(store.export_snapshot().spindle->speed->value==900);
  check(store.observe("SD printing byte 25/100","job_progress",150));snapshot=store.export_snapshot();check(snapshot.job.total->value==100&&snapshot.job.percent->value==25);check(!store.observe("SD printing byte 1/9007199254740992","job_progress",150));
  check(store.observe("file: part.gcode, 50 % complete, elapsed time: 01:02:03, est time: 00:10:00","job_time",160));snapshot=store.export_snapshot();check(snapshot.job.elapsed_s->value==3723&&snapshot.job.remaining_s->value==600);check(!store.observe("file: part, 101 % complete, elapsed time: 01:00:00","job_time",161));check(!store.observe("file: part, 10 % complete, elapsed time: 01:60:00","job_time",161));
  check(store.observe("Not currently playing","job_time",170));check(!store.export_snapshot().job.elapsed_s);check(store.observe("T:20 /200","temperature",180));check(store.export_snapshot().targets.at("T").value==200);
@@ -98,6 +122,25 @@ void telemetry_parity_tests(){
 
  MachineConfig v2_config=config;
  v2_config.profile.firmware_generation=MachineProfile::Generation::v2;
+ for(const auto* query:{"job_progress","job_time"}){
+  TelemetryStore idle(v2_config);
+  idle.snapshot.job.state="selected";
+  idle.snapshot.job.path="/sd/next.gcode";
+  check(idle.observe("Not currently playing",query,306));
+  const auto disputed=idle.export_snapshot();
+  check(disputed.job.state=="unknown"&&!disputed.job.path&&disputed.capabilities.at("job.playback_disputed"));
+  check(std::holds_alternative<std::nullptr_t>(std::get<JsonValue::Object>(idle.query_result("job_progress").data).at("idle_observed_at").data));
+ }
+ TelemetryStore selected(v2_config);
+ selected.snapshot.job.state="selected";
+ selected.snapshot.job.path="/sd/next.gcode";
+ for(const auto* line:{"Done printing file","Done printing file."}){
+  check(selected.observe(line,"status",306));
+  const auto disputed=selected.export_snapshot();
+  check(disputed.job.state=="unknown"&&!disputed.job.path&&disputed.capabilities.at("job.playback_disputed"));
+ }
+ check(selected.observe("Not SD printing","job_progress",307));
+ check(!selected.export_snapshot().capabilities.count("job.playback_disputed"));
  TelemetryStore v2(v2_config);
  // Captured on the V2 firmware: a paused open file answers M27 with bytes.
  check(v2.observe("SD printing byte 1316/2000000","job_progress",310));
@@ -121,3 +164,4 @@ void telemetry_parity_tests(){
  check(v1.observe("file: /sd/part.gcode, 25 % complete, elapsed time: 00:01:02","job_time",323));
  check(v1.export_snapshot().job.state=="running");
 }
+#undef check

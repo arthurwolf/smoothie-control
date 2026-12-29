@@ -1,0 +1,128 @@
+--- a/examples/interface-sets/lathe/status.yaml
++++ b/examples/interface-sets/lathe/status.yaml
+@@ -78,7 +78,7 @@
+             background: "transparent"
+           bindings:
+             text: >-
+-              (machine.timestamp ?? 0) > 0 && (machine.machine_state ?? "") !=
++              (machine.status_observed_at ?? machine.timestamp ?? 0) > 0 && (machine.machine_state ?? "") !=
+               "" && machine.machine_state != "Unknown" && machine.machine_state
+               != "unknown" ? machine.machine_state : "Waiting for status"
+           id: "n6"
+@@ -559,7 +559,7 @@
+                         background: "transparent"
+                       bindings:
+                         text: >-
+-                          concat((machine.job.state == "idle" ? "Idle" :
++                          (machine.timestamp ?? 0) <= 0 ? "Waiting" : concat((machine.job.state == "idle" ? "Idle" :
+                           machine.job.state == "selected" ? "File selected" :
+                           machine.job.state == "starting" ? "Starting" :
+                           machine.job.state == "running" ? "Running" :
+@@ -827,7 +827,7 @@
+                 background: "transparent"
+               bindings:
+                 text: >-
+-                  (machine.timestamp ?? 0) > 0 && (machine.machine_state ?? "")
++                  (machine.status_observed_at ?? machine.timestamp ?? 0) > 0 && (machine.machine_state ?? "")
+                   != "" && machine.machine_state != "Unknown" &&
+                   machine.machine_state != "unknown" ? machine.machine_state :
+                   "Waiting for status"
+@@ -1315,7 +1315,7 @@
+                             background: "transparent"
+                           bindings:
+                             text: >-
+-                              concat((machine.job.state == "idle" ? "Idle" :
++                              (machine.timestamp ?? 0) <= 0 ? "Waiting" : concat((machine.job.state == "idle" ? "Idle" :
+                               machine.job.state == "selected" ? "File selected"
+                               : machine.job.state == "starting" ? "Starting" :
+                               machine.job.state == "running" ? "Running" :
+@@ -1588,7 +1588,7 @@
+                 background: "transparent"
+               bindings:
+                 text: >-
+-                  (machine.timestamp ?? 0) > 0 && (machine.machine_state ?? "")
++                  (machine.status_observed_at ?? machine.timestamp ?? 0) > 0 && (machine.machine_state ?? "")
+                   != "" && machine.machine_state != "Unknown" &&
+                   machine.machine_state != "unknown" ? machine.machine_state :
+                   "Waiting for status"
+@@ -2059,7 +2059,7 @@
+                             background: "transparent"
+                           bindings:
+                             text: >-
+-                              concat((machine.job.state == "idle" ? "Idle" :
++                              (machine.timestamp ?? 0) <= 0 ? "Waiting" : concat((machine.job.state == "idle" ? "Idle" :
+                               machine.job.state == "selected" ? "File selected"
+                               : machine.job.state == "starting" ? "Starting" :
+                               machine.job.state == "running" ? "Running" :
+@@ -2319,7 +2319,7 @@
+                 background: "transparent"
+               bindings:
+                 text: >-
+-                  (machine.timestamp ?? 0) > 0 && (machine.machine_state ?? "")
++                  (machine.status_observed_at ?? machine.timestamp ?? 0) > 0 && (machine.machine_state ?? "")
+                   != "" && machine.machine_state != "Unknown" &&
+                   machine.machine_state != "unknown" ? machine.machine_state :
+                   "Waiting for status"
+@@ -2841,7 +2841,7 @@
+                             background: "transparent"
+                           bindings:
+                             text: >-
+-                              concat((machine.job.state == "idle" ? "Idle" :
++                              (machine.timestamp ?? 0) <= 0 ? "Waiting" : concat((machine.job.state == "idle" ? "Idle" :
+                               machine.job.state == "selected" ? "File selected"
+                               : machine.job.state == "starting" ? "Starting" :
+                               machine.job.state == "running" ? "Running" :
+@@ -3112,7 +3112,7 @@
+                 background: "transparent"
+               bindings:
+                 text: >-
+-                  (machine.timestamp ?? 0) > 0 && (machine.machine_state ?? "")
++                  (machine.status_observed_at ?? machine.timestamp ?? 0) > 0 && (machine.machine_state ?? "")
+                   != "" && machine.machine_state != "Unknown" &&
+                   machine.machine_state != "unknown" ? machine.machine_state :
+                   "Waiting for status"
+@@ -3649,7 +3649,7 @@
+                             background: "transparent"
+                           bindings:
+                             text: >-
+-                              concat((machine.job.state == "idle" ? "Idle" :
++                              (machine.timestamp ?? 0) <= 0 ? "Waiting" : concat((machine.job.state == "idle" ? "Idle" :
+                               machine.job.state == "selected" ? "File selected"
+                               : machine.job.state == "starting" ? "Starting" :
+                               machine.job.state == "running" ? "Running" :
+@@ -3922,7 +3922,7 @@
+                 background: "transparent"
+               bindings:
+                 text: >-
+-                  (machine.timestamp ?? 0) > 0 && (machine.machine_state ?? "")
++                  (machine.status_observed_at ?? machine.timestamp ?? 0) > 0 && (machine.machine_state ?? "")
+                   != "" && machine.machine_state != "Unknown" &&
+                   machine.machine_state != "unknown" ? machine.machine_state :
+                   "Waiting for status"
+@@ -4431,7 +4431,7 @@
+                             background: "transparent"
+                           bindings:
+                             text: >-
+-                              concat((machine.job.state == "idle" ? "Idle" :
++                              (machine.timestamp ?? 0) <= 0 ? "Waiting" : concat((machine.job.state == "idle" ? "Idle" :
+                               machine.job.state == "selected" ? "File selected"
+                               : machine.job.state == "starting" ? "Starting" :
+                               machine.job.state == "running" ? "Running" :
+@@ -4694,7 +4694,7 @@
+                 background: "transparent"
+               bindings:
+                 text: >-
+-                  (machine.timestamp ?? 0) > 0 && (machine.machine_state ?? "")
++                  (machine.status_observed_at ?? machine.timestamp ?? 0) > 0 && (machine.machine_state ?? "")
+                   != "" && machine.machine_state != "Unknown" &&
+                   machine.machine_state != "unknown" ? machine.machine_state :
+                   "Waiting for status"
+@@ -5182,7 +5182,7 @@
+                             background: "transparent"
+                           bindings:
+                             text: >-
+-                              concat((machine.job.state == "idle" ? "Idle" :
++                              (machine.timestamp ?? 0) <= 0 ? "Waiting" : concat((machine.job.state == "idle" ? "Idle" :
+                               machine.job.state == "selected" ? "File selected"
+                               : machine.job.state == "starting" ? "Starting" :
+                               machine.job.state == "running" ? "Running" :

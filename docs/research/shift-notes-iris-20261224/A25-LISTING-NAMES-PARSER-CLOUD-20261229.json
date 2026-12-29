@@ -1,0 +1,26 @@
+{
+  "scope": "A25 exact current native parser compiled isolated cloud single small C++ executable; upstream local mirrored firmware source inspected. No controller, no host or UI operation.",
+  "result": "22/22 actual parse_job_entry tests across V1/V2 names-only modes. Normal gear-rev2.gcode kept; ambiguous gear-rev2.gcode 1234 preserved as literal full name, legitimate internal number and spaces preserved, directories handled, malformed text rejected. No trailing-number stripping.",
+  "protocol_source": "V1 SimpleShell.cpp lines 180\u2013183 M20 invokes ls_command /sd; lines 322\u2013329 append size only with explicit -s, not M20. V2 CommandShell.cpp lines 125\u2013132 M20 invokes -1 /sd; lines 190\u2013219 simple output emits filename only, directory slash; rich ls (not M20) has preceding attributes/time/size. Control serializer uses M20 root names-only and V2 nonempty path rich ls; its assembler has explicit rich listing grammar. A23 normal fixture already uses names-only. Historical screenshot trailing numeric suffix is not a faithful size metadata reply to M20. Do not strip real names.",
+  "limits": "Local firmware mirrors not git repos; exact file digests verified, not claim installed controller firmware. Native ResponseAssembler rich mode source reviewed only, active owner file was modified and not rebuilt. Direct parser unit does not prove full response assembler/transport or physical controller.",
+  "source_sha256": {
+    "docs/research/shift-notes-iris-20261224/verify_listing_names_a25.cpp": "2e7fa2cb9f871e6e190d74c66bfa2ad9861f226d67156d18eced0f425142dedf",
+    "contracts/native/include/smoothie_control/contracts.hpp": "6e490a930a538f98b84b7e97ed7e47c4c2ca7e506d1230014289c8868504685f",
+    "contracts/native/include/smoothie_control/gestures.hpp": "c90118cd1b8ef7a9a5ba2992230eca9314685f1feef1a270ec2281702e11aaa8",
+    "native/machine/src/jobs.cpp": "da79be353d1e7f32cf7eb66dff67e48ca3af7f6581db38b1abf18a725615f2c2",
+    "native/machine/src/board_paths.cpp": "2459f640a7ebc1c58fe6b7ffc115bc587a4dc75161f4db1d75f36d9e82cfa79e",
+    "native/machine/src/diagnostics.cpp": "60f3dda68d2cfdd560078280701a18ba421321cb384b84cd589dcefc4afc457a",
+    "native/machine/src/internal/protocol.hpp": "063b11e97f493e394a245fecb4cd0c2988fdf2c53df0958bd0a6a0e55758def9",
+    "native/machine/src/protocol/line_decoder.cpp": "c62c35c2d38619d76a8fed47402573fbc3f998cee5402eeed203e0ae26f7ce79"
+  },
+  "firmware_sha256": {
+    "/home/arthur/dev/smoothieware/firmware-source-mirrors/Smoothieware-v1/src/modules/utils/simpleshell/SimpleShell.cpp": "fb25a02a3afc71cbe9b2e446a9003175476336d0e3db812db96e3d648712f6f9",
+    "/home/arthur/dev/smoothieware/firmware-source-mirrors/Smoothieware-v2/Firmware/src/CommandShell.cpp": "b02099dca9f4e182d0c41dba8e9daad6e5fd0578163c3024a85c445138251272"
+  },
+  "artifacts": {
+    "a25-parser.stdout": "07951be17e1b2dbf48232692ee91ac0c864841b49aa0da3deeb9046002b7e7c2",
+    "a25-build.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "a25-build.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "verify_listing_names_a25.cpp": "2e7fa2cb9f871e6e190d74c66bfa2ad9861f226d67156d18eced0f425142dedf"
+  }
+}

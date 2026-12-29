@@ -1,0 +1,3089 @@
+# --- screen notes ---
+# description: "Summary of machine health with links to alarms, connection, storage, network and observations."
+# paths:
+#   - "CNC: CNC operating modes > [Settings] Settings and information > [Health] Machine health"
+#   - "CNC: CNC operating modes > [Settings] Settings and information > [All tasks] All tasks > [Machine health] Machine health"
+#   - "Marlin: Info screen > [Settings] Settings and information > [All tasks] All tasks > [Machine health] Machine health"
+# --- end screen notes ---
+# Edit this YAML directly, including individual size variants.
+schema_version: "0.1"
+id: "machine-v1-diagnostics-health"
+title: "Machine health"
+session_defaults:
+  jog_step: 0.1
+  job_path: ""
+root:
+  kind: "container"
+  children:
+    -
+      kind: "container"
+      children:
+        -
+          kind: "icon"
+          asset: "shared/icons/heartbeat.png"
+          layout:
+            width: 24
+            height: 24
+            shrink: 0
+          style:
+            foreground: "accent"
+            background: "transparent"
+          a11y:
+            label: "Machine health"
+          id: "n3"
+        -
+          kind: "text"
+          text: "Machine health"
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 1
+            min_width: 0
+          style:
+            text_role: "section"
+            foreground: "foreground"
+            background: "transparent"
+          max_lines: 2
+          overflow: "ellipsis"
+          id: "n4"
+      layout:
+        direction: "row"
+        align: "center"
+        justify: "center"
+        gap: 6
+        height: "auto"
+        shrink: 0
+        min_height: 34
+        padding:
+          top: 0
+          right: 8
+          bottom: 0
+          left: 8
+      style:
+        background: "transparent"
+      id: "n2"
+    -
+      kind: "container"
+      children:
+        - kind: container
+          children:
+            - kind: text
+              text: Machine status
+              wrap: word
+              layout:
+                height: auto
+                shrink: 0
+              style:
+                text_role: section
+                foreground: foreground
+                background: transparent
+              bindings:
+                text: '(((machine.machine_state ?? "") == "" || lower(machine.machine_state ?? "") == "unknown") ? "Waiting for status" : text(machine.machine_state))'
+              id: n7
+              text_align: center
+            - kind: alert
+              id: alarm_notice
+              tone: error
+              size: small
+              layout: {shrink: 0}
+              visible_when: '(len(machine.alarm_messages) ?? -1) > 0 || substr(lower(machine.machine_state ?? ""), 0, 5) == "alarm"'
+              bindings:
+                text: '(len(machine.alarm_messages) ?? -1) > 0 ? concat("Reported alarms: ", text(len(machine.alarm_messages))) : "Alarm · cause unknown"'
+            - kind: label
+              id: alarm_unavailable
+              tone: warning
+              text: Alarm status unavailable
+              layout: {shrink: 0}
+              visible_when: '!((len(machine.alarm_messages) ?? -1) > 0 || substr(lower(machine.machine_state ?? ""), 0, 5) == "alarm") && ((len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? "") == "" || lower(machine.machine_state ?? "") == "unknown")'
+            - kind: label
+              id: n8
+              tone: foreground
+              text: No alarms reported
+              layout: {shrink: 0}
+              visible_when: '!((len(machine.alarm_messages) ?? -1) > 0 || substr(lower(machine.machine_state ?? ""), 0, 5) == "alarm") && !((len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? "") == "" || lower(machine.machine_state ?? "") == "unknown")'
+          layout:
+            gap: 4
+            padding:
+              top: 4
+              bottom: 4
+              left: 8
+              right: 8
+            shrink: 0
+          style:
+            background: surface
+            radius: 12
+          id: n6
+        - kind: container
+          id: health-observations
+          layout: {direction: column, gap: 3, shrink: 0, padding: 4}
+          style: {background: surface, radius: 10}
+          children:
+            - kind: text
+              id: health-connection
+              text: "Connection · No reading"
+              wrap: word
+              layout: {height: auto, shrink: 0}
+              style: {text_role: caption, foreground: foreground, background: transparent}
+              bindings:
+                text: >-
+                  concat("Connection · ", text(machine.connection_state ?? "No reading"))
+            - kind: text
+              id: health-endstops
+              text: "Endstops · No reading"
+              wrap: word
+              layout: {height: auto, shrink: 0}
+              style: {text_role: caption, foreground: foreground, background: transparent}
+              bindings:
+                text: >-
+                  ((machine.configured_axes ?? null) == null ? "Endstops · No reading" : ((machine.configured_axes.X ?? "") == "" && (machine.configured_axes.Y ?? "") == "" && (machine.configured_axes.Z ?? "") == "") ? "Endstops · Not mapped" : concat("Endstops", ((machine.configured_axes.X ?? "") == "" ? "" : concat(" X ", (at(machine.endstops, (machine.configured_axes.X ?? "")) == "open" ? "open" : at(machine.endstops, (machine.configured_axes.X ?? "")) == "triggered" ? "triggered" : "No reading"))), ((machine.configured_axes.Y ?? "") == "" ? "" : concat(" Y ", (at(machine.endstops, (machine.configured_axes.Y ?? "")) == "open" ? "open" : at(machine.endstops, (machine.configured_axes.Y ?? "")) == "triggered" ? "triggered" : "No reading"))), ((machine.configured_axes.Z ?? "") == "" ? "" : concat(" Z ", (at(machine.endstops, (machine.configured_axes.Z ?? "")) == "open" ? "open" : at(machine.endstops, (machine.configured_axes.Z ?? "")) == "triggered" ? "triggered" : "No reading")))))
+            - kind: text
+              id: health-probe
+              text: "Probe · No reading"
+              wrap: word
+              layout: {height: auto, shrink: 0}
+              style: {text_role: caption, foreground: foreground, background: transparent}
+              bindings:
+                text: >-
+                  concat("Probe · ", (machine.probe == "open" ? "open" : machine.probe == "triggered" ? "triggered" : "No reading"))
+              visible_when: >-
+                (machine.interface_profile.probe ?? false) || (machine.probe ?? "") == "open" || (machine.probe ?? "") == "triggered"
+        - kind: container
+          children:
+            - kind: button
+              text: Alarms
+              layout:
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: compact_title
+                background: surface
+                foreground: foreground
+                radius: 8
+              events:
+                activate:
+                  - kind: navigate
+                    target: shared/machine-v1/diagnostics/alarms.yaml
+                    mode: push
+              id: n10
+              text_align: center
+              asset: shared/icons/alert-triangle.png
+            - kind: button
+              text: Connection
+              layout:
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: compact_title
+                background: surface
+                foreground: foreground
+                radius: 8
+              events:
+                activate:
+                  - kind: navigate
+                    target: connection.yaml
+                    mode: push
+              id: n11
+              text_align: center
+              asset: shared/icons/plug-connected.png
+          layout:
+            direction: row
+            gap: 6
+            shrink: 0
+            basis: 46
+            min_height: 46
+            grow: 1
+          id: n9
+          style:
+            background: transparent
+        - kind: container
+          id: health_files_network
+          layout:
+            direction: row
+            gap: 6
+            shrink: 0
+            basis: 46
+            min_height: 46
+            grow: 1
+          style:
+            background: transparent
+          children:
+            - kind: button
+              text: Files
+              layout:
+                grow: 1
+                basis: 0
+                shrink: 0
+                min_width: 0
+              style:
+                text_role: compact_title
+                background: surface
+                foreground: foreground
+                radius: 8
+              events:
+                activate:
+                  - kind: navigate
+                    target: jobs.yaml
+                    mode: push
+              id: n12
+              text_align: center
+              asset: shared/icons/folder.png
+            - kind: button
+              text: Network
+              layout:
+                grow: 1
+                basis: 0
+                shrink: 0
+                min_width: 0
+              style:
+                text_role: compact_title
+                background: surface
+                foreground: foreground
+                radius: 8
+              events:
+                activate:
+                  - kind: navigate
+                    target: shared/machine-v1/information/live-network.yaml
+                    mode: push
+              id: n13
+              text_align: center
+              asset: shared/icons/network.png
+        - kind: container
+          id: health_reports
+          layout:
+            direction: row
+            gap: 6
+            shrink: 0
+            basis: 46
+            min_height: 46
+            grow: 1
+          style:
+            background: transparent
+          children:
+            - kind: button
+              text: Diagnostics
+              layout:
+                grow: 1
+                basis: 0
+                shrink: 0
+                min_width: 0
+              style:
+                text_role: compact_title
+                background: surface
+                foreground: foreground
+                radius: 8
+              events:
+                activate:
+                  - kind: navigate
+                    target: shared/machine-v1/diagnostics/overview.yaml
+                    mode: push
+              id: n14
+              text_align: center
+              asset: shared/icons/stethoscope.png
+            - kind: button
+              text: Readings
+              layout:
+                grow: 1
+                basis: 0
+                shrink: 0
+                min_width: 0
+              style:
+                text_role: compact_title
+                background: surface
+                foreground: foreground
+                radius: 8
+              events:
+                activate:
+                  - kind: navigate
+                    target: shared/machine-v1/information/overview.yaml
+                    mode: push
+              id: n15
+              text_align: center
+              asset: shared/icons/eye.png
+      layout:
+        gap: 5
+        grow: 1
+        basis: 0
+        overflow: "scroll"
+      style:
+        background: "transparent"
+      id: "n5"
+    -
+      kind: "container"
+      children:
+        -
+          kind: "button"
+          text: "Back"
+          layout:
+            height: 40
+            shrink: 0
+            grow: 1
+            basis: 0
+          style:
+            text_role: "button"
+            background: "raised"
+            foreground: "foreground"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "back"
+          id: "n17"
+          asset: "shared/icons/arrow-left.png"
+        -
+          kind: "button"
+          text: "Stop"
+          layout:
+            height: 40
+            shrink: 0
+            grow: 1
+            basis: 0
+          style:
+            text_role: "button"
+            background: "danger_surface"
+            foreground: "error"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "navigate"
+                target: "shared/machine-v1/common/stop.yaml"
+                mode: "push"
+          id: "n18"
+          asset: "shared/icons/player-stop.png"
+      layout:
+        direction: "row"
+        gap: 6
+        shrink: 0
+        height: 40
+      style:
+        background: "transparent"
+      id: "n16"
+  layout:
+    width:
+      percent: 100
+    height:
+      percent: 100
+    gap: 3
+    padding: 8
+  style:
+    background: "background"
+  id: "n1"
+variants:
+  -
+    shape: "rect"
+    min_width: 700
+    min_height: 400
+    priority: 9
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/heartbeat.png"
+              layout:
+                width: 34
+                height: 34
+                shrink: 0
+              style:
+                foreground: "accent"
+                background: "transparent"
+              a11y:
+                label: "Machine health"
+              id: "n3"
+            -
+              kind: "text"
+              text: "Machine health"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 1
+                min_width: 0
+              style:
+                text_role: "medium_section"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 2
+              overflow: "ellipsis"
+              id: "n4"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 8
+            height: "auto"
+            shrink: 0
+            min_height: 48
+            padding:
+              top: 0
+              right: 8
+              bottom: 0
+              left: 8
+          style:
+            background: "transparent"
+          id: "n2"
+        -
+          kind: "container"
+          children:
+            - kind: container
+              children:
+                - kind: text
+                  text: Machine status
+                  wrap: word
+                  layout:
+                    height: auto
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                    shrink: 0
+                  style:
+                    text_role: medium_section
+                    foreground: foreground
+                    background: transparent
+                  bindings:
+                    text: '(((machine.machine_state ?? "") == "" || lower(machine.machine_state ?? "") == "unknown") ? "Waiting for status" : text(machine.machine_state))'
+                  id: n7
+                  text_align: center
+                - kind: alert
+                  id: alarm_notice
+                  tone: error
+                  size: medium
+                  icon: shared/icons/alert-triangle.png
+                  layout: {grow: 1, basis: 0, min_width: 0, shrink: 0}
+                  visible_when: '(len(machine.alarm_messages) ?? -1) > 0 || substr(lower(machine.machine_state ?? ""), 0, 5) == "alarm"'
+                  bindings:
+                    text: '(len(machine.alarm_messages) ?? -1) > 0 ? concat("Reported alarms: ", text(len(machine.alarm_messages))) : "Alarm · cause unknown"'
+                - kind: label
+                  id: alarm_unavailable
+                  tone: warning
+                  text: Alarm status unavailable
+                  layout: {grow: 1, basis: 0, min_width: 0, shrink: 0}
+                  visible_when: '!((len(machine.alarm_messages) ?? -1) > 0 || substr(lower(machine.machine_state ?? ""), 0, 5) == "alarm") && ((len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? "") == "" || lower(machine.machine_state ?? "") == "unknown")'
+                - kind: label
+                  id: n8
+                  tone: foreground
+                  text: No alarms reported
+                  layout: {grow: 1, basis: 0, min_width: 0, shrink: 0}
+                  visible_when: '!((len(machine.alarm_messages) ?? -1) > 0 || substr(lower(machine.machine_state ?? ""), 0, 5) == "alarm") && !((len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? "") == "" || lower(machine.machine_state ?? "") == "unknown")'
+              layout:
+                direction: row
+                align: center
+                gap: 8
+                padding:
+                  top: 4
+                  bottom: 4
+                  left: 8
+                  right: 8
+                shrink: 0
+              style:
+                background: surface
+                radius: 17
+              id: n6
+            - kind: container
+              id: health-observations
+              layout: {direction: column, gap: 3, shrink: 0, padding: 4}
+              style: {background: surface, radius: 10}
+              children:
+                - kind: text
+                  id: health-connection
+                  text: "Connection · No reading"
+                  wrap: word
+                  layout: {height: auto, shrink: 0}
+                  style: {text_role: caption, foreground: foreground, background: transparent}
+                  bindings:
+                    text: >-
+                      concat("Connection · ", text(machine.connection_state ?? "No reading"))
+                - kind: text
+                  id: health-endstops
+                  text: "Endstops · No reading"
+                  wrap: word
+                  layout: {height: auto, shrink: 0}
+                  style: {text_role: caption, foreground: foreground, background: transparent}
+                  bindings:
+                    text: >-
+                      ((machine.configured_axes ?? null) == null ? "Endstops · No reading" : ((machine.configured_axes.X ?? "") == "" && (machine.configured_axes.Y ?? "") == "" && (machine.configured_axes.Z ?? "") == "") ? "Endstops · Not mapped" : concat("Endstops", ((machine.configured_axes.X ?? "") == "" ? "" : concat(" X ", (at(machine.endstops, (machine.configured_axes.X ?? "")) == "open" ? "open" : at(machine.endstops, (machine.configured_axes.X ?? "")) == "triggered" ? "triggered" : "No reading"))), ((machine.configured_axes.Y ?? "") == "" ? "" : concat(" Y ", (at(machine.endstops, (machine.configured_axes.Y ?? "")) == "open" ? "open" : at(machine.endstops, (machine.configured_axes.Y ?? "")) == "triggered" ? "triggered" : "No reading"))), ((machine.configured_axes.Z ?? "") == "" ? "" : concat(" Z ", (at(machine.endstops, (machine.configured_axes.Z ?? "")) == "open" ? "open" : at(machine.endstops, (machine.configured_axes.Z ?? "")) == "triggered" ? "triggered" : "No reading")))))
+                - kind: text
+                  id: health-probe
+                  text: "Probe · No reading"
+                  wrap: word
+                  layout: {height: auto, shrink: 0}
+                  style: {text_role: caption, foreground: foreground, background: transparent}
+                  bindings:
+                    text: >-
+                      concat("Probe · ", (machine.probe == "open" ? "open" : machine.probe == "triggered" ? "triggered" : "No reading"))
+                  visible_when: >-
+                    (machine.interface_profile.probe ?? false) || (machine.probe ?? "") == "open" || (machine.probe ?? "") == "triggered"
+            - kind: container
+              children:
+                - kind: button
+                  text: Alarms
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: medium_button
+                    background: surface
+                    foreground: foreground
+                    radius: 11
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: shared/machine-v1/diagnostics/alarms.yaml
+                        mode: push
+                  id: n10
+                  text_align: center
+                  asset: shared/icons/alert-triangle.png
+                  extensions:
+                    smoothie:font-size: 23
+                    smoothie:icon-size: 34
+                - kind: button
+                  text: Connection
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: medium_button
+                    background: surface
+                    foreground: foreground
+                    radius: 11
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: connection.yaml
+                        mode: push
+                  id: n11
+                  text_align: center
+                  asset: shared/icons/plug-connected.png
+                  extensions:
+                    smoothie:font-size: 23
+                    smoothie:icon-size: 34
+              layout:
+                direction: row
+                gap: 8
+                shrink: 0
+                basis: 56
+                min_height: 56
+                grow: 1
+              id: n9
+              style:
+                background: transparent
+            - kind: container
+              id: health_files_network
+              layout:
+                direction: row
+                gap: 8
+                shrink: 0
+                basis: 56
+                min_height: 56
+                grow: 1
+              style:
+                background: transparent
+              children:
+                - kind: button
+                  text: Files
+                  layout:
+                    grow: 1
+                    basis: 0
+                    shrink: 0
+                    min_width: 0
+                  style:
+                    text_role: medium_button
+                    background: surface
+                    foreground: foreground
+                    radius: 11
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: jobs.yaml
+                        mode: push
+                  id: n12
+                  text_align: center
+                  asset: shared/icons/folder.png
+                - kind: button
+                  text: Network
+                  layout:
+                    grow: 1
+                    basis: 0
+                    shrink: 0
+                    min_width: 0
+                  style:
+                    text_role: medium_button
+                    background: surface
+                    foreground: foreground
+                    radius: 11
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: shared/machine-v1/information/live-network.yaml
+                        mode: push
+                  id: n13
+                  text_align: center
+                  asset: shared/icons/network.png
+                  extensions:
+                    smoothie:font-size: 23
+                    smoothie:icon-size: 34
+            - kind: container
+              id: health_reports
+              layout:
+                direction: row
+                gap: 8
+                shrink: 0
+                basis: 56
+                min_height: 56
+                grow: 1
+              style:
+                background: transparent
+              children:
+                - kind: button
+                  text: Diagnostics
+                  layout:
+                    grow: 1
+                    basis: 0
+                    shrink: 0
+                    min_width: 0
+                  style:
+                    text_role: medium_button
+                    background: surface
+                    foreground: foreground
+                    radius: 11
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: shared/machine-v1/diagnostics/overview.yaml
+                        mode: push
+                  id: n14
+                  text_align: center
+                  asset: shared/icons/stethoscope.png
+                - kind: button
+                  text: Readings
+                  layout:
+                    grow: 1
+                    basis: 0
+                    shrink: 0
+                    min_width: 0
+                  style:
+                    text_role: medium_button
+                    background: surface
+                    foreground: foreground
+                    radius: 11
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: shared/machine-v1/information/overview.yaml
+                        mode: push
+                  id: n15
+                  text_align: center
+                  asset: shared/icons/eye.png
+          layout:
+            gap: 8
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n5"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 56
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "medium_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 11
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n17"
+              asset: "shared/icons/arrow-left.png"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 56
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "medium_button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 11
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/common/stop.yaml"
+                    mode: "push"
+              id: "n18"
+              asset: "shared/icons/player-stop.png"
+          layout:
+            direction: "row"
+            gap: 8
+            shrink: 0
+            height: 56
+          style:
+            background: "transparent"
+          id: "n16"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 4
+        padding: 11
+      style:
+        background: "background"
+      id: "n1"
+  -
+    max_width: 319
+    priority: 10
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "text"
+              text: "Machine health"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 1
+                min_width: 0
+              style:
+                text_role: "tiny_title"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 2
+              overflow: "ellipsis"
+              id: "n4"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 6
+            height: "auto"
+            shrink: 0
+            min_height: 20
+            padding:
+              top: 0
+              right: 8
+              bottom: 0
+              left: 8
+          style:
+            background: "transparent"
+          id: "n2"
+        -
+          kind: "container"
+          children:
+            - kind: container
+              children:
+                - kind: text
+                  text: Machine status
+                  wrap: word
+                  layout:
+                    height: auto
+                    shrink: 0
+                  style:
+                    text_role: caption
+                    foreground: foreground
+                    background: transparent
+                  bindings:
+                    text: '(((machine.machine_state ?? "") == "" || lower(machine.machine_state ?? "") == "unknown") ? "Waiting for status" : text(machine.machine_state))'
+                  id: n7
+                  text_align: center
+                - kind: text
+                  text: Alarm status unavailable
+                  wrap: word
+                  layout:
+                    height: auto
+                    shrink: 0
+                  style:
+                    text_role: caption
+                    foreground: error
+                    background: danger_surface
+                    radius: 5
+                  bindings:
+                    text: '(len(machine.alarm_messages) ?? -1) > 0 ? concat("Reported alarms: ", text(len(machine.alarm_messages))) : "Alarm · cause unknown"'
+                  id: alarm_notice
+                  text_align: center
+                  visible_when: '(len(machine.alarm_messages) ?? -1) > 0 || substr(lower(machine.machine_state ?? ""), 0, 5) == "alarm"'
+                - kind: text
+                  text: Alarm status unavailable
+                  wrap: word
+                  layout:
+                    height: auto
+                    shrink: 0
+                  style:
+                    text_role: caption
+                    foreground: foreground
+                    background: transparent
+                  bindings:
+                    text: '(len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? "") == "" || lower(machine.machine_state ?? "") == "unknown" ? "Alarm status unavailable" : "No alarms reported"'
+                  id: n8
+                  text_align: center
+                  visible_when: '!((len(machine.alarm_messages) ?? -1) > 0 || substr(lower(machine.machine_state ?? ""), 0, 5) == "alarm")'
+              layout:
+                gap: 6
+                padding: 8
+                shrink: 0
+              style:
+                background: surface
+                radius: 12
+              id: n6
+            - kind: container
+              id: health-observations
+              layout: {direction: column, gap: 3, shrink: 0, padding: 4}
+              style: {background: surface, radius: 10}
+              children:
+                - kind: text
+                  id: health-connection
+                  text: "Connection · No reading"
+                  wrap: word
+                  layout: {height: auto, shrink: 0}
+                  style: {text_role: caption, foreground: foreground, background: transparent}
+                  bindings:
+                    text: >-
+                      concat("Connection · ", text(machine.connection_state ?? "No reading"))
+                - kind: text
+                  id: health-endstops
+                  text: "Endstops · No reading"
+                  wrap: word
+                  layout: {height: auto, shrink: 0}
+                  style: {text_role: caption, foreground: foreground, background: transparent}
+                  bindings:
+                    text: >-
+                      ((machine.configured_axes ?? null) == null ? "Endstops · No reading" : ((machine.configured_axes.X ?? "") == "" && (machine.configured_axes.Y ?? "") == "" && (machine.configured_axes.Z ?? "") == "") ? "Endstops · Not mapped" : concat("Endstops", ((machine.configured_axes.X ?? "") == "" ? "" : concat(" X ", (at(machine.endstops, (machine.configured_axes.X ?? "")) == "open" ? "open" : at(machine.endstops, (machine.configured_axes.X ?? "")) == "triggered" ? "triggered" : "No reading"))), ((machine.configured_axes.Y ?? "") == "" ? "" : concat(" Y ", (at(machine.endstops, (machine.configured_axes.Y ?? "")) == "open" ? "open" : at(machine.endstops, (machine.configured_axes.Y ?? "")) == "triggered" ? "triggered" : "No reading"))), ((machine.configured_axes.Z ?? "") == "" ? "" : concat(" Z ", (at(machine.endstops, (machine.configured_axes.Z ?? "")) == "open" ? "open" : at(machine.endstops, (machine.configured_axes.Z ?? "")) == "triggered" ? "triggered" : "No reading")))))
+                - kind: text
+                  id: health-probe
+                  text: "Probe · No reading"
+                  wrap: word
+                  layout: {height: auto, shrink: 0}
+                  style: {text_role: caption, foreground: foreground, background: transparent}
+                  bindings:
+                    text: >-
+                      concat("Probe · ", (machine.probe == "open" ? "open" : machine.probe == "triggered" ? "triggered" : "No reading"))
+                  visible_when: >-
+                    (machine.interface_profile.probe ?? false) || (machine.probe ?? "") == "open" || (machine.probe ?? "") == "triggered"
+            - kind: container
+              children:
+                - kind: button
+                  text: Alarms
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: caption
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: shared/machine-v1/diagnostics/alarms.yaml
+                        mode: push
+                  id: n10
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+                  text_align: center
+                  asset: shared/icons/alert-triangle.png
+                - kind: button
+                  text: Connection
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: caption
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: connection.yaml
+                        mode: push
+                  id: n11
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+                  text_align: center
+                  asset: shared/icons/plug-connected.png
+              layout:
+                direction: column
+                gap: 6
+                shrink: 0
+                basis: 126
+                min_height: 126
+                max_height: 202
+                grow: 2
+              id: n9
+              style:
+                background: transparent
+            - kind: button
+              text: Files
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 98
+                grow: 1
+              style:
+                text_role: button
+                background: surface
+                foreground: foreground
+                radius: 8
+              events:
+                activate:
+                  - kind: navigate
+                    target: jobs.yaml
+                    mode: push
+              id: n12
+              wrap: none
+              max_lines: 1
+              overflow: ellipsis
+              text_align: center
+              asset: shared/icons/folder.png
+            - kind: button
+              text: Network observations
+              layout:
+                shrink: 0
+                basis: 60
+                min_height: 60
+                max_height: 98
+                grow: 1
+              style:
+                text_role: caption
+                background: surface
+                foreground: foreground
+                radius: 8
+              events:
+                activate:
+                  - kind: navigate
+                    target: shared/machine-v1/information/live-network.yaml
+                    mode: push
+              id: n13
+              wrap: none
+              max_lines: 1
+              overflow: ellipsis
+              text_align: center
+              asset: shared/icons/network.png
+              icon_stack: true
+            - kind: button
+              text: Diagnostics
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 98
+                grow: 1
+              style:
+                text_role: button
+                background: surface
+                foreground: foreground
+                radius: 8
+              events:
+                activate:
+                  - kind: navigate
+                    target: shared/machine-v1/diagnostics/overview.yaml
+                    mode: push
+              id: n14
+              wrap: none
+              max_lines: 1
+              overflow: ellipsis
+              text_align: center
+              asset: shared/icons/stethoscope.png
+            - kind: button
+              text: All observations
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 98
+                grow: 1
+              style:
+                text_role: button
+                background: surface
+                foreground: foreground
+                radius: 8
+              events:
+                activate:
+                  - kind: navigate
+                    target: shared/machine-v1/information/overview.yaml
+                    mode: push
+              id: n15
+              wrap: none
+              max_lines: 1
+              overflow: ellipsis
+              text_align: center
+              asset: shared/icons/eye.png
+          layout:
+            gap: 6
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n5"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n17"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/arrow-left.png"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/common/stop.yaml"
+                    mode: "push"
+              id: "n18"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/player-stop.png"
+          layout:
+            direction: "row"
+            gap: 6
+            shrink: 0
+            height: 28
+          style:
+            background: "transparent"
+          id: "n16"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 3
+        padding: 3
+      style:
+        background: "background"
+      id: "n1"
+  -
+    max_height: 159
+    priority: 20
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/heartbeat.png"
+              layout:
+                width: 12
+                height: 12
+                shrink: 0
+              style:
+                foreground: "accent"
+                background: "transparent"
+              id: "n2-title-icon"
+            -
+              kind: "text"
+              text: "Machine health"
+              wrap: "word"
+              layout:
+                height: 12
+                shrink: 1
+                min_width: 0
+              style:
+                text_role: "tiny_button"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 1
+              overflow: "ellipsis"
+              id: "n3"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 6
+            height: 12
+            shrink: 0
+            padding:
+              top: 0
+              right: 3
+              bottom: 0
+              left: 3
+          style:
+            background: "transparent"
+          id: "n2"
+        -
+          kind: "container"
+          children:
+            - kind: container
+              children:
+                - kind: text
+                  text: Machine status
+                  wrap: word
+                  layout:
+                    height: auto
+                    shrink: 0
+                  style:
+                    text_role: tiny_button
+                    foreground: foreground
+                    background: transparent
+                  bindings:
+                    text: '(((machine.machine_state ?? "") == "" || lower(machine.machine_state ?? "") == "unknown") ? "Waiting for status" : text(machine.machine_state))'
+                  id: n6
+                  text_align: center
+                - kind: text
+                  text: Alarm status unavailable
+                  wrap: word
+                  layout:
+                    height: auto
+                    shrink: 0
+                  style:
+                    text_role: tiny_button
+                    foreground: error
+                    background: danger_surface
+                    radius: 5
+                  bindings:
+                    text: '(len(machine.alarm_messages) ?? -1) > 0 ? concat("Reported alarms: ", text(len(machine.alarm_messages))) : "Alarm · cause unknown"'
+                  id: alarm_notice
+                  text_align: center
+                  visible_when: '(len(machine.alarm_messages) ?? -1) > 0 || substr(lower(machine.machine_state ?? ""), 0, 5) == "alarm"'
+                - kind: text
+                  text: Alarm status unavailable
+                  wrap: word
+                  layout:
+                    height: auto
+                    shrink: 0
+                  style:
+                    text_role: tiny_button
+                    foreground: foreground
+                    background: transparent
+                  bindings:
+                    text: '(len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? "") == "" || lower(machine.machine_state ?? "") == "unknown" ? "Alarm status unavailable" : "No alarms reported"'
+                  id: n7
+                  text_align: center
+                  visible_when: '!((len(machine.alarm_messages) ?? -1) > 0 || substr(lower(machine.machine_state ?? ""), 0, 5) == "alarm")'
+              layout:
+                gap: 2
+                padding: 4
+                shrink: 0
+              style:
+                background: surface
+                radius: 12
+              id: n5
+            - kind: container
+              id: health-observations
+              layout: {direction: column, gap: 3, shrink: 0, padding: 4}
+              style: {background: surface, radius: 10}
+              children:
+                - kind: text
+                  id: health-connection
+                  text: "Connection · No reading"
+                  wrap: word
+                  layout: {height: auto, shrink: 0}
+                  style: {text_role: caption, foreground: foreground, background: transparent}
+                  bindings:
+                    text: >-
+                      concat("Connection · ", text(machine.connection_state ?? "No reading"))
+                - kind: text
+                  id: health-endstops
+                  text: "Endstops · No reading"
+                  wrap: word
+                  layout: {height: auto, shrink: 0}
+                  style: {text_role: caption, foreground: foreground, background: transparent}
+                  bindings:
+                    text: >-
+                      ((machine.configured_axes ?? null) == null ? "Endstops · No reading" : ((machine.configured_axes.X ?? "") == "" && (machine.configured_axes.Y ?? "") == "" && (machine.configured_axes.Z ?? "") == "") ? "Endstops · Not mapped" : concat("Endstops", ((machine.configured_axes.X ?? "") == "" ? "" : concat(" X ", (at(machine.endstops, (machine.configured_axes.X ?? "")) == "open" ? "open" : at(machine.endstops, (machine.configured_axes.X ?? "")) == "triggered" ? "triggered" : "No reading"))), ((machine.configured_axes.Y ?? "") == "" ? "" : concat(" Y ", (at(machine.endstops, (machine.configured_axes.Y ?? "")) == "open" ? "open" : at(machine.endstops, (machine.configured_axes.Y ?? "")) == "triggered" ? "triggered" : "No reading"))), ((machine.configured_axes.Z ?? "") == "" ? "" : concat(" Z ", (at(machine.endstops, (machine.configured_axes.Z ?? "")) == "open" ? "open" : at(machine.endstops, (machine.configured_axes.Z ?? "")) == "triggered" ? "triggered" : "No reading")))))
+                - kind: text
+                  id: health-probe
+                  text: "Probe · No reading"
+                  wrap: word
+                  layout: {height: auto, shrink: 0}
+                  style: {text_role: caption, foreground: foreground, background: transparent}
+                  bindings:
+                    text: >-
+                      concat("Probe · ", (machine.probe == "open" ? "open" : machine.probe == "triggered" ? "triggered" : "No reading"))
+                  visible_when: >-
+                    (machine.interface_profile.probe ?? false) || (machine.probe ?? "") == "open" || (machine.probe ?? "") == "triggered"
+            - kind: container
+              children:
+                - kind: button
+                  text: Alarms
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: tiny_button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: shared/machine-v1/diagnostics/alarms.yaml
+                        mode: push
+                  id: n9
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+                  text_align: center
+                  asset: shared/icons/alert-triangle.png
+                - kind: button
+                  text: Connection
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: tiny_button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: connection.yaml
+                        mode: push
+                  id: n10
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+                  text_align: center
+                  asset: shared/icons/plug-connected.png
+              layout:
+                direction: row
+                gap: 6
+                shrink: 0
+                basis: 18
+                min_height: 18
+                max_height: 30
+                grow: 1
+              id: n8
+              style:
+                background: transparent
+            - kind: container
+              id: health_files_network
+              layout:
+                direction: row
+                gap: 6
+                shrink: 0
+                basis: 18
+                min_height: 18
+                max_height: 30
+                grow: 1
+              style:
+                background: transparent
+              children:
+                - kind: button
+                  text: Files
+                  layout:
+                    grow: 1
+                    basis: 0
+                    shrink: 0
+                    min_width: 0
+                  style:
+                    text_role: tiny_button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: jobs.yaml
+                        mode: push
+                  id: n11
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+                  text_align: center
+                  asset: shared/icons/folder.png
+                - kind: button
+                  text: Network
+                  layout:
+                    grow: 1
+                    basis: 0
+                    shrink: 0
+                    min_width: 0
+                  style:
+                    text_role: tiny_button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: shared/machine-v1/information/live-network.yaml
+                        mode: push
+                  id: n12
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+                  text_align: center
+                  asset: shared/icons/network.png
+            - kind: container
+              id: health_reports
+              layout:
+                direction: row
+                gap: 6
+                shrink: 0
+                basis: 18
+                min_height: 18
+                max_height: 30
+                grow: 1
+              style:
+                background: transparent
+              children:
+                - kind: button
+                  text: Diagnostics
+                  layout:
+                    grow: 1
+                    basis: 0
+                    shrink: 0
+                    min_width: 0
+                  style:
+                    text_role: tiny_button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: shared/machine-v1/diagnostics/overview.yaml
+                        mode: push
+                  id: n13
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+                  text_align: center
+                  asset: shared/icons/stethoscope.png
+                - kind: button
+                  text: Readings
+                  layout:
+                    grow: 1
+                    basis: 0
+                    shrink: 0
+                    min_width: 0
+                  style:
+                    text_role: tiny_button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: shared/machine-v1/information/overview.yaml
+                        mode: push
+                  id: n14
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+                  text_align: center
+                  asset: shared/icons/eye.png
+          layout:
+            gap: 4
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n4"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 18
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n16"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 18
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/common/stop.yaml"
+                    mode: "push"
+              id: "n17"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+          layout:
+            direction: "row"
+            gap: 6
+            shrink: 0
+            height: 18
+          style:
+            background: "transparent"
+          id: "n15"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 1
+        padding: 1
+      style:
+        background: "background"
+      id: "n1"
+  -
+    min_height: 160
+    max_height: 240
+    priority: 25
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/heartbeat.png"
+              layout:
+                width: 20
+                height: 20
+                shrink: 0
+              style:
+                foreground: "accent"
+                background: "transparent"
+              a11y:
+                label: "Machine health"
+              id: "n3"
+            -
+              kind: "text"
+              text: "Machine health"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 1
+                min_width: 0
+              style:
+                text_role: "tiny_title"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 2
+              overflow: "ellipsis"
+              id: "n4"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 6
+            height: "auto"
+            shrink: 0
+            min_height: 20
+            padding:
+              top: 0
+              right: 8
+              bottom: 0
+              left: 8
+          style:
+            background: "transparent"
+          id: "n2"
+        -
+          kind: "container"
+          children:
+            - kind: container
+              children:
+                - kind: text
+                  text: Machine status
+                  wrap: word
+                  layout:
+                    height: auto
+                    shrink: 0
+                  style:
+                    text_role: caption
+                    foreground: foreground
+                    background: transparent
+                  bindings:
+                    text: '(((machine.machine_state ?? "") == "" || lower(machine.machine_state ?? "") == "unknown") ? "Waiting for status" : text(machine.machine_state))'
+                  id: n7
+                  text_align: center
+                - kind: text
+                  text: Alarm status unavailable
+                  wrap: word
+                  layout:
+                    height: auto
+                    shrink: 0
+                  style:
+                    text_role: caption
+                    foreground: error
+                    background: danger_surface
+                    radius: 5
+                  bindings:
+                    text: '(len(machine.alarm_messages) ?? -1) > 0 ? concat("Reported alarms: ", text(len(machine.alarm_messages))) : "Alarm · cause unknown"'
+                  id: alarm_notice
+                  text_align: center
+                  visible_when: '(len(machine.alarm_messages) ?? -1) > 0 || substr(lower(machine.machine_state ?? ""), 0, 5) == "alarm"'
+                - kind: text
+                  text: Alarm status unavailable
+                  wrap: word
+                  layout:
+                    height: auto
+                    shrink: 0
+                  style:
+                    text_role: caption
+                    foreground: foreground
+                    background: transparent
+                  bindings:
+                    text: '(len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? "") == "" || lower(machine.machine_state ?? "") == "unknown" ? "Alarm status unavailable" : "No alarms reported"'
+                  id: n8
+                  text_align: center
+                  visible_when: '!((len(machine.alarm_messages) ?? -1) > 0 || substr(lower(machine.machine_state ?? ""), 0, 5) == "alarm")'
+              layout:
+                gap: 6
+                padding: 8
+                shrink: 0
+              style:
+                background: surface
+                radius: 12
+              id: n6
+            - kind: container
+              id: health-observations
+              layout: {direction: column, gap: 3, shrink: 0, padding: 4}
+              style: {background: surface, radius: 10}
+              children:
+                - kind: text
+                  id: health-connection
+                  text: "Connection · No reading"
+                  wrap: word
+                  layout: {height: auto, shrink: 0}
+                  style: {text_role: caption, foreground: foreground, background: transparent}
+                  bindings:
+                    text: >-
+                      concat("Connection · ", text(machine.connection_state ?? "No reading"))
+                - kind: text
+                  id: health-endstops
+                  text: "Endstops · No reading"
+                  wrap: word
+                  layout: {height: auto, shrink: 0}
+                  style: {text_role: caption, foreground: foreground, background: transparent}
+                  bindings:
+                    text: >-
+                      ((machine.configured_axes ?? null) == null ? "Endstops · No reading" : ((machine.configured_axes.X ?? "") == "" && (machine.configured_axes.Y ?? "") == "" && (machine.configured_axes.Z ?? "") == "") ? "Endstops · Not mapped" : concat("Endstops", ((machine.configured_axes.X ?? "") == "" ? "" : concat(" X ", (at(machine.endstops, (machine.configured_axes.X ?? "")) == "open" ? "open" : at(machine.endstops, (machine.configured_axes.X ?? "")) == "triggered" ? "triggered" : "No reading"))), ((machine.configured_axes.Y ?? "") == "" ? "" : concat(" Y ", (at(machine.endstops, (machine.configured_axes.Y ?? "")) == "open" ? "open" : at(machine.endstops, (machine.configured_axes.Y ?? "")) == "triggered" ? "triggered" : "No reading"))), ((machine.configured_axes.Z ?? "") == "" ? "" : concat(" Z ", (at(machine.endstops, (machine.configured_axes.Z ?? "")) == "open" ? "open" : at(machine.endstops, (machine.configured_axes.Z ?? "")) == "triggered" ? "triggered" : "No reading")))))
+                - kind: text
+                  id: health-probe
+                  text: "Probe · No reading"
+                  wrap: word
+                  layout: {height: auto, shrink: 0}
+                  style: {text_role: caption, foreground: foreground, background: transparent}
+                  bindings:
+                    text: >-
+                      concat("Probe · ", (machine.probe == "open" ? "open" : machine.probe == "triggered" ? "triggered" : "No reading"))
+                  visible_when: >-
+                    (machine.interface_profile.probe ?? false) || (machine.probe ?? "") == "open" || (machine.probe ?? "") == "triggered"
+            - kind: container
+              children:
+                - kind: button
+                  text: Alarms
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: tiny_button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: shared/machine-v1/diagnostics/alarms.yaml
+                        mode: push
+                  id: n10
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+                  text_align: center
+                  asset: shared/icons/alert-triangle.png
+                  extensions:
+                    smoothie:font-size: 11
+                    smoothie:icon-size: 14
+                - kind: button
+                  text: Connection
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: tiny_button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: connection.yaml
+                        mode: push
+                  id: n11
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+                  text_align: center
+                  asset: shared/icons/plug-connected.png
+                  extensions:
+                    smoothie:font-size: 11
+                    smoothie:icon-size: 14
+              layout:
+                direction: row
+                gap: 6
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 52
+                grow: 1
+              id: n9
+              style:
+                background: transparent
+            - kind: container
+              id: health_files_network
+              layout:
+                direction: row
+                gap: 6
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 52
+                grow: 1
+              style:
+                background: transparent
+              children:
+                - kind: button
+                  text: Files
+                  layout:
+                    grow: 1
+                    basis: 0
+                    shrink: 0
+                    min_width: 0
+                  style:
+                    text_role: tiny_button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: jobs.yaml
+                        mode: push
+                  id: n12
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+                  text_align: center
+                  asset: shared/icons/folder.png
+                - kind: button
+                  text: Network
+                  layout:
+                    grow: 1
+                    basis: 0
+                    shrink: 0
+                    min_width: 0
+                  style:
+                    text_role: tiny_button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: shared/machine-v1/information/live-network.yaml
+                        mode: push
+                  id: n13
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+                  text_align: center
+                  asset: shared/icons/network.png
+                  extensions:
+                    smoothie:font-size: 11
+                    smoothie:icon-size: 14
+            - kind: container
+              id: health_reports
+              layout:
+                direction: row
+                gap: 6
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 52
+                grow: 1
+              style:
+                background: transparent
+              children:
+                - kind: button
+                  text: Diagnostics
+                  layout:
+                    grow: 1
+                    basis: 0
+                    shrink: 0
+                    min_width: 0
+                  style:
+                    text_role: tiny_button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: shared/machine-v1/diagnostics/overview.yaml
+                        mode: push
+                  id: n14
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+                  text_align: center
+                  asset: shared/icons/stethoscope.png
+                - kind: button
+                  text: Readings
+                  layout:
+                    grow: 1
+                    basis: 0
+                    shrink: 0
+                    min_width: 0
+                  style:
+                    text_role: tiny_button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: shared/machine-v1/information/overview.yaml
+                        mode: push
+                  id: n15
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+                  text_align: center
+                  asset: shared/icons/eye.png
+          layout:
+            gap: 4
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n5"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n17"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/arrow-left.png"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/common/stop.yaml"
+                    mode: "push"
+              id: "n18"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/player-stop.png"
+          layout:
+            direction: "row"
+            gap: 6
+            shrink: 0
+            height: 28
+          style:
+            background: "transparent"
+          id: "n16"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 3
+        padding: 3
+      style:
+        background: "background"
+      id: "n1"
+  -
+    max_width: 319
+    priority: 40
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/heartbeat.png"
+              layout:
+                width: 12
+                height: 12
+                shrink: 0
+              style:
+                foreground: "accent"
+                background: "transparent"
+              id: "n2-title-icon"
+            -
+              kind: "text"
+              text: "Health"
+              wrap: "none"
+              layout:
+                height: "auto"
+                shrink: 1
+                min_width: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 1
+              overflow: "ellipsis"
+              id: "n4"
+              a11y:
+                label: "Machine health"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 6
+            height: "auto"
+            shrink: 0
+            min_height: 14
+          style:
+            background: "transparent"
+          id: "n2"
+        -
+          kind: "container"
+          children:
+            - kind: container
+              children:
+                - kind: text
+                  text: Machine status
+                  wrap: word
+                  layout:
+                    height: auto
+                    shrink: 0
+                  style:
+                    text_role: caption
+                    foreground: foreground
+                    background: transparent
+                  bindings:
+                    text: '(((machine.machine_state ?? "") == "" || lower(machine.machine_state ?? "") == "unknown") ? "Waiting for status" : text(machine.machine_state))'
+                  id: n7
+                  text_align: center
+                - kind: text
+                  text: Alarm status unavailable
+                  wrap: word
+                  layout:
+                    height: auto
+                    shrink: 0
+                  style:
+                    text_role: caption
+                    foreground: error
+                    background: danger_surface
+                    radius: 5
+                  bindings:
+                    text: '(len(machine.alarm_messages) ?? -1) > 0 ? concat("Reported alarms: ", text(len(machine.alarm_messages))) : "Alarm · cause unknown"'
+                  id: alarm_notice
+                  text_align: center
+                  visible_when: '(len(machine.alarm_messages) ?? -1) > 0 || substr(lower(machine.machine_state ?? ""), 0, 5) == "alarm"'
+                - kind: text
+                  text: Alarm status unavailable
+                  wrap: word
+                  layout:
+                    height: auto
+                    shrink: 0
+                  style:
+                    text_role: caption
+                    foreground: foreground
+                    background: transparent
+                  bindings:
+                    text: '(len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? "") == "" || lower(machine.machine_state ?? "") == "unknown" ? "Alarm status unavailable" : "No alarms reported"'
+                  id: n8
+                  text_align: center
+                  visible_when: '!((len(machine.alarm_messages) ?? -1) > 0 || substr(lower(machine.machine_state ?? ""), 0, 5) == "alarm")'
+              layout:
+                gap: 6
+                padding: 8
+                shrink: 0
+              style:
+                background: surface
+                radius: 12
+              id: n6
+            - kind: container
+              id: health-observations
+              layout: {direction: column, gap: 3, shrink: 0, padding: 4}
+              style: {background: surface, radius: 10}
+              children:
+                - kind: text
+                  id: health-connection
+                  text: "Connection · No reading"
+                  wrap: word
+                  layout: {height: auto, shrink: 0}
+                  style: {text_role: caption, foreground: foreground, background: transparent}
+                  bindings:
+                    text: >-
+                      concat("Connection · ", text(machine.connection_state ?? "No reading"))
+                - kind: text
+                  id: health-endstops
+                  text: "Endstops · No reading"
+                  wrap: word
+                  layout: {height: auto, shrink: 0}
+                  style: {text_role: caption, foreground: foreground, background: transparent}
+                  bindings:
+                    text: >-
+                      ((machine.configured_axes ?? null) == null ? "Endstops · No reading" : ((machine.configured_axes.X ?? "") == "" && (machine.configured_axes.Y ?? "") == "" && (machine.configured_axes.Z ?? "") == "") ? "Endstops · Not mapped" : concat("Endstops", ((machine.configured_axes.X ?? "") == "" ? "" : concat(" X ", (at(machine.endstops, (machine.configured_axes.X ?? "")) == "open" ? "open" : at(machine.endstops, (machine.configured_axes.X ?? "")) == "triggered" ? "triggered" : "No reading"))), ((machine.configured_axes.Y ?? "") == "" ? "" : concat(" Y ", (at(machine.endstops, (machine.configured_axes.Y ?? "")) == "open" ? "open" : at(machine.endstops, (machine.configured_axes.Y ?? "")) == "triggered" ? "triggered" : "No reading"))), ((machine.configured_axes.Z ?? "") == "" ? "" : concat(" Z ", (at(machine.endstops, (machine.configured_axes.Z ?? "")) == "open" ? "open" : at(machine.endstops, (machine.configured_axes.Z ?? "")) == "triggered" ? "triggered" : "No reading")))))
+                - kind: text
+                  id: health-probe
+                  text: "Probe · No reading"
+                  wrap: word
+                  layout: {height: auto, shrink: 0}
+                  style: {text_role: caption, foreground: foreground, background: transparent}
+                  bindings:
+                    text: >-
+                      concat("Probe · ", (machine.probe == "open" ? "open" : machine.probe == "triggered" ? "triggered" : "No reading"))
+                  visible_when: >-
+                    (machine.interface_profile.probe ?? false) || (machine.probe ?? "") == "open" || (machine.probe ?? "") == "triggered"
+            - kind: container
+              children:
+                - kind: button
+                  text: Alarms
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: tiny_button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: shared/machine-v1/diagnostics/alarms.yaml
+                        mode: push
+                  id: n10
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+                  text_align: center
+                  asset: shared/icons/alert-triangle.png
+                - kind: button
+                  text: Connection
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: tiny_button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: connection.yaml
+                        mode: push
+                  id: n11
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+                  text_align: center
+                  asset: shared/icons/plug-connected.png
+              layout:
+                direction: row
+                gap: 6
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 40
+                grow: 1
+              id: n9
+              style:
+                background: transparent
+            - kind: container
+              id: health_files_network
+              layout:
+                direction: row
+                gap: 6
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 40
+                grow: 1
+              style:
+                background: transparent
+              children:
+                - kind: button
+                  text: Files
+                  layout:
+                    grow: 1
+                    basis: 0
+                    shrink: 0
+                    min_width: 0
+                  style:
+                    text_role: tiny_button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: jobs.yaml
+                        mode: push
+                  id: n12
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+                  text_align: center
+                  asset: shared/icons/folder.png
+                - kind: button
+                  text: Network
+                  layout:
+                    grow: 1
+                    basis: 0
+                    shrink: 0
+                    min_width: 0
+                  style:
+                    text_role: tiny_button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: shared/machine-v1/information/live-network.yaml
+                        mode: push
+                  id: n13
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+                  text_align: center
+                  asset: shared/icons/network.png
+            - kind: container
+              id: health_reports
+              layout:
+                direction: row
+                gap: 6
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 40
+                grow: 1
+              style:
+                background: transparent
+              children:
+                - kind: button
+                  text: Diagnostics
+                  layout:
+                    grow: 1
+                    basis: 0
+                    shrink: 0
+                    min_width: 0
+                  style:
+                    text_role: tiny_button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: shared/machine-v1/diagnostics/overview.yaml
+                        mode: push
+                  id: n14
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+                  text_align: center
+                  asset: shared/icons/stethoscope.png
+                - kind: button
+                  text: Readings
+                  layout:
+                    grow: 1
+                    basis: 0
+                    shrink: 0
+                    min_width: 0
+                  style:
+                    text_role: tiny_button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: shared/machine-v1/information/overview.yaml
+                        mode: push
+                  id: n15
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+                  text_align: center
+                  asset: shared/icons/eye.png
+          layout:
+            gap: 4
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n5"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 22
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "caption"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n17"
+              wrap: "none"
+              max_lines: 1
+              text_align: "center"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 22
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "caption"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/common/stop.yaml"
+                    mode: "push"
+              id: "n18"
+              wrap: "none"
+              max_lines: 1
+              text_align: "center"
+          layout:
+            direction: "row"
+            gap: 2
+            shrink: 0
+            height: 22
+          style:
+            background: "transparent"
+          id: "n16"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 0
+        padding:
+          top: 10
+          right: 0
+          bottom: 4
+          left: 0
+      style:
+        background: "background"
+      id: "n1"
+    shape: "round"
+    min_height: 160
+    max_height: 319
+  -
+    shape: "round"
+    min_width: 320
+    min_height: 320
+    priority: 40
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/heartbeat.png"
+              layout:
+                width: 12
+                height: 12
+                shrink: 0
+              style:
+                foreground: "accent"
+                background: "transparent"
+              id: "n2-title-icon"
+            -
+              kind: "text"
+              text: "Health"
+              wrap: "none"
+              layout:
+                height: "auto"
+                shrink: 1
+                min_width: 0
+              style:
+                text_role: "tiny_title"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 1
+              overflow: "ellipsis"
+              id: "n4"
+              a11y:
+                label: "Machine health"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 6
+            height: "auto"
+            shrink: 0
+            min_height: 34
+          style:
+            background: "transparent"
+          id: "n2"
+        -
+          kind: "container"
+          children:
+            - kind: container
+              children:
+                - kind: text
+                  text: Machine status
+                  wrap: word
+                  layout:
+                    height: auto
+                    shrink: 0
+                  style:
+                    text_role: section
+                    foreground: foreground
+                    background: transparent
+                  bindings:
+                    text: '(((machine.machine_state ?? "") == "" || lower(machine.machine_state ?? "") == "unknown") ? "Waiting for status" : text(machine.machine_state))'
+                  id: n7
+                  text_align: center
+                - kind: tag
+                  id: alarm_notice
+                  tone: error
+                  variant: outlined
+                  layout:
+                    shrink: 0
+                    justify: center
+                  bindings:
+                    text: '(len(machine.alarm_messages) ?? -1) > 0 ? concat("Reported alarms: ", text(len(machine.alarm_messages))) : "Alarm · cause unknown"'
+                    visible: (len(machine.alarm_messages) ?? -1) > 0 || substr(lower(machine.machine_state ?? ""), 0, 5) == "alarm"
+                - kind: text
+                  text: Alarm status unavailable
+                  wrap: word
+                  layout:
+                    height: auto
+                    shrink: 0
+                  style:
+                    text_role: caption
+                    foreground: foreground
+                    background: transparent
+                  bindings:
+                    text: '(len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? "") == "" || lower(machine.machine_state ?? "") == "unknown" ? "Alarm status unavailable" : "No alarms reported"'
+                  id: n8
+                  visible_when: '!((len(machine.alarm_messages) ?? -1) > 0 || substr(lower(machine.machine_state ?? ""), 0, 5) == "alarm")'
+                  text_align: center
+              layout:
+                gap: 2
+                padding:
+                  top: 2
+                  bottom: 2
+                  left: 8
+                  right: 8
+                shrink: 0
+              style:
+                background: surface
+                radius: 12
+              id: n6
+            - kind: container
+              id: health-observations
+              layout: {direction: column, gap: 3, shrink: 0, padding: 4}
+              style: {background: surface, radius: 10}
+              children:
+                - kind: text
+                  id: health-connection
+                  text: "Connection · No reading"
+                  wrap: word
+                  layout: {height: auto, shrink: 0}
+                  style: {text_role: caption, foreground: foreground, background: transparent}
+                  bindings:
+                    text: >-
+                      concat("Connection · ", text(machine.connection_state ?? "No reading"))
+                - kind: text
+                  id: health-endstops
+                  text: "Endstops · No reading"
+                  wrap: word
+                  layout: {height: auto, shrink: 0}
+                  style: {text_role: caption, foreground: foreground, background: transparent}
+                  bindings:
+                    text: >-
+                      ((machine.configured_axes ?? null) == null ? "Endstops · No reading" : ((machine.configured_axes.X ?? "") == "" && (machine.configured_axes.Y ?? "") == "" && (machine.configured_axes.Z ?? "") == "") ? "Endstops · Not mapped" : concat("Endstops", ((machine.configured_axes.X ?? "") == "" ? "" : concat(" X ", (at(machine.endstops, (machine.configured_axes.X ?? "")) == "open" ? "open" : at(machine.endstops, (machine.configured_axes.X ?? "")) == "triggered" ? "triggered" : "No reading"))), ((machine.configured_axes.Y ?? "") == "" ? "" : concat(" Y ", (at(machine.endstops, (machine.configured_axes.Y ?? "")) == "open" ? "open" : at(machine.endstops, (machine.configured_axes.Y ?? "")) == "triggered" ? "triggered" : "No reading"))), ((machine.configured_axes.Z ?? "") == "" ? "" : concat(" Z ", (at(machine.endstops, (machine.configured_axes.Z ?? "")) == "open" ? "open" : at(machine.endstops, (machine.configured_axes.Z ?? "")) == "triggered" ? "triggered" : "No reading")))))
+                - kind: text
+                  id: health-probe
+                  text: "Probe · No reading"
+                  wrap: word
+                  layout: {height: auto, shrink: 0}
+                  style: {text_role: caption, foreground: foreground, background: transparent}
+                  bindings:
+                    text: >-
+                      concat("Probe · ", (machine.probe == "open" ? "open" : machine.probe == "triggered" ? "triggered" : "No reading"))
+                  visible_when: >-
+                    (machine.interface_profile.probe ?? false) || (machine.probe ?? "") == "open" || (machine.probe ?? "") == "triggered"
+            - kind: toolbar
+              children:
+                - kind: button
+                  text: Alarms
+                  layout:
+                    shrink: 0
+                    grow: 1.18
+                    basis: 0
+                    min_width: 0
+                    height: 36
+                    min_height: 36
+                    padding: 2
+                  style:
+                    text_role: button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: shared/machine-v1/diagnostics/alarms.yaml
+                        mode: push
+                  id: n10
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+                  text_align: start
+                  asset: shared/icons/alert-triangle.png
+                - kind: button
+                  text: Link
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                    height: 36
+                    min_height: 36
+                    padding: 2
+                  style:
+                    text_role: button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: connection.yaml
+                        mode: push
+                  id: n11
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+                  text_align: start
+                  asset: shared/icons/plug-connected.png
+                  a11y:
+                    label: Connection
+                - kind: button
+                  text: Files
+                  layout:
+                    shrink: 0
+                    basis: 0
+                    min_height: 36
+                    max_height: 48
+                    grow: 1
+                    min_width: 0
+                    height: 36
+                    padding: 2
+                  style:
+                    text_role: button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: jobs.yaml
+                        mode: push
+                  id: n12
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+                  text_align: start
+                  asset: shared/icons/folder.png
+              layout:
+                height: 36
+                padding: 0
+              id: n9
+              variant: text
+              size: small
+              a11y:
+                label: Health checks
+            - kind: button
+              text: Network observations
+              layout:
+                shrink: 0
+                basis: 32
+                min_height: 32
+                max_height: 48
+                grow: 1
+              style:
+                text_role: button
+                background: surface
+                foreground: foreground
+                radius: 8
+              events:
+                activate:
+                  - kind: navigate
+                    target: shared/machine-v1/information/live-network.yaml
+                    mode: push
+              id: n13
+              wrap: none
+              max_lines: 1
+              overflow: ellipsis
+              text_align: start
+              asset: shared/icons/network.png
+            - kind: button
+              text: Diagnostics
+              layout:
+                shrink: 0
+                basis: 32
+                min_height: 32
+                max_height: 48
+                grow: 1
+              style:
+                text_role: button
+                background: surface
+                foreground: foreground
+                radius: 8
+              events:
+                activate:
+                  - kind: navigate
+                    target: shared/machine-v1/diagnostics/overview.yaml
+                    mode: push
+              id: n14
+              wrap: none
+              max_lines: 1
+              overflow: ellipsis
+              text_align: start
+              asset: shared/icons/stethoscope.png
+            - kind: button
+              text: All observations
+              layout:
+                shrink: 0
+                basis: 32
+                min_height: 32
+                max_height: 48
+                grow: 1
+              style:
+                text_role: button
+                background: surface
+                foreground: foreground
+                radius: 8
+              events:
+                activate:
+                  - kind: navigate
+                    target: shared/machine-v1/information/overview.yaml
+                    mode: push
+              id: n15
+              wrap: none
+              max_lines: 1
+              overflow: ellipsis
+              text_align: start
+              asset: shared/icons/eye.png
+          layout:
+            gap: 3
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n5"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 40
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n17"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/arrow-left.png"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 40
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/common/stop.yaml"
+                    mode: "push"
+              id: "n18"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/player-stop.png"
+          layout:
+            direction: "row"
+            gap: 6
+            shrink: 0
+            height: 40
+          style:
+            background: "transparent"
+          id: "n16"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 3
+        padding:
+          top: 8
+          bottom: 15
+          left: 0
+          right: 0
+      style:
+        background: "background"
+      id: "n1"
+  -
+    shape: "rect"
+    min_width: 640
+    max_width: 640
+    min_height: 172
+    max_height: 172
+    priority: 42
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/heartbeat.png"
+              layout:
+                width: 18
+                height: 18
+                shrink: 0
+              style:
+                foreground: "accent"
+                background: "transparent"
+              a11y:
+                label: "Machine health"
+              id: "n3"
+            -
+              kind: "text"
+              text: "Machine health"
+              wrap: "none"
+              layout:
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 1
+              overflow: "ellipsis"
+              id: "n4"
+              text_rotation: -90
+          layout:
+            align: "center"
+            justify: "center"
+            gap: 6
+            padding: 6
+            shrink: 0
+          style:
+            background: "surface"
+            radius: 8
+          id: "n2"
+        -
+          kind: "container"
+          children:
+            - kind: container
+              children:
+                - kind: text
+                  text: Machine status
+                  wrap: word
+                  layout:
+                    height: auto
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    text_role: body
+                    foreground: foreground
+                    background: transparent
+                  bindings:
+                    text: '(((machine.machine_state ?? "") == "" || lower(machine.machine_state ?? "") == "unknown") ? "Waiting for status" : text(machine.machine_state))'
+                  id: n7
+                  text_align: center
+                - kind: text
+                  text: Alarm status unavailable
+                  wrap: word
+                  layout:
+                    height: auto
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    text_role: body
+                    foreground: error
+                    background: danger_surface
+                    radius: 5
+                  bindings:
+                    text: '(len(machine.alarm_messages) ?? -1) > 0 ? concat("Reported alarms: ", text(len(machine.alarm_messages))) : "Alarm · cause unknown"'
+                  id: alarm_notice
+                  text_align: center
+                  visible_when: '(len(machine.alarm_messages) ?? -1) > 0 || substr(lower(machine.machine_state ?? ""), 0, 5) == "alarm"'
+                - kind: text
+                  text: Alarm status unavailable
+                  wrap: word
+                  layout:
+                    height: auto
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    text_role: body
+                    foreground: foreground
+                    background: transparent
+                  bindings:
+                    text: '(len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? "") == "" || lower(machine.machine_state ?? "") == "unknown" ? "Alarm status unavailable" : "No alarms reported"'
+                  id: n8
+                  text_align: center
+                  visible_when: '!((len(machine.alarm_messages) ?? -1) > 0 || substr(lower(machine.machine_state ?? ""), 0, 5) == "alarm")'
+              layout:
+                direction: row
+                align: center
+                min_height: 38
+                gap: 2
+                padding: 4
+                shrink: 0
+              style:
+                background: surface
+                radius: 12
+              id: n6
+            - kind: container
+              id: health-observations
+              layout: {direction: column, gap: 3, shrink: 0, padding: 4}
+              style: {background: surface, radius: 10}
+              children:
+                - kind: text
+                  id: health-connection
+                  text: "Connection · No reading"
+                  wrap: word
+                  layout: {height: auto, shrink: 0}
+                  style: {text_role: caption, foreground: foreground, background: transparent}
+                  bindings:
+                    text: >-
+                      concat("Connection · ", text(machine.connection_state ?? "No reading"))
+                - kind: text
+                  id: health-endstops
+                  text: "Endstops · No reading"
+                  wrap: word
+                  layout: {height: auto, shrink: 0}
+                  style: {text_role: caption, foreground: foreground, background: transparent}
+                  bindings:
+                    text: >-
+                      ((machine.configured_axes ?? null) == null ? "Endstops · No reading" : ((machine.configured_axes.X ?? "") == "" && (machine.configured_axes.Y ?? "") == "" && (machine.configured_axes.Z ?? "") == "") ? "Endstops · Not mapped" : concat("Endstops", ((machine.configured_axes.X ?? "") == "" ? "" : concat(" X ", (at(machine.endstops, (machine.configured_axes.X ?? "")) == "open" ? "open" : at(machine.endstops, (machine.configured_axes.X ?? "")) == "triggered" ? "triggered" : "No reading"))), ((machine.configured_axes.Y ?? "") == "" ? "" : concat(" Y ", (at(machine.endstops, (machine.configured_axes.Y ?? "")) == "open" ? "open" : at(machine.endstops, (machine.configured_axes.Y ?? "")) == "triggered" ? "triggered" : "No reading"))), ((machine.configured_axes.Z ?? "") == "" ? "" : concat(" Z ", (at(machine.endstops, (machine.configured_axes.Z ?? "")) == "open" ? "open" : at(machine.endstops, (machine.configured_axes.Z ?? "")) == "triggered" ? "triggered" : "No reading")))))
+                - kind: text
+                  id: health-probe
+                  text: "Probe · No reading"
+                  wrap: word
+                  layout: {height: auto, shrink: 0}
+                  style: {text_role: caption, foreground: foreground, background: transparent}
+                  bindings:
+                    text: >-
+                      concat("Probe · ", (machine.probe == "open" ? "open" : machine.probe == "triggered" ? "triggered" : "No reading"))
+                  visible_when: >-
+                    (machine.interface_profile.probe ?? false) || (machine.probe ?? "") == "open" || (machine.probe ?? "") == "triggered"
+            - kind: container
+              children:
+                - kind: button
+                  text: Alarms
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: tiny_button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: shared/machine-v1/diagnostics/alarms.yaml
+                        mode: push
+                  id: n10
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+                  text_align: center
+                  asset: shared/icons/alert-triangle.png
+                - kind: button
+                  text: Connection
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: tiny_button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: connection.yaml
+                        mode: push
+                  id: n11
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+                  text_align: center
+                  asset: shared/icons/plug-connected.png
+              layout:
+                direction: row
+                gap: 6
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 44
+                grow: 1
+              id: n9
+              style:
+                background: transparent
+            - kind: container
+              id: health_files_network
+              layout:
+                direction: row
+                gap: 6
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 44
+                grow: 1
+              style:
+                background: transparent
+              children:
+                - kind: button
+                  text: Files
+                  layout:
+                    grow: 1
+                    basis: 0
+                    shrink: 0
+                    min_width: 0
+                  style:
+                    text_role: tiny_button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: jobs.yaml
+                        mode: push
+                  id: n12
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+                  text_align: center
+                  asset: shared/icons/folder.png
+                - kind: button
+                  text: Network
+                  layout:
+                    grow: 1
+                    basis: 0
+                    shrink: 0
+                    min_width: 0
+                  style:
+                    text_role: tiny_button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: shared/machine-v1/information/live-network.yaml
+                        mode: push
+                  id: n13
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+                  text_align: center
+                  asset: shared/icons/network.png
+            - kind: container
+              id: health_reports
+              layout:
+                direction: row
+                gap: 6
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 44
+                grow: 1
+              style:
+                background: transparent
+              children:
+                - kind: button
+                  text: Diagnostics
+                  layout:
+                    grow: 1
+                    basis: 0
+                    shrink: 0
+                    min_width: 0
+                  style:
+                    text_role: tiny_button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: shared/machine-v1/diagnostics/overview.yaml
+                        mode: push
+                  id: n14
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+                  text_align: center
+                  asset: shared/icons/stethoscope.png
+                - kind: button
+                  text: Readings
+                  layout:
+                    grow: 1
+                    basis: 0
+                    shrink: 0
+                    min_width: 0
+                  style:
+                    text_role: tiny_button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: shared/machine-v1/information/overview.yaml
+                        mode: push
+                  id: n15
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+                  text_align: center
+                  asset: shared/icons/eye.png
+          layout:
+            gap: 4
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n5"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                basis: 0
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n17"
+              asset: "shared/icons/arrow-left.png"
+              icon_stack: true
+              wrap: "none"
+              max_lines: 1
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                basis: 0
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/common/stop.yaml"
+                    mode: "push"
+              id: "n18"
+              asset: "shared/icons/player-stop.png"
+              icon_stack: true
+              wrap: "none"
+              max_lines: 1
+          layout:
+            shrink: 0
+            gap: 6
+          style:
+            background: "transparent"
+          id: "n16"
+      layout:
+        direction: "row"
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 8
+        padding: 8
+      style:
+        background: "background"
+      id: "n1"
+extensions:
+  smoothie:button-fit: "page"
+  smoothie-control:short-display-rail:
+    home: "home.yaml"
+    icons: "shared/icons/"
+    machine_status: true

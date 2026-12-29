@@ -51,3 +51,11 @@ if [[ "$suite" == cmake ]]; then
   "$build/cmake-tools/cmake/data/bin/ctest" --test-dir "$build/cmake-build" --output-on-failure
   cp "$build/cmake-build/machine/sc_machine_tests" qualification-output/machine-tests
 fi
+if [[ "$suite" == probing ]]; then
+  g++ -std=c++17 -Wall -Wextra -Werror -fno-exceptions -fno-rtti \
+    -fsanitize=address,undefined -fno-omit-frame-pointer \
+    -Icontracts/native/include -Inative/machine/include -Inative/machine/src \
+    native/machine/src/{probe_measurement,probe_scan,probe_bore,probe_touch,probe_write,probe_path,probe_run,probe_history,probe_session,protocol/numeric_fields,diagnostics}.cpp \
+    native/machine/tests/probe_geometry.cpp -o qualification-output/probe-geometry
+  qualification-output/probe-geometry
+fi

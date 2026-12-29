@@ -16,6 +16,7 @@ std::string websocket_accept(const std::string& key);
 class NetworkTransport {
     NetworkSink sink_;
     TransportLimits limits_;
+    std::function<bool()> stopping_;
     TransportConfig config_;
     RequestKey key_{};
     bool open_ = false;
@@ -27,7 +28,9 @@ class NetworkTransport {
     void ws_close(bool send_close_frame);
     bool ws_send_frame(unsigned opcode, const std::uint8_t* data, std::size_t size);
 public:
-    NetworkTransport(NetworkSink sink, TransportLimits limits) : sink_(std::move(sink)), limits_(limits) {}
+    // Invoked on the I/O thread only, never on a resolver thread.
+    NetworkTransport(NetworkSink sink, TransportLimits limits, std::function<bool()> stopping = {})
+        : sink_(std::move(sink)), limits_(limits), stopping_(std::move(stopping)) {}
     ~NetworkTransport() { ws_close(false); }
     NetworkTransport(const NetworkTransport&) = delete;
     NetworkTransport& operator=(const NetworkTransport&) = delete;

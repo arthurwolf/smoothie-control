@@ -1,0 +1,65 @@
+--- a/examples/interface-sets/laser/home.yaml
++++ b/examples/interface-sets/laser/home.yaml
+@@ -118,7 +118,7 @@
+                           (((machine.machine_state ?? "") == "" ||
+                           machine.machine_state == "unknown" ||
+                           machine.machine_state == "Unknown") ? "Waiting for
+-                          status" : text(machine.machine_state))
++                          status" : (at(split(machine.machine_state ?? "", ":"), 0) == "Door" ? concat("State: ", text(machine.machine_state)) : text(machine.machine_state)))
+                       max_lines: 1
+                       overflow: "ellipsis"
+                       id: "n10"
+@@ -935,7 +935,7 @@
+                               (((machine.machine_state ?? "") == "" ||
+                               machine.machine_state == "unknown" ||
+                               machine.machine_state == "Unknown") ? "Waiting for
+-                              status" : text(machine.machine_state))
++                              status" : (at(split(machine.machine_state ?? "", ":"), 0) == "Door" ? concat("State: ", text(machine.machine_state)) : text(machine.machine_state)))
+                           max_lines: 1
+                           overflow: "ellipsis"
+                           id: "n10"
+@@ -1802,7 +1802,7 @@
+               bindings:
+                 text: >-
+                   (machine.machine_state ?? "unknown") == "unknown" ? "Waiting
+-                  for status" : text(machine.machine_state)
++                  for status" : (at(split(machine.machine_state ?? "", ":"), 0) == "Door" ? concat("State: ", text(machine.machine_state)) : text(machine.machine_state))
+               max_lines: 1
+               overflow: "ellipsis"
+               id: "n6"
+@@ -2630,7 +2630,7 @@
+               bindings:
+                 text: >-
+                   (machine.machine_state ?? "unknown") == "unknown" ? "Waiting
+-                  for status" : text(machine.machine_state)
++                  for status" : (at(split(machine.machine_state ?? "", ":"), 0) == "Door" ? concat("State: ", text(machine.machine_state)) : text(machine.machine_state))
+               max_lines: 1
+               overflow: "ellipsis"
+               id: "n6"
+@@ -3485,7 +3485,7 @@
+               bindings:
+                 text: >-
+                   (machine.machine_state ?? "unknown") == "unknown" ? "Waiting
+-                  for status" : text(machine.machine_state)
++                  for status" : (at(split(machine.machine_state ?? "", ":"), 0) == "Door" ? concat("State: ", text(machine.machine_state)) : text(machine.machine_state))
+               max_lines: 1
+               overflow: "ellipsis"
+               id: "n5"
+@@ -4322,7 +4322,7 @@
+               bindings:
+                 text: >-
+                   (machine.machine_state ?? "unknown") == "unknown" ? "Waiting
+-                  for status" : text(machine.machine_state)
++                  for status" : (at(split(machine.machine_state ?? "", ":"), 0) == "Door" ? concat("State: ", text(machine.machine_state)) : text(machine.machine_state))
+               max_lines: 1
+               overflow: "ellipsis"
+               id: "n6"
+@@ -5120,7 +5120,7 @@
+               bindings:
+                 text: >-
+                   (machine.machine_state ?? "unknown") == "unknown" ? "Waiting
+-                  for status" : text(machine.machine_state)
++                  for status" : (at(split(machine.machine_state ?? "", ":"), 0) == "Door" ? concat("State: ", text(machine.machine_state)) : text(machine.machine_state))
+               max_lines: 1
+               overflow: "ellipsis"
+               id: "n6"

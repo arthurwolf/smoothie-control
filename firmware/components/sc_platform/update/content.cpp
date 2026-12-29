@@ -47,11 +47,13 @@ Status FolderImport::begin(ContentRoot root, std::string folder, uint64_t total_
 
 Status FolderImport::write(const std::string& relative, uint64_t offset, const uint8_t* bytes, size_t size, bool last) {
     if (!active_) return Status::failure("content_transaction_invalid", "No active folder upload");
-    if (auto valid = check_content_relative(relative); !valid.ok()) return fail(valid);
     if (size > expected_ || written_ > expected_ - size)
         return fail(Status::failure("content_size_mismatch", "Upload exceeds its declared total size"));
-    const ContentPath target{root_, incoming_relative(folder_) + "/" + relative};
+    // Continuations must match the validated open path exactly. Build and
+    // validate the destination only on the first fragment of each file.
     if (!session_.open()) {
+        if (auto valid = check_content_relative(relative); !valid.ok()) return fail(valid);
+        const ContentPath target{root_, incoming_relative(folder_) + "/" + relative};
         if (offset != 0) return fail(Status::failure("content_offset_mismatch", "A file must start at offset 0"));
         if (const auto parent = parent_of(relative); !parent.empty()) {
             auto made = files_.make_directories({root_, incoming_relative(folder_) + "/" + parent}, ChangeOrigin::import);

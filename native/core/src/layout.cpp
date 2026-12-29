@@ -1,5 +1,7 @@
+#include "probe_edit_preview.hpp"
 #include "draw.hpp"
 #include "button_fit.hpp"
+#include "value_fit.hpp"
 #include "scene_cache.hpp"
 #include "text_memo.hpp"
 #include <smoothie_control/screen_pack.hpp>
@@ -435,9 +437,11 @@ static Result<SceneResult> layout_scene(double target,ScreenSession& screen,cons
    return wrapped.ok&&std::isfinite(wrapped.value.height)&&wrapped.value.height<=height&&
           (!node.text_max_lines||(wrapped.value.lines&&*wrapped.value.lines<=double(*node.text_max_lines)));
   });
-  button_fit::place(builder.result,*screen.definition,resolved_theme,[&](const std::string& text,const std::string& role,double size){
+  const auto measure_paint = [&](const std::string& text,const std::string& role,double size){
    TextMeasureRequest request{text,role,16777216.0,resolved_theme.id,generation,"none",std::nullopt,size};
-   return text_memo?text_memo->measure(*config.measurement_port,request,resolved_theme):config.measurement_port->measure_text(request);});
+   return text_memo?text_memo->measure(*config.measurement_port,request,resolved_theme):config.measurement_port->measure_text(request);};
+  button_fit::place(builder.result,*screen.definition,resolved_theme,measure_paint);
+  value_fit::place(builder.result.frame,resolved_theme,measure_paint);
   if(record){record->content_count=builder.result.frame.nodes.size();record->hidden=builder.hidden;record->scroll_metrics=builder.scroll_metrics;}
   {auto decorations=build_decorations(builder.result.frame.nodes,builder.hidden,builder.result.definitions,config.controls,snapshot.time?snapshot.time->ms:0,screen.input.focus_id);for(auto& node:decorations)builder.result.frame.nodes.push_back(std::move(node));}}
  scene_profile.mark("scene_decorate");builder.result.frame.dirty_regions=dirty_regions(screen.frame.get(),builder.result.frame,config.limits);scene_profile.mark("scene_damage");if(builder.result.diagnostics.size()>config.limits.max_pending_effects)builder.result.diagnostics.resize(config.limits.max_pending_effects);return Result<SceneResult>::success(std::move(builder.result));}
@@ -521,8 +525,9 @@ Result<RenderFrame> render_screen_edit_preview(const Bytes& pack, const RuntimeC
  for(auto& [name,value]:resolved.value)preview.parameters.emplace(name,std::move(value));
  auto bounded=detail::preflight_machine(machine,config.limits);
  if(!bounded.ok)return Output::failure(bounded.error);
- const detail::BindingSnapshot snapshot{preview.definition->state_defaults,preview.definition->session_defaults,
+ detail::BindingSnapshot snapshot{preview.definition->state_defaults,preview.definition->session_defaults,
      detail::machine_json(machine),config.capabilities,std::nullopt,JsonValue(),JsonValue(),JsonValue(),preview.parameters};
+ detail::project_probe_edit(header.value.source_path,machine,snapshot);
  auto scene=detail::build_scene(preview,config,snapshot,0,0,{});
  if(!scene.ok)return Output::failure(scene.error);
  if(!preserve_visual_interaction)for(auto& node:scene.value.frame.nodes){

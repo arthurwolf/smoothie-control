@@ -8,7 +8,7 @@
 //
 // Invariants:
 //   * at most kMaxPacks entries and kMaxBytes bytes; an entry is used once (take() removes it);
-//   * any change event clears every entry (until the next delivered screen wants its links again) and bumps the
+//   * a relevant screen change clears every entry on its volume (until the next delivered screen wants its links again) and bumps the
 //     epoch, and a read that started before that bump is dropped instead of stored, so stale bytes never outlive the
 //     event that made them stale;
 //   * an entry also records the volume generation it was read under and is ignored under another generation.
@@ -57,6 +57,8 @@ private:
     mutable std::mutex mutex_;
     std::vector<Entry> entries_;
     uint64_t epoch_ = 0;
+    ContentRoot history_root_ = ContentRoot::builtin;
+    std::string history_target_;
     std::string last_source_;
     unsigned consecutive_returns_ = 0;
     // (from, to) screen transitions seen, newest last; used to order the links of `from`.

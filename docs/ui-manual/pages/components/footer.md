@@ -27,6 +27,167 @@ a11y: {label: Status}
 
 This is a node fragment. Put it in a screen's `root` or in the `children` of a container or another library component. Library props are written directly on the node next to `kind`.
 
+## Screenshots
+
+7 pictures of the real web renderer, each with the YAML it was made from. They show the `footer` component with different settings, themes, panel shapes and neighbours.
+
+{% endraw %}
+<div class="shot-list">
+<section class="shot" id="shot-filled_actions">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/footer/filled_actions.png' | relative_url }}" alt="Filled footer with one action: The filled footer sits at the bottom edge with a thin rule above it, the status text at the start and one action at the end." loading="lazy" width="508" height="238"><figcaption>light theme, 420 x 150 panel</figcaption></figure>
+<div class="shot-code"><h3>Filled footer with one action</h3><p>The filled footer sits at the bottom edge with a thin rule above it, the status text at the start and one action at the end.</p><pre><code class="language-yaml">content:
+  - id: ft_filled_label
+    kind: label
+    text: Benchy.gcode - 42 min
+    layout: {shrink: 0}
+  - id: ft_filled
+    kind: footer
+    text: Ready to print
+    tone: muted
+    divider: true
+    variant: filled
+    size: medium
+    a11y: {label: Status footer}
+    layout: {shrink: 0}
+    actions:
+      - id: ft_filled_go
+        kind: button
+        text: Start
+        layout: {shrink: 0}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_tonal_success">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/footer/small_tonal_success.png' | relative_url }}" alt="Small tonal footer in success tone: The small size gives a 36 px band for dense panels, and the success tone colors the text when the job is done." loading="lazy" width="468" height="248"><figcaption>cyberpunk-dark theme, 380 x 160 panel</figcaption></figure>
+<div class="shot-code"><h3>Small tonal footer in success tone</h3><p>The small size gives a 36 px band for dense panels, and the success tone colors the text when the job is done.</p><pre><code class="language-yaml">content:
+  - id: ft_small
+    kind: footer
+    text: Heating done
+    tone: success
+    variant: tonal
+    size: small
+    divider: false
+    a11y: {label: Small footer}</code></pre></div>
+</section>
+<section class="shot" id="shot-text_warning_round">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/footer/text_warning_round.png' | relative_url }}" alt="Text footer with a warning on a round display: The text variant has no surface, so the warning message sits directly on the page, with an action at the end of the band." loading="lazy" width="448" height="448"><figcaption>material-dark theme, 360 x 360 round panel</figcaption></figure>
+<div class="shot-code"><h3>Text footer with a warning on a round display</h3><p>The text variant has no surface, so the warning message sits directly on the page, with an action at the end of the band.</p><pre><code class="language-yaml">content:
+  - {id: ft_round_label, kind: label, text: Door open}
+  - id: ft_round
+    kind: footer
+    text: Job paused
+    tone: warning
+    variant: text
+    divider: false
+    a11y: {label: Paused footer}
+    actions:
+      - {id: ft_round_resume, kind: button, text: Resume}</code></pre></div>
+</section>
+<section class="shot" id="shot-panel_portrait">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/footer/panel_portrait.png' | relative_url }}" alt="Footer with a middle group in a portrait panel: The middle slot holds a few chips between the status text and the actions, so one footer can carry a short summary and a control." loading="lazy" width="408" height="508"><figcaption>blueprint-dark theme, 320 x 420 panel</figcaption></figure>
+<div class="shot-code"><h3>Footer with a middle group in a portrait panel</h3><p>The middle slot holds a few chips between the status text and the actions, so one footer can carry a short summary and a control.</p><pre><code class="language-yaml">content:
+  - {id: ft_panel_heading, kind: heading, text: Job, level: h2}
+  - {id: ft_panel_divider, kind: divider}
+  - id: ft_panel_footer
+    kind: footer
+    text: Layer 4 of 12
+    tone: accent
+    variant: filled
+    size: medium
+    a11y: {label: Job footer}
+    children: [{id: ft_panel_chip, kind: chip, text: PLA}]
+    actions:
+      - {id: ft_panel_pause, kind: button, text: Pause}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_icon_error">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/footer/small_icon_error.png' | relative_url }}" alt="Small footer with an error icon on a narrow panel: The small size is a 36 pixel band, so the icon, the short error text and one retry button fit in a 200 pixel wide panel without a second action." loading="lazy" width="288" height="208"><figcaption>cyberpunk-dark theme, 200 x 120 panel</figcaption></figure>
+<div class="shot-code"><h3>Small footer with an error icon on a narrow panel</h3><p>The small size is a 36 pixel band, so the icon, the short error text and one retry button fit in a 200 pixel wide panel without a second action.</p><pre><code class="language-yaml">content:
+  - id: ft_small_head
+    kind: label
+    text: Spindle
+    layout: {shrink: 0}
+  - id: ft_small_error
+    kind: footer
+    text: Disk full
+    icon: icons/alert-triangle.png
+    tone: error
+    variant: tonal
+    size: small
+    divider: true
+    a11y: {label: Error footer}
+    actions:
+      - id: ft_small_retry
+        kind: button
+        text: Retry
+        layout: {shrink: 0}</code></pre></div>
+</section>
+<section class="shot" id="shot-middle_chips_accent">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/footer/middle_chips_accent.png' | relative_url }}" alt="Middle chips with an accent tone and two actions on a desktop panel: The middle group holds two chips between the status text and the two actions, and the accent tone colors the text of the tonal footer." loading="lazy" width="788" height="218"><figcaption>material-dark theme, 700 x 130 panel</figcaption></figure>
+<div class="shot-code"><h3>Middle chips with an accent tone and two actions on a desktop panel</h3><p>The middle group holds two chips between the status text and the two actions, and the accent tone colors the text of the tonal footer.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 12}
+content:
+  - id: ft_desk_heading
+    kind: heading
+    text: Probe z-offset
+    level: h3
+    layout: {shrink: 0}
+  - id: ft_desk_footer
+    kind: footer
+    text: Probing 9 of 16 points
+    tone: accent
+    variant: tonal
+    size: medium
+    a11y: {label: Probe footer}
+    children:
+      - {id: ft_desk_chip_a, kind: chip, text: Bed 60 C}
+      - {id: ft_desk_chip_b, kind: chip, text: Fan off}
+    actions:
+      - {id: ft_desk_cancel, kind: button, text: Cancel}
+      - {id: ft_desk_stop, kind: button, text: Stop}</code></pre></div>
+</section>
+<section class="shot" id="shot-panel_context_save">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/footer/panel_context_save.png' | relative_url }}" alt="Save footer under a status bar, a key-value list and a heading: The status bar at the top and the key-value rows sit above the footer, and the footer keeps Cancel and Save at the bottom edge of the panel, so the user sees the unsaved changes next to the values they edit." loading="lazy" width="468" height="448"><figcaption>blueprint-dark theme, 380 x 360 panel</figcaption></figure>
+<div class="shot-code"><h3>Save footer under a status bar, a key-value list and a heading</h3><p>The status bar at the top and the key-value rows sit above the footer, and the footer keeps Cancel and Save at the bottom edge of the panel, so the user sees the unsaved changes next to the values they edit.</p><pre><code class="language-yaml">container: {direction: column, padding: 0, gap: 0}
+content:
+  - id: ft_ctx_status
+    kind: status_bar
+    size: medium
+    text: Connected
+    start: [{id: ft_ctx_usb, kind: label, text: USB}]
+    end: [{id: ft_ctx_net, kind: label, text: ETH}]
+    a11y: {label: Machine status}
+  - kind: panel
+    id: ft_ctx_body
+    layout: {direction: column, gap: 8, padding: 12, grow: 1}
+    children:
+      - id: ft_ctx_heading
+        kind: heading
+        text: Motion limits
+        level: h2
+        layout: {shrink: 0}
+      - id: ft_ctx_x
+        kind: key_value
+        label: Max feed X
+        value: "300 mm/min"
+        mono: true
+        a11y: {label: Max feed X}
+      - id: ft_ctx_y
+        kind: key_value
+        label: Max feed Y
+        value: "300 mm/min"
+        mono: true
+        a11y: {label: Max feed Y}
+  - id: ft_ctx_footer
+    kind: footer
+    text: Unsaved changes
+    tone: foreground
+    variant: filled
+    size: medium
+    a11y: {label: Save footer}
+    actions:
+      - {id: ft_ctx_cancel, kind: button, text: Cancel}
+      - {id: ft_ctx_save, kind: button, text: Save}</code></pre></div>
+</section>
+</div>
+{% raw %}
+
 ## Props
 
 | Prop | Type | Default | Bindable | Description |

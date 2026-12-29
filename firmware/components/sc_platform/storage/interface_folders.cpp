@@ -22,17 +22,54 @@ Status read_interface_yaml(const ContentFiles& files, ContentRoot root, const st
     auto status = files.read({root, source_path(folder, "interface.yaml")}, kInterfaceYamlLimit, bytes);
     if (!status.ok()) return Status::failure("interface_metadata_missing", "interface.yaml: " + status.message);
     // Same decoder as the browser (both cores): id must equal the folder name.
-    const auto decoded = decode_interface_metadata(bytes, folder, Limits{});
+    auto decoded = decode_interface_metadata(bytes, folder, Limits{});
     if (!decoded.ok) return Status::failure("interface_metadata_invalid", "interface.yaml: " + decoded.error.message);
-    out = {decoded.value.id, decoded.value.title, decoded.value.description};
+    out = {std::move(decoded.value.id), std::move(decoded.value.title), std::move(decoded.value.description)};
+    return {};
+}
+
+bool file_present(const ContentFiles& files, const std::optional<ContentPath>& path) {
+    bool directory = false;
+    return path && files.is_directory(*path, directory).ok() && !directory;
+}
+
+std::string_view parent_prefix(std::string_view path) {
+    const auto slash = path.rfind('/');
+    return slash == path.npos ? std::string_view{} : path.substr(0, slash + 1);
+}
+
+Status check_required(const ContentFiles& files, const InterfaceEntry& entry) {
+    const auto& required = entry.metadata.required_content;
+    std::vector<std::string_view> names;
+    // Keep manifest order for errors. Runs of siblings in the shipped
+    // packages (e.g. probing and icons) need only one directory read each.
+    for (size_t begin = 0, end; begin < required.size(); begin = end) {
+        const auto prefix = parent_prefix(required[begin]);
+        end = begin + 1;
+        while (end < required.size() && parent_prefix(required[end]) == prefix) ++end;
+        if (end - begin >= 4) {
+            auto directory = interface_content_path(entry.interface_id, required[begin]);
+            if (directory) {
+                directory->relative.resize(directory->relative.rfind('/'));
+                names.clear();
+                names.reserve(end - begin);
+                for (auto i = begin; i < end; ++i)
+                    names.push_back(std::string_view(required[i]).substr(prefix.size()));
+                std::sort(names.begin(), names.end());
+                if (files.contains_files(*directory, names)) continue;
+            }
+        }
+        for (auto i = begin; i < end; ++i) {
+            if (!file_present(files, interface_content_path(entry.interface_id, required[i])))
+                return Status::failure("required_content_missing", "Required content " + required[i] + " not found");
+        }
+    }
     return {};
 }
 }  // namespace
 
 bool valid_interface_folder(std::string_view folder) {
-    // The interface id grammar (decode_interface_metadata): the folder name is the authored id.
-    return !folder.empty() && folder.size() <= 48 && folder[0] >= 'a' && folder[0] <= 'z' &&
-           std::all_of(folder.begin(), folder.end(), [](char c) { return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_' || c == '-'; });
+    return content_layout::interface_folder(folder);
 }
 std::string interface_id_for(ContentRoot root, std::string_view folder) {
     return std::string(content_root_name(root)) + ":" + std::string(folder);
@@ -103,35 +140,29 @@ InterfaceEntry InterfaceCatalogue::inspect(const ContentFiles& files, ContentRoo
         entry.error = Status::failure("interface_folder_invalid", "Folder names start with a-z and use up to 48 of a-z, 0-9, '_' or '-'");
         return entry;
     }
-    std::vector<uint8_t> bytes;
-    auto status = files.read({root, source_path(folder, "package.yaml")}, kMetadataLimit, bytes);
-    if (!status.ok()) {
-        entry.error = Status::failure("package_metadata_missing", "package.yaml: " + status.message);
-        return entry;
+    {
+        std::vector<uint8_t> bytes;
+        auto status = files.read({root, source_path(folder, "package.yaml")}, kMetadataLimit, bytes);
+        if (!status.ok()) {
+            entry.error = Status::failure("package_metadata_missing", "package.yaml: " + status.message);
+            return entry;
+        }
+        auto metadata = decode_package_metadata(bytes, Limits{});
+        if (!metadata.ok) {
+            entry.error = Status::failure("package_metadata_invalid", "package.yaml: " + metadata.error.message);
+            return entry;
+        }
+        entry.metadata = std::move(metadata.value);
     }
-    auto metadata = decode_package_metadata(bytes, Limits{});
-    if (!metadata.ok) {
-        entry.error = Status::failure("package_metadata_invalid", "package.yaml: " + metadata.error.message);
-        return entry;
-    }
-    entry.metadata = std::move(metadata.value);
-    status = read_interface_yaml(files, root, folder, entry.info);
+    auto status = read_interface_yaml(files, root, folder, entry.info);
     if (!status.ok()) {
         entry.error = status;
         return entry;
     }
-    FileStamp stamp;
-    const auto entry_path = interface_content_path(entry.interface_id, entry.metadata.entry_screen);
-    if (!entry_path || !files.stat(*entry_path, stamp).ok())
+    if (!file_present(files, interface_content_path(entry.interface_id, entry.metadata.entry_screen)))
         entry.error = Status::failure("entry_screen_missing", "Entry screen " + entry.metadata.entry_screen + " not found");
-    if (!entry.error.ok()) return entry;
-    for (const auto& required : entry.metadata.required_content) {
-        const auto path = interface_content_path(entry.interface_id, required);
-        if (!path || !files.stat(*path, stamp).ok()) {
-            entry.error = Status::failure("required_content_missing", "Required content " + required + " not found");
-            break;
-        }
-    }
+    else
+        entry.error = check_required(files, entry);
     return entry;
 }
 
@@ -153,7 +184,11 @@ Status InterfaceCatalogue::scan(const ContentFiles& files, std::vector<Interface
             if (!item.is_directory || item.name.empty() || item.name[0] == '.' || item.name == "shared") continue;
             if (out.size() >= kMaxInterfaces)
                 return Status::failure("interface_limit", "At most 64 interface folders are supported");
-            out.push_back(inspect(files, root, item.name));
+            auto entry = inspect(files, root, item.name);
+            // Startup needs declarations, theme and entry screen. Release the
+            // validation-only paths before examining another package.
+            std::vector<std::string>().swap(entry.metadata.required_content);
+            out.push_back(std::move(entry));
         }
     }
     return result;

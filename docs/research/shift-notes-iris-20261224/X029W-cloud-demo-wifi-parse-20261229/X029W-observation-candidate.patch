@@ -1,0 +1,201 @@
+--- a/demos/3d-printer/wifi.yaml
++++ b/demos/3d-printer/wifi.yaml
+@@ -261,12 +261,12 @@
+                 -
+                   kind: "text"
+                   id: "wifi_signal_text"
+-                  text: "Signal: -"
++                  text: "Signal: No reading"
+                   layout: {height: "auto", min_height: 26, shrink: 0}
+                   style: {background: "transparent", foreground: "muted", text_role: "body"}
+                   bindings:
+                     text: >-
+-                      (network.rssi ?? 0) == 0 ? "Signal: -" : concat("Signal:
++                      (network.rssi ?? 0) == 0 ? "Signal: No reading" : concat("Signal:
+                       ", fmt(network.rssi, 0), " dBm")
+               layout: {direction: "row", align: "center", gap: 12, shrink: 0}
+               style: {background: "transparent"}
+@@ -317,8 +317,7 @@
+               bindings:
+                 text: >-
+                   (live.ip_test ?? "idle") == "checking" ? "Testing internet..."
+-                  : (live.ip_test ?? "idle") == "success" ? concat("Public IP:
+-                  ", live.public_ip ?? "") : (live.ip_test ?? "idle") ==
++                  : (live.ip_test ?? "idle") == "success" ? ((live.public_ip ?? "") != "" ? concat("Public IP: ", live.public_ip) : "Public IP unavailable") : (live.ip_test ?? "idle") ==
+                   "failure" ? concat("Test failed: ", live.ip_test_error ??
+                   "Unknown error") : ""
+               visible_when: "(live.ip_test ?? \"idle\") != \"idle\""
+@@ -356,7 +355,7 @@
+           axis: vertical
+           sizing: fill
+           gap: small
+-          a11y: {label: Forget network?}
++          a11y: {label: "Forget network?"}
+           children:
+             - kind: heading
+               id: wifi_forget_heading
+@@ -711,12 +710,12 @@
+                         -
+                           kind: "text"
+                           id: "wifi_signal_text"
+-                          text: "Signal: -"
++                          text: "Signal: No reading"
+                           layout: {height: "auto", min_height: 26, shrink: 0}
+                           style: {background: "transparent", foreground: "muted", text_role: "body"}
+                           bindings:
+                             text: >-
+-                              (network.rssi ?? 0) == 0 ? "Signal: -" :
++                              (network.rssi ?? 0) == 0 ? "Signal: No reading" :
+                               concat("Signal: ", fmt(network.rssi, 0), " dBm")
+                       layout: {direction: "row", align: "center", gap: 12, shrink: 0}
+                       style: {background: "transparent"}
+@@ -768,7 +767,7 @@
+                         text: >-
+                           (live.ip_test ?? "idle") == "checking" ? "Testing
+                           internet..." : (live.ip_test ?? "idle") == "success" ?
+-                          concat("Public IP: ", live.public_ip ?? "") :
++                          ((live.public_ip ?? "") != "" ? concat("Public IP: ", live.public_ip) : "Public IP unavailable") :
+                           (live.ip_test ?? "idle") == "failure" ? concat("Test
+                           failed: ", live.ip_test_error ?? "Unknown error") : ""
+                       visible_when: "(live.ip_test ?? \"idle\") != \"idle\""
+@@ -820,7 +819,7 @@
+               axis: vertical
+               sizing: fill
+               gap: small
+-              a11y: {label: Forget network?}
++              a11y: {label: "Forget network?"}
+               children:
+                 - kind: heading
+                   id: wifi_forget_heading
+@@ -1145,12 +1144,12 @@
+                     -
+                       kind: "text"
+                       id: "wifi_signal_text"
+-                      text: "Signal: -"
++                      text: "Signal: No reading"
+                       layout: {height: "auto", min_height: 16, shrink: 0}
+                       style: {background: "transparent", foreground: "muted", text_role: "caption"}
+                       bindings:
+                         text: >-
+-                          (network.rssi ?? 0) == 0 ? "Signal: -" :
++                          (network.rssi ?? 0) == 0 ? "Signal: No reading" :
+                           concat("Signal: ", fmt(network.rssi, 0), " dBm")
+                   layout: {direction: "row", align: "center", gap: 6, shrink: 0}
+                   style: {background: "transparent"}
+@@ -1202,7 +1201,7 @@
+                     text: >-
+                       (live.ip_test ?? "idle") == "checking" ? "Testing
+                       internet..." : (live.ip_test ?? "idle") == "success" ?
+-                      concat("Public IP: ", live.public_ip ?? "") :
++                      ((live.public_ip ?? "") != "" ? concat("Public IP: ", live.public_ip) : "Public IP unavailable") :
+                       (live.ip_test ?? "idle") == "failure" ? concat("Test
+                       failed: ", live.ip_test_error ?? "Unknown error") : ""
+                   visible_when: "(live.ip_test ?? \"idle\") != \"idle\""
+@@ -1243,7 +1242,7 @@
+               axis: vertical
+               sizing: fill
+               gap: small
+-              a11y: {label: Forget network?}
++              a11y: {label: "Forget network?"}
+               children:
+                 - kind: heading
+                   id: wifi_forget_heading
+@@ -1545,12 +1544,12 @@
+                     -
+                       kind: "text"
+                       id: "wifi_signal_text"
+-                      text: "Signal: -"
++                      text: "Signal: No reading"
+                       layout: {height: "auto", min_height: 16, shrink: 0}
+                       style: {background: "transparent", foreground: "muted", text_role: "caption"}
+                       bindings:
+                         text: >-
+-                          (network.rssi ?? 0) == 0 ? "Signal: -" :
++                          (network.rssi ?? 0) == 0 ? "Signal: No reading" :
+                           concat("Signal: ", fmt(network.rssi, 0), " dBm")
+                   layout: {direction: "row", align: "center", gap: 6, shrink: 0}
+                   style: {background: "transparent"}
+@@ -1602,7 +1601,7 @@
+                     text: >-
+                       (live.ip_test ?? "idle") == "checking" ? "Testing
+                       internet..." : (live.ip_test ?? "idle") == "success" ?
+-                      concat("Public IP: ", live.public_ip ?? "") :
++                      ((live.public_ip ?? "") != "" ? concat("Public IP: ", live.public_ip) : "Public IP unavailable") :
+                       (live.ip_test ?? "idle") == "failure" ? concat("Test
+                       failed: ", live.ip_test_error ?? "Unknown error") : ""
+                   visible_when: "(live.ip_test ?? \"idle\") != \"idle\""
+@@ -1640,7 +1639,7 @@
+               axis: vertical
+               sizing: fill
+               gap: small
+-              a11y: {label: Forget network?}
++              a11y: {label: "Forget network?"}
+               children:
+                 - kind: heading
+                   id: wifi_forget_heading
+@@ -1965,12 +1964,12 @@
+                     -
+                       kind: "text"
+                       id: "wifi_signal_text"
+-                      text: "Signal: -"
++                      text: "Signal: No reading"
+                       layout: {height: "auto", min_height: 14, shrink: 0}
+                       style: {background: "transparent", foreground: "muted", text_role: "micro"}
+                       bindings:
+                         text: >-
+-                          (network.rssi ?? 0) == 0 ? "Signal: -" :
++                          (network.rssi ?? 0) == 0 ? "Signal: No reading" :
+                           concat("Signal: ", fmt(network.rssi, 0), " dBm")
+                   layout: {direction: "row", align: "center", gap: 4, shrink: 0}
+                   style: {background: "transparent"}
+@@ -2022,7 +2021,7 @@
+                     text: >-
+                       (live.ip_test ?? "idle") == "checking" ? "Testing
+                       internet..." : (live.ip_test ?? "idle") == "success" ?
+-                      concat("Public IP: ", live.public_ip ?? "") :
++                      ((live.public_ip ?? "") != "" ? concat("Public IP: ", live.public_ip) : "Public IP unavailable") :
+                       (live.ip_test ?? "idle") == "failure" ? concat("Test
+                       failed: ", live.ip_test_error ?? "Unknown error") : ""
+                   visible_when: "(live.ip_test ?? \"idle\") != \"idle\""
+@@ -2071,7 +2070,7 @@
+               axis: vertical
+               sizing: fill
+               gap: small
+-              a11y: {label: Forget network?}
++              a11y: {label: "Forget network?"}
+               children:
+                 - kind: heading
+                   id: wifi_forget_heading
+@@ -2346,12 +2345,12 @@
+                     -
+                       kind: "text"
+                       id: "wifi_signal_text"
+-                      text: "Signal: -"
++                      text: "Signal: No reading"
+                       layout: {height: "auto", min_height: 14, shrink: 0}
+                       style: {background: "transparent", foreground: "muted", text_role: "micro"}
+                       bindings:
+                         text: >-
+-                          (network.rssi ?? 0) == 0 ? "Signal: -" :
++                          (network.rssi ?? 0) == 0 ? "Signal: No reading" :
+                           concat("Signal: ", fmt(network.rssi, 0), " dBm")
+                   layout: {direction: "row", align: "center", gap: 4, shrink: 0}
+                   style: {background: "transparent"}
+@@ -2403,7 +2402,7 @@
+                     text: >-
+                       (live.ip_test ?? "idle") == "checking" ? "Testing
+                       internet..." : (live.ip_test ?? "idle") == "success" ?
+-                      concat("Public IP: ", live.public_ip ?? "") :
++                      ((live.public_ip ?? "") != "" ? concat("Public IP: ", live.public_ip) : "Public IP unavailable") :
+                       (live.ip_test ?? "idle") == "failure" ? concat("Test
+                       failed: ", live.ip_test_error ?? "Unknown error") : ""
+                   visible_when: "(live.ip_test ?? \"idle\") != \"idle\""
+@@ -2442,7 +2441,7 @@
+               axis: vertical
+               sizing: fill
+               gap: small
+-              a11y: {label: Forget network?}
++              a11y: {label: "Forget network?"}
+               children:
+                 - kind: heading
+                   id: wifi_forget_heading

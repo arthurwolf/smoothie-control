@@ -1,0 +1,87 @@
+schema_version: "0.1"
+id: pi-orientation
+title: Display orientation
+root:
+  id: pi_orientation_root
+  kind: container
+  layout: {direction: column, height: {percent: 100}, width: {percent: 100}, padding: 6, gap: 4}
+  style: {background: background}
+  children:
+    - id: pi_orientation_body
+      kind: container
+      layout: {direction: column, grow: 1, min_height: 0, gap: 6, overflow: scroll}
+      children:
+        - id: pi_orientation_title
+          kind: heading
+          level: h2
+          align: center
+          bindings:
+            text: >-
+              !(live.pi_orientation.valid ?? false) || (live.pi_orientation.rotated ?? null) == null ?
+              "Display and touch" : live.pi_orientation.rotated ? "Display and touch · 180°" : "Display and touch · 0°"
+          layout: {height: auto, shrink: 0}
+        - id: pi_orientation_unavailable
+          kind: alert
+          size: small
+          tone: warning
+          closable: false
+          visible_when: '!(live.pi_orientation.valid ?? false)'
+          bindings:
+            text: >-
+              (live.pi_orientation.message ?? "") != "" ? live.pi_orientation.message :
+              "Display orientation unavailable"
+          layout: {shrink: 0}
+        - id: pi_orientation_status
+          kind: text
+          visible_when: 'live.pi_orientation.valid ?? false'
+          bindings:
+            text: >-
+              (live.pi_orientation.message ?? "") != "" ? live.pi_orientation.message :
+              (live.pi_orientation.pending ?? false) ? "Saving orientation…" :
+              (live.pi_orientation.review ?? false) ? "Keep within 15 seconds or the display will revert." :
+              "Preview for 15 seconds"
+          layout: {height: auto, shrink: 0}
+          wrap: word
+          style: {text_role: body, foreground: foreground}
+        - id: pi_orientation_preview
+          kind: button
+          text: Rotate 180°
+          visible_when: '!(live.pi_orientation.review ?? false)'
+          enabled_when: '(live.pi_orientation.valid ?? false) && !(live.pi_orientation.pending ?? false)'
+          layout: {height: 44, shrink: 0, grow: 1}
+          style: {text_role: button, background: raised, foreground: foreground, radius: 8}
+          events: {activate: [{kind: set_setting, key: pi_orientation.preview, value: true}]}
+    - id: pi_orientation_actions
+      kind: container
+      visible_when: 'live.pi_orientation.review ?? false'
+      layout: {direction: row, gap: 6, height: 44, shrink: 0}
+      children:
+        - id: pi_orientation_cancel
+          kind: button
+          text: Revert
+          layout: {grow: 1, basis: 0, min_width: 0}
+          style: {text_role: button, background: raised, foreground: foreground, radius: 8}
+          events: {activate: [{kind: set_setting, key: pi_orientation.cancel, value: true}]}
+        - id: pi_orientation_keep
+          kind: button
+          text: Keep
+          layout: {grow: 1, basis: 0, min_width: 0}
+          style: {text_role: button, background: accent, foreground: on_accent, radius: 8}
+          events: {activate: [{kind: set_setting, key: pi_orientation.keep, value: true}]}
+    - id: pi_orientation_footer
+      kind: container
+      visible_when: '!(live.pi_orientation.review ?? false)'
+      layout: {direction: row, gap: 6, height: 40, shrink: 0}
+      children:
+        - id: pi_orientation_back
+          kind: button
+          text: Back
+          layout: {grow: 1, basis: 0, min_width: 0}
+          style: {text_role: button, background: raised, foreground: foreground, radius: 8}
+          events: {activate: [{kind: back}]}
+        - id: pi_orientation_stop
+          kind: button
+          text: Stop
+          layout: {grow: 1, basis: 0, min_width: 0}
+          style: {text_role: button, background: danger_surface, foreground: error, radius: 8}
+          events: {activate: [{kind: navigate, target: stop.yaml, mode: push}]}

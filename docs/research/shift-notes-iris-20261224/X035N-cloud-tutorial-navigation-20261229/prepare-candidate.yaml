@@ -1,0 +1,16 @@
+schema_version: "0.1"
+id: prepare
+parameters:
+  return_path: {type: string, default: direct}
+root:
+  id: page
+  kind: container
+  layout: {direction: column, padding: 16, gap: 12}
+  children:
+    - {id: title, kind: text, text: Preparation tools}
+    - {id: note, kind: text, text: Local navigation tutorial}
+    - id: back
+      kind: button
+      text: Back
+      layout: {height: 48}
+      events: {activate: [{kind: back, if: 'parameters.return_path == "history"'}, {kind: navigate, target: home.yaml, mode: replace, if: 'parameters.return_path != "history"'}]}

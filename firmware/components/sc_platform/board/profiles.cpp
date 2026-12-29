@@ -143,7 +143,7 @@ BoardProfile selected_profile() {
     // Native panel orientation is 172 wide by 640 tall; the vendor's Rotated flag is off.
     p.id = "waveshare-349-bar";
     p.pixels_per_mm = 7.48;
-    p.revision = "Waveshare ESP32-S3-Touch-LCD-3.49 bring-up; purchased revision (V1 or V2 backlight/EXIO wiring) unverified";
+    p.revision = "Waveshare ESP32-S3-Touch-LCD-3.49 V1";
     p.evidence = "https://github.com/waveshareteam/ESP32-S3-Touch-LCD-3.49 (Examples/Arduino/07_BATT_PWR_Test/user_config.h); https://docs.waveshare.com/ESP32-S3-Touch-LCD-3.49";
     p.flash_bytes = 16 * 1024 * 1024; p.psram_bytes = 8 * 1024 * 1024;
     p.width = 172; p.height = 640; p.round_panel = false;
@@ -152,10 +152,22 @@ BoardProfile selected_profile() {
     p.controls = ControlScheme::two_button;
     p.navigation_button = 0;
     p.select_button = 16; // Vendor button_bsp.c: active-low USER_KEY_2; GPIO0 is USER_KEY_1.
-    p.lcd_clock = 10; p.lcd_cs = 9; p.lcd_data = {{11,12,13,14}}; p.backlight = 8;
+    p.lcd_clock = 10; p.lcd_cs = 9; p.lcd_data = {{11,12,13,14}};
+#if CONFIG_SC_BAR_REVISION_2
+    p.revision = "Waveshare ESP32-S3-Touch-LCD-3.49 V2 (Rev1.1)";
+    p.evidence = "https://github.com/waveshareteam/ESP32-S3-Touch-LCD-3.49-V2/tree/main/ESP-IDF/09_LVGL_V8_Test/main";
+    p.backlight = 42;
+    p.backlight_enable = {1, PinDomain::expander, true};
+    p.lcd_reset_alt = {5, PinDomain::expander, false};
+    p.pins.push_back({{21},"lcd_te","lcd","",false});
+    p.pins.push_back({{8},"expander_irq","board","",false});
+    p.pins.push_back({p.backlight_enable,"backlight_enable","lcd","",true});
+    p.pins.push_back({p.lcd_reset_alt,"lcd_reset","lcd","",true});
+#else
+    p.backlight = 8;
     p.lcd_reset = {21, PinDomain::gpio, false}; // Vendor pulses RST low (active low).
-    // EXIO5 is revision-dependent; leave it untouched until this unit's wiring is confirmed.
-    p.lcd_reset_alt = {-1, PinDomain::expander, false};
+    p.pins.push_back({p.lcd_reset,"lcd_reset","lcd","",true});
+#endif
     p.expander_address = 0x20;
     p.touch_sda = 17; p.touch_scl = 18; p.touch_address = 0x3b; p.touch_irq = -1; // INT and RST are not wired in the vendor example.
     p.touch_reset = {-1, PinDomain::gpio, false};
@@ -165,8 +177,7 @@ BoardProfile selected_profile() {
     p.pins.push_back({{9},"lcd_select","lcd","",true});
     p.pins.push_back({{10},"lcd_clock","lcd","lcd_qspi",true});
     for (int gpio : p.lcd_data) p.pins.push_back({{gpio}, "lcd_data", "lcd", "lcd_qspi", true});
-    p.pins.push_back({{21},"lcd_reset","lcd","",true});
-    p.pins.push_back({{8},"backlight","lcd","",true});
+    p.pins.push_back({{p.backlight},"backlight","lcd","",true});
     p.pins.push_back({{17},"touch_sda","touch","touch_i2c",true});
     p.pins.push_back({{18},"touch_scl","touch","touch_i2c",true});
     p.pins.push_back({{47},"system_sda","board","system_i2c",true});

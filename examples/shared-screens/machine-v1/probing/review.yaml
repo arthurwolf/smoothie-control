@@ -1,0 +1,521 @@
+schema_version: "0.1"
+id: "probe-review"
+title: "Review"
+state_defaults:
+  probe_cycle_delivery: ""
+  stop_delivery: ""
+root:
+  kind: "container"
+  layout:
+    gap: 4
+    padding: 4
+  children:
+    - id: "root_0"
+      kind: "heading"
+      text: "Probe review"
+      level: "h3"
+      align: "center"
+      layout: {height: "auto", shrink: 0}
+    - id: "probe_stop_result"
+      kind: "text"
+      visible_when: 'screen.stop_delivery == "pending" || screen.stop_delivery == "acknowledged"'
+      bindings:
+        text: 'screen.stop_delivery == "pending" ? "Sending Stop…" : "Stop accepted · check motion"'
+      wrap: "word"
+      layout: {height: "auto", shrink: 0}
+      style: {text_role: "body", foreground: "foreground", background: "transparent"}
+    - id: "probe_stop_failed"
+      kind: "alert"
+      size: "small"
+      tone: "error"
+      text: "Stop not sent"
+      visible_when: 'screen.stop_delivery == "not_sent"'
+      layout: {shrink: 0}
+    - id: "probe_stop_uncertain"
+      kind: "alert"
+      size: "small"
+      tone: "warning"
+      text: "Stop unconfirmed · check motion"
+      visible_when: >-
+        (screen.stop_delivery ?? "") != "" && screen.stop_delivery != "pending" &&
+        screen.stop_delivery != "acknowledged" && screen.stop_delivery != "not_sent"
+      layout: {shrink: 0}
+    -
+      kind: "container"
+      layout:
+        direction: "row"
+        gap: 4
+        grow: 1
+        basis: 0
+      children:
+        -
+          kind: "container"
+          layout:
+            grow: 2
+            basis: 0
+            gap: 5
+            overflow: "scroll"
+          children:
+            - id: "probe_request_result"
+              kind: "text"
+              visible_when: 'screen.probe_cycle_delivery == "pending" || screen.probe_cycle_delivery == "acknowledged"'
+              bindings:
+                text: 'screen.probe_cycle_delivery == "pending" ? "Sending request…" : "Request accepted"'
+              wrap: "word"
+              layout: {height: "auto", shrink: 0}
+            - id: "probe_request_failed"
+              kind: "alert"
+              size: "small"
+              tone: "error"
+              text: "Request not sent"
+              visible_when: 'screen.probe_cycle_delivery == "not_sent"'
+              layout: {shrink: 0}
+            - id: "probe_request_uncertain"
+              kind: "alert"
+              size: "small"
+              tone: "warning"
+              text: "Unconfirmed · check probe"
+              visible_when: >-
+                (screen.probe_cycle_delivery ?? "") != "" && screen.probe_cycle_delivery != "pending" &&
+                screen.probe_cycle_delivery != "acknowledged" && screen.probe_cycle_delivery != "not_sent"
+              layout: {shrink: 0}
+            - id: "review_conflict"
+              kind: "alert"
+              size: "small"
+              tone: "warning"
+              text: "Controller routine differs"
+              visible_when: >-
+                (session.probe_routine ?? "") != "" && (machine.probing.routine ?? "") != "" &&
+                machine.probing.routine != session.probe_routine
+              layout: {shrink: 0}
+            - id: "review_stage"
+              kind: "text"
+              wrap: "word"
+              visible_when: '(machine.probing.stage ?? "") != ""'
+              bindings:
+                text: 'concat("Controller stage · ", machine.probing.stage)'
+              layout: {height: "auto", shrink: 0}
+            - id: "review_unavailable"
+              kind: "alert"
+              size: "small"
+              tone: "warning"
+              text: "Controller checks unavailable"
+              visible_when: >-
+                (machine.probing.routine ?? "") != session.probe_routine &&
+                (at(machine.capabilities, "probe_cycle") ?? false) != true
+              layout: {shrink: 0}
+            -
+              id: "review_status"
+              kind: "text"
+              text: "No review reported"
+              visible_when: '(machine.probing.routine ?? "") == session.probe_routine || at(machine.capabilities, "probe_cycle") == true'
+              wrap: "word"
+              layout: {height: "auto", shrink: 0}
+              style: {text_role: "body", foreground: "foreground"}
+              bindings:
+                text: >-
+                  (machine.probing.routine ?? "") != session.probe_routine ? "Check before starting" :
+                  (machine.probing.review ?? "") == "" ? "No review reported" : machine.probing.review
+            - id: "review_selected_routine"
+              kind: "text"
+              wrap: "word"
+              visible_when: '(session.probe_routine ?? "") != "" && ((machine.probing.run ?? 0) > 0 || (screen.probe_summary ?? "") == "")'
+              bindings:
+                text: 'concat("Selected · ", session.probe_routine)'
+              layout: {height: "auto", shrink: 0}
+            - id: "review_reported_routine"
+              kind: "text"
+              wrap: "word"
+              visible_when: '(machine.probing.routine ?? "") != "" && machine.probing.routine != (session.probe_routine ?? "")'
+              bindings:
+                text: 'concat("Controller · ", machine.probing.routine)'
+              layout: {height: "auto", shrink: 0}
+            -
+              id: "review_summary"
+              visible_when: '(machine.probing.run ?? 0) == 0 || machine.probing.stage == "Review"'
+              kind: "text"
+              text: "Select an operation"
+              wrap: "word"
+              layout: {height: "auto", shrink: 0}
+              style: {text_role: "body", foreground: "foreground"}
+              bindings:
+                text: >-
+                  (screen.probe_summary ?? "") != "" ? screen.probe_summary :
+                  (session.probe_routine ?? "") != "" ? "No summary reported" : "Select an operation"
+          id: "root_1_0"
+        -
+          id: "probe_preview"
+          kind: "canvas"
+          view_box:
+            - 0
+            - 0
+            - 120
+            - 100
+          fit: "meet"
+          a11y:
+            label: "Review"
+          layout:
+            grow: 1
+            basis: 0
+          draw:
+            -
+              kind: "repeat"
+              var: "i"
+              count: >-
+                =(len(screen.preview.faces) ?? 0) <= 432 &&
+                mod((len(screen.preview.faces) ?? 0), 6) == 0 ?
+                (len(screen.preview.faces) ?? 0) / 6 : 0
+              items:
+                -
+                  kind: "triangle"
+                  points:
+                    -
+                      x: "=at(screen.preview.faces, i * 6 + 0)"
+                      y: "=at(screen.preview.faces, i * 6 + 1)"
+                    -
+                      x: "=at(screen.preview.faces, i * 6 + 2)"
+                      y: "=at(screen.preview.faces, i * 6 + 3)"
+                    -
+                      x: "=at(screen.preview.faces, i * 6 + 4)"
+                      y: "=at(screen.preview.faces, i * 6 + 5)"
+                  fill: "#41697b"
+            -
+              kind: "repeat"
+              var: "i"
+              count: >-
+                =(len(screen.preview.hatch) ?? 0) <= 128 &&
+                mod((len(screen.preview.hatch) ?? 0), 4) == 0 ?
+                (len(screen.preview.hatch) ?? 0) / 4 : 0
+              items:
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: "=at(screen.preview.hatch, i * 4 + 0)"
+                      y: "=at(screen.preview.hatch, i * 4 + 1)"
+                    -
+                      x: "=at(screen.preview.hatch, i * 4 + 2)"
+                      y: "=at(screen.preview.hatch, i * 4 + 3)"
+                  color: "warning"
+                  width: 0.65
+            -
+              kind: "repeat"
+              var: "i"
+              count: >-
+                =(len(screen.preview.cleared) ?? 0) <= 10 &&
+                mod((len(screen.preview.cleared) ?? 0), 5) == 0 ?
+                (len(screen.preview.cleared) ?? 0) / 5 : 0
+              items:
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: "=at(screen.preview.cleared, i * 5)"
+                      y: "=at(screen.preview.cleared, i * 5 + 1)"
+                    -
+                      x: "=at(screen.preview.cleared, i * 5 + 2)"
+                      y: "=at(screen.preview.cleared, i * 5 + 3)"
+                  width: "=2 * at(screen.preview.cleared, i * 5 + 4)"
+                  color: "background"
+                -
+                  kind: "circle"
+                  x: "=at(screen.preview.cleared, i * 5)"
+                  y: "=at(screen.preview.cleared, i * 5 + 1)"
+                  radius: "=at(screen.preview.cleared, i * 5 + 4)"
+                  fill: "background"
+                -
+                  kind: "circle"
+                  x: "=at(screen.preview.cleared, i * 5 + 2)"
+                  y: "=at(screen.preview.cleared, i * 5 + 3)"
+                  radius: "=at(screen.preview.cleared, i * 5 + 4)"
+                  fill: "background"
+            -
+              kind: "repeat"
+              var: "i"
+              count: >-
+                =(len(screen.preview.holes) ?? 0) <= 96 &&
+                mod((len(screen.preview.holes) ?? 0), 4) == 0 ?
+                (len(screen.preview.holes) ?? 0) / 4 : 0
+              items:
+                -
+                  kind: "ellipse"
+                  x: "=at(screen.preview.holes, i * 4 + 0)"
+                  y: "=at(screen.preview.holes, i * 4 + 1)"
+                  rx: "=at(screen.preview.holes, i * 4 + 2) + 1.7"
+                  ry: "=at(screen.preview.holes, i * 4 + 3) + 1.7"
+                  fill: "success"
+                -
+                  kind: "ellipse"
+                  x: "=at(screen.preview.holes, i * 4 + 0)"
+                  y: "=at(screen.preview.holes, i * 4 + 1)"
+                  rx: "=at(screen.preview.holes, i * 4 + 2)"
+                  ry: "=at(screen.preview.holes, i * 4 + 3)"
+                  fill: "background"
+            -
+              kind: "repeat"
+              var: "i"
+              count: >-
+                =(len(screen.preview.sphere) ?? 0) <= 3 &&
+                mod((len(screen.preview.sphere) ?? 0), 3) == 0 ?
+                (len(screen.preview.sphere) ?? 0) / 3 : 0
+              items:
+                -
+                  kind: "circle"
+                  x: >-
+                    =at(screen.preview.sphere, i * 3 + 0) - 0 *
+                    at(screen.preview.sphere, i * 3 + 2)
+                  y: >-
+                    =at(screen.preview.sphere, i * 3 + 1) - 0 *
+                    at(screen.preview.sphere, i * 3 + 2)
+                  radius: "=at(screen.preview.sphere, i * 3 + 2) * 1"
+                  fill: "#316579"
+                -
+                  kind: "circle"
+                  x: >-
+                    =at(screen.preview.sphere, i * 3 + 0) - 0.08 *
+                    at(screen.preview.sphere, i * 3 + 2)
+                  y: >-
+                    =at(screen.preview.sphere, i * 3 + 1) - 0.08 *
+                    at(screen.preview.sphere, i * 3 + 2)
+                  radius: "=at(screen.preview.sphere, i * 3 + 2) * 0.87"
+                  fill: "#468a99"
+                -
+                  kind: "circle"
+                  x: >-
+                    =at(screen.preview.sphere, i * 3 + 0) - 0.16 *
+                    at(screen.preview.sphere, i * 3 + 2)
+                  y: >-
+                    =at(screen.preview.sphere, i * 3 + 1) - 0.16 *
+                    at(screen.preview.sphere, i * 3 + 2)
+                  radius: "=at(screen.preview.sphere, i * 3 + 2) * 0.69"
+                  fill: "#65aeb6"
+                -
+                  kind: "circle"
+                  x: >-
+                    =at(screen.preview.sphere, i * 3 + 0) - 0.24 *
+                    at(screen.preview.sphere, i * 3 + 2)
+                  y: >-
+                    =at(screen.preview.sphere, i * 3 + 1) - 0.24 *
+                    at(screen.preview.sphere, i * 3 + 2)
+                  radius: "=at(screen.preview.sphere, i * 3 + 2) * 0.48"
+                  fill: "#90cdd0"
+                -
+                  kind: "circle"
+                  x: >-
+                    =at(screen.preview.sphere, i * 3 + 0) - 0.32 *
+                    at(screen.preview.sphere, i * 3 + 2)
+                  y: >-
+                    =at(screen.preview.sphere, i * 3 + 1) - 0.32 *
+                    at(screen.preview.sphere, i * 3 + 2)
+                  radius: "=at(screen.preview.sphere, i * 3 + 2) * 0.25"
+                  fill: "#bde7e4"
+                -
+                  kind: "circle"
+                  x: >-
+                    =at(screen.preview.sphere, i * 3 + 0) - 0.39 *
+                    at(screen.preview.sphere, i * 3 + 2)
+                  y: >-
+                    =at(screen.preview.sphere, i * 3 + 1) - 0.39 *
+                    at(screen.preview.sphere, i * 3 + 2)
+                  radius: "=at(screen.preview.sphere, i * 3 + 2) * 0.09"
+                  fill: "#efffff"
+            -
+              kind: "repeat"
+              var: "i"
+              count: >-
+                =(len(screen.preview.edges) ?? 0) <= 336 &&
+                mod((len(screen.preview.edges) ?? 0), 4) == 0 ?
+                (len(screen.preview.edges) ?? 0) / 4 : 0
+              items:
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: "=at(screen.preview.edges, i * 4 + 0)"
+                      y: "=at(screen.preview.edges, i * 4 + 1)"
+                    -
+                      x: "=at(screen.preview.edges, i * 4 + 2)"
+                      y: "=at(screen.preview.edges, i * 4 + 3)"
+                  color: "success"
+                  width: 1.1
+            -
+              kind: "repeat"
+              var: "i"
+              count: >-
+                =(len(screen.preview.path) ?? 0) <= 48 &&
+                mod((len(screen.preview.path) ?? 0), 4) == 0 ?
+                (len(screen.preview.path) ?? 0) / 4 : 0
+              items:
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: "=at(screen.preview.path, i * 4 + 0)"
+                      y: "=at(screen.preview.path, i * 4 + 1)"
+                    -
+                      x: "=at(screen.preview.path, i * 4 + 2)"
+                      y: "=at(screen.preview.path, i * 4 + 3)"
+                  color: "warning"
+                  width: 1
+            -
+              kind: "repeat"
+              var: "i"
+              count: >-
+                =(len(screen.preview.contacts) ?? 0) <= 192 &&
+                mod((len(screen.preview.contacts) ?? 0), 2) == 0 ?
+                (len(screen.preview.contacts) ?? 0) / 2 : 0
+              items:
+                -
+                  kind: "circle"
+                  x: "=at(screen.preview.contacts, i * 2 + 0)"
+                  y: "=at(screen.preview.contacts, i * 2 + 1)"
+                  radius: "=(len(screen.preview.heights) ?? 0) > i ? 1.5 + 2 * at(screen.preview.heights, i) : 1.5"
+                  fill: >-
+                    =(screen.preview.rejected ?? false) ? 'warning' :
+                    (len(screen.preview.heights) ?? 0) == 0 ? 'success' :
+                    at(screen.preview.heights, i) < 0.333333 ? '#248aec' :
+                    at(screen.preview.heights, i) > 0.666667 ? '#f27524' : '#1eb996'
+            -
+              kind: "repeat"
+              var: "i"
+              count: >-
+                =(len(screen.preview.misses) ?? 0) <= 8 &&
+                mod((len(screen.preview.misses) ?? 0), 2) == 0 ?
+                (len(screen.preview.misses) ?? 0) / 2 : 0
+              items:
+                -
+                  kind: "circle"
+                  x: "=at(screen.preview.misses, i * 2)"
+                  y: "=at(screen.preview.misses, i * 2 + 1)"
+                  radius: 3
+                  fill: "warning"
+                -
+                  kind: "circle"
+                  x: "=at(screen.preview.misses, i * 2)"
+                  y: "=at(screen.preview.misses, i * 2 + 1)"
+                  radius: 1.5
+                  fill: "background"
+            -
+              kind: "repeat"
+              var: "i"
+              count: >-
+                =(len(screen.preview.tip) ?? 0) <= 2 &&
+                mod((len(screen.preview.tip) ?? 0), 2) == 0 ?
+                (len(screen.preview.tip) ?? 0) / 2 : 0
+              items:
+                -
+                  kind: "group"
+                  transform:
+                    translate:
+                      - "=at(screen.preview.tip, i * 2 + 0)"
+                      - "=at(screen.preview.tip, i * 2 + 1)"
+                  draw:
+                    -
+                      kind: "rect"
+                      x: -0.65
+                      y: -17
+                      width: 1.3
+                      height: 17
+                      fill: "#b9dbe6"
+                    -
+                      kind: "rect"
+                      x: -3
+                      y: -21
+                      width: 6
+                      height: 5
+                      fill: "#7693a5"
+                    -
+                      kind: "rect"
+                      x: -4
+                      y: -32
+                      width: 8
+                      height: 12
+                      fill: "#455f74"
+                    -
+                      kind: "rect"
+                      x: -4
+                      y: -23
+                      width: 8
+                      height: 1.5
+                      fill: "#65e8c1"
+                    -
+                      kind: "circle"
+                      x: 0
+                      y: 0
+                      radius: 2.6
+                      fill: "#ea2857"
+                    -
+                      kind: "circle"
+                      x: -0.8
+                      y: -0.9
+                      radius: 0.8
+                      fill: "#fff4f8"
+      id: "root_1"
+    -
+      id: "review_actions"
+      kind: "container"
+      layout: {direction: "row", height: 46, shrink: 0, gap: 4}
+      children:
+        - id: "root_2"
+          kind: "button"
+          text: "Back"
+          layout: {grow: 1, basis: 0}
+          style: {background: "raised", foreground: "foreground", radius: 8}
+          visible_when: '(machine.probing.run ?? 0) == 0'
+          events:
+            activate: [{kind: "back"}]
+        - id: "probe_review"
+          kind: "button"
+          text: "Check"
+          layout: {grow: 1, basis: 0}
+          style: {background: "raised", foreground: "foreground", radius: 8}
+          visible_when: 'at(machine.capabilities, "probe_cycle") == true && (machine.probing.run ?? 0) == 0'
+          events:
+            activate: [{kind: "machine_request", intent: {kind: "probe_cycle", target: "review"}}]
+        - id: "probe_discard"
+          kind: "button"
+          text: "Discard"
+          layout: {grow: 1, basis: 0}
+          style: {background: "raised", foreground: "foreground", radius: 8}
+          visible_when: 'machine.probing.routine == session.probe_routine && at(machine.capabilities, "probe_discard") == true'
+          events:
+            activate: [{kind: "machine_request", intent: {kind: "probe_cycle", target: "discard"}}]
+        - id: "probe_start"
+          kind: "button"
+          text: "Start"
+          bindings:
+            text: 'machine.probing.stage == "Review" ? "Start" : "Resume"'
+          layout: {grow: 1, basis: 0}
+          style: {background: "raised", foreground: "success", radius: 8}
+          visible_when: 'machine.probing.routine == session.probe_routine && at(machine.capabilities, "probe_start") == true'
+          events:
+            activate: [{kind: "machine_request", intent: {kind: "probe_cycle", target: "start"}}]
+        - id: "probe_apply"
+          kind: "button"
+          text: "Apply"
+          layout: {grow: 1, basis: 0}
+          style: {background: "raised", foreground: "warning", radius: 8}
+          visible_when: 'machine.probing.routine == session.probe_routine && machine.probing.verified == true && at(machine.capabilities, "probe_apply") == true'
+          events:
+            activate: [{kind: "machine_request", intent: {kind: "probe_cycle", target: "apply"}}]
+        - id: "probe_reconcile"
+          kind: "button"
+          text: "Read offsets"
+          layout: {grow: 1, basis: 0}
+          style: {background: "raised", foreground: "foreground", radius: 8}
+          visible_when: 'machine.probing.routine == session.probe_routine && at(machine.capabilities, "probe_reconcile") == true'
+          events:
+            activate: [{kind: "machine_request", intent: {kind: "probe_cycle", target: "reconcile"}}]
+        - id: "probe_stop"
+          kind: "button"
+          text: "Stop"
+          layout: {grow: 1, basis: 0}
+          style: {background: "danger_surface", foreground: "error", radius: 8}
+          visible_when: '(machine.probing.run ?? 0) > 0 && at(machine.capabilities, "probe_stop") == true'
+          events:
+            activate: [{kind: "machine_request", intent: {kind: "stop"}}]
+  id: "root"
+requires: >-
+  ((machine.probing.run ?? 0) > 0 && machine.probing.routine == session.probe_routine) ||
+  (machine.interface_profile.probe == true &&
+  at(machine.capabilities, concat("probing.", session.probe_routine)) == true)

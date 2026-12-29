@@ -17,7 +17,7 @@ for mode in full local; do
 done
 # Existing production settings codec and configuration decoder, including the
 # explicit missing-only immutable local config; all other records fail closed.
-/usr/bin/g++ "${flags[@]}" -Inative/core/include -Inative/core/src -ffunction-sections -fdata-sections -Wl,--gc-sections firmware/tests/host/settings.test.cpp firmware/components/sc_platform/storage/settings.cpp firmware/components/sc_platform/storage/gesture_preferences.cpp firmware/components/sc_platform/system/wifi_preferences.cpp firmware/components/sc_platform/system/configuration.cpp native/core/src/content.cpp native/core/src/gesture_configuration.cpp -lcrypto -o host-output/local-configuration
+/usr/bin/g++ "${flags[@]}" -Inative/core/include -Inative/core/src -ffunction-sections -fdata-sections -Wl,--gc-sections firmware/tests/host/settings.test.cpp firmware/components/sc_platform/storage/settings.cpp firmware/components/sc_platform/storage/gesture_preferences.cpp firmware/components/sc_platform/storage/favorite_editor.cpp firmware/components/sc_platform/storage/gesture_editor.cpp firmware/components/sc_platform/system/wifi_preferences.cpp firmware/components/sc_platform/system/configuration.cpp native/core/src/content.cpp native/core/src/gesture_configuration.cpp -lcrypto -o host-output/local-configuration
 host-output/local-configuration
 
 /usr/bin/g++ "${flags[@]}" firmware/tests/host/debug_maintenance.test.cpp -o host-output/debug-maintenance

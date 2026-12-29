@@ -92,6 +92,52 @@ void deduplicates_same_job_and_calls_both_callbacks() {
     CHECK(fs::exists(f.root / "data/screens/compiled/round-360/cnc/home.scpk"));
     CHECK(fs::exists(f.root / "data/screens/compiled/rect-800x480/cnc/home.scpk"));
 }
+void rejected_dispatch_finishes_waiters_and_can_restart() {
+    Fixture f;
+    put(f.root / "data/screens/src/cnc/home.yaml", "id: home\n");
+    int failures_seen = 0, successes = 0;
+    const auto rejected = [&](const CompileResult& r) {
+        CHECK(!r.ok && !r.diagnostics.empty() && r.diagnostics.front().code == "compiler_unavailable");
+        ++failures_seen;
+    };
+    f.worker.accepting = false;
+    f.service.submit(job("cnc/home.yaml", CompileJob::Priority::foreground), rejected);
+    CHECK(failures_seen == 1 && !f.service.foreground_active() && f.service.queued() == 0);
+    f.worker.accepting = true;
+    const auto accepted = [&](const CompileResult& r) { if (r.ok) ++successes; };
+    f.service.submit(job("cnc/home.yaml"), accepted);
+    f.service.submit(job("cnc/other.yaml"), rejected);
+    f.service.submit(job("cnc/other.yaml"), rejected);
+    f.worker.accepting = false;  // A continuation can also be refused.
+    CHECK(f.worker.run_all() == 1);
+    CHECK(failures_seen == 3 && successes == 1 && f.service.queued() == 0);
+    CHECK(f.service.counters().dropped == 2);
+    f.worker.accepting = true;
+    f.service.submit(job("cnc/home.yaml"), accepted);
+    CHECK(f.worker.run_all() == 1 && successes == 2);
+}
+
+void publishing_reuses_format_until_changed() {
+    Fixture f;
+    const std::string format = "data/screens/compiled/FORMAT";
+    put(f.root / "data/screens/src/cnc/home.yaml", "id: home\n");
+    const auto publish = [&] {
+        f.service.submit(job("cnc/home.yaml"), [](const CompileResult& result) { CHECK(result.ok); });
+        CHECK(f.worker.run_all() == 1);
+    };
+    publish();  // Create marker.
+    publish();  // Verify new bytes once.
+    publish();
+    CHECK(f.store.reads[format] == 2 && f.store.writes[format] == 1);
+    CHECK(f.files.write_atomic({ContentRoot::sd, format}, bytes_of("outdated"), ChangeOrigin::mtp).ok());
+    publish();
+    CHECK(f.store.reads[format] == 3 && f.store.writes[format] == 2);
+    CHECK(get(f.root / format) == smoothie_control::compiled_format_line({}) + "\n");
+    publish();
+    publish();
+    CHECK(f.store.reads[format] == 4 && f.store.writes[format] == 2);
+}
+
 void foreground_jumps_background_queue() {
     Fixture f;
     for (const char* name : {"b1", "b2", "f1", "f2", "b3"}) put(f.root / "data/screens/src/cnc" / (std::string(name) + ".yaml"), name);
@@ -228,6 +274,85 @@ void source_created_after_reported_absent_conflicts() {
     CHECK(f.service.counters().conflicts == 1);
     CHECK(f.backend.compiled.size() == 2);
 }
+void retry_keeps_foreground_priority_when_merged() {
+    Fixture f;
+    put(f.root / "data/screens/src/cnc/home.yaml", "old");
+    int callbacks = 0;
+    auto done = [&](const CompileResult& r) {
+        CHECK(r.ok && r.pack == bytes_of("PACK new"));
+        ++callbacks;
+    };
+    f.backend.during = [&](const CompileInput&) {
+        if (f.backend.compiled.size() != 1) return;
+        f.service.submit(job("cnc/later.yaml"), {});
+        f.service.submit(job("cnc/home.yaml"), done);
+        put(f.root / "data/screens/src/cnc/home.yaml", "new");
+    };
+    f.service.submit(job("cnc/home.yaml", CompileJob::Priority::foreground), done);
+    CHECK(f.worker.run_one());
+    CHECK(f.service.foreground_active() && f.service.queued() == 2);
+    CHECK(f.worker.run_one());
+    CHECK(callbacks == 2 && !f.service.foreground_active());
+    f.worker.run_all();
+}
+
+void retry_obeys_queue_limit_when_an_edit_fills_the_queue() {
+    Fixture f;
+    put(f.root / "data/screens/src/cnc/home.yaml", "old");
+    int dropped = 0;
+    f.backend.during = [&](const CompileInput&) {
+        if (f.backend.compiled.size() != 1) return;
+        for (size_t i = 0; i < CompileService::kMaxQueued; ++i)
+            f.service.submit(job("cnc/new" + std::to_string(i) + ".yaml"), [&](const CompileResult& r) {
+                if (!r.ok && r.diagnostics.at(0).code == "compile_queue_full") {
+                    CHECK(f.service.queued() == CompileService::kMaxQueued);
+                    ++dropped;
+                }
+            });
+        put(f.root / "data/screens/src/cnc/home.yaml", "new");
+    };
+    f.service.submit(job("cnc/home.yaml", CompileJob::Priority::foreground), {});
+    CHECK(f.worker.run_one());
+    CHECK(f.service.queued() == CompileService::kMaxQueued && dropped == 1);
+    CHECK(f.service.counters().dropped == 1);
+    f.worker.run_all();
+}
+
+void repeated_conflict_and_card_swap_never_deliver_stale_bytes() {
+    for (bool swap : {false, true}) {
+        Fixture f;
+        put(f.root / "data/screens/src/cnc/home.yaml", "initial");
+        f.backend.during = [&](const CompileInput&) {
+            if (swap) f.files.notify_volume_reset(ContentRoot::sd);
+            else put(f.root / "data/screens/src/cnc/home.yaml", std::to_string(f.backend.compiled.size()));
+        };
+        int called = 0;
+        f.service.submit(job("cnc/home.yaml"), [&](const CompileResult& r) {
+            ++called;
+            CHECK(!r.ok && r.pack.empty());
+            CHECK(!r.diagnostics.empty() && r.diagnostics[0].code == (swap ? "content_volume_changed" : "edit_conflict"));
+        });
+        f.worker.run_all();
+        CHECK(f.backend.compiled.size() == (swap ? 1 : 1 + CompileService::kMaxConflictRetries));
+        CHECK(called == 1 && f.checked.size() == 0);
+        CHECK(!fs::exists(f.root / "data/screens/compiled/round-360/cnc/home.scpk"));
+    }
+}
+
+void optional_dependency_io_failure_is_not_absence() {
+    Fixture f;
+    put(f.root / "data/screens/src/cnc/home.yaml", "home");
+    f.backend.dependencies = {"cnc/package.yaml"};
+    f.store.fail_stat_path = "data/screens/src/cnc/package.yaml";
+    int calls = 0;
+    f.service.submit(job("cnc/home.yaml"), [&](const CompileResult& r) {
+        ++calls;
+        CHECK(!r.ok && !r.diagnostics.empty() && r.diagnostics[0].code == "content_io_error");
+    });
+    f.worker.run_all();
+    CHECK(calls == 1 && f.checked.size() == 0 && f.store.writes.empty());
+}
+
 void builtin_root_is_refused() {
     Fixture f;
     bool refused = false;
@@ -371,6 +496,8 @@ void idle_module_is_released_after_30_s() {
 
 int main() {
     deduplicates_same_job_and_calls_both_callbacks();
+    rejected_dispatch_finishes_waiters_and_can_restart();
+    publishing_reuses_format_until_changed();
     foreground_jumps_background_queue();
     queue_bounded_at_32_drops_oldest_background();
     writes_pack_then_marks_then_calls_back();
@@ -378,6 +505,10 @@ int main() {
     compile_failure_marks_nothing();
     source_changed_during_compile_is_compiled_again();
     source_created_after_reported_absent_conflicts();
+    retry_keeps_foreground_priority_when_merged();
+    retry_obeys_queue_limit_when_an_edit_fills_the_queue();
+    repeated_conflict_and_card_swap_never_deliver_stale_bytes();
+    optional_dependency_io_failure_is_not_absence();
     builtin_root_is_refused();
     native_backend_compiles_real_source();
 #ifdef SC_TEST_WASM_BACKEND

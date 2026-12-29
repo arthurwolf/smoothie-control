@@ -1,3 +1,4 @@
+# Historical screen authoring only. Do not run or import. Edit the saved YAML and its size variants directly.
 """Task-specific presentation choices applied after size filtering and node numbering.
 
 Each file groups visually equivalent edits by task. Match the size selector,

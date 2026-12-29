@@ -1,0 +1,156 @@
+schema_version: "0.1"
+id: pi-data-storage
+title: Data storage
+root:
+  kind: container
+  id: pi_storage_root
+  layout: {direction: column, height: {percent: 100}, width: {percent: 100}, gap: 6, padding: 10}
+  style: {background: background}
+  children:
+    - kind: heading
+      id: pi_storage_title
+      text: Data storage
+      layout: {height: auto, shrink: 0}
+      level: h2
+    - kind: container
+      id: pi_storage_body
+      layout: {direction: column, width: {percent: 100}, grow: 1, min_height: 0, gap: 8, overflow: scroll}
+      children:
+        - kind: text
+          id: pi_storage_space
+          text: No reading
+          wrap: word
+          bindings:
+            text: '(live.pi_storage.space ?? "") != "" ? live.pi_storage.space : "No reading"'
+          layout: {height: auto, shrink: 0}
+          style: {text_role: section, foreground: foreground}
+        - kind: label
+          id: pi_storage_pending
+          visible_when: '(live.pi_storage.type ?? "") == "pending"'
+          layout: {shrink: 0}
+          bindings:
+            text: '(live.pi_storage.message ?? "") != "" ? live.pi_storage.message : "Checking data storage…"'
+        - kind: text
+          id: pi_storage_message
+          visible_when: '(live.pi_storage.type ?? "") != "error" && (live.pi_storage.type ?? "") != "pending"'
+          text: Data storage has not been checked.
+          wrap: word
+          bindings:
+            text: '(live.pi_storage.message ?? "") != "" ? live.pi_storage.message : "Data storage has not been checked."'
+          layout: {height: auto, shrink: 0}
+        - kind: alert
+          id: pi_storage_error
+          closable: false
+          tone: error
+          size: medium
+          layout: {height: auto, shrink: 0}
+          bindings:
+            visible: '(live.pi_storage.type ?? "") == "error"'
+            text: '(live.pi_storage.message ?? "") != "" ? live.pi_storage.message : "Data storage check failed."'
+        - kind: button
+          id: pi_storage_refresh
+          text: Check again
+          enabled_when: '(live.pi_storage.type ?? "") != "pending"'
+          layout: {height: 46, shrink: 0}
+          style: {text_role: button, background: raised, foreground: foreground, radius: 8}
+          events: {activate: [{kind: set_setting, key: pi_storage.refresh, value: true}]}
+        - kind: button
+          id: pi_storage_startup
+          text: Startup and desktop
+          layout: {height: 46, shrink: 0}
+          style: {text_role: button, background: raised, foreground: foreground, radius: 8}
+          events: {activate: [{kind: navigate, target: shared/device-v1/responsive/pi-startup.yaml, mode: push}]}
+        - kind: button
+          id: pi_storage_diagnostics
+          text: Pi diagnostics
+          layout: {height: 46, shrink: 0}
+          style: {text_role: button, background: raised, foreground: foreground, radius: 8}
+          events: {activate: [{kind: navigate, target: shared/device-v1/responsive/pi-diagnostics.yaml, mode: push}]}
+    - kind: button
+      id: pi_storage_back
+      text: Back
+      layout: {height: 46, shrink: 0}
+      style: {text_role: button, background: accent, foreground: on_accent, radius: 8}
+      events: {activate: [{kind: back}]}
+variants:
+  - max_height: 220
+    min_width: 250
+    priority: 10
+    root:
+      kind: container
+      id: pi_storage_root
+      layout: {direction: row, height: {percent: 100}, width: {percent: 100}, gap: 6, padding: 6}
+      style: {background: background}
+      children:
+        - kind: container
+          id: pi_storage_body
+          layout: {direction: column, height: {percent: 100}, grow: 1, basis: 0, min_width: 0, gap: 4, overflow: scroll}
+          children:
+            - kind: heading
+              id: pi_storage_title
+              text: Data storage
+              layout: {height: auto, shrink: 0}
+              level: h3
+            - kind: text
+              id: pi_storage_space
+              text: No reading
+              wrap: word
+              bindings:
+                text: '(live.pi_storage.space ?? "") != "" ? live.pi_storage.space : "No reading"'
+              layout: {height: auto, shrink: 0}
+              style: {text_role: section, foreground: foreground}
+            - kind: label
+              id: pi_storage_pending
+              visible_when: '(live.pi_storage.type ?? "") == "pending"'
+              layout: {shrink: 0}
+              bindings:
+                text: '(live.pi_storage.message ?? "") != "" ? live.pi_storage.message : "Checking data storage…"'
+            - kind: text
+              id: pi_storage_message
+              visible_when: '(live.pi_storage.type ?? "") != "error" && (live.pi_storage.type ?? "") != "pending"'
+              text: Data storage has not been checked.
+              wrap: word
+              bindings:
+                text: '(live.pi_storage.message ?? "") != "" ? live.pi_storage.message : "Data storage has not been checked."'
+              layout: {height: auto, shrink: 0}
+            - kind: alert
+              id: pi_storage_error
+              closable: false
+              tone: error
+              size: small
+              layout: {height: auto, shrink: 0}
+              bindings:
+                visible: '(live.pi_storage.type ?? "") == "error"'
+                text: '(live.pi_storage.message ?? "") != "" ? live.pi_storage.message : "Data storage check failed."'
+            - kind: button
+              id: pi_storage_startup
+              text: Startup and desktop
+              layout: {height: 46, shrink: 0}
+              style: {text_role: button, background: raised, foreground: foreground, radius: 8}
+              events: {activate: [{kind: navigate, target: shared/device-v1/responsive/pi-startup.yaml, mode: push}]}
+            - kind: button
+              id: pi_storage_diagnostics
+              text: Pi diagnostics
+              layout: {height: 46, shrink: 0}
+              style: {text_role: button, background: raised, foreground: foreground, radius: 8}
+              events: {activate: [{kind: navigate, target: shared/device-v1/responsive/pi-diagnostics.yaml, mode: push}]}
+        - kind: stack
+          id: pi_storage_actions
+          direction: column
+          gap: small
+          align: stretch
+          layout: {width: 92, height: {percent: 100}, shrink: 0}
+          children:
+            - kind: button
+              id: pi_storage_refresh
+              text: Check again
+              enabled_when: '(live.pi_storage.type ?? "") != "pending"'
+              layout: {grow: 1, basis: 0, min_height: 46}
+              style: {text_role: button, background: raised, foreground: foreground, radius: 8}
+              events: {activate: [{kind: set_setting, key: pi_storage.refresh, value: true}]}
+            - kind: button
+              id: pi_storage_back
+              text: Back
+              layout: {grow: 1, basis: 0, min_height: 46}
+              style: {text_role: button, background: accent, foreground: on_accent, radius: 8}
+              events: {activate: [{kind: back}]}

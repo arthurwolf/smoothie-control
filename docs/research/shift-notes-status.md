@@ -260,3 +260,10 @@ Note 196 is the first note of this chapter.
 | 240 | The example is readable before acceptance | Fixed | Front is at the bottom of the map. |
 | 241 | The four checks accumulate | Fixed | The corner map marks each checked corner and the count. |
 | 242 | The practice result is explicit | Fixed | Accepting the mesh requires the four corners. |
+
+
+## P8N · 516-3 native Display settings · 27 December 2026
+
+| Scope | Evidence | Status |
+|---|---|---|
+| Native 640 × 172 only | [Ten actual paired frames and retained proof](control-native-passive-p8-516-3-r5-2026-12-27.html) | Independent actual visual scoped PASS; Ready for review, not deployed |

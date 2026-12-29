@@ -10,7 +10,8 @@
 // FAT access never runs on a PSRAM stack), compiles them on the compile worker, then publishes the pack with
 // write_atomic_if expecting exactly the bytes it compiled. Ordering on success: pack written, then CheckedSet::mark, then
 // every callback. A source edited during the compile makes the publish fail with edit_conflict and the job runs again
-// (at most kMaxConflictRetries times). After every pack it publishes it makes sure
+// (at most kMaxConflictRetries times). A continuing conflict reports an error instead of delivering a stale screen.
+// After every pack it publishes it makes sure
 // compiled/FORMAT holds the firmware's line, so device-compiled packs pass the loader's stamp check. A pack that cannot be written (full card, read-only card) is still delivered with
 // ok=true and nothing is marked, so the screen opens and the next open compiles again.
 #include "sc_platform/checked_set.hpp"
@@ -88,8 +89,8 @@ struct CompileJob {
 class CompileService {
 public:
     using Callback = std::function<void(const CompileResult&)>;
-    /** Queues `work` on the compile worker (never runs it inline from submit()). */
-    using Post = std::function<void(std::function<void()> work)>;
+    /** Queues work for later. False means it was refused and cannot run. */
+    using Post = std::function<bool(std::function<void()> work)>;
     /** Runs `io` synchronously on a worker with an internal-RAM stack and returns its status (inline on hosts). */
     using RunIo = std::function<Status(const std::function<Status()>& io)>;
     static constexpr size_t kMaxQueued = 32;
@@ -129,8 +130,10 @@ private:
     bool running_foreground_ = false;
     Counters counters_;
 
-    void ensure_format(ContentRoot root, const std::array<uint8_t, 32>& registry_sha256);
-    void insert_locked(Pending pending);
+    void ensure_format(ContentRoot root, uint64_t generation, const std::array<uint8_t, 32>& registry_sha256);
+    void enqueue_locked(Pending pending, Pending& refused);
+    static void report_dropped(Pending& refused);
+    void schedule_drain();
     void drain();
     // Compiles and publishes one job; returns false when it was requeued after an edit conflict.
     bool run(Pending& pending, CompileResult& result);

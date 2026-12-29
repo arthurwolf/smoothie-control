@@ -1,0 +1,1091 @@
+schema_version: "0.1"
+id: "probe-inspection"
+title: "Inspection"
+root:
+  kind: "container"
+  layout:
+    gap: 4
+    padding: 4
+  children:
+    -
+      kind: "text"
+      text: "Inspection"
+      wrap: "word"
+      layout:
+        height: "auto"
+        shrink: 0
+      style:
+        text_role: "section"
+        foreground: "foreground"
+      id: "root_0"
+    -
+      kind: "container"
+      layout:
+        grow: 2
+        basis: 0
+        gap: 5
+        overflow: "scroll"
+      children:
+        -
+          kind: "container"
+          layout:
+            direction: "row"
+            gap: 4
+            height: 50
+            shrink: 0
+          children:
+            -
+              kind: "button"
+              text: "Feature distance"
+              layout:
+                height: 48
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                label: "Feature distance"
+              events:
+                activate:
+                  -
+                    kind: "set_state"
+                    scope: "session"
+                    key: "probe_routine"
+                    value: "feature_distance"
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/probing/feature_distance_geometry.yaml"
+                    mode: "push"
+              id: "root_1_0_0"
+            -
+              kind: "canvas"
+              id: "picture_feature_distance"
+              view_box:
+                - 0
+                - 0
+                - 52
+                - 44
+              fit: "meet"
+              layout:
+                width: 52
+                shrink: 0
+              draw:
+                -
+                  kind: "circle"
+                  x: 26
+                  y: 22
+                  radius: 15
+                  fill: "accent"
+                -
+                  kind: "circle"
+                  x: 26
+                  y: 22
+                  radius: 11
+                  fill: "background"
+                -
+                  kind: "circle"
+                  x: 13
+                  y: 22
+                  radius: 4
+                  fill: "success"
+                -
+                  kind: "circle"
+                  x: 39
+                  y: 22
+                  radius: 4
+                  fill: "success"
+                -
+                  kind: "circle"
+                  x: 26
+                  y: 9
+                  radius: 4
+                  fill: "success"
+                -
+                  kind: "circle"
+                  x: 26
+                  y: 35
+                  radius: 4
+                  fill: "success"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 7
+                      y: 1
+                    -
+                      x: 7
+                      y: 9
+                  width: 2
+                  color: "accent"
+                -
+                  kind: "circle"
+                  x: 7
+                  y: 9
+                  radius: 3.5
+                  fill: "#ee365d"
+              a11y:
+                label: "pattern"
+          visible_when: >-
+            machine.interface_profile.probe == true && at(machine.capabilities,
+            "probing.feature_distance") == true
+          id: "root_1_0"
+        -
+          kind: "container"
+          layout:
+            direction: "row"
+            gap: 4
+            height: 50
+            shrink: 0
+          children:
+            -
+              kind: "button"
+              text: "Three-point circle"
+              layout:
+                height: 48
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                label: "Three-point circle"
+              events:
+                activate:
+                  -
+                    kind: "set_state"
+                    scope: "session"
+                    key: "probe_routine"
+                    value: "three_point_circle"
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/probing/three_point_circle.yaml"
+                    mode: "push"
+              id: "root_1_1_0"
+            -
+              kind: "canvas"
+              id: "picture_three_point_circle"
+              view_box:
+                - 0
+                - 0
+                - 52
+                - 44
+              fit: "meet"
+              layout:
+                width: 52
+                shrink: 0
+              draw:
+                -
+                  kind: "circle"
+                  x: 26
+                  y: 22
+                  radius: 15
+                  fill: "accent"
+                -
+                  kind: "circle"
+                  x: 26
+                  y: 22
+                  radius: 11
+                  fill: "background"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 7
+                      y: 1
+                    -
+                      x: 7
+                      y: 9
+                  width: 2
+                  color: "accent"
+                -
+                  kind: "circle"
+                  x: 7
+                  y: 9
+                  radius: 3.5
+                  fill: "#ee365d"
+              a11y:
+                label: "boss"
+          visible_when: >-
+            machine.interface_profile.probe == true && at(machine.capabilities,
+            "probing.three_point_circle") == true
+          id: "root_1_1"
+        -
+          kind: "container"
+          layout:
+            direction: "row"
+            gap: 4
+            height: 50
+            shrink: 0
+          children:
+            -
+              kind: "button"
+              text: "Partial arc"
+              layout:
+                height: 48
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                label: "Partial arc"
+              events:
+                activate:
+                  -
+                    kind: "set_state"
+                    scope: "session"
+                    key: "probe_routine"
+                    value: "partial_arc"
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/probing/partial_arc_geometry.yaml"
+                    mode: "push"
+              id: "root_1_2_0"
+            -
+              kind: "canvas"
+              id: "picture_partial_arc"
+              view_box:
+                - 0
+                - 0
+                - 52
+                - 44
+              fit: "meet"
+              layout:
+                width: 52
+                shrink: 0
+              draw:
+                -
+                  kind: "circle"
+                  x: 26
+                  y: 22
+                  radius: 15
+                  fill: "accent"
+                -
+                  kind: "circle"
+                  x: 26
+                  y: 22
+                  radius: 11
+                  fill: "background"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 7
+                      y: 1
+                    -
+                      x: 7
+                      y: 9
+                  width: 2
+                  color: "accent"
+                -
+                  kind: "circle"
+                  x: 7
+                  y: 9
+                  radius: 3.5
+                  fill: "#ee365d"
+              a11y:
+                label: "arc"
+          visible_when: >-
+            machine.interface_profile.probe == true && at(machine.capabilities,
+            "probing.partial_arc") == true
+          id: "root_1_2"
+        -
+          kind: "container"
+          layout:
+            direction: "row"
+            gap: 4
+            height: 50
+            shrink: 0
+          children:
+            -
+              kind: "button"
+              text: "Bolt circle"
+              layout:
+                height: 48
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                label: "Bolt circle"
+              events:
+                activate:
+                  -
+                    kind: "set_state"
+                    scope: "session"
+                    key: "probe_routine"
+                    value: "bolt_circle"
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/probing/bolt_circle_geometry.yaml"
+                    mode: "push"
+              id: "root_1_3_0"
+            -
+              kind: "canvas"
+              id: "picture_bolt_circle"
+              view_box:
+                - 0
+                - 0
+                - 52
+                - 44
+              fit: "meet"
+              layout:
+                width: 52
+                shrink: 0
+              draw:
+                -
+                  kind: "circle"
+                  x: 26
+                  y: 22
+                  radius: 15
+                  fill: "accent"
+                -
+                  kind: "circle"
+                  x: 26
+                  y: 22
+                  radius: 11
+                  fill: "background"
+                -
+                  kind: "circle"
+                  x: 13
+                  y: 22
+                  radius: 4
+                  fill: "success"
+                -
+                  kind: "circle"
+                  x: 39
+                  y: 22
+                  radius: 4
+                  fill: "success"
+                -
+                  kind: "circle"
+                  x: 26
+                  y: 9
+                  radius: 4
+                  fill: "success"
+                -
+                  kind: "circle"
+                  x: 26
+                  y: 35
+                  radius: 4
+                  fill: "success"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 7
+                      y: 1
+                    -
+                      x: 7
+                      y: 9
+                  width: 2
+                  color: "accent"
+                -
+                  kind: "circle"
+                  x: 7
+                  y: 9
+                  radius: 3.5
+                  fill: "#ee365d"
+              a11y:
+                label: "pattern"
+          visible_when: >-
+            machine.interface_profile.probe == true && at(machine.capabilities,
+            "probing.bolt_circle") == true
+          id: "root_1_3"
+        -
+          kind: "container"
+          layout:
+            direction: "row"
+            gap: 4
+            height: 50
+            shrink: 0
+          children:
+            -
+              kind: "button"
+              text: "Circularity"
+              layout:
+                height: 48
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                label: "Circularity"
+              events:
+                activate:
+                  -
+                    kind: "set_state"
+                    scope: "session"
+                    key: "probe_routine"
+                    value: "circularity"
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/probing/circularity_geometry.yaml"
+                    mode: "push"
+              id: "root_1_4_0"
+            -
+              kind: "canvas"
+              id: "picture_circularity"
+              view_box:
+                - 0
+                - 0
+                - 52
+                - 44
+              fit: "meet"
+              layout:
+                width: 52
+                shrink: 0
+              draw:
+                -
+                  kind: "circle"
+                  x: 26
+                  y: 22
+                  radius: 15
+                  fill: "accent"
+                -
+                  kind: "circle"
+                  x: 26
+                  y: 22
+                  radius: 11
+                  fill: "background"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 7
+                      y: 1
+                    -
+                      x: 7
+                      y: 9
+                  width: 2
+                  color: "accent"
+                -
+                  kind: "circle"
+                  x: 7
+                  y: 9
+                  radius: 3.5
+                  fill: "#ee365d"
+              a11y:
+                label: "boss"
+          visible_when: >-
+            machine.interface_profile.probe == true && at(machine.capabilities,
+            "probing.circularity") == true
+          id: "root_1_4"
+        -
+          kind: "container"
+          layout:
+            direction: "row"
+            gap: 4
+            height: 50
+            shrink: 0
+          children:
+            -
+              kind: "button"
+              text: "Taper"
+              layout:
+                height: 48
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                label: "Taper"
+              events:
+                activate:
+                  -
+                    kind: "set_state"
+                    scope: "session"
+                    key: "probe_routine"
+                    value: "taper"
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/probing/taper_geometry.yaml"
+                    mode: "push"
+              id: "root_1_5_0"
+            -
+              kind: "canvas"
+              id: "picture_taper"
+              view_box:
+                - 0
+                - 0
+                - 52
+                - 44
+              fit: "meet"
+              layout:
+                width: 52
+                shrink: 0
+              draw:
+                -
+                  kind: "circle"
+                  x: 26
+                  y: 22
+                  radius: 15
+                  fill: "accent"
+                -
+                  kind: "circle"
+                  x: 26
+                  y: 22
+                  radius: 11
+                  fill: "background"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 11
+                      y: 22
+                    -
+                      x: 17
+                      y: 40
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 41
+                      y: 22
+                    -
+                      x: 35
+                      y: 40
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 7
+                      y: 1
+                    -
+                      x: 7
+                      y: 9
+                  width: 2
+                  color: "accent"
+                -
+                  kind: "circle"
+                  x: 7
+                  y: 9
+                  radius: 3.5
+                  fill: "#ee365d"
+              a11y:
+                label: "taper"
+          visible_when: >-
+            machine.interface_profile.probe == true && at(machine.capabilities,
+            "probing.taper") == true
+          id: "root_1_5"
+        -
+          kind: "container"
+          layout:
+            direction: "row"
+            gap: 4
+            height: 50
+            shrink: 0
+          children:
+            -
+              kind: "button"
+              text: "Surface map"
+              layout:
+                height: 48
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                label: "Surface map"
+              events:
+                activate:
+                  -
+                    kind: "set_state"
+                    scope: "session"
+                    key: "probe_routine"
+                    value: "surface_map"
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/probing/surface_map_geometry.yaml"
+                    mode: "push"
+              id: "root_1_6_0"
+            -
+              kind: "canvas"
+              id: "picture_surface_map"
+              view_box:
+                - 0
+                - 0
+                - 52
+                - 44
+              fit: "meet"
+              layout:
+                width: 52
+                shrink: 0
+              draw:
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 5
+                      y: 30
+                    -
+                      x: 25
+                      y: 23
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 25
+                      y: 23
+                    -
+                      x: 48
+                      y: 30
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 48
+                      y: 30
+                    -
+                      x: 28
+                      y: 38
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 28
+                      y: 38
+                    -
+                      x: 5
+                      y: 30
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 14
+                      y: 26
+                    -
+                      x: 14
+                      y: 34
+                  width: 2
+                  color: "success"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 26
+                      y: 26
+                    -
+                      x: 26
+                      y: 34
+                  width: 2
+                  color: "success"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 38
+                      y: 26
+                    -
+                      x: 38
+                      y: 34
+                  width: 2
+                  color: "success"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 26
+                      y: 6
+                    -
+                      x: 26
+                      y: 20
+                  width: 2
+                  color: "accent"
+                -
+                  kind: "circle"
+                  x: 26
+                  y: 20
+                  radius: 3.5
+                  fill: "#ee365d"
+              a11y:
+                label: "grid"
+          visible_when: >-
+            machine.interface_profile.probe == true && at(machine.capabilities,
+            "probing.surface_map") == true
+          id: "root_1_6"
+        -
+          kind: "container"
+          layout:
+            direction: "row"
+            gap: 4
+            height: 50
+            shrink: 0
+          children:
+            -
+              kind: "button"
+              text: "Stock envelope"
+              layout:
+                height: 48
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                label: "Stock envelope"
+              events:
+                activate:
+                  -
+                    kind: "set_state"
+                    scope: "session"
+                    key: "probe_routine"
+                    value: "stock_envelope"
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/probing/stock_envelope.yaml"
+                    mode: "push"
+              id: "root_1_7_0"
+            -
+              kind: "canvas"
+              id: "picture_stock_envelope"
+              view_box:
+                - 0
+                - 0
+                - 52
+                - 44
+              fit: "meet"
+              layout:
+                width: 52
+                shrink: 0
+              draw:
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 12
+                      y: 34
+                    -
+                      x: 12
+                      y: 11
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 12
+                      y: 11
+                    -
+                      x: 42
+                      y: 11
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 42
+                      y: 11
+                    -
+                      x: 42
+                      y: 34
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 42
+                      y: 34
+                    -
+                      x: 12
+                      y: 34
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 7
+                      y: 1
+                    -
+                      x: 7
+                      y: 9
+                  width: 2
+                  color: "accent"
+                -
+                  kind: "circle"
+                  x: 7
+                  y: 9
+                  radius: 3.5
+                  fill: "#ee365d"
+              a11y:
+                label: "box"
+          visible_when: >-
+            machine.interface_profile.probe == true && at(machine.capabilities,
+            "probing.stock_envelope") == true
+          id: "root_1_7"
+        -
+          kind: "container"
+          layout:
+            direction: "row"
+            gap: 4
+            height: 50
+            shrink: 0
+          children:
+            -
+              kind: "button"
+              text: "Part presence"
+              layout:
+                height: 48
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                label: "Part presence"
+              events:
+                activate:
+                  -
+                    kind: "set_state"
+                    scope: "session"
+                    key: "probe_routine"
+                    value: "part_presence"
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/probing/part_presence.yaml"
+                    mode: "push"
+              id: "root_1_8_0"
+            -
+              kind: "canvas"
+              id: "picture_part_presence"
+              view_box:
+                - 0
+                - 0
+                - 52
+                - 44
+              fit: "meet"
+              layout:
+                width: 52
+                shrink: 0
+              draw:
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 5
+                      y: 30
+                    -
+                      x: 25
+                      y: 23
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 25
+                      y: 23
+                    -
+                      x: 48
+                      y: 30
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 48
+                      y: 30
+                    -
+                      x: 28
+                      y: 38
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 28
+                      y: 38
+                    -
+                      x: 5
+                      y: 30
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 26
+                      y: 6
+                    -
+                      x: 26
+                      y: 20
+                  width: 2
+                  color: "accent"
+                -
+                  kind: "circle"
+                  x: 26
+                  y: 20
+                  radius: 3.5
+                  fill: "#ee365d"
+              a11y:
+                label: "surface"
+          visible_when: >-
+            machine.interface_profile.probe == true && at(machine.capabilities,
+            "probing.part_presence") == true
+          id: "root_1_8"
+        -
+          kind: "container"
+          layout:
+            direction: "row"
+            gap: 4
+            height: 50
+            shrink: 0
+          children:
+            -
+              kind: "button"
+              text: "Displacement"
+              layout:
+                height: 48
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                label: "Displacement"
+              events:
+                activate:
+                  -
+                    kind: "set_state"
+                    scope: "session"
+                    key: "probe_routine"
+                    value: "displacement"
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/probing/displacement.yaml"
+                    mode: "push"
+              id: "root_1_9_0"
+            -
+              kind: "canvas"
+              id: "picture_displacement"
+              view_box:
+                - 0
+                - 0
+                - 52
+                - 44
+              fit: "meet"
+              layout:
+                width: 52
+                shrink: 0
+              draw:
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 12
+                      y: 34
+                    -
+                      x: 12
+                      y: 11
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 12
+                      y: 11
+                    -
+                      x: 42
+                      y: 11
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 7
+                      y: 1
+                    -
+                      x: 7
+                      y: 9
+                  width: 2
+                  color: "accent"
+                -
+                  kind: "circle"
+                  x: 7
+                  y: 9
+                  radius: 3.5
+                  fill: "#ee365d"
+              a11y:
+                label: "corner"
+          visible_when: >-
+            machine.interface_profile.probe == true && at(machine.capabilities,
+            "probing.displacement") == true
+          id: "root_1_9"
+      visible_when: >-
+        machine.interface_profile.probe == true && at(machine.capabilities,
+        "probing.inspection") == true
+      id: "root_1"
+    -
+      kind: "button"
+      text: "Back"
+      layout:
+        height: 48
+        shrink: 0
+      style:
+        text_role: "button"
+        background: "raised"
+        foreground: "foreground"
+        radius: 8
+      a11y:
+        label: "Back"
+      events:
+        activate:
+          -
+            kind: "back"
+      id: "root_2"
+  id: "root"
+requires: 'machine.interface_profile.probe == true && at(machine.capabilities, "probing.inspection") == true'

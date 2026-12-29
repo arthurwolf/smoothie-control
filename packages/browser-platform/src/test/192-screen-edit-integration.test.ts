@@ -35,7 +35,7 @@ it('writes and preserves a customization in the content row of the same interfac
  const row=await database.content_files.get([INTERFACE,'home.yaml']);
  expect(row&&decode(row.bytes)).toBe(expected);
  expect(await database.content_files.count()).toBe(rows_before);
- expect(database.tables.map(table=>table.name).sort()).toEqual(['content_files','diagnostics','screen_edit_undo','screen_overrides','settings']);
+ expect(database.tables.map(table=>table.name).sort()).toEqual(['content_files','content_totals','diagnostics','screen_edit_undo','screen_overrides','settings']);
  expect(required(await content_files.read(INTERFACE,'unchanged.bin',100))).toEqual(new Uint8Array([0,7,255]));
  database.close();await database.open();
  expect(decode(required(await content_files.read(INTERFACE,'home.yaml',10000)))).toBe(expected);

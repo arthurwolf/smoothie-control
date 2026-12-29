@@ -1,0 +1,54 @@
+#!/usr/bin/python3 -I
+"""Turn the fixed diagnostic command's snapshot into a bounded panel report."""
+import json
+import subprocess
+import time
+
+STATES = {"active", "inactive", "failed", "activating", "deactivating", "maintenance", "reloading", "refreshing"}
+FAULTS = {
+    "machine_profile_unreadable": "Controller profile unreadable",
+    "invalid_machine_profile": "Invalid controller profile",
+    "transport_unavailable": "Controller link unavailable",
+    "transport_busy": "Controller link busy",
+    "controller_identity_mismatch": "Controller serial number mismatch",
+    "installation_identity_mismatch": "Controller installation mismatch",
+    "firmware_identity_mismatch": "Firmware identity mismatch",
+}
+
+
+def format_report(text):
+    fields = {}
+    faults = []
+    for line in text.splitlines():
+        key, _, value = line.partition("=")
+        if key == "recent_controller_error":
+            if value in FAULTS:
+                faults.append(FAULTS[value])
+        else:
+            fields[key] = value
+    if fields.get("diagnostics_version") != "1":
+        return {"status": "Cannot read this diagnostic report"}
+    match = {"yes": "Panel matches image", "no": "Panel differs from image"}
+    status = match.get(fields.get("panel_binary_matches_image"), "Panel checksum unavailable")
+    services = []
+    for label, key in (("Panel", "panel"), ("Desktop", "desktop"), ("Network", "network"),
+                       ("Desktop switch", "panel_to_desktop"), ("Panel return", "desktop_return")):
+        state = fields.get(key + "_service")
+        services.append(label + ": " + (state if state in STATES else "unknown"))
+    devices = []
+    for label, key in (("Display", "drm"), ("Input", "input"), ("USB serial", "usb_serial")):
+        present = fields.get(key + "_device_present")
+        devices.append(label + ": " + {"yes": "detected", "no": "not detected"}.get(present, "unknown"))
+    errors = "Controller history unavailable"
+    if faults:
+        errors = "Recent controller errors\n" + "\n".join(reversed(faults[-8:]))
+    elif fields.get("controller_history") == "readable":
+        errors = "No recognized errors in recent panel messages"
+    return {"status": status + "\nChecked " + time.strftime("%Y-%m-%d %H:%M:%S %z"),
+            "services": "\n".join(services), "devices": "\n".join(devices), "errors": errors}
+
+
+if __name__ == "__main__":
+    report = subprocess.run(["/usr/bin/smoothie-panel-diagnostics"], check=True,
+                            stdout=subprocess.PIPE, text=True, timeout=12)
+    print(json.dumps(format_report(report.stdout)))

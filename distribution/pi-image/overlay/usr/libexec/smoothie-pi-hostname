@@ -1,0 +1,177 @@
+#!/usr/bin/python3 -I
+"""Persist and apply the panel hostname without modifying the read-only root."""
+
+import ctypes
+import fcntl
+import json
+import os
+import re
+import secrets
+import socket
+import stat
+import sys
+
+DIRECTORY = "/data/hostname"
+RECORD = "hostname"
+VALID = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,30}[A-Za-z0-9])?\Z")
+
+
+class HostnameError(Exception):
+    pass
+
+
+def valid(value):
+    return isinstance(value, str) and VALID.fullmatch(value) is not None
+
+
+def verify_data_mount(directory):
+    info = os.fstat(directory)
+    if info.st_uid != 0 or info.st_mode & 0o022:
+        raise HostnameError("Hostname storage ownership or permissions are invalid")
+    with open(f"/proc/self/fdinfo/{directory}", encoding="ascii") as descriptor:
+        mount_ids = [fields[1] for line in descriptor if (fields := line.split()) and fields[0] == "mnt_id:" and len(fields) == 2]
+    with open("/proc/self/mountinfo", encoding="ascii") as mounts:
+        data_ids = [fields[0] for line in mounts if len(fields := line.split()) >= 5 and fields[4] == "/data"]
+    if len(mount_ids) != 1 or data_ids != mount_ids:
+        raise HostnameError("Data storage is not the expected mounted filesystem")
+
+
+def read_record(directory):
+    try:
+        fd = os.open(RECORD, os.O_RDONLY | os.O_CLOEXEC | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory)
+    except FileNotFoundError:
+        return None
+    try:
+        info = os.fstat(fd)
+        if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+            raise HostnameError("Saved hostname is not a regular file")
+        data = b""
+        while len(data) < 34:
+            chunk = os.read(fd, 34 - len(data))
+            if not chunk:
+                break
+            data += chunk
+    finally:
+        os.close(fd)
+    try:
+        value = data.decode("ascii")
+    except UnicodeDecodeError as error:
+        raise HostnameError("Saved hostname is invalid") from error
+    if not value.endswith("\n") or not valid(value[:-1]):
+        raise HostnameError("Saved hostname is invalid")
+    return value[:-1]
+
+
+def save_record(directory, value):
+    if not valid(value):
+        raise HostnameError("Use 1 to 32 letters, digits or inner hyphens")
+    # Refuse to overwrite an unreadable or corrupt record without explicit repair.
+    read_record(directory)
+    name = ".hostname-" + secrets.token_hex(16)
+    fd = os.open(name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_CLOEXEC | os.O_NOFOLLOW,
+                 0o600, dir_fd=directory)
+    published = False
+    try:
+        data = (value + "\n").encode("ascii")
+        offset = 0
+        while offset < len(data):
+            written = os.write(fd, data[offset:])
+            if written <= 0:
+                raise OSError("hostname write failed")
+            offset += written
+        os.fsync(fd)
+        os.close(fd)
+        fd = -1
+        os.replace(name, RECORD, src_dir_fd=directory, dst_dir_fd=directory)
+        published = True
+        try:
+            os.fsync(directory)
+        except OSError as error:
+            raise HostnameError("Hostname was saved, but persistence after power loss is uncertain") from error
+    finally:
+        if fd >= 0:
+            os.close(fd)
+        if not published:
+            try:
+                os.unlink(name, dir_fd=directory)
+            except FileNotFoundError:
+                pass
+
+
+def apply_hostname(value):
+    data = value.encode("ascii")
+    libc = ctypes.CDLL(None, use_errno=True)
+    if libc.sethostname(ctypes.c_char_p(data), ctypes.c_size_t(len(data))) != 0:
+        raise HostnameError("Hostname saved, but the system hostname could not be applied")
+    try:
+        active = socket.gethostname()
+    except OSError as error:
+        raise HostnameError("Hostname saved, but the system hostname could not be verified; check again") from error
+    if active != value:
+        raise HostnameError("Hostname saved, but the system hostname could not be verified")
+
+
+def execute(request, directory):
+    operation = request.get("operation")
+    if operation == "status":
+        return {"saved": read_record(directory), "active": socket.gethostname()}
+    if operation == "apply":
+        value = request.get("hostname")
+        save_record(directory, value)
+        try:
+            apply_hostname(value)
+        except OSError as error:
+            raise HostnameError("Hostname was saved; system hostname outcome is uncertain; check again") from error
+        try:
+            return {"saved": read_record(directory), "active": socket.gethostname()}
+        except (HostnameError, OSError) as error:
+            raise HostnameError("Hostname was saved, but readback failed; check again") from error
+    if operation == "restore":
+        value = read_record(directory)
+        if value is not None:
+            apply_hostname(value)
+        return {"saved": value, "active": socket.gethostname()}
+    raise HostnameError("Unknown hostname operation")
+
+
+def main():
+    try:
+        if sys.argv[1:] == ["--restore"]:
+            request = {"operation": "restore"}
+        elif len(sys.argv) == 1:
+            data = sys.stdin.buffer.read(1025)
+            if len(data) > 1024:
+                raise HostnameError("Hostname request is too large")
+            request = json.loads(data)
+            if not isinstance(request, dict) or request.get("operation") == "restore":
+                raise HostnameError("Invalid hostname request")
+        else:
+            raise HostnameError("Invalid hostname arguments")
+        directory = os.open(DIRECTORY, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC | os.O_NOFOLLOW)
+        try:
+            verify_data_mount(directory)
+            lock = os.open(".lock", os.O_WRONLY | os.O_CREAT | os.O_CLOEXEC | os.O_NOFOLLOW, 0o600, dir_fd=directory)
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                try:
+                    result = execute(request, directory)
+                finally:
+                    try:
+                        verify_data_mount(directory)
+                    except (HostnameError, OSError) as error:
+                        raise HostnameError("Data mount changed; hostname outcome is uncertain") from error
+                response = {"ok": True, **result}
+            finally:
+                os.close(lock)
+        finally:
+            os.close(directory)
+    except HostnameError as error:
+        response = {"ok": False, "error": str(error)}
+    except (OSError, ValueError, UnicodeError):
+        response = {"ok": False, "error": "Hostname state could not be read or changed"}
+    print(json.dumps(response))
+    return 0 if response["ok"] else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

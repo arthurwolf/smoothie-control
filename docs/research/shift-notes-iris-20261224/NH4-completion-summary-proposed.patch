@@ -1,0 +1,424 @@
+--- a/examples/interface-sets/cnc/job.yaml
++++ b/examples/interface-sets/cnc/job.yaml
+@@ -221,54 +221,7 @@
+     -
+      kind: "container"
+      children:
+-      -
+-       kind: "container"
+-       children:
+-        -
+-         kind: "container"
+-         children:
+-          -
+-           kind: "text"
+-           text: "Program complete"
+-           wrap: "word"
+-           layout: {"height":"auto","shrink":0}
+-           style: {"text_role":"section","foreground":"foreground","background":"transparent"}
+-           id: "n40"
+-         layout: {"grow":2,"basis":280,"shrink":1,"gap":2}
+-         id: "n39"
+-         style: {"background":"transparent"}
+-        -
+-         kind: "button"
+-         text: "Machine observations"
+-         layout: {"height":48,"shrink":1,"grow":1,"basis":180}
+-         style: {"text_role":"button","background":"surface","foreground":"foreground","radius":8}
+-         events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/common/status.yaml","mode":"push"}]}
+-         id: "n42"
+-         text_align: "start"
+-         asset: "shared/icons/activity.png"
+-       layout: {"direction":"row","wrap":true,"align":"center","gap":4,"shrink":0}
+-       id: "n38"
+-       style: {"background":"transparent"}
+-      -
+-       kind: "button"
+-       text: "Choose next file"
+-       layout: {"height":48,"shrink":0}
+-       style: {"text_role":"button","background":"surface","foreground":"foreground","radius":8}
+-       events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/jobs/file-browser.yaml","mode":"push","arguments":{"file_mode":"pick"}}]}
+-       id: "n43"
+-       text_align: "start"
+-       asset: "shared/icons/folder.png"
+-      -
+-       kind: "text"
+-       text: "Completed file unavailable"
+-       wrap: "word"
+-       layout: {"height":"auto","shrink":0}
+-       style: {"text_role":"file_name","foreground":"foreground","background":"transparent"}
+-       bindings:
+-        text: >-
+-         (machine.job.path ?? "") != "" ? concat("Completed file: ",
+-         text(machine.job.path)) : "Completed file unavailable"
+-       id: "n44"
++      [{"kind": "container", "children": [{"kind": "container", "children": [{"kind": "text", "text": "Program complete", "wrap": "word", "layout": {"height": "auto", "shrink": 0}, "style": {"text_role": "section", "foreground": "foreground", "background": "transparent"}, "id": "n40"}], "layout": {"grow": 2, "basis": 280, "shrink": 1, "gap": 2}, "id": "n39", "style": {"background": "transparent"}}], "layout": {"direction": "row", "wrap": true, "align": "center", "gap": 4, "shrink": 0}, "id": "n38", "style": {"background": "transparent"}}, {"kind": "text", "text": "Completed file unavailable", "wrap": "word", "layout": {"height": "auto", "shrink": 0}, "style": {"text_role": "file_name", "foreground": "foreground", "background": "transparent"}, "bindings": {"text": "(machine.job.path ?? \"\") != \"\" ? concat(\"Completed file: \", text(machine.job.path)) : (machine.job.reported_name ?? \"\") != \"\" ? concat(\"Reported file: \", text(machine.job.reported_name)) : \"Completed file unavailable\""}, "id": "n44"}, {"kind": "text", "id": "completion-elapsed", "text": "Elapsed: No reading", "wrap": "word", "layout": {"height": "auto", "shrink": 0}, "style": {"text_role": "body", "foreground": "foreground", "background": "transparent"}, "bindings": {"text": "(machine.job.elapsed_s.validity ?? \"\") == \"known\" && (machine.job.elapsed_s.unit ?? \"\") == \"second\" && (machine.job.elapsed_s.value ?? -1) >= 0 ? concat(\"Elapsed: \", text(floor(machine.job.elapsed_s.value / 60)), \" min \", text(mod(floor(machine.job.elapsed_s.value), 60)), \" s\") : (machine.job.elapsed_s.validity ?? \"\") == \"stale\" ? \"Elapsed: Stale\" : \"Elapsed: No reading\""}}, {"kind": "button", "text": "Machine observations", "layout": {"height": 48, "shrink": 1, "grow": 1, "basis": 180}, "style": {"text_role": "button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "shared/machine-v1/common/status.yaml", "mode": "push"}]}, "id": "n42", "text_align": "start", "asset": "shared/icons/activity.png"}, {"kind": "button", "text": "Choose next file", "layout": {"height": 48, "shrink": 0}, "style": {"text_role": "button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "shared/machine-v1/jobs/file-browser.yaml", "mode": "push", "arguments": {"file_mode": "pick"}}]}, "id": "n43", "text_align": "start", "asset": "shared/icons/folder.png"}]
+      layout: {"gap":6,"padding":4,"shrink":0}
+      style: {"background":"surface","radius":12}
+      visible_when: "machine.job.state == \"complete\" && ((machine.timestamp ?? 0) > 0)"
+@@ -821,60 +774,7 @@
+       -
+        kind: "container"
+        children:
+-        -
+-         kind: "container"
+-         children:
+-          -
+-           kind: "container"
+-           children:
+-            -
+-             kind: "text"
+-             text: "Program complete"
+-             wrap: "word"
+-             layout: {"height":"auto","shrink":0}
+-             style: {"text_role":"caption","foreground":"foreground","background":"transparent"}
+-             id: "n40"
+-           layout: {"grow":2,"basis":280,"shrink":1,"gap":2}
+-           id: "n39"
+-           style: {"background":"transparent"}
+-          -
+-           kind: "button"
+-           text: "Machine observations"
+-           layout: {"height":28,"shrink":1,"grow":1,"basis":180}
+-           style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
+-           events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/common/status.yaml","mode":"push"}]}
+-           id: "n42"
+-           wrap: "none"
+-           max_lines: 1
+-           overflow: "ellipsis"
+-           text_align: "start"
+-           asset: "shared/icons/activity.png"
+-         layout: {"direction":"row","wrap":true,"align":"center","gap":4,"shrink":0}
+-         id: "n38"
+-         style: {"background":"transparent"}
+-        -
+-         kind: "button"
+-         text: "Choose next file"
+-         layout: {"height":28,"shrink":0}
+-         style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
+-         events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/jobs/file-browser.yaml","mode":"push","arguments":{"file_mode":"pick"}}]}
+-         id: "n43"
+-         wrap: "none"
+-         max_lines: 1
+-         overflow: "ellipsis"
+-         text_align: "start"
+-         asset: "shared/icons/folder.png"
+-        -
+-         kind: "text"
+-         text: "Completed file unavailable"
+-         wrap: "word"
+-         layout: {"height":"auto","shrink":0}
+-         style: {"text_role":"file_name","foreground":"foreground","background":"transparent"}
+-         bindings:
+-          text: >-
+-           (machine.job.path ?? "") != "" ? concat("Completed file: ",
+-           text(machine.job.path)) : "Completed file unavailable"
+-         id: "n44"
++        [{"kind": "container", "children": [{"kind": "container", "children": [{"kind": "text", "text": "Program complete", "wrap": "word", "layout": {"height": "auto", "shrink": 0}, "style": {"text_role": "caption", "foreground": "foreground", "background": "transparent"}, "id": "n40"}], "layout": {"grow": 2, "basis": 280, "shrink": 1, "gap": 2}, "id": "n39", "style": {"background": "transparent"}}], "layout": {"direction": "row", "wrap": true, "align": "center", "gap": 4, "shrink": 0}, "id": "n38", "style": {"background": "transparent"}}, {"kind": "text", "text": "Completed file unavailable", "wrap": "word", "layout": {"height": "auto", "shrink": 0}, "style": {"text_role": "file_name", "foreground": "foreground", "background": "transparent"}, "bindings": {"text": "(machine.job.path ?? \"\") != \"\" ? concat(\"Completed file: \", text(machine.job.path)) : (machine.job.reported_name ?? \"\") != \"\" ? concat(\"Reported file: \", text(machine.job.reported_name)) : \"Completed file unavailable\""}, "id": "n44"}, {"kind": "text", "id": "completion-elapsed", "text": "Elapsed: No reading", "wrap": "word", "layout": {"height": "auto", "shrink": 0}, "style": {"text_role": "body", "foreground": "foreground", "background": "transparent"}, "bindings": {"text": "(machine.job.elapsed_s.validity ?? \"\") == \"known\" && (machine.job.elapsed_s.unit ?? \"\") == \"second\" && (machine.job.elapsed_s.value ?? -1) >= 0 ? concat(\"Elapsed: \", text(floor(machine.job.elapsed_s.value / 60)), \" min \", text(mod(floor(machine.job.elapsed_s.value), 60)), \" s\") : (machine.job.elapsed_s.validity ?? \"\") == \"stale\" ? \"Elapsed: Stale\" : \"Elapsed: No reading\""}}, {"kind": "button", "text": "Machine observations", "layout": {"height": 28, "shrink": 1, "grow": 1, "basis": 180}, "style": {"text_role": "tiny_button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "shared/machine-v1/common/status.yaml", "mode": "push"}]}, "id": "n42", "wrap": "none", "max_lines": 1, "overflow": "ellipsis", "text_align": "start", "asset": "shared/icons/activity.png"}, {"kind": "button", "text": "Choose next file", "layout": {"height": 28, "shrink": 0}, "style": {"text_role": "tiny_button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "shared/machine-v1/jobs/file-browser.yaml", "mode": "push", "arguments": {"file_mode": "pick"}}]}, "id": "n43", "wrap": "none", "max_lines": 1, "overflow": "ellipsis", "text_align": "start", "asset": "shared/icons/folder.png"}]
+        layout: {"gap":6,"padding":4,"shrink":0}
+        style: {"background":"surface","radius":12}
+        visible_when: "machine.job.state == \"complete\" && ((machine.timestamp ?? 0) > 0)"
+@@ -1454,60 +1354,7 @@
+       -
+        kind: "container"
+        children:
+-        -
+-         kind: "container"
+-         children:
+-          -
+-           kind: "container"
+-           children:
+-            -
+-             kind: "text"
+-             text: "Program complete"
+-             wrap: "word"
+-             layout: {"height":"auto","shrink":0}
+-             style: {"text_role":"caption","foreground":"foreground","background":"transparent"}
+-             id: "n40"
+-           layout: {"grow":2,"basis":280,"shrink":1,"gap":2}
+-           id: "n39"
+-           style: {"background":"transparent"}
+-          -
+-           kind: "button"
+-           text: "Machine observations"
+-           layout: {"height":28,"shrink":1,"grow":1,"basis":180}
+-           style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
+-           events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/common/status.yaml","mode":"push"}]}
+-           id: "n42"
+-           wrap: "none"
+-           max_lines: 1
+-           overflow: "ellipsis"
+-           text_align: "start"
+-           asset: "shared/icons/activity.png"
+-         layout: {"direction":"row","wrap":true,"align":"center","gap":4,"shrink":0}
+-         id: "n38"
+-         style: {"background":"transparent"}
+-        -
+-         kind: "button"
+-         text: "Choose next file"
+-         layout: {"height":28,"shrink":0}
+-         style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
+-         events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/jobs/file-browser.yaml","mode":"push","arguments":{"file_mode":"pick"}}]}
+-         id: "n43"
+-         wrap: "none"
+-         max_lines: 1
+-         overflow: "ellipsis"
+-         text_align: "start"
+-         asset: "shared/icons/folder.png"
+-        -
+-         kind: "text"
+-         text: "Completed file unavailable"
+-         wrap: "word"
+-         layout: {"height":"auto","shrink":0}
+-         style: {"text_role":"file_name","foreground":"foreground","background":"transparent"}
+-         bindings:
+-          text: >-
+-           (machine.job.path ?? "") != "" ? concat("Completed file: ",
+-           text(machine.job.path)) : "Completed file unavailable"
+-         id: "n44"
++        [{"kind": "container", "children": [{"kind": "container", "children": [{"kind": "text", "text": "Program complete", "wrap": "word", "layout": {"height": "auto", "shrink": 0}, "style": {"text_role": "caption", "foreground": "foreground", "background": "transparent"}, "id": "n40"}], "layout": {"grow": 2, "basis": 280, "shrink": 1, "gap": 2}, "id": "n39", "style": {"background": "transparent"}}], "layout": {"direction": "row", "wrap": true, "align": "center", "gap": 4, "shrink": 0}, "id": "n38", "style": {"background": "transparent"}}, {"kind": "text", "text": "Completed file unavailable", "wrap": "word", "layout": {"height": "auto", "shrink": 0}, "style": {"text_role": "file_name", "foreground": "foreground", "background": "transparent"}, "bindings": {"text": "(machine.job.path ?? \"\") != \"\" ? concat(\"Completed file: \", text(machine.job.path)) : (machine.job.reported_name ?? \"\") != \"\" ? concat(\"Reported file: \", text(machine.job.reported_name)) : \"Completed file unavailable\""}, "id": "n44"}, {"kind": "text", "id": "completion-elapsed", "text": "Elapsed: No reading", "wrap": "word", "layout": {"height": "auto", "shrink": 0}, "style": {"text_role": "body", "foreground": "foreground", "background": "transparent"}, "bindings": {"text": "(machine.job.elapsed_s.validity ?? \"\") == \"known\" && (machine.job.elapsed_s.unit ?? \"\") == \"second\" && (machine.job.elapsed_s.value ?? -1) >= 0 ? concat(\"Elapsed: \", text(floor(machine.job.elapsed_s.value / 60)), \" min \", text(mod(floor(machine.job.elapsed_s.value), 60)), \" s\") : (machine.job.elapsed_s.validity ?? \"\") == \"stale\" ? \"Elapsed: Stale\" : \"Elapsed: No reading\""}}, {"kind": "button", "text": "Machine observations", "layout": {"height": 28, "shrink": 1, "grow": 1, "basis": 180}, "style": {"text_role": "tiny_button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "shared/machine-v1/common/status.yaml", "mode": "push"}]}, "id": "n42", "wrap": "none", "max_lines": 1, "overflow": "ellipsis", "text_align": "start", "asset": "shared/icons/activity.png"}, {"kind": "button", "text": "Choose next file", "layout": {"height": 28, "shrink": 0}, "style": {"text_role": "tiny_button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "shared/machine-v1/jobs/file-browser.yaml", "mode": "push", "arguments": {"file_mode": "pick"}}]}, "id": "n43", "wrap": "none", "max_lines": 1, "overflow": "ellipsis", "text_align": "start", "asset": "shared/icons/folder.png"}]
+        layout: {"gap":6,"padding":4,"shrink":0}
+        style: {"background":"surface","radius":12}
+        visible_when: "machine.job.state == \"complete\" && ((machine.timestamp ?? 0) > 0)"
+@@ -2085,60 +1932,7 @@
+       -
+        kind: "container"
+        children:
+-        -
+-         kind: "container"
+-         children:
+-          -
+-           kind: "container"
+-           children:
+-            -
+-             kind: "text"
+-             text: "Program complete"
+-             wrap: "word"
+-             layout: {"height":"auto","shrink":0}
+-             style: {"text_role":"tiny_button","foreground":"foreground","background":"transparent"}
+-             id: "n39"
+-           layout: {"grow":2,"basis":280,"shrink":1,"gap":2}
+-           id: "n38"
+-           style: {"background":"transparent"}
+-          -
+-           kind: "button"
+-           text: "Machine observations"
+-           layout: {"height":18,"shrink":1,"grow":1,"basis":180}
+-           style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
+-           events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/common/status.yaml","mode":"push"}]}
+-           id: "n41"
+-           wrap: "none"
+-           max_lines: 1
+-           overflow: "ellipsis"
+-           text_align: "start"
+-           asset: "shared/icons/activity.png"
+-         layout: {"direction":"row","wrap":true,"align":"center","gap":4,"shrink":0}
+-         id: "n37"
+-         style: {"background":"transparent"}
+-        -
+-         kind: "button"
+-         text: "Choose next file"
+-         layout: {"height":18,"shrink":0}
+-         style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
+-         events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/jobs/file-browser.yaml","mode":"push","arguments":{"file_mode":"pick"}}]}
+-         id: "n42"
+-         wrap: "none"
+-         max_lines: 1
+-         overflow: "ellipsis"
+-         text_align: "start"
+-         asset: "shared/icons/folder.png"
+-        -
+-         kind: "text"
+-         text: "Completed file unavailable"
+-         wrap: "word"
+-         layout: {"height":"auto","shrink":0}
+-         style: {"text_role":"file_name","foreground":"foreground","background":"transparent"}
+-         bindings:
+-          text: >-
+-           (machine.job.path ?? "") != "" ? concat("Completed file: ",
+-           text(machine.job.path)) : "Completed file unavailable"
+-         id: "n43"
++        [{"kind": "container", "children": [{"kind": "container", "children": [{"kind": "text", "text": "Program complete", "wrap": "word", "layout": {"height": "auto", "shrink": 0}, "style": {"text_role": "tiny_button", "foreground": "foreground", "background": "transparent"}, "id": "n39"}], "layout": {"grow": 2, "basis": 280, "shrink": 1, "gap": 2}, "id": "n38", "style": {"background": "transparent"}}], "layout": {"direction": "row", "wrap": true, "align": "center", "gap": 4, "shrink": 0}, "id": "n37", "style": {"background": "transparent"}}, {"kind": "text", "text": "Completed file unavailable", "wrap": "word", "layout": {"height": "auto", "shrink": 0}, "style": {"text_role": "file_name", "foreground": "foreground", "background": "transparent"}, "bindings": {"text": "(machine.job.path ?? \"\") != \"\" ? concat(\"Completed file: \", text(machine.job.path)) : (machine.job.reported_name ?? \"\") != \"\" ? concat(\"Reported file: \", text(machine.job.reported_name)) : \"Completed file unavailable\""}, "id": "n43"}, {"kind": "text", "id": "completion-elapsed", "text": "Elapsed: No reading", "wrap": "word", "layout": {"height": "auto", "shrink": 0}, "style": {"text_role": "body", "foreground": "foreground", "background": "transparent"}, "bindings": {"text": "(machine.job.elapsed_s.validity ?? \"\") == \"known\" && (machine.job.elapsed_s.unit ?? \"\") == \"second\" && (machine.job.elapsed_s.value ?? -1) >= 0 ? concat(\"Elapsed: \", text(floor(machine.job.elapsed_s.value / 60)), \" min \", text(mod(floor(machine.job.elapsed_s.value), 60)), \" s\") : (machine.job.elapsed_s.validity ?? \"\") == \"stale\" ? \"Elapsed: Stale\" : \"Elapsed: No reading\""}}, {"kind": "button", "text": "Machine observations", "layout": {"height": 18, "shrink": 1, "grow": 1, "basis": 180}, "style": {"text_role": "tiny_button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "shared/machine-v1/common/status.yaml", "mode": "push"}]}, "id": "n41", "wrap": "none", "max_lines": 1, "overflow": "ellipsis", "text_align": "start", "asset": "shared/icons/activity.png"}, {"kind": "button", "text": "Choose next file", "layout": {"height": 18, "shrink": 0}, "style": {"text_role": "tiny_button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "shared/machine-v1/jobs/file-browser.yaml", "mode": "push", "arguments": {"file_mode": "pick"}}]}, "id": "n42", "wrap": "none", "max_lines": 1, "overflow": "ellipsis", "text_align": "start", "asset": "shared/icons/folder.png"}]
+        layout: {"gap":6,"padding":4,"shrink":0}
+        style: {"background":"surface","radius":12}
+        visible_when: "machine.job.state == \"complete\" && ((machine.timestamp ?? 0) > 0)"
+@@ -2713,60 +2507,7 @@
+       -
+        kind: "container"
+        children:
+-        -
+-         kind: "container"
+-         children:
+-          -
+-           kind: "container"
+-           children:
+-            -
+-             kind: "text"
+-             text: "Program complete"
+-             wrap: "word"
+-             layout: {"height":"auto","shrink":0}
+-             style: {"text_role":"caption","foreground":"foreground","background":"transparent"}
+-             id: "n40"
+-           layout: {"grow":2,"basis":280,"shrink":1,"gap":2}
+-           id: "n39"
+-           style: {"background":"transparent"}
+-          -
+-           kind: "button"
+-           text: "Machine observations"
+-           layout: {"height":28,"shrink":1,"grow":1,"basis":180}
+-           style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
+-           events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/common/status.yaml","mode":"push"}]}
+-           id: "n42"
+-           wrap: "none"
+-           max_lines: 1
+-           overflow: "ellipsis"
+-           text_align: "start"
+-           asset: "shared/icons/activity.png"
+-         layout: {"direction":"row","wrap":true,"align":"center","gap":4,"shrink":0}
+-         id: "n38"
+-         style: {"background":"transparent"}
+-        -
+-         kind: "button"
+-         text: "Choose next file"
+-         layout: {"height":28,"shrink":0}
+-         style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
+-         events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/jobs/file-browser.yaml","mode":"push","arguments":{"file_mode":"pick"}}]}
+-         id: "n43"
+-         wrap: "none"
+-         max_lines: 1
+-         overflow: "ellipsis"
+-         text_align: "start"
+-         asset: "shared/icons/folder.png"
+-        -
+-         kind: "text"
+-         text: "Completed file unavailable"
+-         wrap: "word"
+-         layout: {"height":"auto","shrink":0}
+-         style: {"text_role":"file_name","foreground":"foreground","background":"transparent"}
+-         bindings:
+-          text: >-
+-           (machine.job.path ?? "") != "" ? concat("Completed file: ",
+-           text(machine.job.path)) : "Completed file unavailable"
+-         id: "n44"
++        [{"kind": "container", "children": [{"kind": "container", "children": [{"kind": "text", "text": "Program complete", "wrap": "word", "layout": {"height": "auto", "shrink": 0}, "style": {"text_role": "caption", "foreground": "foreground", "background": "transparent"}, "id": "n40"}], "layout": {"grow": 2, "basis": 280, "shrink": 1, "gap": 2}, "id": "n39", "style": {"background": "transparent"}}], "layout": {"direction": "row", "wrap": true, "align": "center", "gap": 4, "shrink": 0}, "id": "n38", "style": {"background": "transparent"}}, {"kind": "text", "text": "Completed file unavailable", "wrap": "word", "layout": {"height": "auto", "shrink": 0}, "style": {"text_role": "file_name", "foreground": "foreground", "background": "transparent"}, "bindings": {"text": "(machine.job.path ?? \"\") != \"\" ? concat(\"Completed file: \", text(machine.job.path)) : (machine.job.reported_name ?? \"\") != \"\" ? concat(\"Reported file: \", text(machine.job.reported_name)) : \"Completed file unavailable\""}, "id": "n44"}, {"kind": "text", "id": "completion-elapsed", "text": "Elapsed: No reading", "wrap": "word", "layout": {"height": "auto", "shrink": 0}, "style": {"text_role": "body", "foreground": "foreground", "background": "transparent"}, "bindings": {"text": "(machine.job.elapsed_s.validity ?? \"\") == \"known\" && (machine.job.elapsed_s.unit ?? \"\") == \"second\" && (machine.job.elapsed_s.value ?? -1) >= 0 ? concat(\"Elapsed: \", text(floor(machine.job.elapsed_s.value / 60)), \" min \", text(mod(floor(machine.job.elapsed_s.value), 60)), \" s\") : (machine.job.elapsed_s.validity ?? \"\") == \"stale\" ? \"Elapsed: Stale\" : \"Elapsed: No reading\""}}, {"kind": "button", "text": "Machine observations", "layout": {"height": 28, "shrink": 1, "grow": 1, "basis": 180}, "style": {"text_role": "tiny_button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "shared/machine-v1/common/status.yaml", "mode": "push"}]}, "id": "n42", "wrap": "none", "max_lines": 1, "overflow": "ellipsis", "text_align": "start", "asset": "shared/icons/activity.png"}, {"kind": "button", "text": "Choose next file", "layout": {"height": 28, "shrink": 0}, "style": {"text_role": "tiny_button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "shared/machine-v1/jobs/file-browser.yaml", "mode": "push", "arguments": {"file_mode": "pick"}}]}, "id": "n43", "wrap": "none", "max_lines": 1, "overflow": "ellipsis", "text_align": "start", "asset": "shared/icons/folder.png"}]
+        layout: {"gap":6,"padding":4,"shrink":0}
+        style: {"background":"surface","radius":12}
+        visible_when: "machine.job.state == \"complete\" && ((machine.timestamp ?? 0) > 0)"
+@@ -3354,60 +3095,7 @@
+         -
+          kind: "container"
+          children:
+-          -
+-           kind: "container"
+-           children:
+-            -
+-             kind: "container"
+-             children:
+-              -
+-               kind: "text"
+-               text: "Program complete"
+-               wrap: "word"
+-               layout: {"height":"auto","shrink":0}
+-               style: {"text_role":"caption","foreground":"foreground","background":"transparent"}
+-               id: "n40"
+-             layout: {"grow":2,"basis":280,"shrink":1,"gap":2}
+-             id: "n39"
+-             style: {"background":"transparent"}
+-            -
+-             kind: "button"
+-             text: "Machine observations"
+-             layout: {"height":28,"shrink":1,"grow":1,"basis":180}
+-             style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
+-             events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/common/status.yaml","mode":"push"}]}
+-             id: "n42"
+-             wrap: "none"
+-             max_lines: 1
+-             overflow: "ellipsis"
+-             text_align: "start"
+-             asset: "shared/icons/activity.png"
+-           layout: {"direction":"row","wrap":true,"align":"center","gap":4,"shrink":0}
+-           id: "n38"
+-           style: {"background":"transparent"}
+-          -
+-           kind: "button"
+-           text: "Choose next file"
+-           layout: {"height":28,"shrink":0}
+-           style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
+-           events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/jobs/file-browser.yaml","mode":"push","arguments":{"file_mode":"pick"}}]}
+-           id: "n43"
+-           wrap: "none"
+-           max_lines: 1
+-           overflow: "ellipsis"
+-           text_align: "start"
+-           asset: "shared/icons/folder.png"
+-          -
+-           kind: "text"
+-           text: "Completed file unavailable"
+-           wrap: "word"
+-           layout: {"height":"auto","shrink":0}
+-           style: {"text_role":"file_name","foreground":"foreground","background":"transparent"}
+-           bindings:
+-            text: >-
+-             (machine.job.path ?? "") != "" ? concat("Completed file: ",
+-             text(machine.job.path)) : "Completed file unavailable"
+-           id: "n44"
++          [{"kind": "container", "children": [{"kind": "container", "children": [{"kind": "text", "text": "Program complete", "wrap": "word", "layout": {"height": "auto", "shrink": 0}, "style": {"text_role": "caption", "foreground": "foreground", "background": "transparent"}, "id": "n40"}], "layout": {"grow": 2, "basis": 280, "shrink": 1, "gap": 2}, "id": "n39", "style": {"background": "transparent"}}], "layout": {"direction": "row", "wrap": true, "align": "center", "gap": 4, "shrink": 0}, "id": "n38", "style": {"background": "transparent"}}, {"kind": "text", "text": "Completed file unavailable", "wrap": "word", "layout": {"height": "auto", "shrink": 0}, "style": {"text_role": "file_name", "foreground": "foreground", "background": "transparent"}, "bindings": {"text": "(machine.job.path ?? \"\") != \"\" ? concat(\"Completed file: \", text(machine.job.path)) : (machine.job.reported_name ?? \"\") != \"\" ? concat(\"Reported file: \", text(machine.job.reported_name)) : \"Completed file unavailable\""}, "id": "n44"}, {"kind": "text", "id": "completion-elapsed", "text": "Elapsed: No reading", "wrap": "word", "layout": {"height": "auto", "shrink": 0}, "style": {"text_role": "body", "foreground": "foreground", "background": "transparent"}, "bindings": {"text": "(machine.job.elapsed_s.validity ?? \"\") == \"known\" && (machine.job.elapsed_s.unit ?? \"\") == \"second\" && (machine.job.elapsed_s.value ?? -1) >= 0 ? concat(\"Elapsed: \", text(floor(machine.job.elapsed_s.value / 60)), \" min \", text(mod(floor(machine.job.elapsed_s.value), 60)), \" s\") : (machine.job.elapsed_s.validity ?? \"\") == \"stale\" ? \"Elapsed: Stale\" : \"Elapsed: No reading\""}}, {"kind": "button", "text": "Machine observations", "layout": {"height": 28, "shrink": 1, "grow": 1, "basis": 180}, "style": {"text_role": "tiny_button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "shared/machine-v1/common/status.yaml", "mode": "push"}]}, "id": "n42", "wrap": "none", "max_lines": 1, "overflow": "ellipsis", "text_align": "start", "asset": "shared/icons/activity.png"}, {"kind": "button", "text": "Choose next file", "layout": {"height": 28, "shrink": 0}, "style": {"text_role": "tiny_button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "shared/machine-v1/jobs/file-browser.yaml", "mode": "push", "arguments": {"file_mode": "pick"}}]}, "id": "n43", "wrap": "none", "max_lines": 1, "overflow": "ellipsis", "text_align": "start", "asset": "shared/icons/folder.png"}]
+          layout: {"gap":6,"padding":4,"shrink":0}
+          style: {"background":"surface","radius":12}
+          visible_when: "machine.job.state == \"complete\" && ((machine.timestamp ?? 0) > 0)"
+@@ -4142,54 +3830,7 @@
+       -
+        kind: "container"
+        children:
+-        -
+-         kind: "container"
+-         children:
+-          -
+-           kind: "container"
+-           children:
+-            -
+-             kind: "text"
+-             text: "Program complete"
+-             wrap: "word"
+-             layout: {"height":"auto","shrink":0}
+-             style: {"text_role":"section","foreground":"foreground","background":"transparent"}
+-             id: "n40"
+-           layout: {"grow":2,"basis":280,"shrink":1,"gap":2}
+-           id: "n39"
+-           style: {"background":"transparent"}
+-          -
+-           kind: "button"
+-           text: "Machine observations"
+-           layout: {"height":48,"shrink":1,"grow":1,"basis":180}
+-           style: {"text_role":"button","background":"surface","foreground":"foreground","radius":8}
+-           events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/common/status.yaml","mode":"push"}]}
+-           id: "n42"
+-           text_align: "start"
+-           asset: "shared/icons/activity.png"
+-         layout: {"direction":"row","wrap":true,"align":"center","gap":4,"shrink":0}
+-         id: "n38"
+-         style: {"background":"transparent"}
+-        -
+-         kind: "button"
+-         text: "Choose next file"
+-         layout: {"height":48,"shrink":0}
+-         style: {"text_role":"button","background":"surface","foreground":"foreground","radius":8}
+-         events: {"activate":[{"kind":"navigate","target":"shared/machine-v1/jobs/file-browser.yaml","mode":"push","arguments":{"file_mode":"pick"}}]}
+-         id: "n43"
+-         text_align: "start"
+-         asset: "shared/icons/folder.png"
+-        -
+-         kind: "text"
+-         text: "Completed file unavailable"
+-         wrap: "word"
+-         layout: {"height":"auto","shrink":0}
+-         style: {"text_role":"file_name","foreground":"foreground","background":"transparent"}
+-         bindings:
+-          text: >-
+-           (machine.job.path ?? "") != "" ? concat("Completed file: ",
+-           text(machine.job.path)) : "Completed file unavailable"
+-         id: "n44"
++        [{"kind": "container", "children": [{"kind": "container", "children": [{"kind": "text", "text": "Program complete", "wrap": "word", "layout": {"height": "auto", "shrink": 0}, "style": {"text_role": "section", "foreground": "foreground", "background": "transparent"}, "id": "n40"}], "layout": {"grow": 2, "basis": 280, "shrink": 1, "gap": 2}, "id": "n39", "style": {"background": "transparent"}}], "layout": {"direction": "row", "wrap": true, "align": "center", "gap": 4, "shrink": 0}, "id": "n38", "style": {"background": "transparent"}}, {"kind": "text", "text": "Completed file unavailable", "wrap": "word", "layout": {"height": "auto", "shrink": 0}, "style": {"text_role": "file_name", "foreground": "foreground", "background": "transparent"}, "bindings": {"text": "(machine.job.path ?? \"\") != \"\" ? concat(\"Completed file: \", text(machine.job.path)) : (machine.job.reported_name ?? \"\") != \"\" ? concat(\"Reported file: \", text(machine.job.reported_name)) : \"Completed file unavailable\""}, "id": "n44"}, {"kind": "text", "id": "completion-elapsed", "text": "Elapsed: No reading", "wrap": "word", "layout": {"height": "auto", "shrink": 0}, "style": {"text_role": "body", "foreground": "foreground", "background": "transparent"}, "bindings": {"text": "(machine.job.elapsed_s.validity ?? \"\") == \"known\" && (machine.job.elapsed_s.unit ?? \"\") == \"second\" && (machine.job.elapsed_s.value ?? -1) >= 0 ? concat(\"Elapsed: \", text(floor(machine.job.elapsed_s.value / 60)), \" min \", text(mod(floor(machine.job.elapsed_s.value), 60)), \" s\") : (machine.job.elapsed_s.validity ?? \"\") == \"stale\" ? \"Elapsed: Stale\" : \"Elapsed: No reading\""}}, {"kind": "button", "text": "Machine observations", "layout": {"height": 48, "shrink": 1, "grow": 1, "basis": 180}, "style": {"text_role": "button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "shared/machine-v1/common/status.yaml", "mode": "push"}]}, "id": "n42", "text_align": "start", "asset": "shared/icons/activity.png"}, {"kind": "button", "text": "Choose next file", "layout": {"height": 48, "shrink": 0}, "style": {"text_role": "button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "shared/machine-v1/jobs/file-browser.yaml", "mode": "push", "arguments": {"file_mode": "pick"}}]}, "id": "n43", "text_align": "start", "asset": "shared/icons/folder.png"}]
+        layout: {"gap":6,"padding":4,"shrink":0}
+        style: {"background":"surface","radius":12}
+        visible_when: "machine.job.state == \"complete\" && ((machine.timestamp ?? 0) > 0)"

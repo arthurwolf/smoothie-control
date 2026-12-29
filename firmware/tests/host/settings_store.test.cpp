@@ -26,6 +26,7 @@ void reduced_motion_round_trips_without_resetting_brightness(){
 void defaults_are_not_written(){
     SettingsStore store;
     CHECK(store.get("display.brightness")==num(100));CHECK(store.get("display.timeout_s")==num(0));CHECK(store.get("sound.enabled")==JsonValue(false));
+    CHECK(store.get("sound.volume_percent")==num(100));
     CHECK(store.get("wifi.enabled")==JsonValue(true));CHECK(store.get("wifi.ssid")==JsonValue(""));CHECK(store.get("wifi.password")==JsonValue(""));
     CHECK(store.get("network.hostname")==JsonValue("smoothie-control"));CHECK(store.get("live.enabled")==JsonValue(true));
     CHECK(std::holds_alternative<std::nullptr_t>(store.get("no.such").data));
@@ -42,12 +43,15 @@ void validation_enforces_type_range_and_length(){
     CHECK(bad("display.brightness",JsonValue(true),"setting_out_of_range"));
     CHECK(SettingsStore::validate("display.timeout_s",num(0)).ok());CHECK(SettingsStore::validate("display.timeout_s",num(3600)).ok());
     CHECK(bad("display.timeout_s",num(3601),"setting_out_of_range"));CHECK(bad("display.timeout_s",num(-1),"setting_out_of_range"));
+    CHECK(SettingsStore::validate("sound.volume_percent",num(0)).ok());CHECK(SettingsStore::validate("sound.volume_percent",num(100)).ok());
+    CHECK(bad("sound.volume_percent",num(-1),"setting_out_of_range"));CHECK(bad("sound.volume_percent",num(101),"setting_out_of_range"));
+    CHECK(bad("sound.volume_percent",num(50.5),"setting_out_of_range"));
     CHECK(SettingsStore::validate("sound.enabled",JsonValue(true)).ok());CHECK(bad("sound.enabled",num(1),"setting_invalid"));CHECK(bad("live.enabled",JsonValue("true"),"setting_invalid"));
     CHECK(SettingsStore::validate("wifi.ssid",JsonValue("")).ok());CHECK(SettingsStore::validate("wifi.ssid",JsonValue(std::string(32,'s'))).ok());
     CHECK(bad("wifi.ssid",JsonValue(std::string(33,'s')),"setting_invalid"));CHECK(bad("wifi.ssid",num(7),"setting_invalid"));
     CHECK(bad("wifi.ssid",JsonValue(std::string("a\nb")),"setting_invalid"));CHECK(bad("wifi.ssid",JsonValue(std::string("a\x7f")),"setting_invalid"));
     CHECK(SettingsStore::validate("wifi.password",JsonValue("")).ok());CHECK(SettingsStore::validate("wifi.password",JsonValue(std::string(63,'p'))).ok());
-    CHECK(bad("wifi.password",JsonValue(std::string(64,'p')),"setting_invalid"));
+    CHECK(SettingsStore::validate("wifi.password",JsonValue(std::string(64,'a'))).ok());CHECK(bad("wifi.password",JsonValue(std::string(65,'p')),"setting_invalid"));
     CHECK(SettingsStore::validate("network.hostname",JsonValue("panel-1")).ok());CHECK(bad("network.hostname",JsonValue("bad_name"),"setting_invalid"));
     CHECK(bad("network.hostname",JsonValue("-lead"),"setting_invalid"));CHECK(bad("network.hostname",JsonValue("trail-"),"setting_invalid"));
     CHECK(bad("network.hostname",JsonValue("with space"),"setting_invalid"));CHECK(bad("network.hostname",JsonValue(""),"setting_invalid"));
@@ -67,7 +71,7 @@ void round_trip_keeps_values_and_awkward_text(){
     SettingsStore store;bool changed=false;
     const std::string ssid="My: \"Net\" #1 \\ home",password="p\"w\\d # not a comment:";
     CHECK(store.set("display.brightness",num(35),changed).ok());CHECK(store.set("display.timeout_s",num(120),changed).ok());
-    CHECK(store.set("sound.enabled",JsonValue(true),changed).ok());CHECK(store.set("wifi.enabled",JsonValue(false),changed).ok());
+    CHECK(store.set("sound.enabled",JsonValue(true),changed).ok());CHECK(store.set("sound.volume_percent",num(35),changed).ok());CHECK(store.set("wifi.enabled",JsonValue(false),changed).ok());
     CHECK(store.set("wifi.ssid",JsonValue(ssid),changed).ok());CHECK(store.set("wifi.password",JsonValue(password),changed).ok());
     const auto wifi = store.wifi_preferences();CHECK(!wifi.enabled&&wifi.ssid==ssid&&wifi.password==password);
     CHECK(store.set("network.hostname",JsonValue("panel-7"),changed).ok());CHECK(store.set("live.enabled",JsonValue(false),changed).ok());
@@ -87,6 +91,8 @@ void round_trip_keeps_values_and_awkward_text(){
     // The empty password of an open network is written as "" and read back as explicit.
     CHECK(partial.set("wifi.password",JsonValue(""),changed).ok());SettingsStore open;CHECK(open.load(partial.serialize())==0);
     CHECK(open.is_explicit("wifi.password"));CHECK(open.get("wifi.password")==JsonValue(""));
+    CHECK(partial.set("wifi.password",JsonValue(std::string(64,'a')),changed).ok());SettingsStore key;CHECK(key.load(partial.serialize())==0);
+    CHECK(key.get("wifi.password")==JsonValue(std::string(64,'a')));
 }
 void input_availability_round_trips_and_rejects_invalid_modes(){
     SettingsStore store;
@@ -214,7 +220,36 @@ void parsed_values_outlive_the_file_and_reject_partial_numbers() {
         CHECK(reopened.get(spec.key) == spec.fallback);
     }
 }
-int main(){parsed_values_outlive_the_file_and_reject_partial_numbers();
+void panel_wifi_is_independent_of_card_edits() {
+    SettingsStore store;
+    bool changed = false;
+    CHECK(store.load("wifi.ssid: card\nwifi.enabled: false\n") == 0);
+    CHECK(store.set_panel_wifi("wifi.enabled", true, changed).ok() && changed);
+    CHECK(store.set_panel_wifi("wifi.ssid", "panel", changed).ok() && changed);
+    CHECK(store.set_panel_wifi("wifi.password", "panel-only", changed).ok() && changed);
+    CHECK(store.set_panel_wifi("wifi.password", "second", changed).ok() && changed);
+    CHECK(!store.set_panel_wifi("display.brightness", num(95), changed).ok() && !changed);
+    CHECK(store.set("display.brightness", num(76), changed).ok());
+    CHECK(store.wifi_preferences().password == "second");
+    CHECK(store.wifi_preferences().ssid == "panel");
+    const auto card = store.serialize();
+    SettingsStore reopened;
+    CHECK(reopened.load(card) == 0);
+    CHECK(!reopened.is_explicit("wifi.password"));
+    CHECK(reopened.wifi_preferences().ssid == "card" && !reopened.wifi_preferences().enabled);
+    CHECK(reopened.get("display.brightness") == num(76));
+    CHECK(!store.provision_wifi("replacement", std::string(65,'x')).ok());
+    CHECK(store.serialize() == card && store.wifi_preferences().ssid == "panel");
+    CHECK(store.provision_wifi("provisioned", "paired").ok());
+    SettingsStore next;
+    CHECK(next.load(store.serialize()) == 0);
+    CHECK(next.wifi_preferences().ssid == "provisioned" && next.wifi_preferences().password == "paired");
+    CHECK(!next.wifi_preferences().enabled);
+    CHECK(store.set_panel_wifi("wifi.password", "changed-again", changed).ok());
+    CHECK(store.serialize() == next.serialize());
+}
+
+int main(){panel_wifi_is_independent_of_card_edits();parsed_values_outlive_the_file_and_reject_partial_numbers();
     reduced_motion_round_trips_without_resetting_brightness();
     input_availability_round_trips_and_rejects_invalid_modes();
     defaults_are_not_written();validation_enforces_type_range_and_length();set_reports_changes_and_marks_explicit();round_trip_keeps_values_and_awkward_text();

@@ -28,6 +28,149 @@ a11y: {label: Share of print time per phase}
 
 This is a node fragment. Put it in a screen's `root` or in the `children` of a container or another library component. Library props are written directly on the node next to `kind`.
 
+## Screenshots
+
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `pie_chart` component with different settings, themes, panel shapes and neighbours.
+
+{% endraw %}
+<div class="shot-list">
+<section class="shot" id="shot-legend_share">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/pie_chart/legend_share.png' | relative_url }}" alt="Share of job time with a percent legend: Each slice runs clockwise from the top and the legend shows its name and its share of the whole in percent." loading="lazy" width="548" height="348"><figcaption>light theme, 460 x 260 panel</figcaption></figure>
+<div class="shot-code"><h3>Share of job time with a percent legend</h3><p>Each slice runs clockwise from the top and the legend shows its name and its share of the whole in percent.</p><pre><code class="language-yaml">content:
+  - id: time_shares
+    kind: pie_chart
+    variant: solid
+    size: medium
+    values: [48, 27, 15, 10]
+    labels: [Printing, Heating, Travel, Idle]
+    legend: right
+    legend_detail: percent
+    a11y: {label: "Share of the job time per phase, percent"}</code></pre></div>
+</section>
+<section class="shot" id="shot-soft_values">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/pie_chart/soft_values.png' | relative_url }}" alt="Soft slices with raw values: The soft variant lowers the opacity of the slices, and the legend prints the raw slice sizes with one decimal digit." loading="lazy" width="548" height="348"><figcaption>cyberpunk-dark theme, 460 x 260 panel</figcaption></figure>
+<div class="shot-code"><h3>Soft slices with raw values</h3><p>The soft variant lowers the opacity of the slices, and the legend prints the raw slice sizes with one decimal digit.</p><pre><code class="language-yaml">content:
+  - id: filament_left
+    kind: pie_chart
+    variant: soft
+    size: medium
+    values: [62.5, 21, 16.5]
+    labels: [PLA, PETG, ABS]
+    legend: right
+    legend_detail: value
+    decimals: 1
+    start_angle: 0
+    a11y: {label: Grams of filament left per spool}</code></pre></div>
+</section>
+<section class="shot" id="shot-round_hero">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/pie_chart/round_hero.png' | relative_url }}" alt="Round panel hero chart: On a round panel the legend is removed and the large pie sits in the centre so the rim does not cut the names." loading="lazy" width="408" height="408"><figcaption>blueprint-dark theme, 320 x 320 round panel</figcaption></figure>
+<div class="shot-code"><h3>Round panel hero chart</h3><p>On a round panel the legend is removed and the large pie sits in the centre so the rim does not cut the names.</p><pre><code class="language-yaml">content:
+  - id: hero_pie
+    kind: pie_chart
+    variant: solid
+    size: large
+    values: [40, 35, 25]
+    legend: none
+    separator: true
+    a11y: {label: Time spent per machine state}</code></pre></div>
+</section>
+<section class="shot" id="shot-live_sizes">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/pie_chart/live_sizes.png' | relative_url }}" alt="Slices written by state, with a panel around them: The slice sizes come from a state key; the heading, the pie and the status line sit together as they would on a machine screen." loading="lazy" width="388" height="448"><figcaption>material-dark theme, 300 x 360 panel</figcaption></figure>
+<div class="shot-code"><h3>Slices written by state, with a panel around them</h3><p>The slice sizes come from a state key; the heading, the pie and the status line sit together as they would on a machine screen.</p><pre><code class="language-yaml">state_defaults: {heat_series: [30, 45, 25]}
+container: {direction: column, padding: 12, gap: 10}
+content:
+  - id: pie_heading
+    kind: heading
+    text: Heat-up phases
+    a11y: {label: Phase heading}
+  - id: heat_pie
+    kind: pie_chart
+    series_key: heat_series
+    size: small
+    labels: [Warm up, Hold, Cool down]
+    legend: right
+    legend_detail: percent
+    a11y: {label: Heat-up phases in percent}
+  - id: pie_note
+    kind: label
+    text: Figures are the share of the heat cycle.
+    layout: {shrink: 0}</code></pre></div>
+</section>
+<section class="shot" id="shot-empty_portrait">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/pie_chart/empty_portrait.png' | relative_url }}" alt="Filled and empty pies on a portrait screen: A pie with slice sizes shows its legend; the same pie with no sizes shows the empty text, so an operator never reads an empty pie as a zero reading." loading="lazy" width="388" height="428"><figcaption>light theme, 300 x 340 panel</figcaption></figure>
+<div class="shot-code"><h3>Filled and empty pies on a portrait screen</h3><p>A pie with slice sizes shows its legend; the same pie with no sizes shows the empty text, so an operator never reads an empty pie as a zero reading.</p><pre><code class="language-yaml">state_defaults: {spool_series: [55, 30, 15], no_data_series: []}
+container: {direction: column, padding: 12, gap: 8}
+content:
+  - id: empty_heading
+    kind: heading
+    text: Spool use
+    a11y: {label: Spool heading}
+  - id: spool_pie
+    kind: pie_chart
+    series_key: spool_series
+    size: small
+    labels: [PLA, PETG, ABS]
+    legend: right
+    legend_detail: percent
+    a11y: {label: Spool use in percent}
+  - id: empty_note
+    kind: label
+    text: "Spare shelf, nothing logged yet:"
+    layout: {shrink: 0}
+  - id: empty_pie
+    kind: pie_chart
+    series_key: no_data_series
+    size: small
+    labels: [PLA, PETG]
+    legend: right
+    empty_text: No spool data
+    a11y: {label: "Spare shelf spool use, no data yet"}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_panel">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/pie_chart/small_panel.png' | relative_url }}" alt="Small pie on a small panel without legend: The small size is 96 px high; on a 200 by 130 panel the legend is left out so the slices keep their full size." loading="lazy" width="288" height="218"><figcaption>light theme, 200 x 130 panel</figcaption></figure>
+<div class="shot-code"><h3>Small pie on a small panel without legend</h3><p>The small size is 96 px high; on a 200 by 130 panel the legend is left out so the slices keep their full size.</p><pre><code class="language-yaml">content:
+  - id: mini_pie
+    kind: pie_chart
+    variant: solid
+    size: small
+    values: [70, 30]
+    legend: none
+    a11y: {label: "Coolant pump duty, two parts"}</code></pre></div>
+</section>
+<section class="shot" id="shot-names_from_state">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/pie_chart/names_from_state.png' | relative_url }}" alt="Slice names and sizes both written by state: Both the sizes and the names come from state keys, so a running job can change which parts the pie shows and how big each is." loading="lazy" width="448" height="308"><figcaption>cyberpunk-dark theme, 360 x 220 panel</figcaption></figure>
+<div class="shot-code"><h3>Slice names and sizes both written by state</h3><p>Both the sizes and the names come from state keys, so a running job can change which parts the pie shows and how big each is.</p><pre><code class="language-yaml">state_defaults:
+  run_series: [40, 60]
+  run_names: [Idle, Printing]
+content:
+  - id: run_pie
+    kind: pie_chart
+    variant: soft
+    size: medium
+    series_key: run_series
+    labels_key: run_names
+    legend: right
+    legend_detail: percent
+    a11y: {label: "Machine time per state, percent"}</code></pre></div>
+</section>
+<section class="shot" id="shot-start_angle_plain">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/pie_chart/start_angle_plain.png' | relative_url }}" alt="Start angle moved, no separators, names only: The first slice now starts at the bottom, the thin separator lines are off, and the legend lists the names without any figure." loading="lazy" width="448" height="328"><figcaption>material-dark theme, 360 x 240 panel</figcaption></figure>
+<div class="shot-code"><h3>Start angle moved, no separators, names only</h3><p>The first slice now starts at the bottom, the thin separator lines are off, and the legend lists the names without any figure.</p><pre><code class="language-yaml">content:
+  - id: angle_pie
+    kind: pie_chart
+    variant: solid
+    size: medium
+    values: [5, 3, 2]
+    labels: [Axis X, Axis Y, Axis Z]
+    start_angle: 180
+    separator: false
+    legend: right
+    legend_detail: none
+    a11y: {label: "Axis test time split, names only"}</code></pre></div>
+</section>
+</div>
+{% raw %}
+
 ## Props
 
 | Prop | Type | Default | Bindable | Description |

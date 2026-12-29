@@ -27,6 +27,241 @@ a11y: {label: Spindle load}
 
 This is a node fragment. Put it in a screen's `root` or in the `children` of a container or another library component. Library props are written directly on the node next to `kind`.
 
+## Screenshots
+
+7 pictures of the real web renderer, each with the YAML it was made from. They show the `gauge` component with different settings, themes, panel shapes and neighbours.
+
+{% endraw %}
+<div class="shot-list">
+<section class="shot" id="shot-sizes">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/gauge/sizes.png' | relative_url }}" alt="Small, medium and large dials: The small dial has no room for a caption, the medium dial is the default, and the large dial is a hero reading for round and desktop panels." loading="lazy" width="508" height="348"><figcaption>light theme, 420 x 260 panel</figcaption></figure>
+<div class="shot-code"><h3>Small, medium and large dials</h3><p>The small dial has no room for a caption, the medium dial is the default, and the large dial is a hero reading for round and desktop panels.</p><pre><code class="language-yaml">content:
+  - id: gz_row
+    kind: container
+    layout: {direction: row, justify: space_between, align: center, gap: 8}
+    children:
+      - id: gz_small
+        kind: gauge
+        value: 38
+        min: 0
+        max: 100
+        size: small
+        a11y: {label: Small dial}
+      - id: gz_medium
+        kind: gauge
+        value: 54
+        min: 0
+        max: 100
+        label: Spindle
+        a11y: {label: Medium dial}
+      - id: gz_large
+        kind: gauge
+        value: 62
+        min: 0
+        max: 100
+        size: large
+        label: Load
+        a11y: {label: Large dial}</code></pre></div>
+</section>
+<section class="shot" id="shot-thresholds_cyberpunk">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/gauge/thresholds_cyberpunk.png' | relative_url }}" alt="Warning and error zones: The arc takes the warning color from warn_at and the error color from error_at, and error wins when both are passed." loading="lazy" width="508" height="328"><figcaption>cyberpunk-dark theme, 420 x 240 panel</figcaption></figure>
+<div class="shot-code"><h3>Warning and error zones</h3><p>The arc takes the warning color from warn_at and the error color from error_at, and error wins when both are passed.</p><pre><code class="language-yaml">content:
+  - id: gt_row
+    kind: container
+    layout: {direction: row, justify: space_between, align: center, gap: 8}
+    children:
+      - id: gt_ok
+        kind: gauge
+        value: 45
+        min: 0
+        max: 100
+        warn_at: 70
+        error_at: 90
+        label: "%"
+        a11y: {label: Normal reading}
+      - id: gt_warn
+        kind: gauge
+        value: 78
+        min: 0
+        max: 100
+        warn_at: 70
+        error_at: 90
+        label: "%"
+        a11y: {label: Warning reading}
+      - id: gt_error
+        kind: gauge
+        value: 96
+        min: 0
+        max: 100
+        warn_at: 70
+        error_at: 90
+        label: "%"
+        a11y: {label: Error reading}</code></pre></div>
+</section>
+<section class="shot" id="shot-half_unknown">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/gauge/half_unknown.png' | relative_url }}" alt="Half dial and the unknown state: The half variant opens a 180 degree dial for wide, short areas, and without a value it prints two dashes instead of a reading." loading="lazy" width="608" height="288"><figcaption>blueprint-dark theme, 520 x 200 panel</figcaption></figure>
+<div class="shot-code"><h3>Half dial and the unknown state</h3><p>The half variant opens a 180 degree dial for wide, short areas, and without a value it prints two dashes instead of a reading.</p><pre><code class="language-yaml">content:
+  - id: gh_half
+    kind: gauge
+    variant: half
+    value: 31.5
+    min: 0
+    max: 60
+    decimals: 1
+    size: medium
+    label: Feed
+    a11y: {label: Half dial}
+  - id: gh_unknown
+    kind: gauge
+    variant: half
+    min: 0
+    max: 60
+    size: medium
+    label: Unknown
+    a11y: {label: Unknown dial}</code></pre></div>
+</section>
+<section class="shot" id="shot-round_hero">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/gauge/round_hero.png' | relative_url }}" alt="Hero dial on a round display: The large dial with a decimal reading fills a round panel, and the reading can be turned off when another element shows the number." loading="lazy" width="448" height="448"><figcaption>material-dark theme, 360 x 360 round panel</figcaption></figure>
+<div class="shot-code"><h3>Hero dial on a round display</h3><p>The large dial with a decimal reading fills a round panel, and the reading can be turned off when another element shows the number.</p><pre><code class="language-yaml">content:
+  - id: gr_hero
+    kind: gauge
+    value: 187.4
+    min: 0
+    max: 300
+    decimals: 1
+    size: large
+    label: "°C"
+    tone: success
+    a11y: {label: Hotend temperature}</code></pre></div>
+</section>
+<section class="shot" id="shot-panel_portrait">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/gauge/panel_portrait.png' | relative_url }}" alt="Temperature dials in a portrait panel: Two large dials with their readings on sit under a heading, each with a label line below, and one dial hides its reading so the line below carries the number." loading="lazy" width="408" height="488"><figcaption>light theme, 320 x 400 panel</figcaption></figure>
+<div class="shot-code"><h3>Temperature dials in a portrait panel</h3><p>Two large dials with their readings on sit under a heading, each with a label line below, and one dial hides its reading so the line below carries the number.</p><pre><code class="language-yaml">content:
+  - {id: gp_heading, kind: heading, text: Heaters, level: h2}
+  - {id: gp_div, kind: divider}
+  - id: gp_row
+    kind: container
+    layout:
+      direction: row
+      justify: space_between
+      align: center
+      gap: 8
+      shrink: 0
+    children:
+      - id: gp_bed
+        kind: gauge
+        value: 60
+        min: 0
+        max: 120
+        warn_at: 100
+        size: large
+        label: "Bed °C"
+        a11y: {label: Bed temperature}
+      - id: gp_hot
+        kind: gauge
+        value: 215
+        min: 0
+        max: 300
+        warn_at: 250
+        error_at: 280
+        size: large
+        label: "Hotend °C"
+        a11y: {label: Hotend temperature}
+  - id: gp_text
+    kind: label
+    text: "Bed 60 °C of 120 °C"
+    layout: {shrink: 0}
+  - id: gp_row2
+    kind: container
+    layout:
+      direction: row
+      justify: space_between
+      align: center
+      gap: 8
+      shrink: 0
+    children:
+      - id: gp_chamber
+        kind: gauge
+        value: 38
+        min: 0
+        max: 80
+        show_value: false
+        size: medium
+        label: "°C"
+        a11y: {label: Chamber temperature}
+      - id: gp_text2
+        kind: label
+        text: "Chamber 38 °C of 80 °C"
+        layout: {shrink: 0}</code></pre></div>
+</section>
+<section class="shot" id="shot-tones_material">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/gauge/tones_material.png' | relative_url }}" alt="Tone colors on small dials: The tone prop sets the arc color below any threshold, so a status row can use success, warning or error without a threshold, and the small dials keep their readings readable at a glance." loading="lazy" width="448" height="238"><figcaption>material-dark theme, 360 x 150 panel</figcaption></figure>
+<div class="shot-code"><h3>Tone colors on small dials</h3><p>The tone prop sets the arc color below any threshold, so a status row can use success, warning or error without a threshold, and the small dials keep their readings readable at a glance.</p><pre><code class="language-yaml">content:
+  - id: gto_row
+    kind: container
+    layout: {direction: row, justify: space_between, align: center, gap: 6}
+    children:
+      - id: gto_accent
+        kind: gauge
+        value: 22
+        min: 0
+        max: 100
+        size: small
+        tone: accent
+        label: Fan
+        a11y: {label: Accent dial}
+      - id: gto_success
+        kind: gauge
+        value: 48
+        min: 0
+        max: 100
+        size: small
+        tone: success
+        label: Cool
+        a11y: {label: Success dial}
+      - id: gto_warning
+        kind: gauge
+        value: 71
+        min: 0
+        max: 100
+        size: small
+        tone: warning
+        label: Load
+        a11y: {label: Warning dial}
+      - id: gto_error
+        kind: gauge
+        value: 93
+        min: 0
+        max: 100
+        size: small
+        tone: error
+        label: Stop
+        a11y: {label: Error dial}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/gauge/small_viewport.png' | relative_url }}" alt="Small panel with a decimal reading: On a 160 by 120 panel only the small dial fits, so it shows a one-decimal reading and its short label next to a single line of text." loading="lazy" width="248" height="208"><figcaption>light theme, 160 x 120 panel</figcaption></figure>
+<div class="shot-code"><h3>Small panel with a decimal reading</h3><p>On a 160 by 120 panel only the small dial fits, so it shows a one-decimal reading and its short label next to a single line of text.</p><pre><code class="language-yaml">content:
+  - id: gs_col
+    kind: container
+    layout: {direction: column, justify: center, align: center, gap: 4}
+    children:
+      - id: gs_dial
+        kind: gauge
+        value: 31.5
+        min: 0
+        max: 60
+        decimals: 1
+        size: small
+        label: mm/s
+        a11y: {label: Feed rate}
+      - id: gs_text
+        kind: label
+        text: Feed
+        layout: {shrink: 0}</code></pre></div>
+</section>
+</div>
+{% raw %}
+
 ## Props
 
 | Prop | Type | Default | Bindable | Description |

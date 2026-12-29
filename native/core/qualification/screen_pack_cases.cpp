@@ -52,7 +52,7 @@ Bytes sample_pack(const std::string& root){
 /** Screen fixtures of the plan: demos/3d-printer and examples/interface-sets (metadata and theme files excluded). */
 std::vector<std::filesystem::path> fixture_screens(const std::filesystem::path& root){
  std::vector<std::filesystem::path> files;
- for(const char* folder:{"demos/3d-printer","examples/interface-sets"}){
+ for(const char* folder:{"demos/3d-printer","examples/interface-sets","examples/shared-screens"}){
   check(std::filesystem::is_directory(root/folder),std::string("fixture folder missing: ")+folder);
   for(const auto& entry:std::filesystem::recursive_directory_iterator(root/folder)){
    const auto name=entry.path().filename().string();
@@ -303,6 +303,18 @@ void corrupt_body_with_valid_digest_fails_closed(const std::string& root){
  std::cout<<"SCPK corrupt bodies with valid digests: "<<rejected<<" rejected, "<<accepted<<" decoded (no crash)\n";}
 }
 
+void listing_prefix_round_trips(){
+ const std::string source=R"json({"schema_version":"0.1","id":"files","root":{"kind":"button","id":"list","text":"List","events":{"activate":[{"kind":"machine_request","intent":{"kind":"job_list","path":"/sd","prefix":"part"}}]}}})json";
+ const auto decoded=decode_screen(Bytes(source.begin(),source.end()),Limits{});
+ check(decoded.ok,"file listing action cannot be decoded");
+ PackHeader header;header.target="rect-800x480";header.source_path="cnc/files.yaml";
+ const auto packed=encode_pack(header,decoded.value);
+ const auto restored=decode_screen_pack(packed.data(),packed.size(),Limits{});
+ check(restored.ok,"file listing action cannot be read from its pack");
+ const auto& intent=restored.value->root.events.at("activate").front().intent;
+ check(intent.prefix=="part"&&intent.text.empty(),"packed listing lost its prefix");
+}
+
 void reviewed_cancel_round_trips(){
  const std::string source=R"json({"schema_version":"0.1","id":"cancel","root":{"kind":"button","id":"confirm","text":"Cancel","events":{"activate":[{"kind":"machine_request","intent":{"kind":"job_cancel","path":{"expr":"screen.cancel_path"}}}]}}})json";
  const auto decoded=decode_screen(Bytes(source.begin(),source.end()),Limits{});
@@ -320,6 +332,7 @@ void reviewed_cancel_round_trips(){
 int run_screen_pack_cases(const std::string& root){
  int failed=0,passed=0;
  const std::pair<const char*,std::function<void()>> cases[]={
+  {"listing_prefix_round_trips",listing_prefix_round_trips},
   {"round_trip_all_fixture_screens",[&]{round_trip_all_fixture_screens(root);}},
   {"encoding_is_deterministic",[&]{encoding_is_deterministic(root);}},
   {"header_only_read_does_not_touch_body",[&]{header_only_read_does_not_touch_body(root);}},

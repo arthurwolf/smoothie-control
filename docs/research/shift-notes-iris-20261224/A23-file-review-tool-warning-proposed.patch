@@ -1,0 +1,82 @@
+--- a/examples/interface-sets/cnc/job-review.yaml
++++ b/examples/interface-sets/cnc/job-review.yaml
+@@ -182,8 +182,7 @@
+               != "" && (machine.job.path ?? "") == (substr((session.job_path ?? ""), 0, 4) == "/sd/"
+               ? (session.job_path ?? "") : concat("/sd/", (session.job_path ?? "")))) ? "Selected
+               file changed" : machine.job.state != "selected" ? "Selected file not reported" :
+-              (at(machine.capabilities, "job.start") ?? false) == true ? "File selected · verify
+-              setup." : "Start unavailable on this controller"
++              (at(machine.capabilities, "job.start") ?? false) == true ? ((machine.tool.validity ?? "") == "known" ? "File selected · verify setup." : (machine.tool.validity ?? "") == "stale" ? "File selected · tool stale" : "File selected · tool unknown") : "Start unavailable on this controller"
+           id: "n11"
+         -
+           kind: "container"
+@@ -655,8 +654,7 @@
+                   (substr((session.job_path ?? ""), 0, 4) == "/sd/" ? (session.job_path ?? "") :
+                   concat("/sd/", (session.job_path ?? "")))) ? "Selected file changed" :
+                   machine.job.state != "selected" ? "Selected file not reported" :
+-                  (at(machine.capabilities, "job.start") ?? false) == true ? "File selected · verify
+-                  setup." : "Start unavailable on this controller"
++                  (at(machine.capabilities, "job.start") ?? false) == true ? ((machine.tool.validity ?? "") == "known" ? "File selected · verify setup." : (machine.tool.validity ?? "") == "stale" ? "File selected · tool stale" : "File selected · tool unknown") : "Start unavailable on this controller"
+               id: "n11"
+             -
+               kind: "container"
+@@ -1121,8 +1119,7 @@
+                   (substr((session.job_path ?? ""), 0, 4) == "/sd/" ? (session.job_path ?? "") :
+                   concat("/sd/", (session.job_path ?? "")))) ? "Selected file changed" :
+                   machine.job.state != "selected" ? "Selected file not reported" :
+-                  (at(machine.capabilities, "job.start") ?? false) == true ? "File selected · verify
+-                  setup." : "Start unavailable on this controller"
++                  (at(machine.capabilities, "job.start") ?? false) == true ? ((machine.tool.validity ?? "") == "known" ? "File selected · verify setup." : (machine.tool.validity ?? "") == "stale" ? "File selected · tool stale" : "File selected · tool unknown") : "Start unavailable on this controller"
+               id: "n11"
+             -
+               kind: "container"
+@@ -1641,8 +1638,7 @@
+                   (substr((session.job_path ?? ""), 0, 4) == "/sd/" ? (session.job_path ?? "") :
+                   concat("/sd/", (session.job_path ?? "")))) ? "Selected file changed" :
+                   machine.job.state != "selected" ? "Selected file not reported" :
+-                  (at(machine.capabilities, "job.start") ?? false) == true ? "File selected · verify
+-                  setup." : "Start unavailable on this controller"
++                  (at(machine.capabilities, "job.start") ?? false) == true ? ((machine.tool.validity ?? "") == "known" ? "File selected · verify setup." : (machine.tool.validity ?? "") == "stale" ? "File selected · tool stale" : "File selected · tool unknown") : "Start unavailable on this controller"
+               id: "n11"
+             -
+               kind: "container"
+@@ -2178,8 +2174,7 @@
+                   (substr((session.job_path ?? ""), 0, 4) == "/sd/" ? (session.job_path ?? "") :
+                   concat("/sd/", (session.job_path ?? "")))) ? "Selected file changed" :
+                   machine.job.state != "selected" ? "Selected file not reported" :
+-                  (at(machine.capabilities, "job.start") ?? false) == true ? "File selected · verify
+-                  setup." : "Start unavailable on this controller"
++                  (at(machine.capabilities, "job.start") ?? false) == true ? ((machine.tool.validity ?? "") == "known" ? "File selected · verify setup." : (machine.tool.validity ?? "") == "stale" ? "File selected · tool stale" : "File selected · tool unknown") : "Start unavailable on this controller"
+               id: "n10"
+             -
+               kind: "container"
+@@ -2734,8 +2729,7 @@
+                   (substr((session.job_path ?? ""), 0, 4) == "/sd/" ? (session.job_path ?? "") :
+                   concat("/sd/", (session.job_path ?? "")))) ? "Selected file changed" :
+                   machine.job.state != "selected" ? "Selected file not reported" :
+-                  (at(machine.capabilities, "job.start") ?? false) == true ? "File selected · verify
+-                  setup." : "Start unavailable on this controller"
++                  (at(machine.capabilities, "job.start") ?? false) == true ? ((machine.tool.validity ?? "") == "known" ? "File selected · verify setup." : (machine.tool.validity ?? "") == "stale" ? "File selected · tool stale" : "File selected · tool unknown") : "Start unavailable on this controller"
+               visible_when: >-
+                 !((machine.job.state ?? "") == "idle" && (machine.job.path ?? "") == "" &&
+                   (screen.start_path ?? "") == "" && !(screen.start_changed ?? false)) &&
+@@ -3267,8 +3261,7 @@
+                   (substr((session.job_path ?? ""), 0, 4) == "/sd/" ? (session.job_path ?? "") :
+                   concat("/sd/", (session.job_path ?? "")))) ? "Selected file changed" :
+                   machine.job.state != "selected" ? "Selected file not reported" :
+-                  (at(machine.capabilities, "job.start") ?? false) == true ? "File selected · verify
+-                  setup." : "Start unavailable on this controller"
++                  (at(machine.capabilities, "job.start") ?? false) == true ? ((machine.tool.validity ?? "") == "known" ? "File selected · verify setup." : (machine.tool.validity ?? "") == "stale" ? "File selected · tool stale" : "File selected · tool unknown") : "Start unavailable on this controller"
+               id: "n11"
+             -
+               kind: "container"
+@@ -3886,8 +3879,7 @@
+                       (machine.job.path ?? "") == (substr((session.job_path ?? ""), 0, 4) == "/sd/"
+                       ? (session.job_path ?? "") : concat("/sd/", (session.job_path ?? "")))) ?
+                       "Selected file changed" : machine.job.state != "selected" ? "Selected file not
+-                      reported" : (at(machine.capabilities, "job.start") ?? false) == true ? "File
+-                      selected · verify setup." : "Start unavailable on this controller"
++                      reported" : (at(machine.capabilities, "job.start") ?? false) == true ? ((machine.tool.validity ?? "") == "known" ? "File selected · verify setup." : (machine.tool.validity ?? "") == "stale" ? "File selected · tool stale" : "File selected · tool unknown") : "Start unavailable on this controller"
+                   visible_when: >-
+                     !((machine.job.state ?? "") == "idle" && (machine.job.path ?? "") == "" &&
+                       (screen.start_path ?? "") == "" && !(screen.start_changed ?? false)) &&

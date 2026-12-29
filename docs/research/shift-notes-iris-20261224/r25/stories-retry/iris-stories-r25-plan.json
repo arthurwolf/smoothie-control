@@ -1,0 +1,119 @@
+[
+  {
+    "id": "prusa-fan-unmapped-retry",
+    "family": "prusa",
+    "preset": "small-panel",
+    "title": "Inspect configured fan without a mapped output or command authorization",
+    "fixture": "read-only-thermal-and-legacy-menu-navigation",
+    "profile": {
+      "mode": "idle",
+      "status": "Idle",
+      "modal": "G54",
+      "axes": [
+        "X",
+        "Y",
+        "Z"
+      ],
+      "probe": false,
+      "homing": "",
+      "endstops": "",
+      "extra": "",
+      "temp": "T:24 /0 B:22 /0",
+      "config": "switch.fan.enable true\n",
+      "outputs": []
+    },
+    "route": [],
+    "actions": [
+      {
+        "kind": "nav",
+        "path": "control.yaml",
+        "label": "Control",
+        "param": null,
+        "edge": {
+          "from": "home.yaml",
+          "to": "control.yaml",
+          "action": "control.yaml",
+          "node_ids": [
+            "n11"
+          ],
+          "source": "examples/interface-sets/prusa/home.yaml",
+          "source_sha256": "668d96b794efbde7d4f5687c2b5ba9f11426e0e030e57903b7599a8cb1830aec",
+          "target_source": "examples/interface-sets/prusa/control.yaml",
+          "target_sha256": "a58e138587f6f097305d2b5688150a260943b7cfcc2e1ac89b2197839f8673a4",
+          "param": null,
+          "label": "Control"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/outputs/fan.yaml",
+        "label": "Fan",
+        "param": null,
+        "edge": {
+          "from": "control.yaml",
+          "to": "shared/machine-v1/outputs/fan.yaml",
+          "action": "shared/machine-v1/outputs/fan.yaml",
+          "node_ids": [
+            "n10"
+          ],
+          "source": "examples/interface-sets/prusa/control.yaml",
+          "source_sha256": "a58e138587f6f097305d2b5688150a260943b7cfcc2e1ac89b2197839f8673a4",
+          "target_source": "examples/shared-screens/machine-v1/outputs/fan.yaml",
+          "target_sha256": "9ea774f6a67be60626bb73208a92fd44ea95cf7ed5e17725e36032568f988ef9",
+          "param": null,
+          "label": "Fan"
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "Cooling fan",
+          "Reported cooling",
+          "Unknown",
+          "Output control not permitted"
+        ],
+        "path": "shared/machine-v1/outputs/fan.yaml",
+        "source": "examples/shared-screens/machine-v1/outputs/fan.yaml",
+        "source_sha256": "9ea774f6a67be60626bb73208a92fd44ea95cf7ed5e17725e36032568f988ef9",
+        "disable": [
+          "Off",
+          "25 %",
+          "50 %",
+          "75 %",
+          "100 %"
+        ]
+      }
+    ],
+    "returns": [
+      {
+        "from": "shared/machine-v1/outputs/fan.yaml",
+        "to": "control.yaml",
+        "action": "back",
+        "node_ids": [
+          "n13",
+          "n25"
+        ],
+        "source": "examples/shared-screens/machine-v1/outputs/fan.yaml",
+        "source_sha256": "9ea774f6a67be60626bb73208a92fd44ea95cf7ed5e17725e36032568f988ef9",
+        "target_source": "examples/interface-sets/prusa/control.yaml",
+        "target_sha256": "a58e138587f6f097305d2b5688150a260943b7cfcc2e1ac89b2197839f8673a4",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "control.yaml",
+        "to": "home.yaml",
+        "action": "back",
+        "node_ids": [
+          "n14"
+        ],
+        "source": "examples/interface-sets/prusa/control.yaml",
+        "source_sha256": "a58e138587f6f097305d2b5688150a260943b7cfcc2e1ac89b2197839f8673a4",
+        "target_source": "examples/interface-sets/prusa/home.yaml",
+        "target_sha256": "668d96b794efbde7d4f5687c2b5ba9f11426e0e030e57903b7599a8cb1830aec",
+        "param": null,
+        "label": "Back"
+      }
+    ]
+  }
+]

@@ -1,0 +1,36 @@
+{
+  "schema": "proof-receipt/v1",
+  "id": "pi-serial-feedback-20261228",
+  "case": "control.pi.serial-discovery.transport",
+  "criterion": "Linux serial transport · console exclusion by device number · missing USB identity rejected before open · exact serial attribute",
+  "scope": "source",
+  "fixture": "pi-serial-pty-v1",
+  "inputs": {
+    "native/host-linux/tests/serial_transport_test.cpp": "cd278f46c709b3145d33348b6f6e727674190e3f55cb879307112008e37e1b40",
+    "native/host-linux/transport/serial_transport.cpp": "71a46c6505b9f1b364b4c3b71e61982a1a02fae7525e22b7577422be76c5fca2",
+    "native/host-linux/transport/serial_transport.hpp": "679652becec7963584030f95e04d4bb01dca14d623d885e15a2939f6309f0c75",
+    "native/host-linux/transport/serial_consoles.hpp": "b153fd71302a46af1f41b441b22fa93e7d3fc0ac13c3cbd39f9c57579552be23",
+    "native/host-linux/transport/usb_device_identity.hpp": "a5206332a5cf5277539a0b9a1c64e2cd4b3db7f1db3499510d1c99da7ec74575",
+    "contracts/native/include/smoothie_control/contracts.hpp": "6e490a930a538f98b84b7e97ed7e47c4c2ca7e506d1230014289c8868504685f",
+    "contracts/native/include/smoothie_control/gestures.hpp": "c90118cd1b8ef7a9a5ba2992230eca9314685f1feef1a270ec2281702e11aaa8"
+  },
+  "revision": "095f7890eb073f6efde611736ad421ac32ee9bfbb832fc491b81a56bba51b7e4",
+  "recorded_at": "2026-12-28T06:49:31.544396+00:00",
+  "run": "2026-12-28 · Linux one-core fallback · g++ C++17 · ASan and UBSan",
+  "outcome": "passed",
+  "summary": "Linux serial transport: 72 checks passed",
+  "evidence": [
+    {
+      "path": "docs/proof-matrix/pi-serial-feedback-20261228.json",
+      "sha256": "095f7890eb073f6efde611736ad421ac32ee9bfbb832fc491b81a56bba51b7e4",
+      "label": "Linux serial test"
+    }
+  ],
+  "assertions": [
+    {
+      "check": "Linux serial transport · console exclusion by device number · missing USB identity rejected before open · exact serial attribute",
+      "observed": "No open event on identity refusal, one on positive control · console, alias and malformed serial checks passed",
+      "result": "met"
+    }
+  ]
+}

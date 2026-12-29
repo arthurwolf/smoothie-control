@@ -26,6 +26,157 @@ label: Wi-Fi password
 
 This is a node fragment. Put it in a screen's `root` or in the `children` of a container or another library component. Library props are written directly on the node next to `kind`.
 
+## Screenshots
+
+7 pictures of the real web renderer, each with the YAML it was made from. They show the `password_input` component with different settings, themes, panel shapes and neighbours.
+
+{% endraw %}
+<div class="shot-list">
+<section class="shot" id="shot-variants">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/password_input/variants.png' | relative_url }}" alt="The three variants: Filled raises the field, outlined draws a thin border and plain keeps only the text and the Show key." loading="lazy" width="508" height="388"><figcaption>light theme, 420 x 300 panel</figcaption></figure>
+<div class="shot-code"><h3>The three variants</h3><p>Filled raises the field, outlined draws a thin border and plain keeps only the text and the Show key.</p><pre><code class="language-yaml">content:
+  - id: pw_filled
+    kind: password_input
+    label: Filled
+    placeholder: Enter Wi-Fi key
+    variant: filled
+    a11y: {label: Filled password}
+  - id: pw_outlined
+    kind: password_input
+    label: Outlined
+    placeholder: Enter Wi-Fi key
+    variant: outlined
+    a11y: {label: Outlined password}
+  - id: pw_plain
+    kind: password_input
+    label: Plain
+    placeholder: Enter Wi-Fi key
+    variant: plain
+    a11y: {label: Plain password}</code></pre></div>
+</section>
+<section class="shot" id="shot-revealed_sizes">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/password_input/revealed_sizes.png' | relative_url }}" alt="Sizes with the text revealed: Small fits a dense panel, medium is the touch default and large suits a wide panel; reveal shows the typed characters instead of stars." loading="lazy" width="548" height="408"><figcaption>material-dark theme, 460 x 320 panel</figcaption></figure>
+<div class="shot-code"><h3>Sizes with the text revealed</h3><p>Small fits a dense panel, medium is the touch default and large suits a wide panel; reveal shows the typed characters instead of stars.</p><pre><code class="language-yaml">state_defaults:
+  wifi_small_text: hunter2
+  wifi_medium_text: correct-horse
+  wifi_large_text: service-key-9
+content:
+  - id: wifi_small
+    kind: password_input
+    label: Small
+    size: small
+    initial: hunter2
+    reveal: true
+    bind: wifi_small_text
+    a11y: {label: Small password}
+  - id: wifi_medium
+    kind: password_input
+    label: Medium
+    size: medium
+    initial: correct-horse
+    reveal: true
+    bind: wifi_medium_text
+    a11y: {label: Medium password}
+  - id: wifi_large
+    kind: password_input
+    label: Large
+    size: large
+    initial: service-key-9
+    reveal: true
+    show_toggle: false
+    bind: wifi_large_text
+    a11y: {label: Large password}</code></pre></div>
+</section>
+<section class="shot" id="shot-round_center">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/password_input/round_center.png' | relative_url }}" alt="Round panel with the keyboard centred: On a round panel the keyboard opens in the centre of the screen; tapping the field shows the overlay that stores the text on OK." loading="lazy" width="408" height="408"><figcaption>cyberpunk-dark theme, 320 x 320 round panel</figcaption></figure>
+<div class="shot-code"><h3>Round panel with the keyboard centred</h3><p>On a round panel the keyboard opens in the centre of the screen; tapping the field shows the overlay that stores the text on OK.</p><pre><code class="language-yaml">content:
+  - id: round_pw
+    kind: password_input
+    label: Wi-Fi key
+    placeholder: Tap to type
+    placement: center
+    tone: success
+    variant: outlined
+    a11y: {label: Wi-Fi key round}
+after: [{tap: round_pw}]</code></pre></div>
+</section>
+<section class="shot" id="shot-panel_context">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/password_input/panel_context.png' | relative_url }}" alt="In a network settings panel: Beside a heading, a status line and a hint, the field shows a masked key with its Show key at the end of the field." loading="lazy" width="448" height="608"><figcaption>blueprint-dark theme, 360 x 520 panel</figcaption></figure>
+<div class="shot-code"><h3>In a network settings panel</h3><p>Beside a heading, a status line and a hint, the field shows a masked key with its Show key at the end of the field.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 12}
+content:
+  - id: net_heading
+    kind: heading
+    text: Network
+    a11y: {label: Network heading}
+  - id: net_status
+    kind: label
+    text: Connected to workshop-2.4G
+    layout: {shrink: 0}
+  - id: net_password
+    kind: password_input
+    label: Wi-Fi password
+    placeholder: Tap to type
+    variant: filled
+    size: medium
+    placement: bottom
+    initial: wk-2026-secret
+    a11y: {label: Wi-Fi password panel}
+  - id: net_hint
+    kind: label
+    text: Shown as stars until you tap Show.
+    layout: {shrink: 0}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_open">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/password_input/small_open.png' | relative_url }}" alt="Small panel with the keyboard open: On a 320 by 240 panel the keyboard overlay fills most of the screen once the field is tapped; the small field keeps the label above it short." loading="lazy" width="408" height="328"><figcaption>light theme, 320 x 240 panel</figcaption></figure>
+<div class="shot-code"><h3>Small panel with the keyboard open</h3><p>On a 320 by 240 panel the keyboard overlay fills most of the screen once the field is tapped; the small field keeps the label above it short.</p><pre><code class="language-yaml">content:
+  - id: small_pw
+    kind: password_input
+    label: Key
+    placeholder: Tap to type
+    size: small
+    placement: top
+    variant: plain
+    a11y: {label: Small open password}
+after: [{tap: small_pw}]</code></pre></div>
+</section>
+<section class="shot" id="shot-disabled_readonly">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/password_input/disabled_readonly.png' | relative_url }}" alt="Disabled and read-only fields: A disabled field is greyed out and ignores taps, while a read-only field keeps its masked text and can still be revealed with Show." loading="lazy" width="508" height="368"><figcaption>cyberpunk-dark theme, 420 x 280 panel</figcaption></figure>
+<div class="shot-code"><h3>Disabled and read-only fields</h3><p>A disabled field is greyed out and ignores taps, while a read-only field keeps its masked text and can still be revealed with Show.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 12}
+content:
+  - id: pw_disabled
+    kind: password_input
+    label: Disabled
+    placeholder: Locked
+    disabled: true
+    initial: locked-key
+    bind: pw_disabled_text
+    a11y: {label: Disabled password}
+  - id: pw_readonly
+    kind: password_input
+    label: Read only
+    placeholder: Locked
+    readonly: true
+    initial: saved-key-77
+    bind: pw_readonly_text
+    a11y: {label: Read only password}</code></pre></div>
+</section>
+<section class="shot" id="shot-warning_keyboard">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/password_input/warning_keyboard.png' | relative_url }}" alt="Keyboard OK key in the warning tone: The tone colours the OK key of the keyboard; warning marks an entry that needs care, such as replacing a key that other devices already use." loading="lazy" width="508" height="388"><figcaption>material-dark theme, 420 x 300 panel</figcaption></figure>
+<div class="shot-code"><h3>Keyboard OK key in the warning tone</h3><p>The tone colours the OK key of the keyboard; warning marks an entry that needs care, such as replacing a key that other devices already use.</p><pre><code class="language-yaml">content:
+  - id: pw_warning
+    kind: password_input
+    label: Replacement key
+    placeholder: Tap to type
+    variant: outlined
+    tone: warning
+    initial: old-key-12
+    bind: pw_warning_text
+    a11y: {label: Replacement password}
+after: [{tap: pw_warning}]</code></pre></div>
+</section>
+</div>
+{% raw %}
+
 ## Props
 
 | Prop | Type | Default | Bindable | Description |

@@ -42,13 +42,21 @@ def bitmap(width, height, pixels):
         raise ValueError('invalid raster size')
     stride = (width * 3 + 3) & ~3
     body = bytearray(stride * height)
+    # RGB565 stores red in the high byte, blue in the low one and green
+    # across both. Translate rows without allocating a new bytes object per pixel.
+    red = bytes((x & 0xf8) | (x >> 5) for x in range(256))
+    blue = bytes(((x & 31) << 3) | ((x & 31) >> 2) for x in range(256))
+    green = bytes((x << 2) | (x >> 4) for x in range(64))
     for y in range(height):
-        for x in range(width):
-            offset = 2 * (y * width + x)
-            value = (pixels[offset] << 8) | pixels[offset + 1]
-            red, green, blue = (value >> 11) & 31, (value >> 5) & 63, value & 31
-            body[y * stride + x * 3:y * stride + x * 3 + 3] = bytes((
-                (blue << 3) | (blue >> 2), (green << 2) | (green >> 4), (red << 3) | (red >> 2)))
+        start = 2 * y * width
+        end = start + 2 * width
+        high = bytes(pixels[start:end:2])
+        low = bytes(pixels[start + 1:end:2])
+        dest = y * stride
+        stop = dest + width * 3
+        body[dest:stop:3] = low.translate(blue)
+        body[dest + 1:stop:3] = bytes(green[((h & 7) << 3) | (l >> 5)] for h, l in zip(high, low))
+        body[dest + 2:stop:3] = high.translate(red)
     return (struct.pack('<2sIHHI', b'BM', 54 + len(body), 0, 0, 54)
             + struct.pack('<IiiHHIIiiII', 40, width, -height, 1, 24, 0, len(body), 2835, 2835, 0, 0)
             + body)
@@ -126,7 +134,7 @@ class Client:
 
     def request(self, command, deadline=None):
         self.request_id += 1
-        if not isinstance(command, str) or any(ord(c) < 32 or ord(c) > 126 for c in command):
+        if not isinstance(command, str) or not command.isascii() or not command.isprintable():
             raise ValueError('command must contain printable ASCII only')
         payload = f'{self.request_id} {command}'.encode('ascii')
         if len(payload) > 256:
@@ -141,26 +149,36 @@ class Client:
             if remaining <= 0 or not select.select([], [self.fd], [], remaining)[1]:
                 raise TimeoutError('write timeout; input outcome may be unknown, do not retry automatically')
             try:
-                sent += os.write(self.fd, message[sent:])
+                written = os.write(self.fd, message[sent:])
+                if not written:
+                    raise ConnectionError('serial write made no progress')
+                sent += written
             except BlockingIOError:
                 continue
+        limit = 8192 if command == 'info' else 4096
         while True:
-            while b'\n' in self.pending:
-                line, _, rest = self.pending.partition(b'\n')
-                self.pending = bytearray(rest)
+            end = self.pending.find(b'\n')
+            if end >= 0:
+                if end >= limit:
+                    raise RuntimeError('oversized response; reconnect and query hello')
+                line = self.pending[:end]
+                del self.pending[:end + 1]
                 reply = parse_reply(line, self.request_id)
                 if reply is not None:
                     return reply
+                continue
+            if len(self.pending) >= limit:
+                raise RuntimeError('oversized response; reconnect and query hello')
             remaining = request_deadline - time.monotonic()
             if remaining <= 0 or not select.select([self.fd], [], [], remaining)[0]:
                 raise TimeoutError('reply timeout; input outcome may be unknown, do not retry automatically')
-            chunk = os.read(self.fd, 1024)
+            try:
+                chunk = os.read(self.fd, min(2048, limit - len(self.pending)))
+            except BlockingIOError:
+                continue
             if not chunk:
                 raise ConnectionError('serial device disconnected')
             self.pending.extend(chunk)
-            # Match the supervised client's extended health report budget.
-            if len(self.pending) > (8192 if command == 'info' else 4096):
-                raise RuntimeError('oversized response; reconnect and query hello')
 
 
 def save_new(path, data):
@@ -196,19 +214,25 @@ def capture_bmp(client, deadline=None, timeout=900):
                 if time.monotonic() >= ready_deadline:
                     raise TimeoutError('screenshot repaint did not complete') from error
                 time.sleep(0.05)
-        generation, width, height = map(int, metadata.split())
-        if not 0 < width <= 1024 or not 0 < height <= 1024:
+        fields = metadata.split()
+        if len(fields) != 3 or not all(field.isdecimal() and len(field) <= 20 for field in fields):
+            raise RuntimeError('invalid screenshot metadata')
+        generation, width, height = map(int, fields)
+        if not 0 < generation < 2**64 or not 0 < width <= 1024 or not 0 < height <= 1024:
             raise RuntimeError('invalid screenshot metadata')
         size = 54 + ((width * 3 + 3) & ~3) * height
-        image = bytearray()
+        image = bytearray(size)
         for offset in range(0, size, BMP_CHUNK_BYTES):
             count = min(BMP_CHUNK_BYTES, size - offset)
             chunk = base64.b64decode(client.request(f'bmp {generation} {offset} {count}', deadline=transfer_deadline), validate=True)
             if len(chunk) != count:
                 raise RuntimeError('truncated BMP chunk')
-            image.extend(chunk)
-        if image[:2] != b'BM':
-            raise RuntimeError('invalid BMP header')
+            if offset == 0:
+                # Reject a mismatched raster before receiving any further chunks.
+                header = struct.unpack_from('<2sI4xIIiiHHI', chunk)
+                if header != (b'BM', size, 54, 40, width, -height, 1, 24, 0):
+                    raise RuntimeError('invalid BMP header')
+            image[offset:offset + count] = chunk
         return image
     except BaseException as error:
         primary_error = error

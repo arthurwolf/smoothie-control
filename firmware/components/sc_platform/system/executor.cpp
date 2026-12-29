@@ -73,15 +73,16 @@ Status Executor::start(const char *name, unsigned stack, unsigned priority, bool
 }
 bool Executor::submit(std::shared_ptr<Operation> operation, std::function<void()> work,
                       std::function<void()> allocation_failure) {
-    return submit_impl(std::move(operation),std::move(work),std::move(allocation_failure),false);
+    Work item{std::move(operation), std::move(work), std::move(allocation_failure)};
+    return submit_impl(item, false);
 }
 bool Executor::submit_optional(std::shared_ptr<Operation> operation,std::function<void()> work,
                                std::function<void()> allocation_failure) {
-    return submit_impl(std::move(operation),std::move(work),std::move(allocation_failure),true);
+    Work item{std::move(operation), std::move(work), std::move(allocation_failure)};
+    return submit_impl(item, true);
 }
-bool Executor::submit_impl(std::shared_ptr<Operation> operation,std::function<void()> work,
-                           std::function<void()> allocation_failure,bool optional) {
-    if (!operation || !work)
+bool Executor::submit_impl(Work& item, bool optional) {
+    if (!item.operation || !item.call)
         return false;
     // Serialize admission through queue publication with stop. Registering an
     // operation before shutdown but enqueueing it afterwards can strand its
@@ -89,23 +90,21 @@ bool Executor::submit_impl(std::shared_ptr<Operation> operation,std::function<vo
     std::lock_guard<std::mutex> lock(operations_mutex_);
     if (stopping_.load() || AllocationBoundary::is_failed() || !task_)
         return false;
-    operations_.erase(std::remove_if(operations_.begin(), operations_.end(), [](auto &w) { return w.expired(); }),
-                      operations_.end());
     if (operations_.size() >= kCapacity)
         return false;
     if(optional) {
         OptionalAllocationScope scope;
         if(!scope)return false;
-        try {operations_.push_back(operation);}
+        try {operations_.push_back(item.operation.get());}
         catch(const std::bad_alloc&){return false;}
         catch(const std::length_error&){return false;}
         if(scope.failed()){operations_.pop_back();return false;}
-    } else operations_.push_back(operation);
+    } else operations_.push_back(item.operation.get());
     // A worker may already be awake: ownership must end before queue push,
     // not only before notify. Fixed slots and noexcept Work moves allocate nothing.
     static_assert(std::is_nothrow_move_constructible<Work>::value,"Executor work publication must not allocate");
     pending_.fetch_add(1);
-    if (!queue_.push({std::move(operation), std::move(work), std::move(allocation_failure)})) {
+    if (!queue_.push(std::move(item))) {
         pending_.fetch_sub(1);
         operations_.pop_back();
         return false;
@@ -155,16 +154,12 @@ bool Executor::run_sync(std::shared_ptr<Operation> operation, std::function<void
 }
 void Executor::cancel(OperationId id) {
     std::lock_guard<std::mutex> lock(operations_mutex_);
-    for (auto &weak : operations_)
-        if (auto operation = weak.lock())
-            if (operation->id == id)
-                operation->cancel();
+    for (auto* operation : operations_)
+        if (operation->id == id) operation->cancel();
 }
 void Executor::cancel_all() {
     std::lock_guard<std::mutex> lock(operations_mutex_);
-    for (auto &weak : operations_)
-        if (auto operation = weak.lock())
-            operation->cancel();
+    for (auto* operation : operations_) operation->cancel();
 }
 void Executor::entry(void *p) {
     auto *self = static_cast<Executor *>(p);
@@ -195,7 +190,16 @@ void Executor::entry(void *p) {
                         vTaskDelay(pdMS_TO_TICKS(1000));
                 }
             }
-            self->pending_.fetch_sub(1);
+            // Remove exactly one admission, even if several jobs use the
+            // same operation. The local Work still owns it through unlock.
+            {
+                std::lock_guard<std::mutex> lock(self->operations_mutex_);
+                auto& active = self->operations_;
+                auto retired = std::find(active.begin(), active.end(), work->operation.get());
+                *retired = active.back();
+                active.pop_back();
+                self->pending_.fetch_sub(1);
+            }
         }
         // A producer can publish immediately after the last empty pop. Once stop
         // is visible, admission is closed and pending counts all accepted work.
@@ -204,7 +208,9 @@ void Executor::entry(void *p) {
                 break;
             continue;
         }
-        ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(100));
+        // Admission and stop both notify. Notifications arriving between
+        // the checks above and this call remain pending on the task.
+        ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
     }
     // A worker can observe stopping_ before request_stop has notified it.
     // Finish that notification before retiring the task handle.
@@ -236,9 +242,7 @@ void Executor::request_stop() {
         return;
     }
     if (stopping_.exchange(true)) return;  // the first stop owns the last notification
-    for (auto &weak : operations_)
-        if (auto op = weak.lock())
-            op->cancel();
+    for (auto* operation : operations_) operation->cancel();
     xTaskNotifyGive(task_.load());
 }
 void Executor::shutdown() {

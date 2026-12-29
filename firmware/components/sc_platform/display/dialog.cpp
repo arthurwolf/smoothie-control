@@ -27,7 +27,7 @@ Status Renderer::show_dialog(DialogDefinition d, std::function<void(std::string,
     dialog_joystick_pressed_ = false;
     keyboard_joystick_direction_ = 0;
     if (dialog_->input)
-        begin_dialog_entry(false);
+        begin_dialog_entry(entry_touch_ && dialog_->input->kind == DialogInput::Kind::text);
     pressed_choice_.reset();
     pressed_key_.reset();
     invalidate();

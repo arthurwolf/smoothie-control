@@ -43,6 +43,61 @@ Do not edit `data/screens/compiled/`. Everything in it is derived from `src/`, a
 | `rect-600x450` | 2.41-inch AMOLED |
 | `rect-800x480` | CrowPanel Advance 5-inch |
 
+## Find an existing control in the repository
+
+Run this from the repository root with Python 3.11 or later and PyYAML installed.
+
+```sh
+python3 tools/screen_inventory.py --locate axis_jog_steps
+```
+
+Look for lines with `"type": "component_site"` in the JSON output. Package and catalogue errors stop the search before it prints matches.
+
+| Field | Meaning |
+|---|---|
+| `file` | Editable YAML path relative to the project root |
+| `layout` | Base layout or variant number, starting at 1 |
+| `selector` | Exact position in the file, with array offsets starting at 0 |
+| `node_id` | Authored control identifier, or `null` if absent |
+| `families` | Interfaces that include the screen |
+| `entry_paths` | Shortest sequence of literal screen links from each interface’s entry page, including redirects |
+
+For example, `variants[1].root.children[0]` selects the first child of the second variant. The path leads to the screen and combines links across layouts. Conditions may hide the control. A gesture or host shortcut can still open a screen whose path is `null`.
+
+| Other searches | Scope |
+|---|---|
+| `--components` | All registered kinds, including unused controls |
+| `--details` | Source files and layout numbers grouped by interface and component |
+| `--components --details --locate axis_jog_steps` | Both inventories and the individual jog controls |
+
+The command checks the printer demo and redirect fallback layouts but excludes them from the search results. Edit a shared file only when the change applies to all its callers.
+
+### Find gaps in a component report
+
+The check flags missing layouts and duplicate rows without reading the screens again.
+
+```sh
+python3 tools/inventory_coverage.py components.jsonl
+```
+
+### Which conditions apply to a control?
+
+With the component and Pi inventories saved from the same revision
+
+```sh
+python3 tools/pi_action_evidence.py pi.jsonl
+python3 tools/inventory_evidence.py --components components.jsonl --pi pi.jsonl --explain
+```
+
+| Input or output | Contents |
+|---|---|
+| `components.jsonl` | Output of `python3 tools/screen_inventory.py --components --details --locate axis_jog_steps` |
+| `pi.jsonl` | Output of `python3 tools/pi_action_inventory.py` |
+| `authored_conditions.variant` | Layout constraints, including display size and shape when specified |
+| `authored_conditions.guards` | Visibility and enabled rules on the control and its ancestors, in outermost-first order |
+
+These are saved expressions. Their values depend on the machine and display at runtime.
+
 ## Compiling on the panel
 
 When you open a screen, the panel reads its pack. The first time after a start or a card change, it also checks that the YAML and the files it depends on (theme, shared libraries, frame) still match the pack. File size and modification time are compared first, and file contents are hashed when those differ. After that first check, reopening the screen reads only the pack.
@@ -89,4 +144,4 @@ A screen can carry `icon:` (an asset path such as `icons/arrows-move.png`) besid
 
 A frame is a screen-shaped file with one container marked `outlet: true`. The screen's root replaces that container, and every size variant of the screen is paired with every compatible size variant of the frame (frames select by size only, never by `when`). The package default is `frame:` in `package.yaml`; a screen names another with `frame:` or opts out with `frame: none`. List the frame file in `required_content`.
 
-The example interface sets do not use frames: on the generated screens each frame costs about 64 KB and a handful of screens share it, so the total grows (`docs/research/frame-migration-savings.md`). `SMOOTHIE_FRAMES=1 python3 examples/interface-sets/generate.py` runs the migration pass (`frame_pass.py`) for experiments.
+The bundled interfaces keep headers and footers in their screen variants. Edit those YAML files directly. The original frame experiment increased the total size for several interfaces.

@@ -1,0 +1,693 @@
+[
+  {
+    "id": "cnc-gesture-help-landscape",
+    "family": "cnc",
+    "preset": "panel-landscape",
+    "title": "Read special-press help from actual menu link, no shortcut action executed",
+    "fixture": "read-only-utility-navigation",
+    "profile": {
+      "mode": "idle",
+      "status": "Idle",
+      "modal": "G54",
+      "axes": [
+        "X",
+        "Y",
+        "Z"
+      ],
+      "probe": false,
+      "homing": "",
+      "endstops": "",
+      "extra": "",
+      "temp": "T:24 /0 B:22 /0",
+      "config": "",
+      "outputs": []
+    },
+    "route": [],
+    "actions": [
+      {
+        "kind": "nav",
+        "path": "settings.yaml",
+        "label": "Settings",
+        "param": null,
+        "edge": {
+          "from": "home.yaml",
+          "to": "settings.yaml",
+          "action": "settings.yaml",
+          "node_ids": [
+            "n32"
+          ],
+          "source": "examples/interface-sets/cnc/home.yaml",
+          "source_sha256": "23144d0143a8a295fbb718874a282f4086fba226f65c0ea1cbb0e33664461f7b",
+          "target_source": "examples/interface-sets/cnc/settings.yaml",
+          "target_sha256": "7a11e74d1fbb00890624f1fe448a2c67f5b042e3a975f6dcb882121deea9583b",
+          "param": null,
+          "label": "Settings"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "shared/gestures-v1/settings.yaml",
+        "label": "Special presses",
+        "param": null,
+        "edge": {
+          "from": "settings.yaml",
+          "to": "shared/gestures-v1/settings.yaml",
+          "action": "shared/gestures-v1/settings.yaml",
+          "node_ids": [
+            "n14"
+          ],
+          "source": "examples/interface-sets/cnc/settings.yaml",
+          "source_sha256": "7a11e74d1fbb00890624f1fe448a2c67f5b042e3a975f6dcb882121deea9583b",
+          "target_source": "examples/shared-screens/gestures-v1/settings.yaml",
+          "target_sha256": "5efa119e476f5ef0450b8bec3c53865c5e1f950f361a972618464e0e4ea1440e",
+          "param": null,
+          "label": "Special presses"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "shared/gestures-v1/gesture-help.yaml",
+        "label": "Help",
+        "param": null,
+        "edge": {
+          "from": "shared/gestures-v1/settings.yaml",
+          "to": "shared/gestures-v1/gesture-help.yaml",
+          "action": "shared/gestures-v1/gesture-help.yaml",
+          "node_ids": [
+            "gesture_settings_help",
+            "gesture_settings_help.destination"
+          ],
+          "source": "examples/shared-screens/gestures-v1/settings.yaml",
+          "source_sha256": "5efa119e476f5ef0450b8bec3c53865c5e1f950f361a972618464e0e4ea1440e",
+          "target_source": "examples/shared-screens/gestures-v1/gesture-help.yaml",
+          "target_sha256": "73b6318b59055f55cd87904a2b2a879fb6f75ff2e8f633ba905df84bd06f18c4",
+          "param": null,
+          "label": null
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "Special presses"
+        ],
+        "path": "shared/gestures-v1/gesture-help.yaml",
+        "source": "examples/shared-screens/gestures-v1/gesture-help.yaml",
+        "source_sha256": "73b6318b59055f55cd87904a2b2a879fb6f75ff2e8f633ba905df84bd06f18c4"
+      }
+    ],
+    "returns": [
+      {
+        "from": "shared/gestures-v1/gesture-help.yaml",
+        "to": "shared/gestures-v1/settings.yaml",
+        "action": "back",
+        "node_ids": [
+          "gesture_help_close"
+        ],
+        "source": "examples/shared-screens/gestures-v1/gesture-help.yaml",
+        "source_sha256": "73b6318b59055f55cd87904a2b2a879fb6f75ff2e8f633ba905df84bd06f18c4",
+        "target_source": "examples/shared-screens/gestures-v1/settings.yaml",
+        "target_sha256": "5efa119e476f5ef0450b8bec3c53865c5e1f950f361a972618464e0e4ea1440e",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "shared/gestures-v1/settings.yaml",
+        "to": "settings.yaml",
+        "action": "back",
+        "node_ids": [
+          "gesture_settings_close"
+        ],
+        "source": "examples/shared-screens/gestures-v1/settings.yaml",
+        "source_sha256": "5efa119e476f5ef0450b8bec3c53865c5e1f950f361a972618464e0e4ea1440e",
+        "target_source": "examples/interface-sets/cnc/settings.yaml",
+        "target_sha256": "7a11e74d1fbb00890624f1fe448a2c67f5b042e3a975f6dcb882121deea9583b",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "settings.yaml",
+        "to": "home.yaml",
+        "action": "back",
+        "node_ids": [
+          "n25"
+        ],
+        "source": "examples/interface-sets/cnc/settings.yaml",
+        "source_sha256": "7a11e74d1fbb00890624f1fe448a2c67f5b042e3a975f6dcb882121deea9583b",
+        "target_source": "examples/interface-sets/cnc/home.yaml",
+        "target_sha256": "23144d0143a8a295fbb718874a282f4086fba226f65c0ea1cbb0e33664461f7b",
+        "param": null,
+        "label": "Back"
+      }
+    ]
+  },
+  {
+    "id": "plotter-favorites-readonly",
+    "family": "plotter",
+    "preset": "small-panel",
+    "title": "Open visible Favorites viewer, not unavailable editor; no favorite activation",
+    "fixture": "read-only-utility-navigation",
+    "profile": {
+      "mode": "idle",
+      "status": "Idle",
+      "modal": "G54",
+      "axes": [
+        "X",
+        "Y"
+      ],
+      "probe": false,
+      "homing": "",
+      "endstops": "",
+      "extra": "",
+      "temp": "T:24 /0 B:22 /0",
+      "config": "",
+      "outputs": []
+    },
+    "route": [],
+    "actions": [
+      {
+        "kind": "nav",
+        "path": "settings.yaml",
+        "label": "Settings",
+        "param": null,
+        "edge": {
+          "from": "home.yaml",
+          "to": "settings.yaml",
+          "action": "settings.yaml",
+          "node_ids": [
+            "n38"
+          ],
+          "source": "examples/interface-sets/plotter/home.yaml",
+          "source_sha256": "7b17ae84e01af36eaf26f7ce9d4424e48e63d3d929cd7b294bad2fd289ff7e4a",
+          "target_source": "examples/interface-sets/plotter/settings.yaml",
+          "target_sha256": "f71e6f94675349cbd2c664cdb5bb5a887058a519516b3ab1f97ec4f1983737e7",
+          "param": null,
+          "label": "Settings"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "shared/gestures-v1/settings.yaml",
+        "label": "Special presses",
+        "param": null,
+        "edge": {
+          "from": "settings.yaml",
+          "to": "shared/gestures-v1/settings.yaml",
+          "action": "shared/gestures-v1/settings.yaml",
+          "node_ids": [
+            "n14"
+          ],
+          "source": "examples/interface-sets/plotter/settings.yaml",
+          "source_sha256": "f71e6f94675349cbd2c664cdb5bb5a887058a519516b3ab1f97ec4f1983737e7",
+          "target_source": "examples/shared-screens/gestures-v1/settings.yaml",
+          "target_sha256": "5efa119e476f5ef0450b8bec3c53865c5e1f950f361a972618464e0e4ea1440e",
+          "param": null,
+          "label": "Special presses"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "shared/gestures-v1/favorites.yaml",
+        "label": "Favorites",
+        "param": null,
+        "edge": {
+          "from": "shared/gestures-v1/settings.yaml",
+          "to": "shared/gestures-v1/favorites.yaml",
+          "action": "shared/gestures-v1/favorites.yaml",
+          "node_ids": [
+            "gesture_settings_favorites",
+            "gesture_settings_favorites.destination"
+          ],
+          "source": "examples/shared-screens/gestures-v1/settings.yaml",
+          "source_sha256": "5efa119e476f5ef0450b8bec3c53865c5e1f950f361a972618464e0e4ea1440e",
+          "target_source": "examples/shared-screens/gestures-v1/favorites.yaml",
+          "target_sha256": "97f92d501c8f721fddeb6f6add6e417eafdc6210285d604cb722c9efe98ad4e2",
+          "param": null,
+          "label": null
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "Favorites",
+          "No favorites"
+        ],
+        "absent": [
+          "Edit favorites"
+        ],
+        "path": "shared/gestures-v1/favorites.yaml",
+        "source": "examples/shared-screens/gestures-v1/favorites.yaml",
+        "source_sha256": "97f92d501c8f721fddeb6f6add6e417eafdc6210285d604cb722c9efe98ad4e2"
+      }
+    ],
+    "returns": [
+      {
+        "from": "shared/gestures-v1/favorites.yaml",
+        "to": "shared/gestures-v1/settings.yaml",
+        "action": "back",
+        "node_ids": [
+          "favorites_close"
+        ],
+        "source": "examples/shared-screens/gestures-v1/favorites.yaml",
+        "source_sha256": "97f92d501c8f721fddeb6f6add6e417eafdc6210285d604cb722c9efe98ad4e2",
+        "target_source": "examples/shared-screens/gestures-v1/settings.yaml",
+        "target_sha256": "5efa119e476f5ef0450b8bec3c53865c5e1f950f361a972618464e0e4ea1440e",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "shared/gestures-v1/settings.yaml",
+        "to": "settings.yaml",
+        "action": "back",
+        "node_ids": [
+          "gesture_settings_close"
+        ],
+        "source": "examples/shared-screens/gestures-v1/settings.yaml",
+        "source_sha256": "5efa119e476f5ef0450b8bec3c53865c5e1f950f361a972618464e0e4ea1440e",
+        "target_source": "examples/interface-sets/plotter/settings.yaml",
+        "target_sha256": "f71e6f94675349cbd2c664cdb5bb5a887058a519516b3ab1f97ec4f1983737e7",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "settings.yaml",
+        "to": "home.yaml",
+        "action": "back",
+        "node_ids": [
+          "n25"
+        ],
+        "source": "examples/interface-sets/plotter/settings.yaml",
+        "source_sha256": "f71e6f94675349cbd2c664cdb5bb5a887058a519516b3ab1f97ec4f1983737e7",
+        "target_source": "examples/interface-sets/plotter/home.yaml",
+        "target_sha256": "7b17ae84e01af36eaf26f7ce9d4424e48e63d3d929cd7b294bad2fd289ff7e4a",
+        "param": null,
+        "label": "Back"
+      }
+    ]
+  },
+  {
+    "id": "laser-console-denied",
+    "family": "laser",
+    "preset": "panel-portrait",
+    "title": "Open manual console with explicit read-only authorization and verify Send disabled; no typing",
+    "fixture": "read-only-utility-navigation",
+    "profile": {
+      "mode": "idle",
+      "status": "Idle",
+      "modal": "G54",
+      "axes": [
+        "X",
+        "Y",
+        "Z"
+      ],
+      "probe": false,
+      "homing": "",
+      "endstops": "",
+      "extra": "",
+      "temp": "T:24 /0 B:22 /0",
+      "config": "",
+      "outputs": []
+    },
+    "route": [],
+    "actions": [
+      {
+        "kind": "nav",
+        "path": "settings.yaml",
+        "label": "Settings",
+        "param": null,
+        "edge": {
+          "from": "home.yaml",
+          "to": "settings.yaml",
+          "action": "settings.yaml",
+          "node_ids": [
+            "n41"
+          ],
+          "source": "examples/interface-sets/laser/home.yaml",
+          "source_sha256": "c24d302a018a353c000349cb991f2295fa1463530516cfef4a0f50b89a8c2312",
+          "target_source": "examples/interface-sets/laser/settings.yaml",
+          "target_sha256": "3382c5332bff4141bc7346a7be28cfa1ce168aad14561c35bf52d7c1a865babb",
+          "param": null,
+          "label": "Settings"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/connection/console.yaml",
+        "label": "Manual console",
+        "param": null,
+        "edge": {
+          "from": "settings.yaml",
+          "to": "shared/machine-v1/connection/console.yaml",
+          "action": "shared/machine-v1/connection/console.yaml",
+          "node_ids": [
+            "n21"
+          ],
+          "source": "examples/interface-sets/laser/settings.yaml",
+          "source_sha256": "3382c5332bff4141bc7346a7be28cfa1ce168aad14561c35bf52d7c1a865babb",
+          "target_source": "examples/shared-screens/machine-v1/connection/console.yaml",
+          "target_sha256": "5ca2037dd88eb7289ea67c0daa32145ad13aee005203fde42227bdd275b481b0",
+          "param": null,
+          "label": "Manual console"
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "Manual console",
+          "Console disabled for this controller"
+        ],
+        "disable": [
+          "Send command"
+        ],
+        "path": "shared/machine-v1/connection/console.yaml",
+        "source": "examples/shared-screens/machine-v1/connection/console.yaml",
+        "source_sha256": "5ca2037dd88eb7289ea67c0daa32145ad13aee005203fde42227bdd275b481b0"
+      }
+    ],
+    "returns": [
+      {
+        "from": "shared/machine-v1/connection/console.yaml",
+        "to": "settings.yaml",
+        "action": "back",
+        "node_ids": [
+          "n13"
+        ],
+        "source": "examples/shared-screens/machine-v1/connection/console.yaml",
+        "source_sha256": "5ca2037dd88eb7289ea67c0daa32145ad13aee005203fde42227bdd275b481b0",
+        "target_source": "examples/interface-sets/laser/settings.yaml",
+        "target_sha256": "3382c5332bff4141bc7346a7be28cfa1ce168aad14561c35bf52d7c1a865babb",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "settings.yaml",
+        "to": "home.yaml",
+        "action": "back",
+        "node_ids": [
+          "n25"
+        ],
+        "source": "examples/interface-sets/laser/settings.yaml",
+        "source_sha256": "3382c5332bff4141bc7346a7be28cfa1ce168aad14561c35bf52d7c1a865babb",
+        "target_source": "examples/interface-sets/laser/home.yaml",
+        "target_sha256": "c24d302a018a353c000349cb991f2295fa1463530516cfef4a0f50b89a8c2312",
+        "param": null,
+        "label": "Back"
+      }
+    ]
+  },
+  {
+    "id": "lathe-gesture-inputs",
+    "family": "lathe",
+    "preset": "esp-square",
+    "title": "From unavailable Special presses open alternate Inputs guidance, no settings changed",
+    "fixture": "read-only-utility-navigation",
+    "profile": {
+      "mode": "idle",
+      "status": "Idle",
+      "modal": "G54",
+      "axes": [
+        "X",
+        "Z"
+      ],
+      "probe": false,
+      "homing": "",
+      "endstops": "",
+      "extra": "",
+      "temp": "T:24 /0 B:22 /0",
+      "config": "",
+      "outputs": []
+    },
+    "route": [],
+    "actions": [
+      {
+        "kind": "nav",
+        "path": "settings.yaml",
+        "label": "Settings",
+        "param": null,
+        "edge": {
+          "from": "home.yaml",
+          "to": "settings.yaml",
+          "action": "settings.yaml",
+          "node_ids": [
+            "n38"
+          ],
+          "source": "examples/interface-sets/lathe/home.yaml",
+          "source_sha256": "4cad06111002e85e6e672bfb0462d75476b0db9a956c8958f6eee1f5dddc1fbe",
+          "target_source": "examples/interface-sets/lathe/settings.yaml",
+          "target_sha256": "7437c248c98009a20c4d31d2f714b9b419ff11723156fcab113fae5bf58df082",
+          "param": null,
+          "label": "Settings"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "shared/gestures-v1/settings.yaml",
+        "label": "Special presses",
+        "param": null,
+        "edge": {
+          "from": "settings.yaml",
+          "to": "shared/gestures-v1/settings.yaml",
+          "action": "shared/gestures-v1/settings.yaml",
+          "node_ids": [
+            "n14"
+          ],
+          "source": "examples/interface-sets/lathe/settings.yaml",
+          "source_sha256": "7437c248c98009a20c4d31d2f714b9b419ff11723156fcab113fae5bf58df082",
+          "target_source": "examples/shared-screens/gestures-v1/settings.yaml",
+          "target_sha256": "5efa119e476f5ef0450b8bec3c53865c5e1f950f361a972618464e0e4ea1440e",
+          "param": null,
+          "label": "Special presses"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "shared/device-v1/responsive/input-capabilities.yaml",
+        "label": "Inputs",
+        "param": null,
+        "edge": {
+          "from": "shared/gestures-v1/settings.yaml",
+          "to": "shared/device-v1/responsive/input-capabilities.yaml",
+          "action": "shared/device-v1/responsive/input-capabilities.yaml",
+          "node_ids": [
+            "gesture_settings_inputs.destination"
+          ],
+          "source": "examples/shared-screens/gestures-v1/settings.yaml",
+          "source_sha256": "5efa119e476f5ef0450b8bec3c53865c5e1f950f361a972618464e0e4ea1440e",
+          "target_source": "examples/shared-screens/device-v1/responsive/input-capabilities.yaml",
+          "target_sha256": "217b28920adff0010089618e4df02a45bd4369917d476924b9a1689aec87e93a",
+          "param": null,
+          "label": "Inputs"
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "Input capabilities",
+          "Keyboard",
+          "Touchscreen",
+          "Mouse or trackpad"
+        ],
+        "path": "shared/device-v1/responsive/input-capabilities.yaml",
+        "source": "examples/shared-screens/device-v1/responsive/input-capabilities.yaml",
+        "source_sha256": "217b28920adff0010089618e4df02a45bd4369917d476924b9a1689aec87e93a"
+      }
+    ],
+    "returns": [
+      {
+        "from": "shared/device-v1/responsive/input-capabilities.yaml",
+        "to": "shared/gestures-v1/settings.yaml",
+        "action": "back",
+        "node_ids": [
+          "shared_back"
+        ],
+        "source": "examples/shared-screens/device-v1/responsive/input-capabilities.yaml",
+        "source_sha256": "217b28920adff0010089618e4df02a45bd4369917d476924b9a1689aec87e93a",
+        "target_source": "examples/shared-screens/gestures-v1/settings.yaml",
+        "target_sha256": "5efa119e476f5ef0450b8bec3c53865c5e1f950f361a972618464e0e4ea1440e",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "shared/gestures-v1/settings.yaml",
+        "to": "settings.yaml",
+        "action": "back",
+        "node_ids": [
+          "gesture_settings_close"
+        ],
+        "source": "examples/shared-screens/gestures-v1/settings.yaml",
+        "source_sha256": "5efa119e476f5ef0450b8bec3c53865c5e1f950f361a972618464e0e4ea1440e",
+        "target_source": "examples/interface-sets/lathe/settings.yaml",
+        "target_sha256": "7437c248c98009a20c4d31d2f714b9b419ff11723156fcab113fae5bf58df082",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "settings.yaml",
+        "to": "home.yaml",
+        "action": "back",
+        "node_ids": [
+          "n25"
+        ],
+        "source": "examples/interface-sets/lathe/settings.yaml",
+        "source_sha256": "7437c248c98009a20c4d31d2f714b9b419ff11723156fcab113fae5bf58df082",
+        "target_source": "examples/interface-sets/lathe/home.yaml",
+        "target_sha256": "4cad06111002e85e6e672bfb0462d75476b0db9a956c8958f6eee1f5dddc1fbe",
+        "param": null,
+        "label": "Back"
+      }
+    ]
+  },
+  {
+    "id": "prusa-console-diagnostics",
+    "family": "prusa",
+    "preset": "wide",
+    "title": "Use read-only console to navigate Diagnostics rather than issue a command",
+    "fixture": "read-only-utility-navigation",
+    "profile": {
+      "mode": "idle",
+      "status": "Idle",
+      "modal": "G54",
+      "axes": [
+        "X",
+        "Y",
+        "Z"
+      ],
+      "probe": false,
+      "homing": "",
+      "endstops": "",
+      "extra": "",
+      "temp": "T:24 /0 B:22 /0",
+      "config": "",
+      "outputs": []
+    },
+    "route": [],
+    "actions": [
+      {
+        "kind": "nav",
+        "path": "settings.yaml",
+        "label": "Settings",
+        "param": null,
+        "edge": {
+          "from": "home.yaml",
+          "to": "settings.yaml",
+          "action": "settings.yaml",
+          "node_ids": [
+            "n12"
+          ],
+          "source": "examples/interface-sets/prusa/home.yaml",
+          "source_sha256": "668d96b794efbde7d4f5687c2b5ba9f11426e0e030e57903b7599a8cb1830aec",
+          "target_source": "examples/interface-sets/prusa/settings.yaml",
+          "target_sha256": "b85eaa3da46e93857cecac5bce16132bc64b8a8b8ea6d33eb22f9352d277601f",
+          "param": null,
+          "label": "Settings"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/connection/console.yaml",
+        "label": "Manual console",
+        "param": null,
+        "edge": {
+          "from": "settings.yaml",
+          "to": "shared/machine-v1/connection/console.yaml",
+          "action": "shared/machine-v1/connection/console.yaml",
+          "node_ids": [
+            "n21"
+          ],
+          "source": "examples/interface-sets/prusa/settings.yaml",
+          "source_sha256": "b85eaa3da46e93857cecac5bce16132bc64b8a8b8ea6d33eb22f9352d277601f",
+          "target_source": "examples/shared-screens/machine-v1/connection/console.yaml",
+          "target_sha256": "5ca2037dd88eb7289ea67c0daa32145ad13aee005203fde42227bdd275b481b0",
+          "param": null,
+          "label": "Manual console"
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "Manual console",
+          "Console disabled for this controller"
+        ],
+        "disable": [
+          "Send command"
+        ],
+        "path": "shared/machine-v1/connection/console.yaml",
+        "source": "examples/shared-screens/machine-v1/connection/console.yaml",
+        "source_sha256": "5ca2037dd88eb7289ea67c0daa32145ad13aee005203fde42227bdd275b481b0"
+      },
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/diagnostics/overview.yaml",
+        "label": "Diagnostics",
+        "param": null,
+        "edge": {
+          "from": "shared/machine-v1/connection/console.yaml",
+          "to": "shared/machine-v1/diagnostics/overview.yaml",
+          "action": "shared/machine-v1/diagnostics/overview.yaml",
+          "node_ids": [
+            "n11"
+          ],
+          "source": "examples/shared-screens/machine-v1/connection/console.yaml",
+          "source_sha256": "5ca2037dd88eb7289ea67c0daa32145ad13aee005203fde42227bdd275b481b0",
+          "target_source": "examples/shared-screens/machine-v1/diagnostics/overview.yaml",
+          "target_sha256": "601480596f767b26d2f3aee83e8fbdffc9864ed33af22d721ee15721983093a5",
+          "param": null,
+          "label": "Diagnostics"
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "Machine diagnostics",
+          "Idle"
+        ],
+        "path": "shared/machine-v1/diagnostics/overview.yaml",
+        "source": "examples/shared-screens/machine-v1/diagnostics/overview.yaml",
+        "source_sha256": "601480596f767b26d2f3aee83e8fbdffc9864ed33af22d721ee15721983093a5"
+      }
+    ],
+    "returns": [
+      {
+        "from": "shared/machine-v1/diagnostics/overview.yaml",
+        "to": "shared/machine-v1/connection/console.yaml",
+        "action": "back",
+        "node_ids": [
+          "n29"
+        ],
+        "source": "examples/shared-screens/machine-v1/diagnostics/overview.yaml",
+        "source_sha256": "601480596f767b26d2f3aee83e8fbdffc9864ed33af22d721ee15721983093a5",
+        "target_source": "examples/shared-screens/machine-v1/connection/console.yaml",
+        "target_sha256": "5ca2037dd88eb7289ea67c0daa32145ad13aee005203fde42227bdd275b481b0",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "shared/machine-v1/connection/console.yaml",
+        "to": "settings.yaml",
+        "action": "back",
+        "node_ids": [
+          "n13"
+        ],
+        "source": "examples/shared-screens/machine-v1/connection/console.yaml",
+        "source_sha256": "5ca2037dd88eb7289ea67c0daa32145ad13aee005203fde42227bdd275b481b0",
+        "target_source": "examples/interface-sets/prusa/settings.yaml",
+        "target_sha256": "b85eaa3da46e93857cecac5bce16132bc64b8a8b8ea6d33eb22f9352d277601f",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "settings.yaml",
+        "to": "home.yaml",
+        "action": "back",
+        "node_ids": [
+          "n25"
+        ],
+        "source": "examples/interface-sets/prusa/settings.yaml",
+        "source_sha256": "b85eaa3da46e93857cecac5bce16132bc64b8a8b8ea6d33eb22f9352d277601f",
+        "target_source": "examples/interface-sets/prusa/home.yaml",
+        "target_sha256": "668d96b794efbde7d4f5687c2b5ba9f11426e0e030e57903b7599a8cb1830aec",
+        "param": null,
+        "label": "Back"
+      }
+    ]
+  }
+]

@@ -25,6 +25,157 @@ kind: network_status
 
 This is a node fragment. Put it in a screen's `root` or in the `children` of a container or another library component. Library props are written directly on the node next to `kind`.
 
+## Screenshots
+
+7 pictures of the real web renderer, each with the YAML it was made from. They show the `network_status` component with different settings, themes, panel shapes and neighbours.
+
+{% endraw %}
+<div class="shot-list">
+<section class="shot" id="shot-sizes">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/network_status/sizes.png' | relative_url }}" alt="The two sizes: Small fits a dense status row and medium is the default for a panel. Both show the same lamp, the word and the address line under it." loading="lazy" width="508" height="288"><figcaption>light theme, 420 x 200 panel</figcaption></figure>
+<div class="shot-code"><h3>The two sizes</h3><p>Small fits a dense status row and medium is the default for a panel. Both show the same lamp, the word and the address line under it.</p><pre><code class="language-yaml">content:
+  - id: ns_small
+    kind: network_status
+    size: small
+    label: Machine link
+    link: connected
+    address: "192.168.1.20"
+    a11y: {label: Small machine link}
+  - id: ns_medium
+    kind: network_status
+    size: medium
+    label: Machine link
+    link: connected
+    address: "192.168.1.20"
+    a11y: {label: Medium machine link}</code></pre></div>
+</section>
+<section class="shot" id="shot-link_states">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/network_status/link_states.png' | relative_url }}" alt="Every link state on the cyberpunk theme: Connected shows a green lamp, Connecting and Closing show amber, Disconnected and Error show red, and a link with no report shows a hollow ring with Unknown." loading="lazy" width="508" height="488"><figcaption>cyberpunk-dark theme, 420 x 400 panel</figcaption></figure>
+<div class="shot-code"><h3>Every link state on the cyberpunk theme</h3><p>Connected shows a green lamp, Connecting and Closing show amber, Disconnected and Error show red, and a link with no report shows a hollow ring with Unknown.</p><pre><code class="language-yaml">content:
+  - id: ls_connected
+    kind: network_status
+    label: Connected
+    link: connected
+    address: "192.168.1.20"
+    a11y: {label: Connected link}
+  - id: ls_connecting
+    kind: network_status
+    label: Connecting
+    link: connecting
+    address: "192.168.1.20"
+    a11y: {label: Connecting link}
+  - id: ls_closing
+    kind: network_status
+    label: Closing
+    link: closing
+    address: "192.168.1.20"
+    a11y: {label: Closing link}
+  - id: ls_disconnected
+    kind: network_status
+    label: Disconnected
+    link: disconnected
+    a11y: {label: Disconnected link}
+  - id: ls_error
+    kind: network_status
+    label: Error
+    link: error
+    address: "192.168.1.21"
+    a11y: {label: Error link}
+  - id: ls_unknown
+    kind: network_status
+    label: Backup host
+    a11y: {label: Unknown link}</code></pre></div>
+</section>
+<section class="shot" id="shot-round_small">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/network_status/round_small.png' | relative_url }}" alt="Small indicator on a round panel: On a round display the small indicator keeps its lamp, word and address on one block inside the safe square." loading="lazy" width="388" height="388"><figcaption>material-dark theme, 300 x 300 round panel</figcaption></figure>
+<div class="shot-code"><h3>Small indicator on a round panel</h3><p>On a round display the small indicator keeps its lamp, word and address on one block inside the safe square.</p><pre><code class="language-yaml">container: {padding: 20, gap: 8, justify: center}
+content:
+  - id: rd_link
+    kind: network_status
+    size: small
+    label: Link
+    link: connecting
+    address: "10.0.0.5"
+    a11y: {label: Round machine link}</code></pre></div>
+</section>
+<section class="shot" id="shot-panel_context">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/network_status/panel_context.png' | relative_url }}" alt="Two links in a status panel: Two indicators sit in a tonal panel under a heading, so the operator sees the primary machine link and a backup host at once." loading="lazy" width="478" height="728"><figcaption>blueprint-dark theme, 390 x 640 panel</figcaption></figure>
+<div class="shot-code"><h3>Two links in a status panel</h3><p>Two indicators sit in a tonal panel under a heading, so the operator sees the primary machine link and a backup host at once.</p><pre><code class="language-yaml">content:
+  - id: ctx_heading
+    kind: heading
+    text: Connections
+    a11y: {label: Connections heading}
+  - id: ctx_panel
+    kind: panel
+    variant: tonal
+    padding: small
+    gap: medium
+    children:
+      - id: ctx_machine
+        kind: network_status
+        size: medium
+        label: Smoothieboard
+        link: connected
+        address: "192.168.1.20"
+        a11y: {label: Smoothieboard link}
+      - id: ctx_backup
+        kind: network_status
+        size: medium
+        label: Backup host
+        link: disconnected
+        address: "192.168.1.21"
+        a11y: {label: Backup host link}
+      - id: ctx_chip
+        kind: chip
+        text: Serial fallback
+        tone: warning
+        variant: outlined
+        size: small</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/network_status/small_viewport.png' | relative_url }}" alt="Small indicator on a small strip: In a narrow strip the small size keeps the lamp, the word and the address on one row of text lines without clipping." loading="lazy" width="268" height="184"><figcaption>cyberpunk-dark theme, 180 x 96 panel</figcaption></figure>
+<div class="shot-code"><h3>Small indicator on a small strip</h3><p>In a narrow strip the small size keeps the lamp, the word and the address on one row of text lines without clipping.</p><pre><code class="language-yaml">container: {padding: 6, gap: 4, justify: center}
+content:
+  - id: sv_link
+    kind: network_status
+    size: small
+    label: Machine
+    link: connected
+    address: "192.168.1.20"
+    a11y: {label: Strip machine link}</code></pre></div>
+</section>
+<section class="shot" id="shot-no_address">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/network_status/no_address.png' | relative_url }}" alt="Without an address line: With no address the detail line is hidden, so only the lamp, the name and the status word show. The status stays readable on the light theme." loading="lazy" width="388" height="208"><figcaption>light theme, 300 x 120 panel</figcaption></figure>
+<div class="shot-code"><h3>Without an address line</h3><p>With no address the detail line is hidden, so only the lamp, the name and the status word show. The status stays readable on the light theme.</p><pre><code class="language-yaml">container: {padding: 12, gap: 8, justify: center}
+content:
+  - id: na_link
+    kind: network_status
+    size: medium
+    label: USB serial
+    link: connecting
+    a11y: {label: Serial link without address}</code></pre></div>
+</section>
+<section class="shot" id="shot-long_address">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/network_status/long_address.png' | relative_url }}" alt="Long host name and label on a portrait phone: A long label and a long host name stay inside the panel. The status word keeps its place at the right and the address line wraps inside the width." loading="lazy" width="448" height="508"><figcaption>material-dark theme, 360 x 420 panel</figcaption></figure>
+<div class="shot-code"><h3>Long host name and label on a portrait phone</h3><p>A long label and a long host name stay inside the panel. The status word keeps its place at the right and the address line wraps inside the width.</p><pre><code class="language-yaml">container: {padding: 16, gap: 12}
+content:
+  - id: lh_link
+    kind: network_status
+    size: medium
+    label: Main controller
+    link: error
+    address: smoothieboard-factory-line-3.lan.example
+    a11y: {label: Long host machine link}
+  - id: lh_back
+    kind: network_status
+    size: medium
+    label: Backup
+    link: unknown
+    a11y: {label: Backup link unknown}</code></pre></div>
+</section>
+</div>
+{% raw %}
+
 ## Props
 
 | Prop | Type | Default | Bindable | Description |

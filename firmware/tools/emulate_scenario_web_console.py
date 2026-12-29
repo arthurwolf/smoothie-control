@@ -5,6 +5,7 @@ import hashlib
 import http.client
 from pathlib import Path
 import socket
+import zlib
 from urllib.parse import quote
 
 
@@ -60,6 +61,14 @@ def run(ctx, _argument):
     require(page == expected_page, "The live console page did not match the reviewed firmware payload")
     require(headers.get_content_type() == "text/html" and headers.get_content_charset() == "utf-8",
             "The live console page did not declare UTF-8 HTML")
+    headers, compressed = request("GET", "/", 200, headers={"Accept-Encoding": "gzip, deflate"})
+    require(headers.get("Content-Encoding") == "deflate" and headers.get("Vary") == "Accept-Encoding",
+            "The console did not negotiate HTTP deflate")
+    require(len(compressed) < len(page) and zlib.decompress(compressed) == expected_page,
+            "The compressed console did not restore the authored page")
+    headers, plain = request("GET", "/", 200, headers={"Accept-Encoding": "deflate;q=0, *;q=1"})
+    require(not headers.get("Content-Encoding") and plain == expected_page, "The console ignored a deflate refusal")
+    request("GET", "/", 406, headers={"Accept-Encoding": "identity;q=0, deflate;q=0"})
     request("GET", "/favicon.ico", 204)
     request("POST", "/api/cmd", 400, body=b"")
 
@@ -78,7 +87,10 @@ def run(ctx, _argument):
     headers, body = request("GET", file_url + "&dl=1", 200)
     require(body == payload and headers.get("Content-Length") == str(len(payload)),
             "Full file download changed the contents or length")
+    stamp = headers.get("X-SC-Stamp")
+    require(bool(stamp), "Download did not report the volume and modification stamp")
     headers, body = request("GET", file_url, 206, headers={"Range": "bytes=3-9"})
+    require(headers.get("X-SC-Stamp") == stamp, "Unchanged range returned a different stamp")
     require(body == payload[3:10] and headers.get("Content-Range") == f"bytes 3-9/{len(payload)}",
             "Partial file download returned the wrong range")
     request("GET", file_url, 416, headers={"Range": "bytes=300-"})
@@ -86,5 +98,6 @@ def run(ctx, _argument):
     request("GET", file_url, 404)
     require(not (ctx.sd_root / fixture_name).exists(), "Removed fixture is still present on virtual SD")
     ctx.event("web_console_http_qualified", page_sha256=hashlib.sha256(page).hexdigest(),
+              plain_bytes=len(page), compressed_bytes=len(compressed),
               upload_bytes=len(payload), download_bytes=len(payload), range_bytes=7, hardware=False)
     return ctx.client

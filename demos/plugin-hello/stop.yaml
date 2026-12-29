@@ -1,0 +1,28 @@
+# --- screen notes ---
+# description: "The plugin demo has no machine controls."
+# paths:
+#   - "Plugin test > [Choose interface] Choose interface > [Stop…] Stop unavailable"
+#   - "Plugin test > [Choose interface] Choose interface > [Screen storage] Screen storage > [Stop…] Stop unavailable"
+# --- end screen notes ---
+schema_version: "0.1"
+id: plugin-stop-unavailable
+title: "Stop unavailable"
+root:
+  kind: container
+  id: root
+  layout: {direction: column, width: {percent: 100}, height: {percent: 100}, overflow: scroll}
+  style: {background: background}
+  children:
+    - kind: empty_state
+      id: plugin_stop
+      size: small
+      tone: warning
+      title: "No stop sent"
+      description: "This plugin demo has no machine controls."
+      action_text: Back
+      layout: {grow: 1, shrink: 0}
+      events:
+        action:
+          - {kind: back}
+extensions:
+  smoothie:button-fit: "page"

@@ -358,6 +358,14 @@ void frame_admission_refuses_unbounded_geometry() {
         RenderNode node; node.id=id; home.nodes.push_back(node);
     }
     CHECK(fa::alarm_overlay(home)); CHECK(fa::current_screen_owner(home, snapshot));
+    home.nodes.insert(home.nodes.begin()+3, RenderNode(home.nodes[3]));
+    CHECK(!fa::alarm_overlay(home));
+    home.nodes[3].id="~home.axis.C";
+    CHECK(fa::alarm_overlay(home));
+    home.nodes[3].id="~home.axis.";
+    CHECK(!fa::alarm_overlay(home));
+    home.nodes[3].id="~home.axis.XX";
+    CHECK(!fa::alarm_overlay(home));
     home.nodes[3].id="~home.axis.Q"; CHECK(!fa::alarm_overlay(home)); CHECK(!fa::current_screen_owner(home, snapshot));
 
 }
@@ -367,6 +375,13 @@ void dirty_bands_follow_regions_and_text_ink() {
     using Boxes = std::vector<db::Box>;
     auto same = [](const db::Box &a, const db::Box &b) { return a.x1 == b.x1 && a.y1 == b.y1 && a.x2 == b.x2 && a.y2 == b.y2; };
     const std::vector<Rect> region{{100, 100, 28, 14}};
+    db::Band single(region.front(), 360, 360, false);
+    single.include({20, 100, 200, 110}); // old text
+    single.include({1, 100, 30, 110});   // new text outside original padding
+    CHECK(same(single.area(), {20, 98, 200, 115}));
+    single.include({99, 104, 400, 114});
+    CHECK(same(single.area(), {20, 98, 359, 115}));
+    CHECK(db::Band({400, 400, 10, 10}, 360, 360, false).area().empty());
     const auto narrow = db::bands(region, 360, 360, {}, false);
     CHECK(narrow.size() == 1 && same(narrow[0], {98, 98, 129, 115}));
     const auto wide = db::bands(region, 360, 360, {}, true);

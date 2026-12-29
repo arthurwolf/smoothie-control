@@ -37,6 +37,17 @@ export function effective_capabilities(profile: MachineProfile): Readonly<Record
   if (resolved.ok) for (const operation of resolved.value.operations) result[operation.capability] = profile.capabilities[operation.capability] === true;
   if (resolved.ok) {
     result.home = result.home === true && Object.keys(profile.axis_map).length > 0 && profile.capabilities['protocol.grbl_mode'] !== undefined;
+    if (result.probe_search && profile.firmware_generation === 'v2') {
+      for (const [id,letter] of Object.entries(profile.axis_map)) {
+        const bounds = profile.axis_limits?.[id];
+        const key = 'probe_search.'+letter;
+        if (!/^[XYZ]$/.test(letter) || profile.units[id] !== 'mm' || !profile.capabilities[key] ||
+            bounds?.min === undefined || bounds.max === undefined || bounds.min >= bounds.max ||
+            !(Number(bounds.max_feed_rate) > 0)) continue;
+        result[key] = true;
+        if (letter === 'Z' && profile.capabilities['probe_sample.Z']) result['probe_sample.Z'] = true;
+      }
+    }
     const rotary = profile.capabilities['jog.rotary'] === true && Object.entries(profile.axis_map).some(([id,letter])=>{
       const bounds = profile.axis_limits?.[id];
       return /^[ABC]$/.test(letter) && profile.units[id] === 'degree' &&
@@ -48,6 +59,7 @@ export function effective_capabilities(profile: MachineProfile): Readonly<Record
     if ('jog.rotary' in profile.capabilities) result['jog.rotary'] = result.jog && rotary;
     result.set_output = result.set_output === true && (profile.output_map ?? []).some(output=>output_dialect(profile,output) !== undefined);
     if (profile.firmware_generation === 'v2' && profile.capabilities['protocol.grbl_mode'] !== false) result['job.list'] = false;
+    if (profile.firmware_generation !== 'v2' || !result['job.list']) result['job.move'] = result['job.delete'] = false;
     // Sub-capabilities exist only when the host declared them, and never without their parent operation.
     for (const key of ['override.feed','override.speed','override.flow']) if (key in profile.capabilities) result[key] = result.override === true && profile.capabilities[key] === true;
     if ('babystep.during_job' in profile.capabilities) result['babystep.during_job'] = result.babystep === true && profile.capabilities['babystep.during_job'] === true;

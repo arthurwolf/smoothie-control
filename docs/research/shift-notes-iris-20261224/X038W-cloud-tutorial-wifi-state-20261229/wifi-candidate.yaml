@@ -1,0 +1,78 @@
+schema_version: "0.1"
+id: settings_wifi
+title: Wi-Fi example
+root:
+  id: page
+  kind: container
+  layout: {direction: column, padding: 8, gap: 6}
+  children:
+    - id: wifi_viewport
+      kind: container
+      layout: {direction: column, height: 0, grow: 1, min_height: 0, gap: 6, overflow: scroll}
+      children:
+        - id: state
+          kind: text
+          text: Wi-Fi is off
+          layout: {shrink: 0}
+          bindings: {text: '(network.state ?? "unknown") == "connected" ? ((network.ssid ?? "") == "" ? "Connected · network name unavailable" : concat("Connected to ", network.ssid)) : (network.state ?? "unknown") == "connecting" ? "Connecting..." : (network.state ?? "unknown") == "failed" ? ((network.error ?? "") == "" ? "Connection failed" : concat("Failed: ", network.error)) : (network.state ?? "unknown") == "no_credentials" ? "Choose a network" : (network.state ?? "unknown") == "disconnected" ? "Disconnected" : (network.state ?? "unknown") == "off" ? "Wi-Fi is off" : "Wi-Fi state unknown"'}
+        - id: entry_row
+          kind: container
+          layout: {direction: row, gap: 8, shrink: 0, wrap: true}
+          children:
+            - id: ssid
+              kind: text_input
+              placeholder: SSID
+              max_length: 32
+              charset: ssid
+              layout: {height: 44, grow: 1, basis: 104}
+              bindings: {value: 'settings.wifi.ssid ?? ""'}
+              a11y: {label: Network name}
+              events:
+                change:
+                  - {kind: set_setting, key: wifi.ssid, value_expr: screen.draft_ssid}
+            - id: password
+              kind: text_input
+              placeholder: Password
+              max_length: 63
+              charset: password
+              secret: true
+              layout: {height: 44, grow: 1, basis: 104}
+              bindings: {value: 'settings.wifi.password ?? ""'}
+              a11y: {label: Password}
+              events:
+                change:
+                  - {kind: set_setting, key: wifi.password, value_expr: screen.draft_password}
+        - id: action_row
+          kind: container
+          layout: {direction: row, gap: 8, shrink: 0, wrap: true}
+          children:
+            - id: enabled
+              kind: button
+              text: Wi-Fi
+              layout: {height: 44, grow: 1, basis: 104}
+              bindings: {text: '(settings.wifi.enabled ?? false) ? "Wi-Fi: on" : "Wi-Fi: off"'}
+              a11y: {label: Wi-Fi on or off}
+              events:
+                activate:
+                  - {kind: set_setting, key: wifi.enabled, value_expr: '!(settings.wifi.enabled ?? false)'}
+            - id: scan
+              kind: button
+              text: Scan
+              layout: {height: 44, grow: 1, basis: 104}
+              bindings: {text: '(network.scanning ?? false) ? "Scanning…" : "Scan"'}
+              enabled_when: '(settings.wifi.enabled ?? false) && !(network.scanning ?? false)'
+              a11y: {label: Scan for networks}
+              events:
+                activate:
+                  - {kind: set_setting, key: network.scan, value: true}
+        - id: details
+          kind: text
+          text: "Address: -"
+          bindings: {text: 'concat("Address: ", network.ip ?? "-", "   Internet: ", network.internet ?? "unknown")'}
+    - id: back
+      kind: button
+      text: Back
+      layout: {height: 44, shrink: 0}
+      events:
+        activate:
+          - {kind: back}

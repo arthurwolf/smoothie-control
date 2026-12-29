@@ -59,6 +59,9 @@ Result<void> validate_config(const MachineConfig& config){
  for(const auto& limit:ceilings)if(limit.first&&(*limit.first==0||*limit.first>limit.second))return Result<void>::failure(error("invalid_profile","Machine resource ceiling invalid"));
  for(const auto& interval:{config.telemetry_policy.idle_poll_interval_ms,config.telemetry_policy.running_poll_interval_ms})if(interval&&*interval>9007199254740991ULL)return Result<void>::failure(error("invalid_profile","Polling cadence exceeds safe clock range"));
  for(const auto& unit:p.units)if(unit.first.size()>64||unit.second.size()>32)return Result<void>::failure(error("invalid_profile","Units map exceeds bounds"));
+ if(capability(p,"query.firmware_identity.require_match")&&
+    (!capability(p,"query.firmware_identity")||!p.firmware_version||p.firmware_version->empty()))
+  return Result<void>::failure(error("invalid_profile","Firmware pin requires a version and identity query"));
  if(p.firmware_version&&p.firmware_version->size()>128)return Result<void>::failure(error("invalid_profile","Firmware version exceeds bound"));
  if(p.transport.kind==TransportConfig::Kind::serial){if(p.transport.port_id&&(p.transport.port_id->size()>256||std::any_of(p.transport.port_id->begin(),p.transport.port_id->end(),[](unsigned char c){return c<32;})))return Result<void>::failure(error("invalid_profile","Serial port identity exceeds bound"));if(p.transport.baud_rate==0||p.transport.baud_rate>4000000)return Result<void>::failure(error("invalid_profile","Explicit valid baud rate required"));}
  else if(!endpoint(p.transport.kind==TransportConfig::Kind::http?p.transport.base_url:p.transport.url,p.transport.kind==TransportConfig::Kind::websocket))return Result<void>::failure(error("invalid_profile","Endpoint must be credential-free with exact transport path"));

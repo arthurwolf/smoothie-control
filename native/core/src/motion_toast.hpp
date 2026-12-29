@@ -117,7 +117,8 @@ public:
   for(const auto& e:entries_){
    const double width=std::min(end-left,double(e.label.size())*9+28);
    double fade=1.0;if(e.finished)fade=1.0-double(now-*e.finished)/double(kFadeMs);
-   if(fade<=0)continue;const double box_opacity=kBoxOpacity*fade,text_opacity=kTextOpacity*fade;
+   if(fade<=0)continue;
+   const double box_opacity=kBoxOpacity*fade,text_opacity=kTextOpacity*fade;
    // Work only with painted positions. A footer or rail can be on any side,
    // translated, or authored by a custom package. Never paint over a control.
    const auto placement=free_slot(frame,{left,top,end-left,base-top},width,height,gap,right,bottom);

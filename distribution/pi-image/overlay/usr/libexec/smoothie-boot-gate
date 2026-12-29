@@ -9,7 +9,7 @@ if [ "${2:-}" != "--boot-default" ] && [ -f /run/smoothie-display-mode/request ]
 fi
 case "$mode" in
     smoothie-control|desktop) ;;
-    *) mode=$(cat /data/boot-default 2>/dev/null) ;;
+    *) mode=$(/usr/bin/smoothie-boot-default --boot-mode) ;;
 esac
 case "$mode" in
     smoothie-control|desktop) ;;

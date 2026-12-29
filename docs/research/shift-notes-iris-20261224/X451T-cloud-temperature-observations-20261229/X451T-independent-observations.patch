@@ -1,0 +1,424 @@
+--- a/examples/interface-sets/universal-small/temperature.yaml
++++ b/examples/interface-sets/universal-small/temperature.yaml
+@@ -96,31 +96,7 @@
+             (machine.interface_profile.extruder == true)
+           asset: "shared/icons/flame.png"
+           bindings:
+-            text: >-
+-              (at(machine.temperatures, machine.interface_profile.hotend_output
+-              ?? "").validity == "known" && at(machine.temperatures,
+-              machine.interface_profile.hotend_output ?? "").unit == "celsius"
+-              && at(machine.temperatures,
+-              machine.interface_profile.hotend_output ?? "").value != null &&
+-              at(machine.targets, machine.interface_profile.hotend_output ??
+-              "").validity == "known" && at(machine.targets,
+-              machine.interface_profile.hotend_output ?? "").unit == "celsius"
+-              && at(machine.targets, machine.interface_profile.hotend_output ??
+-              "").value != null) ?? false ? concat("Hotend ",
+-              text(at(machine.temperatures,
+-              machine.interface_profile.hotend_output ?? "").value), " → ",
+-              text(at(machine.targets, machine.interface_profile.hotend_output
+-              ?? "").value), " °C") : (at(machine.temperatures,
+-              machine.interface_profile.hotend_output ?? "").validity == "known"
+-              && at(machine.temperatures,
+-              machine.interface_profile.hotend_output ?? "").unit == "celsius"
+-              && at(machine.temperatures,
+-              machine.interface_profile.hotend_output ?? "").value != null) ??
+-              false ? concat("Hotend ", text(at(machine.temperatures,
+-              machine.interface_profile.hotend_output ?? "").value), " °C") :
+-              (at(machine.temperatures, machine.interface_profile.hotend_output
+-              ?? "").validity ?? "") == "stale" ? "Hotend · stale" : "Hotend ·
+-              no data"
++            text: '(machine.interface_profile.hotend_output ?? "") == "" ? "Hotend · unmapped" : (((at(machine.temperatures, machine.interface_profile.hotend_output ?? "").validity ?? "") == "known" && (at(machine.temperatures, machine.interface_profile.hotend_output ?? "").unit ?? "") == "celsius" && (at(machine.temperatures, machine.interface_profile.hotend_output ?? "").value ?? null) != null) && ((at(machine.targets, machine.interface_profile.hotend_output ?? "").validity ?? "") == "known" && (at(machine.targets, machine.interface_profile.hotend_output ?? "").unit ?? "") == "celsius" && (at(machine.targets, machine.interface_profile.hotend_output ?? "").value ?? null) != null) ? concat("Hotend ", text(at(machine.temperatures, machine.interface_profile.hotend_output ?? "").value), " → ", text(at(machine.targets, machine.interface_profile.hotend_output ?? "").value), " °C") : concat("Hotend ", (((at(machine.temperatures, machine.interface_profile.hotend_output ?? "").validity ?? "") == "known" && (at(machine.temperatures, machine.interface_profile.hotend_output ?? "").unit ?? "") == "celsius" && (at(machine.temperatures, machine.interface_profile.hotend_output ?? "").value ?? null) != null) ? concat(text(at(machine.temperatures, machine.interface_profile.hotend_output ?? "").value), " °C") : ((at(machine.temperatures, machine.interface_profile.hotend_output ?? "").validity ?? "") == "stale" ? "stale" : ((at(machine.temperatures, machine.interface_profile.hotend_output ?? "").validity ?? "") == "known" && (at(machine.temperatures, machine.interface_profile.hotend_output ?? "").unit ?? "") != "celsius" ? "unit unknown" : "no data"))), " · target ", (((at(machine.targets, machine.interface_profile.hotend_output ?? "").validity ?? "") == "known" && (at(machine.targets, machine.interface_profile.hotend_output ?? "").unit ?? "") == "celsius" && (at(machine.targets, machine.interface_profile.hotend_output ?? "").value ?? null) != null) ? concat(text(at(machine.targets, machine.interface_profile.hotend_output ?? "").value), " °C") : ((at(machine.targets, machine.interface_profile.hotend_output ?? "").validity ?? "") == "stale" ? "stale" : ((at(machine.targets, machine.interface_profile.hotend_output ?? "").validity ?? "") == "known" && (at(machine.targets, machine.interface_profile.hotend_output ?? "").unit ?? "") != "celsius" ? "unit unknown" : "no data")))))'
+           id: "n6"
+           text_align: "center"
+         -
+@@ -153,29 +129,7 @@
+             (machine.interface_profile.heated_bed == true)
+           asset: "shared/icons/bed.png"
+           bindings:
+-            text: >-
+-              (at(machine.temperatures, machine.interface_profile.bed_output ??
+-              "").validity == "known" && at(machine.temperatures,
+-              machine.interface_profile.bed_output ?? "").unit == "celsius" &&
+-              at(machine.temperatures, machine.interface_profile.bed_output ??
+-              "").value != null && at(machine.targets,
+-              machine.interface_profile.bed_output ?? "").validity == "known" &&
+-              at(machine.targets, machine.interface_profile.bed_output ??
+-              "").unit == "celsius" && at(machine.targets,
+-              machine.interface_profile.bed_output ?? "").value != null) ??
+-              false ? concat("Heated bed ", text(at(machine.temperatures,
+-              machine.interface_profile.bed_output ?? "").value), " → ",
+-              text(at(machine.targets, machine.interface_profile.bed_output ??
+-              "").value), " °C") : (at(machine.temperatures,
+-              machine.interface_profile.bed_output ?? "").validity == "known" &&
+-              at(machine.temperatures, machine.interface_profile.bed_output ??
+-              "").unit == "celsius" && at(machine.temperatures,
+-              machine.interface_profile.bed_output ?? "").value != null) ??
+-              false ? concat("Heated bed ", text(at(machine.temperatures,
+-              machine.interface_profile.bed_output ?? "").value), " °C") :
+-              (at(machine.temperatures, machine.interface_profile.bed_output ??
+-              "").validity ?? "") == "stale" ? "Heated bed · stale" : "Heated
+-              bed · no data"
++            text: '(machine.interface_profile.bed_output ?? "") == "" ? "Heated bed · unmapped" : (((at(machine.temperatures, machine.interface_profile.bed_output ?? "").validity ?? "") == "known" && (at(machine.temperatures, machine.interface_profile.bed_output ?? "").unit ?? "") == "celsius" && (at(machine.temperatures, machine.interface_profile.bed_output ?? "").value ?? null) != null) && ((at(machine.targets, machine.interface_profile.bed_output ?? "").validity ?? "") == "known" && (at(machine.targets, machine.interface_profile.bed_output ?? "").unit ?? "") == "celsius" && (at(machine.targets, machine.interface_profile.bed_output ?? "").value ?? null) != null) ? concat("Heated bed ", text(at(machine.temperatures, machine.interface_profile.bed_output ?? "").value), " → ", text(at(machine.targets, machine.interface_profile.bed_output ?? "").value), " °C") : concat("Heated bed ", (((at(machine.temperatures, machine.interface_profile.bed_output ?? "").validity ?? "") == "known" && (at(machine.temperatures, machine.interface_profile.bed_output ?? "").unit ?? "") == "celsius" && (at(machine.temperatures, machine.interface_profile.bed_output ?? "").value ?? null) != null) ? concat(text(at(machine.temperatures, machine.interface_profile.bed_output ?? "").value), " °C") : ((at(machine.temperatures, machine.interface_profile.bed_output ?? "").validity ?? "") == "stale" ? "stale" : ((at(machine.temperatures, machine.interface_profile.bed_output ?? "").validity ?? "") == "known" && (at(machine.temperatures, machine.interface_profile.bed_output ?? "").unit ?? "") != "celsius" ? "unit unknown" : "no data"))), " · target ", (((at(machine.targets, machine.interface_profile.bed_output ?? "").validity ?? "") == "known" && (at(machine.targets, machine.interface_profile.bed_output ?? "").unit ?? "") == "celsius" && (at(machine.targets, machine.interface_profile.bed_output ?? "").value ?? null) != null) ? concat(text(at(machine.targets, machine.interface_profile.bed_output ?? "").value), " °C") : ((at(machine.targets, machine.interface_profile.bed_output ?? "").validity ?? "") == "stale" ? "stale" : ((at(machine.targets, machine.interface_profile.bed_output ?? "").validity ?? "") == "known" && (at(machine.targets, machine.interface_profile.bed_output ?? "").unit ?? "") != "celsius" ? "unit unknown" : "no data")))))'
+           id: "n7"
+           text_align: "center"
+         -
+@@ -370,36 +324,7 @@
+                     (machine.interface_profile.extruder == true)
+                   asset: "shared/icons/flame.png"
+                   bindings:
+-                    text: >-
+-                      (at(machine.temperatures,
+-                      machine.interface_profile.hotend_output ?? "").validity ==
+-                      "known" && at(machine.temperatures,
+-                      machine.interface_profile.hotend_output ?? "").unit ==
+-                      "celsius" && at(machine.temperatures,
+-                      machine.interface_profile.hotend_output ?? "").value !=
+-                      null && at(machine.targets,
+-                      machine.interface_profile.hotend_output ?? "").validity ==
+-                      "known" && at(machine.targets,
+-                      machine.interface_profile.hotend_output ?? "").unit ==
+-                      "celsius" && at(machine.targets,
+-                      machine.interface_profile.hotend_output ?? "").value !=
+-                      null) ?? false ? concat("Hotend ",
+-                      text(at(machine.temperatures,
+-                      machine.interface_profile.hotend_output ?? "").value), " →
+-                      ", text(at(machine.targets,
+-                      machine.interface_profile.hotend_output ?? "").value), "
+-                      °C") : (at(machine.temperatures,
+-                      machine.interface_profile.hotend_output ?? "").validity ==
+-                      "known" && at(machine.temperatures,
+-                      machine.interface_profile.hotend_output ?? "").unit ==
+-                      "celsius" && at(machine.temperatures,
+-                      machine.interface_profile.hotend_output ?? "").value !=
+-                      null) ?? false ? concat("Hotend ",
+-                      text(at(machine.temperatures,
+-                      machine.interface_profile.hotend_output ?? "").value), "
+-                      °C") : (at(machine.temperatures,
+-                      machine.interface_profile.hotend_output ?? "").validity ??
+-                      "") == "stale" ? "Hotend · stale" : "Hotend · no data"
++                    text: '(machine.interface_profile.hotend_output ?? "") == "" ? "Hotend · unmapped" : (((at(machine.temperatures, machine.interface_profile.hotend_output ?? "").validity ?? "") == "known" && (at(machine.temperatures, machine.interface_profile.hotend_output ?? "").unit ?? "") == "celsius" && (at(machine.temperatures, machine.interface_profile.hotend_output ?? "").value ?? null) != null) && ((at(machine.targets, machine.interface_profile.hotend_output ?? "").validity ?? "") == "known" && (at(machine.targets, machine.interface_profile.hotend_output ?? "").unit ?? "") == "celsius" && (at(machine.targets, machine.interface_profile.hotend_output ?? "").value ?? null) != null) ? concat("Hotend ", text(at(machine.temperatures, machine.interface_profile.hotend_output ?? "").value), " → ", text(at(machine.targets, machine.interface_profile.hotend_output ?? "").value), " °C") : concat("Hotend ", (((at(machine.temperatures, machine.interface_profile.hotend_output ?? "").validity ?? "") == "known" && (at(machine.temperatures, machine.interface_profile.hotend_output ?? "").unit ?? "") == "celsius" && (at(machine.temperatures, machine.interface_profile.hotend_output ?? "").value ?? null) != null) ? concat(text(at(machine.temperatures, machine.interface_profile.hotend_output ?? "").value), " °C") : ((at(machine.temperatures, machine.interface_profile.hotend_output ?? "").validity ?? "") == "stale" ? "stale" : ((at(machine.temperatures, machine.interface_profile.hotend_output ?? "").validity ?? "") == "known" && (at(machine.temperatures, machine.interface_profile.hotend_output ?? "").unit ?? "") != "celsius" ? "unit unknown" : "no data"))), " · target ", (((at(machine.targets, machine.interface_profile.hotend_output ?? "").validity ?? "") == "known" && (at(machine.targets, machine.interface_profile.hotend_output ?? "").unit ?? "") == "celsius" && (at(machine.targets, machine.interface_profile.hotend_output ?? "").value ?? null) != null) ? concat(text(at(machine.targets, machine.interface_profile.hotend_output ?? "").value), " °C") : ((at(machine.targets, machine.interface_profile.hotend_output ?? "").validity ?? "") == "stale" ? "stale" : ((at(machine.targets, machine.interface_profile.hotend_output ?? "").validity ?? "") == "known" && (at(machine.targets, machine.interface_profile.hotend_output ?? "").unit ?? "") != "celsius" ? "unit unknown" : "no data")))))'
+                   id: "n6"
+                   wrap: "none"
+                   max_lines: 1
+@@ -436,37 +361,7 @@
+                     (machine.interface_profile.heated_bed == true)
+                   asset: "shared/icons/bed.png"
+                   bindings:
+-                    text: >-
+-                      (at(machine.temperatures,
+-                      machine.interface_profile.bed_output ?? "").validity ==
+-                      "known" && at(machine.temperatures,
+-                      machine.interface_profile.bed_output ?? "").unit ==
+-                      "celsius" && at(machine.temperatures,
+-                      machine.interface_profile.bed_output ?? "").value != null
+-                      && at(machine.targets,
+-                      machine.interface_profile.bed_output ?? "").validity ==
+-                      "known" && at(machine.targets,
+-                      machine.interface_profile.bed_output ?? "").unit ==
+-                      "celsius" && at(machine.targets,
+-                      machine.interface_profile.bed_output ?? "").value != null)
+-                      ?? false ? concat("Heated bed ",
+-                      text(at(machine.temperatures,
+-                      machine.interface_profile.bed_output ?? "").value), " → ",
+-                      text(at(machine.targets,
+-                      machine.interface_profile.bed_output ?? "").value), " °C")
+-                      : (at(machine.temperatures,
+-                      machine.interface_profile.bed_output ?? "").validity ==
+-                      "known" && at(machine.temperatures,
+-                      machine.interface_profile.bed_output ?? "").unit ==
+-                      "celsius" && at(machine.temperatures,
+-                      machine.interface_profile.bed_output ?? "").value != null)
+-                      ?? false ? concat("Heated bed ",
+-                      text(at(machine.temperatures,
+-                      machine.interface_profile.bed_output ?? "").value), " °C")
+-                      : (at(machine.temperatures,
+-                      machine.interface_profile.bed_output ?? "").validity ??
+-                      "") == "stale" ? "Heated bed · stale" : "Heated bed · no
+-                      data"
++                    text: '(machine.interface_profile.bed_output ?? "") == "" ? "Heated bed · unmapped" : (((at(machine.temperatures, machine.interface_profile.bed_output ?? "").validity ?? "") == "known" && (at(machine.temperatures, machine.interface_profile.bed_output ?? "").unit ?? "") == "celsius" && (at(machine.temperatures, machine.interface_profile.bed_output ?? "").value ?? null) != null) && ((at(machine.targets, machine.interface_profile.bed_output ?? "").validity ?? "") == "known" && (at(machine.targets, machine.interface_profile.bed_output ?? "").unit ?? "") == "celsius" && (at(machine.targets, machine.interface_profile.bed_output ?? "").value ?? null) != null) ? concat("Heated bed ", text(at(machine.temperatures, machine.interface_profile.bed_output ?? "").value), " → ", text(at(machine.targets, machine.interface_profile.bed_output ?? "").value), " °C") : concat("Heated bed ", (((at(machine.temperatures, machine.interface_profile.bed_output ?? "").validity ?? "") == "known" && (at(machine.temperatures, machine.interface_profile.bed_output ?? "").unit ?? "") == "celsius" && (at(machine.temperatures, machine.interface_profile.bed_output ?? "").value ?? null) != null) ? concat(text(at(machine.temperatures, machine.interface_profile.bed_output ?? "").value), " °C") : ((at(machine.temperatures, machine.interface_profile.bed_output ?? "").validity ?? "") == "stale" ? "stale" : ((at(machine.temperatures, machine.interface_profile.bed_output ?? "").validity ?? "") == "known" && (at(machine.temperatures, machine.interface_profile.bed_output ?? "").unit ?? "") != "celsius" ? "unit unknown" : "no data"))), " · target ", (((at(machine.targets, machine.interface_profile.bed_output ?? "").validity ?? "") == "known" && (at(machine.targets, machine.interface_profile.bed_output ?? "").unit ?? "") == "celsius" && (at(machine.targets, machine.interface_profile.bed_output ?? "").value ?? null) != null) ? concat(text(at(machine.targets, machine.interface_profile.bed_output ?? "").value), " °C") : ((at(machine.targets, machine.interface_profile.bed_output ?? "").validity ?? "") == "stale" ? "stale" : ((at(machine.targets, machine.interface_profile.bed_output ?? "").validity ?? "") == "known" && (at(machine.targets, machine.interface_profile.bed_output ?? "").unit ?? "") != "celsius" ? "unit unknown" : "no data")))))'
+                   id: "n7"
+                   wrap: "none"
+                   max_lines: 1
+@@ -693,33 +588,7 @@
+                 (machine.interface_profile.extruder == true)
+               asset: "shared/icons/flame.png"
+               bindings:
+-                text: >-
+-                  (at(machine.temperatures,
+-                  machine.interface_profile.hotend_output ?? "").validity ==
+-                  "known" && at(machine.temperatures,
+-                  machine.interface_profile.hotend_output ?? "").unit ==
+-                  "celsius" && at(machine.temperatures,
+-                  machine.interface_profile.hotend_output ?? "").value != null
+-                  && at(machine.targets, machine.interface_profile.hotend_output
+-                  ?? "").validity == "known" && at(machine.targets,
+-                  machine.interface_profile.hotend_output ?? "").unit ==
+-                  "celsius" && at(machine.targets,
+-                  machine.interface_profile.hotend_output ?? "").value != null)
+-                  ?? false ? concat("Hotend ", text(at(machine.temperatures,
+-                  machine.interface_profile.hotend_output ?? "").value), " → ",
+-                  text(at(machine.targets,
+-                  machine.interface_profile.hotend_output ?? "").value), " °C")
+-                  : (at(machine.temperatures,
+-                  machine.interface_profile.hotend_output ?? "").validity ==
+-                  "known" && at(machine.temperatures,
+-                  machine.interface_profile.hotend_output ?? "").unit ==
+-                  "celsius" && at(machine.temperatures,
+-                  machine.interface_profile.hotend_output ?? "").value != null)
+-                  ?? false ? concat("Hotend ", text(at(machine.temperatures,
+-                  machine.interface_profile.hotend_output ?? "").value), " °C")
+-                  : (at(machine.temperatures,
+-                  machine.interface_profile.hotend_output ?? "").validity ?? "")
+-                  == "stale" ? "Hotend · stale" : "Hotend · no data"
++                text: '(machine.interface_profile.hotend_output ?? "") == "" ? "Hotend · unmapped" : (((at(machine.temperatures, machine.interface_profile.hotend_output ?? "").validity ?? "") == "known" && (at(machine.temperatures, machine.interface_profile.hotend_output ?? "").unit ?? "") == "celsius" && (at(machine.temperatures, machine.interface_profile.hotend_output ?? "").value ?? null) != null) && ((at(machine.targets, machine.interface_profile.hotend_output ?? "").validity ?? "") == "known" && (at(machine.targets, machine.interface_profile.hotend_output ?? "").unit ?? "") == "celsius" && (at(machine.targets, machine.interface_profile.hotend_output ?? "").value ?? null) != null) ? concat("Hotend ", text(at(machine.temperatures, machine.interface_profile.hotend_output ?? "").value), " → ", text(at(machine.targets, machine.interface_profile.hotend_output ?? "").value), " °C") : concat("Hotend ", (((at(machine.temperatures, machine.interface_profile.hotend_output ?? "").validity ?? "") == "known" && (at(machine.temperatures, machine.interface_profile.hotend_output ?? "").unit ?? "") == "celsius" && (at(machine.temperatures, machine.interface_profile.hotend_output ?? "").value ?? null) != null) ? concat(text(at(machine.temperatures, machine.interface_profile.hotend_output ?? "").value), " °C") : ((at(machine.temperatures, machine.interface_profile.hotend_output ?? "").validity ?? "") == "stale" ? "stale" : ((at(machine.temperatures, machine.interface_profile.hotend_output ?? "").validity ?? "") == "known" && (at(machine.temperatures, machine.interface_profile.hotend_output ?? "").unit ?? "") != "celsius" ? "unit unknown" : "no data"))), " · target ", (((at(machine.targets, machine.interface_profile.hotend_output ?? "").validity ?? "") == "known" && (at(machine.targets, machine.interface_profile.hotend_output ?? "").unit ?? "") == "celsius" && (at(machine.targets, machine.interface_profile.hotend_output ?? "").value ?? null) != null) ? concat(text(at(machine.targets, machine.interface_profile.hotend_output ?? "").value), " °C") : ((at(machine.targets, machine.interface_profile.hotend_output ?? "").validity ?? "") == "stale" ? "stale" : ((at(machine.targets, machine.interface_profile.hotend_output ?? "").validity ?? "") == "known" && (at(machine.targets, machine.interface_profile.hotend_output ?? "").unit ?? "") != "celsius" ? "unit unknown" : "no data")))))'
+               id: "n6"
+               wrap: "none"
+               max_lines: 1
+@@ -755,31 +624,7 @@
+                 (machine.interface_profile.heated_bed == true)
+               asset: "shared/icons/bed.png"
+               bindings:
+-                text: >-
+-                  (at(machine.temperatures, machine.interface_profile.bed_output
+-                  ?? "").validity == "known" && at(machine.temperatures,
+-                  machine.interface_profile.bed_output ?? "").unit == "celsius"
+-                  && at(machine.temperatures,
+-                  machine.interface_profile.bed_output ?? "").value != null &&
+-                  at(machine.targets, machine.interface_profile.bed_output ??
+-                  "").validity == "known" && at(machine.targets,
+-                  machine.interface_profile.bed_output ?? "").unit == "celsius"
+-                  && at(machine.targets, machine.interface_profile.bed_output ??
+-                  "").value != null) ?? false ? concat("Heated bed ",
+-                  text(at(machine.temperatures,
+-                  machine.interface_profile.bed_output ?? "").value), " → ",
+-                  text(at(machine.targets, machine.interface_profile.bed_output
+-                  ?? "").value), " °C") : (at(machine.temperatures,
+-                  machine.interface_profile.bed_output ?? "").validity ==
+-                  "known" && at(machine.temperatures,
+-                  machine.interface_profile.bed_output ?? "").unit == "celsius"
+-                  && at(machine.temperatures,
+-                  machine.interface_profile.bed_output ?? "").value != null) ??
+-                  false ? concat("Heated bed ", text(at(machine.temperatures,
+-                  machine.interface_profile.bed_output ?? "").value), " °C") :
+-                  (at(machine.temperatures, machine.interface_profile.bed_output
+-                  ?? "").validity ?? "") == "stale" ? "Heated bed · stale" :
+-                  "Heated bed · no data"
++                text: '(machine.interface_profile.bed_output ?? "") == "" ? "Heated bed · unmapped" : (((at(machine.temperatures, machine.interface_profile.bed_output ?? "").validity ?? "") == "known" && (at(machine.temperatures, machine.interface_profile.bed_output ?? "").unit ?? "") == "celsius" && (at(machine.temperatures, machine.interface_profile.bed_output ?? "").value ?? null) != null) && ((at(machine.targets, machine.interface_profile.bed_output ?? "").validity ?? "") == "known" && (at(machine.targets, machine.interface_profile.bed_output ?? "").unit ?? "") == "celsius" && (at(machine.targets, machine.interface_profile.bed_output ?? "").value ?? null) != null) ? concat("Heated bed ", text(at(machine.temperatures, machine.interface_profile.bed_output ?? "").value), " → ", text(at(machine.targets, machine.interface_profile.bed_output ?? "").value), " °C") : concat("Heated bed ", (((at(machine.temperatures, machine.interface_profile.bed_output ?? "").validity ?? "") == "known" && (at(machine.temperatures, machine.interface_profile.bed_output ?? "").unit ?? "") == "celsius" && (at(machine.temperatures, machine.interface_profile.bed_output ?? "").value ?? null) != null) ? concat(text(at(machine.temperatures, machine.interface_profile.bed_output ?? "").value), " °C") : ((at(machine.temperatures, machine.interface_profile.bed_output ?? "").validity ?? "") == "stale" ? "stale" : ((at(machine.temperatures, machine.interface_profile.bed_output ?? "").validity ?? "") == "known" && (at(machine.temperatures, machine.interface_profile.bed_output ?? "").unit ?? "") != "celsius" ? "unit unknown" : "no data"))), " · target ", (((at(machine.targets, machine.interface_profile.bed_output ?? "").validity ?? "") == "known" && (at(machine.targets, machine.interface_profile.bed_output ?? "").unit ?? "") == "celsius" && (at(machine.targets, machine.interface_profile.bed_output ?? "").value ?? null) != null) ? concat(text(at(machine.targets, machine.interface_profile.bed_output ?? "").value), " °C") : ((at(machine.targets, machine.interface_profile.bed_output ?? "").validity ?? "") == "stale" ? "stale" : ((at(machine.targets, machine.interface_profile.bed_output ?? "").validity ?? "") == "known" && (at(machine.targets, machine.interface_profile.bed_output ?? "").unit ?? "") != "celsius" ? "unit unknown" : "no data")))))'
+               id: "n7"
+               wrap: "none"
+               max_lines: 1
+@@ -964,33 +809,7 @@
+                 (machine.interface_profile.extruder == true)
+               asset: "shared/icons/flame.png"
+               bindings:
+-                text: >-
+-                  (at(machine.temperatures,
+-                  machine.interface_profile.hotend_output ?? "").validity ==
+-                  "known" && at(machine.temperatures,
+-                  machine.interface_profile.hotend_output ?? "").unit ==
+-                  "celsius" && at(machine.temperatures,
+-                  machine.interface_profile.hotend_output ?? "").value != null
+-                  && at(machine.targets, machine.interface_profile.hotend_output
+-                  ?? "").validity == "known" && at(machine.targets,
+-                  machine.interface_profile.hotend_output ?? "").unit ==
+-                  "celsius" && at(machine.targets,
+-                  machine.interface_profile.hotend_output ?? "").value != null)
+-                  ?? false ? concat("Hotend ", text(at(machine.temperatures,
+-                  machine.interface_profile.hotend_output ?? "").value), " → ",
+-                  text(at(machine.targets,
+-                  machine.interface_profile.hotend_output ?? "").value), " °C")
+-                  : (at(machine.temperatures,
+-                  machine.interface_profile.hotend_output ?? "").validity ==
+-                  "known" && at(machine.temperatures,
+-                  machine.interface_profile.hotend_output ?? "").unit ==
+-                  "celsius" && at(machine.temperatures,
+-                  machine.interface_profile.hotend_output ?? "").value != null)
+-                  ?? false ? concat("Hotend ", text(at(machine.temperatures,
+-                  machine.interface_profile.hotend_output ?? "").value), " °C")
+-                  : (at(machine.temperatures,
+-                  machine.interface_profile.hotend_output ?? "").validity ?? "")
+-                  == "stale" ? "Hotend · stale" : "Hotend · no data"
++                text: '(machine.interface_profile.hotend_output ?? "") == "" ? "Hotend · unmapped" : (((at(machine.temperatures, machine.interface_profile.hotend_output ?? "").validity ?? "") == "known" && (at(machine.temperatures, machine.interface_profile.hotend_output ?? "").unit ?? "") == "celsius" && (at(machine.temperatures, machine.interface_profile.hotend_output ?? "").value ?? null) != null) && ((at(machine.targets, machine.interface_profile.hotend_output ?? "").validity ?? "") == "known" && (at(machine.targets, machine.interface_profile.hotend_output ?? "").unit ?? "") == "celsius" && (at(machine.targets, machine.interface_profile.hotend_output ?? "").value ?? null) != null) ? concat("Hotend ", text(at(machine.temperatures, machine.interface_profile.hotend_output ?? "").value), " → ", text(at(machine.targets, machine.interface_profile.hotend_output ?? "").value), " °C") : concat("Hotend ", (((at(machine.temperatures, machine.interface_profile.hotend_output ?? "").validity ?? "") == "known" && (at(machine.temperatures, machine.interface_profile.hotend_output ?? "").unit ?? "") == "celsius" && (at(machine.temperatures, machine.interface_profile.hotend_output ?? "").value ?? null) != null) ? concat(text(at(machine.temperatures, machine.interface_profile.hotend_output ?? "").value), " °C") : ((at(machine.temperatures, machine.interface_profile.hotend_output ?? "").validity ?? "") == "stale" ? "stale" : ((at(machine.temperatures, machine.interface_profile.hotend_output ?? "").validity ?? "") == "known" && (at(machine.temperatures, machine.interface_profile.hotend_output ?? "").unit ?? "") != "celsius" ? "unit unknown" : "no data"))), " · target ", (((at(machine.targets, machine.interface_profile.hotend_output ?? "").validity ?? "") == "known" && (at(machine.targets, machine.interface_profile.hotend_output ?? "").unit ?? "") == "celsius" && (at(machine.targets, machine.interface_profile.hotend_output ?? "").value ?? null) != null) ? concat(text(at(machine.targets, machine.interface_profile.hotend_output ?? "").value), " °C") : ((at(machine.targets, machine.interface_profile.hotend_output ?? "").validity ?? "") == "stale" ? "stale" : ((at(machine.targets, machine.interface_profile.hotend_output ?? "").validity ?? "") == "known" && (at(machine.targets, machine.interface_profile.hotend_output ?? "").unit ?? "") != "celsius" ? "unit unknown" : "no data")))))'
+               id: "n6"
+               wrap: "none"
+               max_lines: 1
+@@ -1026,31 +845,7 @@
+                 (machine.interface_profile.heated_bed == true)
+               asset: "shared/icons/bed.png"
+               bindings:
+-                text: >-
+-                  (at(machine.temperatures, machine.interface_profile.bed_output
+-                  ?? "").validity == "known" && at(machine.temperatures,
+-                  machine.interface_profile.bed_output ?? "").unit == "celsius"
+-                  && at(machine.temperatures,
+-                  machine.interface_profile.bed_output ?? "").value != null &&
+-                  at(machine.targets, machine.interface_profile.bed_output ??
+-                  "").validity == "known" && at(machine.targets,
+-                  machine.interface_profile.bed_output ?? "").unit == "celsius"
+-                  && at(machine.targets, machine.interface_profile.bed_output ??
+-                  "").value != null) ?? false ? concat("Heated bed ",
+-                  text(at(machine.temperatures,
+-                  machine.interface_profile.bed_output ?? "").value), " → ",
+-                  text(at(machine.targets, machine.interface_profile.bed_output
+-                  ?? "").value), " °C") : (at(machine.temperatures,
+-                  machine.interface_profile.bed_output ?? "").validity ==
+-                  "known" && at(machine.temperatures,
+-                  machine.interface_profile.bed_output ?? "").unit == "celsius"
+-                  && at(machine.temperatures,
+-                  machine.interface_profile.bed_output ?? "").value != null) ??
+-                  false ? concat("Heated bed ", text(at(machine.temperatures,
+-                  machine.interface_profile.bed_output ?? "").value), " °C") :
+-                  (at(machine.temperatures, machine.interface_profile.bed_output
+-                  ?? "").validity ?? "") == "stale" ? "Heated bed · stale" :
+-                  "Heated bed · no data"
++                text: '(machine.interface_profile.bed_output ?? "") == "" ? "Heated bed · unmapped" : (((at(machine.temperatures, machine.interface_profile.bed_output ?? "").validity ?? "") == "known" && (at(machine.temperatures, machine.interface_profile.bed_output ?? "").unit ?? "") == "celsius" && (at(machine.temperatures, machine.interface_profile.bed_output ?? "").value ?? null) != null) && ((at(machine.targets, machine.interface_profile.bed_output ?? "").validity ?? "") == "known" && (at(machine.targets, machine.interface_profile.bed_output ?? "").unit ?? "") == "celsius" && (at(machine.targets, machine.interface_profile.bed_output ?? "").value ?? null) != null) ? concat("Heated bed ", text(at(machine.temperatures, machine.interface_profile.bed_output ?? "").value), " → ", text(at(machine.targets, machine.interface_profile.bed_output ?? "").value), " °C") : concat("Heated bed ", (((at(machine.temperatures, machine.interface_profile.bed_output ?? "").validity ?? "") == "known" && (at(machine.temperatures, machine.interface_profile.bed_output ?? "").unit ?? "") == "celsius" && (at(machine.temperatures, machine.interface_profile.bed_output ?? "").value ?? null) != null) ? concat(text(at(machine.temperatures, machine.interface_profile.bed_output ?? "").value), " °C") : ((at(machine.temperatures, machine.interface_profile.bed_output ?? "").validity ?? "") == "stale" ? "stale" : ((at(machine.temperatures, machine.interface_profile.bed_output ?? "").validity ?? "") == "known" && (at(machine.temperatures, machine.interface_profile.bed_output ?? "").unit ?? "") != "celsius" ? "unit unknown" : "no data"))), " · target ", (((at(machine.targets, machine.interface_profile.bed_output ?? "").validity ?? "") == "known" && (at(machine.targets, machine.interface_profile.bed_output ?? "").unit ?? "") == "celsius" && (at(machine.targets, machine.interface_profile.bed_output ?? "").value ?? null) != null) ? concat(text(at(machine.targets, machine.interface_profile.bed_output ?? "").value), " °C") : ((at(machine.targets, machine.interface_profile.bed_output ?? "").validity ?? "") == "stale" ? "stale" : ((at(machine.targets, machine.interface_profile.bed_output ?? "").validity ?? "") == "known" && (at(machine.targets, machine.interface_profile.bed_output ?? "").unit ?? "") != "celsius" ? "unit unknown" : "no data")))))'
+               id: "n7"
+               wrap: "none"
+               max_lines: 1
+@@ -1245,33 +1040,7 @@
+                 (machine.interface_profile.extruder == true)
+               asset: "shared/icons/flame.png"
+               bindings:
+-                text: >-
+-                  (at(machine.temperatures,
+-                  machine.interface_profile.hotend_output ?? "").validity ==
+-                  "known" && at(machine.temperatures,
+-                  machine.interface_profile.hotend_output ?? "").unit ==
+-                  "celsius" && at(machine.temperatures,
+-                  machine.interface_profile.hotend_output ?? "").value != null
+-                  && at(machine.targets, machine.interface_profile.hotend_output
+-                  ?? "").validity == "known" && at(machine.targets,
+-                  machine.interface_profile.hotend_output ?? "").unit ==
+-                  "celsius" && at(machine.targets,
+-                  machine.interface_profile.hotend_output ?? "").value != null)
+-                  ?? false ? concat("Hotend ", text(at(machine.temperatures,
+-                  machine.interface_profile.hotend_output ?? "").value), " → ",
+-                  text(at(machine.targets,
+-                  machine.interface_profile.hotend_output ?? "").value), " °C")
+-                  : (at(machine.temperatures,
+-                  machine.interface_profile.hotend_output ?? "").validity ==
+-                  "known" && at(machine.temperatures,
+-                  machine.interface_profile.hotend_output ?? "").unit ==
+-                  "celsius" && at(machine.temperatures,
+-                  machine.interface_profile.hotend_output ?? "").value != null)
+-                  ?? false ? concat("Hotend ", text(at(machine.temperatures,
+-                  machine.interface_profile.hotend_output ?? "").value), " °C")
+-                  : (at(machine.temperatures,
+-                  machine.interface_profile.hotend_output ?? "").validity ?? "")
+-                  == "stale" ? "Hotend · stale" : "Hotend · no data"
++                text: '(machine.interface_profile.hotend_output ?? "") == "" ? "Hotend · unmapped" : (((at(machine.temperatures, machine.interface_profile.hotend_output ?? "").validity ?? "") == "known" && (at(machine.temperatures, machine.interface_profile.hotend_output ?? "").unit ?? "") == "celsius" && (at(machine.temperatures, machine.interface_profile.hotend_output ?? "").value ?? null) != null) && ((at(machine.targets, machine.interface_profile.hotend_output ?? "").validity ?? "") == "known" && (at(machine.targets, machine.interface_profile.hotend_output ?? "").unit ?? "") == "celsius" && (at(machine.targets, machine.interface_profile.hotend_output ?? "").value ?? null) != null) ? concat("Hotend ", text(at(machine.temperatures, machine.interface_profile.hotend_output ?? "").value), " → ", text(at(machine.targets, machine.interface_profile.hotend_output ?? "").value), " °C") : concat("Hotend ", (((at(machine.temperatures, machine.interface_profile.hotend_output ?? "").validity ?? "") == "known" && (at(machine.temperatures, machine.interface_profile.hotend_output ?? "").unit ?? "") == "celsius" && (at(machine.temperatures, machine.interface_profile.hotend_output ?? "").value ?? null) != null) ? concat(text(at(machine.temperatures, machine.interface_profile.hotend_output ?? "").value), " °C") : ((at(machine.temperatures, machine.interface_profile.hotend_output ?? "").validity ?? "") == "stale" ? "stale" : ((at(machine.temperatures, machine.interface_profile.hotend_output ?? "").validity ?? "") == "known" && (at(machine.temperatures, machine.interface_profile.hotend_output ?? "").unit ?? "") != "celsius" ? "unit unknown" : "no data"))), " · target ", (((at(machine.targets, machine.interface_profile.hotend_output ?? "").validity ?? "") == "known" && (at(machine.targets, machine.interface_profile.hotend_output ?? "").unit ?? "") == "celsius" && (at(machine.targets, machine.interface_profile.hotend_output ?? "").value ?? null) != null) ? concat(text(at(machine.targets, machine.interface_profile.hotend_output ?? "").value), " °C") : ((at(machine.targets, machine.interface_profile.hotend_output ?? "").validity ?? "") == "stale" ? "stale" : ((at(machine.targets, machine.interface_profile.hotend_output ?? "").validity ?? "") == "known" && (at(machine.targets, machine.interface_profile.hotend_output ?? "").unit ?? "") != "celsius" ? "unit unknown" : "no data")))))'
+               id: "n5"
+               wrap: "none"
+               max_lines: 1
+@@ -1307,31 +1076,7 @@
+                 (machine.interface_profile.heated_bed == true)
+               asset: "shared/icons/bed.png"
+               bindings:
+-                text: >-
+-                  (at(machine.temperatures, machine.interface_profile.bed_output
+-                  ?? "").validity == "known" && at(machine.temperatures,
+-                  machine.interface_profile.bed_output ?? "").unit == "celsius"
+-                  && at(machine.temperatures,
+-                  machine.interface_profile.bed_output ?? "").value != null &&
+-                  at(machine.targets, machine.interface_profile.bed_output ??
+-                  "").validity == "known" && at(machine.targets,
+-                  machine.interface_profile.bed_output ?? "").unit == "celsius"
+-                  && at(machine.targets, machine.interface_profile.bed_output ??
+-                  "").value != null) ?? false ? concat("Heated bed ",
+-                  text(at(machine.temperatures,
+-                  machine.interface_profile.bed_output ?? "").value), " → ",
+-                  text(at(machine.targets, machine.interface_profile.bed_output
+-                  ?? "").value), " °C") : (at(machine.temperatures,
+-                  machine.interface_profile.bed_output ?? "").validity ==
+-                  "known" && at(machine.temperatures,
+-                  machine.interface_profile.bed_output ?? "").unit == "celsius"
+-                  && at(machine.temperatures,
+-                  machine.interface_profile.bed_output ?? "").value != null) ??
+-                  false ? concat("Heated bed ", text(at(machine.temperatures,
+-                  machine.interface_profile.bed_output ?? "").value), " °C") :
+-                  (at(machine.temperatures, machine.interface_profile.bed_output
+-                  ?? "").validity ?? "") == "stale" ? "Heated bed · stale" :
+-                  "Heated bed · no data"
++                text: '(machine.interface_profile.bed_output ?? "") == "" ? "Heated bed · unmapped" : (((at(machine.temperatures, machine.interface_profile.bed_output ?? "").validity ?? "") == "known" && (at(machine.temperatures, machine.interface_profile.bed_output ?? "").unit ?? "") == "celsius" && (at(machine.temperatures, machine.interface_profile.bed_output ?? "").value ?? null) != null) && ((at(machine.targets, machine.interface_profile.bed_output ?? "").validity ?? "") == "known" && (at(machine.targets, machine.interface_profile.bed_output ?? "").unit ?? "") == "celsius" && (at(machine.targets, machine.interface_profile.bed_output ?? "").value ?? null) != null) ? concat("Heated bed ", text(at(machine.temperatures, machine.interface_profile.bed_output ?? "").value), " → ", text(at(machine.targets, machine.interface_profile.bed_output ?? "").value), " °C") : concat("Heated bed ", (((at(machine.temperatures, machine.interface_profile.bed_output ?? "").validity ?? "") == "known" && (at(machine.temperatures, machine.interface_profile.bed_output ?? "").unit ?? "") == "celsius" && (at(machine.temperatures, machine.interface_profile.bed_output ?? "").value ?? null) != null) ? concat(text(at(machine.temperatures, machine.interface_profile.bed_output ?? "").value), " °C") : ((at(machine.temperatures, machine.interface_profile.bed_output ?? "").validity ?? "") == "stale" ? "stale" : ((at(machine.temperatures, machine.interface_profile.bed_output ?? "").validity ?? "") == "known" && (at(machine.temperatures, machine.interface_profile.bed_output ?? "").unit ?? "") != "celsius" ? "unit unknown" : "no data"))), " · target ", (((at(machine.targets, machine.interface_profile.bed_output ?? "").validity ?? "") == "known" && (at(machine.targets, machine.interface_profile.bed_output ?? "").unit ?? "") == "celsius" && (at(machine.targets, machine.interface_profile.bed_output ?? "").value ?? null) != null) ? concat(text(at(machine.targets, machine.interface_profile.bed_output ?? "").value), " °C") : ((at(machine.targets, machine.interface_profile.bed_output ?? "").validity ?? "") == "stale" ? "stale" : ((at(machine.targets, machine.interface_profile.bed_output ?? "").validity ?? "") == "known" && (at(machine.targets, machine.interface_profile.bed_output ?? "").unit ?? "") != "celsius" ? "unit unknown" : "no data")))))'
+               id: "n6"
+               wrap: "none"
+               max_lines: 1
+@@ -1528,36 +1273,7 @@
+                     (machine.interface_profile.extruder == true)
+                   asset: "shared/icons/flame.png"
+                   bindings:
+-                    text: >-
+-                      (at(machine.temperatures,
+-                      machine.interface_profile.hotend_output ?? "").validity ==
+-                      "known" && at(machine.temperatures,
+-                      machine.interface_profile.hotend_output ?? "").unit ==
+-                      "celsius" && at(machine.temperatures,
+-                      machine.interface_profile.hotend_output ?? "").value !=
+-                      null && at(machine.targets,
+-                      machine.interface_profile.hotend_output ?? "").validity ==
+-                      "known" && at(machine.targets,
+-                      machine.interface_profile.hotend_output ?? "").unit ==
+-                      "celsius" && at(machine.targets,
+-                      machine.interface_profile.hotend_output ?? "").value !=
+-                      null) ?? false ? concat("Hotend ",
+-                      text(at(machine.temperatures,
+-                      machine.interface_profile.hotend_output ?? "").value), " →
+-                      ", text(at(machine.targets,
+-                      machine.interface_profile.hotend_output ?? "").value), "
+-                      °C") : (at(machine.temperatures,
+-                      machine.interface_profile.hotend_output ?? "").validity ==
+-                      "known" && at(machine.temperatures,
+-                      machine.interface_profile.hotend_output ?? "").unit ==
+-                      "celsius" && at(machine.temperatures,
+-                      machine.interface_profile.hotend_output ?? "").value !=
+-                      null) ?? false ? concat("Hotend ",
+-                      text(at(machine.temperatures,
+-                      machine.interface_profile.hotend_output ?? "").value), "
+-                      °C") : (at(machine.temperatures,
+-                      machine.interface_profile.hotend_output ?? "").validity ??
+-                      "") == "stale" ? "Hotend · stale" : "Hotend · no data"
++                    text: '(machine.interface_profile.hotend_output ?? "") == "" ? "Hotend · unmapped" : (((at(machine.temperatures, machine.interface_profile.hotend_output ?? "").validity ?? "") == "known" && (at(machine.temperatures, machine.interface_profile.hotend_output ?? "").unit ?? "") == "celsius" && (at(machine.temperatures, machine.interface_profile.hotend_output ?? "").value ?? null) != null) && ((at(machine.targets, machine.interface_profile.hotend_output ?? "").validity ?? "") == "known" && (at(machine.targets, machine.interface_profile.hotend_output ?? "").unit ?? "") == "celsius" && (at(machine.targets, machine.interface_profile.hotend_output ?? "").value ?? null) != null) ? concat("Hotend ", text(at(machine.temperatures, machine.interface_profile.hotend_output ?? "").value), " → ", text(at(machine.targets, machine.interface_profile.hotend_output ?? "").value), " °C") : concat("Hotend ", (((at(machine.temperatures, machine.interface_profile.hotend_output ?? "").validity ?? "") == "known" && (at(machine.temperatures, machine.interface_profile.hotend_output ?? "").unit ?? "") == "celsius" && (at(machine.temperatures, machine.interface_profile.hotend_output ?? "").value ?? null) != null) ? concat(text(at(machine.temperatures, machine.interface_profile.hotend_output ?? "").value), " °C") : ((at(machine.temperatures, machine.interface_profile.hotend_output ?? "").validity ?? "") == "stale" ? "stale" : ((at(machine.temperatures, machine.interface_profile.hotend_output ?? "").validity ?? "") == "known" && (at(machine.temperatures, machine.interface_profile.hotend_output ?? "").unit ?? "") != "celsius" ? "unit unknown" : "no data"))), " · target ", (((at(machine.targets, machine.interface_profile.hotend_output ?? "").validity ?? "") == "known" && (at(machine.targets, machine.interface_profile.hotend_output ?? "").unit ?? "") == "celsius" && (at(machine.targets, machine.interface_profile.hotend_output ?? "").value ?? null) != null) ? concat(text(at(machine.targets, machine.interface_profile.hotend_output ?? "").value), " °C") : ((at(machine.targets, machine.interface_profile.hotend_output ?? "").validity ?? "") == "stale" ? "stale" : ((at(machine.targets, machine.interface_profile.hotend_output ?? "").validity ?? "") == "known" && (at(machine.targets, machine.interface_profile.hotend_output ?? "").unit ?? "") != "celsius" ? "unit unknown" : "no data")))))'
+                   id: "n6"
+                   wrap: "none"
+                   max_lines: 1
+@@ -1594,37 +1310,7 @@
+                     (machine.interface_profile.heated_bed == true)
+                   asset: "shared/icons/bed.png"
+                   bindings:
+-                    text: >-
+-                      (at(machine.temperatures,
+-                      machine.interface_profile.bed_output ?? "").validity ==
+-                      "known" && at(machine.temperatures,
+-                      machine.interface_profile.bed_output ?? "").unit ==
+-                      "celsius" && at(machine.temperatures,
+-                      machine.interface_profile.bed_output ?? "").value != null
+-                      && at(machine.targets,
+-                      machine.interface_profile.bed_output ?? "").validity ==
+-                      "known" && at(machine.targets,
+-                      machine.interface_profile.bed_output ?? "").unit ==
+-                      "celsius" && at(machine.targets,
+-                      machine.interface_profile.bed_output ?? "").value != null)
+-                      ?? false ? concat("Heated bed ",
+-                      text(at(machine.temperatures,
+-                      machine.interface_profile.bed_output ?? "").value), " → ",
+-                      text(at(machine.targets,
+-                      machine.interface_profile.bed_output ?? "").value), " °C")
+-                      : (at(machine.temperatures,
+-                      machine.interface_profile.bed_output ?? "").validity ==
+-                      "known" && at(machine.temperatures,
+-                      machine.interface_profile.bed_output ?? "").unit ==
+-                      "celsius" && at(machine.temperatures,
+-                      machine.interface_profile.bed_output ?? "").value != null)
+-                      ?? false ? concat("Heated bed ",
+-                      text(at(machine.temperatures,
+-                      machine.interface_profile.bed_output ?? "").value), " °C")
+-                      : (at(machine.temperatures,
+-                      machine.interface_profile.bed_output ?? "").validity ??
+-                      "") == "stale" ? "Heated bed · stale" : "Heated bed · no
+-                      data"
++                    text: '(machine.interface_profile.bed_output ?? "") == "" ? "Heated bed · unmapped" : (((at(machine.temperatures, machine.interface_profile.bed_output ?? "").validity ?? "") == "known" && (at(machine.temperatures, machine.interface_profile.bed_output ?? "").unit ?? "") == "celsius" && (at(machine.temperatures, machine.interface_profile.bed_output ?? "").value ?? null) != null) && ((at(machine.targets, machine.interface_profile.bed_output ?? "").validity ?? "") == "known" && (at(machine.targets, machine.interface_profile.bed_output ?? "").unit ?? "") == "celsius" && (at(machine.targets, machine.interface_profile.bed_output ?? "").value ?? null) != null) ? concat("Heated bed ", text(at(machine.temperatures, machine.interface_profile.bed_output ?? "").value), " → ", text(at(machine.targets, machine.interface_profile.bed_output ?? "").value), " °C") : concat("Heated bed ", (((at(machine.temperatures, machine.interface_profile.bed_output ?? "").validity ?? "") == "known" && (at(machine.temperatures, machine.interface_profile.bed_output ?? "").unit ?? "") == "celsius" && (at(machine.temperatures, machine.interface_profile.bed_output ?? "").value ?? null) != null) ? concat(text(at(machine.temperatures, machine.interface_profile.bed_output ?? "").value), " °C") : ((at(machine.temperatures, machine.interface_profile.bed_output ?? "").validity ?? "") == "stale" ? "stale" : ((at(machine.temperatures, machine.interface_profile.bed_output ?? "").validity ?? "") == "known" && (at(machine.temperatures, machine.interface_profile.bed_output ?? "").unit ?? "") != "celsius" ? "unit unknown" : "no data"))), " · target ", (((at(machine.targets, machine.interface_profile.bed_output ?? "").validity ?? "") == "known" && (at(machine.targets, machine.interface_profile.bed_output ?? "").unit ?? "") == "celsius" && (at(machine.targets, machine.interface_profile.bed_output ?? "").value ?? null) != null) ? concat(text(at(machine.targets, machine.interface_profile.bed_output ?? "").value), " °C") : ((at(machine.targets, machine.interface_profile.bed_output ?? "").validity ?? "") == "stale" ? "stale" : ((at(machine.targets, machine.interface_profile.bed_output ?? "").validity ?? "") == "known" && (at(machine.targets, machine.interface_profile.bed_output ?? "").unit ?? "") != "celsius" ? "unit unknown" : "no data")))))'
+                   id: "n7"
+                   wrap: "none"
+                   max_lines: 1

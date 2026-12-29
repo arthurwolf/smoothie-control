@@ -146,6 +146,12 @@ describe('final draw vocabulary on a recording canvas', () => {
   expect(context.count('save')).toBe(1);
   expect(context.count('restore')).toBe(1);
  });
+ it('should check all own numeric fields before validating the primitive colors', () => {
+  const shape = {kind: 'rect' as const, x: 0, y: 1, width: 3, height: 4, color: 'invalid', extra: Infinity};
+  const {result} = run([shape]);
+  expect(result.ok).toBe(false);
+  if (!result.ok) expect(result.error.code).toBe('draw_geometry');
+ });
  it('should reject non-hex colors because canvas would silently keep the previous style', () => {
   for (const color of ['red', 'rgb(1,2,3)', '#12', 'url(x)', '']) {
    const { result } = run([{ kind: 'rect', x: 0, y: 0, width: 1, height: 1, color }]);
@@ -187,6 +193,138 @@ function renderer_environment(contexts: Map<HTMLCanvasElement, RecordingContext>
 }
 
 describe('scene renderer surfaces', () => {
+ it('should move focus without replacing the caption and repaint changes in nested fields', () => {
+  const { surface, renderer } = renderer_environment(new Map());
+  const first = node('choose', 'button', { text: 'Select' });
+  const second = node('back', 'button', { text: 'Back' });
+  renderer.render(frame([first, second], 1));
+  const button = surface.querySelector('button')!;
+  const child = button.firstChild;
+  expect(child).toBeTruthy();
+  const focused = { ...structuredClone(first), interaction: { ...first.interaction, focused: true } };
+  renderer.render({ ...frame([focused, structuredClone(second)], 1), focus_id: first.id });
+  expect(button.firstChild).toBe(child);
+  expect(button.getAttribute('data-focused')).toBe('true');
+  expect(button.tabIndex).toBe(0);
+  const renamed = {
+   ...first, text: 'Confirm', a11y: { label: 'Confirm choice' },
+   interaction: { ...first.interaction, enabled: false, disabled_reason: 'Connecting' },
+  };
+  renderer.render(frame([renamed, second], 1));
+  expect(button.textContent).toBe('Confirm');
+  expect(button.disabled).toBe(true);
+  expect(button.getAttribute('aria-description')).toBe('Connecting');
+  expect(button.getAttribute('aria-label')).toBe('Confirm choice');
+  renderer.render(frame([second, first], 1));
+  expect(button.getAttribute('aria-description')).toBeNull();
+  expect(button.disabled).toBe(false);
+  expect(button.textContent).toBe('Select');
+  expect(surface.lastElementChild).toBe(button);
+  renderer.dispose();
+ });
+ it('should keep an active draft and restore the unchanged committed value on blur', () => {
+  const { surface, renderer } = renderer_environment(new Map());
+  const edit = node('edit', 'text_input', { text: 'saved', placeholder: 'Value', max_length: 12 });
+  renderer.render(frame([edit], 1));
+  const field = surface.querySelector('input')!;
+  field.focus();
+  field.value = 'draft';
+  renderer.render(frame([structuredClone(edit)], 1));
+  expect(field.value).toBe('draft');
+  field.blur();
+  renderer.render(frame([structuredClone(edit)], 1));
+  expect(field.value).toBe('saved');
+  renderer.render(frame([node('edit', 'text_input', { secret: true })], 1));
+  expect(field.type).toBe('password');
+  expect(field.hasAttribute('maxlength')).toBe(false);
+  expect(field.value).toBe('');
+  renderer.dispose();
+ });
+ it('should measure the surface once for backing stores and skip plain frames', () => {
+  const { surface, renderer } = renderer_environment(new Map());
+  const measure = surface.getBoundingClientRect.bind(surface);
+  let reads = 0;
+  surface.getBoundingClientRect = () => { reads++; return measure(); };
+  expect(renderer.render(frame([node('one', 'button')], 1)).ok).toBe(true);
+  expect(reads).toBe(0);
+  expect(renderer.render(frame([node('a', 'canvas'), node('b', 'svg')], 2)).ok).toBe(true);
+  expect(reads).toBe(1);
+ });
+ it('should reject a nonfinite clip even after encountering a negative width', () => {
+  const { renderer } = renderer_environment(new Map());
+  const bounds = { x: 0, y: 0, width: -1, height: 1 };
+  const result = renderer.render(frame([node('one', 'button', { bounds }),
+   node('two', 'button', { clip: { ...bounds, y: NaN } })], 1));
+  expect(result.ok).toBe(false);
+  if (!result.ok) expect(result.error.code).toBe('render_limit');
+ });
+ it('should reuse vector hints across buttons and refresh them after scale, color or theme changes', () => {
+  const { window, surface, renderer, errors } = renderer_environment(new Map());
+  let encoded = 0;
+  window.HTMLCanvasElement.prototype.toDataURL = () => `data:image/png;base64,abc${++encoded}`;
+  const buttons = [node('one', 'button'), node('two', 'button')];
+  const paint = (owner: string, scale = 1, color = '#ff00ff'): void => {
+   const hint = node('~hint.' + owner, 'canvas', {
+    bounds: { x: 70, y: 5, width: 20, height: 20 }, decoration: true,
+    draw: [{ kind: 'circle', x: 10, y: 10, radius: 5, color }],
+   });
+   expect(renderer.render(frame([...buttons, hint], scale)).ok).toBe(true);
+  };
+  paint('one');
+  paint('two');
+  expect(encoded).toBe(1);
+  expect(surface.querySelector('button')!.style.backgroundImage).toBe('');
+  paint('two', 2);
+  expect(encoded).toBe(2);
+  paint('two', 2, '#ff0000');
+  expect(encoded).toBe(3);
+  renderer.set_theme({ ...theme, colors: { ...theme.colors, foreground: '#112233' } });
+  expect(encoded).toBe(4);
+  expect(errors).toEqual([]);
+  renderer.dispose();
+ });
+ it('should position a retained hint on a repainted owner and remove a zero-size hint', () => {
+  const { window, surface, renderer } = renderer_environment(new Map());
+  let encoded = 0;
+  window.HTMLCanvasElement.prototype.toDataURL = () => `data:image/png;base64,abc${++encoded}`;
+  const badge = node('~hint.run', 'canvas', {
+   bounds: { x: 70, y: 5, width: 20, height: 20 }, decoration: true,
+   draw: [{ kind: 'rect', x: 0, y: 0, width: 10, height: 10, color: '#112233' }],
+  });
+  const button = node('run', 'button', { text: 'Start' });
+  renderer.render(frame([badge, button], 1));
+  const owner = surface.querySelector('button')!;
+  expect(owner.style.backgroundPosition).toBe('70px 5px');
+  renderer.render(frame([structuredClone(badge), { ...button, bounds: { ...button.bounds, x: 17 } }], 1));
+  expect(owner.style.backgroundPosition).toBe('53px 5px');
+  expect(encoded).toBe(1);
+  renderer.render(frame([{ ...badge, bounds: { ...badge.bounds, width: 0 } }, button], 1));
+  expect(owner.style.backgroundImage).toBe('');
+  renderer.render(frame([{ ...badge, decoration: undefined }, button], 1));
+  expect(surface.querySelector('canvas')!.style.visibility).not.toBe('hidden');
+  renderer.dispose();
+ });
+ it('should release a pending image exactly once after switching to a vector-only canvas', async () => {
+  let complete!: () => void;
+  const gate = new Promise<void>(resolve => { complete = resolve; });
+  let released = 0;
+  const assets = { acquire: async () => {
+   await gate;
+   return { ok: true, value: { asset: { image: {}, url: 'blob:fixture' }, release: () => { released++; } } };
+  }} as unknown as AssetCache;
+  const contexts = new Map<HTMLCanvasElement, RecordingContext>();
+  const { renderer } = renderer_environment(contexts, 1, assets);
+  renderer.set_interface_id('fixture');
+  renderer.render(frame([node('art', 'canvas', { draw: [{ kind: 'image', asset: 'test.png', x: 3, y: 3, width: 3, height: 3 }] })], 1));
+  renderer.render(frame([node('art', 'canvas', { draw: [{ kind: 'circle', x: 5, y: 5, radius: 2, color: '#112233' }] })], 1));
+  complete();
+  await new Promise(resolve => setTimeout(resolve, 0));
+  const context = [...contexts.values()][0]!;
+  expect(context.count('drawImage')).toBe(0);
+  expect(context.count('arc')).toBe(1);
+  renderer.dispose();
+  expect(released).toBe(1);
+ });
  it('should retain pending images and apply the latest geometry across revisions', async () => {
   const contexts = new Map<HTMLCanvasElement, RecordingContext>();
   let complete!: () => void;

@@ -11,34 +11,78 @@ if [[ "${1:-all}" == all || "${1:-all}" == sd-select ]]; then
     ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 host-output/sd-select
     if [[ "${1:-all}" == sd-select ]]; then exit; fi
 fi
-if [[ "${1:-all}" == all || "${1:-all}" == screen-packs || "${1:-all}" == content-files ]]; then
+if [[ "${1:-all}" == all || "${1:-all}" == screen-packs || "${1:-all}" == storage || "${1:-all}" == storage-embedded || "${1:-all}" == content-files ]]; then
     mkdir -p host-output
-    /usr/bin/g++ -std=c++17 -g -O1 -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer -Ifirmware/tests/host/include -Ifirmware/components/sc_platform/include -Icontracts/native/include firmware/tests/host/content_files.test.cpp firmware/components/sc_platform/storage/content_files.cpp -o host-output/content-files
+    /usr/bin/g++ -std=c++17 -g -O1 -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer -Ifirmware/tests/host/include -Ifirmware/components/sc_platform/include -Icontracts/native/include -Inative/core/include -DSC_TEST_RENAME_FAILURES -Wl,--wrap=rename firmware/tests/host/content_files.test.cpp firmware/components/sc_platform/storage/content_files.cpp -lcrypto -o host-output/content-files
     ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 host-output/content-files
     if [[ "${1:-all}" == content-files ]]; then exit; fi
 fi
-if [[ "${1:-all}" == all || "${1:-all}" == screen-packs || "${1:-all}" == checked-set ]]; then
+if [[ "${1:-all}" == all || "${1:-all}" == screen-packs || "${1:-all}" == storage || "${1:-all}" == storage-embedded || "${1:-all}" == checked-set ]]; then
     # CheckedSet: verified-source keys per root (plan Task 4.1).
     mkdir -p host-output
     /usr/bin/g++ -std=c++17 -g -O1 -Wall -Wextra -Werror -pthread -fsanitize=address,undefined -fno-omit-frame-pointer -Ifirmware/tests/host/include -Ifirmware/components/sc_platform/include -Icontracts/native/include firmware/tests/host/checked_set.test.cpp firmware/components/sc_platform/storage/content_files.cpp -lcrypto -o host-output/checked-set
     ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 host-output/checked-set
     if [[ "${1:-all}" == checked-set ]]; then exit; fi
 fi
+# Build the embedded demo with the pack tests in a full run. Make can then
+# share the sanitized core objects while keeping the standalone compiler separate.
+build_demo_tests() {
+    local zlib_dir
+    local -a demo_zlib
+    # The remote Ubuntu image may have only the zlib runtime. Extract the pinned
+    # development package inside this job without installing anything on the host.
+    demo_zlib=(-lz)
+    if [[ ! -f /usr/include/zlib.h ]]; then
+        zlib_dir=$(mktemp -d "$PWD/../demo-zlib.XXXXXXXX")
+        curl -fsSL --retry 2 https://archive.ubuntu.com/ubuntu/pool/main/z/zlib/zlib1g-dev_1.3.dfsg+really1.3.1-1ubuntu3.2_amd64.deb -o "$zlib_dir/dev.deb"
+        echo "2e4663ab8d018aff8351ee949e53971911b2aca3491eefde61e82111ee83cbc3  $zlib_dir/dev.deb" | sha256sum -c -
+        dpkg-deb -x "$zlib_dir/dev.deb" "$zlib_dir"
+        demo_zlib=(-I"$zlib_dir/usr/include" "$zlib_dir/usr/lib/x86_64-linux-gnu/libz.a")
+    fi
+    make -s -j6 -f firmware/tests/host/screen_packs.mk "DEMO_ZLIB=${demo_zlib[*]}" host-output/builtin-demo "$@"
+}
 case "${1:-all}" in
-    all|screen-packs|compile-service|pack-loader|screen-source|background-checker)
+    all|storage|storage-embedded|screen-packs|catalogue|compile-service|pack-loader|screen-source|background-checker|storage-benchmark)
+        tests=()
         case "${1:-all}" in
-            all|screen-packs) tests=(host-output/compile-service host-output/pack-loader host-output/screen-source host-output/background-checker) ;;
+            all|storage|storage-embedded|screen-packs)
+                tests=(host-output/compile-service host-output/pack-loader host-output/screen-source host-output/background-checker) ;;
+            catalogue) ;;
             *) tests=("host-output/$1") ;;
         esac
-        make -s -j6 -f firmware/tests/host/screen_packs.mk "${tests[@]}"
-        for executable in "${tests[@]}"; do
-            ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 "$executable"
-        done
-        # Combined qualification returns the sanitizer results in stdout.
-        # Individual suites still return their executable for diagnosis.
-        if [[ "${1:-all}" == screen-packs || "${1:-all}" == all ]]; then
-            rm -- "${tests[@]}"
+        case "${1:-all}" in
+            all|storage|storage-embedded|catalogue) tests+=(host-output/interface-catalogue host-output/folder-import host-output/preference-targets) ;;
+        esac
+        if [[ "${1:-all}" == all || "${1:-all}" == storage-embedded ]]; then
+            build_demo_tests "${tests[@]}"
+            if [[ "${1:-all}" == storage-embedded ]]; then tests+=(host-output/builtin-demo); fi
+        else
+            make -s -j6 -f firmware/tests/host/screen_packs.mk "${tests[@]}"
         fi
+        findmnt --mountpoint /data >/dev/null
+        card_tmp=$(mktemp -d /data/smoothie-control-card-tests.XXXXXXXX)
+        touch "$card_tmp/.scratch-reaper"
+        if [[ "${1:-all}" == storage-embedded ]]; then
+            SC_VALIDATION_SCRATCH="$card_tmp" TMPDIR="$card_tmp" python3 -B -m unittest -v \
+                firmware.tests.tooling.test_embedded_shared_screens firmware.tests.tooling.test_embedded_console
+        fi
+        for executable in "${tests[@]}"; do
+            if [[ "$executable" == host-output/storage-benchmark ]]; then
+                "$executable" --scratch "$card_tmp"
+            else
+                TMPDIR="$card_tmp" ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 "$executable"
+            fi
+        done
+        # The temporary test roots should already be gone. An unexpected file
+        # keeps the marked directory available for diagnosis.
+        if [[ -z $(find "$card_tmp" -mindepth 1 -maxdepth 1 ! -name .scratch-reaper -print -quit) ]]; then
+            rm -- "$card_tmp/.scratch-reaper"
+            rmdir -- "$card_tmp"
+        fi
+        # Combined qualification returns the sanitizer results in stdout.
+        case "${1:-all}" in
+            all|storage|storage-embedded|screen-packs|storage-benchmark) rm -- "${tests[@]}" ;;
+        esac
         if [[ "${1:-all}" != all ]]; then exit 0; fi
         ;;
 esac
@@ -46,22 +90,9 @@ esac
 if [[ "${1:-all}" == all || "${1:-all}" == mtp ]]; then
     # MTP responder over ContentFiles (plan Task 7.2).
     mkdir -p host-output
-    /usr/bin/g++ -std=c++17 -g -O1 -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer -Ifirmware/tests/host/include -Ifirmware/components/sc_platform/include -Icontracts/native/include firmware/tests/host/mtp_responder.test.cpp firmware/components/sc_platform/storage/mtp_responder.cpp firmware/components/sc_platform/storage/content_files.cpp -o host-output/mtp
+    /usr/bin/g++ -std=c++17 -g -O1 -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer -Ifirmware/tests/host/include -Ifirmware/components/sc_platform/include -Icontracts/native/include firmware/tests/host/mtp_responder.test.cpp firmware/components/sc_platform/storage/mtp_responder.cpp firmware/components/sc_platform/storage/content_files.cpp -lcrypto -o host-output/mtp
     ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 host-output/mtp
     if [[ "${1:-all}" == mtp ]]; then exit; fi
-fi
-if [[ "${1:-all}" == all || "${1:-all}" == catalogue ]]; then
-    # Interfaces as plain folders + v2 selection (plan Task 1.4).
-    mkdir -p host-output
-    findmnt --mountpoint /data >/dev/null
-    catalogue_tmp=$(mktemp -d /data/smoothie-control-interface-catalogue.XXXXXXXX)
-    touch "$catalogue_tmp/.scratch-reaper"
-    /usr/bin/g++ -std=c++17 -g -O1 -Wall -Wextra -Werror -Wno-misleading-indentation -fsanitize=address,undefined -fno-omit-frame-pointer -Ifirmware/tests/host/include -Ifirmware/components/sc_platform/include -Icontracts/native/include -Inative/core/include -Inative/core/src firmware/tests/host/interface_catalogue.test.cpp firmware/components/sc_platform/storage/interface_folders.cpp firmware/components/sc_platform/storage/screen_edit.cpp firmware/components/sc_platform/storage/content_files.cpp native/core/src/*.cpp -o host-output/interface-catalogue
-    TMPDIR="$catalogue_tmp" ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 host-output/interface-catalogue
-    # Interfaces uploaded as plain folders over the serial sd-import protocol (plan Task 1.7).
-    /usr/bin/g++ -std=c++17 -g -O1 -Wall -Wextra -Werror -Wno-misleading-indentation -fsanitize=address,undefined -fno-omit-frame-pointer -Ifirmware/tests/host/include -Ifirmware/components/sc_platform/include -Icontracts/native/include -Inative/core/include -Inative/core/src firmware/tests/host/folder_import.test.cpp firmware/components/sc_platform/update/content.cpp firmware/components/sc_platform/storage/interface_folders.cpp firmware/components/sc_platform/storage/content_files.cpp native/core/src/*.cpp -o host-output/folder-import
-    TMPDIR="$catalogue_tmp" ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 host-output/folder-import
-    if [[ "${1:-all}" == catalogue ]]; then exit; fi
 fi
 if [[ "${1:-all}" == all || "${1:-all}" == sd-writes ]]; then
     # Single-writer guard: only ContentFiles may write SD / interface flash (plan section 3.3).
@@ -90,7 +121,9 @@ fi
 if [[ "${1:-all}" == emulated-sd ]]; then
     mkdir -p host-output
     touch host-output/.scratch-reaper
-    SC_VALIDATION_SCRATCH="$PWD/host-output" python3 -B -m unittest firmware.tests.tooling.test_emulated_sd_host
+    /usr/bin/g++ -std=c++17 -g -O1 -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer -Ifirmware/components/sc_platform/include firmware/tests/host/emulated_overlay.test.cpp -o host-output/emulated-overlay
+    ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 host-output/emulated-overlay
+    SC_VALIDATION_SCRATCH="$PWD/host-output" python3 -B -m unittest firmware.tests.tooling.test_emulated_sd_host firmware.tests.tooling.test_pack_emulated_content
     exit
 fi
 if [[ "${1:-all}" == import-worker-syntax ]]; then
@@ -155,8 +188,9 @@ if [[ "${1:-all}" == all || "${1:-all}" == http-file ]]; then
 fi
 if [[ "${1:-all}" == all || "${1:-all}" == sd-shell ]]; then
     mkdir -p host-output
-    /usr/bin/g++ -std=c++17 -g -O1 -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer -Ifirmware/tests/host/include -Ifirmware/components/sc_platform/include -Icontracts/native/include firmware/tests/host/sd_shell.test.cpp firmware/components/sc_platform/storage/content_files.cpp -o host-output/sd-shell
+    /usr/bin/g++ -std=c++17 -g -O1 -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer -Ifirmware/tests/host/include -Ifirmware/components/sc_platform/include -Icontracts/native/include firmware/tests/host/sd_shell.test.cpp firmware/components/sc_platform/storage/content_files.cpp -lcrypto -o host-output/sd-shell
     ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 host-output/sd-shell
+    SC_VALIDATION_SCRATCH="$PWD/host-output" python3 -B -m unittest firmware.tests.tooling.test_sd_shell_status
     if [[ "${1:-all}" == sd-shell ]]; then exit; fi
 fi
 if [[ "${1:-all}" == all || "${1:-all}" == import-wire ]]; then
@@ -182,7 +216,7 @@ if [[ "${1:-all}" == settings-store ]]; then
 fi
 run_settings_core() {
     python3 -B -m unittest firmware.tests.tooling.test_diagnostic_configuration
-    /usr/bin/g++ -std=c++17 -g -O1 -Wall -Wextra -Werror -Wno-misleading-indentation -pthread -fsanitize=address,undefined -fno-omit-frame-pointer -Ifirmware/tests/host/include -Ifirmware/components/sc_platform/include -Icontracts/native/include -Inative/core/include -Inative/core/src -ffunction-sections -fdata-sections -Wl,--gc-sections firmware/tests/host/settings.test.cpp firmware/components/sc_platform/storage/settings.cpp firmware/components/sc_platform/system/wifi_preferences.cpp firmware/components/sc_platform/storage/gesture_preferences.cpp firmware/components/sc_platform/system/configuration.cpp native/core/src/content.cpp native/core/src/gesture_configuration.cpp -lcrypto -o host-output/settings
+    /usr/bin/g++ -std=c++17 -g -O1 -Wall -Wextra -Werror -Wno-misleading-indentation -pthread -fsanitize=address,undefined -fno-omit-frame-pointer -Ifirmware/tests/host/include -Ifirmware/components/sc_platform/include -Icontracts/native/include -Inative/core/include -Inative/core/src -ffunction-sections -fdata-sections -Wl,--gc-sections firmware/tests/host/settings.test.cpp firmware/components/sc_platform/storage/settings.cpp firmware/components/sc_platform/system/wifi_preferences.cpp firmware/components/sc_platform/storage/gesture_preferences.cpp firmware/components/sc_platform/storage/favorite_editor.cpp firmware/components/sc_platform/storage/gesture_editor.cpp firmware/components/sc_platform/system/configuration.cpp native/core/src/content.cpp native/core/src/gesture_configuration.cpp -lcrypto -o host-output/settings
     ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 host-output/settings
 }
 if [[ "${1:-all}" == settings-core ]]; then
@@ -211,10 +245,12 @@ case "${1:-all}" in all|profiles|executor|executor-stress|interactions|transport
 if [[ "${1:-all}" == all || "${1:-all}" == transport ]]; then
 python3 firmware/tools/prepare_host_sdk.py
 fi
-if [[ "${1:-all}" == all ]]; then
+if [[ "${1:-all}" == all || "${1:-all}" == executor || "${1:-all}" == executor-stress ]]; then
 /usr/bin/g++ -std=c++17 -g -O1 -Wall -Wextra -Werror -Wno-misleading-indentation -pthread -fsanitize=address,undefined -fno-omit-frame-pointer -Ifirmware/tests/host/include -Ifirmware/components/sc_platform/include -Icontracts/native/include firmware/tests/host/platform_primitives.test.cpp firmware/components/sc_platform/system/allocation.cpp -o host-output/platform-primitives
 ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 host-output/platform-primitives
 
+fi
+if [[ "${1:-all}" == all ]]; then
 # Scan-out arithmetic and interrupt-side counters of the CrowPanel RGB panel.
 /usr/bin/g++ -std=c++17 -g -O1 -Wall -Wextra -Werror -pthread -fsanitize=address,undefined -fno-omit-frame-pointer -Ifirmware/components/sc_platform/include firmware/tests/host/rgb_scanout.test.cpp -o host-output/rgb-scanout
 ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 host-output/rgb-scanout
@@ -222,14 +258,7 @@ fi
 
 
 if [[ "${1:-all}" == all || "${1:-all}" == builtin-demo ]]; then
-# Same immutable demo bytes used by the firmware and web host, no mounted SD, plus the round-360 packs of every demo
-# screen and the system screens (plan Task 4.4), compiled by sc-compile exactly as the firmware's CMake does.
-mkdir -p host-output
-sc_compiler_sources=$(sed -n 's/^set(SC_COMPILER_SOURCES \(.*\))$/\1/p;s/^set(SC_GENERATED_REGISTRY_SOURCES \(.*\))$/\1/p' native/core/CMakeLists.txt | tr ' ' '\n' | sed 's|^|native/core/|')
-# shellcheck disable=SC2086 # one source path per word
-/usr/bin/g++ -std=c++17 -O1 -ffp-contract=off -Icontracts/native/include -Inative/core/include -Inative/core/src '-DSC_BOARD_TARGETS="round-360"' tools/screen-compiler/main.cpp $sc_compiler_sources -o host-output/sc-compile
-python3 firmware/tools/embed_demo.py demos/3d-printer host-output/builtin_demo.generated.hpp --compiler host-output/sc-compile --target round-360
-/usr/bin/g++ -std=c++17 -g -O1 -Wall -Wextra -Werror -Wno-misleading-indentation -pthread -fsanitize=address,undefined -fno-omit-frame-pointer -DSC_EMBEDDED_DEMO=1 -Ihost-output -Ifirmware/tests/host/include -Ifirmware/components/sc_platform/include -Icontracts/native/include -Inative/core/include -Inative/core/src firmware/tests/host/builtin_demo.test.cpp firmware/components/sc_platform/storage/volume.cpp firmware/components/sc_platform/storage/content_files.cpp firmware/components/sc_platform/storage/builtin_demo.cpp firmware/components/sc_platform/storage/builtin_content.cpp native/core/src/*.cpp -lcrypto -o host-output/builtin-demo
+if [[ "${1:-all}" == builtin-demo ]]; then build_demo_tests; fi
 ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 host-output/builtin-demo
 if [[ "${1:-all}" == builtin-demo ]]; then exit; fi
 
@@ -270,10 +299,12 @@ ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 host-o
 fi
 
 if [[ "${1:-all}" == all || "${1:-all}" == profiles ]]; then
-for profile in UNCONFIGURED ORIGINAL_TOUCH 185B CROWPANEL_ADVANCE_50 349_BAR 241_AMOLED; do
+for profile in UNCONFIGURED ORIGINAL_TOUCH 185B CROWPANEL_ADVANCE_50 349_BAR 349_BAR_V2 241_AMOLED; do
     flags=()
     if [[ "$profile" == CROWPANEL_ADVANCE_50 ]]; then
         flags+=("-DCONFIG_SC_BOARD_CROWPANEL_ADVANCE_50=1")
+    elif [[ "$profile" == 349_BAR_V2 ]]; then
+        flags+=("-DCONFIG_SC_BOARD_WS_349_BAR=1" "-DCONFIG_SC_BAR_REVISION_2=1")
     elif [[ "$profile" != UNCONFIGURED ]]; then
         flags+=("-DCONFIG_SC_BOARD_WS_$profile=1")
     fi

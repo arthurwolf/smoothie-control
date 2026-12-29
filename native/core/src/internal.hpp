@@ -9,18 +9,15 @@
 #include <limits>
 #include <set>
 #include <functional>
-#ifdef ESP_PLATFORM
-#include "sdkconfig.h"
-#if CONFIG_SC_DEBUG_TRACE
+#ifdef SC_ENGINE_DISPATCH_PROFILE
 #include <chrono>
 extern "C" void sc_runtime_profile_stage(const char*,std::uint64_t) __attribute__((weak));
-#endif
 #endif
 namespace smoothie_control::detail {
 // Debug targets expose the cost inside a non-preemptible core dispatch.
 // Production builds compile these marks away; no runtime contract is changed.
 struct DispatchProfile {
-#if defined(ESP_PLATFORM) && CONFIG_SC_DEBUG_TRACE
+#ifdef SC_ENGINE_DISPATCH_PROFILE
  bool enabled;std::int64_t last=0;
  static std::int64_t clock(){return std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();}
  explicit DispatchProfile(bool input):enabled(input&&sc_runtime_profile_stage){if(enabled)last=clock();}
@@ -54,6 +51,8 @@ Result<void> validate_json(const JsonValue& value,const Limits& limits,std::size
 /** validate_json of one part of a document at JSON depth `depth`, drawing on a budget shared by all parts. */
 Result<void> charge_json(const JsonValue& value,const Limits& limits,std::size_t depth,std::size_t& remaining);
 struct YamlDocument {JsonValue value;std::map<std::string,SourceLocation> locations;};
+/** Expand a repeated child using the same indices and visibility rules for runtime and inspection. */
+Result<std::vector<JsonValue>> repeat_copies(const JsonValue& child);
 Result<YamlDocument> read_yaml_document(const Bytes&,const Limits&,const std::string& path,bool collect_locations=true);
 /** `prune`: the only viewport the screen will be shown on; variants that cannot match it are validated, then left with an empty root. */
 Result<ScreenDefinition> validate_screen(const JsonValue&,const Limits&,const ComponentRegistry* registry=nullptr,const Viewport* prune=nullptr);
@@ -107,6 +106,7 @@ template<std::size_t N>constexpr NameSet name_set(const char* const (&a)[N]){ret
 const FunctionSpec* find_function(const std::string& name);
 struct FunctionOutcome {bool ok=false;JsonValue value;std::string code,message;};
 struct FunctionContext {const ThemeTokens* theme=nullptr;const Limits* limits=nullptr;};
+FunctionOutcome binding_at(const JsonValue& collection,const JsonValue& index,const FunctionContext& context);
 FunctionOutcome call_function(const std::string& name,const std::vector<JsonValue>& args,const FunctionContext& context);
 double sin_degrees(double);double cos_degrees(double);double atan2_degrees(double y,double x);std::optional<double> pow_integer(double base,double exponent);double floored_mod(double a,double b);
 struct Rgba {int r=0,g=0,b=0,a=255;};
@@ -130,7 +130,7 @@ struct BindingCache {
 };
 struct ScrollOffset {double x=0,y=0;};
 struct TextDraft {std::string committed,draft,composition;bool is_composing=false;std::optional<std::string> rejected;};
-struct InputState {std::optional<std::string> focus_id,pressed_id;struct Surface{double start_x=0,start_y=0,last_x=0,last_y=0;bool moved=false;};struct Capture{I32 id;std::string node_id;U32 instance_id;std::uint64_t started_at=0;std::optional<Surface> surface;};std::optional<Capture> capture;int joystick_direction=0;bool joystick_pressed=false;struct RepeatGate{std::string signature;std::uint64_t started_at=0,last_at=0;};std::optional<RepeatGate> repeat_gate;};
+struct InputState {std::optional<std::string> focus_id,pressed_id;struct Surface{double start_x=0,start_y=0,last_x=0,last_y=0;bool moved=false;};struct Capture{I32 id;std::string node_id;U32 instance_id;std::uint64_t started_at=0;std::optional<Surface> surface;double down_x=0,down_y=0;};std::optional<Capture> capture;int joystick_direction=0;bool joystick_pressed=false;struct RepeatGate{std::string signature;std::uint64_t started_at=0,last_at=0;};std::optional<RepeatGate> repeat_gate;};
 /** One armed timer of a screen instance (components-v0.1 section 10.1); `serial` identifies the arming so a re-armed key is not fired from a stale snapshot. */
 struct TimerEntry {std::string key;std::uint64_t due_ms=0,delay_ms=0,serial=0;bool repeat=false;std::vector<Action> then;};
 struct TriggerBaseline {std::vector<BoundValue> dependencies;BoundValue value;};
@@ -138,7 +138,11 @@ struct ChangeTriggerState {std::map<std::string,TriggerBaseline> entries;bool qu
 // Entries alias immutable authored nodes and retain their owning screen tree.
 using NodeDefinitions=std::map<std::string,std::shared_ptr<const NodeDefinition>>;
 struct SceneArtifacts;struct SceneRecord;
+namespace probe_preview {struct View;}
 struct ScreenSession {
+ std::optional<std::uint64_t> probe_draft_revision,probe_live_revision;
+ std::shared_ptr<const probe_preview::View> probe_view;
+ std::uint64_t probe_view_state=0;
  // Immutable sources identify these summaries across transactional copies.
  mutable std::weak_ptr<const ScreenDefinition> checked_triggers;
  mutable bool has_triggers=false;
@@ -185,7 +189,7 @@ std::vector<std::string> focus_order(const std::vector<RenderNode>&,const NodeDe
 /** Wrapping focus traversal over the focus order (input/focus.ts move_focus). */
 std::optional<std::string> move_focus(const std::vector<std::string>& order,const std::optional<std::string>& current,int delta);
 /** Closest focus-order node in a direction (controls-and-indicators-v0.1 section 3); `focus` may be absent or unknown to the nodes. */
-std::optional<std::string> spatial_target(const std::vector<RenderNode>& nodes,const std::vector<std::string>& order,const std::optional<std::string>& focus,InputEvent::Direction direction);
+std::optional<std::string> spatial_target(const std::vector<RenderNode>& nodes,const std::vector<std::string>& order,const std::optional<std::string>& focus,InputEvent::Direction direction,const NodeDefinitions& defs);
 /** Window and content extent of one scroll container, recorded by the layout pass (focus reveal, controls-and-indicators-v0.1 section 7). */
 struct ScrollMetrics {Rect window;double extent_x=0,extent_y=0;};
 using ScrollMetricsMap=std::map<std::string,ScrollMetrics>;
@@ -224,6 +228,7 @@ struct ScrollIndex {
  void build(const std::vector<RenderNode>&,std::size_t,const NodeDefinitions&);
  const Entry* find(const std::vector<RenderNode>&,const std::string&)const;
 };
+bool press_target_changed(const InputState&,const RenderFrame&,const RenderFrame&);
 RoutedInput route_input(const InputEvent&,const InputState&,const RenderFrame&,const NodeDefinitions&,U32,
                         const ScrollMetricsMap*,const std::map<std::string,ScrollOffset>&,const std::vector<std::string>* retained_order=nullptr,const ScrollIndex* scroll_index=nullptr);
 Result<JsonValue> adjust_value(const NodeDefinition&,const JsonValue&,double);

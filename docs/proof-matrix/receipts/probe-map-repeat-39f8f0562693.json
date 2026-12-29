@@ -1,0 +1,34 @@
+{
+  "schema": "proof-receipt/v1",
+  "id": "probe-map-repeat-39f8f0562693",
+  "case": "control.probe.map-repeat",
+  "fixture": "review-map-repeat-v1",
+  "criterion": "Alternate the 49-point map and cleared drawing twenty times at each of five ESP32-S3 display geometries. Check Stop, identical pixels, available heap and frame times.",
+  "scope": "source",
+  "run": "ni-build 39f8f05626934292bfbb40f1c759c67f on ubuntu-vm",
+  "revision": "Input inventory SHA256 cbfefca46bf8688ec00be8ac25ef9ca5193016e40eac0ab918c62b074f57a56f",
+  "recorded_at": "2026-12-25T22:49:58.607996+00:00",
+  "outcome": "failed",
+  "summary": "The 800 by 480 test lost four reported free bytes before renderer disposal. The remaining two layouts did not run.",
+  "assertions": [
+    {
+      "check": "Alternate the 49-point map and cleared drawing twenty times at each of five ESP32-S3 display geometries. Check Stop, identical pixels, available heap and frame times.",
+      "observed": "The 800 by 480 test lost four reported free bytes before renderer disposal. The remaining two layouts did not run.",
+      "result": "not-met"
+    }
+  ],
+  "inputs": {
+    "examples/shared-screens/machine-v1/probing/review.yaml": "09d93dc9ea337a68d51e1441022ccc17f87877188cf0e89ea4aa23b5ab7fa6af",
+    "firmware/tests/idf/main/headless_renderer.test.cpp": "ed937ac2386d1cddff2f8dec07123fa6e199d941d5cf621218396e95482837ea",
+    "native/core/src/bindings.cpp": "645781f9911a0cf26792ee08f686c58ea6928a66c790e2e6c56aa98567ca00b5",
+    "native/core/src/draw_eval.cpp": "410a5ae4a8ff54d2f36da754215864f119b1d932aba2ea15a7b441b4370f1782",
+    "native/core/src/probe_preview.hpp": "887c309b453c4a230bdd3001e3c245992f52c32eae673d1b6736629339562df5"
+  },
+  "evidence": [
+    {
+      "label": "Measured case results",
+      "path": "docs/proof-matrix/observations/probe-map-repeat-39f8f0562693.json",
+      "sha256": "b05a75338201354538d449800f15d4c43632080b773885a17bb3789c5b385a6c"
+    }
+  ]
+}

@@ -1,11 +1,12 @@
 [Unit]
 Description=Start the selected Smoothie Control interface
-Requires=data.mount
+Wants=data.mount
 After=data.mount
 
 [Service]
 Type=oneshot
-ExecStart=/bin/sh -c 'if /usr/libexec/smoothie-boot-gate desktop --boot-default; then exec /usr/bin/systemctl --no-block start desktop.service; fi; exec /usr/bin/systemctl --no-block start smoothie-control.service'
+EnvironmentFile=-/etc/smoothie-control/host.env
+ExecStart=/usr/libexec/smoothie-boot-select
 
 [Install]
 WantedBy=multi-user.target

@@ -1,0 +1,26 @@
+--- a/examples/interface-sets/universal-large/switches.yaml
++++ b/examples/interface-sets/universal-large/switches.yaml
+@@ -395,12 +395,23 @@
+                     - id: "output_status"
+                       visible_when: >-
+                         (at(screen.output_requests, concat("id:", $item.id)) ?? "") != "" ||
++                        (machine.connection_state == "connected" && (at(machine.outputs, $item.id).unit ?? "") == "switch" && ($item.unit ?? "") == "switch" && ($item.validity ?? "") == "known" && (($item.value ?? -1) == 0 || ($item.value ?? -1) == 1)) ||
+                         !((at(machine.outputs, $item.id).unit ?? "") == "switch" && ($item.unit ?? "") == "switch" &&
+                           ($item.validity ?? "") == "known" && ($item.value ?? -1) >= 0)
+                       kind: "container"
+                       style: {background: "transparent"}
+                       layout: {basis: 94, shrink: 0, align: "center", justify: "center"}
+                       children:
++                        -
++                          kind: "text"
++                          id: "switch_observed"
++                          visible_when: >-
++                            machine.connection_state == "connected" && (at(machine.outputs, $item.id).unit ?? "") == "switch" && ($item.unit ?? "") == "switch" && ($item.validity ?? "") == "known" && (($item.value ?? -1) == 0 || ($item.value ?? -1) == 1)
++                          bindings:
++                            text: '$item.value == 0 ? "Off" : "On"'
++                          layout: {height: auto, shrink: 0}
++                          style: {text_role: caption, foreground: foreground, background: transparent}
++                          text_align: center
+                         -
+                           kind: "tag"
+                           id: "switch_stale"

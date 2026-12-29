@@ -27,7 +27,7 @@ inline int failures = 0;
     } while (0)
 
 inline fs::path make_root(const char* name) {
-    std::string pattern = std::string("/tmp/") + name + "XXXXXX";
+    auto pattern = (fs::temp_directory_path() / (std::string(name) + "XXXXXX")).string();
     const char* made = mkdtemp(pattern.data());
     if (!made) std::abort();
     return made;
@@ -61,6 +61,7 @@ public:
     std::vector<std::pair<std::string, ChangeOrigin>> write_log, remove_log;
     // Failure injected for writes whose path starts with this prefix (empty = none).
     std::string fail_write_prefix;
+    std::string fail_stat_path;
     Status fail_write_status = Status::failure("io_error", "No space left on device (injected)");
     mutable uint32_t serial = 0x5C000001u;
 
@@ -84,6 +85,14 @@ public:
         ++reads[path.relative];
         return inner_.read(path, limit, out);
     }
+    Status read_blocks(const ContentPath& path, const FileStamp& stamp,
+                       const std::function<void(const uint8_t*, size_t)>& consume) const override {
+        ++reads[path.relative];
+        return inner_.read_blocks(path, stamp, [&](const uint8_t* data, size_t count) {
+            largest_range = std::max(largest_range, count);
+            consume(data, count);
+        });
+    }
     mutable size_t largest_range = 0;
     Status read_range(const ContentPath& path, uint64_t offset, size_t count, std::vector<uint8_t>& out) const override {
         ++reads[path.relative];
@@ -94,6 +103,8 @@ public:
     Status stat(const ContentPath& path, FileStamp& out) const override {
         ++stats[path.relative];
         stat_log.push_back(path.relative);
+        if (!fail_stat_path.empty() && path.relative == fail_stat_path)
+            return Status::failure("content_io_error", "Injected metadata read failure");
         return inner_.stat(path, out);
     }
     Status list(const ContentPath& directory, size_t max_entries, std::vector<DirectoryEntry>& out) const override {
@@ -143,8 +154,13 @@ private:
 /** Collects work posted to the "compile worker"; tests run it explicitly. */
 struct ManualWorker {
     std::deque<std::function<void()>> posted;
-    std::function<void(std::function<void()>)> poster() {
-        return [this](std::function<void()> work) { posted.push_back(std::move(work)); };
+    bool accepting = true;
+    std::function<bool(std::function<void()>)> poster() {
+        return [this](std::function<void()> work) {
+            if (!accepting) return false;
+            posted.push_back(std::move(work));
+            return true;
+        };
     }
     // Runs posted work (including work posted while running) until none is left.
     size_t run_all() {

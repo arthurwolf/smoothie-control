@@ -1,0 +1,130 @@
+--- a/demos/3d-printer/complete.yaml
++++ b/demos/3d-printer/complete.yaml
+@@ -27,7 +27,7 @@
+           gap: large
+           align: stretch
+           children:
+-            - {kind: "button", style: {background: "accent", foreground: "on_accent", text_role: "button", radius: 10}, bindings: {text: '(session.filename ?? "") != "" && session.filename == (session.chosen_filename ?? "") ? "Print again…" : "Review print…"'}, layout: {shrink: 0, basis: 0, grow: 1}, events: {activate: [{kind: "navigate", target: "print-confirm.yaml", mode: "replace", arguments: {review_origin: "completion"}}]}, a11y: {label: "Review print"}, asset: "icons/player-play.png", id: "standard-17"}
++            - {kind: "button", style: {background: "accent", foreground: "on_accent", text_role: "button", radius: 10}, enabled_when: '(session.filename ?? "") != "" && session.filename == (session.chosen_filename ?? "") && (session.duration ?? "") != "" && session.duration == (session.chosen_duration ?? "")', bindings: {text: '(session.filename ?? "") != "" && session.filename == (session.chosen_filename ?? "") && (session.duration ?? "") != "" && session.duration == (session.chosen_duration ?? "") ? "Print again…" : "Repeat unavailable"'}, layout: {shrink: 0, basis: 0, grow: 1}, events: {activate: [{kind: "navigate", target: "print-confirm.yaml", mode: "replace", arguments: {review_origin: "completion"}, if: '(session.filename ?? "") != "" && session.filename == (session.chosen_filename ?? "") && (session.duration ?? "") != "" && session.duration == (session.chosen_duration ?? "")'}]}, a11y: {label: "Review completed sample", disabled_reason: "Choose another file first."}, asset: "icons/player-play.png", id: "standard-17"}
+             - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}, text: "Choose another file", layout: {shrink: 0, basis: 0, grow: 1}, events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, a11y: {label: "Choose another file"}, asset: "icons/folder.png", id: "standard-18"}
+           layout: {height: 132, shrink: 0}
+           style: {background: "transparent"}
+@@ -94,10 +94,11 @@
+                     -
+                       kind: "button"
+                       style: {background: "accent", foreground: "on_accent", text_role: "section", radius: 10}
+-                      bindings: {text: '(session.filename ?? "") != "" && session.filename == (session.chosen_filename ?? "") ? "Print again…" : "Review print…"'}
++                      enabled_when: '(session.filename ?? "") != "" && session.filename == (session.chosen_filename ?? "") && (session.duration ?? "") != "" && session.duration == (session.chosen_duration ?? "")'
++                      bindings: {text: '(session.filename ?? "") != "" && session.filename == (session.chosen_filename ?? "") && (session.duration ?? "") != "" && session.duration == (session.chosen_duration ?? "") ? "Print again…" : "Repeat unavailable"'}
+                       layout: {shrink: 0, basis: 0, grow: 1}
+-                      events: {activate: [{kind: "navigate", target: "print-confirm.yaml", mode: "replace", arguments: {review_origin: "completion"}}]}
+-                      a11y: {label: "Review print"}
++                      events: {activate: [{kind: "navigate", target: "print-confirm.yaml", mode: "replace", arguments: {review_origin: "completion"}, if: '(session.filename ?? "") != "" && session.filename == (session.chosen_filename ?? "") && (session.duration ?? "") != "" && session.duration == (session.chosen_duration ?? "")'}]}
++                      a11y: {label: "Review completed sample", disabled_reason: "Choose another file first."}
+                       asset: "icons/player-play.png"
+                       id: "wide-28"
+                       extensions:
+@@ -198,10 +199,11 @@
+                     -
+                       kind: "button"
+                       style: {background: "accent", foreground: "on_accent", text_role: "large_button", radius: 14.0}
+-                      bindings: {text: '(session.filename ?? "") != "" && session.filename == (session.chosen_filename ?? "") ? "Print again…" : "Review print…"'}
++                      enabled_when: '(session.filename ?? "") != "" && session.filename == (session.chosen_filename ?? "") && (session.duration ?? "") != "" && session.duration == (session.chosen_duration ?? "")'
++                      bindings: {text: '(session.filename ?? "") != "" && session.filename == (session.chosen_filename ?? "") && (session.duration ?? "") != "" && session.duration == (session.chosen_duration ?? "") ? "Print again…" : "Repeat unavailable"'}
+                       layout: {shrink: 0, basis: 0, grow: 1}
+-                      events: {activate: [{kind: "navigate", target: "print-confirm.yaml", mode: "replace", arguments: {review_origin: "completion"}}]}
+-                      a11y: {label: "Review print"}
++                      events: {activate: [{kind: "navigate", target: "print-confirm.yaml", mode: "replace", arguments: {review_origin: "completion"}, if: '(session.filename ?? "") != "" && session.filename == (session.chosen_filename ?? "") && (session.duration ?? "") != "" && session.duration == (session.chosen_duration ?? "")'}]}
++                      a11y: {label: "Review completed sample", disabled_reason: "Choose another file first."}
+                       asset: "icons/player-play.png"
+                       id: "wide-28"
+                       extensions:
+@@ -302,10 +304,11 @@
+                     -
+                       kind: "button"
+                       style: {background: "accent", foreground: "on_accent", text_role: "large_button", radius: 18.0}
+-                      bindings: {text: '(session.filename ?? "") != "" && session.filename == (session.chosen_filename ?? "") ? "Print again…" : "Review print…"'}
++                      enabled_when: '(session.filename ?? "") != "" && session.filename == (session.chosen_filename ?? "") && (session.duration ?? "") != "" && session.duration == (session.chosen_duration ?? "")'
++                      bindings: {text: '(session.filename ?? "") != "" && session.filename == (session.chosen_filename ?? "") && (session.duration ?? "") != "" && session.duration == (session.chosen_duration ?? "") ? "Print again…" : "Repeat unavailable"'}
+                       layout: {shrink: 0, basis: 0, grow: 1}
+-                      events: {activate: [{kind: "navigate", target: "print-confirm.yaml", mode: "replace", arguments: {review_origin: "completion"}}]}
+-                      a11y: {label: "Review print"}
++                      events: {activate: [{kind: "navigate", target: "print-confirm.yaml", mode: "replace", arguments: {review_origin: "completion"}, if: '(session.filename ?? "") != "" && session.filename == (session.chosen_filename ?? "") && (session.duration ?? "") != "" && session.duration == (session.chosen_duration ?? "")'}]}
++                      a11y: {label: "Review completed sample", disabled_reason: "Choose another file first."}
+                       asset: "icons/player-play.png"
+                       id: "wide-28"
+                       extensions:
+@@ -406,10 +409,11 @@
+                     -
+                       kind: "button"
+                       style: {background: "accent", foreground: "on_accent", text_role: "huge_button", radius: 25.0}
+-                      bindings: {text: '(session.filename ?? "") != "" && session.filename == (session.chosen_filename ?? "") ? "Print again…" : "Review print…"'}
++                      enabled_when: '(session.filename ?? "") != "" && session.filename == (session.chosen_filename ?? "") && (session.duration ?? "") != "" && session.duration == (session.chosen_duration ?? "")'
++                      bindings: {text: '(session.filename ?? "") != "" && session.filename == (session.chosen_filename ?? "") && (session.duration ?? "") != "" && session.duration == (session.chosen_duration ?? "") ? "Print again…" : "Repeat unavailable"'}
+                       layout: {shrink: 0, basis: 0, grow: 1}
+-                      events: {activate: [{kind: "navigate", target: "print-confirm.yaml", mode: "replace", arguments: {review_origin: "completion"}}]}
+-                      a11y: {label: "Review print"}
++                      events: {activate: [{kind: "navigate", target: "print-confirm.yaml", mode: "replace", arguments: {review_origin: "completion"}, if: '(session.filename ?? "") != "" && session.filename == (session.chosen_filename ?? "") && (session.duration ?? "") != "" && session.duration == (session.chosen_duration ?? "")'}]}
++                      a11y: {label: "Review completed sample", disabled_reason: "Choose another file first."}
+                       asset: "icons/player-play.png"
+                       id: "wide-28"
+                     - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "huge_button", radius: 25.0}, text: "Choose another file", layout: {shrink: 0, basis: 0, grow: 1}, events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, a11y: {label: "Choose another file"}, asset: "icons/folder.png", id: "wide-29"}
+@@ -461,7 +465,7 @@
+           kind: "container"
+           children:
+             - {kind: "label", layout: {height: "auto", min_height: 16, shrink: 0}, role: "caption", tone: "foreground", id: "compact-14", bindings: {text: 'concat((session.filename ?? "") != "" ? session.filename : "File name unavailable", " · ", ((session.progress >= 0 && session.progress <= 100) ?? false) ? unit(session.progress, "%", 0) : "Progress unavailable")'}}
+-            - {kind: "button", style: {background: "accent", foreground: "on_accent", text_role: "button", radius: 6}, bindings: {text: '(session.filename ?? "") != "" && session.filename == (session.chosen_filename ?? "") ? "Print again…" : "Review print…"'}, layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "print-confirm.yaml", mode: "replace", arguments: {review_origin: "completion"}}]}, a11y: {label: "Review print"}, asset: "icons/player-play.png", id: "compact-16"}
++            - {kind: "button", style: {background: "accent", foreground: "on_accent", text_role: "button", radius: 6}, enabled_when: '(session.filename ?? "") != "" && session.filename == (session.chosen_filename ?? "") && (session.duration ?? "") != "" && session.duration == (session.chosen_duration ?? "")', bindings: {text: '(session.filename ?? "") != "" && session.filename == (session.chosen_filename ?? "") && (session.duration ?? "") != "" && session.duration == (session.chosen_duration ?? "") ? "Print again…" : "Repeat unavailable"'}, layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "print-confirm.yaml", mode: "replace", arguments: {review_origin: "completion"}, if: '(session.filename ?? "") != "" && session.filename == (session.chosen_filename ?? "") && (session.duration ?? "") != "" && session.duration == (session.chosen_duration ?? "")'}]}, a11y: {label: "Review completed sample", disabled_reason: "Choose another file first."}, asset: "icons/player-play.png", id: "compact-16"}
+             - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "button", radius: 6}, text: "Choose another file", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, a11y: {label: "Choose another file"}, asset: "icons/folder.png", id: "compact-17"}
+           layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll"}
+           style: {background: "transparent"}
+@@ -496,10 +500,11 @@
+             -
+               kind: "button"
+               style: {background: "accent", foreground: "on_accent", text_role: "button", radius: 6}
+-              bindings: {text: '(session.filename ?? "") != "" && session.filename == (session.chosen_filename ?? "") ? "Print again…" : "Review print…"'}
++              enabled_when: '(session.filename ?? "") != "" && session.filename == (session.chosen_filename ?? "") && (session.duration ?? "") != "" && session.duration == (session.chosen_duration ?? "")'
++              bindings: {text: '(session.filename ?? "") != "" && session.filename == (session.chosen_filename ?? "") && (session.duration ?? "") != "" && session.duration == (session.chosen_duration ?? "") ? "Print again…" : "Repeat unavailable"'}
+               layout: {height: 44, shrink: 0}
+-              events: {activate: [{kind: "navigate", target: "print-confirm.yaml", mode: "replace", arguments: {review_origin: "completion"}}]}
+-              a11y: {label: "Review print"}
++              events: {activate: [{kind: "navigate", target: "print-confirm.yaml", mode: "replace", arguments: {review_origin: "completion"}, if: '(session.filename ?? "") != "" && session.filename == (session.chosen_filename ?? "") && (session.duration ?? "") != "" && session.duration == (session.chosen_duration ?? "")'}]}
++              a11y: {label: "Review completed sample", disabled_reason: "Choose another file first."}
+               asset: "icons/player-play.png"
+               id: "compact-16"
+               wrap: "word"
+@@ -536,7 +541,7 @@
+           kind: "container"
+           children:
+             - {kind: "label", layout: {height: "auto", min_height: 16, shrink: 0}, role: "caption", tone: "foreground", id: "compact-14", bindings: {text: 'concat((session.filename ?? "") != "" ? session.filename : "File name unavailable", " · ", ((session.progress >= 0 && session.progress <= 100) ?? false) ? unit(session.progress, "%", 0) : "Progress unavailable")'}}
+-            - {kind: "button", style: {background: "accent", foreground: "on_accent", text_role: "label", radius: 6}, bindings: {text: '(session.filename ?? "") != "" && session.filename == (session.chosen_filename ?? "") ? "Print again…" : "Review print…"'}, layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "print-confirm.yaml", mode: "replace", arguments: {review_origin: "completion"}}]}, a11y: {label: "Review print"}, asset: "icons/player-play.png", id: "compact-16"}
++            - {kind: "button", style: {background: "accent", foreground: "on_accent", text_role: "label", radius: 6}, enabled_when: '(session.filename ?? "") != "" && session.filename == (session.chosen_filename ?? "") && (session.duration ?? "") != "" && session.duration == (session.chosen_duration ?? "")', bindings: {text: '(session.filename ?? "") != "" && session.filename == (session.chosen_filename ?? "") && (session.duration ?? "") != "" && session.duration == (session.chosen_duration ?? "") ? "Print again…" : "Repeat unavailable"'}, layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "print-confirm.yaml", mode: "replace", arguments: {review_origin: "completion"}, if: '(session.filename ?? "") != "" && session.filename == (session.chosen_filename ?? "") && (session.duration ?? "") != "" && session.duration == (session.chosen_duration ?? "")'}]}, a11y: {label: "Review completed sample", disabled_reason: "Choose another file first."}, asset: "icons/player-play.png", id: "compact-16"}
+             - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Choose another file", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, a11y: {label: "Choose another file"}, asset: "icons/folder.png", id: "compact-17"}
+           layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll"}
+           style: {background: "transparent"}
+@@ -578,12 +583,13 @@
+                 -
+                   kind: "button"
+                   style: {background: "accent", foreground: "on_accent", text_role: "tiny_button", radius: 6}
+-                  bindings: {text: '(session.filename ?? "") != "" && session.filename == (session.chosen_filename ?? "") ? "Print again…" : "Review print…"'}
++                  enabled_when: '(session.filename ?? "") != "" && session.filename == (session.chosen_filename ?? "") && (session.duration ?? "") != "" && session.duration == (session.chosen_duration ?? "")'
++                  bindings: {text: '(session.filename ?? "") != "" && session.filename == (session.chosen_filename ?? "") && (session.duration ?? "") != "" && session.duration == (session.chosen_duration ?? "") ? "Print again…" : "Repeat unavailable"'}
+                   layout: {grow: 1, basis: 0, shrink: 0}
+                   wrap: word
+                   max_lines: 2
+-                  events: {activate: [{kind: "navigate", target: "print-confirm.yaml", mode: "replace", arguments: {review_origin: "completion"}}]}
+-                  a11y: {label: "Review print"}
++                  events: {activate: [{kind: "navigate", target: "print-confirm.yaml", mode: "replace", arguments: {review_origin: "completion"}, if: '(session.filename ?? "") != "" && session.filename == (session.chosen_filename ?? "") && (session.duration ?? "") != "" && session.duration == (session.chosen_duration ?? "")'}]}
++                  a11y: {label: "Review completed sample", disabled_reason: "Choose another file first."}
+                   asset: "icons/player-play.png"
+                   id: "compact-16"
+                   extensions:
+@@ -645,7 +651,7 @@
+         -
+           kind: "container"
+           children:
+-            - {kind: "button", style: {background: "accent", foreground: "on_accent", text_role: "tiny_button", radius: 6}, bindings: {text: '(session.filename ?? "") != "" && session.filename == (session.chosen_filename ?? "") ? "Print again…" : "Review print…"'}, layout: {height: 32, shrink: 0}, events: {activate: [{kind: "navigate", target: "print-confirm.yaml", mode: "replace", arguments: {review_origin: "completion"}}]}, a11y: {label: "Review print"}, id: "compact-16", wrap: "word"}
++            - {kind: "button", style: {background: "accent", foreground: "on_accent", text_role: "tiny_button", radius: 6}, enabled_when: '(session.filename ?? "") != "" && session.filename == (session.chosen_filename ?? "") && (session.duration ?? "") != "" && session.duration == (session.chosen_duration ?? "")', bindings: {text: '(session.filename ?? "") != "" && session.filename == (session.chosen_filename ?? "") && (session.duration ?? "") != "" && session.duration == (session.chosen_duration ?? "") ? "Print again…" : "Repeat unavailable"'}, layout: {height: 32, shrink: 0}, events: {activate: [{kind: "navigate", target: "print-confirm.yaml", mode: "replace", arguments: {review_origin: "completion"}, if: '(session.filename ?? "") != "" && session.filename == (session.chosen_filename ?? "") && (session.duration ?? "") != "" && session.duration == (session.chosen_duration ?? "")'}]}, a11y: {label: "Review completed sample", disabled_reason: "Choose another file first."}, id: "compact-16", wrap: "word"}
+             - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}, text: "Choose another file", layout: {height: 32, shrink: 0}, events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, a11y: {label: "Choose another file"}, id: "compact-17", wrap: "word"}
+             -
+               kind: "container"

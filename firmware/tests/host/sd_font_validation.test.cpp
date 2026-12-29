@@ -20,14 +20,23 @@ int main(int argc, char** argv) {
         check(!bytes.empty(),"generated font not readable");
         auto valid=[&](const auto& data){return valid_generated_font(data.data(),data.size(),size);};
         check(valid(bytes),"generated font rejected");
+        size_t reads = 0, bytes_read = 0;
         auto stream_valid=[&](const auto& data, bool fail_reads=false){
             return smoothie_control::platform::sd_fonts::valid_generated_font_stream(
                 data.size(),size,[&](size_t offset,uint8_t* out,size_t count){
                     if(fail_reads || offset>data.size() || count>data.size()-offset)return false;
+                    ++reads;
+                    bytes_read += count;
                     std::copy_n(data.data()+offset,count,out);return true;
                 });
         };
         check(stream_valid(bytes),"streamed generated font rejected");
+        std::cout << "{\"type\":\"result\",\"suite\":\"font_stream_reads\",\"size_px\":" << size
+                  << ",\"file_bytes\":" << bytes.size() << ",\"reads\":" << reads
+                  << ",\"bytes_read\":" << bytes_read << "}" << std::endl;
+        // Allow extra sector visits at table boundaries, but never regress
+        // to an index read and a glyph read for every character.
+        check(reads <= 2 * ((bytes.size()+511)/512) + 16, "excessive font reads");
         const std::string path=std::string(argv[1])+"/montserrat-"+std::to_string(size)+".bin";
         FILE* file=std::fopen(path.c_str(),"rb");
         check(file!=nullptr,"generated font file open failed");

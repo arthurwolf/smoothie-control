@@ -1,0 +1,27 @@
+schema_version: "0.1"
+id: hello
+title: Hello panel
+state_defaults: {ready: false}
+root:
+  id: root
+  kind: container
+  layout: {direction: column, padding: 12, gap: 8, overflow: scroll}
+  children:
+    - id: title
+      kind: text
+      text: Hello, workshop
+      style: {text_role: title, foreground: accent}
+    - id: explanation
+      kind: text
+      text: Changes local state only.
+    - id: ready
+      kind: button
+      text: Mark ready
+      layout: {height: 48, shrink: 0}
+      events:
+        activate:
+          - {kind: set_state, scope: screen, key: ready, value: true}
+    - id: result
+      kind: text
+      text: Ready
+      visible_when: screen.ready == true

@@ -1,0 +1,178 @@
+--- a/tests/parity/operation.py
++++ b/tests/parity/operation.py
+@@ -3,6 +3,7 @@
+ import hashlib
+ from contextlib import redirect_stdout
+ import json
++import os
+ from pathlib import Path
+ import subprocess
+ import tomllib
+@@ -84,9 +85,49 @@
+         raise ValueError("Control connection changed between selection and inspection")
+ 
+ 
++# Private source clone ONLY: retain accepted user-authorized failed movie history
++# in the same exact canonical machine page, not a disconnected clone.
++PRIVATE_HISTORY = Path("/home/arthur/dev/smoothieware/smoothie-bench/docs/acceptance-journeys-2026-12-23/rust-history")
++PRIVATE_BACKEND = {
++    "smoothie-bench": "03099690eb428050478990095b38b6a8dd53d577a86f877d4ab7a2e952d1da6a",
++    "smoothie-bench-sim": "36f425e8a5784a82f2f8be15fa52fb236a50b5b267014a06186eb50ababe1867",
++    "smoothie-bench-firmware": "97ed8364300f9075685e7f0913df896118ca05ae92bc3a230e28743528e8defe",
++    "build.json": "9e0f2ffc28165d0d7c8ff4ada3f96896c228f6b9df90ff86adfe6b739e9b259b",
++    "images.json": "4f7cad696ba2a428bb0bb304632d240719937831d2b1424d11b777c9580e470a",
++}
++
++def verify_private_backend(server, firmware):
++    server=server.resolve(strict=True)
++    if server.name!="smoothie-bench" or firmware!=server.with_name("smoothie-bench-firmware"):
++        raise ValueError("F01 realtime diagnostic requires the exact sibling private backend")
++    for name, expected in PRIVATE_BACKEND.items():
++        path=server.with_name(name)
++        if not path.is_file() or path.is_symlink() or digest(path)!=expected:
++            raise ValueError(f"F01 private backend identity mismatch: {name}")
++
++def private_realtime_endpoint(private, directory, server):
++    receipt=json.loads((directory/"fixture.json").read_bytes())
++    pid=receipt.get("pid")
++    base=private.base
++    prefix="http://127.0.0.1:"
++    port=base[len(prefix):] if base.startswith(prefix) else ""
++    if (not port.isascii() or not port.isdecimal() or port.startswith("0") or
++        not 1<=int(port)<=65535 or receipt.get("endpoint")!=base or
++        receipt.get("diagnostic_unpinned") is not False or type(pid) is not int or pid<=0 or
++        Path(receipt.get("root","")).resolve()!=directory/"data" or
++        Path(receipt.get("server","")).resolve()!=server.resolve(strict=True) or
++        Path(f"/proc/{pid}").stat().st_uid!=os.getuid() or
++        Path(f"/proc/{pid}/exe").resolve(strict=True)!=server.resolve(strict=True)):
++        raise ValueError("F01 realtime diagnostic private process identity mismatch")
++    return base
++
+ def run(binary, server, firmware, directory, operation, fps, timeout, offscreen=True, viewport=None,
+         emulation="exact", buffered=False, full=False, live_percent=None, sync_every=1, pocket=False, smart_camera=False):
+-    with attempt(publisher(operation)):
++    if operation!="reference" or emulation!="exact" or buffered or full or live_percent is not None or pocket or smart_camera or offscreen is not True:
++        raise ValueError("This private diagnostic runner is only for the exact offscreen F01 reference")
++    if not (PRIVATE_HISTORY/"plotter.html").is_file() or not (PRIVATE_HISTORY/"history/failed-movie-request.json").is_file():
++        raise ValueError("Missing canonical failed movie history")
++    with attempt(publisher(operation, root=PRIVATE_HISTORY)):
+         return _record(binary, server, firmware, directory, operation, fps, timeout, offscreen, viewport,
+                        emulation, buffered, full, live_percent, sync_every, pocket, smart_camera)
+ 
+@@ -110,6 +151,7 @@
+     if buffered and (emulation != "exact" or operation not in ("mill","reference", *PLANS)):
+         raise ValueError("Buffered playback needs a job on the pinned SmoothieV2 firmware")
+     identity=verify_firmware(firmware)
++    verify_private_backend(server, firmware)
+     if operation == "delivery" and emulation != "exact":
+         raise ValueError("A delivery does not start an emulated board")
+     image = None if operation == "delivery" else Image.select(server.resolve(strict=True), firmware, emulation)
+@@ -130,7 +172,9 @@
+                 operator_take.film(**args,pocket=pocket,smart_camera=smart_camera,delivery_only=operation=="delivery",buffered=buffered,
+                                    live_percent=live_percent,full=full)
+             else:
+-                process_take.film(**args,process=operation,buffered=buffered,full=full,live_percent=live_percent)
++                endpoint=private_realtime_endpoint(private, directory, server)
++                process_take.film(**args,process=operation,buffered=buffered,full=full,live_percent=live_percent,
++                                  private_realtime_endpoint=endpoint)
+         boards=private.get("boards")["items"]
+         room=private.room()
+         with (directory/"boards.json").open("x") as out:
+--- a/tests/parity/fixture.py
++++ b/tests/parity/fixture.py
+@@ -169,7 +169,8 @@
+     directory.mkdir()
+     port, board = ports()
+     base = f"http://127.0.0.1:{port}"
+-    env = {k:v for k,v in os.environ.items() if not k.startswith("SMOOTHIE_BENCH__")}
++    env = {k:v for k,v in os.environ.items() if not k.startswith("SMOOTHIE_BENCH__")
++           and k not in ("IRIS_SIM_F01_REALTIME_ENDPOINT","IRIS_PRIVATE_PANEL_REALTIME_STATUS_URL")}
+     env["XDG_CONFIG_HOME"] = str(directory/"config")
+     env["XDG_STATE_HOME"] = str(directory/"state")
+     env["XDG_DATA_HOME"] = str(directory/"share")
+--- a/tools/process_take.py
++++ b/tools/process_take.py
+@@ -174,9 +174,13 @@
+ 
+ 
+ def film(binary: Path, endpoint: str, folder: Path, process: str, fps=24, slow=False, timeout=3600,
+-         metrics=None, gpu_spans=False, offscreen=True, viewport=None, buffered=False, full=False, live_percent=None, sync_every=1):
++         metrics=None, gpu_spans=False, offscreen=True, viewport=None, buffered=False, full=False, live_percent=None, sync_every=1,
++         private_realtime_endpoint=None):
+     isolated(endpoint)
+     reference_only = process == "reference"
++    if private_realtime_endpoint is not None:
++        require(reference_only and not buffered and offscreen is True and private_realtime_endpoint==endpoint,
++                "Realtime opt-in is private exact reference only")
+     plan = PLANS["draw" if reference_only else process]
+     require(not (reference_only and full), "Reference has no workpiece")
+     require(not full or plan.machine != SCARA, "The placement table has no stock resolution")
+@@ -189,7 +193,7 @@
+ 
+     def capture(target, extra, samples):
+         return Take(binary, endpoint, target, options=options + extra, timeout=timeout,
+-                    metrics=samples, gpu_spans=gpu_spans)
++                    metrics=samples, gpu_spans=gpu_spans, private_realtime_endpoint=private_realtime_endpoint)
+ 
+     def start(take):
+         if slow:
+--- a/tools/take.py
++++ b/tools/take.py
+@@ -60,7 +60,8 @@
+ 
+     def __init__(self, binary: Path, endpoint: str, folder: Path, *,
+                  script: Path | None = None, options=(), output: TextIO | None = None,
+-                 timeout: float = 600, metrics: Path | None = None, gpu_spans: bool = False):
++                 timeout: float = 600, metrics: Path | None = None, gpu_spans: bool = False,
++                 private_realtime_endpoint: str | None = None):
+         if not math.isfinite(timeout) or timeout <= 0:
+             raise ValueError("Expected a positive timeout in seconds")
+         if gpu_spans and metrics is None:
+@@ -75,6 +76,11 @@
+             self.command.append("--jsonl")
+         self.command.extend(options)
+         self.offscreen = "--offscreen" in options
++        # Default removes both inherited flags; only the exact private caller
++        # conveys the endpoint to this single child, never global environment.
++        self.private_realtime_endpoint = private_realtime_endpoint
++        if private_realtime_endpoint is not None and (not self.offscreen or private_realtime_endpoint != endpoint):
++            raise ValueError("Private realtime endpoint mismatch")
+         self.recording_video = "--video" in options
+         self.render_target = None
+         self.storage = Storage()
+@@ -100,8 +106,13 @@
+         else:
+             from failed_movie import opening
+         opening()
++        env=os.environ.copy()
++        env.pop("IRIS_SIM_F01_REALTIME_ENDPOINT",None)
++        env.pop("IRIS_PRIVATE_PANEL_REALTIME_STATUS_URL",None)
++        if self.private_realtime_endpoint is not None:
++            env["IRIS_SIM_F01_REALTIME_ENDPOINT"]=self.private_realtime_endpoint
+         self.child = subprocess.Popen(
+-            self.command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
++            self.command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, env=env,
+             start_new_session=(os.name == "posix"))
+         self.reader = threading.Thread(target=self._read, name="film-receipts", daemon=True)
+         try:
+--- a/tests/parity/failed_history.py
++++ b/tests/parity/failed_history.py
+@@ -308,7 +308,7 @@
+         return page
+ 
+ 
+-def publisher(operation=None, *, family=None):
++def publisher(operation=None, *, family=None, root=ROOT):
+     if family is not None and (family not in FAMILIES or operation is not None):
+         raise ValueError("Use one known machine family or one operator film")
+     family = family or OPERATIONS.get(operation)
+@@ -316,6 +316,8 @@
+         return None
+ 
+     def append(folder, result):
+-        page = failed_history_pending.publish_verified(folder, result, family, publish=publish)
++        def destination(folder, result, family, *, prior=None):
++            return publish(folder, result, family, prior=prior, root=root)
++        page = failed_history_pending.publish_verified(folder, result, family, publish=destination)
+         print(json.dumps(dict(type="artifact", kind="failed_history", path=str(page), accepted=False)), flush=True)
+     return append

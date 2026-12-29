@@ -1,5 +1,5 @@
 import type { JsonValue, MachineProfile, OutputMapping } from '@smoothie-control/contracts';
-import { parse_interface_profile } from '../../packages/machine/src/interface_profile';
+import { parse_interface_profile } from '@smoothie-control/machine';
 
 const configFiles = import.meta.glob<string>('../fixtures/machines/*/config.ini', { eager: true, query: '?raw', import: 'default' });
 

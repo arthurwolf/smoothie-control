@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'">
+<title>Smoothie Control · Probe replay</title>
+<style>
+[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;background:#10171e;color:#eef6ff;font:15px/1.5 system-ui}main{max-width:1640px;margin:auto;padding:clamp(12px,3vw,44px)}
+h1{font-size:26px;margin:0}p{color:#bdcddd;margin:.45em 0 1.2em}strong,output{color:#8de3cd}
+nav,section,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+select,button{display:block;font:inherit;border:1px solid #53677b;border-radius:6px;color:inherit;background:#203243;padding:8px 12px;min-height:44px;max-width:100%}
+button{cursor:pointer}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ffbc73}
+#play{background:#83dfca;color:#10171e;font-weight:bold;min-width:94px}
+section{margin:20px 0;align-items:stretch}article{min-width:0;flex:1 1 400px;background:#17242f;border-radius:12px;padding:14px}
+article:first-child{flex-grow:1.45}h2{font-size:15px;margin:0 0 12px}
+#window{overflow:auto;max-height:75vh}#surface{position:relative;overflow:hidden;margin:auto;pointer-events:none}
+#mill{width:100%;display:block}#readout{font:14px/1.5 monospace;white-space:pre-wrap}
+#seek{flex:1 1 200px;accent-color:#83dfca;min-height:36px}label{min-width:0}footer{margin-bottom:12px}
+</style>
+<main><strong>SMOOTHIE CONTROL · OFFLINE</strong><h1>Probe replay</h1>
+<p>Recorded test controller observations. The panel is read-only. Playback steps through reported positions at an illustrative pace.</p>
+<nav><label>Fixture devices<select id="devices"><option value="both">Probe and setter</option><option value="probe">Probe only</option><option value="setter">Setter only</option><option value="none">Neither</option></select></label>
+<label>Routine<select id="routine"></select></label><label>Display<select id="display"></select></label><label>Theme<select id="theme"></select></label>
+<label>Speed<select id="speed"><option value=".5">½×</option><option value="1" selected>1×</option><option value="3">3×</option><option value="10">10×</option></select></label>
+<label>Test case<select id="variation"></select></label>
+<label><input id="detail" type="checkbox"> Close-up</label></nav>
+<p id="unavailable" role="status" hidden>No measurement device selected. Choose a probe or tool setter to see its recordings.</p>
+<section id="panels"><article><h2>Controller screen</h2><div id="window"><div id="surface" inert></div></div></article>
+<article><h2>Simulated mill · machine coordinates</h2><canvas width="960" height="680" id="mill"></canvas><output id="readout"></output></article></section>
+<footer id="playback"><button id="play">Play</button><button id="reset">Reset</button><button id="back">Back</button><button id="next">Step</button>
+<input id="seek" type="range" min="0" value="0" aria-label="Observation"><output id="count"></output></footer>
+<p>The mill shows a schematic fixture, the recorded path in mint and the next target in amber. The cross marks machine zero. The test controller scripts contacts independently of the drawing. No live commands are available.</p>
+</main>
+<script type="application/json" id="recordings">__TRACES__</script>
+<script type="module">__REPLAY__</script>
+</html>

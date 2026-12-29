@@ -29,6 +29,7 @@ A decoration node is an ordinary `RenderNode`:
 
 - Contract: `ControlScheme` type, `RuntimeConfig.controls?`, and `CoreEvent {kind:"controls_changed", scheme}` (C++ `ControlsChanged`).
   Changing the scheme rebuilds the frame. `none` shows no scheme-specific hints. Hosts can still dispatch configured auxiliary controls.
+- A host that declared both `input_touch` and `input_keyboard` capabilities can report their current detected availability with `CoreEvent {kind:"input_availability_changed", touch, keyboard}` (C++ `InputAvailabilityChanged`). Both fields must be booleans. Missing declarations or malformed fields fail with `invalid_config` without changing the runtime. The event invalidates capability bindings on active and suspended screens and reevaluates screen requirements without replacing an otherwise valid screen or its draft. Existing `inputs.touch` and `inputs.keyboard` settings can override detection; the event reports detection, not a physical safety guarantee. The host owns input cancellation and revocation when a device is lost.
 - Event mapping done by hosts (the engine only defines events):
   | scheme | physical control | engine event |
   |---|---|---|

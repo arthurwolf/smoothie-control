@@ -16,6 +16,8 @@ This records the authored route and programmatic surface inventories. Each base 
 
 For each applicable combination, record readiness, font/asset provenance, theme, fixture, input method, scene state, image hash and visual outcome. Include all effective breakpoint neighbors and default/focus/scrolled/empty/error states where relevant. Capture aliases with their argument values. Use the programmatic inventory for host surfaces and dialogs. It remains open until all applicable state rows have evidence.
 
+For R40 decisions, include V08 typed home pending/idle/refused/other/reduced-motion states and the smallest affected authored roots; V13 prior-session unknown plus read-only status and no-clear paths; and V14 embedded temporary dock width, focus/hover expansion and restoration when applicable. Use [operator recording guidance](../../operator-recording-guidance.md) and [screen design rules](../../screen-design-rules.md) as authoritative requirements. Scope evidence to actual target and state, not an assumption that one plotter screen qualifies every interface. Capture real review before/after, preserve failures, and keep proposal evidence, actual navigation, and live machine acceptance separate counts.
+
 The nine manifest entries reconcile to three software hosts, one firmware emulator profile and five physical panel profiles. The effective device profiles in `firmware/components/sc_platform/board/profiles.cpp` specify these qualification boundaries.
 
 | Firmware profile | Effective geometry | Input and qualification boundary |

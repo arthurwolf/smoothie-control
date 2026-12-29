@@ -14,9 +14,11 @@ wire::HandlerTable& table() {
     static wire::HandlerTable instance = [] {
         wire::HandlerTable created;
         wire::register_content_handlers(created);
+        wire::register_machine_handlers(created);
         wire::register_screen_handlers(created);
         wire::register_runtime_handlers(created);
         wire::register_host_handlers(created);
+        wire::register_entry_handlers(created);
         return created;
     }();
     return instance;

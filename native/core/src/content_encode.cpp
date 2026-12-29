@@ -1,4 +1,6 @@
 #include "internal.hpp"
+#include "file_size.hpp"
+#include <smoothie_control/probe.hpp>
 #include <set>
 namespace smoothie_control::detail {
 namespace {
@@ -6,7 +8,20 @@ template<std::size_t N,class E>const char* enum_name(const char* const (&names)[
 JsonValue length_json(const Length& l){if(l.kind==Length::Kind::fixed)return JsonValue(l.value);if(l.kind==Length::Kind::percent)return JsonValue(Object{{"percent",l.value}});return JsonValue("auto");}
 JsonValue layout_json(const LayoutDefinition& l){Object o{{"direction",l.direction==LayoutDefinition::Direction::row?"row":"column"},{"width",length_json(l.width)},{"height",length_json(l.height)},{"basis",length_json(l.basis)},{"grow",l.grow},{"shrink",l.shrink},{"min_width",l.min_width_percent?JsonValue(Object{{"percent",*l.min_width_percent}}):JsonValue(l.min_width)},{"min_height",l.min_height_percent?JsonValue(Object{{"percent",*l.min_height_percent}}):JsonValue(l.min_height)},{"gap",l.gap_token.empty()?JsonValue(l.gap):JsonValue(l.gap_token)},{"align",l.align==LayoutDefinition::Align::start?"start":l.align==LayoutDefinition::Align::center?"center":l.align==LayoutDefinition::Align::end?"end":"stretch"},{"justify",l.justify==LayoutDefinition::Justify::center?"center":l.justify==LayoutDefinition::Justify::end?"end":l.justify==LayoutDefinition::Justify::space_between?"space_between":"start"},{"wrap",l.wrap},{"overflow",l.overflow==LayoutDefinition::Overflow::scroll?"scroll":"clip"},{"outer_circle",l.outer_circle}};if(!l.padding_token.empty())o["padding"]=l.padding_token;else if(l.padding_set||l.padding.top!=0||l.padding.right!=0||l.padding.bottom!=0||l.padding.left!=0)o["padding"]=Object{{"top",l.padding.top},{"right",l.padding.right},{"bottom",l.padding.bottom},{"left",l.padding.left}};if(l.max_width_percent)o["max_width"]=Object{{"percent",*l.max_width_percent}};else if(l.max_width)o["max_width"]=*l.max_width;if(l.max_height_percent)o["max_height"]=Object{{"percent",*l.max_height_percent}};else if(l.max_height)o["max_height"]=*l.max_height;if(l.aspect_ratio)o["aspect_ratio"]=*l.aspect_ratio;if(!l.margin_token.empty())o["margin"]=l.margin_token;else if(l.margin.top!=0||l.margin.right!=0||l.margin.bottom!=0||l.margin.left!=0)o["margin"]=Object{{"top",l.margin.top},{"right",l.margin.right},{"bottom",l.margin.bottom},{"left",l.margin.left}};if(l.focus_order)o["focus_order"]=*l.focus_order;if(l.position==LayoutDefinition::Position::absolute)o["position"]="absolute";if(l.z!=0)o["z"]=l.z;if(l.overlay)o["overlay"]=true;for(auto pair:{std::pair<const char*,const std::optional<Inset>*>{"top",&l.top},{"right",&l.right},{"bottom",&l.bottom},{"left",&l.left}})if(*pair.second)o[pair.first]=(*pair.second)->is_percent?JsonValue(Object{{"percent",(*pair.second)->value}}):JsonValue((*pair.second)->value);return JsonValue(std::move(o));}
 JsonValue dialog_json(const DialogDefinition& d){Array choices;for(const auto& c:d.choices)choices.emplace_back(Object{{"id",c.id},{"label",c.label}});Object o{{"id",d.id},{"text",d.text},{"cancelable",d.cancelable},{"choices",std::move(choices)}};if(d.input){Object i{{"kind",d.input->kind==DialogInput::Kind::text?"text":"number"}};if(d.input->max_length)i["max_length"]=double(*d.input->max_length);if(d.input->min)i["min"]=*d.input->min;if(d.input->max)i["max"]=*d.input->max;o["input"]=std::move(i);}return JsonValue(std::move(o));}
-JsonValue intent_json(const MachineIntent& i){using K=MachineIntent::Kind;const char* names[]={"connect","disconnect","refresh_status","query","home","jog","set_output","job_list","job_select","job_start","job_pause","job_resume","job_cancel","stop","console_command","set_override","set_babystep","set_z_offset","set_tool","set_work_offset","move_absolute_xy","unlock"};Object o{{"kind",enum_name(names,i.kind)}};if(i.kind==K::query)o["query_kind"]=i.query_kind;else if(i.kind==K::home){Array axes;for(const auto& a:i.axes)axes.emplace_back(a);o["axes"]=std::move(axes);}else if(i.kind==K::jog){o["axis"]=i.axis;o["delta"]=i.delta;o["feed_rate"]=i.feed_rate;}else if(i.kind==K::set_output){o["output_id"]=i.output_id;o["value"]=i.value;o["unit"]=i.unit;}else if(i.kind==K::job_select||((i.kind==K::job_list||i.kind==K::job_start||i.kind==K::job_cancel)&&!i.path.empty()))o["path"]=i.path;else if(i.kind==K::console_command)o["text"]=i.text;else if(i.kind==K::set_override){o["target"]=i.target;o["percent"]=i.percent;}else if(i.kind==K::set_babystep){o["axis"]=i.axis;o["delta"]=i.delta;}else if(i.kind==K::set_z_offset)o["value"]=i.value;else if(i.kind==K::set_tool)o["tool"]=i.tool;else if(i.kind==K::set_work_offset){o["index"]=i.index;if(i.zero_axes_present||!i.zero_axes.empty()){Array axes;for(const auto& a:i.zero_axes)axes.emplace_back(a);o["zero_axes"]=std::move(axes);}}if(i.kind==K::move_absolute_xy){
+JsonValue intent_json(const MachineIntent& i){using K=MachineIntent::Kind;const auto& names=MachineIntent::names;Object o{{"kind",enum_name(names,i.kind)}};if(i.kind==K::query)o["query_kind"]=i.query_kind;else if(i.kind==K::home){Array axes;for(const auto& a:i.axes)axes.emplace_back(a);o["axes"]=std::move(axes);}else if(i.kind==K::jog||i.kind==K::probe_search){
+ o["axis"]=i.axis;o["delta"]=i.delta;o["feed_rate"]=i.feed_rate;
+ if(i.kind==K::probe_search&&i.probe_sample)o["probe_sample"]=true;
+}else if(i.kind==K::probe_cycle){
+ o["target"]=i.target;
+ if(i.selection){
+  const auto& selection=*i.selection;
+  Object values,options;
+  for(const auto& item:selection.values)values[item.first]=item.second;
+  for(const auto& item:selection.options)options[item.first]=item.second;
+  o["selection"]=Object{{"routine",selection.routine},{"session",double(selection.session)},{"run",double(selection.run)},
+                        {"values",std::move(values)},{"options",std::move(options)}};
+ }
+}else if(i.kind==K::set_output){o["output_id"]=i.output_id;o["value"]=i.value;o["unit"]=i.unit;}else if(i.kind==K::job_delete||i.kind==K::job_move||i.kind==K::job_select||((i.kind==K::job_list||i.kind==K::job_start||i.kind==K::job_cancel)&&!i.path.empty()))o["path"]=i.path;if(i.kind==K::job_move)o["target"]=i.target;if(i.kind==K::job_list&&!i.prefix.empty())o["prefix"]=i.prefix;else if(i.kind==K::console_command)o["text"]=i.text;else if(i.kind==K::set_override){o["target"]=i.target;o["percent"]=i.percent;}else if(i.kind==K::set_babystep){o["axis"]=i.axis;o["delta"]=i.delta;}else if(i.kind==K::set_z_offset)o["value"]=i.value;else if(i.kind==K::set_tool)o["tool"]=i.tool;else if(i.kind==K::set_work_offset){o["index"]=i.index;if(i.zero_axes_present||!i.zero_axes.empty()){Array axes;for(const auto& a:i.zero_axes)axes.emplace_back(a);o["zero_axes"]=std::move(axes);}}if(i.kind==K::move_absolute_xy){
  o["feed_rate"]=i.feed_rate;
  if(const auto& t=i.absolute_target)
   o["absolute_target"]=Object{{"x",t->x},{"y",t->y},{"origin_x",t->origin_x},{"origin_y",t->origin_y},
@@ -88,9 +103,42 @@ JsonValue theme_json(const ThemeTokens& t){Object colors,text,spacing,radii,bord
  if(!t.size_classes.empty()){Array list;for(const auto& c:t.size_classes){Object e;for(auto pair:{std::pair<const char*,const std::optional<double>*>{"min_width",&c.min_width},{"max_width",&c.max_width},{"min_height",&c.min_height},{"max_height",&c.max_height},{"density",&c.density}})if(*pair.second)e[pair.first]=**pair.second;if(c.shape)e["shape"]=*c.shape==Viewport::Shape::round?"round":"rect";for(auto pair:{std::pair<const char*,const std::map<std::string,double>*>{"spacing",&c.spacing},{"radii",&c.radii}})if(!pair.second->empty()){Object m;for(const auto& kv:*pair.second)m[kv.first]=kv.second;e[pair.first]=std::move(m);}if(c.short_labels)e["short_labels"]=true;if(!c.text_roles.empty()){Object m;for(const auto& kv:c.text_roles)m[kv.first]=kv.second;e["text_roles"]=std::move(m);}list.emplace_back(std::move(e));}o["size_classes"]=std::move(list);}
  if(!t.ramps.empty()){Object ramps;for(const auto& ramp:t.ramps){Array stops;for(const auto& stop:ramp.second)stops.emplace_back(stop);ramps[ramp.first]=std::move(stops);}o["ramps"]=std::move(ramps);}
  return JsonValue(std::move(o));}
-JsonValue machine_json(const MachineSnapshot& s){const char* connections[]={"disconnected","connecting","connected","closing","error"};Object caps,axes,outputs,temperatures,machine_axes,work_axes,status_work_axes,status_machine_axes,homed,endstops;for(const auto& kv:s.capabilities)caps[kv.first]=kv.second;auto measurement=[](const Measurement& m){return JsonValue(Object{{"value",m.value?JsonValue(*m.value):JsonValue()},{"unit",m.unit},{"observed_at",double(m.observed_at)},{"validity",m.validity==Measurement::Validity::known?"known":m.validity==Measurement::Validity::stale?"stale":"unknown"}});};for(auto pair:{std::pair<const std::map<std::string,Measurement>*,Object*>{&s.axes,&axes},{&s.outputs,&outputs},{&s.temperatures,&temperatures},{&s.machine_axes,&machine_axes},{&s.work_axes,&work_axes},{&s.status_work_axes,&status_work_axes},{&s.status_machine_axes,&status_machine_axes}})for(const auto& kv:*pair.first)(*pair.second)[kv.first]=measurement(kv.second);for(const auto& kv:s.homed)homed[kv.first]=kv.second;for(const auto& kv:s.endstops)endstops[kv.first]=kv.second;Object job{{"state",s.job.state}};if(s.job.path)job["path"]=*s.job.path;if(s.job.progress)job["progress"]=measurement(*s.job.progress);
+JsonValue machine_json(const MachineSnapshot& s){const char* connections[]={"disconnected","connecting","connected","closing","error"};Object caps,axes,outputs,temperatures,machine_axes,work_axes,status_work_axes,status_machine_axes,homed,endstops;for(const auto& kv:s.capabilities)if(kv.first.compare(0,8,"probing.")!=0)caps[kv.first]=kv.second;
+ // Single-axis search support alone says nothing about the host's
+ // ability to qualify a complete cycle, tool or clearance envelope.
+ if(s.connection_state==MachineSnapshot::ConnectionState::connected&&s.interface_profile.status=="ready"&&
+    s.interface_profile.probe&&boolean(field(caps,"probe_search"))&&boolean(field(caps,"probe_cycle"))&&
+    boolean(field(caps,"probe_qualified_only"))){
+  const bool x=boolean(field(caps,"probe_search.X")),y=boolean(field(caps,"probe_search.Y")),z=boolean(field(caps,"probe_search.Z"));
+  for(const auto& item:probe::catalogue){
+   using R=probe::Routine;
+   if(!boolean(field(caps,"probe_supported."+std::string(item.key))))continue;
+   bool available=x&&y&&z;
+   switch(item.routine){
+    case R::tool_length:case R::length_compensation:case R::tool_wear:case R::breakage_check:available=z;break;
+    case R::tool_diameter:available=x&&z;break;
+    // A transfer across XY does not require the ability to search in XY.
+    // The host still qualifies all travel and the selected techniques.
+    case R::z_surface:case R::z_plate:case R::probe_length:case R::repeatability:
+    case R::surface_inclination:case R::surface_map:case R::step_height:case R::measure_tool_rack:
+     available=z;break;
+    case R::part_presence:available=z&&boolean(field(caps,"probe_sample.Z"));break;
+    case R::x_edge:available=x;break;
+    case R::y_edge:available=y;break;
+    case R::outside_corner:case R::inside_corner:available=x&&y;break;
+    case R::box_centre:case R::outside_width:case R::stock_envelope:available=available&&boolean(field(caps,"probe_sample.Z"));break;
+    default:break;
+   }
+   if(!available)continue;
+   caps["probing.available"]=true;
+   caps["probing."+std::string(item.group)]=true;
+   caps["probing."+std::string(item.key)]=true;
+  }
+ }
+ auto measurement=[](const Measurement& m){return JsonValue(Object{{"value",m.value?JsonValue(*m.value):JsonValue()},{"unit",m.unit},{"observed_at",double(m.observed_at)},{"validity",m.validity==Measurement::Validity::known?"known":m.validity==Measurement::Validity::stale?"stale":"unknown"}});};for(auto pair:{std::pair<const std::map<std::string,Measurement>*,Object*>{&s.axes,&axes},{&s.outputs,&outputs},{&s.temperatures,&temperatures},{&s.machine_axes,&machine_axes},{&s.work_axes,&work_axes},{&s.status_work_axes,&status_work_axes},{&s.status_machine_axes,&status_machine_axes}})for(const auto& kv:*pair.first)(*pair.second)[kv.first]=measurement(kv.second);for(const auto& kv:s.homed)homed[kv.first]=kv.second;for(const auto& kv:s.endstops)endstops[kv.first]=kv.second;Object job{{"state",s.job.state}};if(s.job.path)job["path"]=*s.job.path;if(s.job.reported_name)job["reported_name"]=*s.job.reported_name;if(s.job.progress)job["progress"]=measurement(*s.job.progress);
  auto put_measurement=[&](Object& object,const std::string& key,const std::optional<Measurement>& field){if(field)object[key]=measurement(*field);};
  put_measurement(job,"total",s.job.total);put_measurement(job,"percent",s.job.percent);put_measurement(job,"elapsed_s",s.job.elapsed_s);put_measurement(job,"remaining_s",s.job.remaining_s);put_measurement(job,"layer",s.job.layer);put_measurement(job,"layer_count",s.job.layer_count);Array alarms;for(const auto& a:s.alarms)alarms.emplace_back(Object{{"code",a.code},{"message",a.message}});Object result{{"session_id",double(s.session_id)},{"connection_state",enum_name(connections,s.connection_state)},{"machine_state",s.machine_state},{"interface_profile",interface_profile_json(s.interface_profile)},{"timestamp",double(s.timestamp)},{"capabilities",std::move(caps)},{"axes",std::move(axes)},{"outputs",std::move(outputs)},{"temperatures",std::move(temperatures)},{"machine_axes",std::move(machine_axes)},{"work_axes",std::move(work_axes)},{"status_work_axes",std::move(status_work_axes)},{"status_machine_axes",std::move(status_machine_axes)},{"homed",std::move(homed)},{"endstops",std::move(endstops)},{"job",std::move(job)},{"alarms",std::move(alarms)}};
+ if(s.status_observed_at)result["status_observed_at"]=double(*s.status_observed_at);
  Array fan_choices;
  Object fan_by_slot;
  if(s.interface_profile.fan_outputs){
@@ -210,7 +258,7 @@ JsonValue machine_json(const MachineSnapshot& s){const char* connections[]={"dis
   for(const auto& entry:s.job_listing->entries){
    if(!seen.insert(entry.path).second)continue;
    const bool directory=entry.kind=="directory";
-   sizes.emplace_back(Object{{"key",entry.path},{"text",directory?"—":entry.bytes.empty()?"—":entry.bytes+" B"}});
+   sizes.emplace_back(Object{{"key",entry.path},{"text",directory?"—":file_size_label(entry.bytes)}});
    more.emplace_back(Object{{"key",entry.path},{"text",directory?"—":"…"}});
    if(entry.kind=="directory"&&!entry.path.empty()&&entry.path.back()=='/'){
     folders[entry.path]=true;
@@ -222,12 +270,12 @@ JsonValue machine_json(const MachineSnapshot& s){const char* connections[]={"dis
    const bool allowed=std::get<bool>(selectable.at(entry.path).data);
    const auto name=entry.path.substr(folder.size());
    if(directory)folders[entry.path]=true;
-   const auto size=entry.bytes.empty()?std::string{}:"   "+entry.bytes+" B";
+   const auto size=entry.bytes.empty()?std::string{}:"   "+file_size_label(entry.bytes);
    details[entry.path]=entry.path+(directory?"":size);
    items.emplace_back(Object{{"key",entry.path},{"text",directory?"›  "+name+"/":(name.empty()?entry.path:name)}});
    select_actions.emplace_back(Object{{"key",entry.path},{"text",!allowed?"—":
        s.job.path&&*s.job.path==entry.path&&s.job.state=="selected"?"●":"✓"}});
-   play_actions.emplace_back(Object{{"key",entry.path},{"text",allowed?"▶":"—"}});
+   play_actions.emplace_back(Object{{"key",entry.path},{"text",allowed?"›":"—"}});
   }
   listing["sizes"]=std::move(sizes);
   listing["more"]=std::move(more);
@@ -246,6 +294,11 @@ JsonValue machine_json(const MachineSnapshot& s){const char* connections[]={"dis
  if(s.spindle){Object group;put_measurement(group,"speed",s.spindle->speed);result["spindle"]=std::move(group);}
  if(s.laser){Object group;put_measurement(group,"power",s.laser->power);result["laser"]=std::move(group);}
  put_measurement(result,"tool",s.tool);put_measurement(result,"work_offset",s.work_offset);
+ if(s.probing&&s.probing->session==s.session_id&&s.connection_state==MachineSnapshot::ConnectionState::connected){
+  const auto& update=*s.probing;
+  result["probing"]=Object{{"routine",update.routine},{"stage",update.stage},{"review",update.review},
+                           {"run",double(update.run)},{"verified",update.verified},{"count",double(update.contacts.size()/6)}};
+ }
  if(s.probe)result["probe"]=*s.probe;
  if(s.door)result["door"]=*s.door;
  if(s.coolant)result["coolant"]=*s.coolant;

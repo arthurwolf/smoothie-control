@@ -83,6 +83,7 @@ root:
                 text_role: "section"
               bindings:
                 text: >-
+                  (network.radio_applying ?? false) ? "Updating Wi-Fi…" :
                   (network.state ?? "") == "connected" ? "Connected" :
                   (network.state ?? "") == "connecting" ? "Connecting..." :
                   (network.state ?? "") == "failed" ? "Connection failed" :
@@ -123,6 +124,7 @@ root:
             -
               kind: "switch"
               id: "wifi_enabled"
+              enabled_when: "!(network.radio_applying ?? false)"
               label: "Wi-Fi"
               bindings:
                 value: "settings.wifi.enabled ?? true"
@@ -203,205 +205,253 @@ root:
           bindings:
             text: "settings.wifi_persistence_error ?? \"\""
           visible_when: "(settings.wifi_persistence_error ?? \"\") != \"\""
-        -
-          kind: "container"
+        - kind: stack
+          id: wifi_credentials
+          direction: column
+          align: stretch
+          gap: medium
+          layout: {shrink: 0}
           children:
             -
-              kind: "text_input"
-              id: "wifi_ssid"
-              bindings:
-                value: "settings.wifi.ssid ?? \"\""
-              placeholder: "Network name"
-              max_length: 32
-              charset: "ssid"
+              kind: "container"
+              children:
+                -
+                  kind: "text_input"
+                  id: "wifi_ssid"
+                  bindings:
+                    value: "settings.wifi.ssid ?? \"\""
+                  placeholder: "Network name"
+                  max_length: 32
+                  charset: "ssid"
+                  layout:
+                    height: 52
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    border_color: "border"
+                    border_width: 1
+                    radius: 8
+                    text_role: "section"
+                  a11y:
+                    label: "Network name"
+                  events:
+                    change:
+                      -
+                        kind: "set_setting"
+                        key: "wifi.ssid"
+                        value_expr: "screen.draft_wifi_ssid"
+                -
+                  kind: "text_input"
+                  id: "wifi_password"
+                  bindings:
+                    value: "settings.wifi.password ?? \"\""
+                  placeholder: "Password"
+                  max_length: 64
+                  charset: "password"
+                  layout:
+                    height: 52
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    border_color: "border"
+                    border_width: 1
+                    radius: 8
+                    text_role: "section"
+                  a11y:
+                    label: "Password"
+                  events:
+                    change:
+                      -
+                        kind: "set_setting"
+                        key: "wifi.password"
+                        value_expr: "screen.draft_wifi_password"
+                  secret: true
               layout:
-                height: 52
+                direction: "row"
+                align: "start"
+                gap: 12
                 shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                background: "raised"
-                foreground: "foreground"
-                border_color: "border"
-                border_width: 1
-                radius: 8
-                text_role: "section"
-              a11y:
-                label: "Network name"
-              events:
-                change:
-                  -
-                    kind: "set_setting"
-                    key: "wifi.ssid"
-                    value_expr: "screen.draft_wifi_ssid"
-            -
-              kind: "text_input"
-              id: "wifi_password"
-              bindings:
-                value: "settings.wifi.password ?? \"\""
-              placeholder: "Password"
-              max_length: 63
-              charset: "password"
-              layout:
-                height: 52
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                background: "raised"
-                foreground: "foreground"
-                border_color: "border"
-                border_width: 1
-                radius: 8
-                text_role: "section"
-              a11y:
-                label: "Password"
-              events:
-                change:
-                  -
-                    kind: "set_setting"
-                    key: "wifi.password"
-                    value_expr: "screen.draft_wifi_password"
-              secret: true
-          layout:
-            direction: "row"
-            align: "start"
-            gap: 12
-            shrink: 0
-          style:
-            background: "transparent"
-          id: "wifi_entry_row"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "button"
-              asset: "shared/device-v1/responsive/icons/wifi.png"
-              text: "Connect"
-              layout:
-                height: 52
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                background: "accent"
-                foreground: "on_accent"
-                radius: 10
-                text_role: "button"
-              a11y:
-                label: "Connect"
-                disabled_reason: "Turn Wi-Fi on and choose a network first."
-              events:
-                activate:
-                  -
-                    kind: "set_setting"
-                    key: "network.connect"
-                    value: true
-              id: "wifi_connect"
-              enabled_when: >-
-                (settings.wifi.enabled ?? true) && (settings.wifi.ssid ?? "") !=
-                "" && network.state != "connecting"
-              bindings:
-                text: >-
-                  network.state == "connected" && network.ssid ==
-                  settings.wifi.ssid ? "Reconnect" : "Connect"
-            -
-              kind: "button"
-              asset: "shared/device-v1/responsive/icons/plug-x.png"
-              text: "Disconnect"
-              layout:
-                height: 52
-                shrink: 0
-                grow: 1
-                basis: 0
               style:
                 background: "transparent"
-                foreground: "foreground"
-                radius: 10
-                text_role: "button"
-              a11y:
-                label: "Disconnect"
-              events:
-                activate:
-                  -
-                    kind: "set_setting"
-                    key: "network.disconnect"
-                    value: true
-              id: "wifi_disconnect"
-              enabled_when: "network.state == \"connected\" || network.state == \"connecting\""
-          layout:
-            direction: "row"
-            align: "start"
-            gap: 12
-            shrink: 0
-          style:
-            background: "transparent"
-          id: "wifi_connection_row"
-        -
-          kind: "container"
-          children:
+              id: "wifi_entry_row"
             -
-              kind: "button"
-              asset: "shared/device-v1/responsive/icons/activity.png"
-              text: "Test Wi-Fi"
+              kind: "container"
+              children:
+                -
+                  kind: "button"
+                  asset: "shared/device-v1/responsive/icons/wifi.png"
+                  text: "Connect"
+                  layout:
+                    height: 52
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    background: "accent"
+                    foreground: "on_accent"
+                    radius: 10
+                    text_role: "button"
+                  a11y:
+                    label: "Connect"
+                    disabled_reason: "Turn Wi-Fi on and choose a network first."
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "network.connect"
+                        value: true
+                  id: "wifi_connect"
+                  enabled_when: >-
+                    (settings.wifi.enabled ?? true) && (settings.wifi.ssid ?? "") !=
+                    "" && network.state != "connecting"
+                  bindings:
+                    text: >-
+                      (network.state ?? "") == "connected" && (network.ssid ?? "") != "" && network.ssid == (settings.wifi.ssid ?? "") ? "Reconnect" : "Connect"
+                -
+                  kind: "button"
+                  asset: "shared/device-v1/responsive/icons/plug-x.png"
+                  text: "Disconnect"
+                  layout:
+                    height: 52
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    background: "transparent"
+                    foreground: "foreground"
+                    radius: 10
+                    text_role: "button"
+                  a11y:
+                    label: "Disconnect"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "network.disconnect"
+                        value: true
+                  id: "wifi_disconnect"
+                  enabled_when: "network.state == \"connected\" || network.state == \"connecting\""
               layout:
-                height: 52
+                direction: "row"
+                align: "start"
+                gap: 12
                 shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                background: "raised"
-                foreground: "foreground"
-                radius: 10
-                text_role: "button"
-              a11y:
-                label: "Test Wi-Fi"
-              events:
-                activate:
-                  -
-                    kind: "set_setting"
-                    key: "network.test"
-                    value: true
-              id: "wifi_test"
-              bindings:
-                text: "(live.ip_test ?? \"\") == \"checking\" ? \"Testing…\" : \"Test Wi-Fi\""
-              enabled_when: "(live.ip_test ?? \"\") != \"checking\""
-            -
-              kind: "button"
-              asset: "shared/device-v1/responsive/icons/trash.png"
-              text: "Forget"
-              layout:
-                height: 52
-                shrink: 0
-                grow: 1
-                basis: 0
               style:
                 background: "transparent"
-                foreground: "foreground"
-                radius: 10
-                text_role: "button"
-              a11y:
-                label: "Forget"
-              events:
-                activate:
-                  -
-                    kind: "set_setting"
-                    key: "wifi.password"
-                    value: ""
-                  -
-                    kind: "set_setting"
-                    key: "wifi.ssid"
-                    value: ""
-              id: "wifi_forget"
-              enabled_when: "(settings.wifi.ssid ?? \"\") != \"\""
+              id: "wifi_connection_row"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "button"
+                  asset: "shared/device-v1/responsive/icons/activity.png"
+                  text: "Test Wi-Fi"
+                  layout:
+                    height: 52
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 10
+                    text_role: "button"
+                  a11y:
+                    label: "Test Wi-Fi"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "network.test"
+                        value: true
+                  id: "wifi_test"
+                  bindings:
+                    text: "(live.ip_test ?? \"\") == \"checking\" ? \"Testing…\" : \"Test Wi-Fi\""
+                  enabled_when: "(live.ip_test ?? \"\") != \"checking\""
+                -
+                  kind: "button"
+                  asset: "shared/device-v1/responsive/icons/trash.png"
+                  text: "Clear details"
+                  layout:
+                    height: 52
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    background: "transparent"
+                    foreground: "foreground"
+                    radius: 10
+                    text_role: "button"
+                  a11y:
+                    label: "Clear entered network details"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "wifi.password"
+                        value: ""
+                      -
+                        kind: "set_setting"
+                        key: "wifi.ssid"
+                        value: ""
+                  id: "wifi_forget"
+                  enabled_when: "(settings.wifi.ssid ?? \"\") != \"\""
+              layout:
+                direction: "row"
+                align: "start"
+                gap: 12
+                shrink: 0
+              style:
+                background: "transparent"
+              id: "wifi_test_row"
+        -
+          kind: "button"
+          id: "wifi_forget_saved"
+          wrap: "word"
+          text: "Forget saved Wi-Fi"
+          bindings:
+            text: >-
+              (network.confirm_forget_wifi ?? false) ? "Confirm forget" : "Forget saved Wi-Fi"
+          visible_when: "network.can_forget_wifi ?? false"
+          enabled_when: >-
+            (settings.wifi.ssid ?? "") != "" && !(network.forget_applying ?? false)
           layout:
-            direction: "row"
-            align: "start"
-            gap: 12
+            min_height: 52
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            radius: 10
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "network.forget"
+                value: true
+        -
+          kind: "text"
+          id: "wifi_forget_status"
+          text: ""
+          bindings:
+            text: >-
+              (network.confirm_forget_wifi ?? false) ? concat("Forget saved connection for ",
+              settings.wifi.ssid ?? "", "? Wi-Fi may disconnect.") : (network.forget_status ?? "")
+          visible_when: "(network.confirm_forget_wifi ?? false) || (network.forget_status ?? \"\") != \"\""
+          layout:
+            height: "auto"
+            min_height: 26
             shrink: 0
           style:
             background: "transparent"
-          id: "wifi_test_row"
+            foreground: "foreground"
+            text_role: "body"
         -
           kind: "container"
           children:
@@ -734,6 +784,7 @@ variants:
                     text_role: "section"
                   bindings:
                     text: >-
+                      (network.radio_applying ?? false) ? "Updating Wi-Fi…" :
                       (network.state ?? "") == "connected" ? "Connected" :
                       (network.state ?? "") == "connecting" ? "Connecting..." :
                       (network.state ?? "") == "failed" ? "Connection failed" :
@@ -774,6 +825,7 @@ variants:
                 -
                   kind: "switch"
                   id: "wifi_enabled"
+                  enabled_when: "!(network.radio_applying ?? false)"
                   label: "Wi-Fi"
                   bindings:
                     value: "settings.wifi.enabled ?? true"
@@ -857,217 +909,265 @@ variants:
               bindings:
                 text: "settings.wifi_persistence_error ?? \"\""
               visible_when: "(settings.wifi_persistence_error ?? \"\") != \"\""
-            -
-              kind: "container"
+            - kind: stack
+              id: wifi_credentials
+              direction: column
+              align: stretch
+              gap: medium
+              layout: {shrink: 0}
               children:
                 -
-                  kind: "text_input"
-                  id: "wifi_ssid"
-                  bindings:
-                    value: "settings.wifi.ssid ?? \"\""
-                  placeholder: "Network name"
-                  max_length: 32
-                  charset: "ssid"
+                  kind: "container"
+                  children:
+                    -
+                      kind: "text_input"
+                      id: "wifi_ssid"
+                      bindings:
+                        value: "settings.wifi.ssid ?? \"\""
+                      placeholder: "Network name"
+                      max_length: 32
+                      charset: "ssid"
+                      layout:
+                        height: 52
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                      style:
+                        background: "raised"
+                        foreground: "foreground"
+                        border_color: "border"
+                        border_width: 1
+                        radius: 8
+                        text_role: "section"
+                      a11y:
+                        label: "Network name"
+                      events:
+                        change:
+                          -
+                            kind: "set_setting"
+                            key: "wifi.ssid"
+                            value_expr: "screen.draft_wifi_ssid"
+                    -
+                      kind: "text_input"
+                      id: "wifi_password"
+                      bindings:
+                        value: "settings.wifi.password ?? \"\""
+                      placeholder: "Password"
+                      max_length: 64
+                      charset: "password"
+                      layout:
+                        height: 52
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                      style:
+                        background: "raised"
+                        foreground: "foreground"
+                        border_color: "border"
+                        border_width: 1
+                        radius: 8
+                        text_role: "section"
+                      a11y:
+                        label: "Password"
+                      events:
+                        change:
+                          -
+                            kind: "set_setting"
+                            key: "wifi.password"
+                            value_expr: "screen.draft_wifi_password"
+                      secret: true
                   layout:
-                    height: 52
+                    direction: "row"
+                    align: "start"
+                    gap: 12
                     shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    background: "raised"
-                    foreground: "foreground"
-                    border_color: "border"
-                    border_width: 1
-                    radius: 8
-                    text_role: "section"
-                  a11y:
-                    label: "Network name"
-                  events:
-                    change:
-                      -
-                        kind: "set_setting"
-                        key: "wifi.ssid"
-                        value_expr: "screen.draft_wifi_ssid"
-                -
-                  kind: "text_input"
-                  id: "wifi_password"
-                  bindings:
-                    value: "settings.wifi.password ?? \"\""
-                  placeholder: "Password"
-                  max_length: 63
-                  charset: "password"
-                  layout:
-                    height: 52
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    background: "raised"
-                    foreground: "foreground"
-                    border_color: "border"
-                    border_width: 1
-                    radius: 8
-                    text_role: "section"
-                  a11y:
-                    label: "Password"
-                  events:
-                    change:
-                      -
-                        kind: "set_setting"
-                        key: "wifi.password"
-                        value_expr: "screen.draft_wifi_password"
-                  secret: true
-              layout:
-                direction: "row"
-                align: "start"
-                gap: 12
-                shrink: 0
-              style:
-                background: "transparent"
-              id: "wifi_entry_row"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "button"
-                  asset: "shared/device-v1/responsive/icons/wifi.png"
-                  text: "Connect"
-                  layout:
-                    height: 52
-                    shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    background: "accent"
-                    foreground: "on_accent"
-                    radius: 10
-                    text_role: "section"
-                  a11y:
-                    label: "Connect"
-                    disabled_reason: "Turn Wi-Fi on and choose a network first."
-                  events:
-                    activate:
-                      -
-                        kind: "set_setting"
-                        key: "network.connect"
-                        value: true
-                  id: "wifi_connect"
-                  enabled_when: >-
-                    (settings.wifi.enabled ?? true) && (settings.wifi.ssid ??
-                    "") != "" && network.state != "connecting"
-                  bindings:
-                    text: >-
-                      network.state == "connected" && network.ssid ==
-                      settings.wifi.ssid ? "Reconnect" : "Connect"
-                  extensions:
-                    smoothie:font-size: 21
-                    smoothie:icon-size: 30
-                -
-                  kind: "button"
-                  asset: "shared/device-v1/responsive/icons/plug-x.png"
-                  text: "Disconnect"
-                  layout:
-                    height: 52
-                    shrink: 0
-                    grow: 1
-                    basis: 0
                   style:
                     background: "transparent"
-                    foreground: "foreground"
-                    radius: 10
-                    text_role: "section"
-                  a11y:
-                    label: "Disconnect"
-                  events:
-                    activate:
-                      -
-                        kind: "set_setting"
-                        key: "network.disconnect"
-                        value: true
-                  id: "wifi_disconnect"
-                  enabled_when: "network.state == \"connected\" || network.state == \"connecting\""
-                  extensions:
-                    smoothie:font-size: 21
-                    smoothie:icon-size: 30
-              layout:
-                direction: "row"
-                align: "start"
-                gap: 12
-                shrink: 0
-              style:
-                background: "transparent"
-              id: "wifi_connection_row"
-            -
-              kind: "container"
-              children:
+                  id: "wifi_entry_row"
                 -
-                  kind: "button"
-                  asset: "shared/device-v1/responsive/icons/activity.png"
-                  text: "Test Wi-Fi"
+                  kind: "container"
+                  children:
+                    -
+                      kind: "button"
+                      asset: "shared/device-v1/responsive/icons/wifi.png"
+                      text: "Connect"
+                      layout:
+                        height: 52
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                      style:
+                        background: "accent"
+                        foreground: "on_accent"
+                        radius: 10
+                        text_role: "section"
+                      a11y:
+                        label: "Connect"
+                        disabled_reason: "Turn Wi-Fi on and choose a network first."
+                      events:
+                        activate:
+                          -
+                            kind: "set_setting"
+                            key: "network.connect"
+                            value: true
+                      id: "wifi_connect"
+                      enabled_when: >-
+                        (settings.wifi.enabled ?? true) && (settings.wifi.ssid ??
+                        "") != "" && network.state != "connecting"
+                      bindings:
+                        text: >-
+                          (network.state ?? "") == "connected" && (network.ssid ?? "") != "" && network.ssid == (settings.wifi.ssid ?? "") ? "Reconnect" : "Connect"
+                      extensions:
+                        smoothie:font-size: 21
+                        smoothie:icon-size: 30
+                    -
+                      kind: "button"
+                      asset: "shared/device-v1/responsive/icons/plug-x.png"
+                      text: "Disconnect"
+                      layout:
+                        height: 52
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                      style:
+                        background: "transparent"
+                        foreground: "foreground"
+                        radius: 10
+                        text_role: "section"
+                      a11y:
+                        label: "Disconnect"
+                      events:
+                        activate:
+                          -
+                            kind: "set_setting"
+                            key: "network.disconnect"
+                            value: true
+                      id: "wifi_disconnect"
+                      enabled_when: "network.state == \"connected\" || network.state == \"connecting\""
+                      extensions:
+                        smoothie:font-size: 21
+                        smoothie:icon-size: 30
                   layout:
-                    height: 52
+                    direction: "row"
+                    align: "start"
+                    gap: 12
                     shrink: 0
-                    grow: 1
-                    basis: 0
-                  style:
-                    background: "raised"
-                    foreground: "foreground"
-                    radius: 10
-                    text_role: "section"
-                  a11y:
-                    label: "Test Wi-Fi"
-                  events:
-                    activate:
-                      -
-                        kind: "set_setting"
-                        key: "network.test"
-                        value: true
-                  id: "wifi_test"
-                  bindings:
-                    text: "(live.ip_test ?? \"\") == \"checking\" ? \"Testing…\" : \"Test Wi-Fi\""
-                  enabled_when: "(live.ip_test ?? \"\") != \"checking\""
-                  extensions:
-                    smoothie:font-size: 21
-                    smoothie:icon-size: 30
-                -
-                  kind: "button"
-                  asset: "shared/device-v1/responsive/icons/trash.png"
-                  text: "Forget"
-                  layout:
-                    height: 52
-                    shrink: 0
-                    grow: 1
-                    basis: 0
                   style:
                     background: "transparent"
-                    foreground: "foreground"
-                    radius: 10
-                    text_role: "section"
-                  a11y:
-                    label: "Forget"
-                  events:
-                    activate:
-                      -
-                        kind: "set_setting"
-                        key: "wifi.password"
-                        value: ""
-                      -
-                        kind: "set_setting"
-                        key: "wifi.ssid"
-                        value: ""
-                  id: "wifi_forget"
-                  enabled_when: "(settings.wifi.ssid ?? \"\") != \"\""
-                  extensions:
-                    smoothie:font-size: 21
-                    smoothie:icon-size: 30
+                  id: "wifi_connection_row"
+                -
+                  kind: "container"
+                  children:
+                    -
+                      kind: "button"
+                      asset: "shared/device-v1/responsive/icons/activity.png"
+                      text: "Test Wi-Fi"
+                      layout:
+                        height: 52
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                      style:
+                        background: "raised"
+                        foreground: "foreground"
+                        radius: 10
+                        text_role: "section"
+                      a11y:
+                        label: "Test Wi-Fi"
+                      events:
+                        activate:
+                          -
+                            kind: "set_setting"
+                            key: "network.test"
+                            value: true
+                      id: "wifi_test"
+                      bindings:
+                        text: "(live.ip_test ?? \"\") == \"checking\" ? \"Testing…\" : \"Test Wi-Fi\""
+                      enabled_when: "(live.ip_test ?? \"\") != \"checking\""
+                      extensions:
+                        smoothie:font-size: 21
+                        smoothie:icon-size: 30
+                    -
+                      kind: "button"
+                      asset: "shared/device-v1/responsive/icons/trash.png"
+                      text: "Clear details"
+                      layout:
+                        height: 52
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                      style:
+                        background: "transparent"
+                        foreground: "foreground"
+                        radius: 10
+                        text_role: "section"
+                      a11y:
+                        label: "Clear entered network details"
+                      events:
+                        activate:
+                          -
+                            kind: "set_setting"
+                            key: "wifi.password"
+                            value: ""
+                          -
+                            kind: "set_setting"
+                            key: "wifi.ssid"
+                            value: ""
+                      id: "wifi_forget"
+                      enabled_when: "(settings.wifi.ssid ?? \"\") != \"\""
+                      extensions:
+                        smoothie:font-size: 21
+                        smoothie:icon-size: 30
+                  layout:
+                    direction: "row"
+                    align: "start"
+                    gap: 12
+                    shrink: 0
+                  style:
+                    background: "transparent"
+                  id: "wifi_test_row"
+            -
+              kind: "button"
+              id: "wifi_forget_saved"
+              wrap: "word"
+              text: "Forget saved Wi-Fi"
+              bindings:
+                text: >-
+                  (network.confirm_forget_wifi ?? false) ? "Confirm forget" : "Forget saved Wi-Fi"
+              visible_when: "network.can_forget_wifi ?? false"
+              enabled_when: >-
+                (settings.wifi.ssid ?? "") != "" && !(network.forget_applying ?? false)
               layout:
-                direction: "row"
-                align: "start"
-                gap: 12
+                min_height: 52
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                radius: 10
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "network.forget"
+                    value: true
+            -
+              kind: "text"
+              id: "wifi_forget_status"
+              text: ""
+              bindings:
+                text: >-
+                  (network.confirm_forget_wifi ?? false) ? concat("Forget saved connection for ",
+                  settings.wifi.ssid ?? "", "? Wi-Fi may disconnect.") : (network.forget_status ?? "")
+              visible_when: "(network.confirm_forget_wifi ?? false) || (network.forget_status ?? \"\") != \"\""
+              layout:
+                height: "auto"
+                min_height: 26
                 shrink: 0
               style:
                 background: "transparent"
-              id: "wifi_test_row"
+                foreground: "foreground"
+                text_role: "body"
             -
               kind: "container"
               children:
@@ -1398,6 +1498,7 @@ variants:
                     text_role: "label"
                   bindings:
                     text: >-
+                      (network.radio_applying ?? false) ? "Updating Wi-Fi…" :
                       (network.state ?? "") == "connected" ? "Connected" :
                       (network.state ?? "") == "connecting" ? "Connecting..." :
                       (network.state ?? "") == "failed" ? "Connection failed" :
@@ -1438,6 +1539,7 @@ variants:
                 -
                   kind: "switch"
                   id: "wifi_enabled"
+                  enabled_when: "!(network.radio_applying ?? false)"
                   label: "Wi-Fi"
                   bindings:
                     value: "settings.wifi.enabled ?? true"
@@ -1562,7 +1664,7 @@ variants:
                   bindings:
                     value: "settings.wifi.password ?? \"\""
                   placeholder: "Password"
-                  max_length: 63
+                  max_length: 64
                   charset: "password"
                   layout:
                     height: 36
@@ -1628,8 +1730,7 @@ variants:
                     "") != "" && network.state != "connecting"
                   bindings:
                     text: >-
-                      network.state == "connected" && network.ssid ==
-                      settings.wifi.ssid ? "Reconnect" : "Connect"
+                      (network.state ?? "") == "connected" && (network.ssid ?? "") != "" && network.ssid == (settings.wifi.ssid ?? "") ? "Reconnect" : "Connect"
                   wrap: "word"
                   max_lines: 2
                   overflow: "ellipsis"
@@ -1706,7 +1807,7 @@ variants:
                 -
                   kind: "button"
                   asset: "shared/device-v1/responsive/icons/trash.png"
-                  text: "Forget"
+                  text: "Clear details"
                   layout:
                     height: 40
                     shrink: 0
@@ -1719,7 +1820,7 @@ variants:
                     radius: 10
                     text_role: "label"
                   a11y:
-                    label: "Forget"
+                    label: "Clear entered network details"
                   events:
                     activate:
                       -
@@ -1744,6 +1845,48 @@ variants:
               style:
                 background: "transparent"
               id: "wifi_test_row"
+            -
+              kind: "button"
+              id: "wifi_forget_saved"
+              wrap: "word"
+              text: "Forget saved Wi-Fi"
+              bindings:
+                text: >-
+                  (network.confirm_forget_wifi ?? false) ? "Confirm forget" : "Forget saved Wi-Fi"
+              visible_when: "network.can_forget_wifi ?? false"
+              enabled_when: >-
+                (settings.wifi.ssid ?? "") != "" && !(network.forget_applying ?? false)
+              layout:
+                min_height: 52
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                radius: 10
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "network.forget"
+                    value: true
+            -
+              kind: "text"
+              id: "wifi_forget_status"
+              text: ""
+              bindings:
+                text: >-
+                  (network.confirm_forget_wifi ?? false) ? concat("Forget saved connection for ",
+                  settings.wifi.ssid ?? "", "? Wi-Fi may disconnect.") : (network.forget_status ?? "")
+              visible_when: "(network.confirm_forget_wifi ?? false) || (network.forget_status ?? \"\") != \"\""
+              layout:
+                height: "auto"
+                min_height: 26
+                shrink: 0
+              style:
+                background: "transparent"
+                foreground: "foreground"
+                text_role: "body"
             -
               kind: "container"
               children:
@@ -2071,6 +2214,7 @@ variants:
                     text_role: "label"
                   bindings:
                     text: >-
+                      (network.radio_applying ?? false) ? "Updating Wi-Fi…" :
                       (network.state ?? "") == "connected" ? "Connected" :
                       (network.state ?? "") == "connecting" ? "Connecting..." :
                       (network.state ?? "") == "failed" ? "Connection failed" :
@@ -2111,6 +2255,7 @@ variants:
                 -
                   kind: "switch"
                   id: "wifi_enabled"
+                  enabled_when: "!(network.radio_applying ?? false)"
                   label: "Wi-Fi"
                   bindings:
                     value: "settings.wifi.enabled ?? true"
@@ -2228,7 +2373,7 @@ variants:
                   bindings:
                     value: "settings.wifi.password ?? \"\""
                   placeholder: "Password"
-                  max_length: 63
+                  max_length: 64
                   charset: "password"
                   layout:
                     height: 36
@@ -2291,8 +2436,7 @@ variants:
                     "") != "" && network.state != "connecting"
                   bindings:
                     text: >-
-                      network.state == "connected" && network.ssid ==
-                      settings.wifi.ssid ? "Reconnect" : "Connect"
+                      (network.state ?? "") == "connected" && (network.ssid ?? "") != "" && network.ssid == (settings.wifi.ssid ?? "") ? "Reconnect" : "Connect"
                 -
                   kind: "button"
                   asset: "shared/device-v1/responsive/icons/plug-x.png"
@@ -2357,7 +2501,7 @@ variants:
                 -
                   kind: "button"
                   asset: "shared/device-v1/responsive/icons/trash.png"
-                  text: "Forget"
+                  text: "Clear details"
                   layout:
                     height: 40
                     shrink: 0
@@ -2369,7 +2513,7 @@ variants:
                     radius: 10
                     text_role: "label"
                   a11y:
-                    label: "Forget"
+                    label: "Clear entered network details"
                   events:
                     activate:
                       -
@@ -2390,6 +2534,48 @@ variants:
               style:
                 background: "transparent"
               id: "wifi_test_row"
+            -
+              kind: "button"
+              id: "wifi_forget_saved"
+              wrap: "word"
+              text: "Forget saved Wi-Fi"
+              bindings:
+                text: >-
+                  (network.confirm_forget_wifi ?? false) ? "Confirm forget" : "Forget saved Wi-Fi"
+              visible_when: "network.can_forget_wifi ?? false"
+              enabled_when: >-
+                (settings.wifi.ssid ?? "") != "" && !(network.forget_applying ?? false)
+              layout:
+                min_height: 52
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                radius: 10
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "network.forget"
+                    value: true
+            -
+              kind: "text"
+              id: "wifi_forget_status"
+              text: ""
+              bindings:
+                text: >-
+                  (network.confirm_forget_wifi ?? false) ? concat("Forget saved connection for ",
+                  settings.wifi.ssid ?? "", "? Wi-Fi may disconnect.") : (network.forget_status ?? "")
+              visible_when: "(network.confirm_forget_wifi ?? false) || (network.forget_status ?? \"\") != \"\""
+              layout:
+                height: "auto"
+                min_height: 26
+                shrink: 0
+              style:
+                background: "transparent"
+                foreground: "foreground"
+                text_role: "body"
             -
               kind: "container"
               children:
@@ -2717,6 +2903,7 @@ variants:
                     text_role: "label"
                   bindings:
                     text: >-
+                      (network.radio_applying ?? false) ? "Updating Wi-Fi…" :
                       (network.state ?? "") == "connected" ? "Connected" :
                       (network.state ?? "") == "connecting" ? "Connecting..." :
                       (network.state ?? "") == "failed" ? "Connection failed" :
@@ -2757,6 +2944,7 @@ variants:
                 -
                   kind: "switch"
                   id: "wifi_enabled"
+                  enabled_when: "!(network.radio_applying ?? false)"
                   label: "Wi-Fi"
                   bindings:
                     value: "settings.wifi.enabled ?? true"
@@ -2877,7 +3065,7 @@ variants:
                   bindings:
                     value: "settings.wifi.password ?? \"\""
                   placeholder: "Password"
-                  max_length: 63
+                  max_length: 64
                   charset: "password"
                   layout:
                     height: 28
@@ -2940,8 +3128,7 @@ variants:
                     "") != "" && network.state != "connecting"
                   bindings:
                     text: >-
-                      network.state == "connected" && network.ssid ==
-                      settings.wifi.ssid ? "Reconnect" : "Connect"
+                      (network.state ?? "") == "connected" && (network.ssid ?? "") != "" && network.ssid == (settings.wifi.ssid ?? "") ? "Reconnect" : "Connect"
                   extensions:
                     smoothie:font-size: 11
                     smoothie:icon-size: 14
@@ -3015,7 +3202,7 @@ variants:
                 -
                   kind: "button"
                   asset: "shared/device-v1/responsive/icons/trash.png"
-                  text: "Forget"
+                  text: "Clear details"
                   layout:
                     height: 28
                     shrink: 0
@@ -3027,7 +3214,7 @@ variants:
                     radius: 10
                     text_role: "tiny_button"
                   a11y:
-                    label: "Forget"
+                    label: "Clear entered network details"
                   events:
                     activate:
                       -
@@ -3051,6 +3238,48 @@ variants:
               style:
                 background: "transparent"
               id: "wifi_test_row"
+            -
+              kind: "button"
+              id: "wifi_forget_saved"
+              wrap: "word"
+              text: "Forget saved Wi-Fi"
+              bindings:
+                text: >-
+                  (network.confirm_forget_wifi ?? false) ? "Confirm forget" : "Forget saved Wi-Fi"
+              visible_when: "network.can_forget_wifi ?? false"
+              enabled_when: >-
+                (settings.wifi.ssid ?? "") != "" && !(network.forget_applying ?? false)
+              layout:
+                min_height: 52
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                radius: 10
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "network.forget"
+                    value: true
+            -
+              kind: "text"
+              id: "wifi_forget_status"
+              text: ""
+              bindings:
+                text: >-
+                  (network.confirm_forget_wifi ?? false) ? concat("Forget saved connection for ",
+                  settings.wifi.ssid ?? "", "? Wi-Fi may disconnect.") : (network.forget_status ?? "")
+              visible_when: "(network.confirm_forget_wifi ?? false) || (network.forget_status ?? \"\") != \"\""
+              layout:
+                height: "auto"
+                min_height: 26
+                shrink: 0
+              style:
+                background: "transparent"
+                foreground: "foreground"
+                text_role: "body"
             -
               kind: "container"
               children:
@@ -3379,6 +3608,7 @@ variants:
                     text_role: "label"
                   bindings:
                     text: >-
+                      (network.radio_applying ?? false) ? "Updating Wi-Fi…" :
                       (network.state ?? "") == "connected" ? "Connected" :
                       (network.state ?? "") == "connecting" ? "Connecting..." :
                       (network.state ?? "") == "failed" ? "Connection failed" :
@@ -3416,6 +3646,7 @@ variants:
             -
               kind: "switch"
               id: "wifi_enabled"
+              enabled_when: "!(network.radio_applying ?? false)"
               label: "Wi-Fi"
               bindings:
                 value: "settings.wifi.enabled ?? true"
@@ -3523,7 +3754,7 @@ variants:
               bindings:
                 value: "settings.wifi.password ?? \"\""
               placeholder: "Password"
-              max_length: 63
+              max_length: 64
               charset: "password"
               layout:
                 height: 28
@@ -3574,8 +3805,7 @@ variants:
                 "" && network.state != "connecting"
               bindings:
                 text: >-
-                  network.state == "connected" && network.ssid ==
-                  settings.wifi.ssid ? "Reconnect" : "Connect"
+                  (network.state ?? "") == "connected" && (network.ssid ?? "") != "" && network.ssid == (settings.wifi.ssid ?? "") ? "Reconnect" : "Connect"
               extensions:
                 smoothie:font-size: 12
             -
@@ -3632,7 +3862,7 @@ variants:
                 smoothie:font-size: 12
             -
               kind: "button"
-              text: "Forget"
+              text: "Clear details"
               layout:
                 height: 28
                 shrink: 0
@@ -3644,7 +3874,7 @@ variants:
                 radius: 10
                 text_role: "caption"
               a11y:
-                label: "Forget"
+                label: "Clear entered network details"
               events:
                 activate:
                   -
@@ -3659,6 +3889,48 @@ variants:
               enabled_when: "(settings.wifi.ssid ?? \"\") != \"\""
               extensions:
                 smoothie:font-size: 12
+            -
+              kind: "button"
+              id: "wifi_forget_saved"
+              wrap: "word"
+              text: "Forget saved Wi-Fi"
+              bindings:
+                text: >-
+                  (network.confirm_forget_wifi ?? false) ? "Confirm forget" : "Forget saved Wi-Fi"
+              visible_when: "network.can_forget_wifi ?? false"
+              enabled_when: >-
+                (settings.wifi.ssid ?? "") != "" && !(network.forget_applying ?? false)
+              layout:
+                min_height: 52
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                radius: 10
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "network.forget"
+                    value: true
+            -
+              kind: "text"
+              id: "wifi_forget_status"
+              text: ""
+              bindings:
+                text: >-
+                  (network.confirm_forget_wifi ?? false) ? concat("Forget saved connection for ",
+                  settings.wifi.ssid ?? "", "? Wi-Fi may disconnect.") : (network.forget_status ?? "")
+              visible_when: "(network.confirm_forget_wifi ?? false) || (network.forget_status ?? \"\") != \"\""
+              layout:
+                height: "auto"
+                min_height: 26
+                shrink: 0
+              style:
+                background: "transparent"
+                foreground: "foreground"
+                text_role: "body"
             -
               kind: "container"
               children:
@@ -3987,6 +4259,7 @@ variants:
                     text_role: "label"
                   bindings:
                     text: >-
+                      (network.radio_applying ?? false) ? "Updating Wi-Fi…" :
                       (network.state ?? "") == "connected" ? "Connected" :
                       (network.state ?? "") == "connecting" ? "Connecting..." :
                       (network.state ?? "") == "failed" ? "Connection failed" :
@@ -4024,6 +4297,7 @@ variants:
             -
               kind: "switch"
               id: "wifi_enabled"
+              enabled_when: "!(network.radio_applying ?? false)"
               label: "Wi-Fi"
               bindings:
                 value: "settings.wifi.enabled ?? true"
@@ -4131,7 +4405,7 @@ variants:
               bindings:
                 value: "settings.wifi.password ?? \"\""
               placeholder: "Password"
-              max_length: 63
+              max_length: 64
               charset: "password"
               layout:
                 height: 28
@@ -4182,8 +4456,7 @@ variants:
                 "" && network.state != "connecting"
               bindings:
                 text: >-
-                  network.state == "connected" && network.ssid ==
-                  settings.wifi.ssid ? "Reconnect" : "Connect"
+                  (network.state ?? "") == "connected" && (network.ssid ?? "") != "" && network.ssid == (settings.wifi.ssid ?? "") ? "Reconnect" : "Connect"
               extensions:
                 smoothie:font-size: 12
             -
@@ -4240,7 +4513,7 @@ variants:
                 smoothie:font-size: 12
             -
               kind: "button"
-              text: "Forget"
+              text: "Clear details"
               layout:
                 height: 28
                 shrink: 0
@@ -4252,7 +4525,7 @@ variants:
                 radius: 10
                 text_role: "caption"
               a11y:
-                label: "Forget"
+                label: "Clear entered network details"
               events:
                 activate:
                   -
@@ -4267,6 +4540,48 @@ variants:
               enabled_when: "(settings.wifi.ssid ?? \"\") != \"\""
               extensions:
                 smoothie:font-size: 12
+            -
+              kind: "button"
+              id: "wifi_forget_saved"
+              wrap: "word"
+              text: "Forget saved Wi-Fi"
+              bindings:
+                text: >-
+                  (network.confirm_forget_wifi ?? false) ? "Confirm forget" : "Forget saved Wi-Fi"
+              visible_when: "network.can_forget_wifi ?? false"
+              enabled_when: >-
+                (settings.wifi.ssid ?? "") != "" && !(network.forget_applying ?? false)
+              layout:
+                min_height: 52
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                radius: 10
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "network.forget"
+                    value: true
+            -
+              kind: "text"
+              id: "wifi_forget_status"
+              text: ""
+              bindings:
+                text: >-
+                  (network.confirm_forget_wifi ?? false) ? concat("Forget saved connection for ",
+                  settings.wifi.ssid ?? "", "? Wi-Fi may disconnect.") : (network.forget_status ?? "")
+              visible_when: "(network.confirm_forget_wifi ?? false) || (network.forget_status ?? \"\") != \"\""
+              layout:
+                height: "auto"
+                min_height: 26
+                shrink: 0
+              style:
+                background: "transparent"
+                foreground: "foreground"
+                text_role: "body"
             -
               kind: "container"
               children:
@@ -4594,6 +4909,7 @@ variants:
                     text_role: "label"
                   bindings:
                     text: >-
+                      (network.radio_applying ?? false) ? "Updating Wi-Fi…" :
                       (network.state ?? "") == "connected" ? "Connected" :
                       (network.state ?? "") == "connecting" ? "Connecting..." :
                       (network.state ?? "") == "failed" ? "Connection failed" :
@@ -4634,6 +4950,7 @@ variants:
                 -
                   kind: "switch"
                   id: "wifi_enabled"
+                  enabled_when: "!(network.radio_applying ?? false)"
                   label: "Wi-Fi"
                   bindings:
                     value: "settings.wifi.enabled ?? true"
@@ -4758,7 +5075,7 @@ variants:
                   bindings:
                     value: "settings.wifi.password ?? \"\""
                   placeholder: "Password"
-                  max_length: 63
+                  max_length: 64
                   charset: "password"
                   layout:
                     height: 36
@@ -4824,8 +5141,7 @@ variants:
                     "") != "" && network.state != "connecting"
                   bindings:
                     text: >-
-                      network.state == "connected" && network.ssid ==
-                      settings.wifi.ssid ? "Reconnect" : "Connect"
+                      (network.state ?? "") == "connected" && (network.ssid ?? "") != "" && network.ssid == (settings.wifi.ssid ?? "") ? "Reconnect" : "Connect"
                   wrap: "word"
                   max_lines: 2
                   overflow: "ellipsis"
@@ -4902,7 +5218,7 @@ variants:
                 -
                   kind: "button"
                   asset: "shared/device-v1/responsive/icons/trash.png"
-                  text: "Forget"
+                  text: "Clear details"
                   layout:
                     height: 40
                     shrink: 0
@@ -4915,7 +5231,7 @@ variants:
                     radius: 10
                     text_role: "label"
                   a11y:
-                    label: "Forget"
+                    label: "Clear entered network details"
                   events:
                     activate:
                       -
@@ -4940,6 +5256,48 @@ variants:
               style:
                 background: "transparent"
               id: "wifi_test_row"
+            -
+              kind: "button"
+              id: "wifi_forget_saved"
+              wrap: "word"
+              text: "Forget saved Wi-Fi"
+              bindings:
+                text: >-
+                  (network.confirm_forget_wifi ?? false) ? "Confirm forget" : "Forget saved Wi-Fi"
+              visible_when: "network.can_forget_wifi ?? false"
+              enabled_when: >-
+                (settings.wifi.ssid ?? "") != "" && !(network.forget_applying ?? false)
+              layout:
+                min_height: 52
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                radius: 10
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "network.forget"
+                    value: true
+            -
+              kind: "text"
+              id: "wifi_forget_status"
+              text: ""
+              bindings:
+                text: >-
+                  (network.confirm_forget_wifi ?? false) ? concat("Forget saved connection for ",
+                  settings.wifi.ssid ?? "", "? Wi-Fi may disconnect.") : (network.forget_status ?? "")
+              visible_when: "(network.confirm_forget_wifi ?? false) || (network.forget_status ?? \"\") != \"\""
+              layout:
+                height: "auto"
+                min_height: 26
+                shrink: 0
+              style:
+                background: "transparent"
+                foreground: "foreground"
+                text_role: "body"
             -
               kind: "container"
               children:
@@ -5273,6 +5631,7 @@ variants:
                         text_role: "label"
                       bindings:
                         text: >-
+                          (network.radio_applying ?? false) ? "Updating Wi-Fi…" :
                           (network.state ?? "") == "connected" ? "Connected" :
                           (network.state ?? "") == "connecting" ?
                           "Connecting..." : (network.state ?? "") == "failed" ?
@@ -5314,6 +5673,7 @@ variants:
                     -
                       kind: "switch"
                       id: "wifi_enabled"
+                      enabled_when: "!(network.radio_applying ?? false)"
                       label: "Wi-Fi"
                       bindings:
                         value: "settings.wifi.enabled ?? true"
@@ -5434,7 +5794,7 @@ variants:
                       bindings:
                         value: "settings.wifi.password ?? \"\""
                       placeholder: "Password"
-                      max_length: 63
+                      max_length: 64
                       charset: "password"
                       layout:
                         height: 28
@@ -5497,8 +5857,7 @@ variants:
                         ?? "") != "" && network.state != "connecting"
                       bindings:
                         text: >-
-                          network.state == "connected" && network.ssid ==
-                          settings.wifi.ssid ? "Reconnect" : "Connect"
+                          (network.state ?? "") == "connected" && (network.ssid ?? "") != "" && network.ssid == (settings.wifi.ssid ?? "") ? "Reconnect" : "Connect"
                       extensions:
                         smoothie:font-size: 11
                         smoothie:icon-size: 14
@@ -5572,7 +5931,7 @@ variants:
                     -
                       kind: "button"
                       asset: "shared/device-v1/responsive/icons/trash.png"
-                      text: "Forget"
+                      text: "Clear details"
                       layout:
                         height: 28
                         shrink: 0
@@ -5584,7 +5943,7 @@ variants:
                         radius: 10
                         text_role: "tiny_button"
                       a11y:
-                        label: "Forget"
+                        label: "Clear entered network details"
                       events:
                         activate:
                           -
@@ -5608,6 +5967,48 @@ variants:
                   style:
                     background: "transparent"
                   id: "wifi_test_row"
+                -
+                  kind: "button"
+                  id: "wifi_forget_saved"
+                  wrap: "word"
+                  text: "Forget saved Wi-Fi"
+                  bindings:
+                    text: >-
+                      (network.confirm_forget_wifi ?? false) ? "Confirm forget" : "Forget saved Wi-Fi"
+                  visible_when: "network.can_forget_wifi ?? false"
+                  enabled_when: >-
+                    (settings.wifi.ssid ?? "") != "" && !(network.forget_applying ?? false)
+                  layout:
+                    min_height: 52
+                    shrink: 0
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 10
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "network.forget"
+                        value: true
+                -
+                  kind: "text"
+                  id: "wifi_forget_status"
+                  text: ""
+                  bindings:
+                    text: >-
+                      (network.confirm_forget_wifi ?? false) ? concat("Forget saved connection for ",
+                      settings.wifi.ssid ?? "", "? Wi-Fi may disconnect.") : (network.forget_status ?? "")
+                  visible_when: "(network.confirm_forget_wifi ?? false) || (network.forget_status ?? \"\") != \"\""
+                  layout:
+                    height: "auto"
+                    min_height: 26
+                    shrink: 0
+                  style:
+                    background: "transparent"
+                    foreground: "foreground"
+                    text_role: "body"
                 -
                   kind: "container"
                   children:

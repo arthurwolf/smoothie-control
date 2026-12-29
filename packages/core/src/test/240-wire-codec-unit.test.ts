@@ -2,6 +2,15 @@ import { describe, expect, it } from "bun:test";
 import { bytes_to_base64, decode_wire, encode_wire } from "../engine/wire_codec.ts";
 
 describe("engine replies", () => {
+    it("should decode every padding length and retain tolerant byte tags", () => {
+        for (const length of [0, 1, 2, 3, 255, 256, 257, 4096]) {
+            const bytes = Uint8Array.from({ length }, (_, index) => index & 255);
+            expect(decode_wire(encode_wire(bytes))).toEqual(bytes);
+        }
+        for (const text of ["QQ", "Q!Q=", "Q Q==", "QQ==="]) {
+            expect(decode_wire(JSON.stringify({ $bytes: text }))).toEqual(new Uint8Array([65]));
+        }
+    });
     it("should preserve plain replies, byte tags and escaped keys", () => {
         const plain = { text: "$bytes", values: [{ ok: true }, null] };
         expect(decode_wire(encode_wire(plain))).toEqual(plain);
@@ -34,4 +43,20 @@ describe("engine replies", () => {
             expect(bytes_to_base64(slice)).toBe(expected);
         }
     });
+});
+
+it('handles Bun file buffers without converting ordinary application records', () => {
+    const bytes = Buffer.from([9, 1, 2, 255, 8]).subarray(1, 4);
+    const plain = { type: 'Buffer', data: [1, 2, 255] };
+    expect(decode_wire(encode_wire({ bytes, plain }))).toEqual({ bytes: Uint8Array.of(1, 2, 255), plain });
+    expect(decode_wire(encode_wire(bytes))).toEqual(Uint8Array.of(1, 2, 255));
+});
+
+it('keeps the portable path exact for large views and irregular padding', () => {
+    const view = Uint8Array.from({ length: 65537 }, (_, i) => i & 255);
+    Object.defineProperty(view, 'toBase64', { value: undefined });
+    const text = bytes_to_base64(view);
+    expect(text).toBe(Buffer.from(view).toString('base64'));
+    const irregular = text.slice(0, 7) + '='.repeat(4096) + 'Ω' + text.slice(7);
+    expect(decode_wire(JSON.stringify({ $bytes: irregular }))).toEqual(view);
 });

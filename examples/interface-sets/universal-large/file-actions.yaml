@@ -1,0 +1,1980 @@
+# --- screen notes ---
+# description: "Review a listed SD program before moving, renaming or permanently deleting it."
+# paths:
+#   - "Universal workspace > [Files] Files > [Manage file] Manage file"
+# --- end screen notes ---
+# Edit this YAML directly, including individual size variants.
+schema_version: "0.1"
+id: "universal-large-file-actions"
+title: "Manage file"
+session_defaults:
+  jog_step: 0.1
+  job_path: ""
+root:
+  kind: "container"
+  children:
+    -
+      kind: "container"
+      children:
+        -
+          kind: "icon"
+          asset: "shared/icons/folder.png"
+          layout:
+            width: 24
+            height: 24
+            shrink: 0
+          style:
+            foreground: "accent"
+            background: "transparent"
+          a11y:
+            label: "Manage file"
+          id: "n3"
+        -
+          kind: "text"
+          text: "Manage file"
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 1
+            min_width: 0
+          style:
+            text_role: "compact_title"
+            foreground: "foreground"
+            background: "transparent"
+          max_lines: 2
+          overflow: "ellipsis"
+          id: "n4"
+      layout:
+        direction: "row"
+        align: "center"
+        justify: "center"
+        gap: 6
+        height: "auto"
+        shrink: 0
+        min_height: 34
+        padding:
+          top: 0
+          right: 8
+          bottom: 0
+          left: 8
+      style:
+        background: "transparent"
+      id: "n2"
+    -
+      kind: container
+      children:
+        - kind: container
+          children:
+            - kind: container
+              children:
+                - kind: text
+                  text: State
+                  wrap: word
+                  layout:
+                    height: auto
+                    shrink: 0
+                    grow: 0
+                    basis: 40
+                  style:
+                    text_role: caption
+                    foreground: muted
+                    background: transparent
+                  id: n8
+                  text_align: start
+                - kind: text
+                  text: —
+                  wrap: word
+                  layout:
+                    height: auto
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: body
+                    foreground: foreground
+                    background: transparent
+                  bindings:
+                    text: '(((machine.machine_state ?? "") == "" || machine.machine_state == "unknown" || machine.machine_state == "Unknown") ? "Waiting for status" : text(machine.machine_state))'
+                  id: n9
+                  text_align: start
+              layout:
+                gap: 6
+                padding:
+                  left: 6
+                  right: 6
+                  top: 0
+                  bottom: 0
+                shrink: 0
+                direction: row
+                align: center
+              style:
+                background: surface
+                radius: 10
+              id: n7
+            - kind: container
+              children:
+                - kind: text
+                  text: File
+                  wrap: word
+                  layout:
+                    height: auto
+                    shrink: 0
+                    grow: 0
+                    basis: 40
+                  style:
+                    text_role: caption
+                    foreground: muted
+                    background: transparent
+                  id: n11
+                  text_align: start
+                - kind: text
+                  text: —
+                  wrap: char
+                  layout:
+                    shrink: 0
+                    width: 202
+                    height: auto
+                  style:
+                    text_role: file_name
+                    foreground: foreground
+                    background: transparent
+                  bindings:
+                    text: '(machine.job.path ?? "") != "" ? text(machine.job.path) : (machine.job.reported_name ?? "") != "" ? concat((machine.job.elapsed_s.validity ?? "") == "known" ? "Reported · " : "Last report · ", machine.job.reported_name) : machine.job.state == "idle" ? "None selected" : "Not reported"'
+                  id: n12
+                  text_align: start
+              layout:
+                gap: 6
+                padding:
+                  left: 6
+                  right: 6
+                  top: 0
+                  bottom: 0
+                shrink: 0
+                direction: row
+                align: center
+              style:
+                background: surface
+                radius: 10
+              id: n10
+            - kind: container
+              id: rail_times
+              children:
+                - kind: container
+                  children:
+                    - kind: container
+                      id: rail_progress_readout
+                      layout: {direction: row, wrap: true, gap: 2, align: center, shrink: 0}
+                      children:
+                        - kind: text
+                          id: "n14"
+                          text: "Progress"
+                          text_align: start
+                          wrap: word
+                          layout: {height: auto, basis: 88, grow: 1}
+                          style: {text_role: caption, foreground: muted, background: transparent}
+                        - kind: text
+                          id: "n15"
+                          text: "—"
+                          text_align: end
+                          wrap: word
+                          layout: {height: auto, basis: 96, grow: 1}
+                          style: {text_role: body, foreground: foreground, background: transparent}
+                          bindings:
+                            text: '(machine.job.percent.validity ?? "") == "known" && (machine.job.percent.unit ?? "") == "percent" && (machine.job.percent.value ?? null) != null && machine.job.percent.value >= 0 && machine.job.percent.value <= 100 ? concat(text(machine.job.percent.value), "%") : (machine.job.percent.validity ?? "") == "stale" ? "Stale" : "No reading"'
+                    - id: n15-progress
+                      kind: progress
+                      min: 0
+                      max: 100
+                      value: 0
+                      bindings:
+                        value: machine.job.percent.value ?? 0
+                      visible_when: (machine.job.percent.validity ?? "") == "known" && (machine.job.percent.unit ?? "") == "percent" && (machine.job.percent.value ?? null) != null && machine.job.percent.value >= 0 && machine.job.percent.value <= 100
+                      layout:
+                        height: 6
+                        shrink: 0
+                        width: {"percent": 100}
+                      style:
+                        background: raised
+                        foreground: accent
+                        radius: 3
+                      a11y:
+                        label: Job progress
+                  layout:
+                    gap: 2
+                    padding: 2
+                    shrink: 0
+                    direction: column
+                    align: "stretch"
+                    grow: 1
+                    basis: 0
+                    justify: center
+                  style:
+                    background: surface
+                    radius: 10
+                  id: n13
+                - kind: time_remaining
+                  id: rail_countdown
+                  label: Time left
+                  size: small
+                  visible_when: (machine.job.state ?? "") == "running" && (machine.job.remaining_s.validity ?? "") == "known" && (machine.job.remaining_s.unit ?? "") == "second" && (machine.job.remaining_s.value ?? -1) >= 0 && (machine.job.elapsed_s.validity ?? "") == "known" && (machine.job.elapsed_s.unit ?? "") == "second" && (machine.job.elapsed_s.value ?? -1) >= 0
+                  layout:
+                    width: 148
+                    shrink: 0
+                    padding: 2
+              layout:
+                direction: row
+                height: 68
+                gap: 6
+                align: stretch
+                shrink: 0
+                padding:
+                  top: 0
+                  bottom: 0
+                  left: 2
+                  right: 4
+            - id: workspace_divider
+              kind: divider
+              size: small
+              layout:
+                height: 1
+                shrink: 0
+            - kind: menu_link
+              text: Job
+              icon: shared/icons/list-details.png
+              variant: current
+              events:
+                activate:
+                  - kind: navigate
+                    target: job.yaml
+                    mode: push
+              id: n16
+              layout: {}
+            - kind: menu_link
+              text: Coordinates
+              icon: shared/icons/focus-2.png
+              variant: normal
+              events:
+                activate:
+                  - kind: navigate
+                    target: axis-info.yaml
+                    mode: push
+              id: n17
+              layout: {}
+            - kind: menu_link
+              text: Motion
+              icon: shared/icons/arrows-move.png
+              variant: normal
+              events:
+                activate:
+                  - kind: navigate
+                    target: motion.yaml
+                    mode: push
+              id: n18
+              layout: {}
+            - kind: menu_link
+              text: Settings
+              icon: shared/icons/settings.png
+              variant: normal
+              events:
+                activate:
+                  - kind: navigate
+                    target: settings.yaml
+                    mode: push
+              id: n19
+              layout: {}
+          layout:
+            width: 260
+            shrink: 0
+            gap: 1
+            overflow: scroll
+          style:
+            background: surface
+            radius: 8
+          id: n6
+        - kind: divider
+          orientation: vertical
+          size: medium
+          layout:
+            shrink: 0
+          id: n20
+        - kind: container
+          children:
+            - kind: container
+              id: managed_file
+              visible_when: (session.manage_path ?? "") != ""
+              children:
+                - kind: icon
+                  id: managed_file_icon
+                  asset: shared/icons/file-text.png
+                  layout:
+                    width: 16
+                    height: 16
+                    shrink: 0
+                  style:
+                    foreground: accent
+                    background: transparent
+                  a11y:
+                    label: File
+                - kind: label
+                  id: source_caption
+                  text: Source
+                  role: caption
+                  tone: foreground
+                  layout: {width: 54, shrink: 0}
+                - kind: text
+                  text: Source
+                  wrap: char
+                  layout:
+                    height: auto
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    text_role: mono
+                    foreground: foreground
+                    background: transparent
+                  bindings:
+                    text: '(session.manage_path ?? "") != "" ? session.manage_path : "No file selected"'
+                  id: edit_source
+              layout:
+                direction: row
+                align: center
+                gap: 4
+                padding: 5
+                shrink: 0
+              style:
+                background: surface
+                radius: 6
+            - kind: empty_state
+              id: file_not_selected
+              title: No file selected
+              size: small
+              layout: {padding: 0, shrink: 0}
+              visible_when: >-
+                (session.manage_path ?? "") == "" && (screen.file_delivery ?? "") == "" && (screen.edit_stage ?? "") == ""
+            - kind: container
+              id: file_choices
+              children:
+                - kind: button
+                  text: Move or rename
+                  layout:
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                    shrink: 0
+                  style:
+                    text_role: caption
+                    background: raised
+                    foreground: foreground
+                    radius: 8
+                  a11y:
+                    disabled_reason: Requires the appropriate observed state, connection, capability and host authorization.
+                  events:
+                    activate:
+                      - kind: set_state
+                        scope: screen
+                        key: edit_stage
+                        value: move
+                  enabled_when: (session.manage_connection == concat(text(machine.session_id ?? -1), ":", text(machine.connection_epoch ?? 0)) && (at(machine.job_listing.selectable, session.manage_path) ?? false) && machine.machine_state == "Idle" && (machine.job.state == "complete" || (machine.job.state == "unknown" && (machine.job.path ?? "") == ""))) && (at(machine.capabilities, "job.move") ?? false)
+                  id: edit_move
+                  visible_when: (screen.file_delivery ?? "") == "" && (screen.edit_stage ?? "") == "" && (session.manage_path ?? "") != ""
+                  asset: shared/icons/edit.png
+                  text_align: center
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+                - kind: button
+                  text: Delete
+                  layout:
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                    shrink: 0
+                  style:
+                    text_role: caption
+                    background: raised
+                    foreground: foreground
+                    radius: 8
+                  a11y:
+                    disabled_reason: Requires the appropriate observed state, connection, capability and host authorization.
+                  events:
+                    activate:
+                      - kind: set_state
+                        scope: screen
+                        key: edit_stage
+                        value: delete
+                  enabled_when: (session.manage_connection == concat(text(machine.session_id ?? -1), ":", text(machine.connection_epoch ?? 0)) && (at(machine.job_listing.selectable, session.manage_path) ?? false) && machine.machine_state == "Idle" && (machine.job.state == "complete" || (machine.job.state == "unknown" && (machine.job.path ?? "") == ""))) && (at(machine.capabilities, "job.delete") ?? false)
+                  id: edit_delete
+                  visible_when: (screen.file_delivery ?? "") == "" && (screen.edit_stage ?? "") == "" && (session.manage_path ?? "") != ""
+                  asset: shared/icons/trash.png
+                  text_align: center
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+              visible_when: (screen.file_delivery ?? "") == "" && (screen.edit_stage ?? "") == "" && (session.manage_path ?? "") != ""
+              layout:
+                direction: row
+                gap: 4
+                min_height: 38
+                basis: 38
+                max_height: 52
+                shrink: 0
+                grow: 1
+              style:
+                background: transparent
+            -
+              kind: "fieldset"
+              id: "move_destination_group"
+              legend: "New path including filename"
+              gap: "small"
+              variant: "outlined"
+              layout: {padding: 4, shrink: 0}
+              bindings:
+                error_text: >-
+                  (screen.destination ?? null) == null ? "" : screen.destination == "" ? "Enter a destination path." :
+                  screen.destination == session.manage_path ? "Choose a destination different from the source." : ""
+              visible_when: "(screen.file_delivery ?? \"\") == \"\" && (screen.edit_stage ?? \"\") == \"move\""
+              children:
+                - style:
+                    text_role: file_name
+                    background: surface
+                    foreground: foreground
+                    border_color: border
+                    border_width: 1
+                    radius: 5
+                  kind: text_input
+                  id: destination
+                  value: ''
+                  layout:
+                    height: 44
+                    shrink: 0
+                  a11y:
+                    label: New path including filename
+                  bindings:
+                    value: screen.destination ?? session.manage_path
+                  events:
+                    change:
+                      - kind: set_state
+                        scope: screen
+                        key: destination
+                        value:
+                          expr: screen.draft_destination
+                  max_length: 120
+                  placeholder: /sd/Archive/part.nc
+                  visible_when: (screen.file_delivery ?? "") == "" && (screen.edit_stage ?? "") == "move"
+            - kind: label
+              id: destination_caption
+              text: Move to
+              role: caption
+              tone: foreground
+              layout: {height: auto, shrink: 0}
+              visible_when: '(screen.file_delivery ?? "") == "" && (screen.edit_stage ?? "") == "confirm"'
+            - kind: text
+              text: Move to
+              wrap: char
+              layout:
+                height: auto
+                shrink: 0
+              style:
+                text_role: mono
+                foreground: foreground
+                background: transparent
+              bindings:
+                text: screen.destination ?? ""
+              visible_when: (screen.file_delivery ?? "") == "" && (screen.edit_stage ?? "") == "confirm"
+              id: n27
+            - kind: text
+              text: Delete permanently?
+              wrap: char
+              layout:
+                height: auto
+                shrink: 0
+              style:
+                text_role: body
+                foreground: foreground
+                background: transparent
+              visible_when: (screen.file_delivery ?? "") == "" && (screen.edit_stage ?? "") == "delete"
+              id: n30
+              text_align: center
+            - kind: container
+              id: file_decisions
+              children:
+                - kind: button
+                  text: Review move
+                  layout:
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                    shrink: 0
+                  style:
+                    text_role: caption
+                    background: raised
+                    foreground: foreground
+                    radius: 8
+                  a11y:
+                    disabled_reason: Requires the appropriate observed state, connection, capability and host authorization.
+                  events:
+                    activate:
+                      - kind: set_state
+                        scope: screen
+                        key: edit_stage
+                        value: confirm
+                  enabled_when: (screen.destination ?? "") != "" && screen.destination != session.manage_path
+                  id: review_move
+                  visible_when: (screen.file_delivery ?? "") == "" && (screen.edit_stage ?? "") == "move"
+                  asset: shared/icons/file-check.png
+                  text_align: center
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+                - kind: button
+                  text: Confirm move
+                  layout:
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                    shrink: 0
+                  style:
+                    text_role: caption
+                    background: raised
+                    foreground: foreground
+                    radius: 8
+                  a11y:
+                    disabled_reason: Requires the appropriate observed state, connection, capability and host authorization.
+                  events:
+                    activate:
+                      - kind: machine_request
+                        intent:
+                          kind: job_move
+                          path:
+                            expr: session.manage_path
+                          target:
+                            expr: screen.destination
+                  enabled_when: (session.manage_connection == concat(text(machine.session_id ?? -1), ":", text(machine.connection_epoch ?? 0)) && (at(machine.job_listing.selectable, session.manage_path) ?? false) && machine.machine_state == "Idle" && (machine.job.state == "complete" || (machine.job.state == "unknown" && (machine.job.path ?? "") == ""))) && (at(machine.capabilities, "job.move") ?? false) && (screen.destination ?? "") != "" && screen.destination != session.manage_path
+                  id: confirm_move
+                  visible_when: (screen.file_delivery ?? "") == "" && (screen.edit_stage ?? "") == "confirm"
+                  asset: shared/icons/check.png
+                  text_align: center
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+                - kind: button
+                  text: Confirm delete
+                  layout:
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                    shrink: 0
+                  style:
+                    text_role: caption
+                    background: danger_surface
+                    foreground: error
+                    radius: 8
+                  a11y:
+                    disabled_reason: Requires the appropriate observed state, connection, capability and host authorization.
+                  events:
+                    activate:
+                      - kind: machine_request
+                        intent:
+                          kind: job_delete
+                          path:
+                            expr: session.manage_path
+                  enabled_when: (session.manage_connection == concat(text(machine.session_id ?? -1), ":", text(machine.connection_epoch ?? 0)) && (at(machine.job_listing.selectable, session.manage_path) ?? false) && machine.machine_state == "Idle" && (machine.job.state == "complete" || (machine.job.state == "unknown" && (machine.job.path ?? "") == ""))) && (at(machine.capabilities, "job.delete") ?? false)
+                  id: confirm_delete
+                  visible_when: (screen.file_delivery ?? "") == "" && (screen.edit_stage ?? "") == "delete"
+                  asset: shared/icons/trash.png
+                  text_align: center
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+                - kind: button
+                  text: Cancel
+                  layout:
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                    shrink: 0
+                  style:
+                    text_role: caption
+                    background: raised
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: set_state
+                        scope: screen
+                        key: edit_stage
+                        value: ''
+                  id: cancel_edit
+                  visible_when: (screen.file_delivery ?? "") == "" && (screen.edit_stage ?? "") != ""
+                  asset: shared/icons/x.png
+                  text_align: center
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+              visible_when: (screen.file_delivery ?? "") == "" && (screen.edit_stage ?? "") != ""
+              layout:
+                direction: row
+                gap: 4
+                min_height: 38
+                basis: 38
+                max_height: 52
+                shrink: 0
+                grow: 1
+              style:
+                background: transparent
+            - kind: text
+              id: file_request_status
+              wrap: word
+              layout: {height: auto, shrink: 0}
+              visible_when: '(screen.file_delivery ?? "") == "pending" || (screen.file_delivery ?? "") == "acknowledged"'
+              bindings:
+                text: 'screen.file_delivery == "pending" ? "Waiting for controller" : "Request accepted. Reload the folder to verify."'
+            - kind: alert
+              id: n33
+              dismiss_key: file_change_warning_dismissed
+              size: small
+              tone: warning
+              closable: false
+              layout: {height: auto, shrink: 0}
+              visible_when: >-
+                (screen.file_delivery ?? "") != "pending" && (screen.file_delivery ?? "") != "acknowledged" &&
+                ((screen.file_delivery ?? "") != "" ||
+                (((session.manage_path ?? "") != "" || (screen.edit_stage ?? "") != "") &&
+                ((session.manage_connection ?? "") != concat(text(machine.session_id ?? -1), ":", text(machine.connection_epoch ?? 0)) ||
+                !(at(machine.job_listing.selectable, session.manage_path) ?? false) ||
+                (machine.machine_state ?? "") != "Idle" ||
+                !((machine.job.state ?? "") == "complete" || ((machine.job.state ?? "") == "unknown" && (machine.job.path ?? "") == "")) ||
+                ((screen.edit_stage ?? "") != "delete" && !(at(machine.capabilities, "job.move") ?? false)) ||
+                (((screen.edit_stage ?? "") == "" || (screen.edit_stage ?? "") == "delete") && !(at(machine.capabilities, "job.delete") ?? false)))))
+              bindings:
+                text: >-
+                  contains(split("timeout,uncertain,unreadable", ","), screen.file_delivery ?? "") ? "Outcome unknown. Reload before retrying." :
+                  (screen.file_delivery ?? "") == "not_sent" ? "Request not sent. Reload and review." :
+                  (screen.file_delivery ?? "") != "" ? "Change refused. Reload and review." :
+                  (session.manage_connection ?? "") != concat(text(machine.session_id ?? -1), ":", text(machine.connection_epoch ?? 0)) ?
+                  "Connection changed. Return to Files and select again." :
+                  !(at(machine.job_listing.selectable, session.manage_path) ?? false) ? "Selected file unavailable. Reload Files." :
+                  (machine.machine_state ?? "") != "Idle" ? "Machine must be Idle." :
+                  !((machine.job.state ?? "") == "complete" || ((machine.job.state ?? "") == "unknown" && (machine.job.path ?? "") == "")) ?
+                  "Finish or stop the active job before changing files." :
+                  (screen.edit_stage ?? "") == "" && !(at(machine.capabilities, "job.move") ?? false) &&
+                  !(at(machine.capabilities, "job.delete") ?? false) ? "This controller does not report file move or delete support." :
+                  (screen.edit_stage ?? "") != "delete" && !(at(machine.capabilities, "job.move") ?? false) ?
+                  "This controller does not report file move support." : "This controller does not report file delete support."
+          layout:
+            gap: 4
+            grow: 1
+            basis: 0
+            overflow: scroll
+          id: n21
+          style:
+            background: transparent
+      layout:
+        direction: row
+        gap: 14
+        grow: 1
+        basis: 0
+        overflow: clip
+      id: n5
+      style:
+        background: transparent
+    -
+      kind: "container"
+      children:
+        -
+          kind: "button"
+          text: "Back"
+          layout:
+            height: 40
+            shrink: 0
+            grow: 1
+            basis: 0
+          style:
+            text_role: "button"
+            background: "raised"
+            foreground: "foreground"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "back"
+          id: "n35"
+          asset: "shared/icons/arrow-left.png"
+        -
+          kind: "button"
+          text: "Stop"
+          layout:
+            height: 40
+            shrink: 0
+            grow: 1
+            basis: 0
+          style:
+            text_role: "button"
+            background: "danger_surface"
+            foreground: "error"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "navigate"
+                target: "stop.yaml"
+                mode: "push"
+          id: "n36"
+          asset: "shared/icons/player-stop.png"
+      layout:
+        direction: "row"
+        gap: 6
+        shrink: 0
+        height: 40
+      style:
+        background: "transparent"
+      id: "n34"
+  layout:
+    width:
+      percent: 100
+    height:
+      percent: 100
+    gap: 3
+    padding: 8
+  style:
+    background: "background"
+  id: "n1"
+variants:
+  -
+    shape: "rect"
+    min_width: 700
+    min_height: 400
+    priority: 4
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/folder.png"
+              layout:
+                width: 24
+                height: 24
+                shrink: 0
+              style:
+                foreground: "accent"
+                background: "transparent"
+              a11y:
+                label: "Manage file"
+              id: "n3"
+            -
+              kind: "text"
+              text: "Manage file"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 1
+                min_width: 0
+              style:
+                text_role: "compact_title"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 2
+              overflow: "ellipsis"
+              id: "n4"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 6
+            height: "auto"
+            shrink: 0
+            min_height: 34
+            padding:
+              top: 0
+              right: 8
+              bottom: 0
+              left: 8
+          style:
+            background: "transparent"
+          id: "n2"
+        -
+          kind: container
+          children:
+            - kind: container
+              children:
+                - kind: container
+                  children:
+                    - kind: text
+                      text: State
+                      wrap: word
+                      layout:
+                        height: auto
+                        shrink: 0
+                        grow: 0
+                        basis: 40
+                      style:
+                        text_role: caption
+                        foreground: muted
+                        background: transparent
+                      id: n8
+                      text_align: start
+                    - kind: text
+                      text: —
+                      wrap: word
+                      layout:
+                        height: auto
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                      style:
+                        text_role: body
+                        foreground: foreground
+                        background: transparent
+                      bindings:
+                        text: '(((machine.machine_state ?? "") == "" || machine.machine_state == "unknown" || machine.machine_state == "Unknown") ? "Waiting for status" : text(machine.machine_state))'
+                      id: n9
+                      text_align: start
+                  layout:
+                    gap: 6
+                    padding:
+                      left: 6
+                      right: 6
+                      top: 0
+                      bottom: 0
+                    shrink: 0
+                    direction: row
+                    align: center
+                  style:
+                    background: surface
+                    radius: 14
+                  id: n7
+                - kind: container
+                  children:
+                    - kind: text
+                      text: File
+                      wrap: word
+                      layout:
+                        height: auto
+                        shrink: 0
+                        grow: 0
+                        basis: 40
+                      style:
+                        text_role: caption
+                        foreground: muted
+                        background: transparent
+                      id: n11
+                      text_align: start
+                    - kind: text
+                      text: —
+                      wrap: char
+                      layout:
+                        shrink: 0
+                        width: 202
+                        height: auto
+                      style:
+                        text_role: file_name
+                        foreground: foreground
+                        background: transparent
+                      bindings:
+                        text: '(machine.job.path ?? "") != "" ? text(machine.job.path) : (machine.job.reported_name ?? "") != "" ? concat((machine.job.elapsed_s.validity ?? "") == "known" ? "Reported · " : "Last report · ", machine.job.reported_name) : machine.job.state == "idle" ? "None selected" : "Not reported"'
+                      id: n12
+                      text_align: start
+                  layout:
+                    gap: 6
+                    padding:
+                      left: 6
+                      right: 6
+                      top: 0
+                      bottom: 0
+                    shrink: 0
+                    direction: row
+                    align: center
+                  style:
+                    background: surface
+                    radius: 14
+                  id: n10
+                - kind: container
+                  id: rail_times
+                  children:
+                    - kind: container
+                      children:
+                        - kind: container
+                          id: rail_progress_readout
+                          layout: {direction: row, wrap: true, gap: 2, align: center, shrink: 0}
+                          children:
+                            - kind: text
+                              id: "n14"
+                              text: "Progress"
+                              text_align: start
+                              wrap: word
+                              layout: {height: auto, basis: 88, grow: 1}
+                              style: {text_role: caption, foreground: muted, background: transparent}
+                            - kind: text
+                              id: "n15"
+                              text: "—"
+                              text_align: end
+                              wrap: word
+                              layout: {height: auto, basis: 96, grow: 1}
+                              style: {text_role: body, foreground: foreground, background: transparent}
+                              bindings:
+                                text: '(machine.job.percent.validity ?? "") == "known" && (machine.job.percent.unit ?? "") == "percent" && (machine.job.percent.value ?? null) != null && machine.job.percent.value >= 0 && machine.job.percent.value <= 100 ? concat(text(machine.job.percent.value), "%") : (machine.job.percent.validity ?? "") == "stale" ? "Stale" : "No reading"'
+                        - id: n15-progress
+                          kind: progress
+                          min: 0
+                          max: 100
+                          value: 0
+                          bindings:
+                            value: machine.job.percent.value ?? 0
+                          visible_when: (machine.job.percent.validity ?? "") == "known" && (machine.job.percent.unit ?? "") == "percent" && (machine.job.percent.value ?? null) != null && machine.job.percent.value >= 0 && machine.job.percent.value <= 100
+                          layout:
+                            height: 6
+                            shrink: 0
+                            width: {"percent": 100}
+                          style:
+                            background: raised
+                            foreground: accent
+                            radius: 3
+                          a11y:
+                            label: Job progress
+                      layout:
+                        gap: 2
+                        padding: 2
+                        shrink: 0
+                        direction: column
+                        align: "stretch"
+                        grow: 1
+                        basis: 0
+                        justify: center
+                      style:
+                        background: surface
+                        radius: 14
+                      id: n13
+                    - kind: time_remaining
+                      id: rail_countdown
+                      label: Time left
+                      size: small
+                      visible_when: (machine.job.state ?? "") == "running" && (machine.job.remaining_s.validity ?? "") == "known" && (machine.job.remaining_s.unit ?? "") == "second" && (machine.job.remaining_s.value ?? -1) >= 0 && (machine.job.elapsed_s.validity ?? "") == "known" && (machine.job.elapsed_s.unit ?? "") == "second" && (machine.job.elapsed_s.value ?? -1) >= 0
+                      layout:
+                        width: 148
+                        shrink: 0
+                        padding: 2
+                  layout:
+                    direction: row
+                    height: 68
+                    gap: 6
+                    align: stretch
+                    shrink: 0
+                    padding:
+                      top: 0
+                      bottom: 0
+                      left: 2
+                      right: 4
+                - id: workspace_divider
+                  kind: divider
+                  size: small
+                  layout:
+                    height: 1
+                    shrink: 0
+                - kind: menu_link
+                  text: Job
+                  icon: shared/icons/list-details.png
+                  variant: current
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: job.yaml
+                        mode: push
+                  id: n16
+                  layout: {}
+                - kind: menu_link
+                  text: Coordinates
+                  icon: shared/icons/focus-2.png
+                  variant: normal
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: axis-info.yaml
+                        mode: push
+                  id: n17
+                  layout: {}
+                - kind: menu_link
+                  text: Motion
+                  icon: shared/icons/arrows-move.png
+                  variant: normal
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: motion.yaml
+                        mode: push
+                  id: n18
+                  layout: {}
+                - kind: menu_link
+                  text: Settings
+                  icon: shared/icons/settings.png
+                  variant: normal
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: settings.yaml
+                        mode: push
+                  id: n19
+                  layout: {}
+              layout:
+                width: 260
+                shrink: 0
+                gap: 1
+                overflow: scroll
+              style:
+                background: surface
+                radius: 11
+              id: n6
+            - kind: divider
+              orientation: vertical
+              size: medium
+              layout:
+                shrink: 0
+              id: n20
+            - kind: container
+              children:
+                - kind: container
+                  id: managed_file
+                  visible_when: (session.manage_path ?? "") != ""
+                  children:
+                    - kind: icon
+                      id: managed_file_icon
+                      asset: shared/icons/file-text.png
+                      layout:
+                        width: 24
+                        height: 24
+                        shrink: 0
+                      style:
+                        foreground: accent
+                        background: transparent
+                      a11y:
+                        label: File
+                    - kind: label
+                      id: source_caption
+                      text: Source
+                      role: caption
+                      tone: foreground
+                      layout: {width: 54, shrink: 0}
+                    - kind: text
+                      text: Source
+                      wrap: char
+                      layout:
+                        height: auto
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                      style:
+                        text_role: mono
+                        foreground: foreground
+                        background: transparent
+                      bindings:
+                        text: '(session.manage_path ?? "") != "" ? session.manage_path : "No file selected"'
+                      id: edit_source
+                  layout:
+                    direction: row
+                    align: center
+                    gap: 4
+                    padding: 5
+                    shrink: 0
+                  style:
+                    background: surface
+                    radius: 6
+                - kind: empty_state
+                  id: file_not_selected
+                  title: No file selected
+                  size: small
+                  layout: {padding: 0, shrink: 0}
+                  visible_when: >-
+                    (session.manage_path ?? "") == "" && (screen.file_delivery ?? "") == "" && (screen.edit_stage ?? "") == ""
+                - kind: container
+                  id: file_choices
+                  children:
+                    - kind: button
+                      text: Move or rename
+                      layout:
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                        shrink: 0
+                      style:
+                        text_role: button
+                        background: raised
+                        foreground: foreground
+                        radius: 11
+                      a11y:
+                        disabled_reason: Requires the appropriate observed state, connection, capability and host authorization.
+                      events:
+                        activate:
+                          - kind: set_state
+                            scope: screen
+                            key: edit_stage
+                            value: move
+                      enabled_when: (session.manage_connection == concat(text(machine.session_id ?? -1), ":", text(machine.connection_epoch ?? 0)) && (at(machine.job_listing.selectable, session.manage_path) ?? false) && machine.machine_state == "Idle" && (machine.job.state == "complete" || (machine.job.state == "unknown" && (machine.job.path ?? "") == ""))) && (at(machine.capabilities, "job.move") ?? false)
+                      id: edit_move
+                      visible_when: (screen.file_delivery ?? "") == "" && (screen.edit_stage ?? "") == "" && (session.manage_path ?? "") != ""
+                      asset: shared/icons/edit.png
+                      text_align: center
+                      wrap: none
+                      max_lines: 1
+                      overflow: ellipsis
+                    - kind: button
+                      text: Delete
+                      layout:
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                        shrink: 0
+                      style:
+                        text_role: button
+                        background: raised
+                        foreground: foreground
+                        radius: 11
+                      a11y:
+                        disabled_reason: Requires the appropriate observed state, connection, capability and host authorization.
+                      events:
+                        activate:
+                          - kind: set_state
+                            scope: screen
+                            key: edit_stage
+                            value: delete
+                      enabled_when: (session.manage_connection == concat(text(machine.session_id ?? -1), ":", text(machine.connection_epoch ?? 0)) && (at(machine.job_listing.selectable, session.manage_path) ?? false) && machine.machine_state == "Idle" && (machine.job.state == "complete" || (machine.job.state == "unknown" && (machine.job.path ?? "") == ""))) && (at(machine.capabilities, "job.delete") ?? false)
+                      id: edit_delete
+                      visible_when: (screen.file_delivery ?? "") == "" && (screen.edit_stage ?? "") == "" && (session.manage_path ?? "") != ""
+                      asset: shared/icons/trash.png
+                      text_align: center
+                      wrap: none
+                      max_lines: 1
+                      overflow: ellipsis
+                  visible_when: (screen.file_delivery ?? "") == "" && (screen.edit_stage ?? "") == "" && (session.manage_path ?? "") != ""
+                  layout:
+                    direction: row
+                    gap: 4
+                    min_height: 62
+                    basis: 62
+                    max_height: 96
+                    shrink: 0
+                    grow: 1
+                  style:
+                    background: transparent
+                -
+                  kind: "fieldset"
+                  id: "move_destination_group"
+                  legend: "New path including filename"
+                  gap: "small"
+                  variant: "outlined"
+                  layout: {padding: 4, shrink: 0}
+                  bindings:
+                    error_text: >-
+                      (screen.destination ?? null) == null ? "" : screen.destination == "" ? "Enter a destination path." :
+                      screen.destination == session.manage_path ? "Choose a destination different from the source." : ""
+                  visible_when: "(screen.file_delivery ?? \"\") == \"\" && (screen.edit_stage ?? \"\") == \"move\""
+                  children:
+                    - kind: text_input
+                      id: destination
+                      value: ''
+                      layout:
+                        height: 62
+                        shrink: 0
+                      a11y:
+                        label: New path including filename
+                      bindings:
+                        value: screen.destination ?? session.manage_path
+                      events:
+                        change:
+                          - kind: set_state
+                            scope: screen
+                            key: destination
+                            value:
+                              expr: screen.draft_destination
+                      max_length: 120
+                      placeholder: /sd/Archive/part.nc
+                      visible_when: (screen.file_delivery ?? "") == "" && (screen.edit_stage ?? "") == "move"
+                      style:
+                        text_role: file_name
+                        background: surface
+                        foreground: foreground
+                        border_color: border
+                        border_width: 1
+                        radius: 5
+                - kind: label
+                  id: destination_caption
+                  text: Move to
+                  role: caption
+                  tone: foreground
+                  layout: {height: auto, shrink: 0}
+                  visible_when: '(screen.file_delivery ?? "") == "" && (screen.edit_stage ?? "") == "confirm"'
+                - kind: text
+                  text: Move to
+                  wrap: char
+                  layout:
+                    height: auto
+                    shrink: 0
+                  style:
+                    text_role: mono
+                    foreground: foreground
+                    background: transparent
+                  bindings:
+                    text: screen.destination ?? ""
+                  visible_when: (screen.file_delivery ?? "") == "" && (screen.edit_stage ?? "") == "confirm"
+                  id: n27
+                - kind: text
+                  text: Delete permanently?
+                  wrap: char
+                  layout:
+                    height: auto
+                    shrink: 0
+                  style:
+                    text_role: medium_body
+                    foreground: foreground
+                    background: transparent
+                  visible_when: (screen.file_delivery ?? "") == "" && (screen.edit_stage ?? "") == "delete"
+                  id: n30
+                  text_align: center
+                - kind: container
+                  id: file_decisions
+                  children:
+                    - kind: button
+                      text: Review move
+                      layout:
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                        shrink: 0
+                      style:
+                        text_role: button
+                        background: raised
+                        foreground: foreground
+                        radius: 11
+                      a11y:
+                        disabled_reason: Requires the appropriate observed state, connection, capability and host authorization.
+                      events:
+                        activate:
+                          - kind: set_state
+                            scope: screen
+                            key: edit_stage
+                            value: confirm
+                      enabled_when: (screen.destination ?? "") != "" && screen.destination != session.manage_path
+                      id: review_move
+                      visible_when: (screen.file_delivery ?? "") == "" && (screen.edit_stage ?? "") == "move"
+                      asset: shared/icons/file-check.png
+                      text_align: center
+                      wrap: none
+                      max_lines: 1
+                      overflow: ellipsis
+                    - kind: button
+                      text: Confirm move
+                      layout:
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                        shrink: 0
+                      style:
+                        text_role: button
+                        background: raised
+                        foreground: foreground
+                        radius: 11
+                      a11y:
+                        disabled_reason: Requires the appropriate observed state, connection, capability and host authorization.
+                      events:
+                        activate:
+                          - kind: machine_request
+                            intent:
+                              kind: job_move
+                              path:
+                                expr: session.manage_path
+                              target:
+                                expr: screen.destination
+                      enabled_when: (session.manage_connection == concat(text(machine.session_id ?? -1), ":", text(machine.connection_epoch ?? 0)) && (at(machine.job_listing.selectable, session.manage_path) ?? false) && machine.machine_state == "Idle" && (machine.job.state == "complete" || (machine.job.state == "unknown" && (machine.job.path ?? "") == ""))) && (at(machine.capabilities, "job.move") ?? false) && (screen.destination ?? "") != "" && screen.destination != session.manage_path
+                      id: confirm_move
+                      visible_when: (screen.file_delivery ?? "") == "" && (screen.edit_stage ?? "") == "confirm"
+                      asset: shared/icons/check.png
+                      text_align: center
+                      wrap: none
+                      max_lines: 1
+                      overflow: ellipsis
+                    - kind: button
+                      text: Confirm delete
+                      layout:
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                        shrink: 0
+                      style:
+                        text_role: button
+                        background: danger_surface
+                        foreground: error
+                        radius: 11
+                      a11y:
+                        disabled_reason: Requires the appropriate observed state, connection, capability and host authorization.
+                      events:
+                        activate:
+                          - kind: machine_request
+                            intent:
+                              kind: job_delete
+                              path:
+                                expr: session.manage_path
+                      enabled_when: (session.manage_connection == concat(text(machine.session_id ?? -1), ":", text(machine.connection_epoch ?? 0)) && (at(machine.job_listing.selectable, session.manage_path) ?? false) && machine.machine_state == "Idle" && (machine.job.state == "complete" || (machine.job.state == "unknown" && (machine.job.path ?? "") == ""))) && (at(machine.capabilities, "job.delete") ?? false)
+                      id: confirm_delete
+                      visible_when: (screen.file_delivery ?? "") == "" && (screen.edit_stage ?? "") == "delete"
+                      asset: shared/icons/trash.png
+                      text_align: center
+                      wrap: none
+                      max_lines: 1
+                      overflow: ellipsis
+                    - kind: button
+                      text: Cancel
+                      layout:
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                        shrink: 0
+                      style:
+                        text_role: button
+                        background: raised
+                        foreground: foreground
+                        radius: 11
+                      events:
+                        activate:
+                          - kind: set_state
+                            scope: screen
+                            key: edit_stage
+                            value: ''
+                      id: cancel_edit
+                      visible_when: (screen.file_delivery ?? "") == "" && (screen.edit_stage ?? "") != ""
+                      asset: shared/icons/x.png
+                      text_align: center
+                      wrap: none
+                      max_lines: 1
+                      overflow: ellipsis
+                  visible_when: (screen.file_delivery ?? "") == "" && (screen.edit_stage ?? "") != ""
+                  layout:
+                    direction: row
+                    gap: 4
+                    min_height: 62
+                    basis: 62
+                    max_height: 96
+                    shrink: 0
+                    grow: 1
+                  style:
+                    background: transparent
+                - kind: text
+                  id: file_request_status
+                  wrap: word
+                  layout: {height: auto, shrink: 0}
+                  visible_when: '(screen.file_delivery ?? "") == "pending" || (screen.file_delivery ?? "") == "acknowledged"'
+                  bindings:
+                    text: 'screen.file_delivery == "pending" ? "Waiting for controller" : "Request accepted. Reload the folder to verify."'
+                - kind: alert
+                  id: n33
+                  dismiss_key: file_change_warning_dismissed
+                  size: small
+                  tone: warning
+                  closable: false
+                  layout: {height: auto, shrink: 0}
+                  visible_when: >-
+                    (screen.file_delivery ?? "") != "pending" && (screen.file_delivery ?? "") != "acknowledged" &&
+                    ((screen.file_delivery ?? "") != "" ||
+                    (((session.manage_path ?? "") != "" || (screen.edit_stage ?? "") != "") &&
+                    ((session.manage_connection ?? "") != concat(text(machine.session_id ?? -1), ":", text(machine.connection_epoch ?? 0)) ||
+                    !(at(machine.job_listing.selectable, session.manage_path) ?? false) ||
+                    (machine.machine_state ?? "") != "Idle" ||
+                    !((machine.job.state ?? "") == "complete" || ((machine.job.state ?? "") == "unknown" && (machine.job.path ?? "") == "")) ||
+                    ((screen.edit_stage ?? "") != "delete" && !(at(machine.capabilities, "job.move") ?? false)) ||
+                    (((screen.edit_stage ?? "") == "" || (screen.edit_stage ?? "") == "delete") && !(at(machine.capabilities, "job.delete") ?? false)))))
+                  bindings:
+                    text: >-
+                      contains(split("timeout,uncertain,unreadable", ","), screen.file_delivery ?? "") ? "Outcome unknown. Reload before retrying." :
+                      (screen.file_delivery ?? "") == "not_sent" ? "Request not sent. Reload and review." :
+                      (screen.file_delivery ?? "") != "" ? "Change refused. Reload and review." :
+                      (session.manage_connection ?? "") != concat(text(machine.session_id ?? -1), ":", text(machine.connection_epoch ?? 0)) ?
+                      "Connection changed. Return to Files and select again." :
+                      !(at(machine.job_listing.selectable, session.manage_path) ?? false) ? "Selected file unavailable. Reload Files." :
+                      (machine.machine_state ?? "") != "Idle" ? "Machine must be Idle." :
+                      !((machine.job.state ?? "") == "complete" || ((machine.job.state ?? "") == "unknown" && (machine.job.path ?? "") == "")) ?
+                      "Finish or stop the active job before changing files." :
+                      (screen.edit_stage ?? "") == "" && !(at(machine.capabilities, "job.move") ?? false) &&
+                      !(at(machine.capabilities, "job.delete") ?? false) ? "This controller does not report file move or delete support." :
+                      (screen.edit_stage ?? "") != "delete" && !(at(machine.capabilities, "job.move") ?? false) ?
+                      "This controller does not report file move support." : "This controller does not report file delete support."
+              layout:
+                gap: 8
+                grow: 1
+                basis: 0
+                overflow: scroll
+              id: n21
+              style:
+                background: transparent
+          layout:
+            direction: row
+            gap: 14
+            grow: 1
+            basis: 0
+            overflow: clip
+          id: n5
+          style:
+            background: transparent
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 56
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "medium_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 11
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n35"
+              asset: "shared/icons/arrow-left.png"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 56
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "medium_button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 11
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "stop.yaml"
+                    mode: "push"
+              id: "n36"
+              asset: "shared/icons/player-stop.png"
+          layout:
+            direction: "row"
+            gap: 8
+            shrink: 0
+            height: 56
+          style:
+            background: "transparent"
+          id: "n34"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 3
+        padding: 8
+      style:
+        background: "background"
+      id: "n1"
+  -
+    max_width: 699
+    min_width: 320
+    priority: 5
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/folder.png"
+              layout:
+                width: 24
+                height: 24
+                shrink: 0
+              style:
+                foreground: "accent"
+                background: "transparent"
+              a11y:
+                label: "Manage file"
+              id: "n3"
+            -
+              kind: "text"
+              text: "Manage file"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 1
+                min_width: 0
+              style:
+                text_role: "section"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 2
+              overflow: "ellipsis"
+              id: "n4"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 6
+            height: "auto"
+            shrink: 0
+            min_height: 34
+            padding:
+              top: 0
+              right: 8
+              bottom: 0
+              left: 8
+          style:
+            background: "transparent"
+          id: "n2"
+        -
+          kind: container
+          children:
+            - kind: container
+              id: managed_file
+              visible_when: (session.manage_path ?? "") != ""
+              children:
+                - kind: icon
+                  id: managed_file_icon
+                  asset: shared/icons/file-text.png
+                  layout:
+                    width: 16
+                    height: 16
+                    shrink: 0
+                  style:
+                    foreground: accent
+                    background: transparent
+                  a11y:
+                    label: File
+                - kind: label
+                  id: source_caption
+                  text: Source
+                  role: caption
+                  tone: foreground
+                  layout: {width: 54, shrink: 0}
+                - kind: text
+                  text: Source
+                  wrap: char
+                  layout:
+                    height: auto
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    text_role: mono
+                    foreground: foreground
+                    background: transparent
+                  bindings:
+                    text: '(session.manage_path ?? "") != "" ? session.manage_path : "No file selected"'
+                  id: edit_source
+              layout:
+                direction: row
+                align: center
+                gap: 4
+                padding:
+                  top: 1
+                  bottom: 1
+                  left: 4
+                  right: 4
+                shrink: 0
+              style:
+                background: surface
+                radius: 6
+            - kind: empty_state
+              id: file_not_selected
+              title: No file selected
+              size: small
+              layout: {padding: 0, shrink: 0}
+              visible_when: >-
+                (session.manage_path ?? "") == "" && (screen.file_delivery ?? "") == "" && (screen.edit_stage ?? "") == ""
+            - kind: container
+              id: file_choices
+              children:
+                - kind: button
+                  text: Move or rename
+                  layout:
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                    shrink: 0
+                  style:
+                    text_role: caption
+                    background: raised
+                    foreground: foreground
+                    radius: 8
+                  a11y:
+                    disabled_reason: Requires the appropriate observed state, connection, capability and host authorization.
+                  events:
+                    activate:
+                      - kind: set_state
+                        scope: screen
+                        key: edit_stage
+                        value: move
+                  enabled_when: (session.manage_connection == concat(text(machine.session_id ?? -1), ":", text(machine.connection_epoch ?? 0)) && (at(machine.job_listing.selectable, session.manage_path) ?? false) && machine.machine_state == "Idle" && (machine.job.state == "complete" || (machine.job.state == "unknown" && (machine.job.path ?? "") == ""))) && (at(machine.capabilities, "job.move") ?? false)
+                  id: edit_move
+                  visible_when: (screen.file_delivery ?? "") == "" && (screen.edit_stage ?? "") == "" && (session.manage_path ?? "") != ""
+                  asset: shared/icons/edit.png
+                  text_align: center
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+                - kind: button
+                  text: Delete
+                  layout:
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                    shrink: 0
+                  style:
+                    text_role: caption
+                    background: raised
+                    foreground: foreground
+                    radius: 8
+                  a11y:
+                    disabled_reason: Requires the appropriate observed state, connection, capability and host authorization.
+                  events:
+                    activate:
+                      - kind: set_state
+                        scope: screen
+                        key: edit_stage
+                        value: delete
+                  enabled_when: (session.manage_connection == concat(text(machine.session_id ?? -1), ":", text(machine.connection_epoch ?? 0)) && (at(machine.job_listing.selectable, session.manage_path) ?? false) && machine.machine_state == "Idle" && (machine.job.state == "complete" || (machine.job.state == "unknown" && (machine.job.path ?? "") == ""))) && (at(machine.capabilities, "job.delete") ?? false)
+                  id: edit_delete
+                  visible_when: (screen.file_delivery ?? "") == "" && (screen.edit_stage ?? "") == "" && (session.manage_path ?? "") != ""
+                  asset: shared/icons/trash.png
+                  text_align: center
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+              visible_when: (screen.file_delivery ?? "") == "" && (screen.edit_stage ?? "") == "" && (session.manage_path ?? "") != ""
+              layout:
+                direction: row
+                gap: 4
+                min_height: 38
+                basis: 38
+                max_height: 52
+                shrink: 0
+                grow: 1
+              style:
+                background: transparent
+            -
+              kind: "fieldset"
+              id: "move_destination_group"
+              legend: "New path including filename"
+              gap: "small"
+              variant: "plain"
+              layout: {padding: 0, shrink: 0}
+              bindings:
+                error_text: >-
+                  (screen.destination ?? null) == null ? "" : screen.destination == "" ? "Enter a destination path." :
+                  screen.destination == session.manage_path ? "Choose a destination different from the source." : ""
+              visible_when: "(screen.file_delivery ?? \"\") == \"\" && (screen.edit_stage ?? \"\") == \"move\""
+              children:
+                - style:
+                    text_role: file_name
+                    background: surface
+                    foreground: foreground
+                    border_color: border
+                    border_width: 1
+                    radius: 5
+                  kind: text_input
+                  id: destination
+                  value: ''
+                  layout:
+                    height: 44
+                    shrink: 0
+                  a11y:
+                    label: New path including filename
+                  bindings:
+                    value: screen.destination ?? session.manage_path
+                  events:
+                    change:
+                      - kind: set_state
+                        scope: screen
+                        key: destination
+                        value:
+                          expr: screen.draft_destination
+                  max_length: 120
+                  placeholder: /sd/Archive/part.nc
+                  visible_when: (screen.file_delivery ?? "") == "" && (screen.edit_stage ?? "") == "move"
+            - kind: label
+              id: destination_caption
+              text: Move to
+              role: caption
+              tone: foreground
+              layout: {height: auto, shrink: 0}
+              visible_when: '(screen.file_delivery ?? "") == "" && (screen.edit_stage ?? "") == "confirm"'
+            - kind: text
+              text: Move to
+              wrap: char
+              layout:
+                height: auto
+                shrink: 0
+              style:
+                text_role: mono
+                foreground: foreground
+                background: transparent
+              bindings:
+                text: screen.destination ?? ""
+              visible_when: (screen.file_delivery ?? "") == "" && (screen.edit_stage ?? "") == "confirm"
+              id: n11
+            - kind: text
+              text: Delete permanently?
+              wrap: char
+              layout:
+                height: auto
+                shrink: 0
+              style:
+                text_role: body
+                foreground: foreground
+                background: transparent
+              visible_when: (screen.file_delivery ?? "") == "" && (screen.edit_stage ?? "") == "delete"
+              id: n14
+              text_align: center
+            - kind: container
+              id: file_decisions
+              children:
+                - kind: button
+                  text: Review move
+                  layout:
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                    shrink: 0
+                  style:
+                    text_role: caption
+                    background: raised
+                    foreground: foreground
+                    radius: 8
+                  a11y:
+                    disabled_reason: Requires the appropriate observed state, connection, capability and host authorization.
+                  events:
+                    activate:
+                      - kind: set_state
+                        scope: screen
+                        key: edit_stage
+                        value: confirm
+                  enabled_when: (screen.destination ?? "") != "" && screen.destination != session.manage_path
+                  id: review_move
+                  visible_when: (screen.file_delivery ?? "") == "" && (screen.edit_stage ?? "") == "move"
+                  asset: shared/icons/file-check.png
+                  text_align: center
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+                - kind: button
+                  text: Confirm move
+                  layout:
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                    shrink: 0
+                  style:
+                    text_role: caption
+                    background: raised
+                    foreground: foreground
+                    radius: 8
+                  a11y:
+                    disabled_reason: Requires the appropriate observed state, connection, capability and host authorization.
+                  events:
+                    activate:
+                      - kind: machine_request
+                        intent:
+                          kind: job_move
+                          path:
+                            expr: session.manage_path
+                          target:
+                            expr: screen.destination
+                  enabled_when: (session.manage_connection == concat(text(machine.session_id ?? -1), ":", text(machine.connection_epoch ?? 0)) && (at(machine.job_listing.selectable, session.manage_path) ?? false) && machine.machine_state == "Idle" && (machine.job.state == "complete" || (machine.job.state == "unknown" && (machine.job.path ?? "") == ""))) && (at(machine.capabilities, "job.move") ?? false) && (screen.destination ?? "") != "" && screen.destination != session.manage_path
+                  id: confirm_move
+                  visible_when: (screen.file_delivery ?? "") == "" && (screen.edit_stage ?? "") == "confirm"
+                  asset: shared/icons/check.png
+                  text_align: center
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+                - kind: button
+                  text: Confirm delete
+                  layout:
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                    shrink: 0
+                  style:
+                    text_role: caption
+                    background: danger_surface
+                    foreground: error
+                    radius: 8
+                  a11y:
+                    disabled_reason: Requires the appropriate observed state, connection, capability and host authorization.
+                  events:
+                    activate:
+                      - kind: machine_request
+                        intent:
+                          kind: job_delete
+                          path:
+                            expr: session.manage_path
+                  enabled_when: (session.manage_connection == concat(text(machine.session_id ?? -1), ":", text(machine.connection_epoch ?? 0)) && (at(machine.job_listing.selectable, session.manage_path) ?? false) && machine.machine_state == "Idle" && (machine.job.state == "complete" || (machine.job.state == "unknown" && (machine.job.path ?? "") == ""))) && (at(machine.capabilities, "job.delete") ?? false)
+                  id: confirm_delete
+                  visible_when: (screen.file_delivery ?? "") == "" && (screen.edit_stage ?? "") == "delete"
+                  asset: shared/icons/trash.png
+                  text_align: center
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+                - kind: button
+                  text: Cancel
+                  layout:
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                    shrink: 0
+                  style:
+                    text_role: caption
+                    background: raised
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: set_state
+                        scope: screen
+                        key: edit_stage
+                        value: ''
+                  id: cancel_edit
+                  visible_when: (screen.file_delivery ?? "") == "" && (screen.edit_stage ?? "") != ""
+                  asset: shared/icons/x.png
+                  text_align: center
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+              visible_when: (screen.file_delivery ?? "") == "" && (screen.edit_stage ?? "") != ""
+              layout:
+                direction: row
+                gap: 4
+                min_height: 38
+                basis: 38
+                max_height: 52
+                shrink: 0
+                grow: 1
+              style:
+                background: transparent
+            - kind: text
+              id: file_request_status
+              wrap: word
+              layout: {height: auto, shrink: 0}
+              visible_when: '(screen.file_delivery ?? "") == "pending" || (screen.file_delivery ?? "") == "acknowledged"'
+              bindings:
+                text: 'screen.file_delivery == "pending" ? "Waiting for controller" : "Request accepted. Reload the folder to verify."'
+            - kind: alert
+              id: n17
+              dismiss_key: file_change_warning_dismissed
+              size: small
+              tone: warning
+              closable: false
+              layout: {height: auto, shrink: 0}
+              visible_when: >-
+                (screen.file_delivery ?? "") != "pending" && (screen.file_delivery ?? "") != "acknowledged" &&
+                ((screen.file_delivery ?? "") != "" ||
+                (((session.manage_path ?? "") != "" || (screen.edit_stage ?? "") != "") &&
+                ((session.manage_connection ?? "") != concat(text(machine.session_id ?? -1), ":", text(machine.connection_epoch ?? 0)) ||
+                !(at(machine.job_listing.selectable, session.manage_path) ?? false) ||
+                (machine.machine_state ?? "") != "Idle" ||
+                !((machine.job.state ?? "") == "complete" || ((machine.job.state ?? "") == "unknown" && (machine.job.path ?? "") == "")) ||
+                ((screen.edit_stage ?? "") != "delete" && !(at(machine.capabilities, "job.move") ?? false)) ||
+                (((screen.edit_stage ?? "") == "" || (screen.edit_stage ?? "") == "delete") && !(at(machine.capabilities, "job.delete") ?? false)))))
+              bindings:
+                text: >-
+                  contains(split("timeout,uncertain,unreadable", ","), screen.file_delivery ?? "") ? "Outcome unknown. Reload before retrying." :
+                  (screen.file_delivery ?? "") == "not_sent" ? "Request not sent. Reload and review." :
+                  (screen.file_delivery ?? "") != "" ? "Change refused. Reload and review." :
+                  (session.manage_connection ?? "") != concat(text(machine.session_id ?? -1), ":", text(machine.connection_epoch ?? 0)) ?
+                  "Connection changed. Return to Files and select again." :
+                  !(at(machine.job_listing.selectable, session.manage_path) ?? false) ? "Selected file unavailable. Reload Files." :
+                  (machine.machine_state ?? "") != "Idle" ? "Machine must be Idle." :
+                  !((machine.job.state ?? "") == "complete" || ((machine.job.state ?? "") == "unknown" && (machine.job.path ?? "") == "")) ?
+                  "Finish or stop the active job before changing files." :
+                  (screen.edit_stage ?? "") == "" && !(at(machine.capabilities, "job.move") ?? false) &&
+                  !(at(machine.capabilities, "job.delete") ?? false) ? "This controller does not report file move or delete support." :
+                  (screen.edit_stage ?? "") != "delete" && !(at(machine.capabilities, "job.move") ?? false) ?
+                  "This controller does not report file move support." : "This controller does not report file delete support."
+          layout:
+            gap: 2
+            grow: 1
+            basis: 0
+            overflow: scroll
+          style:
+            background: transparent
+          id: n5
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 40
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n19"
+              asset: "shared/icons/arrow-left.png"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 40
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "stop.yaml"
+                    mode: "push"
+              id: "n20"
+              asset: "shared/icons/player-stop.png"
+          layout:
+            direction: "row"
+            gap: 6
+            shrink: 0
+            height: 40
+          style:
+            background: "transparent"
+          id: "n18"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 3
+        padding: 8
+      style:
+        background: "background"
+      id: "n1"
+extensions:
+  smoothie:button-fit: "page"
+  smoothie-control:short-display-rail:
+    home: "home.yaml"
+    icons: "shared/icons/"
+    machine_status: true

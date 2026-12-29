@@ -26,6 +26,199 @@ label: Note
 
 This is a node fragment. Put it in a screen's `root` or in the `children` of a container or another library component. Library props are written directly on the node next to `kind`.
 
+## Screenshots
+
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `textarea` component with different settings, themes, panel shapes and neighbours.
+
+{% endraw %}
+<div class="shot-list">
+<section class="shot" id="shot-three_rows_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/textarea/three_rows_light.png' | relative_url }}" alt="The three row heights of the note field: Short is two rows for a quick note, medium is the three-row default and tall is four rows for the main field of a screen. Each one keeps its label above the frame." loading="lazy" width="508" height="548"><figcaption>light theme, 420 x 460 panel</figcaption></figure>
+<div class="shot-code"><h3>The three row heights of the note field</h3><p>Short is two rows for a quick note, medium is the three-row default and tall is four rows for the main field of a screen. Each one keeps its label above the frame.</p><pre><code class="language-yaml">state_defaults:
+  ta_short_value: Check the belt tension
+  ta_medium_value: Print the bracket in PETG
+  ta_tall_value: ""
+container: {padding: 16, gap: 12}
+content:
+  - id: ta_short
+    kind: textarea
+    label: Short note
+    placeholder: Add a quick note
+    rows: short
+    size: medium
+    variant: filled
+    bind: ta_short_value
+    a11y: {label: Short note}
+  - id: ta_medium
+    kind: textarea
+    label: Job note
+    placeholder: Describe the job
+    rows: medium
+    size: medium
+    variant: filled
+    bind: ta_medium_value
+    a11y: {label: Job note}
+  - id: ta_tall
+    kind: textarea
+    label: Program comment
+    placeholder: Write the comment
+    rows: tall
+    size: medium
+    variant: filled
+    bind: ta_tall_value
+    a11y: {label: Program comment}</code></pre></div>
+</section>
+<section class="shot" id="shot-outlined_counter_cyber">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/textarea/outlined_counter_cyber.png' | relative_url }}" alt="Outlined field with a character counter: The outlined frame suits a dark theme, and the counter under the field shows how many of the 120 allowed characters the committed text uses." loading="lazy" width="508" height="318"><figcaption>cyberpunk-dark theme, 420 x 230 panel</figcaption></figure>
+<div class="shot-code"><h3>Outlined field with a character counter</h3><p>The outlined frame suits a dark theme, and the counter under the field shows how many of the 120 allowed characters the committed text uses.</p><pre><code class="language-yaml">state_defaults: {ta_counter_value: Enclosure fan on the left side}
+container: {padding: 16, gap: 10}
+content:
+  - id: ta_counter
+    kind: textarea
+    label: Machine description
+    placeholder: Describe the machine
+    rows: short
+    size: medium
+    variant: outlined
+    show_counter: true
+    max_length: 120
+    bind: ta_counter_value
+    a11y: {label: Machine description}</code></pre></div>
+</section>
+<section class="shot" id="shot-readonly_plain_blueprint">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/textarea/readonly_plain_blueprint.png' | relative_url }}" alt="Read-only plain field for a logged note: The plain variant has no frame, and readonly keeps the text visible without greying it out, so an old note can be read but not changed." loading="lazy" width="508" height="328"><figcaption>blueprint-dark theme, 420 x 240 panel</figcaption></figure>
+<div class="shot-code"><h3>Read-only plain field for a logged note</h3><p>The plain variant has no frame, and readonly keeps the text visible without greying it out, so an old note can be read but not changed.</p><pre><code class="language-yaml">container: {padding: 16, gap: 10}
+content:
+  - id: ta_readonly
+    kind: textarea
+    label: Previous shift note
+    rows: medium
+    size: medium
+    variant: plain
+    readonly: true
+    value: "Bed levelling done at 06:10, two probe points re-run"
+    a11y: {label: Previous shift note}</code></pre></div>
+</section>
+<section class="shot" id="shot-round_small_material">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/textarea/round_small_material.png' | relative_url }}" alt="Small field on a round panel: On a round panel the small size keeps the label and the field inside the chord, so the note stays clear of the rim." loading="lazy" width="388" height="388"><figcaption>material-dark theme, 300 x 300 round panel</figcaption></figure>
+<div class="shot-code"><h3>Small field on a round panel</h3><p>On a round panel the small size keeps the label and the field inside the chord, so the note stays clear of the rim.</p><pre><code class="language-yaml">state_defaults: {ta_round_value: Filter changed}
+container: {padding: 10, justify: center, gap: 8}
+content:
+  - id: ta_round
+    kind: textarea
+    label: Note
+    placeholder: Short note
+    rows: short
+    size: small
+    variant: filled
+    bind: ta_round_value
+    a11y: {label: Round panel note}</code></pre></div>
+</section>
+<section class="shot" id="shot-panel_context_portrait_cyber">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/textarea/panel_context_portrait_cyber.png' | relative_url }}" alt="Note field under a status line on a portrait screen: The note field sits under a status line and a disabled-looking hint on a 240 by 400 portrait screen, showing how the field fits a real job panel." loading="lazy" width="328" height="488"><figcaption>cyberpunk-dark theme, 240 x 400 panel</figcaption></figure>
+<div class="shot-code"><h3>Note field under a status line on a portrait screen</h3><p>The note field sits under a status line and a disabled-looking hint on a 240 by 400 portrait screen, showing how the field fits a real job panel.</p><pre><code class="language-yaml">state_defaults: {ta_panel_note_value: Waiting for the filament}
+container: {padding: 12, gap: 10}
+content:
+  - id: ta_status_line
+    kind: text
+    text: Job paused at layer 42
+    wrap: none
+    layout: {shrink: 0}
+  - id: ta_panel_note
+    kind: textarea
+    label: Operator note
+    placeholder: Type a note
+    rows: tall
+    size: small
+    variant: filled
+    show_counter: true
+    max_length: 80
+    bind: ta_panel_note_value
+    a11y: {label: Operator note}</code></pre></div>
+</section>
+<section class="shot" id="shot-job_card_note_material">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/textarea/job_card_note_material.png' | relative_url }}" alt="Job note inside a card with a switch, progress and buttons: The note field sits in a job card under the heading, next to a progress bar, a switch and the Save and Clear buttons, so the operator can annotate a running job." loading="lazy" width="548" height="568"><figcaption>material-dark theme, 460 x 480 panel</figcaption></figure>
+<div class="shot-code"><h3>Job note inside a card with a switch, progress and buttons</h3><p>The note field sits in a job card under the heading, next to a progress bar, a switch and the Save and Clear buttons, so the operator can annotate a running job.</p><pre><code class="language-yaml">state_defaults: {jn_note_value: Nozzle swapped at layer 30}
+container: {padding: 12, gap: 10}
+content:
+  - id: jn_card
+    kind: card
+    title: Running job
+    subtitle: part_bracket.gcode
+    variant: outlined
+    padding: medium
+    children:
+      - id: jn_bar
+        kind: job_progress
+        label: Printing
+        percent: 64
+        job_state: running
+        a11y: {label: Print progress}
+      - id: jn_note
+        kind: textarea
+        label: Job note
+        placeholder: Add a note
+        rows: medium
+        size: medium
+        variant: outlined
+        show_counter: true
+        max_length: 160
+        bind: jn_note_value
+        a11y: {label: Job note}
+      - {id: jn_pin, kind: switch, label: Pin note to job}
+      - id: jn_row
+        kind: container
+        layout: {direction: row, gap: 8, shrink: 0}
+        children:
+          - id: jn_save
+            kind: button
+            text: Save
+            a11y: {label: Save note}
+          - id: jn_clear
+            kind: button
+            text: Clear
+            a11y: {label: Clear note}</code></pre></div>
+</section>
+<section class="shot" id="shot-large_outlined_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/textarea/large_outlined_light.png' | relative_url }}" alt="Large outlined field for a primary note: The large size gives the note a 56 px row and a taller touch target, and the outlined frame with a counter shows the committed text against its 200-character limit." loading="lazy" width="548" height="388"><figcaption>light theme, 460 x 300 panel</figcaption></figure>
+<div class="shot-code"><h3>Large outlined field for a primary note</h3><p>The large size gives the note a 56 px row and a taller touch target, and the outlined frame with a counter shows the committed text against its 200-character limit.</p><pre><code class="language-yaml">state_defaults: {ta_large_value: "Vise at X20, probe offset 0.12 mm"}
+container: {padding: 16, gap: 12}
+content:
+  - id: ta_large
+    kind: textarea
+    label: Setup notes
+    placeholder: "Fixture, tool offsets, material"
+    rows: tall
+    size: large
+    variant: outlined
+    show_counter: true
+    max_length: 200
+    bind: ta_large_value
+    a11y: {label: Setup notes}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_disabled_unlabelled_blueprint">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/textarea/small_disabled_unlabelled_blueprint.png' | relative_url }}" alt="Disabled field on a small panel without a label: On a 240 by 180 panel the label is turned off because a heading already names the field, and disabled greys the field out so the logged text cannot be changed." loading="lazy" width="328" height="268"><figcaption>blueprint-dark theme, 240 x 180 panel</figcaption></figure>
+<div class="shot-code"><h3>Disabled field on a small panel without a label</h3><p>On a 240 by 180 panel the label is turned off because a heading already names the field, and disabled greys the field out so the logged text cannot be changed.</p><pre><code class="language-yaml">container: {padding: 10, gap: 8}
+content:
+  - id: ta_heading
+    kind: text
+    text: Last job log
+    wrap: none
+    layout: {shrink: 0}
+  - id: ta_disabled
+    kind: textarea
+    label: Last job log
+    show_label: false
+    rows: short
+    size: small
+    variant: filled
+    disabled: true
+    initial: "Print finished at 14:20, no errors"
+    a11y: {label: Last job log}</code></pre></div>
+</section>
+</div>
+{% raw %}
+
 ## Props
 
 | Prop | Type | Default | Bindable | Description |

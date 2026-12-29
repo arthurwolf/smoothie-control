@@ -1,0 +1,233 @@
+--- a/examples/shared-screens/machine-v1/common/filament.yaml
++++ b/examples/shared-screens/machine-v1/common/filament.yaml
+@@ -46,6 +46,7 @@
+             background: "transparent"
+           max_lines: 2
+           overflow: "ellipsis"
++          bindings: {text: "((machine.interface_profile.tool_count ?? 0) > 1 && (machine.interface_profile.hotend_output ?? \"\") != \"\") ? concat(\"Filament · \", machine.interface_profile.hotend_output) : \"Filament\""}
+           id: "n4"
+       layout:
+         direction: "row"
+@@ -159,7 +160,7 @@
+             text: >-
+               (machine.capabilities.jog ?? false) != true ? "Jog not permitted" :
+               !(at(machine.capabilities, "jog.extruder") ?? false) ?
+-              ((machine.interface_profile.extruder ?? false) ? "Feed not supported by this controller" : "No extruder configured") :
++              ((machine.interface_profile.extruder ?? false) ? "Controller feed unavailable. See manual loading instructions." : "No extruder configured") :
+               !(at(machine.capabilities, "jog.extruder.verified") ?? false) ? "Verify the controller firmware" :
+               (machine.interface_profile.status ?? "") != "ready" ? "Waiting for machine configuration" :
+               !(machine.interface_profile.extruder ?? false) ? "No extruder configured" :
+@@ -306,6 +307,7 @@
+             wrap: true
+             gap: 6
+             shrink: 0
++          visible_when: "(at(machine.capabilities, \"jog.extruder\") ?? null) != false"
+           id: "n15"
+           style:
+             background: "transparent"
+@@ -395,6 +397,7 @@
+             wrap: true
+             gap: 6
+             shrink: 0
++          visible_when: "(at(machine.capabilities, \"jog.extruder\") ?? null) != false"
+           id: "n18"
+           style:
+             background: "transparent"
+@@ -559,6 +562,7 @@
+                 background: "transparent"
+               max_lines: 2
+               overflow: "ellipsis"
++              bindings: {text: "((machine.interface_profile.tool_count ?? 0) > 1 && (machine.interface_profile.hotend_output ?? \"\") != \"\") ? concat(\"Filament · \", machine.interface_profile.hotend_output) : \"Filament\""}
+               id: "n4"
+           layout:
+             direction: "row"
+@@ -672,7 +676,7 @@
+                 text: >-
+                   (machine.capabilities.jog ?? false) != true ? "Jog not permitted" :
+                   !(at(machine.capabilities, "jog.extruder") ?? false) ?
+-                  ((machine.interface_profile.extruder ?? false) ? "Feed not supported by this controller" : "No extruder configured") :
++                  ((machine.interface_profile.extruder ?? false) ? "Controller feed unavailable. See manual loading instructions." : "No extruder configured") :
+                   !(at(machine.capabilities, "jog.extruder.verified") ?? false) ? "Verify the controller firmware" :
+                   (machine.interface_profile.status ?? "") != "ready" ? "Waiting for machine configuration" :
+                   !(machine.interface_profile.extruder ?? false) ? "No extruder configured" :
+@@ -828,6 +832,7 @@
+                 wrap: true
+                 gap: 4
+                 shrink: 0
++              visible_when: "(at(machine.capabilities, \"jog.extruder\") ?? null) != false"
+               id: "n15"
+               style:
+                 background: "transparent"
+@@ -923,6 +928,7 @@
+                 wrap: true
+                 gap: 4
+                 shrink: 0
++              visible_when: "(at(machine.capabilities, \"jog.extruder\") ?? null) != false"
+               id: "n18"
+               style:
+                 background: "transparent"
+@@ -1097,6 +1103,7 @@
+                 background: "transparent"
+               max_lines: 2
+               overflow: "ellipsis"
++              bindings: {text: "((machine.interface_profile.tool_count ?? 0) > 1 && (machine.interface_profile.hotend_output ?? \"\") != \"\") ? concat(\"Filament · \", machine.interface_profile.hotend_output) : \"Filament\""}
+               id: "n4"
+           layout:
+             direction: "row"
+@@ -1210,7 +1217,7 @@
+                 text: >-
+                   (machine.capabilities.jog ?? false) != true ? "Jog not permitted" :
+                   !(at(machine.capabilities, "jog.extruder") ?? false) ?
+-                  ((machine.interface_profile.extruder ?? false) ? "Feed not supported by this controller" : "No extruder configured") :
++                  ((machine.interface_profile.extruder ?? false) ? "Controller feed unavailable. See manual loading instructions." : "No extruder configured") :
+                   !(at(machine.capabilities, "jog.extruder.verified") ?? false) ? "Verify the controller firmware" :
+                   (machine.interface_profile.status ?? "") != "ready" ? "Waiting for machine configuration" :
+                   !(machine.interface_profile.extruder ?? false) ? "No extruder configured" :
+@@ -1357,6 +1364,7 @@
+                 wrap: true
+                 gap: 8
+                 shrink: 0
++              visible_when: "(at(machine.capabilities, \"jog.extruder\") ?? null) != false"
+               id: "n15"
+               style:
+                 background: "transparent"
+@@ -1446,6 +1454,7 @@
+                 wrap: true
+                 gap: 8
+                 shrink: 0
++              visible_when: "(at(machine.capabilities, \"jog.extruder\") ?? null) != false"
+               id: "n18"
+               style:
+                 background: "transparent"
+@@ -1607,6 +1616,7 @@
+                 background: "transparent"
+               max_lines: 2
+               overflow: "ellipsis"
++              bindings: {text: "((machine.interface_profile.tool_count ?? 0) > 1 && (machine.interface_profile.hotend_output ?? \"\") != \"\") ? concat(\"Filament · \", machine.interface_profile.hotend_output) : \"Filament\""}
+               id: "n4"
+           layout:
+             direction: "row"
+@@ -1715,7 +1725,7 @@
+                 text: >-
+                   (machine.capabilities.jog ?? false) != true ? "Jog not permitted" :
+                   !(at(machine.capabilities, "jog.extruder") ?? false) ?
+-                  ((machine.interface_profile.extruder ?? false) ? "Feed not supported by this controller" : "No extruder configured") :
++                  ((machine.interface_profile.extruder ?? false) ? "Controller feed unavailable. See manual loading instructions." : "No extruder configured") :
+                   !(at(machine.capabilities, "jog.extruder.verified") ?? false) ? "Verify the controller firmware" :
+                   (machine.interface_profile.status ?? "") != "ready" ? "Waiting for machine configuration" :
+                   !(machine.interface_profile.extruder ?? false) ? "No extruder configured" :
+@@ -1871,6 +1881,7 @@
+                 wrap: true
+                 gap: 6
+                 shrink: 0
++              visible_when: "(at(machine.capabilities, \"jog.extruder\") ?? null) != false"
+               id: "n15"
+               style:
+                 background: "transparent"
+@@ -1966,6 +1977,7 @@
+                 wrap: true
+                 gap: 6
+                 shrink: 0
++              visible_when: "(at(machine.capabilities, \"jog.extruder\") ?? null) != false"
+               id: "n18"
+               style:
+                 background: "transparent"
+@@ -2138,6 +2150,7 @@
+                 background: "transparent"
+               max_lines: 2
+               overflow: "ellipsis"
++              bindings: {text: "((machine.interface_profile.tool_count ?? 0) > 1 && (machine.interface_profile.hotend_output ?? \"\") != \"\") ? concat(\"Filament · \", machine.interface_profile.hotend_output) : \"Filament\""}
+               id: "n4"
+           layout:
+             direction: "row"
+@@ -2251,7 +2264,7 @@
+                 text: >-
+                   (machine.capabilities.jog ?? false) != true ? "Jog not permitted" :
+                   !(at(machine.capabilities, "jog.extruder") ?? false) ?
+-                  ((machine.interface_profile.extruder ?? false) ? "Feed not supported by this controller" : "No extruder configured") :
++                  ((machine.interface_profile.extruder ?? false) ? "Controller feed unavailable. See manual loading instructions." : "No extruder configured") :
+                   !(at(machine.capabilities, "jog.extruder.verified") ?? false) ? "Verify the controller firmware" :
+                   (machine.interface_profile.status ?? "") != "ready" ? "Waiting for machine configuration" :
+                   !(machine.interface_profile.extruder ?? false) ? "No extruder configured" :
+@@ -2407,6 +2420,7 @@
+                 wrap: true
+                 gap: 6
+                 shrink: 0
++              visible_when: "(at(machine.capabilities, \"jog.extruder\") ?? null) != false"
+               id: "n15"
+               style:
+                 background: "transparent"
+@@ -2502,6 +2516,7 @@
+                 wrap: true
+                 gap: 6
+                 shrink: 0
++              visible_when: "(at(machine.capabilities, \"jog.extruder\") ?? null) != false"
+               id: "n18"
+               style:
+                 background: "transparent"
+@@ -2672,6 +2687,7 @@
+                 background: "transparent"
+               max_lines: 1
+               overflow: "ellipsis"
++              bindings: {text: "((machine.interface_profile.tool_count ?? 0) > 1 && (machine.interface_profile.hotend_output ?? \"\") != \"\") ? concat(\"Filament · \", machine.interface_profile.hotend_output) : \"Filament\""}
+               id: "n3"
+           layout:
+             direction: "row"
+@@ -2784,7 +2800,7 @@
+                 text: >-
+                   (machine.capabilities.jog ?? false) != true ? "Jog not permitted" :
+                   !(at(machine.capabilities, "jog.extruder") ?? false) ?
+-                  ((machine.interface_profile.extruder ?? false) ? "Feed not supported by this controller" : "No extruder configured") :
++                  ((machine.interface_profile.extruder ?? false) ? "Controller feed unavailable. See manual loading instructions." : "No extruder configured") :
+                   !(at(machine.capabilities, "jog.extruder.verified") ?? false) ? "Verify the controller firmware" :
+                   (machine.interface_profile.status ?? "") != "ready" ? "Waiting for machine configuration" :
+                   !(machine.interface_profile.extruder ?? false) ? "No extruder configured" :
+@@ -2940,6 +2956,7 @@
+                 wrap: true
+                 gap: 6
+                 shrink: 0
++              visible_when: "(at(machine.capabilities, \"jog.extruder\") ?? null) != false"
+               id: "n14"
+               style:
+                 background: "transparent"
+@@ -3035,6 +3052,7 @@
+                 wrap: true
+                 gap: 6
+                 shrink: 0
++              visible_when: "(at(machine.capabilities, \"jog.extruder\") ?? null) != false"
+               id: "n17"
+               style:
+                 background: "transparent"
+@@ -3207,6 +3225,7 @@
+                 background: "transparent"
+               max_lines: 1
+               overflow: "ellipsis"
++              bindings: {text: "((machine.interface_profile.tool_count ?? 0) > 1 && (machine.interface_profile.hotend_output ?? \"\") != \"\") ? concat(\"\", machine.interface_profile.hotend_output) : \"Filament\""}
+               id: "n4"
+               text_rotation: -90
+           layout:
+@@ -3315,7 +3334,7 @@
+                 text: >-
+                   (machine.capabilities.jog ?? false) != true ? "Jog not permitted" :
+                   !(at(machine.capabilities, "jog.extruder") ?? false) ?
+-                  ((machine.interface_profile.extruder ?? false) ? "Feed not supported by this controller" : "No extruder configured") :
++                  ((machine.interface_profile.extruder ?? false) ? "Controller feed unavailable. See manual loading instructions." : "No extruder configured") :
+                   !(at(machine.capabilities, "jog.extruder.verified") ?? false) ? "Verify the controller firmware" :
+                   (machine.interface_profile.status ?? "") != "ready" ? "Waiting for machine configuration" :
+                   !(machine.interface_profile.extruder ?? false) ? "No extruder configured" :
+@@ -3471,6 +3490,7 @@
+                 wrap: true
+                 gap: 6
+                 shrink: 0
++              visible_when: "(at(machine.capabilities, \"jog.extruder\") ?? null) != false"
+               id: "n15"
+               style:
+                 background: "transparent"
+@@ -3566,6 +3586,7 @@
+                 wrap: true
+                 gap: 6
+                 shrink: 0
++              visible_when: "(at(machine.capabilities, \"jog.extruder\") ?? null) != false"
+               id: "n18"
+               style:
+                 background: "transparent"

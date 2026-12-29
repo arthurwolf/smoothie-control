@@ -1,0 +1,785 @@
+[
+  {
+    "id": "cnc-feed-75",
+    "family": "cnc",
+    "preset": "panel-landscape",
+    "title": "Reported 75% feed override is distinct from disabled editing",
+    "fixture": "read-only-reported-feed-override",
+    "profile": {
+      "mode": "running",
+      "status": "Run",
+      "modal": "G54",
+      "axes": [
+        "X",
+        "Y",
+        "Z"
+      ],
+      "probe": false,
+      "homing": "",
+      "endstops": "",
+      "extra": "|F:800,75"
+    },
+    "route": [],
+    "actions": [
+      {
+        "kind": "nav",
+        "path": "job.yaml",
+        "label": "Job",
+        "param": null,
+        "edge": {
+          "from": "home.yaml",
+          "to": "job.yaml",
+          "action": "job.yaml",
+          "node_ids": [
+            "n18",
+            "n18-active"
+          ],
+          "source": "examples/interface-sets/cnc/home.yaml",
+          "source_sha256": "23144d0143a8a295fbb718874a282f4086fba226f65c0ea1cbb0e33664461f7b",
+          "target_source": "examples/interface-sets/cnc/job.yaml",
+          "target_sha256": "ffeba8cf48ccf01bb347a102c9fc519d9b2756ce082b0978c4ca77d37f3d1e9d",
+          "param": null,
+          "label": "Job"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/common/tune.yaml",
+        "label": "Tune",
+        "param": null,
+        "edge": {
+          "from": "job.yaml",
+          "to": "shared/machine-v1/common/tune.yaml",
+          "action": "shared/machine-v1/common/tune.yaml",
+          "node_ids": [
+            "n60"
+          ],
+          "source": "examples/interface-sets/cnc/job.yaml",
+          "source_sha256": "ffeba8cf48ccf01bb347a102c9fc519d9b2756ce082b0978c4ca77d37f3d1e9d",
+          "target_source": "examples/shared-screens/machine-v1/common/tune.yaml",
+          "target_sha256": "71feffb4e5f321d5b896508989b1bf709e8cecab068ace08d594aa972887ec3c",
+          "param": null,
+          "label": "Tune"
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "Tune job",
+          "Feed 75% \u00b7 Edit"
+        ],
+        "feed_observed": 75,
+        "path": "shared/machine-v1/common/tune.yaml",
+        "source": "examples/shared-screens/machine-v1/common/tune.yaml",
+        "source_sha256": "71feffb4e5f321d5b896508989b1bf709e8cecab068ace08d594aa972887ec3c"
+      },
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/overrides/without-extruder/override-adjust.yaml",
+        "label": "Feed 75% \u00b7 Edit",
+        "param": {
+          "override": "feed"
+        },
+        "edge": {
+          "from": "shared/machine-v1/common/tune.yaml",
+          "to": "shared/machine-v1/overrides/without-extruder/override-adjust.yaml",
+          "action": "shared/machine-v1/overrides/without-extruder/override-adjust.yaml",
+          "node_ids": [
+            "n19"
+          ],
+          "source": "examples/shared-screens/machine-v1/common/tune.yaml",
+          "source_sha256": "71feffb4e5f321d5b896508989b1bf709e8cecab068ace08d594aa972887ec3c",
+          "target_source": "examples/shared-screens/machine-v1/overrides/without-extruder/override-adjust.yaml",
+          "target_sha256": "b8115dd35246302651d1697fdc0d47efab36c6165306a4722a9a386f7b0151b4",
+          "param": {
+            "override": "feed"
+          },
+          "label": "Feed 75% \u00b7 Edit"
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "Feed",
+          "Not available on this controller",
+          "Now \u00b7 75%"
+        ],
+        "feed_observed": 75,
+        "path": "shared/machine-v1/overrides/without-extruder/override-adjust.yaml",
+        "source": "examples/shared-screens/machine-v1/overrides/without-extruder/override-adjust.yaml",
+        "source_sha256": "b8115dd35246302651d1697fdc0d47efab36c6165306a4722a9a386f7b0151b4"
+      }
+    ],
+    "returns": [
+      {
+        "from": "shared/machine-v1/overrides/without-extruder/override-adjust.yaml",
+        "to": "shared/machine-v1/common/tune.yaml",
+        "action": "back",
+        "node_ids": [
+          "n13",
+          "n29"
+        ],
+        "source": "examples/shared-screens/machine-v1/overrides/without-extruder/override-adjust.yaml",
+        "source_sha256": "b8115dd35246302651d1697fdc0d47efab36c6165306a4722a9a386f7b0151b4",
+        "target_source": "examples/shared-screens/machine-v1/common/tune.yaml",
+        "target_sha256": "71feffb4e5f321d5b896508989b1bf709e8cecab068ace08d594aa972887ec3c",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "shared/machine-v1/common/tune.yaml",
+        "to": "job.yaml",
+        "action": "back",
+        "node_ids": [
+          "n27"
+        ],
+        "source": "examples/shared-screens/machine-v1/common/tune.yaml",
+        "source_sha256": "71feffb4e5f321d5b896508989b1bf709e8cecab068ace08d594aa972887ec3c",
+        "target_source": "examples/interface-sets/cnc/job.yaml",
+        "target_sha256": "ffeba8cf48ccf01bb347a102c9fc519d9b2756ce082b0978c4ca77d37f3d1e9d",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "job.yaml",
+        "to": "home.yaml",
+        "action": "back",
+        "node_ids": [
+          "n78"
+        ],
+        "source": "examples/interface-sets/cnc/job.yaml",
+        "source_sha256": "ffeba8cf48ccf01bb347a102c9fc519d9b2756ce082b0978c4ca77d37f3d1e9d",
+        "target_source": "examples/interface-sets/cnc/home.yaml",
+        "target_sha256": "23144d0143a8a295fbb718874a282f4086fba226f65c0ea1cbb0e33664461f7b",
+        "param": null,
+        "label": "Back"
+      }
+    ]
+  },
+  {
+    "id": "lathe-feed-125",
+    "family": "lathe",
+    "preset": "panel-portrait",
+    "title": "Reported 125% feed override without authorization to alter it",
+    "fixture": "read-only-reported-feed-override",
+    "profile": {
+      "mode": "running",
+      "status": "Run",
+      "modal": "G54",
+      "axes": [
+        "X",
+        "Z"
+      ],
+      "probe": false,
+      "homing": "",
+      "endstops": "",
+      "extra": "|F:900,125"
+    },
+    "route": [],
+    "actions": [
+      {
+        "kind": "nav",
+        "path": "job.yaml",
+        "label": "Job",
+        "param": null,
+        "edge": {
+          "from": "home.yaml",
+          "to": "job.yaml",
+          "action": "job.yaml",
+          "node_ids": [
+            "n16",
+            "n16-active"
+          ],
+          "source": "examples/interface-sets/lathe/home.yaml",
+          "source_sha256": "4cad06111002e85e6e672bfb0462d75476b0db9a956c8958f6eee1f5dddc1fbe",
+          "target_source": "examples/interface-sets/lathe/job.yaml",
+          "target_sha256": "10ae7f14ea96b24da3f73d234b89a631b1fbf941f81ac991d44d9101caa9e918",
+          "param": null,
+          "label": "Job"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/common/tune.yaml",
+        "label": "Tune",
+        "param": null,
+        "edge": {
+          "from": "job.yaml",
+          "to": "shared/machine-v1/common/tune.yaml",
+          "action": "shared/machine-v1/common/tune.yaml",
+          "node_ids": [
+            "n60"
+          ],
+          "source": "examples/interface-sets/lathe/job.yaml",
+          "source_sha256": "10ae7f14ea96b24da3f73d234b89a631b1fbf941f81ac991d44d9101caa9e918",
+          "target_source": "examples/shared-screens/machine-v1/common/tune.yaml",
+          "target_sha256": "71feffb4e5f321d5b896508989b1bf709e8cecab068ace08d594aa972887ec3c",
+          "param": null,
+          "label": "Tune"
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "Tune job",
+          "Feed 125% \u00b7 Edit"
+        ],
+        "feed_observed": 125,
+        "path": "shared/machine-v1/common/tune.yaml",
+        "source": "examples/shared-screens/machine-v1/common/tune.yaml",
+        "source_sha256": "71feffb4e5f321d5b896508989b1bf709e8cecab068ace08d594aa972887ec3c"
+      },
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/overrides/without-extruder/override-adjust.yaml",
+        "label": "Feed 125% \u00b7 Edit",
+        "param": {
+          "override": "feed"
+        },
+        "edge": {
+          "from": "shared/machine-v1/common/tune.yaml",
+          "to": "shared/machine-v1/overrides/without-extruder/override-adjust.yaml",
+          "action": "shared/machine-v1/overrides/without-extruder/override-adjust.yaml",
+          "node_ids": [
+            "n19"
+          ],
+          "source": "examples/shared-screens/machine-v1/common/tune.yaml",
+          "source_sha256": "71feffb4e5f321d5b896508989b1bf709e8cecab068ace08d594aa972887ec3c",
+          "target_source": "examples/shared-screens/machine-v1/overrides/without-extruder/override-adjust.yaml",
+          "target_sha256": "b8115dd35246302651d1697fdc0d47efab36c6165306a4722a9a386f7b0151b4",
+          "param": {
+            "override": "feed"
+          },
+          "label": "Feed 125% \u00b7 Edit"
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "Feed",
+          "Not available on this controller",
+          "Now \u00b7 125%"
+        ],
+        "feed_observed": 125,
+        "path": "shared/machine-v1/overrides/without-extruder/override-adjust.yaml",
+        "source": "examples/shared-screens/machine-v1/overrides/without-extruder/override-adjust.yaml",
+        "source_sha256": "b8115dd35246302651d1697fdc0d47efab36c6165306a4722a9a386f7b0151b4"
+      }
+    ],
+    "returns": [
+      {
+        "from": "shared/machine-v1/overrides/without-extruder/override-adjust.yaml",
+        "to": "shared/machine-v1/common/tune.yaml",
+        "action": "back",
+        "node_ids": [
+          "n13",
+          "n29"
+        ],
+        "source": "examples/shared-screens/machine-v1/overrides/without-extruder/override-adjust.yaml",
+        "source_sha256": "b8115dd35246302651d1697fdc0d47efab36c6165306a4722a9a386f7b0151b4",
+        "target_source": "examples/shared-screens/machine-v1/common/tune.yaml",
+        "target_sha256": "71feffb4e5f321d5b896508989b1bf709e8cecab068ace08d594aa972887ec3c",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "shared/machine-v1/common/tune.yaml",
+        "to": "job.yaml",
+        "action": "back",
+        "node_ids": [
+          "n27"
+        ],
+        "source": "examples/shared-screens/machine-v1/common/tune.yaml",
+        "source_sha256": "71feffb4e5f321d5b896508989b1bf709e8cecab068ace08d594aa972887ec3c",
+        "target_source": "examples/interface-sets/lathe/job.yaml",
+        "target_sha256": "10ae7f14ea96b24da3f73d234b89a631b1fbf941f81ac991d44d9101caa9e918",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "job.yaml",
+        "to": "home.yaml",
+        "action": "back",
+        "node_ids": [
+          "n78"
+        ],
+        "source": "examples/interface-sets/lathe/job.yaml",
+        "source_sha256": "10ae7f14ea96b24da3f73d234b89a631b1fbf941f81ac991d44d9101caa9e918",
+        "target_source": "examples/interface-sets/lathe/home.yaml",
+        "target_sha256": "4cad06111002e85e6e672bfb0462d75476b0db9a956c8958f6eee1f5dddc1fbe",
+        "param": null,
+        "label": "Back"
+      }
+    ]
+  },
+  {
+    "id": "plotter-feed-unknown",
+    "family": "plotter",
+    "preset": "esp-square",
+    "title": "Missing feed override remains unknown",
+    "fixture": "read-only-reported-feed-override",
+    "profile": {
+      "mode": "running",
+      "status": "Run",
+      "modal": "G54",
+      "axes": [
+        "X",
+        "Y"
+      ],
+      "probe": false,
+      "homing": "",
+      "endstops": "",
+      "extra": ""
+    },
+    "route": [],
+    "actions": [
+      {
+        "kind": "nav",
+        "path": "job.yaml",
+        "label": "Job",
+        "param": null,
+        "edge": {
+          "from": "home.yaml",
+          "to": "job.yaml",
+          "action": "job.yaml",
+          "node_ids": [
+            "n16",
+            "n16-active"
+          ],
+          "source": "examples/interface-sets/plotter/home.yaml",
+          "source_sha256": "7b17ae84e01af36eaf26f7ce9d4424e48e63d3d929cd7b294bad2fd289ff7e4a",
+          "target_source": "examples/interface-sets/plotter/job.yaml",
+          "target_sha256": "6ffde8a7c76a19faa522b3b7668cbbc57d52a68e9bce0b968531a4ff36b95250",
+          "param": null,
+          "label": "Job"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/common/tune.yaml",
+        "label": "Tune",
+        "param": null,
+        "edge": {
+          "from": "job.yaml",
+          "to": "shared/machine-v1/common/tune.yaml",
+          "action": "shared/machine-v1/common/tune.yaml",
+          "node_ids": [
+            "n60"
+          ],
+          "source": "examples/interface-sets/plotter/job.yaml",
+          "source_sha256": "6ffde8a7c76a19faa522b3b7668cbbc57d52a68e9bce0b968531a4ff36b95250",
+          "target_source": "examples/shared-screens/machine-v1/common/tune.yaml",
+          "target_sha256": "71feffb4e5f321d5b896508989b1bf709e8cecab068ace08d594aa972887ec3c",
+          "param": null,
+          "label": "Tune"
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "Tune job",
+          "Adjust feed %"
+        ],
+        "feed_observed": null,
+        "path": "shared/machine-v1/common/tune.yaml",
+        "source": "examples/shared-screens/machine-v1/common/tune.yaml",
+        "source_sha256": "71feffb4e5f321d5b896508989b1bf709e8cecab068ace08d594aa972887ec3c"
+      },
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/overrides/without-extruder/override-adjust.yaml",
+        "label": "Adjust feed %",
+        "param": {
+          "override": "feed"
+        },
+        "edge": {
+          "from": "shared/machine-v1/common/tune.yaml",
+          "to": "shared/machine-v1/overrides/without-extruder/override-adjust.yaml",
+          "action": "shared/machine-v1/overrides/without-extruder/override-adjust.yaml",
+          "node_ids": [
+            "n19"
+          ],
+          "source": "examples/shared-screens/machine-v1/common/tune.yaml",
+          "source_sha256": "71feffb4e5f321d5b896508989b1bf709e8cecab068ace08d594aa972887ec3c",
+          "target_source": "examples/shared-screens/machine-v1/overrides/without-extruder/override-adjust.yaml",
+          "target_sha256": "b8115dd35246302651d1697fdc0d47efab36c6165306a4722a9a386f7b0151b4",
+          "param": {
+            "override": "feed"
+          },
+          "label": "Adjust feed %"
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "Feed",
+          "Not available on this controller",
+          "Now \u00b7 no reading"
+        ],
+        "feed_observed": null,
+        "path": "shared/machine-v1/overrides/without-extruder/override-adjust.yaml",
+        "source": "examples/shared-screens/machine-v1/overrides/without-extruder/override-adjust.yaml",
+        "source_sha256": "b8115dd35246302651d1697fdc0d47efab36c6165306a4722a9a386f7b0151b4"
+      }
+    ],
+    "returns": [
+      {
+        "from": "shared/machine-v1/overrides/without-extruder/override-adjust.yaml",
+        "to": "shared/machine-v1/common/tune.yaml",
+        "action": "back",
+        "node_ids": [
+          "n13",
+          "n29"
+        ],
+        "source": "examples/shared-screens/machine-v1/overrides/without-extruder/override-adjust.yaml",
+        "source_sha256": "b8115dd35246302651d1697fdc0d47efab36c6165306a4722a9a386f7b0151b4",
+        "target_source": "examples/shared-screens/machine-v1/common/tune.yaml",
+        "target_sha256": "71feffb4e5f321d5b896508989b1bf709e8cecab068ace08d594aa972887ec3c",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "shared/machine-v1/common/tune.yaml",
+        "to": "job.yaml",
+        "action": "back",
+        "node_ids": [
+          "n27"
+        ],
+        "source": "examples/shared-screens/machine-v1/common/tune.yaml",
+        "source_sha256": "71feffb4e5f321d5b896508989b1bf709e8cecab068ace08d594aa972887ec3c",
+        "target_source": "examples/interface-sets/plotter/job.yaml",
+        "target_sha256": "6ffde8a7c76a19faa522b3b7668cbbc57d52a68e9bce0b968531a4ff36b95250",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "job.yaml",
+        "to": "home.yaml",
+        "action": "back",
+        "node_ids": [
+          "n78"
+        ],
+        "source": "examples/interface-sets/plotter/job.yaml",
+        "source_sha256": "6ffde8a7c76a19faa522b3b7668cbbc57d52a68e9bce0b968531a4ff36b95250",
+        "target_source": "examples/interface-sets/plotter/home.yaml",
+        "target_sha256": "7b17ae84e01af36eaf26f7ce9d4424e48e63d3d929cd7b294bad2fd289ff7e4a",
+        "param": null,
+        "label": "Back"
+      }
+    ]
+  },
+  {
+    "id": "cnc-feed-duplicate",
+    "family": "cnc",
+    "preset": "wide",
+    "title": "Conflicting feed fields remain unknown without silently choosing one",
+    "fixture": "read-only-reported-feed-override",
+    "profile": {
+      "mode": "running",
+      "status": "Run",
+      "modal": "G54",
+      "axes": [
+        "X",
+        "Y",
+        "Z"
+      ],
+      "probe": false,
+      "homing": "",
+      "endstops": "",
+      "extra": "|F:800,75|F:900,125"
+    },
+    "route": [],
+    "actions": [
+      {
+        "kind": "nav",
+        "path": "job.yaml",
+        "label": "Job",
+        "param": null,
+        "edge": {
+          "from": "home.yaml",
+          "to": "job.yaml",
+          "action": "job.yaml",
+          "node_ids": [
+            "n18",
+            "n18-active"
+          ],
+          "source": "examples/interface-sets/cnc/home.yaml",
+          "source_sha256": "23144d0143a8a295fbb718874a282f4086fba226f65c0ea1cbb0e33664461f7b",
+          "target_source": "examples/interface-sets/cnc/job.yaml",
+          "target_sha256": "ffeba8cf48ccf01bb347a102c9fc519d9b2756ce082b0978c4ca77d37f3d1e9d",
+          "param": null,
+          "label": "Job"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/common/tune.yaml",
+        "label": "Tune",
+        "param": null,
+        "edge": {
+          "from": "job.yaml",
+          "to": "shared/machine-v1/common/tune.yaml",
+          "action": "shared/machine-v1/common/tune.yaml",
+          "node_ids": [
+            "n60"
+          ],
+          "source": "examples/interface-sets/cnc/job.yaml",
+          "source_sha256": "ffeba8cf48ccf01bb347a102c9fc519d9b2756ce082b0978c4ca77d37f3d1e9d",
+          "target_source": "examples/shared-screens/machine-v1/common/tune.yaml",
+          "target_sha256": "71feffb4e5f321d5b896508989b1bf709e8cecab068ace08d594aa972887ec3c",
+          "param": null,
+          "label": "Tune"
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "Tune job",
+          "Adjust feed %"
+        ],
+        "feed_observed": null,
+        "path": "shared/machine-v1/common/tune.yaml",
+        "source": "examples/shared-screens/machine-v1/common/tune.yaml",
+        "source_sha256": "71feffb4e5f321d5b896508989b1bf709e8cecab068ace08d594aa972887ec3c"
+      },
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/overrides/without-extruder/override-adjust.yaml",
+        "label": "Adjust feed %",
+        "param": {
+          "override": "feed"
+        },
+        "edge": {
+          "from": "shared/machine-v1/common/tune.yaml",
+          "to": "shared/machine-v1/overrides/without-extruder/override-adjust.yaml",
+          "action": "shared/machine-v1/overrides/without-extruder/override-adjust.yaml",
+          "node_ids": [
+            "n19"
+          ],
+          "source": "examples/shared-screens/machine-v1/common/tune.yaml",
+          "source_sha256": "71feffb4e5f321d5b896508989b1bf709e8cecab068ace08d594aa972887ec3c",
+          "target_source": "examples/shared-screens/machine-v1/overrides/without-extruder/override-adjust.yaml",
+          "target_sha256": "b8115dd35246302651d1697fdc0d47efab36c6165306a4722a9a386f7b0151b4",
+          "param": {
+            "override": "feed"
+          },
+          "label": "Adjust feed %"
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "Feed",
+          "Not available on this controller",
+          "Now \u00b7 no reading"
+        ],
+        "feed_observed": null,
+        "path": "shared/machine-v1/overrides/without-extruder/override-adjust.yaml",
+        "source": "examples/shared-screens/machine-v1/overrides/without-extruder/override-adjust.yaml",
+        "source_sha256": "b8115dd35246302651d1697fdc0d47efab36c6165306a4722a9a386f7b0151b4"
+      }
+    ],
+    "returns": [
+      {
+        "from": "shared/machine-v1/overrides/without-extruder/override-adjust.yaml",
+        "to": "shared/machine-v1/common/tune.yaml",
+        "action": "back",
+        "node_ids": [
+          "n13",
+          "n29"
+        ],
+        "source": "examples/shared-screens/machine-v1/overrides/without-extruder/override-adjust.yaml",
+        "source_sha256": "b8115dd35246302651d1697fdc0d47efab36c6165306a4722a9a386f7b0151b4",
+        "target_source": "examples/shared-screens/machine-v1/common/tune.yaml",
+        "target_sha256": "71feffb4e5f321d5b896508989b1bf709e8cecab068ace08d594aa972887ec3c",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "shared/machine-v1/common/tune.yaml",
+        "to": "job.yaml",
+        "action": "back",
+        "node_ids": [
+          "n27"
+        ],
+        "source": "examples/shared-screens/machine-v1/common/tune.yaml",
+        "source_sha256": "71feffb4e5f321d5b896508989b1bf709e8cecab068ace08d594aa972887ec3c",
+        "target_source": "examples/interface-sets/cnc/job.yaml",
+        "target_sha256": "ffeba8cf48ccf01bb347a102c9fc519d9b2756ce082b0978c4ca77d37f3d1e9d",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "job.yaml",
+        "to": "home.yaml",
+        "action": "back",
+        "node_ids": [
+          "n78"
+        ],
+        "source": "examples/interface-sets/cnc/job.yaml",
+        "source_sha256": "ffeba8cf48ccf01bb347a102c9fc519d9b2756ce082b0978c4ca77d37f3d1e9d",
+        "target_source": "examples/interface-sets/cnc/home.yaml",
+        "target_sha256": "23144d0143a8a295fbb718874a282f4086fba226f65c0ea1cbb0e33664461f7b",
+        "param": null,
+        "label": "Back"
+      }
+    ]
+  },
+  {
+    "id": "cnc-feed-three-fields",
+    "family": "cnc",
+    "preset": "small-panel",
+    "title": "Three-field report uses the final value rather than commanded feed",
+    "fixture": "read-only-reported-feed-override",
+    "profile": {
+      "mode": "running",
+      "status": "Run",
+      "modal": "G54",
+      "axes": [
+        "X",
+        "Y",
+        "Z"
+      ],
+      "probe": false,
+      "homing": "",
+      "endstops": "",
+      "extra": "|F:800,1200,95"
+    },
+    "route": [],
+    "actions": [
+      {
+        "kind": "nav",
+        "path": "job.yaml",
+        "label": "Job",
+        "param": null,
+        "edge": {
+          "from": "home.yaml",
+          "to": "job.yaml",
+          "action": "job.yaml",
+          "node_ids": [
+            "n18",
+            "n18-active"
+          ],
+          "source": "examples/interface-sets/cnc/home.yaml",
+          "source_sha256": "23144d0143a8a295fbb718874a282f4086fba226f65c0ea1cbb0e33664461f7b",
+          "target_source": "examples/interface-sets/cnc/job.yaml",
+          "target_sha256": "ffeba8cf48ccf01bb347a102c9fc519d9b2756ce082b0978c4ca77d37f3d1e9d",
+          "param": null,
+          "label": "Job"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/common/tune.yaml",
+        "label": "Tune",
+        "param": null,
+        "edge": {
+          "from": "job.yaml",
+          "to": "shared/machine-v1/common/tune.yaml",
+          "action": "shared/machine-v1/common/tune.yaml",
+          "node_ids": [
+            "n60"
+          ],
+          "source": "examples/interface-sets/cnc/job.yaml",
+          "source_sha256": "ffeba8cf48ccf01bb347a102c9fc519d9b2756ce082b0978c4ca77d37f3d1e9d",
+          "target_source": "examples/shared-screens/machine-v1/common/tune.yaml",
+          "target_sha256": "71feffb4e5f321d5b896508989b1bf709e8cecab068ace08d594aa972887ec3c",
+          "param": null,
+          "label": "Tune"
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "Tune job",
+          "Feed 95% \u00b7 Edit"
+        ],
+        "feed_observed": 95,
+        "path": "shared/machine-v1/common/tune.yaml",
+        "source": "examples/shared-screens/machine-v1/common/tune.yaml",
+        "source_sha256": "71feffb4e5f321d5b896508989b1bf709e8cecab068ace08d594aa972887ec3c"
+      },
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/overrides/without-extruder/override-adjust.yaml",
+        "label": "Feed 95% \u00b7 Edit",
+        "param": {
+          "override": "feed"
+        },
+        "edge": {
+          "from": "shared/machine-v1/common/tune.yaml",
+          "to": "shared/machine-v1/overrides/without-extruder/override-adjust.yaml",
+          "action": "shared/machine-v1/overrides/without-extruder/override-adjust.yaml",
+          "node_ids": [
+            "n19"
+          ],
+          "source": "examples/shared-screens/machine-v1/common/tune.yaml",
+          "source_sha256": "71feffb4e5f321d5b896508989b1bf709e8cecab068ace08d594aa972887ec3c",
+          "target_source": "examples/shared-screens/machine-v1/overrides/without-extruder/override-adjust.yaml",
+          "target_sha256": "b8115dd35246302651d1697fdc0d47efab36c6165306a4722a9a386f7b0151b4",
+          "param": {
+            "override": "feed"
+          },
+          "label": "Feed 95% \u00b7 Edit"
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "Feed",
+          "Not available on this controller",
+          "Now \u00b7 95%"
+        ],
+        "feed_observed": 95,
+        "path": "shared/machine-v1/overrides/without-extruder/override-adjust.yaml",
+        "source": "examples/shared-screens/machine-v1/overrides/without-extruder/override-adjust.yaml",
+        "source_sha256": "b8115dd35246302651d1697fdc0d47efab36c6165306a4722a9a386f7b0151b4"
+      }
+    ],
+    "returns": [
+      {
+        "from": "shared/machine-v1/overrides/without-extruder/override-adjust.yaml",
+        "to": "shared/machine-v1/common/tune.yaml",
+        "action": "back",
+        "node_ids": [
+          "n13",
+          "n29"
+        ],
+        "source": "examples/shared-screens/machine-v1/overrides/without-extruder/override-adjust.yaml",
+        "source_sha256": "b8115dd35246302651d1697fdc0d47efab36c6165306a4722a9a386f7b0151b4",
+        "target_source": "examples/shared-screens/machine-v1/common/tune.yaml",
+        "target_sha256": "71feffb4e5f321d5b896508989b1bf709e8cecab068ace08d594aa972887ec3c",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "shared/machine-v1/common/tune.yaml",
+        "to": "job.yaml",
+        "action": "back",
+        "node_ids": [
+          "n27"
+        ],
+        "source": "examples/shared-screens/machine-v1/common/tune.yaml",
+        "source_sha256": "71feffb4e5f321d5b896508989b1bf709e8cecab068ace08d594aa972887ec3c",
+        "target_source": "examples/interface-sets/cnc/job.yaml",
+        "target_sha256": "ffeba8cf48ccf01bb347a102c9fc519d9b2756ce082b0978c4ca77d37f3d1e9d",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "job.yaml",
+        "to": "home.yaml",
+        "action": "back",
+        "node_ids": [
+          "n78"
+        ],
+        "source": "examples/interface-sets/cnc/job.yaml",
+        "source_sha256": "ffeba8cf48ccf01bb347a102c9fc519d9b2756ce082b0978c4ca77d37f3d1e9d",
+        "target_source": "examples/interface-sets/cnc/home.yaml",
+        "target_sha256": "23144d0143a8a295fbb718874a282f4086fba226f65c0ea1cbb0e33664461f7b",
+        "param": null,
+        "label": "Back"
+      }
+    ]
+  }
+]

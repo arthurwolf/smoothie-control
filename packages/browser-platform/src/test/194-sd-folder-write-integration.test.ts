@@ -41,6 +41,23 @@ describe('saving a screen to an SD folder', () => {
         expect(card.files.has('data/screens/compiled/rect-800x480/cnc/home.scpk')).toBe(false);
         expect(new TextDecoder().decode(card.files.get('data/screens/compiled/FORMAT'))).toMatch(/^scpk 5 abi 5 registry [0-9a-f]{64}\n$/u);
     });
+    it('reads the card once per file and refreshes the snapshot on the next save', async () => {
+        const card = staged_card();
+        for (const board of ['round-360', 'rect-800x480', 'adaptive']) {
+            card.add(`data/screens/compiled/${board}/cnc/home.scpk`, encode('old'));
+        }
+        for (const label of ['First', 'Second']) {
+            card.reads.length = 0;
+            const report = await save(card, screen(label));
+            expect(report.written.length).toBe(3);
+            expect(card.reads.filter(path => path === SOURCE)).toHaveLength(1);
+            expect(card.reads.filter(path => path.endsWith('package.yaml'))).toHaveLength(1);
+            expect(card.reads.some(path => path.endsWith('.scpk'))).toBe(false);
+            for (const board of report.written) {
+                expect(contains(card.files.get(`data/screens/compiled/${board}/cnc/home.scpk`), label)).toBe(true);
+            }
+        }
+    });
     it('compiles for the previewed board when the card has no target folder', async () => {
         const card = staged_card();
         const report = await save(card, screen('Preview only'));

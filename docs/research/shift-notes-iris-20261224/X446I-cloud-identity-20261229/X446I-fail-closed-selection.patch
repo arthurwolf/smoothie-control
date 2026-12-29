@@ -1,0 +1,482 @@
+--- a/examples/interface-sets/universal-small/spindles.yaml
++++ b/examples/interface-sets/universal-small/spindles.yaml
+@@ -88,6 +88,10 @@
+                 radius: 8
+               events:
+                 activate:
++                  - {"kind": "set_state", "scope": "session", "key": "spindle_choice_slot", "value": "$index"}
++                  - {"kind": "set_state", "scope": "session", "key": "spindle_choice_id", "value": {"expr": "$item.id ?? \"\""}}
++                  - {"kind": "set_state", "scope": "session", "key": "spindle_choice_unit", "value": {"expr": "$item.unit ?? \"\""}}
++                  - {"kind": "set_state", "scope": "session", "key": "spindle_choice_connection", "value": {"expr": "concat(text(machine.session_id ?? -1), \":\", text(machine.connection_epoch ?? 0))"}}
+                   -
+                     kind: "navigate"
+                     target: "spindle.yaml"
+@@ -272,6 +276,10 @@
+                     radius: 8
+                   events:
+                     activate:
++                      - {"kind": "set_state", "scope": "session", "key": "spindle_choice_slot", "value": "$index"}
++                      - {"kind": "set_state", "scope": "session", "key": "spindle_choice_id", "value": {"expr": "$item.id ?? \"\""}}
++                      - {"kind": "set_state", "scope": "session", "key": "spindle_choice_unit", "value": {"expr": "$item.unit ?? \"\""}}
++                      - {"kind": "set_state", "scope": "session", "key": "spindle_choice_connection", "value": {"expr": "concat(text(machine.session_id ?? -1), \":\", text(machine.connection_epoch ?? 0))"}}
+                       -
+                         kind: "navigate"
+                         target: "spindle.yaml"
+@@ -457,6 +465,10 @@
+                     radius: 8
+                   events:
+                     activate:
++                      - {"kind": "set_state", "scope": "session", "key": "spindle_choice_slot", "value": "$index"}
++                      - {"kind": "set_state", "scope": "session", "key": "spindle_choice_id", "value": {"expr": "$item.id ?? \"\""}}
++                      - {"kind": "set_state", "scope": "session", "key": "spindle_choice_unit", "value": {"expr": "$item.unit ?? \"\""}}
++                      - {"kind": "set_state", "scope": "session", "key": "spindle_choice_connection", "value": {"expr": "concat(text(machine.session_id ?? -1), \":\", text(machine.connection_epoch ?? 0))"}}
+                       -
+                         kind: "navigate"
+                         target: "spindle.yaml"
+@@ -646,6 +658,10 @@
+                     radius: 8
+                   events:
+                     activate:
++                      - {"kind": "set_state", "scope": "session", "key": "spindle_choice_slot", "value": "$index"}
++                      - {"kind": "set_state", "scope": "session", "key": "spindle_choice_id", "value": {"expr": "$item.id ?? \"\""}}
++                      - {"kind": "set_state", "scope": "session", "key": "spindle_choice_unit", "value": {"expr": "$item.unit ?? \"\""}}
++                      - {"kind": "set_state", "scope": "session", "key": "spindle_choice_connection", "value": {"expr": "concat(text(machine.session_id ?? -1), \":\", text(machine.connection_epoch ?? 0))"}}
+                       -
+                         kind: "navigate"
+                         target: "spindle.yaml"
+@@ -832,6 +848,10 @@
+                     radius: 8
+                   events:
+                     activate:
++                      - {"kind": "set_state", "scope": "session", "key": "spindle_choice_slot", "value": "$index"}
++                      - {"kind": "set_state", "scope": "session", "key": "spindle_choice_id", "value": {"expr": "$item.id ?? \"\""}}
++                      - {"kind": "set_state", "scope": "session", "key": "spindle_choice_unit", "value": {"expr": "$item.unit ?? \"\""}}
++                      - {"kind": "set_state", "scope": "session", "key": "spindle_choice_connection", "value": {"expr": "concat(text(machine.session_id ?? -1), \":\", text(machine.connection_epoch ?? 0))"}}
+                       -
+                         kind: "navigate"
+                         target: "spindle.yaml"
+@@ -1016,6 +1036,10 @@
+                     radius: 8
+                   events:
+                     activate:
++                      - {"kind": "set_state", "scope": "session", "key": "spindle_choice_slot", "value": "$index"}
++                      - {"kind": "set_state", "scope": "session", "key": "spindle_choice_id", "value": {"expr": "$item.id ?? \"\""}}
++                      - {"kind": "set_state", "scope": "session", "key": "spindle_choice_unit", "value": {"expr": "$item.unit ?? \"\""}}
++                      - {"kind": "set_state", "scope": "session", "key": "spindle_choice_connection", "value": {"expr": "concat(text(machine.session_id ?? -1), \":\", text(machine.connection_epoch ?? 0))"}}
+                       -
+                         kind: "navigate"
+                         target: "spindle.yaml"
+--- a/examples/interface-sets/universal-small/spindle.yaml
++++ b/examples/interface-sets/universal-small/spindle.yaml
+@@ -72,14 +72,20 @@
+        confirmed" : ""
+      visible_when: "(screen.output_zero_delivery ?? \"\") != \"\""
+      id: "n7"
+-   visible_when: >-
+-    (screen.output_setpoint_delivery ?? "") != "" ||
+-    (screen.output_zero_delivery ?? "") != ""
++   visible_when: "((screen.output_setpoint_delivery ?? \"\") != \"\" || (screen.output_zero_delivery ?? \"\") != \"\") && (((parameters.device ?? \"-1\") == \"-1\" || ((screen.spindle_choice_valid ?? false) == true && ((screen.spindle_choice_id ?? \"\") != \"\" && (screen.spindle_choice_slot ?? \"\") == (parameters.device ?? \"-1\") && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? \"\") == screen.spindle_choice_id && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").unit ?? \"\") == (screen.spindle_choice_unit ?? \"\") && (screen.spindle_choice_connection ?? \"\") == concat(text(machine.session_id ?? -1), \":\", text(machine.connection_epoch ?? 0)) && (machine.session_id ?? 0) > 0 && (machine.connection_state ?? \"\") == \"connected\" && (machine.interface_profile.status ?? \"\") == \"ready\" && machine.interface_profile.spindle == true))))"
+    layout: {"direction":"row","gap":4,"shrink":0}
+    id: "n5"
+    style: {"background":"transparent"}
+   -
++    kind: "empty_state"
++    id: "spindle_selection_invalid"
++    size: "small"
++    layout: {"grow":1,"basis":0}
++    visible_when: "!(((parameters.device ?? \"-1\") == \"-1\" || ((screen.spindle_choice_valid ?? false) == true && ((screen.spindle_choice_id ?? \"\") != \"\" && (screen.spindle_choice_slot ?? \"\") == (parameters.device ?? \"-1\") && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? \"\") == screen.spindle_choice_id && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").unit ?? \"\") == (screen.spindle_choice_unit ?? \"\") && (screen.spindle_choice_connection ?? \"\") == concat(text(machine.session_id ?? -1), \":\", text(machine.connection_epoch ?? 0)) && (machine.session_id ?? 0) > 0 && (machine.connection_state ?? \"\") == \"connected\" && (machine.interface_profile.status ?? \"\") == \"ready\" && machine.interface_profile.spindle == true))))"
++    bindings: {"title":"\"Spindle selection changed — go back\""}
++  -
+    kind: "container"
++   visible_when: "((parameters.device ?? \"-1\") == \"-1\" || ((screen.spindle_choice_valid ?? false) == true && ((screen.spindle_choice_id ?? \"\") != \"\" && (screen.spindle_choice_slot ?? \"\") == (parameters.device ?? \"-1\") && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? \"\") == screen.spindle_choice_id && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").unit ?? \"\") == (screen.spindle_choice_unit ?? \"\") && (screen.spindle_choice_connection ?? \"\") == concat(text(machine.session_id ?? -1), \":\", text(machine.connection_epoch ?? 0)) && (machine.session_id ?? 0) > 0 && (machine.connection_state ?? \"\") == \"connected\" && (machine.interface_profile.status ?? \"\") == \"ready\" && machine.interface_profile.spindle == true)))"
+    children:
+     -
+      kind: "button"
+@@ -87,14 +93,7 @@
+      layout: {"shrink":0,"basis":28,"min_height":28,"max_height":96,"grow":1}
+      style: {"text_role":"label","background":"surface","foreground":"foreground","radius":8}
+      events: {"activate":[{"kind":"navigate","target":"output-setpoint.yaml","mode":"push","arguments":{"output":"spindle-normalized"}}]}
+-     visible_when: >-
+-      (machine.interface_profile.spindle == true &&
+-      (machine.interface_profile.spindle_output ?? "") != "" &&
+-      machine.interface_profile.spindle_unit == "normalized" &&
+-      (at(machine.devices.spindle_slot, parameters.device ?? "-1").id ??
+-      machine.interface_profile.spindle_output) ==
+-      machine.interface_profile.spindle_output) &&
+-      (machine.interface_profile.spindle == true)
++     visible_when: "((machine.interface_profile.spindle == true && (machine.interface_profile.spindle_output ?? \"\") != \"\" && machine.interface_profile.spindle_unit == \"normalized\" && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.spindle_output) == machine.interface_profile.spindle_output) && (machine.interface_profile.spindle == true)) && ((parameters.device ?? \"-1\") == \"-1\")"
+      id: "n9"
+      text_align: "start"
+      asset: "shared/icons/adjustments.png"
+@@ -177,14 +176,7 @@
+        layout: {"shrink":0,"basis":0,"min_height":28,"max_height":96,"grow":1,"min_width":0}
+        style: {"text_role":"label","background":"surface","foreground":"foreground","radius":8}
+        events: {"activate":[{"kind":"navigate","target":"output-setpoint.yaml","mode":"push","arguments":{"output":"spindle"}}]}
+-       visible_when: >-
+-        (machine.interface_profile.spindle == true &&
+-        (machine.interface_profile.spindle_output ?? "") != "" &&
+-        machine.interface_profile.spindle_unit == "rpm" &&
+-        (at(machine.devices.spindle_slot, parameters.device ?? "-1").id ??
+-        machine.interface_profile.spindle_output) ==
+-        machine.interface_profile.spindle_output) &&
+-        (machine.interface_profile.spindle == true)
++       visible_when: "((machine.interface_profile.spindle == true && (machine.interface_profile.spindle_output ?? \"\") != \"\" && machine.interface_profile.spindle_unit == \"rpm\" && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.spindle_output) == machine.interface_profile.spindle_output) && (machine.interface_profile.spindle == true)) && ((parameters.device ?? \"-1\") == \"-1\")"
+        id: "n10"
+        text_align: "start"
+        asset: "shared/icons/adjustments.png"
+@@ -536,14 +528,20 @@
+          confirmed" : ""
+        visible_when: "(screen.output_zero_delivery ?? \"\") != \"\""
+        id: "n7"
+-     visible_when: >-
+-      (screen.output_setpoint_delivery ?? "") != "" ||
+-      (screen.output_zero_delivery ?? "") != ""
++     visible_when: "((screen.output_setpoint_delivery ?? \"\") != \"\" || (screen.output_zero_delivery ?? \"\") != \"\") && (((parameters.device ?? \"-1\") == \"-1\" || ((screen.spindle_choice_valid ?? false) == true && ((screen.spindle_choice_id ?? \"\") != \"\" && (screen.spindle_choice_slot ?? \"\") == (parameters.device ?? \"-1\") && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? \"\") == screen.spindle_choice_id && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").unit ?? \"\") == (screen.spindle_choice_unit ?? \"\") && (screen.spindle_choice_connection ?? \"\") == concat(text(machine.session_id ?? -1), \":\", text(machine.connection_epoch ?? 0)) && (machine.session_id ?? 0) > 0 && (machine.connection_state ?? \"\") == \"connected\" && (machine.interface_profile.status ?? \"\") == \"ready\" && machine.interface_profile.spindle == true))))"
+      layout: {"direction":"row","gap":4,"shrink":0}
+      id: "n5"
+      style: {"background":"transparent"}
+     -
++      kind: "empty_state"
++      id: "spindle_selection_invalid"
++      size: "small"
++      layout: {"grow":1,"basis":0}
++      visible_when: "!(((parameters.device ?? \"-1\") == \"-1\" || ((screen.spindle_choice_valid ?? false) == true && ((screen.spindle_choice_id ?? \"\") != \"\" && (screen.spindle_choice_slot ?? \"\") == (parameters.device ?? \"-1\") && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? \"\") == screen.spindle_choice_id && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").unit ?? \"\") == (screen.spindle_choice_unit ?? \"\") && (screen.spindle_choice_connection ?? \"\") == concat(text(machine.session_id ?? -1), \":\", text(machine.connection_epoch ?? 0)) && (machine.session_id ?? 0) > 0 && (machine.connection_state ?? \"\") == \"connected\" && (machine.interface_profile.status ?? \"\") == \"ready\" && machine.interface_profile.spindle == true))))"
++      bindings: {"title":"\"Spindle selection changed — go back\""}
++    -
+      kind: "container"
++     visible_when: "((parameters.device ?? \"-1\") == \"-1\" || ((screen.spindle_choice_valid ?? false) == true && ((screen.spindle_choice_id ?? \"\") != \"\" && (screen.spindle_choice_slot ?? \"\") == (parameters.device ?? \"-1\") && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? \"\") == screen.spindle_choice_id && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").unit ?? \"\") == (screen.spindle_choice_unit ?? \"\") && (screen.spindle_choice_connection ?? \"\") == concat(text(machine.session_id ?? -1), \":\", text(machine.connection_epoch ?? 0)) && (machine.session_id ?? 0) > 0 && (machine.connection_state ?? \"\") == \"connected\" && (machine.interface_profile.status ?? \"\") == \"ready\" && machine.interface_profile.spindle == true)))"
+      children:
+       -
+        kind: "button"
+@@ -551,14 +549,7 @@
+        layout: {"shrink":0,"basis":28,"min_height":28,"max_height":52,"grow":1}
+        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
+        events: {"activate":[{"kind":"navigate","target":"output-setpoint.yaml","mode":"push","arguments":{"output":"spindle-normalized"}}]}
+-       visible_when: >-
+-        (machine.interface_profile.spindle == true &&
+-        (machine.interface_profile.spindle_output ?? "") != "" &&
+-        machine.interface_profile.spindle_unit == "normalized" &&
+-        (at(machine.devices.spindle_slot, parameters.device ?? "-1").id ??
+-        machine.interface_profile.spindle_output) ==
+-        machine.interface_profile.spindle_output) &&
+-        (machine.interface_profile.spindle == true)
++       visible_when: "((machine.interface_profile.spindle == true && (machine.interface_profile.spindle_output ?? \"\") != \"\" && machine.interface_profile.spindle_unit == \"normalized\" && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.spindle_output) == machine.interface_profile.spindle_output) && (machine.interface_profile.spindle == true)) && ((parameters.device ?? \"-1\") == \"-1\")"
+        id: "n9"
+        wrap: "none"
+        max_lines: 1
+@@ -648,14 +639,7 @@
+          layout: {"shrink":0,"basis":0,"min_height":28,"max_height":52,"grow":1,"min_width":0}
+          style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
+          events: {"activate":[{"kind":"navigate","target":"output-setpoint.yaml","mode":"push","arguments":{"output":"spindle"}}]}
+-         visible_when: >-
+-          (machine.interface_profile.spindle == true &&
+-          (machine.interface_profile.spindle_output ?? "") != "" &&
+-          machine.interface_profile.spindle_unit == "rpm" &&
+-          (at(machine.devices.spindle_slot, parameters.device ?? "-1").id ??
+-          machine.interface_profile.spindle_output) ==
+-          machine.interface_profile.spindle_output) &&
+-          (machine.interface_profile.spindle == true)
++         visible_when: "((machine.interface_profile.spindle == true && (machine.interface_profile.spindle_output ?? \"\") != \"\" && machine.interface_profile.spindle_unit == \"rpm\" && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.spindle_output) == machine.interface_profile.spindle_output) && (machine.interface_profile.spindle == true)) && ((parameters.device ?? \"-1\") == \"-1\")"
+          id: "n10"
+          wrap: "none"
+          max_lines: 1
+@@ -1069,14 +1053,20 @@
+          confirmed" : ""
+        visible_when: "(screen.output_zero_delivery ?? \"\") != \"\""
+        id: "n7"
+-     visible_when: >-
+-      (screen.output_setpoint_delivery ?? "") != "" ||
+-      (screen.output_zero_delivery ?? "") != ""
++     visible_when: "((screen.output_setpoint_delivery ?? \"\") != \"\" || (screen.output_zero_delivery ?? \"\") != \"\") && (((parameters.device ?? \"-1\") == \"-1\" || ((screen.spindle_choice_valid ?? false) == true && ((screen.spindle_choice_id ?? \"\") != \"\" && (screen.spindle_choice_slot ?? \"\") == (parameters.device ?? \"-1\") && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? \"\") == screen.spindle_choice_id && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").unit ?? \"\") == (screen.spindle_choice_unit ?? \"\") && (screen.spindle_choice_connection ?? \"\") == concat(text(machine.session_id ?? -1), \":\", text(machine.connection_epoch ?? 0)) && (machine.session_id ?? 0) > 0 && (machine.connection_state ?? \"\") == \"connected\" && (machine.interface_profile.status ?? \"\") == \"ready\" && machine.interface_profile.spindle == true))))"
+      layout: {"direction":"row","gap":4,"shrink":0}
+      id: "n5"
+      style: {"background":"transparent"}
+     -
++      kind: "empty_state"
++      id: "spindle_selection_invalid"
++      size: "small"
++      layout: {"grow":1,"basis":0}
++      visible_when: "!(((parameters.device ?? \"-1\") == \"-1\" || ((screen.spindle_choice_valid ?? false) == true && ((screen.spindle_choice_id ?? \"\") != \"\" && (screen.spindle_choice_slot ?? \"\") == (parameters.device ?? \"-1\") && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? \"\") == screen.spindle_choice_id && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").unit ?? \"\") == (screen.spindle_choice_unit ?? \"\") && (screen.spindle_choice_connection ?? \"\") == concat(text(machine.session_id ?? -1), \":\", text(machine.connection_epoch ?? 0)) && (machine.session_id ?? 0) > 0 && (machine.connection_state ?? \"\") == \"connected\" && (machine.interface_profile.status ?? \"\") == \"ready\" && machine.interface_profile.spindle == true))))"
++      bindings: {"title":"\"Spindle selection changed — go back\""}
++    -
+      kind: "container"
++     visible_when: "((parameters.device ?? \"-1\") == \"-1\" || ((screen.spindle_choice_valid ?? false) == true && ((screen.spindle_choice_id ?? \"\") != \"\" && (screen.spindle_choice_slot ?? \"\") == (parameters.device ?? \"-1\") && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? \"\") == screen.spindle_choice_id && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").unit ?? \"\") == (screen.spindle_choice_unit ?? \"\") && (screen.spindle_choice_connection ?? \"\") == concat(text(machine.session_id ?? -1), \":\", text(machine.connection_epoch ?? 0)) && (machine.session_id ?? 0) > 0 && (machine.connection_state ?? \"\") == \"connected\" && (machine.interface_profile.status ?? \"\") == \"ready\" && machine.interface_profile.spindle == true)))"
+      children:
+       -
+        kind: "button"
+@@ -1084,14 +1074,7 @@
+        layout: {"shrink":0,"basis":28,"min_height":28,"max_height":72,"grow":1}
+        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
+        events: {"activate":[{"kind":"navigate","target":"output-setpoint.yaml","mode":"push","arguments":{"output":"spindle-normalized"}}]}
+-       visible_when: >-
+-        (machine.interface_profile.spindle == true &&
+-        (machine.interface_profile.spindle_output ?? "") != "" &&
+-        machine.interface_profile.spindle_unit == "normalized" &&
+-        (at(machine.devices.spindle_slot, parameters.device ?? "-1").id ??
+-        machine.interface_profile.spindle_output) ==
+-        machine.interface_profile.spindle_output) &&
+-        (machine.interface_profile.spindle == true)
++       visible_when: "((machine.interface_profile.spindle == true && (machine.interface_profile.spindle_output ?? \"\") != \"\" && machine.interface_profile.spindle_unit == \"normalized\" && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.spindle_output) == machine.interface_profile.spindle_output) && (machine.interface_profile.spindle == true)) && ((parameters.device ?? \"-1\") == \"-1\")"
+        id: "n9"
+        wrap: "none"
+        max_lines: 1
+@@ -1104,14 +1087,7 @@
+        layout: {"shrink":0,"basis":28,"min_height":28,"max_height":72,"grow":1}
+        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
+        events: {"activate":[{"kind":"navigate","target":"output-setpoint.yaml","mode":"push","arguments":{"output":"spindle"}}]}
+-       visible_when: >-
+-        (machine.interface_profile.spindle == true &&
+-        (machine.interface_profile.spindle_output ?? "") != "" &&
+-        machine.interface_profile.spindle_unit == "rpm" &&
+-        (at(machine.devices.spindle_slot, parameters.device ?? "-1").id ??
+-        machine.interface_profile.spindle_output) ==
+-        machine.interface_profile.spindle_output) &&
+-        (machine.interface_profile.spindle == true)
++       visible_when: "((machine.interface_profile.spindle == true && (machine.interface_profile.spindle_output ?? \"\") != \"\" && machine.interface_profile.spindle_unit == \"rpm\" && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.spindle_output) == machine.interface_profile.spindle_output) && (machine.interface_profile.spindle == true)) && ((parameters.device ?? \"-1\") == \"-1\")"
+        id: "n10"
+        wrap: "none"
+        max_lines: 1
+@@ -1556,14 +1532,20 @@
+          confirmed" : ""
+        visible_when: "(screen.output_zero_delivery ?? \"\") != \"\""
+        id: "n7"
+-     visible_when: >-
+-      (screen.output_setpoint_delivery ?? "") != "" ||
+-      (screen.output_zero_delivery ?? "") != ""
++     visible_when: "((screen.output_setpoint_delivery ?? \"\") != \"\" || (screen.output_zero_delivery ?? \"\") != \"\") && (((parameters.device ?? \"-1\") == \"-1\" || ((screen.spindle_choice_valid ?? false) == true && ((screen.spindle_choice_id ?? \"\") != \"\" && (screen.spindle_choice_slot ?? \"\") == (parameters.device ?? \"-1\") && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? \"\") == screen.spindle_choice_id && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").unit ?? \"\") == (screen.spindle_choice_unit ?? \"\") && (screen.spindle_choice_connection ?? \"\") == concat(text(machine.session_id ?? -1), \":\", text(machine.connection_epoch ?? 0)) && (machine.session_id ?? 0) > 0 && (machine.connection_state ?? \"\") == \"connected\" && (machine.interface_profile.status ?? \"\") == \"ready\" && machine.interface_profile.spindle == true))))"
+      layout: {"direction":"row","gap":4,"shrink":0}
+      id: "n5"
+      style: {"background":"transparent"}
+     -
++      kind: "empty_state"
++      id: "spindle_selection_invalid"
++      size: "small"
++      layout: {"grow":1,"basis":0}
++      visible_when: "!(((parameters.device ?? \"-1\") == \"-1\" || ((screen.spindle_choice_valid ?? false) == true && ((screen.spindle_choice_id ?? \"\") != \"\" && (screen.spindle_choice_slot ?? \"\") == (parameters.device ?? \"-1\") && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? \"\") == screen.spindle_choice_id && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").unit ?? \"\") == (screen.spindle_choice_unit ?? \"\") && (screen.spindle_choice_connection ?? \"\") == concat(text(machine.session_id ?? -1), \":\", text(machine.connection_epoch ?? 0)) && (machine.session_id ?? 0) > 0 && (machine.connection_state ?? \"\") == \"connected\" && (machine.interface_profile.status ?? \"\") == \"ready\" && machine.interface_profile.spindle == true))))"
++      bindings: {"title":"\"Spindle selection changed — go back\""}
++    -
+      kind: "container"
++     visible_when: "((parameters.device ?? \"-1\") == \"-1\" || ((screen.spindle_choice_valid ?? false) == true && ((screen.spindle_choice_id ?? \"\") != \"\" && (screen.spindle_choice_slot ?? \"\") == (parameters.device ?? \"-1\") && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? \"\") == screen.spindle_choice_id && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").unit ?? \"\") == (screen.spindle_choice_unit ?? \"\") && (screen.spindle_choice_connection ?? \"\") == concat(text(machine.session_id ?? -1), \":\", text(machine.connection_epoch ?? 0)) && (machine.session_id ?? 0) > 0 && (machine.connection_state ?? \"\") == \"connected\" && (machine.interface_profile.status ?? \"\") == \"ready\" && machine.interface_profile.spindle == true)))"
+      children:
+       -
+        kind: "button"
+@@ -1571,14 +1553,7 @@
+        layout: {"shrink":0,"basis":28,"min_height":28,"max_height":60,"grow":1}
+        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
+        events: {"activate":[{"kind":"navigate","target":"output-setpoint.yaml","mode":"push","arguments":{"output":"spindle-normalized"}}]}
+-       visible_when: >-
+-        (machine.interface_profile.spindle == true &&
+-        (machine.interface_profile.spindle_output ?? "") != "" &&
+-        machine.interface_profile.spindle_unit == "normalized" &&
+-        (at(machine.devices.spindle_slot, parameters.device ?? "-1").id ??
+-        machine.interface_profile.spindle_output) ==
+-        machine.interface_profile.spindle_output) &&
+-        (machine.interface_profile.spindle == true)
++       visible_when: "((machine.interface_profile.spindle == true && (machine.interface_profile.spindle_output ?? \"\") != \"\" && machine.interface_profile.spindle_unit == \"normalized\" && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.spindle_output) == machine.interface_profile.spindle_output) && (machine.interface_profile.spindle == true)) && ((parameters.device ?? \"-1\") == \"-1\")"
+        id: "n9"
+        wrap: "none"
+        max_lines: 1
+@@ -1591,14 +1566,7 @@
+        layout: {"shrink":0,"basis":28,"min_height":28,"max_height":60,"grow":1}
+        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
+        events: {"activate":[{"kind":"navigate","target":"output-setpoint.yaml","mode":"push","arguments":{"output":"spindle"}}]}
+-       visible_when: >-
+-        (machine.interface_profile.spindle == true &&
+-        (machine.interface_profile.spindle_output ?? "") != "" &&
+-        machine.interface_profile.spindle_unit == "rpm" &&
+-        (at(machine.devices.spindle_slot, parameters.device ?? "-1").id ??
+-        machine.interface_profile.spindle_output) ==
+-        machine.interface_profile.spindle_output) &&
+-        (machine.interface_profile.spindle == true)
++       visible_when: "((machine.interface_profile.spindle == true && (machine.interface_profile.spindle_output ?? \"\") != \"\" && machine.interface_profile.spindle_unit == \"rpm\" && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.spindle_output) == machine.interface_profile.spindle_output) && (machine.interface_profile.spindle == true)) && ((parameters.device ?? \"-1\") == \"-1\")"
+        id: "n10"
+        wrap: "none"
+        max_lines: 1
+@@ -2032,14 +2000,20 @@
+          confirmed" : ""
+        visible_when: "(screen.output_zero_delivery ?? \"\") != \"\""
+        id: "n6"
+-     visible_when: >-
+-      (screen.output_setpoint_delivery ?? "") != "" ||
+-      (screen.output_zero_delivery ?? "") != ""
++     visible_when: "((screen.output_setpoint_delivery ?? \"\") != \"\" || (screen.output_zero_delivery ?? \"\") != \"\") && (((parameters.device ?? \"-1\") == \"-1\" || ((screen.spindle_choice_valid ?? false) == true && ((screen.spindle_choice_id ?? \"\") != \"\" && (screen.spindle_choice_slot ?? \"\") == (parameters.device ?? \"-1\") && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? \"\") == screen.spindle_choice_id && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").unit ?? \"\") == (screen.spindle_choice_unit ?? \"\") && (screen.spindle_choice_connection ?? \"\") == concat(text(machine.session_id ?? -1), \":\", text(machine.connection_epoch ?? 0)) && (machine.session_id ?? 0) > 0 && (machine.connection_state ?? \"\") == \"connected\" && (machine.interface_profile.status ?? \"\") == \"ready\" && machine.interface_profile.spindle == true))))"
+      layout: {"direction":"row","gap":4,"shrink":0}
+      id: "n4"
+      style: {"background":"transparent"}
+     -
++      kind: "empty_state"
++      id: "spindle_selection_invalid"
++      size: "small"
++      layout: {"grow":1,"basis":0}
++      visible_when: "!(((parameters.device ?? \"-1\") == \"-1\" || ((screen.spindle_choice_valid ?? false) == true && ((screen.spindle_choice_id ?? \"\") != \"\" && (screen.spindle_choice_slot ?? \"\") == (parameters.device ?? \"-1\") && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? \"\") == screen.spindle_choice_id && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").unit ?? \"\") == (screen.spindle_choice_unit ?? \"\") && (screen.spindle_choice_connection ?? \"\") == concat(text(machine.session_id ?? -1), \":\", text(machine.connection_epoch ?? 0)) && (machine.session_id ?? 0) > 0 && (machine.connection_state ?? \"\") == \"connected\" && (machine.interface_profile.status ?? \"\") == \"ready\" && machine.interface_profile.spindle == true))))"
++      bindings: {"title":"\"Spindle selection changed — go back\""}
++    -
+      kind: "container"
++     visible_when: "((parameters.device ?? \"-1\") == \"-1\" || ((screen.spindle_choice_valid ?? false) == true && ((screen.spindle_choice_id ?? \"\") != \"\" && (screen.spindle_choice_slot ?? \"\") == (parameters.device ?? \"-1\") && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? \"\") == screen.spindle_choice_id && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").unit ?? \"\") == (screen.spindle_choice_unit ?? \"\") && (screen.spindle_choice_connection ?? \"\") == concat(text(machine.session_id ?? -1), \":\", text(machine.connection_epoch ?? 0)) && (machine.session_id ?? 0) > 0 && (machine.connection_state ?? \"\") == \"connected\" && (machine.interface_profile.status ?? \"\") == \"ready\" && machine.interface_profile.spindle == true)))"
+      children:
+       -
+        kind: "button"
+@@ -2047,14 +2021,7 @@
+        layout: {"shrink":0,"basis":18,"min_height":18,"max_height":30,"grow":1}
+        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
+        events: {"activate":[{"kind":"navigate","target":"output-setpoint.yaml","mode":"push","arguments":{"output":"spindle-normalized"}}]}
+-       visible_when: >-
+-        (machine.interface_profile.spindle == true &&
+-        (machine.interface_profile.spindle_output ?? "") != "" &&
+-        machine.interface_profile.spindle_unit == "normalized" &&
+-        (at(machine.devices.spindle_slot, parameters.device ?? "-1").id ??
+-        machine.interface_profile.spindle_output) ==
+-        machine.interface_profile.spindle_output) &&
+-        (machine.interface_profile.spindle == true)
++       visible_when: "((machine.interface_profile.spindle == true && (machine.interface_profile.spindle_output ?? \"\") != \"\" && machine.interface_profile.spindle_unit == \"normalized\" && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.spindle_output) == machine.interface_profile.spindle_output) && (machine.interface_profile.spindle == true)) && ((parameters.device ?? \"-1\") == \"-1\")"
+        id: "n8"
+        wrap: "none"
+        max_lines: 1
+@@ -2067,14 +2034,7 @@
+        layout: {"shrink":0,"basis":18,"min_height":18,"max_height":30,"grow":1}
+        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
+        events: {"activate":[{"kind":"navigate","target":"output-setpoint.yaml","mode":"push","arguments":{"output":"spindle"}}]}
+-       visible_when: >-
+-        (machine.interface_profile.spindle == true &&
+-        (machine.interface_profile.spindle_output ?? "") != "" &&
+-        machine.interface_profile.spindle_unit == "rpm" &&
+-        (at(machine.devices.spindle_slot, parameters.device ?? "-1").id ??
+-        machine.interface_profile.spindle_output) ==
+-        machine.interface_profile.spindle_output) &&
+-        (machine.interface_profile.spindle == true)
++       visible_when: "((machine.interface_profile.spindle == true && (machine.interface_profile.spindle_output ?? \"\") != \"\" && machine.interface_profile.spindle_unit == \"rpm\" && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.spindle_output) == machine.interface_profile.spindle_output) && (machine.interface_profile.spindle == true)) && ((parameters.device ?? \"-1\") == \"-1\")"
+        id: "n9"
+        wrap: "none"
+        max_lines: 1
+@@ -2532,14 +2492,20 @@
+         (screen.output_setpoint_delivery ?? "") != "" &&
+         screen.output_setpoint_delivery == screen.output_zero_delivery
+        id: "output_matching_delivery"
+-     visible_when: >-
+-      (screen.output_setpoint_delivery ?? "") != "" ||
+-      (screen.output_zero_delivery ?? "") != ""
++     visible_when: "((screen.output_setpoint_delivery ?? \"\") != \"\" || (screen.output_zero_delivery ?? \"\") != \"\") && (((parameters.device ?? \"-1\") == \"-1\" || ((screen.spindle_choice_valid ?? false) == true && ((screen.spindle_choice_id ?? \"\") != \"\" && (screen.spindle_choice_slot ?? \"\") == (parameters.device ?? \"-1\") && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? \"\") == screen.spindle_choice_id && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").unit ?? \"\") == (screen.spindle_choice_unit ?? \"\") && (screen.spindle_choice_connection ?? \"\") == concat(text(machine.session_id ?? -1), \":\", text(machine.connection_epoch ?? 0)) && (machine.session_id ?? 0) > 0 && (machine.connection_state ?? \"\") == \"connected\" && (machine.interface_profile.status ?? \"\") == \"ready\" && machine.interface_profile.spindle == true))))"
+      layout: {"gap":0,"shrink":0}
+      id: "n5"
+      style: {"background":"transparent"}
+     -
++      kind: "empty_state"
++      id: "spindle_selection_invalid"
++      size: "small"
++      layout: {"grow":1,"basis":0}
++      visible_when: "!(((parameters.device ?? \"-1\") == \"-1\" || ((screen.spindle_choice_valid ?? false) == true && ((screen.spindle_choice_id ?? \"\") != \"\" && (screen.spindle_choice_slot ?? \"\") == (parameters.device ?? \"-1\") && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? \"\") == screen.spindle_choice_id && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").unit ?? \"\") == (screen.spindle_choice_unit ?? \"\") && (screen.spindle_choice_connection ?? \"\") == concat(text(machine.session_id ?? -1), \":\", text(machine.connection_epoch ?? 0)) && (machine.session_id ?? 0) > 0 && (machine.connection_state ?? \"\") == \"connected\" && (machine.interface_profile.status ?? \"\") == \"ready\" && machine.interface_profile.spindle == true))))"
++      bindings: {"title":"\"Spindle selection changed — go back\""}
++    -
+      kind: "container"
++     visible_when: "((parameters.device ?? \"-1\") == \"-1\" || ((screen.spindle_choice_valid ?? false) == true && ((screen.spindle_choice_id ?? \"\") != \"\" && (screen.spindle_choice_slot ?? \"\") == (parameters.device ?? \"-1\") && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? \"\") == screen.spindle_choice_id && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").unit ?? \"\") == (screen.spindle_choice_unit ?? \"\") && (screen.spindle_choice_connection ?? \"\") == concat(text(machine.session_id ?? -1), \":\", text(machine.connection_epoch ?? 0)) && (machine.session_id ?? 0) > 0 && (machine.connection_state ?? \"\") == \"connected\" && (machine.interface_profile.status ?? \"\") == \"ready\" && machine.interface_profile.spindle == true)))"
+      children:
+       -
+        kind: "text"
+@@ -2595,14 +2561,7 @@
+        layout: {"shrink":0,"basis":28,"min_height":28,"max_height":40,"grow":1}
+        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
+        events: {"activate":[{"kind":"navigate","target":"output-setpoint.yaml","mode":"push","arguments":{"output":"spindle-normalized"}}]}
+-       visible_when: >-
+-        (machine.interface_profile.spindle == true &&
+-        (machine.interface_profile.spindle_output ?? "") != "" &&
+-        machine.interface_profile.spindle_unit == "normalized" &&
+-        (at(machine.devices.spindle_slot, parameters.device ?? "-1").id ??
+-        machine.interface_profile.spindle_output) ==
+-        machine.interface_profile.spindle_output) &&
+-        (machine.interface_profile.spindle == true)
++       visible_when: "((machine.interface_profile.spindle == true && (machine.interface_profile.spindle_output ?? \"\") != \"\" && machine.interface_profile.spindle_unit == \"normalized\" && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.spindle_output) == machine.interface_profile.spindle_output) && (machine.interface_profile.spindle == true)) && ((parameters.device ?? \"-1\") == \"-1\")"
+        id: "n9"
+        wrap: "none"
+        max_lines: 1
+@@ -2615,14 +2574,7 @@
+        layout: {"shrink":0,"basis":28,"min_height":28,"max_height":40,"grow":1}
+        style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
+        events: {"activate":[{"kind":"navigate","target":"output-setpoint.yaml","mode":"push","arguments":{"output":"spindle"}}]}
+-       visible_when: >-
+-        (machine.interface_profile.spindle == true &&
+-        (machine.interface_profile.spindle_output ?? "") != "" &&
+-        machine.interface_profile.spindle_unit == "rpm" &&
+-        (at(machine.devices.spindle_slot, parameters.device ?? "-1").id ??
+-        machine.interface_profile.spindle_output) ==
+-        machine.interface_profile.spindle_output) &&
+-        (machine.interface_profile.spindle == true)
++       visible_when: "((machine.interface_profile.spindle == true && (machine.interface_profile.spindle_output ?? \"\") != \"\" && machine.interface_profile.spindle_unit == \"rpm\" && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.spindle_output) == machine.interface_profile.spindle_output) && (machine.interface_profile.spindle == true)) && ((parameters.device ?? \"-1\") == \"-1\")"
+        id: "n10"
+        wrap: "none"
+        max_lines: 1
+@@ -3067,14 +3019,20 @@
+            confirmed" : ""
+          visible_when: "(screen.output_zero_delivery ?? \"\") != \"\""
+          id: "n7"
+-       visible_when: >-
+-        (screen.output_setpoint_delivery ?? "") != "" ||
+-        (screen.output_zero_delivery ?? "") != ""
++       visible_when: "((screen.output_setpoint_delivery ?? \"\") != \"\" || (screen.output_zero_delivery ?? \"\") != \"\") && (((parameters.device ?? \"-1\") == \"-1\" || ((screen.spindle_choice_valid ?? false) == true && ((screen.spindle_choice_id ?? \"\") != \"\" && (screen.spindle_choice_slot ?? \"\") == (parameters.device ?? \"-1\") && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? \"\") == screen.spindle_choice_id && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").unit ?? \"\") == (screen.spindle_choice_unit ?? \"\") && (screen.spindle_choice_connection ?? \"\") == concat(text(machine.session_id ?? -1), \":\", text(machine.connection_epoch ?? 0)) && (machine.session_id ?? 0) > 0 && (machine.connection_state ?? \"\") == \"connected\" && (machine.interface_profile.status ?? \"\") == \"ready\" && machine.interface_profile.spindle == true))))"
+        layout: {"direction":"row","gap":4,"shrink":0}
+        id: "n5"
+        style: {"background":"transparent"}
+       -
++        kind: "empty_state"
++        id: "spindle_selection_invalid"
++        size: "small"
++        layout: {"grow":1,"basis":0}
++        visible_when: "!(((parameters.device ?? \"-1\") == \"-1\" || ((screen.spindle_choice_valid ?? false) == true && ((screen.spindle_choice_id ?? \"\") != \"\" && (screen.spindle_choice_slot ?? \"\") == (parameters.device ?? \"-1\") && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? \"\") == screen.spindle_choice_id && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").unit ?? \"\") == (screen.spindle_choice_unit ?? \"\") && (screen.spindle_choice_connection ?? \"\") == concat(text(machine.session_id ?? -1), \":\", text(machine.connection_epoch ?? 0)) && (machine.session_id ?? 0) > 0 && (machine.connection_state ?? \"\") == \"connected\" && (machine.interface_profile.status ?? \"\") == \"ready\" && machine.interface_profile.spindle == true))))"
++        bindings: {"title":"\"Spindle selection changed — go back\""}
++      -
+        kind: "container"
++       visible_when: "((parameters.device ?? \"-1\") == \"-1\" || ((screen.spindle_choice_valid ?? false) == true && ((screen.spindle_choice_id ?? \"\") != \"\" && (screen.spindle_choice_slot ?? \"\") == (parameters.device ?? \"-1\") && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? \"\") == screen.spindle_choice_id && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").unit ?? \"\") == (screen.spindle_choice_unit ?? \"\") && (screen.spindle_choice_connection ?? \"\") == concat(text(machine.session_id ?? -1), \":\", text(machine.connection_epoch ?? 0)) && (machine.session_id ?? 0) > 0 && (machine.connection_state ?? \"\") == \"connected\" && (machine.interface_profile.status ?? \"\") == \"ready\" && machine.interface_profile.spindle == true)))"
+        children:
+         -
+          kind: "button"
+@@ -3082,14 +3040,7 @@
+          layout: {"shrink":0,"basis":28,"min_height":28,"max_height":44,"grow":1}
+          style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
+          events: {"activate":[{"kind":"navigate","target":"output-setpoint.yaml","mode":"push","arguments":{"output":"spindle-normalized"}}]}
+-         visible_when: >-
+-          (machine.interface_profile.spindle == true &&
+-          (machine.interface_profile.spindle_output ?? "") != "" &&
+-          machine.interface_profile.spindle_unit == "normalized" &&
+-          (at(machine.devices.spindle_slot, parameters.device ?? "-1").id ??
+-          machine.interface_profile.spindle_output) ==
+-          machine.interface_profile.spindle_output) &&
+-          (machine.interface_profile.spindle == true)
++         visible_when: "((machine.interface_profile.spindle == true && (machine.interface_profile.spindle_output ?? \"\") != \"\" && machine.interface_profile.spindle_unit == \"normalized\" && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.spindle_output) == machine.interface_profile.spindle_output) && (machine.interface_profile.spindle == true)) && ((parameters.device ?? \"-1\") == \"-1\")"
+          id: "n9"
+          wrap: "none"
+          max_lines: 1
+@@ -3102,14 +3053,7 @@
+          layout: {"shrink":0,"basis":28,"min_height":28,"max_height":44,"grow":1}
+          style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
+          events: {"activate":[{"kind":"navigate","target":"output-setpoint.yaml","mode":"push","arguments":{"output":"spindle"}}]}
+-         visible_when: >-
+-          (machine.interface_profile.spindle == true &&
+-          (machine.interface_profile.spindle_output ?? "") != "" &&
+-          machine.interface_profile.spindle_unit == "rpm" &&
+-          (at(machine.devices.spindle_slot, parameters.device ?? "-1").id ??
+-          machine.interface_profile.spindle_output) ==
+-          machine.interface_profile.spindle_output) &&
+-          (machine.interface_profile.spindle == true)
++         visible_when: "((machine.interface_profile.spindle == true && (machine.interface_profile.spindle_output ?? \"\") != \"\" && machine.interface_profile.spindle_unit == \"rpm\" && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.spindle_output) == machine.interface_profile.spindle_output) && (machine.interface_profile.spindle == true)) && ((parameters.device ?? \"-1\") == \"-1\")"
+          id: "n10"
+          wrap: "none"
+          max_lines: 1
+@@ -3504,6 +3448,19 @@
+    - "15"
+   default: "-1"
+ requires: "machine.interface_profile.spindle == true"
++on_enter:
++ - {"kind": "set_state", "scope": "screen", "key": "spindle_choice_slot", "value": {"expr": "session.spindle_choice_slot ?? \"\""}, "if": "(screen.spindle_choice_initialized ?? false) != true"}
++ - {"kind": "set_state", "scope": "screen", "key": "spindle_choice_id", "value": {"expr": "session.spindle_choice_id ?? \"\""}, "if": "(screen.spindle_choice_initialized ?? false) != true"}
++ - {"kind": "set_state", "scope": "screen", "key": "spindle_choice_unit", "value": {"expr": "session.spindle_choice_unit ?? \"\""}, "if": "(screen.spindle_choice_initialized ?? false) != true"}
++ - {"kind": "set_state", "scope": "screen", "key": "spindle_choice_connection", "value": {"expr": "session.spindle_choice_connection ?? \"\""}, "if": "(screen.spindle_choice_initialized ?? false) != true"}
++ - {"kind": "set_state", "scope": "screen", "key": "spindle_choice_valid", "value": {"expr": "((screen.spindle_choice_id ?? \"\") != \"\" && (screen.spindle_choice_slot ?? \"\") == (parameters.device ?? \"-1\") && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? \"\") == screen.spindle_choice_id && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").unit ?? \"\") == (screen.spindle_choice_unit ?? \"\") && (screen.spindle_choice_connection ?? \"\") == concat(text(machine.session_id ?? -1), \":\", text(machine.connection_epoch ?? 0)) && (machine.session_id ?? 0) > 0 && (machine.connection_state ?? \"\") == \"connected\" && (machine.interface_profile.status ?? \"\") == \"ready\" && machine.interface_profile.spindle == true)"}, "if": "(screen.spindle_choice_initialized ?? false) != true"}
++ - {"kind": "set_state", "scope": "session", "key": "spindle_choice_slot", "value": "", "if": "(screen.spindle_choice_initialized ?? false) != true"}
++ - {"kind": "set_state", "scope": "session", "key": "spindle_choice_id", "value": "", "if": "(screen.spindle_choice_initialized ?? false) != true"}
++ - {"kind": "set_state", "scope": "session", "key": "spindle_choice_unit", "value": "", "if": "(screen.spindle_choice_initialized ?? false) != true"}
++ - {"kind": "set_state", "scope": "session", "key": "spindle_choice_connection", "value": "", "if": "(screen.spindle_choice_initialized ?? false) != true"}
++ - {"kind": "set_state", "scope": "screen", "key": "spindle_choice_initialized", "value": true, "if": "(screen.spindle_choice_initialized ?? false) != true"}
++on_change:
++ - {"id": "retire_spindle_choice", "watch": "((screen.spindle_choice_id ?? \"\") != \"\" && (screen.spindle_choice_slot ?? \"\") == (parameters.device ?? \"-1\") && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? \"\") == screen.spindle_choice_id && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").unit ?? \"\") == (screen.spindle_choice_unit ?? \"\") && (screen.spindle_choice_connection ?? \"\") == concat(text(machine.session_id ?? -1), \":\", text(machine.connection_epoch ?? 0)) && (machine.session_id ?? 0) > 0 && (machine.connection_state ?? \"\") == \"connected\" && (machine.interface_profile.status ?? \"\") == \"ready\" && machine.interface_profile.spindle == true)", "initial": true, "then": [{"kind": "set_state", "scope": "screen", "key": "spindle_choice_valid", "value": false, "if": "!((parameters.device ?? \"-1\") == \"-1\") && (screen.spindle_choice_initialized ?? false) == true && !(((screen.spindle_choice_id ?? \"\") != \"\" && (screen.spindle_choice_slot ?? \"\") == (parameters.device ?? \"-1\") && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? \"\") == screen.spindle_choice_id && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").unit ?? \"\") == (screen.spindle_choice_unit ?? \"\") && (screen.spindle_choice_connection ?? \"\") == concat(text(machine.session_id ?? -1), \":\", text(machine.connection_epoch ?? 0)) && (machine.session_id ?? 0) > 0 && (machine.connection_state ?? \"\") == \"connected\" && (machine.interface_profile.status ?? \"\") == \"ready\" && machine.interface_profile.spindle == true))"}]}
+ extensions:
+  smoothie:button-fit: "page"
+  smoothie-control:short-display-rail:

@@ -102,6 +102,23 @@ void modal_touch_keyboard_uses_shared_entry_geometry(){
         CHECK(std::get<double>(std::get<JsonValue::Object>(payload.data).at("value").data)==5);
     }
 }
+void modal_touch_cancel_discards_pressed_key(){
+    Fixture f; RenderFrame frame; frame.viewport.width=800; frame.viewport.height=480;
+    CHECK(f.renderer.present(frame).ok()); f.renderer.entry_controls(ControlScheme::none,true);
+    JsonValue payload; unsigned calls=0; auto d=dialog(true); d.input->kind=DialogInput::Kind::number;
+    CHECK(f.renderer.show_dialog(d,[&](std::string,JsonValue result){payload=std::move(result);++calls;}).ok());
+    entry::Config config; config.charset=entry::Charset::number; entry::Model model(config);
+    const auto view=model.layout(800,480,false,0);
+    auto cell=std::find_if(view.cells.begin(),view.cells.end(),[](const auto& k){return k.label=="5";});
+    CHECK(cell!=view.cells.end());
+    auto touch=event(InputEvent::Kind::pointer_down); touch.x=cell->box.x+cell->box.w/2; touch.y=cell->box.y+cell->box.h/2;
+    CHECK(f.renderer.dialog_input(touch));
+    CHECK(f.renderer.dialog_input(event(InputEvent::Kind::pointer_cancel)));
+    touch.kind=InputEvent::Kind::pointer_up; CHECK(f.renderer.dialog_input(touch));
+    CHECK(f.renderer.dialog_input(text("7"))); CHECK(f.renderer.dialog_input(key("Enter")));
+    CHECK(f.renderer.dialog_input(event(InputEvent::Kind::activate))); CHECK(calls==1);
+    CHECK(std::get<double>(std::get<JsonValue::Object>(payload.data).at("value").data)==7);
+}
 void overflowing_modal_prompt_is_a_separate_focus_stop(){
     Fixture f;
     RenderFrame frame;
@@ -173,7 +190,7 @@ void alarm_yields_dialog_and_editor_input_until_clear(){
     CHECK(output.size()==3); CHECK(output[1].text=="new");
 }
 void native_editor_stages_focus_replace_and_commit(){
-    Fixture f;RenderFrame frame;frame.screen_instance_id=17;frame.plugin_session_id=4;frame.focus_id="field";
+    Fixture f;RenderFrame frame;frame.screen_instance_id=17;frame.plugin_session_id=4;frame.focus_id="field";frame.viewport.width=600;frame.viewport.height=450;frame.viewport.shape=Viewport::Shape::rect;
     RenderNode node;node.id="field";node.kind=PrimitiveKind::text_input;node.bounds={0,0,100,50};node.clip=node.bounds;node.interaction.enabled=true;node.value=JsonValue("old");node.max_length=4;frame.nodes.push_back(node);
     CHECK(f.renderer.present(frame).ok());CHECK(f.renderer.input_owner(17,4));CHECK(!f.renderer.input_owner(18,4));
     std::vector<InputEvent> output;auto sink=[&](InputEvent e){output.push_back(std::move(e));};
@@ -185,12 +202,27 @@ void native_editor_stages_focus_replace_and_commit(){
     CHECK(output[2].kind==InputEvent::Kind::activate);
     CHECK(f.renderer.content_input(event(InputEvent::Kind::activate),sink));CHECK(f.renderer.content_input(key("Escape"),sink));CHECK(output.size()==3);
 }
+void content_touch_cancel_does_not_open_editor(){
+    Fixture f; RenderFrame frame; frame.screen_instance_id=17; frame.viewport.width=600; frame.viewport.height=450;
+    RenderNode node; node.id="field"; node.kind=PrimitiveKind::text_input; node.bounds={0,0,100,50};
+    node.clip=node.bounds; node.interaction.enabled=true; node.value=JsonValue("old"); frame.nodes.push_back(node);
+    CHECK(f.renderer.present(frame).ok()); std::vector<InputEvent> output;
+    auto sink=[&](InputEvent e){output.push_back(std::move(e));};
+    auto touch=event(InputEvent::Kind::pointer_down); touch.x=20; touch.y=20;
+    f.renderer.content_input(touch,sink);
+    f.renderer.content_input(event(InputEvent::Kind::pointer_cancel),sink);
+    touch.kind=InputEvent::Kind::pointer_up; f.renderer.content_input(touch,sink);
+    CHECK(!f.renderer.text_entry_active() && output.empty());
+    touch.kind=InputEvent::Kind::pointer_down; f.renderer.content_input(touch,sink);
+    touch.kind=InputEvent::Kind::pointer_up; f.renderer.content_input(touch,sink);
+    CHECK(f.renderer.text_entry_active());
+}
 // Text entry screen: both modes end in the same focus + text(replace) + activate commit and cancel stages nothing.
 struct EntryFixture {
     Fixture f;std::vector<InputEvent> output;std::function<void(InputEvent)> sink=[this](InputEvent e){output.push_back(std::move(e));};
     EntryFixture(ControlScheme scheme,bool touch,const std::string& initial="old",bool secret=false){
         f.renderer.entry_controls(scheme,touch);
-        RenderFrame frame;frame.screen_instance_id=17;frame.plugin_session_id=4;frame.focus_id="field";
+        RenderFrame frame;frame.screen_instance_id=17;frame.plugin_session_id=4;frame.focus_id="field";frame.viewport.width=600;frame.viewport.height=450;frame.viewport.shape=Viewport::Shape::rect;
         RenderNode node;node.id="field";node.kind=PrimitiveKind::text_input;node.bounds={0,0,100,50};node.clip=node.bounds;node.interaction.enabled=true;node.value=JsonValue(initial);node.max_length=8;node.secret=secret;node.charset="password";node.a11y.label="Wi-Fi password";
         frame.nodes.push_back(node);f.renderer.present(frame);
     }
@@ -248,8 +280,8 @@ void rejected_numeric_draft_reopens_in_scan_modes(){
 void entry_grid_mode_types_with_arrows_and_discards_on_back(){
     EntryFixture t(ControlScheme::cross,false);
     CHECK(t.send(event(InputEvent::Kind::activate)));
-    CHECK(t.send(event(InputEvent::Kind::activate))); // first key of the grid is "1"
-    CHECK(t.send(toward(InputEvent::Direction::down))); // q
+    CHECK(t.send(event(InputEvent::Kind::activate))); // ABC
+    CHECK(t.send(toward(InputEvent::Direction::down))); // first letter row
     CHECK(t.send(event(InputEvent::Kind::activate)));
     CHECK(t.send(event(InputEvent::Kind::back)));
     CHECK(t.output.empty());
@@ -264,17 +296,18 @@ void entry_grid_mode_types_with_arrows_and_discards_on_back(){
     CHECK(t.send(toward(InputEvent::Direction::down)));
     CHECK(t.send(event(InputEvent::Kind::activate)));
     CHECK(t.send(key("Enter")));
-    CHECK(t.output.size()==3&&t.output[1].text=="old1q"&&t.output[1].edit_mode==InputEvent::EditMode::replace);
+    CHECK(t.output.size()==3&&t.output[1].text=="oldq"&&t.output[1].edit_mode==InputEvent::EditMode::replace);
 }
 void entry_touch_and_buttons_switch_between_modes(){
     EntryFixture t(ControlScheme::encoder,true);
     CHECK(t.send(event(InputEvent::Kind::activate))); // opened by the wheel: scan mode
     auto down=event(InputEvent::Kind::pointer_down);down.x=5;down.y=5;CHECK(t.send(down)); // touch: grid, draft kept
-    CHECK(t.send(event(InputEvent::Kind::activate)));  // grid select appends "1" (scan would open a group)
+    CHECK(t.send(toward(InputEvent::Direction::down)));
+    CHECK(t.send(event(InputEvent::Kind::activate))); // grid inserts q
     auto wheel=event(InputEvent::Kind::focus_next);wheel.source=InputEvent::Source::encoder;
     CHECK(t.send(wheel)); // wheel after touch: back to scan
     CHECK(t.send(key("Enter")));
-    CHECK(t.output.size()==3&&t.output[1].text=="old1");
+    CHECK(t.output.size()==3&&t.output[1].text=="oldq");
 }
 void entry_secret_and_charset_limits_hold_in_both_modes(){
     EntryFixture t(ControlScheme::cross,false,"abcdefg",true);
@@ -415,4 +448,4 @@ void recovery_preserves_long_unicode_diagnostic(){
     CHECK(staged_frame.nodes[0].text->find(std::string(4095,'a')+"\n[message truncated]")!=std::string::npos);
     CHECK(staged_frame.nodes[0].text->find("é")==std::string::npos);
 }
-int main(){alarm_yields_dialog_and_editor_input_until_clear();modal_ownership_and_reentrant_completion();composition_unicode_replacement_and_cancel();numeric_dialog_rejects_incomplete_and_out_of_range();modal_touch_keyboard_uses_shared_entry_geometry();overflowing_modal_prompt_is_a_separate_focus_stop();modal_draft_can_be_reopened_with_directional_controls();native_editor_stages_focus_replace_and_commit();entry_scan_mode_types_through_two_levels_and_commits();entry_scan_mode_cancel_stages_nothing();rejected_numeric_draft_reopens_in_scan_modes();entry_grid_mode_types_with_arrows_and_discards_on_back();entry_touch_and_buttons_switch_between_modes();entry_secret_and_charset_limits_hold_in_both_modes();recovery_fits_and_accepts_touch_at_center_of_each_display();recovery_scroll_does_not_activate_a_choice();recovery_button_reader_preserves_choices();recovery_drag_tracks_its_pointer();short_status_uses_space_reserved_for_actions();short_recovery_reads_directions_and_reaches_all_actions();recovery_preserves_long_unicode_diagnostic();std::cout<<"{\"type\":\"result\",\"suite\":\"firmware_interactions\",\"checks\":"<<checks<<",\"status\":\"passed\"}\n";}
+int main(){alarm_yields_dialog_and_editor_input_until_clear();modal_ownership_and_reentrant_completion();composition_unicode_replacement_and_cancel();numeric_dialog_rejects_incomplete_and_out_of_range();modal_touch_keyboard_uses_shared_entry_geometry();modal_touch_cancel_discards_pressed_key();overflowing_modal_prompt_is_a_separate_focus_stop();modal_draft_can_be_reopened_with_directional_controls();native_editor_stages_focus_replace_and_commit();content_touch_cancel_does_not_open_editor();entry_scan_mode_types_through_two_levels_and_commits();entry_scan_mode_cancel_stages_nothing();rejected_numeric_draft_reopens_in_scan_modes();entry_grid_mode_types_with_arrows_and_discards_on_back();entry_touch_and_buttons_switch_between_modes();entry_secret_and_charset_limits_hold_in_both_modes();recovery_fits_and_accepts_touch_at_center_of_each_display();recovery_scroll_does_not_activate_a_choice();recovery_button_reader_preserves_choices();recovery_drag_tracks_its_pointer();short_status_uses_space_reserved_for_actions();short_recovery_reads_directions_and_reaches_all_actions();recovery_preserves_long_unicode_diagnostic();std::cout<<"{\"type\":\"result\",\"suite\":\"firmware_interactions\",\"checks\":"<<checks<<",\"status\":\"passed\"}\n";}

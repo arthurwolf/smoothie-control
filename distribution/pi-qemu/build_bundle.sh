@@ -5,7 +5,7 @@
 set -euo pipefail
 test -n "${NI_BUILD_REMOTE_JOB:-}" || { echo 'Remote ni-build job required' >&2; exit 64; }
 export PATH=$PATH:/usr/sbin:/sbin
-T=/data/smoothie-control-pi-cache; OUT=${SC_PI_ARTIFACT_DIR:-$T}/qemu; W=/data/smoothie-control-qemu-work-$$
+T=/data/smoothie-control-pi-cache; ARTIFACTS=${SC_PI_ARTIFACT_DIR:-$T}; OUT=$ARTIFACTS/qemu
 COMPOSITE_USB=${SC_PI_QEMU_COMPOSITE_USB:-0}
 case "$COMPOSITE_USB" in
   0) ;;
@@ -13,11 +13,26 @@ case "$COMPOSITE_USB" in
   *) echo "SC_PI_QEMU_COMPOSITE_USB must be 0 or 1." >&2; exit 64 ;;
 esac
 PACKAGES=${SC_PI_QEMU_PACKAGE_CACHE:-$T/base}
-mkdir -p "$OUT" "$W" "$PACKAGES" host-output; trap 'rm -rf "$W"' EXIT
+test "$(findmnt -n -o TARGET /data)" = /data
+mkdir -p "$OUT" "$PACKAGES" host-output
+W=$(mktemp -d "$ARTIFACTS/qemu-work-XXXXXXXX")
+touch "$W/.scratch-reaper"
 MIRROR=https://deb.debian.org/debian/pool/main
 KDEB=linux-image-6.12.117+deb13-arm64-unsigned_6.12.117-1_arm64.deb; BDEB=busybox-static_1.37.0-6+b9_arm64.deb
-fetch() { if [ ! -s "$PACKAGES/$2" ]; then curl -fsSL -m 900 "$MIRROR/$1/$2" -o "$PACKAGES/$2.part" && mv "$PACKAGES/$2.part" "$PACKAGES/$2"; fi; }
-fetch l/linux "$KDEB"; fetch b/busybox "$BDEB"; sha256sum "$PACKAGES/$KDEB" "$PACKAGES/$BDEB"
+fetch() (
+  local package="$PACKAGES/$2" incoming
+  # Never share a partial file between simultaneous emulator builds.
+  if [ ! -s "$package" ]; then
+    incoming=$(mktemp "$package.part.XXXXXXXX")
+    trap 'rm -f -- "$incoming"' EXIT
+    curl -fsSL --retry 3 -m 900 "$MIRROR/$1/$2" -o "$incoming"
+    printf '%s  %s\n' "$3" "$incoming" | sha256sum -c -
+    mv -nT "$incoming" "$package"
+  fi
+  printf '%s  %s\n' "$3" "$package" | sha256sum -c -
+)
+fetch l/linux "$KDEB" cc5be026b4113d670d4355f719b7a0103297a36e59717e45a89d0fbd985af041
+fetch b/busybox "$BDEB" c833be48abfa16bc19c4966ec93e289ff1ce5d2f1476cad3a57bd105378cd15c
 dpkg -x "$PACKAGES/$KDEB" "$W/k"; dpkg -x "$PACKAGES/$BDEB" "$W/b"
 MODDIR="$W/k/lib/modules"; [ -d "$MODDIR" ] || MODDIR="$W/k/usr/lib/modules"; KVER=$(ls "$MODDIR"); echo "kernel $KVER"
 [ -e "$MODDIR/$KVER/modules.dep" ] || depmod -b "$(dirname "$(dirname "$MODDIR")")" "$KVER"; ls "$MODDIR/$KVER/modules.dep"
@@ -30,7 +45,7 @@ deps = {}
 for line in open(f"{mod}/modules.dep"):
     k, _, v = line.partition(":"); deps[k.strip()] = v.split()
 byname = {os.path.basename(k).split(".ko")[0].replace("-", "_"): k for k in deps}
-usb_modules = ["xhci_pci", "sd_mod", "usb_storage", "exfat", "ftdi_sio"]
+usb_modules = ["xhci_pci", "usbhid", "hid_generic", "sd_mod", "usb_storage", "exfat", "ftdi_sio"]
 if "ftdi_sio" not in byname:
     raise SystemExit("Emulated USB serial requires the FTDI driver in the guest kernel bundle.")
 if composite_usb == "1":
@@ -98,5 +113,5 @@ cpio = newc(files)
 open(f"{W}/initrd.cpio", "wb").write(cpio)
 print("initramfs bytes", len(cpio))
 PY
-gzip -9 -c "$W/initrd.cpio" > "$OUT/initrd.img"
+gzip -9 -n -c "$W/initrd.cpio" > "$OUT/initrd.img"
 echo "$KVER" > "$OUT/KVER"; ls -l "$OUT"; sha256sum "$OUT/vmlinuz" "$OUT/initrd.img" | tee host-output/qemu-bundle.sha256

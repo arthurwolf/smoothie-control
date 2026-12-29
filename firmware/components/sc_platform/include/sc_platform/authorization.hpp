@@ -25,7 +25,7 @@ public:
     }
     static bool same_intent(const MachineIntent& a,const MachineIntent& b){
         return a.kind==b.kind&&a.query_kind==b.query_kind&&a.axis==b.axis&&a.output_id==b.output_id&&
-            a.unit==b.unit&&a.path==b.path&&a.text==b.text&&a.axes==b.axes&&a.delta==b.delta&&
+            a.unit==b.unit&&a.path==b.path&&a.target==b.target&&a.text==b.text&&a.axes==b.axes&&a.delta==b.delta&&
             a.feed_rate==b.feed_rate&&a.value==b.value;
     }
     Result<HostGrantRef> mint(const Origin& origin,const MachineIntent& intent,uint64_t at){

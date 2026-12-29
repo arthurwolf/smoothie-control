@@ -14,6 +14,8 @@
 //
 // load() runs on the storage worker and never waits for a compile: `deliver` is called once (steps 1-5, not found) or
 // twice (placeholder, then the final result from the compile worker's thread).
+// A result-only miss omits the placeholder. A warm-theme miss signals the
+// synchronous YAML fallback once and compiles in the background without delivery.
 #include "sc_platform/compile_service.hpp"
 #include "sc_platform/pack_read_ahead.hpp"
 
@@ -47,7 +49,12 @@ public:
     PackLoader& operator=(const PackLoader&) = delete;
 
     /** `source` is a root-relative path under data/screens/src/ (any root). */
-    void load(const ContentPath& source, Deliver deliver);
+    enum class OnMiss {
+        placeholder_then_result,  // show the built-in screen until the foreground compile finishes
+        result_only,              // arguments or reload: keep the current screen visible
+        warm_theme                // use YAML now and compile for a later open
+    };
+    void load(const ContentPath& source, Deliver deliver, OnMiss on_miss = OnMiss::placeholder_then_result);
     Counters counters() const;
     const std::string& target() const { return target_; }
     /** Step 2 takes the pack bytes from `read_ahead` when it holds them (set before the first load; may be null). */
@@ -66,15 +73,10 @@ private:
     PackReadAhead* read_ahead_ = nullptr;
     mutable std::mutex mutex_;
     Counters counters_;
-    // compiled/FORMAT verified equal for (root, generation); only a positive result is cached.
-    std::array<std::optional<uint64_t>, 3> format_ok_generation_;
-
-    enum class Freshness : uint8_t { fresh, stale };
-    bool format_matches(ContentRoot root, uint64_t generation);
     // Decodes a pack into `out` (screen or theme); false when the body does not decode.
     bool decode(const Bytes& pack, PackHeader header, LoadedContent& out) const;
     LoadedContent builtin_screen(const char* below_src, LoadedContent::Kind kind, const std::string& requested) const;
-    void compile(const ContentPath& source, const std::string& below_src, Deliver deliver);
+    void compile(const ContentPath& source, const std::string& below_src, Deliver deliver, OnMiss on_miss);
     void count(uint32_t Counters::*field);
     void timed(uint32_t read_us, uint32_t decode_us);
 };

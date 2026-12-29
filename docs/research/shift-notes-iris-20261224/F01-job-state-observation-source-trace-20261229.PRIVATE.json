@@ -1,0 +1,74 @@
+{
+  "utc": "2026-12-29T10:00:05.136145+00:00",
+  "status": "SOURCE_TRACE_ONLY_RAW_WIRE_CORRELATION_MISSING",
+  "exact_custody": {
+    "/media/arthur/build/iris-bench-plotter-current-20261229/f01-capture-r3/run/operator.jsonl": "40535d88328214a58a17cf1ed5d98ae3308735fb65e8d7582b3e0f665be17f88",
+    "/media/arthur/build/iris-bench-plotter-current-20261229/f01-capture-r3/run/firmware-diagnostic.json": "d10c219640146b33d60d0ba7167e3a6ac604de65959bc52f9e88b247653c1ca1",
+    "/media/arthur/build/iris-bench-plotter-current-20261229/f01-capture-r3/run/server.log": "9d97b1137e280d773f906e3ae6ed2e72aa28f7486b4707817f80c760e2b6863c",
+    "/media/arthur/tmp/iris-bench-plotter-current-20261229/panel-sources.json": "756116c33fd4020b905c888f40efa63932e70b08584247868f2ebc59cb015bf9",
+    "/media/arthur/tmp/iris-bench-plotter-current-20261229/panel-source/panel/machine.hpp": "4cbe0bbe87edffddff961fce1cd00ad6e72d7d9841133551ffa9bfc0c9180052",
+    "/media/arthur/tmp/iris-bench-plotter-current-20261229/panel-source/native/machine/src/machine_service.cpp": "c2e25a5399ba769e251e424713cf3fdb0380e1bae587c45e26e4a0c4435157a4",
+    "/media/arthur/tmp/iris-bench-plotter-current-20261229/panel-source/native/machine/src/telemetry_store.cpp": "53b92291536e2ae08aca0194738a45d8564cec848af33123890fb23387baa81a",
+    "/media/arthur/tmp/iris-bench-plotter-current-20261229/panel-source/native/machine/src/protocol/gcode_serializer.cpp": "605151fc8590bb4b4d8eafcf94c492d5bd8a9f6ab58837971d100ea258d979ec",
+    "/media/arthur/tmp/iris-bench-plotter-current-20261229/panel-source/contracts/native/include/smoothie_control/contracts.hpp": "6e490a930a538f98b84b7e97ed7e47c4c2ca7e506d1230014289c8868504685f",
+    "/media/arthur/tmp/iris-bench-plotter-current-20261229/app/src/panel_io/silence.rs": "02370cbd04cd465f4ca780bdaac279b16df94196426e069df1d08f887ee2a5fe",
+    "/media/arthur/tmp/iris-bench-plotter-current-20261229/app/src/panel_io/playback.rs": "f902ffb552ec7216f412e9abe8f101b0c8e7c46403cf56227e154b41999e54ea",
+    "/media/arthur/tmp/iris-bench-plotter-current-20261229/app/src/panel/watch.rs": "648796f1ddc352bcf7c2e18107ec638d63ba79afabea9ed5c45c60c4b32d805e",
+    "/media/arthur/tmp/iris-bench-plotter-current-20261229/app/src/panel.rs": "19de572096944ae133411030fb78e48d07b673627d464dfffcf429f2fcad4895"
+  },
+  "actual_wait_groups": [
+    {
+      "state": [
+        false,
+        "unknown",
+        "starting",
+        1
+      ],
+      "first_frame": 768,
+      "last_frame": 816,
+      "first_capture_us": 1798537971058257,
+      "count": 49,
+      "last_capture_us": 1798537973888588
+    },
+    {
+      "state": [
+        false,
+        "unknown",
+        "unknown",
+        1
+      ],
+      "first_frame": 817,
+      "last_frame": 1360,
+      "first_capture_us": 1798537973939472,
+      "count": 544,
+      "last_capture_us": 1798538009022640
+    },
+    {
+      "state": [
+        true,
+        "Idle",
+        "unknown",
+        1
+      ],
+      "first_frame": 1361,
+      "last_frame": 2888,
+      "first_capture_us": 1798538009060918,
+      "count": 1528,
+      "last_capture_us": 1798538091033989
+    }
+  ],
+  "findings": [
+    "Portable machine service M24 start predicts starting and invalidates machine status; ACK does not establish running.",
+    "Embedded profile polls at 100ms, default telemetry freshness 3000ms, all 7 query capabilities including job_time. V2 M27 byte report is ambiguous (paused selection shares report); only valid named timing marks running.",
+    "Stale deadline retires path and records disputed state, preventing nameless completion from re-establishing identity when disputed.",
+    "Bench socket Silence explicitly documents blocked V2 next poll; 120s read/silence budget in nonheater profile does not extend 3s freshness. Bench independent end-file observer does not claim planner idle.",
+    "The received run trace includes no exact raw wire send/response log, so status and job timing loss cannot be attributed to one specific transport operation, scheduler delay, parser rejection, or late Player messages."
+  ],
+  "next_proposed_diagnostic": [
+    "For a future separately authorized simulated-only run, preserve monotonic timestamp and session/connection, command kind and bounded hash, send/receipt/first payload/terminal times, response classifier, state and freshness transitions, including bounded exact non-secret protocol classification for get status, M27, progress and Done printing file. Correlate against Player thread and physical simulation timestamps.",
+    "Never use Start ACK, axis movement, file-ended or stale Idle to assert job running; do not relax gate or freshness. No machine action, no edit, no replay performed."
+  ],
+  "current_owner_files_dirty": true,
+  "source_edit": "none",
+  "control_original_count_unchanged": 138
+}

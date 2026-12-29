@@ -7,8 +7,8 @@
 #include <cstring>
 #include <cstdlib>
 #include <functional>
-#include <sstream>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace smoothie_control::platform {
@@ -48,6 +48,7 @@ public:
     const uint16_t *completed_pixels(unsigned width,unsigned height) const {
         return ready_ && width_==width && height_==height ? live_ : nullptr;
     }
+    bool folder_base64 = false;
     std::function<bool(const DebugInput&)> input;
     // Optional scheduler-owned capture-memory lease; absent means legacy eager capture.
     std::function<bool(bool)> capture;
@@ -133,10 +134,22 @@ public:
     // max_line is 256 on the serial link; the HTTP console passes a larger bound for base64 file chunks.
     std::string command(const std::string& line,size_t max_line=256){
         if(line.size()>max_line||line.find_first_of("\r\n")!=std::string::npos)return "SCDBG1 0 ERR syntax\n";
-        std::istringstream stream(line);std::vector<std::string> args;std::string token;
-        while(stream>>token)args.push_back(token);
+        // A web upload can carry 2 KiB of base64. Copy each token just once,
+        // without duplicating the whole request in a stream buffer.
+        std::vector<std::string> args;
+        args.reserve(7);
+        constexpr auto whitespace = " \t\v\f";
+        size_t start = line.find_first_not_of(whitespace);
+        while (start != std::string::npos) {
+            // Text is one argument, including internal and trailing whitespace.
+            const bool text = args.size() == 3 && args[1] == "input" && args[2] == "text";
+            const size_t end = text ? std::string::npos : line.find_first_of(whitespace, start);
+            args.emplace_back(line, start, end - start);
+            if (end == std::string::npos) break;
+            start = line.find_first_not_of(whitespace, end);
+        }
         uint64_t id=0;
-        if(line.size()>max_line||args.size()<2||!integer(args[0],id)||!id)return "SCDBG1 0 ERR syntax\n";
+        if(args.size()<2||!integer(args[0],id)||!id)return "SCDBG1 0 ERR syntax\n";
         const auto prefix="SCDBG1 "+std::to_string(id);
         auto ok=[&](const std::string& value=""){return prefix+" OK"+(value.empty()?"":" "+value)+"\n";};
         auto error=[&](const char* value){return prefix+" ERR "+value+"\n";};
@@ -145,7 +158,7 @@ public:
             "count="+std::to_string(asset_failure_count_)+" frame="+std::to_string(asset_failure_frame_)+
             " path_hash="+std::to_string(asset_failure_path_)+" code_hash="+std::to_string(asset_failure_code_));
         if(op=="buttons"&&args.size()==2)return buttons?ok(buttons()):error("unsupported");
-        if(op=="hello"&&args.size()==2)return ok("1 input="+std::to_string(enabled_)+" trace="+std::to_string(tracing_)+" trace_available="+std::to_string(trace_available_)+" pixels="+std::to_string(live_!=nullptr));
+        if(op=="hello"&&args.size()==2)return ok("1 input="+std::to_string(enabled_)+" trace="+std::to_string(tracing_)+" trace_available="+std::to_string(trace_available_)+" pixels="+std::to_string(live_!=nullptr)+(folder_base64 ? " folder_b64=108" : ""));
         if(op=="trace"&&args.size()==3&&args[2]=="navigation"){
             if(!trace_available_)return error("unavailable");
             start_navigation_trace();return ok();
@@ -191,30 +204,80 @@ public:
             std::array<uint8_t,54> header{};
             auto word=[&](unsigned at,uint32_t value){for(unsigned j=0;j<4;++j)header[at+j]=uint8_t(value>>(8*j));};
             header[0]='B';header[1]='M';word(2,total);word(10,54);word(14,40);word(18,width_);word(22,uint32_t(-int32_t(height_)));header[26]=1;header[28]=24;word(34,stride*height_);
-            auto byte=[&](uint64_t at)->uint8_t{
-                if(at<54)return header[at];
-                at-=54;
-                const auto x=at%stride,y=at/stride;
-                if(x>=width_*3)return 0;
-                const auto p=snapshot_[y*width_+x/3];
-                if(x%3==0){auto b=p&31;return uint8_t((b<<3)|(b>>2));}
-                if(x%3==1){auto g=(p>>5)&63;return uint8_t((g<<2)|(g>>4));}
-                auto r=p>>11;return uint8_t((r<<3)|(r>>2));
+            // Start at any byte, including a partial pixel or row padding. Advance
+            // linearly so a transfer reads each RGB565 word once from external RAM.
+            const uint32_t first = offset < header.size() ? 0 : uint32_t(offset - header.size());
+            uint32_t column = first % stride;
+            size_t pixel = (first / stride) * width_ + column / 3;
+            uint32_t channel = column % 3;
+            uint32_t cursor = uint32_t(offset);
+            uint16_t color = 0;
+            auto next_byte = [&]() -> uint8_t {
+                const uint32_t position = cursor++;
+                if (position < header.size()) return header[position];
+                if (column == stride) {
+                    column = 0;
+                    channel = 0;
+                }
+                if (column++ >= uint32_t(width_) * 3) return 0;
+                if (!channel || position == offset) color = snapshot_[pixel];
+                if (channel == 0) {
+                    ++channel;
+                    const auto blue = color & 31;
+                    return uint8_t((blue << 3) | (blue >> 2));
+                }
+                if (channel == 1) {
+                    ++channel;
+                    const auto green = (color >> 5) & 63;
+                    return uint8_t((green << 2) | (green >> 4));
+                }
+                channel = 0;
+                ++pixel;
+                const auto red = color >> 11;
+                return uint8_t((red << 3) | (red >> 2));
             };
             static constexpr char alphabet[]="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-            std::string data;data.reserve((count+2)/3*4);
-            for(uint64_t i=0;i<count;i+=3){const uint32_t bits=uint32_t(byte(offset+i))<<16|(i+1<count?uint32_t(byte(offset+i+1))<<8:0)|(i+2<count?byte(offset+i+2):0);data+=alphabet[bits>>18];data+=alphabet[(bits>>12)&63];data+=i+1<count?alphabet[(bits>>6)&63]:'=';data+=i+2<count?alphabet[bits&63]:'=';}
-            return ok(data);
+            // Emit into the final framed response. On a maximum-size chunk
+            // this avoids holding extra copies of the 1536 encoded bytes.
+            std::string data;
+            data.reserve(prefix.size() + 5 + (count + 2) / 3 * 4);
+            data.append(prefix).append(" OK ");
+            for (size_t i = 0; i < count; i += 3) {
+                uint32_t bits = uint32_t(next_byte()) << 16;
+                if (i + 1 < count) bits |= uint32_t(next_byte()) << 8;
+                if (i + 2 < count) bits |= next_byte();
+                data += alphabet[bits >> 18];
+                data += alphabet[(bits >> 12) & 63];
+                data += i + 1 < count ? alphabet[(bits >> 6) & 63] : '=';
+                data += i + 2 < count ? alphabet[bits & 63] : '=';
+            }
+            data += '\n';
+            return data;
         }
-        if(op=="log"&&args.size()==3){
+#if !defined(ESP_PLATFORM) || CONFIG_SC_BOARD_EMULATED
+        const bool batch=op=="log-batch";
+#else
+        constexpr bool batch=false;
+#endif
+        if((op=="log"||batch)&&args.size()==3){
             if(!trace_available_)return error("unavailable");
             uint64_t cursor=0;if(!integer(args[2],cursor))return error("range");
             const uint64_t oldest=sequence_>=records_.size()?sequence_-records_.size()+1:1;
             if(!cursor){if(oldest>1)return ok("lost "+std::to_string(oldest));cursor=oldest;}
             if(cursor<oldest)return ok("lost "+std::to_string(oldest));
             if(cursor>sequence_)return ok("end "+std::to_string(sequence_+1));
-            const auto& r=records_[(cursor-1)%records_.size()];
-            return ok(std::to_string(r.sequence)+" "+std::to_string(r.at)+" "+r.kind+" "+std::to_string(r.duration)+" "+std::to_string(r.value));
+            auto format=[](const Record& r){
+                return std::to_string(r.sequence)+" "+std::to_string(r.at)+" "+r.kind+" "+std::to_string(r.duration)+" "+std::to_string(r.value);
+            };
+            auto data=format(records_[(cursor-1)%records_.size()]);
+            // A scheduler turn sees a stable window. Stay below the screenshot
+            // response size without pausing recording during the UART transfer.
+            if(batch)for(unsigned n=1;n<16 && cursor<sequence_;++n){
+                auto next=format(records_[cursor%records_.size()]);
+                if(data.size()+1+next.size()>1152)break;
+                data+='|';data+=next;++cursor;
+            }
+            return ok(data);
         }
         if(op=="input"&&args.size()>=3){
             if(!enabled_)return error("disabled");
@@ -234,12 +297,8 @@ public:
                 // Normalized stick position after calibration/deadzone, -1..1 per axis (the emulated board has no ADC).
                 if(n!=5||!number(args[3],event.x)||!number(args[4],event.y)||event.x<-1||event.x>1||event.y<-1||event.y>1)return error("range");
             }else if(event.kind=="key"||event.kind=="text"){
-                if(n<4|| (event.kind=="key"&&n!=4))return error("syntax");
-                // Text is the remainder after the first three tokens, preserving
-                // internal spaces. No textual payload is recorded in the trace.
-                size_t start=0;for(unsigned i=0;i<3;++i){start=line.find_first_not_of(" \t",start);start=line.find_first_of(" \t",start);}
-                start=line.find_first_not_of(" \t",start);event.text=line.substr(start);
-                if(event.kind=="key")event.text.erase(event.text.find_last_not_of(" \t")+1);
+                if(n!=4)return error("syntax");
+                event.text=std::move(args[3]);
             }else return error("unsupported");
             admitting_request_id_=id;
             const bool admitted=input&&input(event);

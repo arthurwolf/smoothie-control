@@ -39,7 +39,7 @@ describe("set_setting action and host-owned roots", () => {
     driver.load(screen("settings", [{
       id:"brightness",kind:"number_input",min:5,max:100,step:5,
       bindings:{value:"settings.display.brightness ?? 80"},
-      events:{change:[{kind:"set_setting",key:"display.brightness",value_expr:"screen.draft_brightness"}]},
+      events:{change:[{kind:"set_setting",key:"display.brightness",value:{expr:"screen.draft_brightness"}}]},
     }], {initial_focus:"brightness"}));
     const host_value = (brightness:number) => ({display:{brightness}});
     const edit = (text:string) => driver.send({kind:"input",event:{

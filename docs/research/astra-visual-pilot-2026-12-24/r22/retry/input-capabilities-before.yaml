@@ -1,0 +1,4836 @@
+# --- screen notes ---
+# description: "Tell the panel which input hardware it has (keyboard, touch, mouse, buttons and so on), overriding auto detection."
+# paths:
+#   - "CNC: CNC operating modes > [Settings] Settings and information > [Input capabilities] Input capabilities"
+#   - "CNC: CNC operating modes > [Settings] Settings and information > [Special presses] Special presses > [Input capabilities] Input capabilities"
+# --- end screen notes ---
+schema_version: "0.1"
+id: "shared-input-capabilities"
+title: "Input capabilities"
+root:
+  kind: "container"
+  id: "shared_root"
+  layout:
+    direction: "column"
+    width:
+      percent: 100
+    height:
+      percent: 100
+    padding: 12
+    gap: 6
+  style:
+    background: "background"
+  children:
+    -
+      kind: "text"
+      id: "shared_title"
+      text: "Panel · Input capabilities"
+      short_text: "Inputs"
+      text_align: "center"
+      a11y:
+        label: "Panel settings · Input capabilities"
+      max_lines: 1
+      overflow: "ellipsis"
+      layout:
+        height: 44
+        shrink: 0
+      style:
+        background: "transparent"
+        foreground: "foreground"
+        text_role: "section"
+    -
+      kind: "container"
+      id: "input_list"
+      layout:
+        direction: "column"
+        height: 0
+        grow: 1
+        min_height: 0
+        gap: 6
+        overflow: "scroll"
+      children:
+        -
+          kind: "container"
+          id: "pi_keyboard_layout_choices"
+          visible_when: "capabilities.target_pi ?? false"
+          layout:
+            direction: "row"
+            wrap: true
+            gap: 4
+            shrink: 0
+          children:
+            -
+              kind: "text"
+              id: "pi_keyboard_layout_status"
+              text: "Keyboard layout"
+              bindings:
+                text: 'concat("Keyboard layout · ", (live.pi_keyboard.layout ?? "us") == "fr" ? "French" : "US")'
+              layout:
+                height: "auto"
+                basis:
+                  percent: 100
+                shrink: 0
+            -
+              kind: "button"
+              id: "pi_keyboard_layout_us"
+              text: "US"
+              a11y:
+                label: "Keyboard layout · US"
+              extensions:
+                smoothie-control:focus-context: "pi_keyboard_layout_status"
+              enabled_when: '(live.pi_keyboard.type ?? "ready") != "saving" && (live.pi_keyboard.layout ?? "us") != "us"'
+              layout:
+                height: 40
+                grow: 1
+                basis: 0
+                min_width: 40
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "pi_keyboard.layout"
+                    value: "us"
+            -
+              kind: "button"
+              id: "pi_keyboard_layout_fr"
+              text: "French"
+              a11y:
+                label: "Keyboard layout · French"
+              extensions:
+                smoothie-control:focus-context: "pi_keyboard_layout_status"
+              enabled_when: '(live.pi_keyboard.type ?? "ready") != "saving" && (live.pi_keyboard.layout ?? "us") != "fr"'
+              layout:
+                height: 40
+                grow: 1
+                basis: 0
+                min_width: 40
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "pi_keyboard.layout"
+                    value: "fr"
+            -
+              kind: "text"
+              id: "pi_keyboard_layout_message"
+              text: ""
+              visible_when: '(live.pi_keyboard.message ?? "") != ""'
+              bindings:
+                text: 'live.pi_keyboard.message ?? ""'
+              wrap: "word"
+              layout:
+                height: "auto"
+                basis:
+                  percent: 100
+                shrink: 0
+        -
+          kind: "container"
+          id: "input_keyboard_choices"
+          children:
+            -
+              kind: "text"
+              id: "input_keyboard_status"
+              text: "Keyboard"
+              wrap: "word"
+              bindings:
+                text: >-
+                  concat("Keyboard · ", (settings.inputs.keyboard ?? "auto") ==
+                  "auto" ? ((capabilities.input_keyboard ?? false) ? "Auto ·
+                  detected" : "Auto · not detected") : (settings.inputs.keyboard
+                  ?? "auto") == "available" ? "Forced on" : "Forced off")
+              layout:
+                height: "auto"
+                basis:
+                  percent: 100
+                shrink: 0
+            -
+              kind: "button"
+              text: "Auto"
+              id: "input_keyboard"
+              a11y:
+                label: "Keyboard · Auto"
+              extensions:
+                smoothie-control:focus-context: "input_keyboard_status"
+              enabled_when: "(settings.inputs.keyboard ?? \"auto\") != \"auto\""
+              layout:
+                height: 40
+                grow: 1
+                basis: 0
+                min_width: 40
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "inputs.keyboard"
+                    value: "auto"
+            -
+              kind: "button"
+              text: "On"
+              id: "input_keyboard_available"
+              a11y:
+                label: "Keyboard · On"
+              extensions:
+                smoothie-control:focus-context: "input_keyboard_status"
+              enabled_when: "(settings.inputs.keyboard ?? \"auto\") != \"available\""
+              layout:
+                height: 40
+                grow: 1
+                basis: 0
+                min_width: 40
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "inputs.keyboard"
+                    value: "available"
+            -
+              kind: "button"
+              text: "Off"
+              id: "input_keyboard_unavailable"
+              a11y:
+                label: "Keyboard · Off"
+              extensions:
+                smoothie-control:focus-context: "input_keyboard_status"
+              enabled_when: "(settings.inputs.keyboard ?? \"auto\") != \"unavailable\""
+              layout:
+                height: 40
+                grow: 1
+                basis: 0
+                min_width: 40
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "inputs.keyboard"
+                    value: "unavailable"
+          layout:
+            direction: "row"
+            wrap: true
+            gap: 4
+            shrink: 0
+        -
+          kind: "container"
+          id: "input_touch_choices"
+          children:
+            -
+              kind: "text"
+              id: "input_touch_status"
+              text: "Touchscreen"
+              wrap: "word"
+              bindings:
+                text: >-
+                  concat("Touchscreen · ", (settings.inputs.touch ?? "auto") ==
+                  "auto" ? ((capabilities.input_touch ?? false) ? "Auto ·
+                  detected" : "Auto · not detected") : (settings.inputs.touch ??
+                  "auto") == "available" ? "Forced on" : "Forced off")
+              layout:
+                height: "auto"
+                basis:
+                  percent: 100
+                shrink: 0
+            -
+              kind: "text"
+              id: "pi_touch_reconnect_message"
+              text: ""
+              visible_when: '(capabilities.target_pi ?? false) && (live.pi_touch.message ?? "") != ""'
+              bindings:
+                text: 'live.pi_touch.message ?? ""'
+              wrap: "word"
+              layout:
+                height: "auto"
+                basis:
+                  percent: 100
+                shrink: 0
+            -
+              kind: "text"
+              id: "pi_touch_device"
+              text: ""
+              visible_when: '(capabilities.target_pi ?? false) && (live.pi_touch.device ?? "") != ""'
+              bindings:
+                text: 'concat("Connected · ", live.pi_touch.device ?? "")'
+              wrap: "word"
+              layout:
+                height: "auto"
+                basis:
+                  percent: 100
+                shrink: 0
+            -
+              kind: "button"
+              id: "pi_touch_scan"
+              text: "Find touchscreens"
+              visible_when: "capabilities.target_pi ?? false"
+              enabled_when: '!(live.pi_touch.scanning ?? false) && !(live.pi_touch.saving ?? false)'
+              layout:
+                height: 40
+                basis:
+                  percent: 100
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "pi_touch.scan"
+                    value: true
+            -
+              kind: "button"
+              id: "pi_touch_select"
+              text: "Touchscreen"
+              wrap: "char"
+              max_lines: 4
+              bindings:
+                text: '$item.label'
+              visible_when: "capabilities.target_pi ?? false"
+              enabled_when: '($item.available ?? false) && !(live.pi_touch.scanning ?? false) && !(live.pi_touch.saving ?? false)'
+              repeat:
+                items: "live.pi_touch.candidates"
+                max: 32
+              layout:
+                height: 80
+                basis:
+                  percent: 100
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "pi_touch.select"
+                    value: "$number"
+            -
+              kind: "button"
+              id: "pi_touch_remember"
+              text: "Remember touchscreen"
+              visible_when: "capabilities.target_pi ?? false"
+              enabled_when: '(live.pi_touch.can_save ?? false) && !(live.pi_touch.saving ?? false)'
+              a11y:
+                label: "Remember this touchscreen"
+              layout:
+                height: 40
+                basis:
+                  percent: 100
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "pi_touch.remember"
+                    value: true
+            -
+              kind: "button"
+              text: "Auto"
+              id: "input_touch"
+              a11y:
+                label: "Touchscreen · Auto"
+              extensions:
+                smoothie-control:focus-context: "input_touch_status"
+              enabled_when: "(settings.inputs.touch ?? \"auto\") != \"auto\""
+              layout:
+                height: 40
+                grow: 1
+                basis: 0
+                min_width: 40
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "inputs.touch"
+                    value: "auto"
+            -
+              kind: "button"
+              text: "On"
+              id: "input_touch_available"
+              a11y:
+                label: "Touchscreen · On"
+              extensions:
+                smoothie-control:focus-context: "input_touch_status"
+              enabled_when: "(settings.inputs.touch ?? \"auto\") != \"available\""
+              layout:
+                height: 40
+                grow: 1
+                basis: 0
+                min_width: 40
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "inputs.touch"
+                    value: "available"
+            -
+              kind: "button"
+              text: "Off"
+              id: "input_touch_unavailable"
+              a11y:
+                label: "Touchscreen · Off"
+              extensions:
+                smoothie-control:focus-context: "input_touch_status"
+              enabled_when: "(settings.inputs.touch ?? \"auto\") != \"unavailable\""
+              layout:
+                height: 40
+                grow: 1
+                basis: 0
+                min_width: 40
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "inputs.touch"
+                    value: "unavailable"
+          layout:
+            direction: "row"
+            wrap: true
+            gap: 4
+            shrink: 0
+        -
+          kind: "container"
+          id: "input_pointer_choices"
+          children:
+            -
+              kind: "text"
+              id: "input_pointer_status"
+              text: "Mouse or trackpad"
+              wrap: "word"
+              bindings:
+                text: >-
+                  concat("Mouse or trackpad · ", (settings.inputs.pointer ??
+                  "auto") == "auto" ? ((capabilities.input_pointer ?? false) ?
+                  "Auto · detected" : "Auto · not detected") :
+                  (settings.inputs.pointer ?? "auto") == "available" ? "Forced
+                  on" : "Forced off")
+              layout:
+                height: "auto"
+                basis:
+                  percent: 100
+                shrink: 0
+            -
+              kind: "button"
+              text: "Auto"
+              id: "input_pointer"
+              a11y:
+                label: "Mouse or trackpad · Auto"
+              extensions:
+                smoothie-control:focus-context: "input_pointer_status"
+              enabled_when: "(settings.inputs.pointer ?? \"auto\") != \"auto\""
+              layout:
+                height: 40
+                grow: 1
+                basis: 0
+                min_width: 40
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "inputs.pointer"
+                    value: "auto"
+            -
+              kind: "button"
+              text: "On"
+              id: "input_pointer_available"
+              a11y:
+                label: "Mouse or trackpad · On"
+              extensions:
+                smoothie-control:focus-context: "input_pointer_status"
+              enabled_when: "(settings.inputs.pointer ?? \"auto\") != \"available\""
+              layout:
+                height: 40
+                grow: 1
+                basis: 0
+                min_width: 40
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "inputs.pointer"
+                    value: "available"
+            -
+              kind: "button"
+              text: "Off"
+              id: "input_pointer_unavailable"
+              a11y:
+                label: "Mouse or trackpad · Off"
+              extensions:
+                smoothie-control:focus-context: "input_pointer_status"
+              enabled_when: "(settings.inputs.pointer ?? \"auto\") != \"unavailable\""
+              layout:
+                height: 40
+                grow: 1
+                basis: 0
+                min_width: 40
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "inputs.pointer"
+                    value: "unavailable"
+          layout:
+            direction: "row"
+            wrap: true
+            gap: 4
+            shrink: 0
+        -
+          kind: "container"
+          id: "input_buttons_choices"
+          children:
+            -
+              kind: "text"
+              id: "input_buttons_status"
+              text: "Physical buttons"
+              wrap: "word"
+              bindings:
+                text: >-
+                  concat("Physical buttons · ", (settings.inputs.buttons ??
+                  "auto") == "auto" ? ((capabilities.input_buttons ?? false) ?
+                  "Auto · detected" : "Auto · not detected") :
+                  (settings.inputs.buttons ?? "auto") == "available" ? "Forced
+                  on" : "Forced off")
+              layout:
+                height: "auto"
+                basis:
+                  percent: 100
+                shrink: 0
+            -
+              kind: "button"
+              text: "Auto"
+              id: "input_buttons"
+              a11y:
+                label: "Physical buttons · Auto"
+              extensions:
+                smoothie-control:focus-context: "input_buttons_status"
+              enabled_when: "(settings.inputs.buttons ?? \"auto\") != \"auto\""
+              layout:
+                height: 40
+                grow: 1
+                basis: 0
+                min_width: 40
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "inputs.buttons"
+                    value: "auto"
+            -
+              kind: "button"
+              text: "On"
+              id: "input_buttons_available"
+              a11y:
+                label: "Physical buttons · On"
+              extensions:
+                smoothie-control:focus-context: "input_buttons_status"
+              enabled_when: "(settings.inputs.buttons ?? \"auto\") != \"available\""
+              layout:
+                height: 40
+                grow: 1
+                basis: 0
+                min_width: 40
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "inputs.buttons"
+                    value: "available"
+            -
+              kind: "button"
+              text: "Off"
+              id: "input_buttons_unavailable"
+              a11y:
+                label: "Physical buttons · Off"
+              extensions:
+                smoothie-control:focus-context: "input_buttons_status"
+              enabled_when: "(settings.inputs.buttons ?? \"auto\") != \"unavailable\""
+              layout:
+                height: 40
+                grow: 1
+                basis: 0
+                min_width: 40
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "inputs.buttons"
+                    value: "unavailable"
+          layout:
+            direction: "row"
+            wrap: true
+            gap: 4
+            shrink: 0
+        -
+          kind: "container"
+          id: "input_encoder_choices"
+          children:
+            -
+              kind: "text"
+              id: "input_encoder_status"
+              text: "Rotary encoder"
+              wrap: "word"
+              bindings:
+                text: >-
+                  concat("Rotary encoder · ", (settings.inputs.encoder ??
+                  "auto") == "auto" ? ((capabilities.input_encoder ?? false) ?
+                  "Auto · detected" : "Auto · not detected") :
+                  (settings.inputs.encoder ?? "auto") == "available" ? "Forced
+                  on" : "Forced off")
+              layout:
+                height: "auto"
+                basis:
+                  percent: 100
+                shrink: 0
+            -
+              kind: "button"
+              text: "Auto"
+              id: "input_encoder"
+              a11y:
+                label: "Rotary encoder · Auto"
+              extensions:
+                smoothie-control:focus-context: "input_encoder_status"
+              enabled_when: "(settings.inputs.encoder ?? \"auto\") != \"auto\""
+              layout:
+                height: 40
+                grow: 1
+                basis: 0
+                min_width: 40
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "inputs.encoder"
+                    value: "auto"
+            -
+              kind: "button"
+              text: "On"
+              id: "input_encoder_available"
+              a11y:
+                label: "Rotary encoder · On"
+              extensions:
+                smoothie-control:focus-context: "input_encoder_status"
+              enabled_when: "(settings.inputs.encoder ?? \"auto\") != \"available\""
+              layout:
+                height: 40
+                grow: 1
+                basis: 0
+                min_width: 40
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "inputs.encoder"
+                    value: "available"
+            -
+              kind: "button"
+              text: "Off"
+              id: "input_encoder_unavailable"
+              a11y:
+                label: "Rotary encoder · Off"
+              extensions:
+                smoothie-control:focus-context: "input_encoder_status"
+              enabled_when: "(settings.inputs.encoder ?? \"auto\") != \"unavailable\""
+              layout:
+                height: 40
+                grow: 1
+                basis: 0
+                min_width: 40
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "inputs.encoder"
+                    value: "unavailable"
+          layout:
+            direction: "row"
+            wrap: true
+            gap: 4
+            shrink: 0
+        -
+          kind: "container"
+          id: "input_joystick_choices"
+          children:
+            -
+              kind: "text"
+              id: "input_joystick_status"
+              text: "Joystick"
+              wrap: "word"
+              bindings:
+                text: >-
+                  concat("Joystick · ", (settings.inputs.joystick ?? "auto") ==
+                  "auto" ? ((capabilities.input_joystick ?? false) ? "Auto ·
+                  detected" : "Auto · not detected") : (settings.inputs.joystick
+                  ?? "auto") == "available" ? "Forced on" : "Forced off")
+              layout:
+                height: "auto"
+                basis:
+                  percent: 100
+                shrink: 0
+            -
+              kind: "button"
+              text: "Auto"
+              id: "input_joystick"
+              a11y:
+                label: "Joystick · Auto"
+              extensions:
+                smoothie-control:focus-context: "input_joystick_status"
+              enabled_when: "(settings.inputs.joystick ?? \"auto\") != \"auto\""
+              layout:
+                height: 40
+                grow: 1
+                basis: 0
+                min_width: 40
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "inputs.joystick"
+                    value: "auto"
+            -
+              kind: "button"
+              text: "On"
+              id: "input_joystick_available"
+              a11y:
+                label: "Joystick · On"
+              extensions:
+                smoothie-control:focus-context: "input_joystick_status"
+              enabled_when: "(settings.inputs.joystick ?? \"auto\") != \"available\""
+              layout:
+                height: 40
+                grow: 1
+                basis: 0
+                min_width: 40
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "inputs.joystick"
+                    value: "available"
+            -
+              kind: "button"
+              text: "Off"
+              id: "input_joystick_unavailable"
+              a11y:
+                label: "Joystick · Off"
+              extensions:
+                smoothie-control:focus-context: "input_joystick_status"
+              enabled_when: "(settings.inputs.joystick ?? \"auto\") != \"unavailable\""
+              layout:
+                height: 40
+                grow: 1
+                basis: 0
+                min_width: 40
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "inputs.joystick"
+                    value: "unavailable"
+          layout:
+            direction: "row"
+            wrap: true
+            gap: 4
+            shrink: 0
+        -
+          kind: "container"
+          id: "input_gamepad_choices"
+          children:
+            -
+              kind: "text"
+              id: "input_gamepad_status"
+              text: "Gamepad"
+              wrap: "word"
+              bindings:
+                text: >-
+                  concat("Gamepad · ", (settings.inputs.gamepad ?? "auto") ==
+                  "auto" ? ((capabilities.input_gamepad ?? false) ? "Auto ·
+                  detected" : "Auto · not detected") : (settings.inputs.gamepad
+                  ?? "auto") == "available" ? "Forced on" : "Forced off")
+              layout:
+                height: "auto"
+                basis:
+                  percent: 100
+                shrink: 0
+            -
+              kind: "button"
+              text: "Auto"
+              id: "input_gamepad"
+              a11y:
+                label: "Gamepad · Auto"
+              extensions:
+                smoothie-control:focus-context: "input_gamepad_status"
+              enabled_when: "(settings.inputs.gamepad ?? \"auto\") != \"auto\""
+              layout:
+                height: 40
+                grow: 1
+                basis: 0
+                min_width: 40
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "inputs.gamepad"
+                    value: "auto"
+            -
+              kind: "button"
+              text: "On"
+              id: "input_gamepad_available"
+              a11y:
+                label: "Gamepad · On"
+              extensions:
+                smoothie-control:focus-context: "input_gamepad_status"
+              enabled_when: "(settings.inputs.gamepad ?? \"auto\") != \"available\""
+              layout:
+                height: 40
+                grow: 1
+                basis: 0
+                min_width: 40
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "inputs.gamepad"
+                    value: "available"
+            -
+              kind: "button"
+              text: "Off"
+              id: "input_gamepad_unavailable"
+              a11y:
+                label: "Gamepad · Off"
+              extensions:
+                smoothie-control:focus-context: "input_gamepad_status"
+              enabled_when: "(settings.inputs.gamepad ?? \"auto\") != \"unavailable\""
+              layout:
+                height: 40
+                grow: 1
+                basis: 0
+                min_width: 40
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "inputs.gamepad"
+                    value: "unavailable"
+          layout:
+            direction: "row"
+            wrap: true
+            gap: 4
+            shrink: 0
+    -
+      kind: "container"
+      id: "shared_footer"
+      children:
+        -
+          kind: "button"
+          id: "shared_back"
+          text: "Back"
+          asset: "shared/device-v1/responsive/icons/arrow-left.png"
+          layout:
+            height: 44
+            shrink: 0
+            grow: 1
+            basis: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "back"
+        -
+          kind: "button"
+          id: "shared_stop"
+          text: "Stop"
+          asset: "shared/device-v1/responsive/icons/player-stop.png"
+          layout:
+            height: 44
+            shrink: 0
+            grow: 1
+            basis: 0
+          style:
+            background: "danger_surface"
+            foreground: "error"
+            text_role: "button"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "navigate"
+                target: "stop.yaml"
+                mode: "push"
+      layout:
+        direction: "row"
+        gap: 6
+        shrink: 0
+        height: 44
+      style:
+        background: "transparent"
+variants:
+  -
+    priority: 20
+    max_width: 319
+    root:
+      kind: "container"
+      id: "shared_root"
+      layout:
+        direction: "column"
+        width:
+          percent: 100
+        height:
+          percent: 100
+        padding: 6
+        gap: 6
+      style:
+        background: "background"
+      children:
+        -
+          kind: "text"
+          id: "shared_title"
+          text: "Inputs"
+          text_align: "center"
+          a11y:
+            label: "Panel settings · Input capabilities"
+          max_lines: 1
+          overflow: "ellipsis"
+          layout:
+            height: 28
+            shrink: 0
+          style:
+            background: "transparent"
+            foreground: "foreground"
+            text_role: "tiny_title"
+        -
+          kind: "container"
+          id: "input_list"
+          layout:
+            direction: "column"
+            height: 0
+            grow: 1
+            min_height: 0
+            gap: 6
+            overflow: "scroll"
+          children:
+            -
+              kind: "container"
+              id: "pi_keyboard_layout_choices"
+              visible_when: "capabilities.target_pi ?? false"
+              layout:
+                direction: "row"
+                wrap: true
+                gap: 4
+                shrink: 0
+              children:
+                -
+                  kind: "text"
+                  id: "pi_keyboard_layout_status"
+                  text: "Keyboard layout"
+                  bindings:
+                    text: 'concat("Keyboard layout · ", (live.pi_keyboard.layout ?? "us") == "fr" ? "French" : "US")'
+                  layout:
+                    height: "auto"
+                    basis:
+                      percent: 100
+                    shrink: 0
+                -
+                  kind: "button"
+                  id: "pi_keyboard_layout_us"
+                  text: "US"
+                  a11y:
+                    label: "Keyboard layout · US"
+                  extensions:
+                    smoothie-control:focus-context: "pi_keyboard_layout_status"
+                  enabled_when: '(live.pi_keyboard.type ?? "ready") != "saving" && (live.pi_keyboard.layout ?? "us") != "us"'
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "pi_keyboard.layout"
+                        value: "us"
+                -
+                  kind: "button"
+                  id: "pi_keyboard_layout_fr"
+                  text: "French"
+                  a11y:
+                    label: "Keyboard layout · French"
+                  extensions:
+                    smoothie-control:focus-context: "pi_keyboard_layout_status"
+                  enabled_when: '(live.pi_keyboard.type ?? "ready") != "saving" && (live.pi_keyboard.layout ?? "us") != "fr"'
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "pi_keyboard.layout"
+                        value: "fr"
+                -
+                  kind: "text"
+                  id: "pi_keyboard_layout_message"
+                  text: ""
+                  visible_when: '(live.pi_keyboard.message ?? "") != ""'
+                  bindings:
+                    text: 'live.pi_keyboard.message ?? ""'
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    basis:
+                      percent: 100
+                    shrink: 0
+            -
+              kind: "container"
+              id: "input_keyboard_choices"
+              children:
+                -
+                  kind: "text"
+                  id: "input_keyboard_status"
+                  text: "Keyboard"
+                  wrap: "word"
+                  bindings:
+                    text: >-
+                      concat("Keyboard · ", (settings.inputs.keyboard ?? "auto")
+                      == "auto" ? ((capabilities.input_keyboard ?? false) ?
+                      "Auto · detected" : "Auto · not detected") :
+                      (settings.inputs.keyboard ?? "auto") == "available" ?
+                      "Forced on" : "Forced off")
+                  layout:
+                    height: "auto"
+                    basis:
+                      percent: 100
+                    shrink: 0
+                -
+                  kind: "button"
+                  text: "Auto"
+                  id: "input_keyboard"
+                  a11y:
+                    label: "Keyboard · Auto"
+                  extensions:
+                    smoothie-control:focus-context: "input_keyboard_status"
+                  enabled_when: "(settings.inputs.keyboard ?? \"auto\") != \"auto\""
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "inputs.keyboard"
+                        value: "auto"
+                -
+                  kind: "button"
+                  text: "On"
+                  id: "input_keyboard_available"
+                  a11y:
+                    label: "Keyboard · On"
+                  extensions:
+                    smoothie-control:focus-context: "input_keyboard_status"
+                  enabled_when: "(settings.inputs.keyboard ?? \"auto\") != \"available\""
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "inputs.keyboard"
+                        value: "available"
+                -
+                  kind: "button"
+                  text: "Off"
+                  id: "input_keyboard_unavailable"
+                  a11y:
+                    label: "Keyboard · Off"
+                  extensions:
+                    smoothie-control:focus-context: "input_keyboard_status"
+                  enabled_when: "(settings.inputs.keyboard ?? \"auto\") != \"unavailable\""
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "inputs.keyboard"
+                        value: "unavailable"
+              layout:
+                direction: "row"
+                wrap: true
+                gap: 4
+                shrink: 0
+            -
+              kind: "container"
+              id: "input_touch_choices"
+              children:
+                -
+                  kind: "text"
+                  id: "input_touch_status"
+                  text: "Touchscreen"
+                  wrap: "word"
+                  bindings:
+                    text: >-
+                      concat("Touchscreen · ", (settings.inputs.touch ?? "auto")
+                      == "auto" ? ((capabilities.input_touch ?? false) ? "Auto ·
+                      detected" : "Auto · not detected") :
+                      (settings.inputs.touch ?? "auto") == "available" ? "Forced
+                      on" : "Forced off")
+                  layout:
+                    height: "auto"
+                    basis:
+                      percent: 100
+                    shrink: 0
+                -
+                  kind: "text"
+                  id: "pi_touch_reconnect_message"
+                  text: ""
+                  visible_when: '(capabilities.target_pi ?? false) && (live.pi_touch.message ?? "") != ""'
+                  bindings:
+                    text: 'live.pi_touch.message ?? ""'
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    basis:
+                      percent: 100
+                    shrink: 0
+                -
+                  kind: "text"
+                  id: "pi_touch_device"
+                  text: ""
+                  visible_when: '(capabilities.target_pi ?? false) && (live.pi_touch.device ?? "") != ""'
+                  bindings:
+                    text: 'concat("Connected · ", live.pi_touch.device ?? "")'
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    basis:
+                      percent: 100
+                    shrink: 0
+                -
+                  kind: "button"
+                  id: "pi_touch_scan"
+                  text: "Find touchscreens"
+                  visible_when: "capabilities.target_pi ?? false"
+                  enabled_when: '!(live.pi_touch.scanning ?? false) && !(live.pi_touch.saving ?? false)'
+                  layout:
+                    height: 40
+                    basis:
+                      percent: 100
+                    shrink: 0
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "pi_touch.scan"
+                        value: true
+                -
+                  kind: "button"
+                  id: "pi_touch_select"
+                  text: "Touchscreen"
+                  wrap: "char"
+                  max_lines: 4
+                  bindings:
+                    text: '$item.label'
+                  visible_when: "capabilities.target_pi ?? false"
+                  enabled_when: '($item.available ?? false) && !(live.pi_touch.scanning ?? false) && !(live.pi_touch.saving ?? false)'
+                  repeat:
+                    items: "live.pi_touch.candidates"
+                    max: 32
+                  layout:
+                    height: 80
+                    basis:
+                      percent: 100
+                    shrink: 0
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "pi_touch.select"
+                        value: "$number"
+                -
+                  kind: "button"
+                  id: "pi_touch_remember"
+                  text: "Remember touchscreen"
+                  visible_when: "capabilities.target_pi ?? false"
+                  enabled_when: '(live.pi_touch.can_save ?? false) && !(live.pi_touch.saving ?? false)'
+                  a11y:
+                    label: "Remember this touchscreen"
+                  layout:
+                    height: 40
+                    basis:
+                      percent: 100
+                    shrink: 0
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "pi_touch.remember"
+                        value: true
+                -
+                  kind: "button"
+                  text: "Auto"
+                  id: "input_touch"
+                  a11y:
+                    label: "Touchscreen · Auto"
+                  extensions:
+                    smoothie-control:focus-context: "input_touch_status"
+                  enabled_when: "(settings.inputs.touch ?? \"auto\") != \"auto\""
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "inputs.touch"
+                        value: "auto"
+                -
+                  kind: "button"
+                  text: "On"
+                  id: "input_touch_available"
+                  a11y:
+                    label: "Touchscreen · On"
+                  extensions:
+                    smoothie-control:focus-context: "input_touch_status"
+                  enabled_when: "(settings.inputs.touch ?? \"auto\") != \"available\""
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "inputs.touch"
+                        value: "available"
+                -
+                  kind: "button"
+                  text: "Off"
+                  id: "input_touch_unavailable"
+                  a11y:
+                    label: "Touchscreen · Off"
+                  extensions:
+                    smoothie-control:focus-context: "input_touch_status"
+                  enabled_when: "(settings.inputs.touch ?? \"auto\") != \"unavailable\""
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "inputs.touch"
+                        value: "unavailable"
+              layout:
+                direction: "row"
+                wrap: true
+                gap: 4
+                shrink: 0
+            -
+              kind: "container"
+              id: "input_pointer_choices"
+              children:
+                -
+                  kind: "text"
+                  id: "input_pointer_status"
+                  text: "Mouse or trackpad"
+                  wrap: "word"
+                  bindings:
+                    text: >-
+                      concat("Mouse or trackpad · ", (settings.inputs.pointer ??
+                      "auto") == "auto" ? ((capabilities.input_pointer ?? false)
+                      ? "Auto · detected" : "Auto · not detected") :
+                      (settings.inputs.pointer ?? "auto") == "available" ?
+                      "Forced on" : "Forced off")
+                  layout:
+                    height: "auto"
+                    basis:
+                      percent: 100
+                    shrink: 0
+                -
+                  kind: "button"
+                  text: "Auto"
+                  id: "input_pointer"
+                  a11y:
+                    label: "Mouse or trackpad · Auto"
+                  extensions:
+                    smoothie-control:focus-context: "input_pointer_status"
+                  enabled_when: "(settings.inputs.pointer ?? \"auto\") != \"auto\""
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "inputs.pointer"
+                        value: "auto"
+                -
+                  kind: "button"
+                  text: "On"
+                  id: "input_pointer_available"
+                  a11y:
+                    label: "Mouse or trackpad · On"
+                  extensions:
+                    smoothie-control:focus-context: "input_pointer_status"
+                  enabled_when: "(settings.inputs.pointer ?? \"auto\") != \"available\""
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "inputs.pointer"
+                        value: "available"
+                -
+                  kind: "button"
+                  text: "Off"
+                  id: "input_pointer_unavailable"
+                  a11y:
+                    label: "Mouse or trackpad · Off"
+                  extensions:
+                    smoothie-control:focus-context: "input_pointer_status"
+                  enabled_when: "(settings.inputs.pointer ?? \"auto\") != \"unavailable\""
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "inputs.pointer"
+                        value: "unavailable"
+              layout:
+                direction: "row"
+                wrap: true
+                gap: 4
+                shrink: 0
+            -
+              kind: "container"
+              id: "input_buttons_choices"
+              children:
+                -
+                  kind: "text"
+                  id: "input_buttons_status"
+                  text: "Physical buttons"
+                  wrap: "word"
+                  bindings:
+                    text: >-
+                      concat("Physical buttons · ", (settings.inputs.buttons ??
+                      "auto") == "auto" ? ((capabilities.input_buttons ?? false)
+                      ? "Auto · detected" : "Auto · not detected") :
+                      (settings.inputs.buttons ?? "auto") == "available" ?
+                      "Forced on" : "Forced off")
+                  layout:
+                    height: "auto"
+                    basis:
+                      percent: 100
+                    shrink: 0
+                -
+                  kind: "button"
+                  text: "Auto"
+                  id: "input_buttons"
+                  a11y:
+                    label: "Physical buttons · Auto"
+                  extensions:
+                    smoothie-control:focus-context: "input_buttons_status"
+                  enabled_when: "(settings.inputs.buttons ?? \"auto\") != \"auto\""
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "inputs.buttons"
+                        value: "auto"
+                -
+                  kind: "button"
+                  text: "On"
+                  id: "input_buttons_available"
+                  a11y:
+                    label: "Physical buttons · On"
+                  extensions:
+                    smoothie-control:focus-context: "input_buttons_status"
+                  enabled_when: "(settings.inputs.buttons ?? \"auto\") != \"available\""
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "inputs.buttons"
+                        value: "available"
+                -
+                  kind: "button"
+                  text: "Off"
+                  id: "input_buttons_unavailable"
+                  a11y:
+                    label: "Physical buttons · Off"
+                  extensions:
+                    smoothie-control:focus-context: "input_buttons_status"
+                  enabled_when: "(settings.inputs.buttons ?? \"auto\") != \"unavailable\""
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "inputs.buttons"
+                        value: "unavailable"
+              layout:
+                direction: "row"
+                wrap: true
+                gap: 4
+                shrink: 0
+            -
+              kind: "container"
+              id: "input_encoder_choices"
+              children:
+                -
+                  kind: "text"
+                  id: "input_encoder_status"
+                  text: "Rotary encoder"
+                  wrap: "word"
+                  bindings:
+                    text: >-
+                      concat("Rotary encoder · ", (settings.inputs.encoder ??
+                      "auto") == "auto" ? ((capabilities.input_encoder ?? false)
+                      ? "Auto · detected" : "Auto · not detected") :
+                      (settings.inputs.encoder ?? "auto") == "available" ?
+                      "Forced on" : "Forced off")
+                  layout:
+                    height: "auto"
+                    basis:
+                      percent: 100
+                    shrink: 0
+                -
+                  kind: "button"
+                  text: "Auto"
+                  id: "input_encoder"
+                  a11y:
+                    label: "Rotary encoder · Auto"
+                  extensions:
+                    smoothie-control:focus-context: "input_encoder_status"
+                  enabled_when: "(settings.inputs.encoder ?? \"auto\") != \"auto\""
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "inputs.encoder"
+                        value: "auto"
+                -
+                  kind: "button"
+                  text: "On"
+                  id: "input_encoder_available"
+                  a11y:
+                    label: "Rotary encoder · On"
+                  extensions:
+                    smoothie-control:focus-context: "input_encoder_status"
+                  enabled_when: "(settings.inputs.encoder ?? \"auto\") != \"available\""
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "inputs.encoder"
+                        value: "available"
+                -
+                  kind: "button"
+                  text: "Off"
+                  id: "input_encoder_unavailable"
+                  a11y:
+                    label: "Rotary encoder · Off"
+                  extensions:
+                    smoothie-control:focus-context: "input_encoder_status"
+                  enabled_when: "(settings.inputs.encoder ?? \"auto\") != \"unavailable\""
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "inputs.encoder"
+                        value: "unavailable"
+              layout:
+                direction: "row"
+                wrap: true
+                gap: 4
+                shrink: 0
+            -
+              kind: "container"
+              id: "input_joystick_choices"
+              children:
+                -
+                  kind: "text"
+                  id: "input_joystick_status"
+                  text: "Joystick"
+                  wrap: "word"
+                  bindings:
+                    text: >-
+                      concat("Joystick · ", (settings.inputs.joystick ?? "auto")
+                      == "auto" ? ((capabilities.input_joystick ?? false) ?
+                      "Auto · detected" : "Auto · not detected") :
+                      (settings.inputs.joystick ?? "auto") == "available" ?
+                      "Forced on" : "Forced off")
+                  layout:
+                    height: "auto"
+                    basis:
+                      percent: 100
+                    shrink: 0
+                -
+                  kind: "button"
+                  text: "Auto"
+                  id: "input_joystick"
+                  a11y:
+                    label: "Joystick · Auto"
+                  extensions:
+                    smoothie-control:focus-context: "input_joystick_status"
+                  enabled_when: "(settings.inputs.joystick ?? \"auto\") != \"auto\""
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "inputs.joystick"
+                        value: "auto"
+                -
+                  kind: "button"
+                  text: "On"
+                  id: "input_joystick_available"
+                  a11y:
+                    label: "Joystick · On"
+                  extensions:
+                    smoothie-control:focus-context: "input_joystick_status"
+                  enabled_when: "(settings.inputs.joystick ?? \"auto\") != \"available\""
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "inputs.joystick"
+                        value: "available"
+                -
+                  kind: "button"
+                  text: "Off"
+                  id: "input_joystick_unavailable"
+                  a11y:
+                    label: "Joystick · Off"
+                  extensions:
+                    smoothie-control:focus-context: "input_joystick_status"
+                  enabled_when: "(settings.inputs.joystick ?? \"auto\") != \"unavailable\""
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "inputs.joystick"
+                        value: "unavailable"
+              layout:
+                direction: "row"
+                wrap: true
+                gap: 4
+                shrink: 0
+            -
+              kind: "container"
+              id: "input_gamepad_choices"
+              children:
+                -
+                  kind: "text"
+                  id: "input_gamepad_status"
+                  text: "Gamepad"
+                  wrap: "word"
+                  bindings:
+                    text: >-
+                      concat("Gamepad · ", (settings.inputs.gamepad ?? "auto")
+                      == "auto" ? ((capabilities.input_gamepad ?? false) ? "Auto
+                      · detected" : "Auto · not detected") :
+                      (settings.inputs.gamepad ?? "auto") == "available" ?
+                      "Forced on" : "Forced off")
+                  layout:
+                    height: "auto"
+                    basis:
+                      percent: 100
+                    shrink: 0
+                -
+                  kind: "button"
+                  text: "Auto"
+                  id: "input_gamepad"
+                  a11y:
+                    label: "Gamepad · Auto"
+                  extensions:
+                    smoothie-control:focus-context: "input_gamepad_status"
+                  enabled_when: "(settings.inputs.gamepad ?? \"auto\") != \"auto\""
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "inputs.gamepad"
+                        value: "auto"
+                -
+                  kind: "button"
+                  text: "On"
+                  id: "input_gamepad_available"
+                  a11y:
+                    label: "Gamepad · On"
+                  extensions:
+                    smoothie-control:focus-context: "input_gamepad_status"
+                  enabled_when: "(settings.inputs.gamepad ?? \"auto\") != \"available\""
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "inputs.gamepad"
+                        value: "available"
+                -
+                  kind: "button"
+                  text: "Off"
+                  id: "input_gamepad_unavailable"
+                  a11y:
+                    label: "Gamepad · Off"
+                  extensions:
+                    smoothie-control:focus-context: "input_gamepad_status"
+                  enabled_when: "(settings.inputs.gamepad ?? \"auto\") != \"unavailable\""
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "inputs.gamepad"
+                        value: "unavailable"
+              layout:
+                direction: "row"
+                wrap: true
+                gap: 4
+                shrink: 0
+        -
+          kind: "container"
+          id: "shared_footer"
+          children:
+            -
+              kind: "button"
+              id: "shared_back"
+              text: "Back"
+              asset: "shared/device-v1/responsive/icons/arrow-left.png"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "tiny_button"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+            -
+              kind: "button"
+              id: "shared_stop"
+              text: "Stop"
+              asset: "shared/device-v1/responsive/icons/player-stop.png"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                background: "danger_surface"
+                foreground: "error"
+                text_role: "tiny_button"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "stop.yaml"
+                    mode: "push"
+          layout:
+            direction: "row"
+            gap: 6
+            shrink: 0
+            height: 28
+          style:
+            background: "transparent"
+  -
+    priority: 44
+    shape: "round"
+    max_height: 479
+    root:
+      kind: "container"
+      id: "shared_root"
+      layout:
+        direction: "column"
+        width:
+          percent: 100
+        height:
+          percent: 100
+        padding: 12
+        gap: 6
+      style:
+        background: "background"
+      children:
+        -
+          kind: "text"
+          id: "shared_title"
+          text: "Inputs"
+          text_align: "center"
+          a11y:
+            label: "Panel settings · Input capabilities"
+          max_lines: 1
+          overflow: "ellipsis"
+          layout:
+            height: 44
+            shrink: 0
+          style:
+            background: "transparent"
+            foreground: "foreground"
+            text_role: "section"
+        -
+          kind: "container"
+          id: "input_list"
+          layout:
+            direction: "column"
+            height: 0
+            grow: 1
+            min_height: 0
+            gap: 6
+            overflow: "scroll"
+          children:
+            -
+              kind: "container"
+              id: "pi_keyboard_layout_choices"
+              visible_when: "capabilities.target_pi ?? false"
+              layout:
+                direction: "row"
+                wrap: true
+                gap: 4
+                shrink: 0
+              children:
+                -
+                  kind: "text"
+                  id: "pi_keyboard_layout_status"
+                  text: "Keyboard layout"
+                  bindings:
+                    text: 'concat("Keyboard layout · ", (live.pi_keyboard.layout ?? "us") == "fr" ? "French" : "US")'
+                  layout:
+                    height: "auto"
+                    basis:
+                      percent: 100
+                    shrink: 0
+                -
+                  kind: "button"
+                  id: "pi_keyboard_layout_us"
+                  text: "US"
+                  a11y:
+                    label: "Keyboard layout · US"
+                  extensions:
+                    smoothie-control:focus-context: "pi_keyboard_layout_status"
+                  enabled_when: '(live.pi_keyboard.type ?? "ready") != "saving" && (live.pi_keyboard.layout ?? "us") != "us"'
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "pi_keyboard.layout"
+                        value: "us"
+                -
+                  kind: "button"
+                  id: "pi_keyboard_layout_fr"
+                  text: "French"
+                  a11y:
+                    label: "Keyboard layout · French"
+                  extensions:
+                    smoothie-control:focus-context: "pi_keyboard_layout_status"
+                  enabled_when: '(live.pi_keyboard.type ?? "ready") != "saving" && (live.pi_keyboard.layout ?? "us") != "fr"'
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "pi_keyboard.layout"
+                        value: "fr"
+                -
+                  kind: "text"
+                  id: "pi_keyboard_layout_message"
+                  text: ""
+                  visible_when: '(live.pi_keyboard.message ?? "") != ""'
+                  bindings:
+                    text: 'live.pi_keyboard.message ?? ""'
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    basis:
+                      percent: 100
+                    shrink: 0
+            -
+              kind: "container"
+              id: "input_keyboard_choices"
+              children:
+                -
+                  kind: "text"
+                  id: "input_keyboard_status"
+                  text: "Keyboard"
+                  wrap: "word"
+                  bindings:
+                    text: >-
+                      concat("Keyboard · ", (settings.inputs.keyboard ?? "auto")
+                      == "auto" ? ((capabilities.input_keyboard ?? false) ?
+                      "Auto · detected" : "Auto · not detected") :
+                      (settings.inputs.keyboard ?? "auto") == "available" ?
+                      "Forced on" : "Forced off")
+                  layout:
+                    height: "auto"
+                    basis:
+                      percent: 100
+                    shrink: 0
+                -
+                  kind: "button"
+                  text: "Auto"
+                  id: "input_keyboard"
+                  a11y:
+                    label: "Keyboard · Auto"
+                  extensions:
+                    smoothie-control:focus-context: "input_keyboard_status"
+                  enabled_when: "(settings.inputs.keyboard ?? \"auto\") != \"auto\""
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "inputs.keyboard"
+                        value: "auto"
+                -
+                  kind: "button"
+                  text: "On"
+                  id: "input_keyboard_available"
+                  a11y:
+                    label: "Keyboard · On"
+                  extensions:
+                    smoothie-control:focus-context: "input_keyboard_status"
+                  enabled_when: "(settings.inputs.keyboard ?? \"auto\") != \"available\""
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "inputs.keyboard"
+                        value: "available"
+                -
+                  kind: "button"
+                  text: "Off"
+                  id: "input_keyboard_unavailable"
+                  a11y:
+                    label: "Keyboard · Off"
+                  extensions:
+                    smoothie-control:focus-context: "input_keyboard_status"
+                  enabled_when: "(settings.inputs.keyboard ?? \"auto\") != \"unavailable\""
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "inputs.keyboard"
+                        value: "unavailable"
+              layout:
+                direction: "row"
+                wrap: true
+                gap: 4
+                shrink: 0
+            -
+              kind: "container"
+              id: "input_touch_choices"
+              children:
+                -
+                  kind: "text"
+                  id: "input_touch_status"
+                  text: "Touchscreen"
+                  wrap: "word"
+                  bindings:
+                    text: >-
+                      concat("Touchscreen · ", (settings.inputs.touch ?? "auto")
+                      == "auto" ? ((capabilities.input_touch ?? false) ? "Auto ·
+                      detected" : "Auto · not detected") :
+                      (settings.inputs.touch ?? "auto") == "available" ? "Forced
+                      on" : "Forced off")
+                  layout:
+                    height: "auto"
+                    basis:
+                      percent: 100
+                    shrink: 0
+                -
+                  kind: "text"
+                  id: "pi_touch_reconnect_message"
+                  text: ""
+                  visible_when: '(capabilities.target_pi ?? false) && (live.pi_touch.message ?? "") != ""'
+                  bindings:
+                    text: 'live.pi_touch.message ?? ""'
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    basis:
+                      percent: 100
+                    shrink: 0
+                -
+                  kind: "text"
+                  id: "pi_touch_device"
+                  text: ""
+                  visible_when: '(capabilities.target_pi ?? false) && (live.pi_touch.device ?? "") != ""'
+                  bindings:
+                    text: 'concat("Connected · ", live.pi_touch.device ?? "")'
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    basis:
+                      percent: 100
+                    shrink: 0
+                -
+                  kind: "button"
+                  id: "pi_touch_scan"
+                  text: "Find touchscreens"
+                  visible_when: "capabilities.target_pi ?? false"
+                  enabled_when: '!(live.pi_touch.scanning ?? false) && !(live.pi_touch.saving ?? false)'
+                  layout:
+                    height: 40
+                    basis:
+                      percent: 100
+                    shrink: 0
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "pi_touch.scan"
+                        value: true
+                -
+                  kind: "button"
+                  id: "pi_touch_select"
+                  text: "Touchscreen"
+                  wrap: "char"
+                  max_lines: 4
+                  bindings:
+                    text: '$item.label'
+                  visible_when: "capabilities.target_pi ?? false"
+                  enabled_when: '($item.available ?? false) && !(live.pi_touch.scanning ?? false) && !(live.pi_touch.saving ?? false)'
+                  repeat:
+                    items: "live.pi_touch.candidates"
+                    max: 32
+                  layout:
+                    height: 80
+                    basis:
+                      percent: 100
+                    shrink: 0
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "pi_touch.select"
+                        value: "$number"
+                -
+                  kind: "button"
+                  id: "pi_touch_remember"
+                  text: "Remember touchscreen"
+                  visible_when: "capabilities.target_pi ?? false"
+                  enabled_when: '(live.pi_touch.can_save ?? false) && !(live.pi_touch.saving ?? false)'
+                  a11y:
+                    label: "Remember this touchscreen"
+                  layout:
+                    height: 40
+                    basis:
+                      percent: 100
+                    shrink: 0
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "pi_touch.remember"
+                        value: true
+                -
+                  kind: "button"
+                  text: "Auto"
+                  id: "input_touch"
+                  a11y:
+                    label: "Touchscreen · Auto"
+                  extensions:
+                    smoothie-control:focus-context: "input_touch_status"
+                  enabled_when: "(settings.inputs.touch ?? \"auto\") != \"auto\""
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "inputs.touch"
+                        value: "auto"
+                -
+                  kind: "button"
+                  text: "On"
+                  id: "input_touch_available"
+                  a11y:
+                    label: "Touchscreen · On"
+                  extensions:
+                    smoothie-control:focus-context: "input_touch_status"
+                  enabled_when: "(settings.inputs.touch ?? \"auto\") != \"available\""
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "inputs.touch"
+                        value: "available"
+                -
+                  kind: "button"
+                  text: "Off"
+                  id: "input_touch_unavailable"
+                  a11y:
+                    label: "Touchscreen · Off"
+                  extensions:
+                    smoothie-control:focus-context: "input_touch_status"
+                  enabled_when: "(settings.inputs.touch ?? \"auto\") != \"unavailable\""
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "inputs.touch"
+                        value: "unavailable"
+              layout:
+                direction: "row"
+                wrap: true
+                gap: 4
+                shrink: 0
+            -
+              kind: "container"
+              id: "input_pointer_choices"
+              children:
+                -
+                  kind: "text"
+                  id: "input_pointer_status"
+                  text: "Mouse or trackpad"
+                  wrap: "word"
+                  bindings:
+                    text: >-
+                      concat("Mouse or trackpad · ", (settings.inputs.pointer ??
+                      "auto") == "auto" ? ((capabilities.input_pointer ?? false)
+                      ? "Auto · detected" : "Auto · not detected") :
+                      (settings.inputs.pointer ?? "auto") == "available" ?
+                      "Forced on" : "Forced off")
+                  layout:
+                    height: "auto"
+                    basis:
+                      percent: 100
+                    shrink: 0
+                -
+                  kind: "button"
+                  text: "Auto"
+                  id: "input_pointer"
+                  a11y:
+                    label: "Mouse or trackpad · Auto"
+                  extensions:
+                    smoothie-control:focus-context: "input_pointer_status"
+                  enabled_when: "(settings.inputs.pointer ?? \"auto\") != \"auto\""
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "inputs.pointer"
+                        value: "auto"
+                -
+                  kind: "button"
+                  text: "On"
+                  id: "input_pointer_available"
+                  a11y:
+                    label: "Mouse or trackpad · On"
+                  extensions:
+                    smoothie-control:focus-context: "input_pointer_status"
+                  enabled_when: "(settings.inputs.pointer ?? \"auto\") != \"available\""
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "inputs.pointer"
+                        value: "available"
+                -
+                  kind: "button"
+                  text: "Off"
+                  id: "input_pointer_unavailable"
+                  a11y:
+                    label: "Mouse or trackpad · Off"
+                  extensions:
+                    smoothie-control:focus-context: "input_pointer_status"
+                  enabled_when: "(settings.inputs.pointer ?? \"auto\") != \"unavailable\""
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "inputs.pointer"
+                        value: "unavailable"
+              layout:
+                direction: "row"
+                wrap: true
+                gap: 4
+                shrink: 0
+            -
+              kind: "container"
+              id: "input_buttons_choices"
+              children:
+                -
+                  kind: "text"
+                  id: "input_buttons_status"
+                  text: "Physical buttons"
+                  wrap: "word"
+                  bindings:
+                    text: >-
+                      concat("Physical buttons · ", (settings.inputs.buttons ??
+                      "auto") == "auto" ? ((capabilities.input_buttons ?? false)
+                      ? "Auto · detected" : "Auto · not detected") :
+                      (settings.inputs.buttons ?? "auto") == "available" ?
+                      "Forced on" : "Forced off")
+                  layout:
+                    height: "auto"
+                    basis:
+                      percent: 100
+                    shrink: 0
+                -
+                  kind: "button"
+                  text: "Auto"
+                  id: "input_buttons"
+                  a11y:
+                    label: "Physical buttons · Auto"
+                  extensions:
+                    smoothie-control:focus-context: "input_buttons_status"
+                  enabled_when: "(settings.inputs.buttons ?? \"auto\") != \"auto\""
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "inputs.buttons"
+                        value: "auto"
+                -
+                  kind: "button"
+                  text: "On"
+                  id: "input_buttons_available"
+                  a11y:
+                    label: "Physical buttons · On"
+                  extensions:
+                    smoothie-control:focus-context: "input_buttons_status"
+                  enabled_when: "(settings.inputs.buttons ?? \"auto\") != \"available\""
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "inputs.buttons"
+                        value: "available"
+                -
+                  kind: "button"
+                  text: "Off"
+                  id: "input_buttons_unavailable"
+                  a11y:
+                    label: "Physical buttons · Off"
+                  extensions:
+                    smoothie-control:focus-context: "input_buttons_status"
+                  enabled_when: "(settings.inputs.buttons ?? \"auto\") != \"unavailable\""
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "inputs.buttons"
+                        value: "unavailable"
+              layout:
+                direction: "row"
+                wrap: true
+                gap: 4
+                shrink: 0
+            -
+              kind: "container"
+              id: "input_encoder_choices"
+              children:
+                -
+                  kind: "text"
+                  id: "input_encoder_status"
+                  text: "Rotary encoder"
+                  wrap: "word"
+                  bindings:
+                    text: >-
+                      concat("Rotary encoder · ", (settings.inputs.encoder ??
+                      "auto") == "auto" ? ((capabilities.input_encoder ?? false)
+                      ? "Auto · detected" : "Auto · not detected") :
+                      (settings.inputs.encoder ?? "auto") == "available" ?
+                      "Forced on" : "Forced off")
+                  layout:
+                    height: "auto"
+                    basis:
+                      percent: 100
+                    shrink: 0
+                -
+                  kind: "button"
+                  text: "Auto"
+                  id: "input_encoder"
+                  a11y:
+                    label: "Rotary encoder · Auto"
+                  extensions:
+                    smoothie-control:focus-context: "input_encoder_status"
+                  enabled_when: "(settings.inputs.encoder ?? \"auto\") != \"auto\""
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "inputs.encoder"
+                        value: "auto"
+                -
+                  kind: "button"
+                  text: "On"
+                  id: "input_encoder_available"
+                  a11y:
+                    label: "Rotary encoder · On"
+                  extensions:
+                    smoothie-control:focus-context: "input_encoder_status"
+                  enabled_when: "(settings.inputs.encoder ?? \"auto\") != \"available\""
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "inputs.encoder"
+                        value: "available"
+                -
+                  kind: "button"
+                  text: "Off"
+                  id: "input_encoder_unavailable"
+                  a11y:
+                    label: "Rotary encoder · Off"
+                  extensions:
+                    smoothie-control:focus-context: "input_encoder_status"
+                  enabled_when: "(settings.inputs.encoder ?? \"auto\") != \"unavailable\""
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "inputs.encoder"
+                        value: "unavailable"
+              layout:
+                direction: "row"
+                wrap: true
+                gap: 4
+                shrink: 0
+            -
+              kind: "container"
+              id: "input_joystick_choices"
+              children:
+                -
+                  kind: "text"
+                  id: "input_joystick_status"
+                  text: "Joystick"
+                  wrap: "word"
+                  bindings:
+                    text: >-
+                      concat("Joystick · ", (settings.inputs.joystick ?? "auto")
+                      == "auto" ? ((capabilities.input_joystick ?? false) ?
+                      "Auto · detected" : "Auto · not detected") :
+                      (settings.inputs.joystick ?? "auto") == "available" ?
+                      "Forced on" : "Forced off")
+                  layout:
+                    height: "auto"
+                    basis:
+                      percent: 100
+                    shrink: 0
+                -
+                  kind: "button"
+                  text: "Auto"
+                  id: "input_joystick"
+                  a11y:
+                    label: "Joystick · Auto"
+                  extensions:
+                    smoothie-control:focus-context: "input_joystick_status"
+                  enabled_when: "(settings.inputs.joystick ?? \"auto\") != \"auto\""
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "inputs.joystick"
+                        value: "auto"
+                -
+                  kind: "button"
+                  text: "On"
+                  id: "input_joystick_available"
+                  a11y:
+                    label: "Joystick · On"
+                  extensions:
+                    smoothie-control:focus-context: "input_joystick_status"
+                  enabled_when: "(settings.inputs.joystick ?? \"auto\") != \"available\""
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "inputs.joystick"
+                        value: "available"
+                -
+                  kind: "button"
+                  text: "Off"
+                  id: "input_joystick_unavailable"
+                  a11y:
+                    label: "Joystick · Off"
+                  extensions:
+                    smoothie-control:focus-context: "input_joystick_status"
+                  enabled_when: "(settings.inputs.joystick ?? \"auto\") != \"unavailable\""
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "inputs.joystick"
+                        value: "unavailable"
+              layout:
+                direction: "row"
+                wrap: true
+                gap: 4
+                shrink: 0
+            -
+              kind: "container"
+              id: "input_gamepad_choices"
+              children:
+                -
+                  kind: "text"
+                  id: "input_gamepad_status"
+                  text: "Gamepad"
+                  wrap: "word"
+                  bindings:
+                    text: >-
+                      concat("Gamepad · ", (settings.inputs.gamepad ?? "auto")
+                      == "auto" ? ((capabilities.input_gamepad ?? false) ? "Auto
+                      · detected" : "Auto · not detected") :
+                      (settings.inputs.gamepad ?? "auto") == "available" ?
+                      "Forced on" : "Forced off")
+                  layout:
+                    height: "auto"
+                    basis:
+                      percent: 100
+                    shrink: 0
+                -
+                  kind: "button"
+                  text: "Auto"
+                  id: "input_gamepad"
+                  a11y:
+                    label: "Gamepad · Auto"
+                  extensions:
+                    smoothie-control:focus-context: "input_gamepad_status"
+                  enabled_when: "(settings.inputs.gamepad ?? \"auto\") != \"auto\""
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "inputs.gamepad"
+                        value: "auto"
+                -
+                  kind: "button"
+                  text: "On"
+                  id: "input_gamepad_available"
+                  a11y:
+                    label: "Gamepad · On"
+                  extensions:
+                    smoothie-control:focus-context: "input_gamepad_status"
+                  enabled_when: "(settings.inputs.gamepad ?? \"auto\") != \"available\""
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "inputs.gamepad"
+                        value: "available"
+                -
+                  kind: "button"
+                  text: "Off"
+                  id: "input_gamepad_unavailable"
+                  a11y:
+                    label: "Gamepad · Off"
+                  extensions:
+                    smoothie-control:focus-context: "input_gamepad_status"
+                  enabled_when: "(settings.inputs.gamepad ?? \"auto\") != \"unavailable\""
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "inputs.gamepad"
+                        value: "unavailable"
+              layout:
+                direction: "row"
+                wrap: true
+                gap: 4
+                shrink: 0
+        -
+          kind: "container"
+          id: "shared_footer"
+          children:
+            -
+              kind: "button"
+              id: "shared_back"
+              text: "Back"
+              asset: "shared/device-v1/responsive/icons/arrow-left.png"
+              layout:
+                height: 44
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "tiny_button"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+            -
+              kind: "button"
+              id: "shared_stop"
+              text: "Stop"
+              asset: "shared/device-v1/responsive/icons/player-stop.png"
+              layout:
+                height: 44
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                background: "danger_surface"
+                foreground: "error"
+                text_role: "tiny_button"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "stop.yaml"
+                    mode: "push"
+          layout:
+            direction: "row"
+            gap: 6
+            shrink: 0
+            height: 44
+          style:
+            background: "transparent"
+  -
+    priority: 45
+    shape: "round"
+    max_height: 359
+    root:
+      kind: "container"
+      id: "shared_root"
+      layout:
+        direction: "column"
+        width:
+          percent: 100
+        height:
+          percent: 100
+        padding: 6
+        gap: 6
+      style:
+        background: "background"
+      children:
+        -
+          kind: "text"
+          id: "shared_title"
+          text: "Inputs"
+          text_align: "center"
+          a11y:
+            label: "Panel settings · Input capabilities"
+          max_lines: 1
+          overflow: "ellipsis"
+          layout:
+            height: 28
+            shrink: 0
+          style:
+            background: "transparent"
+            foreground: "foreground"
+            text_role: "tiny_title"
+        -
+          kind: "container"
+          id: "input_list"
+          layout:
+            direction: "column"
+            height: 0
+            grow: 1
+            min_height: 0
+            gap: 6
+            overflow: "scroll"
+          children:
+            -
+              kind: "container"
+              id: "pi_keyboard_layout_choices"
+              visible_when: "capabilities.target_pi ?? false"
+              layout:
+                direction: "row"
+                wrap: true
+                gap: 4
+                shrink: 0
+              children:
+                -
+                  kind: "text"
+                  id: "pi_keyboard_layout_status"
+                  text: "Keyboard layout"
+                  bindings:
+                    text: 'concat("Keyboard layout · ", (live.pi_keyboard.layout ?? "us") == "fr" ? "French" : "US")'
+                  layout:
+                    height: "auto"
+                    basis:
+                      percent: 100
+                    shrink: 0
+                -
+                  kind: "button"
+                  id: "pi_keyboard_layout_us"
+                  text: "US"
+                  a11y:
+                    label: "Keyboard layout · US"
+                  extensions:
+                    smoothie-control:focus-context: "pi_keyboard_layout_status"
+                  enabled_when: '(live.pi_keyboard.type ?? "ready") != "saving" && (live.pi_keyboard.layout ?? "us") != "us"'
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "pi_keyboard.layout"
+                        value: "us"
+                -
+                  kind: "button"
+                  id: "pi_keyboard_layout_fr"
+                  text: "French"
+                  a11y:
+                    label: "Keyboard layout · French"
+                  extensions:
+                    smoothie-control:focus-context: "pi_keyboard_layout_status"
+                  enabled_when: '(live.pi_keyboard.type ?? "ready") != "saving" && (live.pi_keyboard.layout ?? "us") != "fr"'
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "pi_keyboard.layout"
+                        value: "fr"
+                -
+                  kind: "text"
+                  id: "pi_keyboard_layout_message"
+                  text: ""
+                  visible_when: '(live.pi_keyboard.message ?? "") != ""'
+                  bindings:
+                    text: 'live.pi_keyboard.message ?? ""'
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    basis:
+                      percent: 100
+                    shrink: 0
+            -
+              kind: "container"
+              id: "input_keyboard_choices"
+              children:
+                -
+                  kind: "text"
+                  id: "input_keyboard_status"
+                  text: "Keyboard"
+                  wrap: "word"
+                  bindings:
+                    text: >-
+                      concat("Keyboard · ", (settings.inputs.keyboard ?? "auto")
+                      == "auto" ? ((capabilities.input_keyboard ?? false) ?
+                      "Auto · detected" : "Auto · not detected") :
+                      (settings.inputs.keyboard ?? "auto") == "available" ?
+                      "Forced on" : "Forced off")
+                  layout:
+                    height: "auto"
+                    basis:
+                      percent: 100
+                    shrink: 0
+                -
+                  kind: "button"
+                  text: "Auto"
+                  id: "input_keyboard"
+                  a11y:
+                    label: "Keyboard · Auto"
+                  extensions:
+                    smoothie-control:focus-context: "input_keyboard_status"
+                  enabled_when: "(settings.inputs.keyboard ?? \"auto\") != \"auto\""
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "inputs.keyboard"
+                        value: "auto"
+                -
+                  kind: "button"
+                  text: "On"
+                  id: "input_keyboard_available"
+                  a11y:
+                    label: "Keyboard · On"
+                  extensions:
+                    smoothie-control:focus-context: "input_keyboard_status"
+                  enabled_when: "(settings.inputs.keyboard ?? \"auto\") != \"available\""
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "inputs.keyboard"
+                        value: "available"
+                -
+                  kind: "button"
+                  text: "Off"
+                  id: "input_keyboard_unavailable"
+                  a11y:
+                    label: "Keyboard · Off"
+                  extensions:
+                    smoothie-control:focus-context: "input_keyboard_status"
+                  enabled_when: "(settings.inputs.keyboard ?? \"auto\") != \"unavailable\""
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "inputs.keyboard"
+                        value: "unavailable"
+              layout:
+                direction: "row"
+                wrap: true
+                gap: 4
+                shrink: 0
+            -
+              kind: "container"
+              id: "input_touch_choices"
+              children:
+                -
+                  kind: "text"
+                  id: "input_touch_status"
+                  text: "Touchscreen"
+                  wrap: "word"
+                  bindings:
+                    text: >-
+                      concat("Touchscreen · ", (settings.inputs.touch ?? "auto")
+                      == "auto" ? ((capabilities.input_touch ?? false) ? "Auto ·
+                      detected" : "Auto · not detected") :
+                      (settings.inputs.touch ?? "auto") == "available" ? "Forced
+                      on" : "Forced off")
+                  layout:
+                    height: "auto"
+                    basis:
+                      percent: 100
+                    shrink: 0
+                -
+                  kind: "text"
+                  id: "pi_touch_reconnect_message"
+                  text: ""
+                  visible_when: '(capabilities.target_pi ?? false) && (live.pi_touch.message ?? "") != ""'
+                  bindings:
+                    text: 'live.pi_touch.message ?? ""'
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    basis:
+                      percent: 100
+                    shrink: 0
+                -
+                  kind: "text"
+                  id: "pi_touch_device"
+                  text: ""
+                  visible_when: '(capabilities.target_pi ?? false) && (live.pi_touch.device ?? "") != ""'
+                  bindings:
+                    text: 'concat("Connected · ", live.pi_touch.device ?? "")'
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    basis:
+                      percent: 100
+                    shrink: 0
+                -
+                  kind: "button"
+                  id: "pi_touch_scan"
+                  text: "Find touchscreens"
+                  visible_when: "capabilities.target_pi ?? false"
+                  enabled_when: '!(live.pi_touch.scanning ?? false) && !(live.pi_touch.saving ?? false)'
+                  layout:
+                    height: 40
+                    basis:
+                      percent: 100
+                    shrink: 0
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "pi_touch.scan"
+                        value: true
+                -
+                  kind: "button"
+                  id: "pi_touch_select"
+                  text: "Touchscreen"
+                  wrap: "char"
+                  max_lines: 4
+                  bindings:
+                    text: '$item.label'
+                  visible_when: "capabilities.target_pi ?? false"
+                  enabled_when: '($item.available ?? false) && !(live.pi_touch.scanning ?? false) && !(live.pi_touch.saving ?? false)'
+                  repeat:
+                    items: "live.pi_touch.candidates"
+                    max: 32
+                  layout:
+                    height: 80
+                    basis:
+                      percent: 100
+                    shrink: 0
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "pi_touch.select"
+                        value: "$number"
+                -
+                  kind: "button"
+                  id: "pi_touch_remember"
+                  text: "Remember touchscreen"
+                  visible_when: "capabilities.target_pi ?? false"
+                  enabled_when: '(live.pi_touch.can_save ?? false) && !(live.pi_touch.saving ?? false)'
+                  a11y:
+                    label: "Remember this touchscreen"
+                  layout:
+                    height: 40
+                    basis:
+                      percent: 100
+                    shrink: 0
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "pi_touch.remember"
+                        value: true
+                -
+                  kind: "button"
+                  text: "Auto"
+                  id: "input_touch"
+                  a11y:
+                    label: "Touchscreen · Auto"
+                  extensions:
+                    smoothie-control:focus-context: "input_touch_status"
+                  enabled_when: "(settings.inputs.touch ?? \"auto\") != \"auto\""
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "inputs.touch"
+                        value: "auto"
+                -
+                  kind: "button"
+                  text: "On"
+                  id: "input_touch_available"
+                  a11y:
+                    label: "Touchscreen · On"
+                  extensions:
+                    smoothie-control:focus-context: "input_touch_status"
+                  enabled_when: "(settings.inputs.touch ?? \"auto\") != \"available\""
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "inputs.touch"
+                        value: "available"
+                -
+                  kind: "button"
+                  text: "Off"
+                  id: "input_touch_unavailable"
+                  a11y:
+                    label: "Touchscreen · Off"
+                  extensions:
+                    smoothie-control:focus-context: "input_touch_status"
+                  enabled_when: "(settings.inputs.touch ?? \"auto\") != \"unavailable\""
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "inputs.touch"
+                        value: "unavailable"
+              layout:
+                direction: "row"
+                wrap: true
+                gap: 4
+                shrink: 0
+            -
+              kind: "container"
+              id: "input_pointer_choices"
+              children:
+                -
+                  kind: "text"
+                  id: "input_pointer_status"
+                  text: "Mouse or trackpad"
+                  wrap: "word"
+                  bindings:
+                    text: >-
+                      concat("Mouse or trackpad · ", (settings.inputs.pointer ??
+                      "auto") == "auto" ? ((capabilities.input_pointer ?? false)
+                      ? "Auto · detected" : "Auto · not detected") :
+                      (settings.inputs.pointer ?? "auto") == "available" ?
+                      "Forced on" : "Forced off")
+                  layout:
+                    height: "auto"
+                    basis:
+                      percent: 100
+                    shrink: 0
+                -
+                  kind: "button"
+                  text: "Auto"
+                  id: "input_pointer"
+                  a11y:
+                    label: "Mouse or trackpad · Auto"
+                  extensions:
+                    smoothie-control:focus-context: "input_pointer_status"
+                  enabled_when: "(settings.inputs.pointer ?? \"auto\") != \"auto\""
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "inputs.pointer"
+                        value: "auto"
+                -
+                  kind: "button"
+                  text: "On"
+                  id: "input_pointer_available"
+                  a11y:
+                    label: "Mouse or trackpad · On"
+                  extensions:
+                    smoothie-control:focus-context: "input_pointer_status"
+                  enabled_when: "(settings.inputs.pointer ?? \"auto\") != \"available\""
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "inputs.pointer"
+                        value: "available"
+                -
+                  kind: "button"
+                  text: "Off"
+                  id: "input_pointer_unavailable"
+                  a11y:
+                    label: "Mouse or trackpad · Off"
+                  extensions:
+                    smoothie-control:focus-context: "input_pointer_status"
+                  enabled_when: "(settings.inputs.pointer ?? \"auto\") != \"unavailable\""
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "inputs.pointer"
+                        value: "unavailable"
+              layout:
+                direction: "row"
+                wrap: true
+                gap: 4
+                shrink: 0
+            -
+              kind: "container"
+              id: "input_buttons_choices"
+              children:
+                -
+                  kind: "text"
+                  id: "input_buttons_status"
+                  text: "Physical buttons"
+                  wrap: "word"
+                  bindings:
+                    text: >-
+                      concat("Physical buttons · ", (settings.inputs.buttons ??
+                      "auto") == "auto" ? ((capabilities.input_buttons ?? false)
+                      ? "Auto · detected" : "Auto · not detected") :
+                      (settings.inputs.buttons ?? "auto") == "available" ?
+                      "Forced on" : "Forced off")
+                  layout:
+                    height: "auto"
+                    basis:
+                      percent: 100
+                    shrink: 0
+                -
+                  kind: "button"
+                  text: "Auto"
+                  id: "input_buttons"
+                  a11y:
+                    label: "Physical buttons · Auto"
+                  extensions:
+                    smoothie-control:focus-context: "input_buttons_status"
+                  enabled_when: "(settings.inputs.buttons ?? \"auto\") != \"auto\""
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "inputs.buttons"
+                        value: "auto"
+                -
+                  kind: "button"
+                  text: "On"
+                  id: "input_buttons_available"
+                  a11y:
+                    label: "Physical buttons · On"
+                  extensions:
+                    smoothie-control:focus-context: "input_buttons_status"
+                  enabled_when: "(settings.inputs.buttons ?? \"auto\") != \"available\""
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "inputs.buttons"
+                        value: "available"
+                -
+                  kind: "button"
+                  text: "Off"
+                  id: "input_buttons_unavailable"
+                  a11y:
+                    label: "Physical buttons · Off"
+                  extensions:
+                    smoothie-control:focus-context: "input_buttons_status"
+                  enabled_when: "(settings.inputs.buttons ?? \"auto\") != \"unavailable\""
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "inputs.buttons"
+                        value: "unavailable"
+              layout:
+                direction: "row"
+                wrap: true
+                gap: 4
+                shrink: 0
+            -
+              kind: "container"
+              id: "input_encoder_choices"
+              children:
+                -
+                  kind: "text"
+                  id: "input_encoder_status"
+                  text: "Rotary encoder"
+                  wrap: "word"
+                  bindings:
+                    text: >-
+                      concat("Rotary encoder · ", (settings.inputs.encoder ??
+                      "auto") == "auto" ? ((capabilities.input_encoder ?? false)
+                      ? "Auto · detected" : "Auto · not detected") :
+                      (settings.inputs.encoder ?? "auto") == "available" ?
+                      "Forced on" : "Forced off")
+                  layout:
+                    height: "auto"
+                    basis:
+                      percent: 100
+                    shrink: 0
+                -
+                  kind: "button"
+                  text: "Auto"
+                  id: "input_encoder"
+                  a11y:
+                    label: "Rotary encoder · Auto"
+                  extensions:
+                    smoothie-control:focus-context: "input_encoder_status"
+                  enabled_when: "(settings.inputs.encoder ?? \"auto\") != \"auto\""
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "inputs.encoder"
+                        value: "auto"
+                -
+                  kind: "button"
+                  text: "On"
+                  id: "input_encoder_available"
+                  a11y:
+                    label: "Rotary encoder · On"
+                  extensions:
+                    smoothie-control:focus-context: "input_encoder_status"
+                  enabled_when: "(settings.inputs.encoder ?? \"auto\") != \"available\""
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "inputs.encoder"
+                        value: "available"
+                -
+                  kind: "button"
+                  text: "Off"
+                  id: "input_encoder_unavailable"
+                  a11y:
+                    label: "Rotary encoder · Off"
+                  extensions:
+                    smoothie-control:focus-context: "input_encoder_status"
+                  enabled_when: "(settings.inputs.encoder ?? \"auto\") != \"unavailable\""
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "inputs.encoder"
+                        value: "unavailable"
+              layout:
+                direction: "row"
+                wrap: true
+                gap: 4
+                shrink: 0
+            -
+              kind: "container"
+              id: "input_joystick_choices"
+              children:
+                -
+                  kind: "text"
+                  id: "input_joystick_status"
+                  text: "Joystick"
+                  wrap: "word"
+                  bindings:
+                    text: >-
+                      concat("Joystick · ", (settings.inputs.joystick ?? "auto")
+                      == "auto" ? ((capabilities.input_joystick ?? false) ?
+                      "Auto · detected" : "Auto · not detected") :
+                      (settings.inputs.joystick ?? "auto") == "available" ?
+                      "Forced on" : "Forced off")
+                  layout:
+                    height: "auto"
+                    basis:
+                      percent: 100
+                    shrink: 0
+                -
+                  kind: "button"
+                  text: "Auto"
+                  id: "input_joystick"
+                  a11y:
+                    label: "Joystick · Auto"
+                  extensions:
+                    smoothie-control:focus-context: "input_joystick_status"
+                  enabled_when: "(settings.inputs.joystick ?? \"auto\") != \"auto\""
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "inputs.joystick"
+                        value: "auto"
+                -
+                  kind: "button"
+                  text: "On"
+                  id: "input_joystick_available"
+                  a11y:
+                    label: "Joystick · On"
+                  extensions:
+                    smoothie-control:focus-context: "input_joystick_status"
+                  enabled_when: "(settings.inputs.joystick ?? \"auto\") != \"available\""
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "inputs.joystick"
+                        value: "available"
+                -
+                  kind: "button"
+                  text: "Off"
+                  id: "input_joystick_unavailable"
+                  a11y:
+                    label: "Joystick · Off"
+                  extensions:
+                    smoothie-control:focus-context: "input_joystick_status"
+                  enabled_when: "(settings.inputs.joystick ?? \"auto\") != \"unavailable\""
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "inputs.joystick"
+                        value: "unavailable"
+              layout:
+                direction: "row"
+                wrap: true
+                gap: 4
+                shrink: 0
+            -
+              kind: "container"
+              id: "input_gamepad_choices"
+              children:
+                -
+                  kind: "text"
+                  id: "input_gamepad_status"
+                  text: "Gamepad"
+                  wrap: "word"
+                  bindings:
+                    text: >-
+                      concat("Gamepad · ", (settings.inputs.gamepad ?? "auto")
+                      == "auto" ? ((capabilities.input_gamepad ?? false) ? "Auto
+                      · detected" : "Auto · not detected") :
+                      (settings.inputs.gamepad ?? "auto") == "available" ?
+                      "Forced on" : "Forced off")
+                  layout:
+                    height: "auto"
+                    basis:
+                      percent: 100
+                    shrink: 0
+                -
+                  kind: "button"
+                  text: "Auto"
+                  id: "input_gamepad"
+                  a11y:
+                    label: "Gamepad · Auto"
+                  extensions:
+                    smoothie-control:focus-context: "input_gamepad_status"
+                  enabled_when: "(settings.inputs.gamepad ?? \"auto\") != \"auto\""
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "inputs.gamepad"
+                        value: "auto"
+                -
+                  kind: "button"
+                  text: "On"
+                  id: "input_gamepad_available"
+                  a11y:
+                    label: "Gamepad · On"
+                  extensions:
+                    smoothie-control:focus-context: "input_gamepad_status"
+                  enabled_when: "(settings.inputs.gamepad ?? \"auto\") != \"available\""
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "inputs.gamepad"
+                        value: "available"
+                -
+                  kind: "button"
+                  text: "Off"
+                  id: "input_gamepad_unavailable"
+                  a11y:
+                    label: "Gamepad · Off"
+                  extensions:
+                    smoothie-control:focus-context: "input_gamepad_status"
+                  enabled_when: "(settings.inputs.gamepad ?? \"auto\") != \"unavailable\""
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "inputs.gamepad"
+                        value: "unavailable"
+              layout:
+                direction: "row"
+                wrap: true
+                gap: 4
+                shrink: 0
+        -
+          kind: "container"
+          id: "shared_footer"
+          children:
+            -
+              kind: "button"
+              id: "shared_back"
+              text: "Back"
+              asset: "shared/device-v1/responsive/icons/arrow-left.png"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "tiny_button"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+            -
+              kind: "button"
+              id: "shared_stop"
+              text: "Stop"
+              asset: "shared/device-v1/responsive/icons/player-stop.png"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                background: "danger_surface"
+                foreground: "error"
+                text_role: "tiny_button"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "stop.yaml"
+                    mode: "push"
+          layout:
+            direction: "row"
+            gap: 6
+            shrink: 0
+            height: 28
+          style:
+            background: "transparent"
+  -
+    priority: 47
+    shape: "rect"
+    min_width: 480
+    max_height: 200
+    root:
+      kind: "container"
+      id: "shared_root"
+      layout:
+        direction: "row"
+        width:
+          percent: 100
+        height:
+          percent: 100
+        padding: 8
+        gap: 6
+      style:
+        background: "background"
+      children:
+        -
+          kind: "container"
+          id: "shared_main"
+          children:
+            -
+              kind: "text"
+              id: "shared_title"
+              text: "Inputs"
+              text_align: "center"
+              a11y:
+                label: "Panel settings · Input capabilities"
+              max_lines: 1
+              overflow: "ellipsis"
+              layout:
+                height: 20
+                shrink: 0
+              style:
+                background: "transparent"
+                foreground: "foreground"
+                text_role: "tiny_title"
+            -
+              kind: "container"
+              id: "input_list"
+              layout:
+                direction: "column"
+                height: 0
+                grow: 1
+                min_height: 0
+                gap: 6
+                overflow: "scroll"
+              children:
+                -
+                  kind: "container"
+                  id: "pi_keyboard_layout_choices"
+                  visible_when: "capabilities.target_pi ?? false"
+                  layout:
+                    direction: "row"
+                    wrap: true
+                    gap: 4
+                    shrink: 0
+                  children:
+                    -
+                      kind: "text"
+                      id: "pi_keyboard_layout_status"
+                      text: "Keyboard layout"
+                      bindings:
+                        text: 'concat("Keyboard layout · ", (live.pi_keyboard.layout ?? "us") == "fr" ? "French" : "US")'
+                      layout:
+                        height: "auto"
+                        basis:
+                          percent: 100
+                        shrink: 0
+                    -
+                      kind: "button"
+                      id: "pi_keyboard_layout_us"
+                      text: "US"
+                      a11y:
+                        label: "Keyboard layout · US"
+                      extensions:
+                        smoothie-control:focus-context: "pi_keyboard_layout_status"
+                      enabled_when: '(live.pi_keyboard.type ?? "ready") != "saving" && (live.pi_keyboard.layout ?? "us") != "us"'
+                      layout:
+                        height: 40
+                        grow: 1
+                        basis: 0
+                        min_width: 40
+                      style:
+                        background: "raised"
+                        foreground: "foreground"
+                        text_role: "button"
+                      events:
+                        activate:
+                          -
+                            kind: "set_setting"
+                            key: "pi_keyboard.layout"
+                            value: "us"
+                    -
+                      kind: "button"
+                      id: "pi_keyboard_layout_fr"
+                      text: "French"
+                      a11y:
+                        label: "Keyboard layout · French"
+                      extensions:
+                        smoothie-control:focus-context: "pi_keyboard_layout_status"
+                      enabled_when: '(live.pi_keyboard.type ?? "ready") != "saving" && (live.pi_keyboard.layout ?? "us") != "fr"'
+                      layout:
+                        height: 40
+                        grow: 1
+                        basis: 0
+                        min_width: 40
+                      style:
+                        background: "raised"
+                        foreground: "foreground"
+                        text_role: "button"
+                      events:
+                        activate:
+                          -
+                            kind: "set_setting"
+                            key: "pi_keyboard.layout"
+                            value: "fr"
+                    -
+                      kind: "text"
+                      id: "pi_keyboard_layout_message"
+                      text: ""
+                      visible_when: '(live.pi_keyboard.message ?? "") != ""'
+                      bindings:
+                        text: 'live.pi_keyboard.message ?? ""'
+                      wrap: "word"
+                      layout:
+                        height: "auto"
+                        basis:
+                          percent: 100
+                        shrink: 0
+                -
+                  kind: "container"
+                  id: "input_keyboard_choices"
+                  children:
+                    -
+                      kind: "text"
+                      id: "input_keyboard_status"
+                      text: "Keyboard"
+                      wrap: "word"
+                      bindings:
+                        text: >-
+                          concat("Keyboard · ", (settings.inputs.keyboard ??
+                          "auto") == "auto" ? ((capabilities.input_keyboard ??
+                          false) ? "Auto · detected" : "Auto · not detected") :
+                          (settings.inputs.keyboard ?? "auto") == "available" ?
+                          "Forced on" : "Forced off")
+                      layout:
+                        height: "auto"
+                        basis:
+                          percent: 100
+                        shrink: 0
+                    -
+                      kind: "button"
+                      text: "Auto"
+                      id: "input_keyboard"
+                      a11y:
+                        label: "Keyboard · Auto"
+                      extensions:
+                        smoothie-control:focus-context: "input_keyboard_status"
+                      enabled_when: "(settings.inputs.keyboard ?? \"auto\") != \"auto\""
+                      layout:
+                        height: 40
+                        grow: 1
+                        basis: 0
+                        min_width: 40
+                      style:
+                        background: "raised"
+                        foreground: "foreground"
+                        text_role: "button"
+                      events:
+                        activate:
+                          -
+                            kind: "set_setting"
+                            key: "inputs.keyboard"
+                            value: "auto"
+                    -
+                      kind: "button"
+                      text: "On"
+                      id: "input_keyboard_available"
+                      a11y:
+                        label: "Keyboard · On"
+                      extensions:
+                        smoothie-control:focus-context: "input_keyboard_status"
+                      enabled_when: "(settings.inputs.keyboard ?? \"auto\") != \"available\""
+                      layout:
+                        height: 40
+                        grow: 1
+                        basis: 0
+                        min_width: 40
+                      style:
+                        background: "raised"
+                        foreground: "foreground"
+                        text_role: "button"
+                      events:
+                        activate:
+                          -
+                            kind: "set_setting"
+                            key: "inputs.keyboard"
+                            value: "available"
+                    -
+                      kind: "button"
+                      text: "Off"
+                      id: "input_keyboard_unavailable"
+                      a11y:
+                        label: "Keyboard · Off"
+                      extensions:
+                        smoothie-control:focus-context: "input_keyboard_status"
+                      enabled_when: "(settings.inputs.keyboard ?? \"auto\") != \"unavailable\""
+                      layout:
+                        height: 40
+                        grow: 1
+                        basis: 0
+                        min_width: 40
+                      style:
+                        background: "raised"
+                        foreground: "foreground"
+                        text_role: "button"
+                      events:
+                        activate:
+                          -
+                            kind: "set_setting"
+                            key: "inputs.keyboard"
+                            value: "unavailable"
+                  layout:
+                    direction: "row"
+                    wrap: true
+                    gap: 4
+                    shrink: 0
+                -
+                  kind: "container"
+                  id: "input_touch_choices"
+                  children:
+                    -
+                      kind: "text"
+                      id: "input_touch_status"
+                      text: "Touchscreen"
+                      wrap: "word"
+                      bindings:
+                        text: >-
+                          concat("Touchscreen · ", (settings.inputs.touch ??
+                          "auto") == "auto" ? ((capabilities.input_touch ??
+                          false) ? "Auto · detected" : "Auto · not detected") :
+                          (settings.inputs.touch ?? "auto") == "available" ?
+                          "Forced on" : "Forced off")
+                      layout:
+                        height: "auto"
+                        basis:
+                          percent: 100
+                        shrink: 0
+                    -
+                      kind: "text"
+                      id: "pi_touch_reconnect_message"
+                      text: ""
+                      visible_when: '(capabilities.target_pi ?? false) && (live.pi_touch.message ?? "") != ""'
+                      bindings:
+                        text: 'live.pi_touch.message ?? ""'
+                      wrap: "word"
+                      layout:
+                        height: "auto"
+                        basis:
+                          percent: 100
+                        shrink: 0
+                    -
+                      kind: "text"
+                      id: "pi_touch_device"
+                      text: ""
+                      visible_when: '(capabilities.target_pi ?? false) && (live.pi_touch.device ?? "") != ""'
+                      bindings:
+                        text: 'concat("Connected · ", live.pi_touch.device ?? "")'
+                      wrap: "word"
+                      layout:
+                        height: "auto"
+                        basis:
+                          percent: 100
+                        shrink: 0
+                    -
+                      kind: "button"
+                      id: "pi_touch_scan"
+                      text: "Find touchscreens"
+                      visible_when: "capabilities.target_pi ?? false"
+                      enabled_when: '!(live.pi_touch.scanning ?? false) && !(live.pi_touch.saving ?? false)'
+                      layout:
+                        height: 40
+                        basis:
+                          percent: 100
+                        shrink: 0
+                      style:
+                        background: "raised"
+                        foreground: "foreground"
+                        text_role: "button"
+                      events:
+                        activate:
+                          -
+                            kind: "set_setting"
+                            key: "pi_touch.scan"
+                            value: true
+                    -
+                      kind: "button"
+                      id: "pi_touch_select"
+                      text: "Touchscreen"
+                      wrap: "char"
+                      max_lines: 4
+                      bindings:
+                        text: '$item.label'
+                      visible_when: "capabilities.target_pi ?? false"
+                      enabled_when: '($item.available ?? false) && !(live.pi_touch.scanning ?? false) && !(live.pi_touch.saving ?? false)'
+                      repeat:
+                        items: "live.pi_touch.candidates"
+                        max: 32
+                      layout:
+                        height: 80
+                        basis:
+                          percent: 100
+                        shrink: 0
+                      style:
+                        background: "raised"
+                        foreground: "foreground"
+                        text_role: "button"
+                      events:
+                        activate:
+                          -
+                            kind: "set_setting"
+                            key: "pi_touch.select"
+                            value: "$number"
+                    -
+                      kind: "button"
+                      id: "pi_touch_remember"
+                      text: "Remember touchscreen"
+                      visible_when: "capabilities.target_pi ?? false"
+                      enabled_when: '(live.pi_touch.can_save ?? false) && !(live.pi_touch.saving ?? false)'
+                      a11y:
+                        label: "Remember this touchscreen"
+                      layout:
+                        height: 40
+                        basis:
+                          percent: 100
+                        shrink: 0
+                      style:
+                        background: "raised"
+                        foreground: "foreground"
+                        text_role: "button"
+                      events:
+                        activate:
+                          -
+                            kind: "set_setting"
+                            key: "pi_touch.remember"
+                            value: true
+                    -
+                      kind: "button"
+                      text: "Auto"
+                      id: "input_touch"
+                      a11y:
+                        label: "Touchscreen · Auto"
+                      extensions:
+                        smoothie-control:focus-context: "input_touch_status"
+                      enabled_when: "(settings.inputs.touch ?? \"auto\") != \"auto\""
+                      layout:
+                        height: 40
+                        grow: 1
+                        basis: 0
+                        min_width: 40
+                      style:
+                        background: "raised"
+                        foreground: "foreground"
+                        text_role: "button"
+                      events:
+                        activate:
+                          -
+                            kind: "set_setting"
+                            key: "inputs.touch"
+                            value: "auto"
+                    -
+                      kind: "button"
+                      text: "On"
+                      id: "input_touch_available"
+                      a11y:
+                        label: "Touchscreen · On"
+                      extensions:
+                        smoothie-control:focus-context: "input_touch_status"
+                      enabled_when: "(settings.inputs.touch ?? \"auto\") != \"available\""
+                      layout:
+                        height: 40
+                        grow: 1
+                        basis: 0
+                        min_width: 40
+                      style:
+                        background: "raised"
+                        foreground: "foreground"
+                        text_role: "button"
+                      events:
+                        activate:
+                          -
+                            kind: "set_setting"
+                            key: "inputs.touch"
+                            value: "available"
+                    -
+                      kind: "button"
+                      text: "Off"
+                      id: "input_touch_unavailable"
+                      a11y:
+                        label: "Touchscreen · Off"
+                      extensions:
+                        smoothie-control:focus-context: "input_touch_status"
+                      enabled_when: "(settings.inputs.touch ?? \"auto\") != \"unavailable\""
+                      layout:
+                        height: 40
+                        grow: 1
+                        basis: 0
+                        min_width: 40
+                      style:
+                        background: "raised"
+                        foreground: "foreground"
+                        text_role: "button"
+                      events:
+                        activate:
+                          -
+                            kind: "set_setting"
+                            key: "inputs.touch"
+                            value: "unavailable"
+                  layout:
+                    direction: "row"
+                    wrap: true
+                    gap: 4
+                    shrink: 0
+                -
+                  kind: "container"
+                  id: "input_pointer_choices"
+                  children:
+                    -
+                      kind: "text"
+                      id: "input_pointer_status"
+                      text: "Mouse or trackpad"
+                      wrap: "word"
+                      bindings:
+                        text: >-
+                          concat("Mouse or trackpad · ",
+                          (settings.inputs.pointer ?? "auto") == "auto" ?
+                          ((capabilities.input_pointer ?? false) ? "Auto ·
+                          detected" : "Auto · not detected") :
+                          (settings.inputs.pointer ?? "auto") == "available" ?
+                          "Forced on" : "Forced off")
+                      layout:
+                        height: "auto"
+                        basis:
+                          percent: 100
+                        shrink: 0
+                    -
+                      kind: "button"
+                      text: "Auto"
+                      id: "input_pointer"
+                      a11y:
+                        label: "Mouse or trackpad · Auto"
+                      extensions:
+                        smoothie-control:focus-context: "input_pointer_status"
+                      enabled_when: "(settings.inputs.pointer ?? \"auto\") != \"auto\""
+                      layout:
+                        height: 40
+                        grow: 1
+                        basis: 0
+                        min_width: 40
+                      style:
+                        background: "raised"
+                        foreground: "foreground"
+                        text_role: "button"
+                      events:
+                        activate:
+                          -
+                            kind: "set_setting"
+                            key: "inputs.pointer"
+                            value: "auto"
+                    -
+                      kind: "button"
+                      text: "On"
+                      id: "input_pointer_available"
+                      a11y:
+                        label: "Mouse or trackpad · On"
+                      extensions:
+                        smoothie-control:focus-context: "input_pointer_status"
+                      enabled_when: "(settings.inputs.pointer ?? \"auto\") != \"available\""
+                      layout:
+                        height: 40
+                        grow: 1
+                        basis: 0
+                        min_width: 40
+                      style:
+                        background: "raised"
+                        foreground: "foreground"
+                        text_role: "button"
+                      events:
+                        activate:
+                          -
+                            kind: "set_setting"
+                            key: "inputs.pointer"
+                            value: "available"
+                    -
+                      kind: "button"
+                      text: "Off"
+                      id: "input_pointer_unavailable"
+                      a11y:
+                        label: "Mouse or trackpad · Off"
+                      extensions:
+                        smoothie-control:focus-context: "input_pointer_status"
+                      enabled_when: "(settings.inputs.pointer ?? \"auto\") != \"unavailable\""
+                      layout:
+                        height: 40
+                        grow: 1
+                        basis: 0
+                        min_width: 40
+                      style:
+                        background: "raised"
+                        foreground: "foreground"
+                        text_role: "button"
+                      events:
+                        activate:
+                          -
+                            kind: "set_setting"
+                            key: "inputs.pointer"
+                            value: "unavailable"
+                  layout:
+                    direction: "row"
+                    wrap: true
+                    gap: 4
+                    shrink: 0
+                -
+                  kind: "container"
+                  id: "input_buttons_choices"
+                  children:
+                    -
+                      kind: "text"
+                      id: "input_buttons_status"
+                      text: "Physical buttons"
+                      wrap: "word"
+                      bindings:
+                        text: >-
+                          concat("Physical buttons · ", (settings.inputs.buttons
+                          ?? "auto") == "auto" ? ((capabilities.input_buttons ??
+                          false) ? "Auto · detected" : "Auto · not detected") :
+                          (settings.inputs.buttons ?? "auto") == "available" ?
+                          "Forced on" : "Forced off")
+                      layout:
+                        height: "auto"
+                        basis:
+                          percent: 100
+                        shrink: 0
+                    -
+                      kind: "button"
+                      text: "Auto"
+                      id: "input_buttons"
+                      a11y:
+                        label: "Physical buttons · Auto"
+                      extensions:
+                        smoothie-control:focus-context: "input_buttons_status"
+                      enabled_when: "(settings.inputs.buttons ?? \"auto\") != \"auto\""
+                      layout:
+                        height: 40
+                        grow: 1
+                        basis: 0
+                        min_width: 40
+                      style:
+                        background: "raised"
+                        foreground: "foreground"
+                        text_role: "button"
+                      events:
+                        activate:
+                          -
+                            kind: "set_setting"
+                            key: "inputs.buttons"
+                            value: "auto"
+                    -
+                      kind: "button"
+                      text: "On"
+                      id: "input_buttons_available"
+                      a11y:
+                        label: "Physical buttons · On"
+                      extensions:
+                        smoothie-control:focus-context: "input_buttons_status"
+                      enabled_when: "(settings.inputs.buttons ?? \"auto\") != \"available\""
+                      layout:
+                        height: 40
+                        grow: 1
+                        basis: 0
+                        min_width: 40
+                      style:
+                        background: "raised"
+                        foreground: "foreground"
+                        text_role: "button"
+                      events:
+                        activate:
+                          -
+                            kind: "set_setting"
+                            key: "inputs.buttons"
+                            value: "available"
+                    -
+                      kind: "button"
+                      text: "Off"
+                      id: "input_buttons_unavailable"
+                      a11y:
+                        label: "Physical buttons · Off"
+                      extensions:
+                        smoothie-control:focus-context: "input_buttons_status"
+                      enabled_when: "(settings.inputs.buttons ?? \"auto\") != \"unavailable\""
+                      layout:
+                        height: 40
+                        grow: 1
+                        basis: 0
+                        min_width: 40
+                      style:
+                        background: "raised"
+                        foreground: "foreground"
+                        text_role: "button"
+                      events:
+                        activate:
+                          -
+                            kind: "set_setting"
+                            key: "inputs.buttons"
+                            value: "unavailable"
+                  layout:
+                    direction: "row"
+                    wrap: true
+                    gap: 4
+                    shrink: 0
+                -
+                  kind: "container"
+                  id: "input_encoder_choices"
+                  children:
+                    -
+                      kind: "text"
+                      id: "input_encoder_status"
+                      text: "Rotary encoder"
+                      wrap: "word"
+                      bindings:
+                        text: >-
+                          concat("Rotary encoder · ", (settings.inputs.encoder
+                          ?? "auto") == "auto" ? ((capabilities.input_encoder ??
+                          false) ? "Auto · detected" : "Auto · not detected") :
+                          (settings.inputs.encoder ?? "auto") == "available" ?
+                          "Forced on" : "Forced off")
+                      layout:
+                        height: "auto"
+                        basis:
+                          percent: 100
+                        shrink: 0
+                    -
+                      kind: "button"
+                      text: "Auto"
+                      id: "input_encoder"
+                      a11y:
+                        label: "Rotary encoder · Auto"
+                      extensions:
+                        smoothie-control:focus-context: "input_encoder_status"
+                      enabled_when: "(settings.inputs.encoder ?? \"auto\") != \"auto\""
+                      layout:
+                        height: 40
+                        grow: 1
+                        basis: 0
+                        min_width: 40
+                      style:
+                        background: "raised"
+                        foreground: "foreground"
+                        text_role: "button"
+                      events:
+                        activate:
+                          -
+                            kind: "set_setting"
+                            key: "inputs.encoder"
+                            value: "auto"
+                    -
+                      kind: "button"
+                      text: "On"
+                      id: "input_encoder_available"
+                      a11y:
+                        label: "Rotary encoder · On"
+                      extensions:
+                        smoothie-control:focus-context: "input_encoder_status"
+                      enabled_when: "(settings.inputs.encoder ?? \"auto\") != \"available\""
+                      layout:
+                        height: 40
+                        grow: 1
+                        basis: 0
+                        min_width: 40
+                      style:
+                        background: "raised"
+                        foreground: "foreground"
+                        text_role: "button"
+                      events:
+                        activate:
+                          -
+                            kind: "set_setting"
+                            key: "inputs.encoder"
+                            value: "available"
+                    -
+                      kind: "button"
+                      text: "Off"
+                      id: "input_encoder_unavailable"
+                      a11y:
+                        label: "Rotary encoder · Off"
+                      extensions:
+                        smoothie-control:focus-context: "input_encoder_status"
+                      enabled_when: "(settings.inputs.encoder ?? \"auto\") != \"unavailable\""
+                      layout:
+                        height: 40
+                        grow: 1
+                        basis: 0
+                        min_width: 40
+                      style:
+                        background: "raised"
+                        foreground: "foreground"
+                        text_role: "button"
+                      events:
+                        activate:
+                          -
+                            kind: "set_setting"
+                            key: "inputs.encoder"
+                            value: "unavailable"
+                  layout:
+                    direction: "row"
+                    wrap: true
+                    gap: 4
+                    shrink: 0
+                -
+                  kind: "container"
+                  id: "input_joystick_choices"
+                  children:
+                    -
+                      kind: "text"
+                      id: "input_joystick_status"
+                      text: "Joystick"
+                      wrap: "word"
+                      bindings:
+                        text: >-
+                          concat("Joystick · ", (settings.inputs.joystick ??
+                          "auto") == "auto" ? ((capabilities.input_joystick ??
+                          false) ? "Auto · detected" : "Auto · not detected") :
+                          (settings.inputs.joystick ?? "auto") == "available" ?
+                          "Forced on" : "Forced off")
+                      layout:
+                        height: "auto"
+                        basis:
+                          percent: 100
+                        shrink: 0
+                    -
+                      kind: "button"
+                      text: "Auto"
+                      id: "input_joystick"
+                      a11y:
+                        label: "Joystick · Auto"
+                      extensions:
+                        smoothie-control:focus-context: "input_joystick_status"
+                      enabled_when: "(settings.inputs.joystick ?? \"auto\") != \"auto\""
+                      layout:
+                        height: 40
+                        grow: 1
+                        basis: 0
+                        min_width: 40
+                      style:
+                        background: "raised"
+                        foreground: "foreground"
+                        text_role: "button"
+                      events:
+                        activate:
+                          -
+                            kind: "set_setting"
+                            key: "inputs.joystick"
+                            value: "auto"
+                    -
+                      kind: "button"
+                      text: "On"
+                      id: "input_joystick_available"
+                      a11y:
+                        label: "Joystick · On"
+                      extensions:
+                        smoothie-control:focus-context: "input_joystick_status"
+                      enabled_when: "(settings.inputs.joystick ?? \"auto\") != \"available\""
+                      layout:
+                        height: 40
+                        grow: 1
+                        basis: 0
+                        min_width: 40
+                      style:
+                        background: "raised"
+                        foreground: "foreground"
+                        text_role: "button"
+                      events:
+                        activate:
+                          -
+                            kind: "set_setting"
+                            key: "inputs.joystick"
+                            value: "available"
+                    -
+                      kind: "button"
+                      text: "Off"
+                      id: "input_joystick_unavailable"
+                      a11y:
+                        label: "Joystick · Off"
+                      extensions:
+                        smoothie-control:focus-context: "input_joystick_status"
+                      enabled_when: "(settings.inputs.joystick ?? \"auto\") != \"unavailable\""
+                      layout:
+                        height: 40
+                        grow: 1
+                        basis: 0
+                        min_width: 40
+                      style:
+                        background: "raised"
+                        foreground: "foreground"
+                        text_role: "button"
+                      events:
+                        activate:
+                          -
+                            kind: "set_setting"
+                            key: "inputs.joystick"
+                            value: "unavailable"
+                  layout:
+                    direction: "row"
+                    wrap: true
+                    gap: 4
+                    shrink: 0
+                -
+                  kind: "container"
+                  id: "input_gamepad_choices"
+                  children:
+                    -
+                      kind: "text"
+                      id: "input_gamepad_status"
+                      text: "Gamepad"
+                      wrap: "word"
+                      bindings:
+                        text: >-
+                          concat("Gamepad · ", (settings.inputs.gamepad ??
+                          "auto") == "auto" ? ((capabilities.input_gamepad ??
+                          false) ? "Auto · detected" : "Auto · not detected") :
+                          (settings.inputs.gamepad ?? "auto") == "available" ?
+                          "Forced on" : "Forced off")
+                      layout:
+                        height: "auto"
+                        basis:
+                          percent: 100
+                        shrink: 0
+                    -
+                      kind: "button"
+                      text: "Auto"
+                      id: "input_gamepad"
+                      a11y:
+                        label: "Gamepad · Auto"
+                      extensions:
+                        smoothie-control:focus-context: "input_gamepad_status"
+                      enabled_when: "(settings.inputs.gamepad ?? \"auto\") != \"auto\""
+                      layout:
+                        height: 40
+                        grow: 1
+                        basis: 0
+                        min_width: 40
+                      style:
+                        background: "raised"
+                        foreground: "foreground"
+                        text_role: "button"
+                      events:
+                        activate:
+                          -
+                            kind: "set_setting"
+                            key: "inputs.gamepad"
+                            value: "auto"
+                    -
+                      kind: "button"
+                      text: "On"
+                      id: "input_gamepad_available"
+                      a11y:
+                        label: "Gamepad · On"
+                      extensions:
+                        smoothie-control:focus-context: "input_gamepad_status"
+                      enabled_when: "(settings.inputs.gamepad ?? \"auto\") != \"available\""
+                      layout:
+                        height: 40
+                        grow: 1
+                        basis: 0
+                        min_width: 40
+                      style:
+                        background: "raised"
+                        foreground: "foreground"
+                        text_role: "button"
+                      events:
+                        activate:
+                          -
+                            kind: "set_setting"
+                            key: "inputs.gamepad"
+                            value: "available"
+                    -
+                      kind: "button"
+                      text: "Off"
+                      id: "input_gamepad_unavailable"
+                      a11y:
+                        label: "Gamepad · Off"
+                      extensions:
+                        smoothie-control:focus-context: "input_gamepad_status"
+                      enabled_when: "(settings.inputs.gamepad ?? \"auto\") != \"unavailable\""
+                      layout:
+                        height: 40
+                        grow: 1
+                        basis: 0
+                        min_width: 40
+                      style:
+                        background: "raised"
+                        foreground: "foreground"
+                        text_role: "button"
+                      events:
+                        activate:
+                          -
+                            kind: "set_setting"
+                            key: "inputs.gamepad"
+                            value: "unavailable"
+                  layout:
+                    direction: "row"
+                    wrap: true
+                    gap: 4
+                    shrink: 0
+          layout:
+            direction: "column"
+            grow: 1
+            basis: 0
+            min_width: 0
+            gap: 4
+            height:
+              percent: 100
+        -
+          kind: "container"
+          id: "shared_footer"
+          children:
+            -
+              kind: "button"
+              id: "shared_back"
+              text: "Back"
+              asset: "shared/device-v1/responsive/icons/arrow-left.png"
+              layout:
+                grow: 1
+                basis: 0
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              icon_stack: true
+              extensions:
+                smoothie:button-fit: "fixed"
+            -
+              kind: "button"
+              id: "shared_stop"
+              text: "Stop"
+              asset: "shared/device-v1/responsive/icons/player-stop.png"
+              layout:
+                grow: 1
+                basis: 0
+                shrink: 0
+              style:
+                background: "danger_surface"
+                foreground: "error"
+                text_role: "button"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "stop.yaml"
+                    mode: "push"
+              icon_stack: true
+              extensions:
+                smoothie:button-fit: "fixed"
+          layout:
+            direction: "column"
+            gap: 6
+            shrink: 0
+            width: 72
+          style:
+            background: "transparent"
+extensions:
+  smoothie:button-fit: "page"
+  smoothie-control:short-display-rail:
+    home: "home.yaml"
+    icons: "shared/device-v1/responsive/icons/"
+    machine_status: false

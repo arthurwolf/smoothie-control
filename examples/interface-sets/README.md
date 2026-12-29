@@ -4,23 +4,23 @@ Eleven authored YAML packages with a shared device-screen library sit alongside 
 
 | Package directory | Screens | Navigation |
 |---|---:|---|
-| `universal` | 58 | Touch task tiles; all detected manufacturing roles can appear together |
-| `printer` | 39 | Print, prepare, thermal controls, filament and active-print adjustments |
-| `cnc` | 37 | Position / setup / jog / automatic programs / tools / diagnostics |
-| `plotter` | 38 | Media → pen/origin → drawing → active plot |
-| `laser` | 38 | Material/enclosure → focus/origin → artwork → active job |
-| `lathe` | 38 | X/Z manual setup, programs, tools and spindle |
-| `marlin` | 41 | Info → Main → Motion / Temperature / Tune / Configuration → Advanced |
-| `smoothie-glcd` | 41 | Watch → Main → Play / Jog increment → axis / Prepare / Custom / Configure / Probe |
-| `prusa` | 40 | Print / Preheat / Filament / Control / Settings / Info; extended controls |
-| `universal-small` | 79 | Single-column focus navigation with explicit Back and micro-height variants. Holds only small-display size classes: every round display and any rectangle narrower than 600 or shorter than 400 pixels |
-| `universal-large` | 79 | Wide task workspace with sidebar; responsive machine-specific homes. Holds only large-display size classes: rectangles at least 600 wide and 400 tall |
+| `universal` | 50 | Touch task tiles; all detected manufacturing roles can appear together |
+| `printer` | 17 | Print, prepare, thermal controls, filament and active-print adjustments |
+| `cnc` | 22 | Position / setup / jog / automatic programs / tools / diagnostics |
+| `plotter` | 23 | Media → pen/origin → drawing → active plot |
+| `laser` | 27 | Material/enclosure → focus/origin → artwork → active job |
+| `lathe` | 33 | X/Z manual setup, programs, tools and spindle |
+| `marlin` | 16 | Info → Main → Motion / Temperature / Tune / Configuration → Advanced |
+| `smoothie-glcd` | 17 | Watch → Main → Play / Jog increment → axis / Prepare / Custom / Configure / Probe |
+| `prusa` | 15 | Print / Preheat / Filament / Control / Settings / Info; extended controls |
+| `universal-small` | 90 | Single-column focus navigation with explicit Back and micro-height variants. Holds only small-display size classes: every round display and any rectangle narrower than 600 or shorter than 400 pixels |
+| `universal-large` | 89 | Wide task workspace with sidebar; responsive machine-specific homes. Holds only large-display size classes: rectangles at least 600 wide and 400 tall |
 
-Total: **423 machine-specific screens**, plus the shared screens under `examples/shared-screens/`, stored once. A named set holds only the pages its machine can use (a lathe set has no extruder, flow or laser pages); the three universal sets keep every machine's pages. A few forwarding files remain where another screen still links to an old page name; they are not counted as screens. The packages are not vendor firmware, pixel reproductions, or claims of vendor feature parity.
+Inventory includes **399 family screens**, **449 forwarding files** and **212 shared screens**. Forwarding files preserve links to moved or parameterized screens. Counts describe authored content only. These interfaces are independent designs, without claims of vendor firmware compatibility or feature parity.
 
 The redesign adds grouped live observations, labelled static machine schematics, preparation and recovery routes, focused fine/coarse motion, numeric override/output editors, coordinate/tool selection and process-specific running monitors. Screen count describes authored coverage, not proven visual quality.
 
-Universal pages select machine-specific roots through `variants[].when`. Links and controls that a set can never show are not generated; in the universal sets, incoming links and direct page access share one availability rule. Descriptive cards disappear together; direct graph navigation to an unavailable page shows a configuration explanation. Bed-only machines retain thermal access, and absent-axis controls are hidden. Browser **Machine & peripherals** presets and individual flags preview these configurations temporarily; simulated profiles deny panel machine requests. Reset restores detected flags. See [redesign contracts and limits](../../docs/implementation/interface-redesign.md).
+Universal pages select machine-specific roots through `variants[].when`. Omit links and controls that a set can never show; in the universal sets, incoming links and direct page access share one availability rule. Descriptive cards disappear together; direct graph navigation to an unavailable page shows a configuration explanation. Bed-only machines retain thermal access, and absent-axis controls are hidden. Browser **Machine & peripherals** presets and individual flags preview these configurations temporarily; simulated profiles deny panel machine requests. Reset restores detected flags. See [redesign contracts and limits](../../docs/implementation/interface-redesign.md).
 
 ## Loading a package
 
@@ -43,6 +43,7 @@ Detected modules are descriptions, not permission grants. Heater/fan/spindle act
 - Bounded axis jogs at 0.01/0.1/1/10 mm; conservative fixed feed rates; individual-axis homing.
 - G54–G59 selection, separate confirmed work-origin zeroing, tool selection, feed/speed/flow overrides and small Z babysteps and a committed M206 Z home-offset field (effective after homing, not persisted by this interface).
 - Mapped heater/fan/spindle presets, alarm/sensor/axis observations, configuration provenance and session-local jog defaults.
+- Probe-cycle review and discard controls. Execution depends on the controller and host permissions.
 - Authorized manual console input without supplied command recipes.
 - Explicit Back and software Stop routes; scrollable task areas, compact-width and micro-height variants, and a large workspace layout.
 
@@ -50,11 +51,11 @@ The machine service retains its limits and authorization checks. Software Stop i
 
 ## Deliberately unavailable operations
 
-These operations have no control, because the interface never sends guessed G-code: filament loading/unloading without extruder policy, mesh leveling/probing cycles, tool-table writes, conversational turning, synchronized threading, pen servo/switch control, crop-mark alignment, laser test fire, automatic focus/framing, arbitrary legacy custom macros, alarm reset and configuration/EEPROM writes. These are distinct machine-service features, not buttons that can safely be filled in with a guessed string.
+These operations have no control, because the interface never sends guessed G-code: filament loading/unloading without extruder policy, mesh leveling, tool-table writes, conversational turning, synchronized threading, pen servo/switch control, crop-mark alignment, laser test fire, automatic focus/framing, arbitrary legacy custom macros, alarm reset and configuration/EEPROM writes. These are distinct machine-service features, not buttons that can safely be filled in with a guessed string.
 
 ## Research basis
 
-Read `docs/research/panel-research/comparative-synthesis.md` from the project root. The local viewer corpus contains 81 mapped interface graphs; its synthesis distinguishes complete, partial and blocked coverage. `research-index.json` records all graph source files and their authoring-time hashes/counts; the generator reads every mapped graph, screen/transition evidence and source list. It is an authoring provenance index, not a verification receipt.
+The historical `research-index.json` lists the original evidence records and their hashes. To inspect an updated private corpus separately, use `tools/index_panel_research.py` with a new output file. Screen editing and compilation never update this index.
 
 The family source IDs are listed in `catalogue.json`, resolving to `docs/research/panel-research/data/<id>.json`, with precise original citations retained there. Principal influences:
 
@@ -69,6 +70,10 @@ The source corpus is mostly partial and includes explicitly inferred transitions
 
 ## Authoring
 
-`python3 examples/interface-sets/generate.py` writes the authored packages, shared device library, manifests, catalogue and research index. It does not compile, validate, test, start a server, connect to a machine or execute downloaded code. Edit `generate.py` to change common content or family structure, then regenerate; editing generated YAML directly is supported by the format but regeneration replaces those generated files. The manifest hashes are calculated from the exact bytes written, not an acceptance result.
+From the repository root, run `python3 tools/screen_inventory.py` with PyYAML installed to check membership, component use and counts. Pass `--update-counts` after adding or removing screens to update this table and the catalogue. This command never writes YAML.
+
+Run `python3 tools/screen_inventory.py --components` to find working examples before adding a control. Each component record lists its source pages, the families that package them and pages where the control appears only in size or state variants. A shared page counts once even when several families include it. The report excludes forwarding placeholders and the standalone demo. These counts describe saved layouts, including conditional controls that may be hidden at runtime.
+
+Edit each screen and its size variants directly in YAML. Follow a route alias to its shared page when the change applies to every caller. Replace the alias with a local screen when only one interface should change. The old generators are historical and must never be run.
 
 Forward links push onto the interpreter navigation stack; the Back control and physical Back return through that stack. There is no fake Home reset on deeper screens. Crosslinks share the existing bounded navigation-depth limit; use Back to return rather than repeatedly opening the same task.

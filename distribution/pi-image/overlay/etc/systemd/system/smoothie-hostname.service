@@ -1,0 +1,11 @@
+[Unit]
+Description=Restore the Smoothie Control panel hostname
+Requires=data.mount
+After=data.mount
+Before=NetworkManager.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+TimeoutStartSec=15s
+ExecStart=/usr/libexec/smoothie-pi-hostname --restore

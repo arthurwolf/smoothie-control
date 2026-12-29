@@ -8,6 +8,14 @@ namespace smoothie_control::platform {
 bool PackReadAhead::want(ContentRoot root, const std::string& target, const std::string& source,
                          const std::vector<std::string>& links) {
     std::lock_guard<std::mutex> lock(mutex_);
+    if (root != history_root_ || target != history_target_) {
+        history_root_ = root;
+        history_target_ = target;
+        last_source_.clear();
+        transitions_.clear();
+        consecutive_returns_ = 0;
+        ++epoch_;
+    }
     if (!last_source_.empty() && last_source_ != source) {
         const bool returning = !transitions_.empty() && transitions_.back().first == source;
         consecutive_returns_ = returning ? std::min(3u, consecutive_returns_ + 1) : 0;
@@ -69,7 +77,7 @@ bool PackReadAhead::fill_one(const ContentStore& store) {
     }
     const uint64_t generation = store.generation(pack.root);
     std::vector<uint8_t> bytes;
-    const bool ok = store.read(pack, budget, bytes).ok();
+    const bool ok = budget && store.read(pack, budget, bytes).ok();
     std::lock_guard<std::mutex> lock(mutex_);
     const auto entry = std::find_if(entries_.begin(), entries_.end(), [&](const Entry& e) { return e.pack == pack && !e.read; });
     if (entry == entries_.end() || epoch != epoch_) {
@@ -100,11 +108,20 @@ bool PackReadAhead::take(const ContentPath& pack, uint64_t generation, std::vect
     return true;
 }
 
-void PackReadAhead::on_change(const ChangeEvent&) {
-    // Any change (a pack written or removed, a source edit that removes its packs, a rename, a volume reset) clears
-    // everything; the next delivered screen wants its links again. Not re-reading here keeps a compile storm, which
-    // writes many packs, from re-reading the same two packs after every write.
+void PackReadAhead::on_change(const ChangeEvent& event) {
     std::lock_guard<std::mutex> lock(mutex_);
+    if (event.path.root != history_root_) return;
+    if (event.kind == ChangeKind::volume_reset) {
+        transitions_.clear();
+        last_source_.clear();
+    }
+    // A background compile of another pack does not affect the bytes
+    // requested here. Source edits can affect dependencies, so stay conservative.
+    if (event.kind == ChangeKind::written && event.origin == ChangeOrigin::compiler &&
+        content_layout::starts_with(event.path.relative, content_layout::kCompiledPrefix) &&
+        content_layout::ends_with(event.path.relative, content_layout::kPackExtension) &&
+        std::none_of(entries_.begin(), entries_.end(),
+                     [&](const Entry& entry) { return entry.pack == event.path; })) return;
     ++epoch_;
     consecutive_returns_ = 0;
     entries_.clear();

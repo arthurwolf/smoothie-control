@@ -11,14 +11,14 @@ mkdir -p engine-output
 # Same numeric rules as the firmware core: no fused multiply-add. No exceptions or RTTI, like check_native.sh.
 # Optimized for size (-Oz with link-time optimization): the module is downloaded by every browser session.
 flags=(-std=c++17 -Oz -flto -Wall -Wextra -Wno-missing-field-initializers -ffp-contract=off -fno-exceptions -fno-rtti
-       -Icontracts/native/include -Inative/core/include -Inative/core/src)
+       -Icontracts/native/include -Inative/core/include -Inative/core/src -Inative/machine/include -Inative/machine/src)
 link=(-sMODULARIZE=1 -sEXPORT_ES6=1 -sSINGLE_FILE=1 -sEXPORT_NAME=create_engine_module -sENVIRONMENT=web,node
       -sALLOW_MEMORY_GROWTH=1 -sSTACK_SIZE=2097152 -sFILESYSTEM=0 -sMALLOC=emmalloc
       -sEXPORTED_FUNCTIONS=_sc_alloc,_sc_free,_sc_invoke,_sc_reply_length -sEXPORTED_RUNTIME_METHODS=HEAPU8,HEAPF64,UTF8ToString)
 # Compile in parallel, boundary sources first so their errors surface before the long core compile; then link.
 objects=engine-output/objects; mkdir -p "$objects"
 # generated_registry.cpp (the embedded component library) is firmware-only; the browser registers its own copy.
-printf '%s\n' native/wasm/src/*.cpp native/core/src/*.cpp | grep -v '^native/core/src/generated_registry.cpp$' |
+printf '%s\n' native/wasm/src/*.cpp native/core/src/*.cpp native/machine/src/*.cpp native/machine/src/protocol/*.cpp | grep -v '^native/core/src/generated_registry.cpp$' |
   xargs -P "$(nproc)" -I{} sh -c 'em++ "$@" -c "{}" -o "'"$objects"'/$(echo {} | tr / _).o"' sh "${flags[@]}"
 em++ "${flags[@]}" "${link[@]}" "$objects"/*.o -o engine-output/engine.mjs
 # Same link without SINGLE_FILE, only to report the plain WebAssembly size (task 9 of the engine plan).

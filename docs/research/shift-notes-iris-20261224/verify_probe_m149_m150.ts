@@ -1,0 +1,62 @@
+import {createHash} from "node:crypto";
+import {COMPONENT_REGISTRY,type MachineSnapshot,type MachineInterfaceProfile,type CoreEffect,type RenderFrame} from "../../../packages/contracts/src/index.ts";
+import {config,Driver,frame,deliver_authored,request_controller_screen} from "../../../packages/core/src/test/runtime_helpers.ts";
+const root=new URL("../../../",import.meta.url);
+const paths=["examples/interface-sets/universal-small/probe.yaml","examples/interface-sets/universal-large/probe.yaml","examples/shared-screens/machine-v1/common/probe.yaml","packages/core/generated/engine.mjs","packages/core/generated/screen_compiler.wasm","packages/core/src/test/runtime_helpers.ts"];
+async function hashes(){const out:Record<string,string>={};for(const p of paths)out[p]=createHash("sha256").update(await Bun.file(new URL(p,root)).bytes()).digest("hex");return out;}
+const before=await hashes();
+const profile:MachineInterfaceProfile={status:"ready",source:"fixture",printer:false,cnc:true,laser:false,plotter:false,lathe:false,extruder:false,heated_bed:false,spindle:false,probe:true,fan:false,hotend_output:"",bed_output:"",fan_output:"",spindle_output:"",hotend_unit:"",bed_unit:"",fan_unit:"",spindle_unit:"rpm",tool_count:0,unmapped_count:0};
+const m=(value:number,unit:string)=>({value,unit,validity:"known" as const,observed_at:1000});
+const snap:MachineSnapshot={session_id:1,connection_state:"connected",machine_state:"Idle",timestamp:1000,capabilities:{"query.status":true,"query.endstops":true},axes:{},configured_axes:{Z:"z"},outputs:{},temperatures:{},alarms:[],job:{state:"idle"},interface_profile:profile,probe:"unknown"};
+const cases=[["universal-small","probe.yaml",240,240,"round"],["universal-small","probe.yaml",256,144,"rect"],["universal-small","probe.yaml",640,172,"rect"],["universal-small","probe.yaml",320,240,"rect"],["universal-small","probe.yaml",360,360,"round"],["universal-large","probe.yaml",800,480,"rect"],["universal-large","probe.yaml",1280,720,"rect"],["cnc","shared/machine-v1/common/probe.yaml",240,240,"round"],["cnc","shared/machine-v1/common/probe.yaml",640,172,"rect"],["cnc","shared/machine-v1/common/probe.yaml",800,480,"rect"]] as const;
+const results:unknown[]=[],errors:unknown[]=[];
+for(const [family,path,width,height,shape] of cases){
+ let d:Driver|undefined;
+ try{
+  d=new Driver({registry:COMPONENT_REGISTRY,controls:"two_button",viewport:{...config().viewport,width,height,shape,orientation:height>width?"portrait":"landscape"}});
+  const driver=d;driver.send({kind:"machine_snapshot",snapshot:snap});let v=frame(await deliver_authored(driver,request_controller_screen(driver,family,path)));
+  let unexpected=0;
+  const update=(effects:readonly CoreEffect[])=>{if(effects.some(e=>e.kind==="render"))v=frame(effects);return effects;};
+  const inert=(effects:readonly CoreEffect[])=>{unexpected+=effects.filter(e=>e.kind==="machine_request"||e.kind==="setting_write"||e.kind==="read_content").length;return update(effects);};
+  const ids=family==="universal-large"?["n22","n23","n24","n26"]:family==="universal-small"&&width===256?["n5","n6","n7","n9"]:["n6","n7","n8","n10"];
+  const readings=()=>ids.slice(0,3).map(id=>{const n=v.nodes.find(n=>n.id===id);return n?{id,text:n.text,clip:n.clip,bounds:n.bounds,visible:n.clip.height>0&&n.clip.width>0}:null});
+  const unknown=readings();
+  inert(driver.send({kind:"machine_snapshot",snapshot:{...snap,probe:"triggered",axes:{z:m(12,"mm")},work_offset:m(2,""),timestamp:1001}}));
+  const known=readings();
+  inert(driver.send({kind:"machine_snapshot",snapshot:{...snap,probe:"open",axes:{z:{...m(12,"mm"),validity:"stale"}},work_offset:{...m(2,""),validity:"stale"},timestamp:1002}}));
+  const stale=readings();
+  const btn=()=>v.nodes.find(n=>n.id===ids[3]);
+  const initial=btn()?.text;
+  inert(driver.send({kind:"input",event:{kind:"focus",node_id:ids[3],source:"keyboard",repeat:false,timestamp:driver.now+1}}));
+  const focused=btn();const focus=focused?.clip;
+  const activated=update(driver.send({kind:"input",event:{kind:"activate",source:"button",repeat:false,timestamp:driver.now+1}}));
+  const requests=activated.filter(e=>e.kind==="machine_request");
+  const pending=btn()?.text;
+  if(requests.length===1)inert(driver.send({kind:"machine_completed",key:requests[0]!.key,delivery_state:"outcome_unknown",result:{ok:false,error:{code:"timeout",message:"Synthetic status timeout",retryable:false}}}));
+  const result=btn()?.text;
+  const retry=()=>update(driver.send({kind:"input",event:{kind:"activate",source:"button",repeat:false,timestamp:driver.now+1}})).filter(e=>e.kind==="machine_request");
+  const second=retry(),secondPending=btn()?.text;
+  if(second.length===1)inert(driver.send({kind:"machine_completed",key:second[0]!.key,delivery_state:"not_sent",result:{ok:false,error:{code:"timeout",message:"Synthetic status not sent",retryable:false}}}));
+  const notSent=btn()?.text;
+  const third=retry(),thirdPending=btn()?.text;
+  if(third.length===1)inert(driver.send({kind:"machine_completed",key:third[0]!.key,delivery_state:"acknowledged",result:{ok:true,value:null}}));
+  const acknowledged=btn()?.text;
+  inert(driver.send({kind:"machine_snapshot",snapshot:{...snap,probe:"open",timestamp:1003}}));
+  const newSample=btn()?.text;
+  const again=retry();
+  const againPending=btn()?.text;
+  if(again.length===1)inert(driver.send({kind:"machine_completed",key:again[0]!.key,delivery_state:"acknowledged",result:{ok:true,value:null}}));
+  inert(driver.send({kind:"machine_snapshot",snapshot:{...snap,session_id:2,timestamp:1004}}));
+  const newSession=btn()?.text;
+  const late=retry();
+  const latePending=btn()?.text;
+  inert(driver.send({kind:"machine_snapshot",snapshot:{...snap,session_id:3,timestamp:1005}}));
+  if(late.length===1)inert(driver.send({kind:"machine_completed",key:late[0]!.key,delivery_state:"acknowledged",result:{ok:true,value:null}}));
+  const lateAfterReplacement=btn()?.text;
+  const named=unknown[0]?.text==="Probe signal unavailable"&&unknown[1]?.text==="Reported Z unavailable"&&unknown[2]?.text==="Active system: Unavailable";
+  const valueCorrect=known[0]?.text==="Probe triggered"&&known[1]?.text==="Reported Z: 12 mm"&&known[2]?.text==="Active system: G55";
+  const staleCorrect=stale[0]?.text==="Probe open"&&stale[1]?.text==="Reported Z unavailable"&&stale[2]?.text==="Active system: Unavailable";
+  results.push({family,path,width,height,shape,unknown,known,stale,named,valueCorrect,staleCorrect,initial,focus,requests:requests.map(e=>e.intent),pending,result,secondPending,notSent,thirdPending,acknowledged,newSample,again:again.length,againPending,newSession,late:late.length,latePending,lateAfterReplacement,retryAttempts:[second.length,third.length],unexpected});
+ }catch(e){errors.push({family,path,width,height,error:String(e)})}finally{d?.runtime.dispose();}
+}
+console.log(JSON.stringify({scope:"Exact native C++ WASM, actual authored YAML, synthetic passive snapshots and intercepted refresh only. Geometry is not pixel proof.",before,stable:JSON.stringify(before)===JSON.stringify(await hashes()),results,errors},null,2));

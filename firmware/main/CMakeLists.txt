@@ -1,4 +1,4 @@
-idf_component_register(SRCS app_main.cpp composition.cpp content_background.cpp screen_packs.cpp host_services.cpp sd_firmware.cpp gesture_settings.cpp favorite_settings.cpp preference_targets.cpp INCLUDE_DIRS .
+idf_component_register(SRCS app_main.cpp composition.cpp editor_service.cpp plugin_bridge.cpp content_background.cpp screen_packs.cpp host_services.cpp sd_firmware.cpp gesture_settings.cpp favorite_settings.cpp probe_settings.cpp probe_archive.cpp preference_targets.cpp INCLUDE_DIRS .
     REQUIRES sc_platform sc_core sc_plugins sc_machine sc_contracts)
 if(NOT CMAKE_BUILD_EARLY_EXPANSION)
     target_compile_features(${COMPONENT_LIB} PUBLIC cxx_std_17)

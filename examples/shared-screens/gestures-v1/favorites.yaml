@@ -17,14 +17,14 @@ root:
   children:
     - id: favorites_body
       kind: container
-      layout: {direction: column, gap: 8, grow: 1, min_height: 0, overflow: scroll}
+      layout: {direction: column, gap: 8, grow: 1, basis: 0, min_height: 0, overflow: scroll}
       children:
         - {id: favorites_title, kind: text, text: Favorites, layout: {shrink: 0}}
         - id: favorites_empty
           kind: text
           text: No favorites.
           bindings:
-            text: '(settings.favorites.available ?? false) ? "No favorites yet" : "No favorites · add one in Setup, Favorites"'
+            text: '(settings.favorites.available ?? false) ? "No favorites yet" : "No favorites · editor unavailable here"'
           wrap: word
           visible_when: '(session.favorite_count ?? 0) == 0'
         - id: favorite_entries
@@ -87,7 +87,7 @@ variants:
               kind: text
               text: No favorites.
               bindings:
-                text: '(settings.favorites.available ?? false) ? "No favorites yet" : "No favorites · add one in Setup, Favorites"'
+                text: '(settings.favorites.available ?? false) ? "No favorites yet" : "No favorites · editor unavailable here"'
               wrap: word
               visible_when: (session.favorite_count ?? 0) == 0
               layout: {}

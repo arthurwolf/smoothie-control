@@ -1,0 +1,59 @@
+### Added
+- A disconnected Raspberry Pi touchscreen can reconnect when its original nonempty device identity and physical path have exactly one matching, readable touchscreen.
+- Raspberry Pi input settings can remember the currently connected touchscreen for future startup.
+- Raspberry Pi input settings can discover and select an identifiable touchscreen using the panel or a keyboard.
+- Raspberry Pi sound settings offer a saved volume for subsequent feedback sounds.
+- Raspberry Pi Wi-Fi settings can remove a verified panel-owned saved connection after confirmation and clear unchanged entered credentials.
+- Raspberry Pi interface tones and PCM WAV assets can play through an available system audio player when sound is enabled.
+- Raspberry Pi input settings offer US and French keyboard layouts, save the choice and apply it to connected and subsequently connected keyboards.
+- Raspberry Pi controller recovery offers device setup while the controller is disconnected, and can request a connection retry without leaving the recovery screen.
+- Raspberry Pi controller profiles can explicitly enable software stop for a verified Smoothieware V1 USB controller.
+
+### Fixed
+- The Raspberry Pi emulator bundle includes USB human-interface drivers for virtual USB touchscreens.
+- Raspberry Pi screens update their touch and keyboard availability when an input device disconnects or a keyboard is connected.
+- Raspberry Pi touch coordinates use the range of the selected axes and scale safely across signed axis ranges.
+- Raspberry Pi touch discovery and input use matching X and Y axis families instead of combining incompatible events.
+- Raspberry Pi touch disconnection clears pending presses in panel controls and discards events from a failed device read.
+- Raspberry Pi touch input waits for a release after lost input events before accepting another press.
+- Raspberry Pi touch reconnect reads the current pointer position and rejects gestures until both axes are known; lost event synchronization retires the device before reconnecting.
+- Raspberry Pi input settings explain when a touchscreen needs a release or position update, and retain notice of an ignored touch until the next accepted touch.
+- Raspberry Pi keyboard event loss discards the affected input and retires outstanding operator requests until a fresh press.
+- Interface packs that include the probing menu now check that its probe-fitting and probing-history screens are present.
+- Raspberry Pi automatic input discovery recognizes multitouch-only X and Y axes as well as single-touch axes.
+- Sound playback rejects truncated WAV chunks and tones shorter than one audio frame.
+- Rotary jog and coordinated-move controls use the controller status observation time when checking position freshness.
+- Raspberry Pi physical keyboards can type and confirm text in the panel's on-screen editor.
+- Linux controller connections read split chunked HTTP responses without waiting for the server to close the connection.
+- Wi-Fi settings label the existing credential-clearing action accurately; that action leaves saved network profiles intact.
+- Raspberry Pi login status remains visible when a separate login-service operation reports an error.
+- Raspberry Pi login settings show the SSH service state separately from the account password state.
+- Raspberry Pi login reports an unknown state for unrecognized password records instead of treating them as disabled.
+- Raspberry Pi login and network profile updates sync their containing directory and report uncertain persistence when that sync fails.
+- Raspberry Pi login status is checked independently of network status, and login changes require a fresh readback.
+- Short printer-demo displays keep the distinct Back and Home controls when both return to the dashboard.
+- Raspberry Pi plugin requests report that plugins are unavailable instead of remaining pending indefinitely.
+- Raspberry Pi sound requests finish with an unavailable result when no sound backend is present.
+- Raspberry Pi controller recovery repaints the display when returning from device setup.
+- Controller recovery shows a disconnected status when no connection state is available.
+- Raspberry Pi reviewed-program selection and transfer require an activation from the corresponding packaged control.
+- Raspberry Pi reviewed-file reads check for canceled authorization between bounded chunks.
+- Raspberry Pi controller documentation distinguishes available controls from workflows awaiting support and explains that disconnecting does not stop a running job.
+- Raspberry Pi controller setup states that changing its connection does not stop a running job.
+- Raspberry Pi display settings state that the current brightness preference does not change the display.
+- Raspberry Pi login settings show an observed SSH service state even when the account record cannot be read.
+- Raspberry Pi Wi-Fi settings accept 64-digit hexadecimal WPA keys as well as passphrases.
+- Raspberry Pi settings writes report failed or uncertain persistence instead of silently treating them as saved.
+- Raspberry Pi desktop transitions use a separate service so they can continue while the panel service stops.
+- Raspberry Pi Wi-Fi status reflects the observed radio state and reports failed status checks instead of assuming a saved preference took effect.
+- Raspberry Pi Wi-Fi settings show when a radio change is in progress.
+- Raspberry Pi network and login screens mark observations as unknown when the network helper has not refreshed them.
+- Raspberry Pi Ethernet settings identify an unconfigured mode and prevent changes based on stale status.
+- Raspberry Pi network status remains available when the saved Ethernet profile cannot be read.
+- Raspberry Pi Ethernet settings identify the saved mode as configured rather than confirming it is active.
+- Raspberry Pi Ethernet settings separately report the applied mode when NetworkManager confirms the active connection.
+- Raspberry Pi Ethernet mode and password-login disable actions require activation from their packaged controls.
+- Raspberry Pi Wi-Fi connection and radio changes require input from their packaged controls.
+- Raspberry Pi controller profile save and connection actions require activation from their packaged controls.
+- Raspberry Pi login password changes require an explicit Set password action from the packaged login screen.
+- Raspberry Pi Pause, software Stop, and reviewed-program controls require a visible portion of the activated button.

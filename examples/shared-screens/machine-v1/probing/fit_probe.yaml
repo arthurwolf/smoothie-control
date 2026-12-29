@@ -1,0 +1,98 @@
+schema_version: "0.1"
+id: "probe-fit"
+title: "Fit T1"
+requires: >-
+  ((machine.probing.run ?? 0) > 0 && machine.probing.routine == "fit_probe") ||
+  (machine.interface_profile.probe == true && at(machine.capabilities, "probe_fit") == true)
+state_defaults:
+  probe_cycle_delivery: ""
+  stop_delivery: ""
+root:
+  id: "root"
+  kind: "container"
+  layout: {gap: 4, padding: 4}
+  children:
+    - id: "pickup_stage"
+      kind: "text"
+      text: "Fit T1 probe"
+      layout: {height: "auto", shrink: 0}
+      style: {text_role: "section", foreground: "foreground"}
+      bindings:
+        text: 'machine.probing.stage ?? (at(machine.capabilities, "probe_fit_cutter") == true ? "Fit T1 cutter" : "Fit T1 probe")'
+    - id: "probe_request_result"
+      kind: "text"
+      visible_when: '(screen.probe_cycle_delivery ?? "") != ""'
+      bindings:
+        text: >-
+          screen.probe_cycle_delivery == "pending" ? "Sending request…" :
+          screen.probe_cycle_delivery == "acknowledged" ? "Request accepted" :
+          screen.probe_cycle_delivery == "not_sent" ? "Request not sent" : "Unconfirmed · check probe"
+      wrap: "word"
+      layout: {height: "auto", shrink: 0}
+      style: {text_role: "body", foreground: "foreground", background: "transparent"}
+    - id: "probe_stop_result"
+      kind: "text"
+      visible_when: '(screen.stop_delivery ?? "") != ""'
+      bindings:
+        text: >-
+          screen.stop_delivery == "pending" ? "Sending Stop…" :
+          screen.stop_delivery == "acknowledged" ? "Stop accepted · check motion" :
+          screen.stop_delivery == "not_sent" ? "Stop not sent" : "Stop unconfirmed · check motion"
+      wrap: "word"
+      layout: {height: "auto", shrink: 0}
+      style: {text_role: "body", foreground: "foreground", background: "transparent"}
+    - id: "pickup_details"
+      kind: "container"
+      layout: {grow: 1, basis: 0, overflow: "scroll"}
+      children:
+        - id: "pickup_review"
+          kind: "text"
+          text: "Home XYZ first. Empty spindle. T1 in first fork."
+          wrap: "word"
+          layout: {height: "auto", shrink: 0}
+          bindings:
+            text: 'machine.probing.review ?? "Home XYZ first. Empty spindle. T1 in first fork."'
+    - id: "pickup_actions"
+      kind: "container"
+      layout: {direction: "row", height: 46, shrink: 0, gap: 4}
+      children:
+        - id: "pickup_back"
+          kind: "button"
+          text: "Back"
+          layout: {grow: 1, basis: 0}
+          style: {background: "raised", foreground: "foreground", radius: 8}
+          visible_when: '(machine.probing.run ?? 0) == 0'
+          events:
+            activate: [{kind: "back"}]
+        - id: "probe_review"
+          kind: "button"
+          text: "Check"
+          layout: {grow: 1, basis: 0}
+          style: {background: "raised", foreground: "foreground", radius: 8}
+          visible_when: '(machine.probing.run ?? 0) == 0'
+          events:
+            activate: [{kind: "machine_request", intent: {kind: "probe_cycle", target: "review"}}]
+        - id: "probe_discard"
+          kind: "button"
+          text: "Close"
+          layout: {grow: 1, basis: 0}
+          style: {background: "raised", foreground: "foreground", radius: 8}
+          visible_when: 'machine.probing.routine == "fit_probe" && at(machine.capabilities, "probe_discard") == true'
+          events:
+            activate: [{kind: "machine_request", intent: {kind: "probe_cycle", target: "discard"}}]
+        - id: "probe_start"
+          kind: "button"
+          text: "Start"
+          layout: {grow: 1, basis: 0}
+          style: {background: "raised", foreground: "success", radius: 8}
+          visible_when: 'machine.probing.routine == "fit_probe" && at(machine.capabilities, "probe_start") == true'
+          events:
+            activate: [{kind: "machine_request", intent: {kind: "probe_cycle", target: "start"}}]
+        - id: "probe_stop"
+          kind: "button"
+          text: "Stop"
+          layout: {grow: 1, basis: 0}
+          style: {background: "danger_surface", foreground: "error", radius: 8}
+          visible_when: 'at(machine.capabilities, "probe_stop") == true'
+          events:
+            activate: [{kind: "machine_request", intent: {kind: "stop"}}]

@@ -30,6 +30,8 @@ export interface BrowserScreenAiEditor {
  }) => void;
 }
 export interface BrowserApplicationConfig {
+ /** Only trusted controller integrations can supply probing and collision evidence. */
+ readonly probe_qualification?:import('@smoothie-control/core').ProbeQualification;
  readonly screen_ai_editor?:BrowserScreenAiEditor;
  /** An optional compiled copy from the embedding application's trusted assets. Imported content supplies only YAML. */
  readonly adaptive_screen_pack?:(request:{readonly interface_id:string;readonly path:string;readonly max_bytes:number;readonly effective_source:Uint8Array;readonly cached_screen_source_sha256?:string;readonly signal:AbortSignal})=>Promise<Extract<CoreEvent,{kind:'content_loaded'}>['adaptive_pack']>;
@@ -46,7 +48,14 @@ export interface BrowserApplicationConfig {
 }
 /** Import an interface from a source (optionally under an explicit id such as `sd:cnc`), or reopen one already stored. */
 export type PackageSelection={readonly kind:'source';readonly source:PackageSource;readonly interface_id?:string}|{readonly kind:'stored';readonly interface_id:string};
-export interface ConnectionSelection {readonly profile:MachineProfile;readonly allowed_intents:readonly MachineIntent['kind'][];}
+export interface ConnectionSelection {
+ readonly probe_qualification?:import('@smoothie-control/core').ProbeQualification;
+ /** Preference namespace only. Never substitutes for live motion or tool evidence. */
+ readonly probe_preference_tool?:()=>string|undefined;
+ readonly refresh_probe_observation?:(queued_ms?:number)=>Promise<void>;
+ readonly profile:MachineProfile;
+ readonly allowed_intents:readonly MachineIntent['kind'][];
+}
 /** `restore_selection: false` reopens storage without starting the remembered interface; it is then offered through `stored_interface_id`. Default true. */
 export interface RecoverStorageOptions {readonly restore_selection?:boolean}
 export interface HostSnapshot {readonly alarm_active?:boolean;readonly connection_transport?:MachineProfile['transport']['kind'];readonly screen_title?:string;

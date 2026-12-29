@@ -7,7 +7,6 @@
 
 namespace smoothie_control::platform {
 namespace {
-constexpr const char *config_file = "config.yaml";
 constexpr const char *wifi_record_key = "wifi_panel";
 constexpr uint64_t wifi_boot_delay_ms = 15000;   // radio start is a large current step: let USB, display and SD come up first
 constexpr uint64_t wifi_debounce_ms = 1500;       // typing a password must not become a reconnect storm
@@ -37,6 +36,11 @@ bool Application::publish_root(const char *root, JsonValue value, std::vector<Se
             (*object)["storage_recheck_available"] = static_cast<bool>(packs_);
             (*object)["gestures"]=gesture_settings_view();
             (*object)["favorites"]=favorite_settings_view();
+            if(archive_.document)(*object)["probe_archive"]=JsonValue::Object{
+                {"generation",double(archive_.generation)},{"warning",archive_.warning},{"rows",archive_.visible}};
+            const auto& prefs=*probe_settings_.selected();
+            (*object)["probe"]=JsonValue::Object{{"owner",prefs.loaded?prefs.owner:prefs.retry?"retry:"+prefs.owner:""},
+                {"status",prefs.status},{"retry",prefs.retry},{"values",prefs.values}};
             JsonValue::Object entries;size_t index=0;
             // Only usable folders get a "Use" button; unusable ones are listed by the recovery chooser with their error.
             for(const auto& item:interfaces_)if(item.valid())entries[std::to_string(index++)]=JsonValue::Object{
@@ -65,9 +69,12 @@ void Application::settings_boot(const std::string &nvs_ssid, const std::string &
     host_settings_.seed("display.timeout_s", double(configuration_.power.idle_dim_ms / 1000));
     host_settings_.seed("sound.enabled", configuration_.sound_enabled);
     std::vector<uint8_t> bytes;
-    const auto read = store_.read_root_file(config_file, SettingsStore::max_file_bytes, bytes);
+    bool fallback = false;
+    const auto generation = files_ ? files_->generation(ContentRoot::sd) : 0;
+    const auto read = store_.read_root_file(CardSettings::filename, SettingsStore::max_file_bytes, bytes, &fallback);
     if (read.ok()) {
-        const auto rejected = host_settings_.load(std::string(bytes.begin(), bytes.end()));
+        const auto rejected = host_settings_.load(bytes.empty() ? std::string_view{} : std::string_view(reinterpret_cast<const char*>(bytes.data()), bytes.size()));
+        card_settings_.remember(std::move(bytes), fallback, generation);
         settings_available_ = true;
         if (rejected)
             ESP_LOGW("sc_settings", "config.yaml: %u line(s) ignored", rejected);
@@ -90,14 +97,14 @@ void Application::settings_boot(const std::string &nvs_ssid, const std::string &
     if (wifi_status.ok()) wifi_status = decode_wifi_preferences(wifi_record, persisted);
     if (wifi_status.ok()) {
         bool changed = false;
-        host_settings_.set("wifi.enabled", persisted.enabled, changed);
-        host_settings_.set("wifi.ssid", persisted.ssid, changed);
-        host_settings_.set("wifi.password", persisted.password, changed);
+        host_settings_.set_panel_wifi("wifi.enabled", persisted.enabled, changed);
+        host_settings_.set_panel_wifi("wifi.ssid", persisted.ssid, changed);
+        host_settings_.set_panel_wifi("wifi.password", persisted.password, changed);
     } else if (wifi_status.code != "settings_not_found") {
         wifi_preferences_writable_ = false;
         wifi_preferences_error_ = "Saved Wi-Fi settings unreadable";
         bool changed = false;
-        host_settings_.set("wifi.enabled", false, changed);
+        host_settings_.set_panel_wifi("wifi.enabled", false, changed);
         ESP_LOGW("sc_settings", "Wi-Fi record unavailable: %s", wifi_status.code.c_str());
     }
     for (const auto &spec : SettingsStore::registry())
@@ -146,7 +153,10 @@ void Application::settings_apply(const std::string &key, bool boot) {
 
 void Application::settings_write(const SettingWrite &write) {
     std::vector<SettingRejection> rejected;
-    if (write.key.compare(0,9,"gestures.")==0) {
+    if(write.key=="probe.save"){
+        const auto status=probe_settings_write(write);
+        if(!status.ok())rejected.push_back({write.key,status.code});
+    } else if (write.key.compare(0,9,"gestures.")==0) {
         const auto status=gesture_settings_write(write);
         if(!status.ok())rejected.push_back({write.key,status.code});
     } else if (write.key.compare(0,10,"favorites.")==0) {
@@ -222,12 +232,13 @@ void Application::settings_write(const SettingWrite &write) {
         rejected.push_back({write.key, "wifi_record_unavailable"});
     } else {
         bool changed = false;
-        const auto status = host_settings_.set(write.key, write.value, changed);
+        const bool wifi_setting = write.key.compare(0, 5, "wifi.") == 0;
+        const auto status = wifi_setting ? host_settings_.set_panel_wifi(write.key, write.value, changed)
+                                         : host_settings_.set(write.key, write.value, changed);
         if (!status.ok()) {
             ESP_LOGW("sc_settings", "setting_rejected %s: %s", write.key.c_str(), status.code.c_str());
             rejected.push_back({write.key, status.code});
         } else {
-            const bool wifi_setting = write.key.compare(0, 5, "wifi.") == 0;
             if (wifi_setting) wifi_preferences_dirty_ = true;
             if (changed) {
                 // Panel Wi-Fi changes belong to their separate NVS record. Do not
@@ -253,48 +264,36 @@ void Application::persist_wifi_preferences() {
         return;
     }
     wifi_preferences_dirty_ = false;
-    wifi_preferences_persisting_.store(true);
+    wifi_save_ = SaveState::queued;
     const auto request = key();
     auto op = std::make_shared<Operation>(OperationId{request.session_id, request.request_id}, now_ms() + 30000);
-    const auto failed = [this] { wifi_preferences_result_.store(2); wifi_preferences_persisting_.store(false); };
+    const auto failed = [this] { wifi_save_ = SaveState::retry; };
     if (!storage_work(op, [this, record = std::move(record), failed] {
             const auto status = settings_.write(wifi_record_key, record, true);
             if (!status.ok()) { failed(); return; }
-            wifi_preferences_result_.store(1);
-            wifi_preferences_persisting_.store(false);
+            wifi_save_ = SaveState::saved;
         }, failed)) {
-        wifi_preferences_persisting_.store(false);
+        wifi_save_ = SaveState::idle;
         wifi_preferences_dirty_ = true;
     }
 }
 
 void Application::persist_settings() {
     settings_dirty_ = false;
-    settings_persisting_.store(true);
+    card_save_ = SaveState::queued;
     const auto request = key();
     auto op = std::make_shared<Operation>(OperationId{request.session_id, request.request_id}, now_ms() + 30000);
-    const auto failed = [this] {
-        settings_persist_result_.store(2);
-        settings_persisting_.store(false);
-    };
-    if (!storage_work(
-            op,
-            [this, failed] {
-                const auto text = host_settings_.serialize();
-                // Written through ContentFiles (plan Task 1.8), like every other SD write.
-                const auto status = files_ ? files_->write_atomic(ContentPath{ContentRoot::sd, config_file},
-                                                                  reinterpret_cast<const uint8_t *>(text.data()), text.size(), ChangeOrigin::config)
-                                           : Status::failure("storage_unavailable", "No content storage");
-                if (!status.ok()) {
-                    ESP_LOGW("sc_settings", "config.yaml write failed: %s", status.code.c_str());
-                    failed();
-                    return;
-                }
-                settings_persist_result_.store(1);
-                settings_persisting_.store(false);
-            },
-            failed)) {
-        settings_persisting_.store(false);
+    if (!storage_work(op, [this] {
+            auto status = files_ ? card_settings_.save(*files_, host_settings_.serialize())
+                                 : Status::failure("storage_unavailable", "No content storage");
+            if (!status.ok()) {
+                ESP_LOGW("sc_settings", "config.yaml write failed: %s", status.code.c_str());
+                card_save_ = CardSettings::retryable(status) ? SaveState::retry : SaveState::rejected;
+                return;
+            }
+            card_save_ = SaveState::saved;
+        }, [this] { card_save_ = SaveState::rejected; })) {
+        card_save_ = SaveState::idle;
         settings_dirty_ = true;
     }
 }
@@ -349,6 +348,8 @@ void Application::host_services_turn(uint64_t now) {
     preference_targets_turn(now);
     gesture_settings_turn(now);
     favorite_settings_turn(now);
+    probe_settings_turn(now);
+    archive_turn(now);
     if (settings_changed_externally_.exchange(false)) {
         network_.cancel_scan();
         settings_dirty_ = true;
@@ -357,26 +358,34 @@ void Application::host_services_turn(uint64_t now) {
         settings_publish_pending_ = true;
         wifi_startup_.changed(now + wifi_debounce_ms, false);
     }
-    if (const auto result = wifi_preferences_result_.exchange(0)) {
-        wifi_preferences_error_ = result == 1 ? "" : "Wi-Fi settings could not be saved";
-        settings_publish_pending_ = true;
-        if (result != 1) {
+    // Consume a completed save before admitting the next one. Only the
+    // worker transitions a queued item to a final state.
+    const auto wifi_result = wifi_save_.load();
+    if (wifi_result != SaveState::queued && wifi_result != SaveState::idle) {
+        wifi_save_ = SaveState::idle;
+        const bool ok = wifi_result == SaveState::saved;
+        if (ok != wifi_preferences_error_.empty()) settings_publish_pending_ = true;
+        wifi_preferences_error_ = ok ? "" : "Wi-Fi settings could not be saved";
+        if (!ok) {
             wifi_preferences_dirty_ = true;
             wifi_preferences_retry_at_ = now + settings_retry_ms;
         }
     }
-    if (wifi_preferences_dirty_ && wifi_preferences_writable_ && !wifi_preferences_persisting_.load() &&
+    if (wifi_preferences_dirty_ && wifi_preferences_writable_ && wifi_save_ == SaveState::idle &&
         now >= wifi_preferences_retry_at_ && now >= wifi_preferences_debounce_until_ && storage_worker_.available())
         persist_wifi_preferences();
-    if (const auto result = settings_persist_result_.exchange(0)) {
-        const bool ok = result == 1;
-        if (ok != settings_available_)
-            settings_publish_pending_ = true;
+    const auto card_result = card_save_.load();
+    if (card_result != SaveState::queued && card_result != SaveState::idle) {
+        card_save_ = SaveState::idle;
+        const bool ok = card_result == SaveState::saved;
+        if (ok != settings_available_) settings_publish_pending_ = true;
         settings_available_ = ok;
-        if (!ok)
+        if (card_result == SaveState::retry) {
+            settings_dirty_ = true;
             settings_retry_at_ = now + settings_retry_ms;
+        }
     }
-    if (settings_dirty_ && !settings_persisting_.load() && now >= settings_retry_at_ && storage_worker_.available())
+    if (settings_dirty_ && card_save_ == SaveState::idle && now >= settings_retry_at_ && storage_worker_.available())
         persist_settings();
     if (settings_publish_pending_ &&
         publish_root("settings", host_settings_.snapshot(settings_available_)))

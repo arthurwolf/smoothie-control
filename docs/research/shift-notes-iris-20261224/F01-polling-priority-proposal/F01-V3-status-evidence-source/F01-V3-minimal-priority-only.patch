@@ -1,0 +1,11 @@
+--- a/native/machine/src/polling_scheduler.cpp
++++ b/native/machine/src/polling_scheduler.cpp
+@@ -11,7 +11,7 @@
+  prioritized_playback_=prioritize;
+  if(!prioritize)return eligible;
+  std::vector<std::string> ordered;
+- for(const std::string query:{"job_time","job_progress","status"}){
++ for(const std::string query:{"job_time","status","job_progress"}){
+   if(std::find(eligible.begin(),eligible.end(),query)!=eligible.end())ordered.push_back(query);
+  }
+  for(const auto& query:eligible){

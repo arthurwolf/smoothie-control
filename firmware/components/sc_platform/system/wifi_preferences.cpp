@@ -6,7 +6,7 @@ bool valid_text(const std::string &text, size_t maximum) {
 }
 }
 Status encode_wifi_preferences(const WifiPreferences &preferences, std::vector<uint8_t> &record) {
-    if (!valid_text(preferences.ssid, 32) || !valid_text(preferences.password, 63))
+    if (!valid_text(preferences.ssid, 32) || !valid_text(preferences.password, 64))
         return Status::failure("wifi_record_invalid", "Wi-Fi preference length or characters");
     std::vector<uint8_t> encoded{1, uint8_t(preferences.enabled), uint8_t(preferences.ssid.size()), uint8_t(preferences.password.size())};
     encoded.insert(encoded.end(), preferences.ssid.begin(), preferences.ssid.end());
@@ -24,7 +24,7 @@ Status decode_wifi_preferences(const std::vector<uint8_t> &record, WifiPreferenc
     WifiPreferences decoded{record[1] != 0,
                             std::string(record.begin() + 4, record.begin() + 4 + record[2]),
                             std::string(record.begin() + 4 + record[2], record.end())};
-    if (!valid_text(decoded.ssid, 32) || !valid_text(decoded.password, 63))
+    if (!valid_text(decoded.ssid, 32) || !valid_text(decoded.password, 64))
         return Status::failure("wifi_record_invalid", "Wi-Fi preference length or characters");
     preferences = std::move(decoded);
     return {};

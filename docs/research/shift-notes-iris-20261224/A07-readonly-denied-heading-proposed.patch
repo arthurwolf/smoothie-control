@@ -1,0 +1,65 @@
+--- a/examples/shared-screens/machine-v1/jobs/file-browser.yaml
++++ b/examples/shared-screens/machine-v1/jobs/file-browser.yaml
+@@ -35,7 +35,7 @@
+      overflow: "ellipsis"
+      id: "n4"
+      bindings:
+-      text: "parameters.file_mode == \"pick\" ? \"Choose\" : \"Files\""
++      text: "(screen.job_select_delivery ?? \"\") == \"denied\" ? \"Selection denied\" : ((at(machine.capabilities, \"job.select\") ?? false) == false && (at(machine.capabilities, \"job.list\") ?? false) == true) ? \"Files · read only\" : (parameters.file_mode == \"pick\" ? \"Choose\" : \"Files\")"
+     -
+      kind: "text"
+      text: "Files"
+@@ -535,7 +535,7 @@
+        overflow: "ellipsis"
+        id: "n4"
+        bindings:
+-        text: "parameters.file_mode == \"pick\" ? \"Choose\" : \"Files\""
++        text: "(screen.job_select_delivery ?? \"\") == \"denied\" ? \"Selection denied\" : ((at(machine.capabilities, \"job.select\") ?? false) == false && (at(machine.capabilities, \"job.list\") ?? false) == true) ? \"Files · read only\" : (parameters.file_mode == \"pick\" ? \"Choose\" : \"Files\")"
+       -
+        kind: "text"
+        text: "Files"
+@@ -1076,7 +1076,7 @@
+        overflow: "ellipsis"
+        id: "n3"
+        bindings:
+-        text: "parameters.file_mode == \"pick\" ? \"Choose\" : \"Files\""
++        text: "(screen.job_select_delivery ?? \"\") == \"denied\" ? \"Selection denied\" : ((at(machine.capabilities, \"job.select\") ?? false) == false && (at(machine.capabilities, \"job.list\") ?? false) == true) ? \"Files · read only\" : (parameters.file_mode == \"pick\" ? \"Choose\" : \"Files\")"
+       -
+        kind: "text"
+        text: "Files"
+@@ -1611,7 +1611,7 @@
+        overflow: "ellipsis"
+        id: "n4"
+        bindings:
+-        text: "parameters.file_mode == \"pick\" ? \"Choose\" : \"Files\""
++        text: "(screen.job_select_delivery ?? \"\") == \"denied\" ? \"Selection denied\" : ((at(machine.capabilities, \"job.select\") ?? false) == false && (at(machine.capabilities, \"job.list\") ?? false) == true) ? \"Files · read only\" : (parameters.file_mode == \"pick\" ? \"Choose\" : \"Files\")"
+       -
+        kind: "text"
+        text: "Files"
+@@ -2151,7 +2151,7 @@
+        overflow: "ellipsis"
+        id: "n4"
+        bindings:
+-        text: "parameters.file_mode == \"pick\" ? \"Choose\" : \"Files\""
++        text: "(screen.job_select_delivery ?? \"\") == \"denied\" ? \"Selection denied\" : ((at(machine.capabilities, \"job.select\") ?? false) == false && (at(machine.capabilities, \"job.list\") ?? false) == true) ? \"Files · read only\" : (parameters.file_mode == \"pick\" ? \"Choose\" : \"Files\")"
+       -
+        kind: "text"
+        text: "Files"
+@@ -2662,7 +2662,7 @@
+        overflow: "ellipsis"
+        id: "n4"
+        bindings:
+-        text: "parameters.file_mode == \"pick\" ? \"Choose\" : \"Files\""
++        text: "(screen.job_select_delivery ?? \"\") == \"denied\" ? \"Selection denied\" : ((at(machine.capabilities, \"job.select\") ?? false) == false && (at(machine.capabilities, \"job.list\") ?? false) == true) ? \"Files · read only\" : (parameters.file_mode == \"pick\" ? \"Choose\" : \"Files\")"
+       -
+        kind: "text"
+        text: "Files"
+@@ -3204,7 +3204,7 @@
+        id: "n4"
+        text_rotation: -90
+        bindings:
+-        text: "parameters.file_mode == \"pick\" ? \"Choose\" : \"Files\""
++        text: "(screen.job_select_delivery ?? \"\") == \"denied\" ? \"Select denied\" : ((at(machine.capabilities, \"job.select\") ?? false) == false && (at(machine.capabilities, \"job.list\") ?? false) == true) ? \"Read only\" : (parameters.file_mode == \"pick\" ? \"Choose\" : \"Files\")"
+      layout: {"align":"center","justify":"center","gap":6,"padding":6,"shrink":0}
+      style: {"background":"surface","radius":8}
+      id: "n2"

@@ -1,0 +1,20 @@
+import {createHash} from 'node:crypto';
+import {COMPONENT_REGISTRY} from '../../../packages/contracts/src/index.ts';
+import {config,Driver,frame} from '../../../packages/core/src/test/runtime_helpers.ts';
+const root=new URL('../../../',import.meta.url),home='examples/interface-sets/cnc/home.yaml',prep='examples/interface-sets/cnc/milling-preflight.yaml',hc='docs/research/shift-notes-iris-20261224/NK3-home-candidate.yaml',pc='docs/research/shift-notes-iris-20261224/NK3-milling-preflight-candidate.yaml',target='shared/machine-v1/jobs/file-browser.yaml',files=[home,prep,hc,pc,'packages/core/generated/engine.mjs','packages/core/generated/screen_compiler.wasm'];
+async function hashes(){return Object.fromEntries(await Promise.all(files.map(async p=>[p,createHash('sha256').update(await Bun.file(new URL(p,root)).bytes()).digest('hex')])));}
+const before=await hashes(),records=[],errors=[];
+for(const [width,height] of [[480,480],[800,480],[256,144],[640,172]])for(const version of ['before','candidate'])for(const route of ['back','browse','choose']){
+let d:Driver|undefined;try{
+d=new Driver({registry:COMPONENT_REGISTRY,controls:'cross',viewport:{...config().viewport,width,height,shape:'rect',orientation:'landscape'}});
+const safe=(es:any[])=>{if(es.some(e=>['machine_request','plugin_request','setting_write','diagnostic'].includes(e.kind)))throw Error('Unexpected effect '+JSON.stringify(es.map(e=>e.kind)));return es};
+safe(d.send({kind:'machine_snapshot',snapshot:{session_id:1,connection_state:'connected',machine_state:'Idle',timestamp:1000,capabilities:{},axes:{},outputs:{},temperatures:{},alarms:[],job:{state:'idle'},interface_profile:{status:'ready',cnc:true}} as any}));
+const h=safe(d.send({kind:'start',interface_id:'cnc',entry_screen:'home.yaml'})).find(e=>e.kind==='read_content');if(!h||h.kind!=='read_content')throw Error('No Home source');
+const load=async(e:any,path:string)=>frame(safe(d!.send({kind:'content_loaded',key:e.key,path:e.path,bytes:await Bun.file(new URL(path,root)).bytes()})));
+let f=await load(h,version==='before'?home:hc);
+function activate(label:string){const n=f.nodes.find(n=>n.kind==='button'&&n.text===label);if(!n)throw Error('Missing button '+label);const focus=frame(safe(d!.send({kind:'input',event:{kind:'focus',node_id:n.id,source:'button',timestamp:d!.now+1,repeat:false}})));if(focus.focus_id!==n.id)throw Error('focus mismatch '+n.id);return safe(d!.send({kind:'input',event:{kind:'activate',source:'button',timestamp:d!.now+1,repeat:false}}));}
+const title=version==='before'?'Setup':'Prepare';
+if(route==='browse'){const q=activate('Files').find(e=>e.kind==='read_content');if(!q||q.path!==target)throw Error('Browse target mismatch');records.push({width,height,version,route,path:q.path,external:0});}
+else {const q=activate(title).find(e=>e.kind==='read_content');if(!q||q.path!=='milling-preflight.yaml')throw Error('Prepare target mismatch');f=await load(q,version==='before'?prep:pc);if(!f.nodes.some(n=>n.kind==='text'&&(version==='before'?['Milling preparation','Milling prep'].includes(n.text??''):n.text==='Prepare')))throw Error('Arrival title mismatch');if(route==='choose'){const next=activate('Choose file').find(e=>e.kind==='read_content');if(!next||next.path!==target)throw Error('Choose target mismatch');records.push({width,height,version,route,path:next.path,external:0});}else{const effects=activate('Back'),next=effects.find(e=>e.kind==='read_content');if(next){if(next.path!=='home.yaml')throw Error('Back route mismatch');f=await load(next,version==='before'?home:hc);}else f=frame(effects);if(!f.nodes.some(n=>n.kind==='button'&&n.text===title))throw Error('Back did not restore Home');records.push({width,height,version,route,path:'home.yaml',external:0});}}
+}catch(e){errors.push({width,height,version,route,error:String(e)})}finally{d?.runtime.dispose()}}
+console.log(JSON.stringify({scope:'Exact offline CNC Home→Prepare→Back, browse and choose only request file-browser content; never loaded browser, no machine actions',before,stable:JSON.stringify(before)===JSON.stringify(await hashes()),records,errors},null,2));

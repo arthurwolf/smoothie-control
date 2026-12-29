@@ -26,6 +26,203 @@ text: Settings saved
 
 This is a node fragment. Put it in a screen's `root` or in the `children` of a container or another library component. Library props are written directly on the node next to `kind`.
 
+## Screenshots
+
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `snackbar` component with different settings, themes, panel shapes and neighbours.
+
+{% endraw %}
+<div class="shot-list">
+<section class="shot" id="shot-undo_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/snackbar/undo_light.png' | relative_url }}" alt="Message with a text action: The neutral snackbar floats over the bottom edge with an Undo action at its end; the content above keeps its layout." loading="lazy" width="508" height="328"><figcaption>light theme, 420 x 240 panel</figcaption></figure>
+<div class="shot-code"><h3>Message with a text action</h3><p>The neutral snackbar floats over the bottom edge with an Undo action at its end; the content above keeps its layout.</p><pre><code class="language-yaml">content:
+  - id: feed_text
+    kind: label
+    text: Feed rate set to 120 %
+    layout: {shrink: 0}
+  - id: undo_bar
+    kind: snackbar
+    text: Feed rate changed
+    action_text: Undo
+    a11y: {label: Feed change message}</code></pre></div>
+</section>
+<section class="shot" id="shot-saved_after_tap_cyberpunk">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/snackbar/saved_after_tap_cyberpunk.png' | relative_url }}" alt="Shown after a Save tap: The bar starts hidden; the Save button sets the screen flag, and after the tap the success message slides up from the bottom edge." loading="lazy" width="508" height="348"><figcaption>cyberpunk-dark theme, 420 x 260 panel</figcaption></figure>
+<div class="shot-code"><h3>Shown after a Save tap</h3><p>The bar starts hidden; the Save button sets the screen flag, and after the tap the success message slides up from the bottom edge.</p><pre><code class="language-yaml">content:
+  - id: save_button
+    kind: button
+    text: Save probe
+    layout: {height: 48}
+    a11y: {label: Save probe}
+    events:
+      activate:
+        - {kind: set_state, scope: screen, key: saved_open, value: true}
+  - id: saved_bar
+    kind: snackbar
+    text: Probe saved
+    tone: success
+    variant: tonal
+    closable: true
+    bindings: {open: "screen.saved_open ?? false"}
+    a11y: {label: Probe saved message}
+after: [{tap: save_button}, {wait_ms: 300}]</code></pre></div>
+</section>
+<section class="shot" id="shot-error_round_material">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/snackbar/error_round_material.png' | relative_url }}" alt="Error with a retry action on a round panel: The error tone colors the text and icon, and the message wraps to the chord of the round display while the Retry action stays reachable." loading="lazy" width="388" height="388"><figcaption>material-dark theme, 300 x 300 round panel</figcaption></figure>
+<div class="shot-code"><h3>Error with a retry action on a round panel</h3><p>The error tone colors the text and icon, and the message wraps to the chord of the round display while the Retry action stays reachable.</p><pre><code class="language-yaml">content:
+  - id: probe_label
+    kind: label
+    text: Probe idle
+    layout: {shrink: 0}
+  - id: error_bar
+    kind: snackbar
+    text: Probe failed
+    action_text: Retry
+    tone: error
+    variant: outlined
+    a11y: {label: Probe failed message}</code></pre></div>
+</section>
+<section class="shot" id="shot-job_paused_portrait">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/snackbar/job_paused_portrait.png' | relative_url }}" alt="Warning on a tall job panel: The warning bar sits over the job list at the bottom edge, and the list above keeps its rows so the operator can still read the layer count." loading="lazy" width="408" height="608"><figcaption>blueprint-dark theme, 320 x 520 panel</figcaption></figure>
+<div class="shot-code"><h3>Warning on a tall job panel</h3><p>The warning bar sits over the job list at the bottom edge, and the list above keeps its rows so the operator can still read the layer count.</p><pre><code class="language-yaml">content:
+  - id: job_heading
+    kind: heading
+    text: Job
+    layout: {shrink: 0}
+  - id: job_layer
+    kind: label
+    text: Layer 42 of 140
+    layout: {shrink: 0}
+  - id: job_time
+    kind: label
+    text: "Elapsed 00:38:12"
+    layout: {shrink: 0}
+  - id: paused_bar
+    kind: snackbar
+    text: Job paused by a door switch
+    tone: warning
+    variant: filled
+    closable: true
+    duration_ms: 5000
+    shown_key: paused_at
+    a11y: {label: Job paused message}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_size_small_viewport">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/snackbar/small_size_small_viewport.png' | relative_url }}" alt="Small size on a small strip: Size small is 32 px high, so it fits a narrow status strip with one short line and a check icon; the message is kept to a single line." loading="lazy" width="388" height="228"><figcaption>light theme, 300 x 140 panel</figcaption></figure>
+<div class="shot-code"><h3>Small size on a small strip</h3><p>Size small is 32 px high, so it fits a narrow status strip with one short line and a check icon; the message is kept to a single line.</p><pre><code class="language-yaml">content:
+  - id: strip_label
+    kind: label
+    text: Spindle ready
+    layout: {shrink: 0}
+  - id: small_bar
+    kind: snackbar
+    text: Tool saved
+    icon: icons/check.png
+    tone: success
+    size: small
+    a11y: {label: Tool saved message}</code></pre></div>
+</section>
+<section class="shot" id="shot-timed_hide_accent">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/snackbar/timed_hide_accent.png' | relative_url }}" alt="Message that hides after four seconds: Tapping Send stores the panel time and clears the dismissed flag; the accent bar then hides itself four seconds later without any tap." loading="lazy" width="508" height="348"><figcaption>material-dark theme, 420 x 260 panel</figcaption></figure>
+<div class="shot-code"><h3>Message that hides after four seconds</h3><p>Tapping Send stores the panel time and clears the dismissed flag; the accent bar then hides itself four seconds later without any tap.</p><pre><code class="language-yaml">content:
+  - id: send_button
+    kind: button
+    text: Send command
+    layout: {height: 48}
+    a11y: {label: Send command}
+    events:
+      activate:
+        - kind: set_state
+          scope: screen
+          key: command_sent_at
+          value: "=time.ms"
+        - kind: set_state
+          scope: screen
+          key: command_dismissed
+          value: false
+  - id: command_bar
+    kind: snackbar
+    text: Command sent to the controller
+    tone: accent
+    variant: filled
+    duration_ms: 4000
+    shown_key: command_sent_at
+    dismiss_key: command_dismissed
+    a11y: {label: Command sent message}
+after: [{tap: send_button}, {wait_ms: 300}]</code></pre></div>
+</section>
+<section class="shot" id="shot-panel_context_neighbours">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/snackbar/panel_context_neighbours.png' | relative_url }}" alt="Probe save beside a spindle card: On a wide panel the bar floats over the bottom edge while the spindle card, its sparkline and the save button keep their places above it." loading="lazy" width="888" height="568"><figcaption>cyberpunk-dark theme, 800 x 480 panel</figcaption></figure>
+<div class="shot-code"><h3>Probe save beside a spindle card</h3><p>On a wide panel the bar floats over the bottom edge while the spindle card, its sparkline and the save button keep their places above it.</p><pre><code class="language-yaml">state_defaults: {spindle_history: [40, 52, 48, 61, 58, 64, 62]}
+content:
+  - id: spindle_heading
+    kind: heading
+    text: Spindle and probe
+    layout: {shrink: 0}
+  - id: spindle_card
+    kind: card
+    title: Spindle
+    subtitle: Running 12000 rpm
+    variant: tonal
+    padding: medium
+    children:
+      - id: spindle_load
+        kind: label
+        text: Load 62 %
+        layout: {shrink: 0}
+      - id: spindle_trend
+        kind: sparkline
+        series_key: spindle_history
+        size: small
+        tone: accent
+        a11y: {label: Spindle load trend}
+  - id: save_probe_button
+    kind: button
+    text: Save probe
+    layout: {height: 48, shrink: 0}
+    a11y: {label: Save probe}
+    events:
+      activate:
+        - {kind: set_state, scope: screen, key: probe_saved, value: true}
+  - id: probe_bar
+    kind: snackbar
+    text: Probe point saved
+    icon: icons/check.png
+    tone: success
+    variant: tonal
+    action_text: Undo
+    closable: true
+    bindings: {open: "screen.probe_saved ?? false"}
+    events:
+      action:
+        - {kind: set_state, scope: screen, key: probe_saved, value: false}
+    a11y: {label: Probe saved message}
+after: [{tap: save_probe_button}, {wait_ms: 300}]</code></pre></div>
+</section>
+<section class="shot" id="shot-action_closes_note">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/snackbar/action_closes_note.png' | relative_url }}" alt="Action tap closes the bar: The Hide action raises the action event, and the note's open flag is set back to false so the bar disappears." loading="lazy" width="508" height="308"><figcaption>material-dark theme, 420 x 220 panel</figcaption></figure>
+<div class="shot-code"><h3>Action tap closes the bar</h3><p>The Hide action raises the action event, and the note's open flag is set back to false so the bar disappears.</p><pre><code class="language-yaml">content:
+  - id: note_button
+    kind: button
+    text: Show note
+    layout: {height: 48}
+    a11y: {label: Show note}
+    events:
+      activate:
+        - {kind: set_state, scope: screen, key: note_open, value: true}
+  - id: note_bar
+    kind: snackbar
+    text: Note saved to the job file
+    action_text: Hide
+    bindings: {open: "screen.note_open ?? false"}
+    events:
+      action:
+        - {kind: set_state, scope: screen, key: note_open, value: false}
+    a11y: {label: Note saved message}
+after: [{tap: note_button}, {wait_ms: 300}]</code></pre></div>
+</section>
+</div>
+{% raw %}
+
 ## Props
 
 | Prop | Type | Default | Bindable | Description |

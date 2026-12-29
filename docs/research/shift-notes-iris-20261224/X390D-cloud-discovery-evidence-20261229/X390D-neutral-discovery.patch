@@ -1,0 +1,399 @@
+--- a/examples/interface-sets/universal-small/discovery.yaml
++++ b/examples/interface-sets/universal-small/discovery.yaml
+@@ -77,15 +77,7 @@
+             foreground: "foreground"
+             background: "transparent"
+           bindings:
+-            text: >-
+-              (at(machine.capabilities, "query.machine_config") ?? null) == null
+-              ? "Configuration support not reported" : (at(machine.capabilities,
+-              "query.machine_config") ?? null) == false ? "Configuration read
+-              unsupported" : (machine.interface_profile.status ?? "unknown") ==
+-              "loading" ? "Reading configuration…" :
+-              (machine.interface_profile.status ?? "unknown") == "error" ? "Read
+-              failed · retry" : (machine.interface_profile.status ?? "unknown")
+-              == "ready" ? "Configuration read" : "Ready to read configuration"
++            text: '(at(machine.capabilities, "query.machine_config") ?? null) == null ? "Configuration support not reported" : (at(machine.capabilities, "query.machine_config") ?? null) == false ? "Configuration read unsupported" : (machine.interface_profile.status ?? "unknown") == "loading" ? "Reading configuration…" : (machine.interface_profile.status ?? "unknown") == "error" ? "Read failed · retry" : (machine.interface_profile.status ?? "unknown") == "ready" ? "Profile available" : "Ready to read configuration"'
+           id: "n6"
+           text_align: "center"
+         -
+@@ -119,7 +111,7 @@
+         - {"kind": "section", "id": "detected_group", "title": "Detected", "layout": {"shrink": 0, "height": "auto"}, "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (( (machine.interface_profile.printer ?? false)) || ( (machine.interface_profile.cnc ?? false)) || ( (machine.interface_profile.laser ?? false)) || ( (machine.interface_profile.plotter ?? false)) || ( (machine.interface_profile.lathe ?? false)) || ( (machine.interface_profile.extruder ?? false)) || ( (machine.interface_profile.heated_bed ?? false)) || ( (machine.interface_profile.spindle ?? false)) || ( (machine.interface_profile.probe ?? false)) || ( (machine.interface_profile.fan ?? false)))", "children": [{"kind": "container", "id": "detected_items", "style": {"background": "transparent"}, "layout": {"direction": "row", "wrap": true, "gap": 5, "height": "auto", "shrink": 0}, "children": [{"kind": "chip", "id": "n8", "text": "Printer", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.printer ?? false)"}, {"kind": "chip", "id": "n9", "text": "CNC", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.cnc ?? false)"}, {"kind": "chip", "id": "n10", "text": "Laser", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.laser ?? false)"}, {"kind": "chip", "id": "n11", "text": "Plotter", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.plotter ?? false)"}, {"kind": "chip", "id": "n12", "text": "Lathe", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.lathe ?? false)"}, {"kind": "chip", "id": "n13", "text": "Extruder", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.extruder ?? false)"}, {"kind": "chip", "id": "n14", "text": "Heated bed", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.heated_bed ?? false)"}, {"kind": "chip", "id": "n15", "text": "Spindle", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.spindle ?? false)"}, {"kind": "chip", "id": "n16", "text": "Probe", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.probe ?? false)"}, {"kind": "chip", "id": "n17", "text": "Fan", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.fan ?? false)"}]}]}
+         -
+           kind: "text"
+-          text: "Not detected"
++          text: 'Not confirmed'
+           wrap: "word"
+           layout:
+             height: "auto"
+@@ -129,18 +121,7 @@
+             foreground: "foreground"
+             background: "transparent"
+           bindings:
+-            text: >-
+-              concat("Not detected", (machine.interface_profile.printer ??
+-              false) ? "" : " · Printer", (machine.interface_profile.cnc ??
+-              false) ? "" : " · CNC", (machine.interface_profile.laser ?? false)
+-              ? "" : " · Laser", (machine.interface_profile.plotter ?? false) ?
+-              "" : " · Plotter", (machine.interface_profile.lathe ?? false) ? ""
+-              : " · Lathe", (machine.interface_profile.extruder ?? false) ? "" :
+-              " · Extruder", (machine.interface_profile.heated_bed ?? false) ?
+-              "" : " · Heated bed", (machine.interface_profile.spindle ?? false)
+-              ? "" : " · Spindle", (machine.interface_profile.probe ?? false) ?
+-              "" : " · Probe", (machine.interface_profile.fan ?? false) ? "" : "
+-              · Fan")
++            text: 'concat("Not confirmed", (machine.interface_profile.printer ?? false) ? "" : " · Printer", (machine.interface_profile.cnc ?? false) ? "" : " · CNC", (machine.interface_profile.laser ?? false) ? "" : " · Laser", (machine.interface_profile.plotter ?? false) ? "" : " · Plotter", (machine.interface_profile.lathe ?? false) ? "" : " · Lathe", (machine.interface_profile.extruder ?? false) ? "" : " · Extruder", (machine.interface_profile.heated_bed ?? false) ? "" : " · Heated bed", (machine.interface_profile.spindle ?? false) ? "" : " · Spindle", (machine.interface_profile.probe ?? false) ? "" : " · Probe", (machine.interface_profile.fan ?? false) ? "" : " · Fan")'
+           visible_when: >-
+             (machine.interface_profile.status ?? "unknown") == "ready" &&
+             !((machine.interface_profile.printer ?? false) &&
+@@ -181,7 +162,7 @@
+                 foreground: "foreground"
+                 background: "transparent"
+               bindings:
+-                text: "text(machine.interface_profile.source ?? \"No reading\")"
++                text: '(machine.interface_profile.source ?? "") == "" ? "No reading" : text(machine.interface_profile.source)'
+               id: "n21"
+           layout:
+             gap: 3
+@@ -336,16 +317,7 @@
+                 foreground: "foreground"
+                 background: "transparent"
+               bindings:
+-                text: >-
+-                  (at(machine.capabilities, "query.machine_config") ?? null) ==
+-                  null ? "Configuration support not reported" :
+-                  (at(machine.capabilities, "query.machine_config") ?? null) ==
+-                  false ? "Configuration read unsupported" :
+-                  (machine.interface_profile.status ?? "unknown") == "loading" ?
+-                  "Reading configuration…" : (machine.interface_profile.status
+-                  ?? "unknown") == "error" ? "Read failed · retry" :
+-                  (machine.interface_profile.status ?? "unknown") == "ready" ?
+-                  "Configuration read" : "Ready to read configuration"
++                text: '(at(machine.capabilities, "query.machine_config") ?? null) == null ? "Configuration support not reported" : (at(machine.capabilities, "query.machine_config") ?? null) == false ? "Configuration read unsupported" : (machine.interface_profile.status ?? "unknown") == "loading" ? "Reading configuration…" : (machine.interface_profile.status ?? "unknown") == "error" ? "Read failed · retry" : (machine.interface_profile.status ?? "unknown") == "ready" ? "Profile available" : "Ready to read configuration"'
+               id: "n6"
+               text_align: "center"
+             -
+@@ -385,7 +357,7 @@
+             - {"kind": "section", "id": "detected_group", "title": "Detected", "layout": {"shrink": 0, "height": "auto"}, "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (( (machine.interface_profile.printer ?? false)) || ( (machine.interface_profile.cnc ?? false)) || ( (machine.interface_profile.laser ?? false)) || ( (machine.interface_profile.plotter ?? false)) || ( (machine.interface_profile.lathe ?? false)) || ( (machine.interface_profile.extruder ?? false)) || ( (machine.interface_profile.heated_bed ?? false)) || ( (machine.interface_profile.spindle ?? false)) || ( (machine.interface_profile.probe ?? false)) || ( (machine.interface_profile.fan ?? false)))", "children": [{"kind": "container", "id": "detected_items", "style": {"background": "transparent"}, "layout": {"direction": "row", "wrap": true, "gap": 5, "height": "auto", "shrink": 0}, "children": [{"kind": "chip", "id": "n8", "text": "Printer", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.printer ?? false)"}, {"kind": "chip", "id": "n9", "text": "CNC", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.cnc ?? false)"}, {"kind": "chip", "id": "n10", "text": "Laser", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.laser ?? false)"}, {"kind": "chip", "id": "n11", "text": "Plotter", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.plotter ?? false)"}, {"kind": "chip", "id": "n12", "text": "Lathe", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.lathe ?? false)"}, {"kind": "chip", "id": "n13", "text": "Extruder", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.extruder ?? false)"}, {"kind": "chip", "id": "n14", "text": "Heated bed", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.heated_bed ?? false)"}, {"kind": "chip", "id": "n15", "text": "Spindle", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.spindle ?? false)"}, {"kind": "chip", "id": "n16", "text": "Probe", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.probe ?? false)"}, {"kind": "chip", "id": "n17", "text": "Fan", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.fan ?? false)"}]}]}
+             -
+               kind: "text"
+-              text: "Not detected"
++              text: 'Not confirmed'
+               wrap: "word"
+               layout:
+                 height: "auto"
+@@ -395,19 +367,7 @@
+                 foreground: "foreground"
+                 background: "transparent"
+               bindings:
+-                text: >-
+-                  concat("Not detected", (machine.interface_profile.printer ??
+-                  false) ? "" : " · Printer", (machine.interface_profile.cnc ??
+-                  false) ? "" : " · CNC", (machine.interface_profile.laser ??
+-                  false) ? "" : " · Laser", (machine.interface_profile.plotter
+-                  ?? false) ? "" : " · Plotter",
+-                  (machine.interface_profile.lathe ?? false) ? "" : " · Lathe",
+-                  (machine.interface_profile.extruder ?? false) ? "" : " ·
+-                  Extruder", (machine.interface_profile.heated_bed ?? false) ?
+-                  "" : " · Heated bed", (machine.interface_profile.spindle ??
+-                  false) ? "" : " · Spindle", (machine.interface_profile.probe
+-                  ?? false) ? "" : " · Probe", (machine.interface_profile.fan ??
+-                  false) ? "" : " · Fan")
++                text: 'concat("Not confirmed", (machine.interface_profile.printer ?? false) ? "" : " · Printer", (machine.interface_profile.cnc ?? false) ? "" : " · CNC", (machine.interface_profile.laser ?? false) ? "" : " · Laser", (machine.interface_profile.plotter ?? false) ? "" : " · Plotter", (machine.interface_profile.lathe ?? false) ? "" : " · Lathe", (machine.interface_profile.extruder ?? false) ? "" : " · Extruder", (machine.interface_profile.heated_bed ?? false) ? "" : " · Heated bed", (machine.interface_profile.spindle ?? false) ? "" : " · Spindle", (machine.interface_profile.probe ?? false) ? "" : " · Probe", (machine.interface_profile.fan ?? false) ? "" : " · Fan")'
+               visible_when: >-
+                 (machine.interface_profile.status ?? "unknown") == "ready" &&
+                 !((machine.interface_profile.printer ?? false) &&
+@@ -448,7 +408,7 @@
+                     foreground: "foreground"
+                     background: "transparent"
+                   bindings:
+-                    text: "text(machine.interface_profile.source ?? \"No reading\")"
++                    text: '(machine.interface_profile.source ?? "") == "" ? "No reading" : text(machine.interface_profile.source)'
+                   id: "n21"
+               layout:
+                 gap: 3
+@@ -597,16 +557,7 @@
+                 foreground: "foreground"
+                 background: "transparent"
+               bindings:
+-                text: >-
+-                  (at(machine.capabilities, "query.machine_config") ?? null) ==
+-                  null ? "Configuration support not reported" :
+-                  (at(machine.capabilities, "query.machine_config") ?? null) ==
+-                  false ? "Configuration read unsupported" :
+-                  (machine.interface_profile.status ?? "unknown") == "loading" ?
+-                  "Reading configuration…" : (machine.interface_profile.status
+-                  ?? "unknown") == "error" ? "Read failed · retry" :
+-                  (machine.interface_profile.status ?? "unknown") == "ready" ?
+-                  "Configuration read" : "Ready to read configuration"
++                text: '(at(machine.capabilities, "query.machine_config") ?? null) == null ? "Configuration support not reported" : (at(machine.capabilities, "query.machine_config") ?? null) == false ? "Configuration read unsupported" : (machine.interface_profile.status ?? "unknown") == "loading" ? "Reading configuration…" : (machine.interface_profile.status ?? "unknown") == "error" ? "Read failed · retry" : (machine.interface_profile.status ?? "unknown") == "ready" ? "Profile available" : "Ready to read configuration"'
+               id: "n6"
+               text_align: "center"
+             -
+@@ -643,7 +594,7 @@
+             - {"kind": "section", "id": "detected_group", "title": "Detected", "layout": {"shrink": 0, "height": "auto"}, "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (( (machine.interface_profile.printer ?? false)) || ( (machine.interface_profile.cnc ?? false)) || ( (machine.interface_profile.laser ?? false)) || ( (machine.interface_profile.plotter ?? false)) || ( (machine.interface_profile.lathe ?? false)) || ( (machine.interface_profile.extruder ?? false)) || ( (machine.interface_profile.heated_bed ?? false)) || ( (machine.interface_profile.spindle ?? false)) || ( (machine.interface_profile.probe ?? false)) || ( (machine.interface_profile.fan ?? false)))", "children": [{"kind": "container", "id": "detected_items", "style": {"background": "transparent"}, "layout": {"direction": "row", "wrap": true, "gap": 5, "height": "auto", "shrink": 0}, "children": [{"kind": "chip", "id": "n8", "text": "Printer", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.printer ?? false)"}, {"kind": "chip", "id": "n9", "text": "CNC", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.cnc ?? false)"}, {"kind": "chip", "id": "n10", "text": "Laser", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.laser ?? false)"}, {"kind": "chip", "id": "n11", "text": "Plotter", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.plotter ?? false)"}, {"kind": "chip", "id": "n12", "text": "Lathe", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.lathe ?? false)"}, {"kind": "chip", "id": "n13", "text": "Extruder", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.extruder ?? false)"}, {"kind": "chip", "id": "n14", "text": "Heated bed", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.heated_bed ?? false)"}, {"kind": "chip", "id": "n15", "text": "Spindle", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.spindle ?? false)"}, {"kind": "chip", "id": "n16", "text": "Probe", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.probe ?? false)"}, {"kind": "chip", "id": "n17", "text": "Fan", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.fan ?? false)"}]}]}
+             -
+               kind: "text"
+-              text: "Not detected"
++              text: 'Not confirmed'
+               wrap: "word"
+               layout:
+                 height: "auto"
+@@ -653,19 +604,7 @@
+                 foreground: "foreground"
+                 background: "transparent"
+               bindings:
+-                text: >-
+-                  concat("Not detected", (machine.interface_profile.printer ??
+-                  false) ? "" : " · Printer", (machine.interface_profile.cnc ??
+-                  false) ? "" : " · CNC", (machine.interface_profile.laser ??
+-                  false) ? "" : " · Laser", (machine.interface_profile.plotter
+-                  ?? false) ? "" : " · Plotter",
+-                  (machine.interface_profile.lathe ?? false) ? "" : " · Lathe",
+-                  (machine.interface_profile.extruder ?? false) ? "" : " ·
+-                  Extruder", (machine.interface_profile.heated_bed ?? false) ?
+-                  "" : " · Heated bed", (machine.interface_profile.spindle ??
+-                  false) ? "" : " · Spindle", (machine.interface_profile.probe
+-                  ?? false) ? "" : " · Probe", (machine.interface_profile.fan ??
+-                  false) ? "" : " · Fan")
++                text: 'concat("Not confirmed", (machine.interface_profile.printer ?? false) ? "" : " · Printer", (machine.interface_profile.cnc ?? false) ? "" : " · CNC", (machine.interface_profile.laser ?? false) ? "" : " · Laser", (machine.interface_profile.plotter ?? false) ? "" : " · Plotter", (machine.interface_profile.lathe ?? false) ? "" : " · Lathe", (machine.interface_profile.extruder ?? false) ? "" : " · Extruder", (machine.interface_profile.heated_bed ?? false) ? "" : " · Heated bed", (machine.interface_profile.spindle ?? false) ? "" : " · Spindle", (machine.interface_profile.probe ?? false) ? "" : " · Probe", (machine.interface_profile.fan ?? false) ? "" : " · Fan")'
+               visible_when: >-
+                 (machine.interface_profile.status ?? "unknown") == "ready" &&
+                 !((machine.interface_profile.printer ?? false) &&
+@@ -706,7 +645,7 @@
+                     foreground: "foreground"
+                     background: "transparent"
+                   bindings:
+-                    text: "text(machine.interface_profile.source ?? \"No reading\")"
++                    text: '(machine.interface_profile.source ?? "") == "" ? "No reading" : text(machine.interface_profile.source)'
+                   id: "n21"
+               layout:
+                 gap: 3
+@@ -846,16 +785,7 @@
+                 foreground: "foreground"
+                 background: "transparent"
+               bindings:
+-                text: >-
+-                  (at(machine.capabilities, "query.machine_config") ?? null) ==
+-                  null ? "Configuration support not reported" :
+-                  (at(machine.capabilities, "query.machine_config") ?? null) ==
+-                  false ? "Configuration read unsupported" :
+-                  (machine.interface_profile.status ?? "unknown") == "loading" ?
+-                  "Reading configuration…" : (machine.interface_profile.status
+-                  ?? "unknown") == "error" ? "Read failed · retry" :
+-                  (machine.interface_profile.status ?? "unknown") == "ready" ?
+-                  "Configuration read" : "Ready to read configuration"
++                text: '(at(machine.capabilities, "query.machine_config") ?? null) == null ? "Configuration support not reported" : (at(machine.capabilities, "query.machine_config") ?? null) == false ? "Configuration read unsupported" : (machine.interface_profile.status ?? "unknown") == "loading" ? "Reading configuration…" : (machine.interface_profile.status ?? "unknown") == "error" ? "Read failed · retry" : (machine.interface_profile.status ?? "unknown") == "ready" ? "Profile available" : "Ready to read configuration"'
+               id: "n6"
+               text_align: "center"
+             -
+@@ -893,7 +823,7 @@
+             - {"kind": "section", "id": "detected_group", "title": "Detected", "layout": {"shrink": 0, "height": "auto"}, "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (( (machine.interface_profile.printer ?? false)) || ( (machine.interface_profile.cnc ?? false)) || ( (machine.interface_profile.laser ?? false)) || ( (machine.interface_profile.plotter ?? false)) || ( (machine.interface_profile.lathe ?? false)) || ( (machine.interface_profile.extruder ?? false)) || ( (machine.interface_profile.heated_bed ?? false)) || ( (machine.interface_profile.spindle ?? false)) || ( (machine.interface_profile.probe ?? false)) || ( (machine.interface_profile.fan ?? false)))", "children": [{"kind": "container", "id": "detected_items", "style": {"background": "transparent"}, "layout": {"direction": "row", "wrap": true, "gap": 5, "height": "auto", "shrink": 0}, "children": [{"kind": "chip", "id": "n8", "text": "Printer", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.printer ?? false)"}, {"kind": "chip", "id": "n9", "text": "CNC", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.cnc ?? false)"}, {"kind": "chip", "id": "n10", "text": "Laser", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.laser ?? false)"}, {"kind": "chip", "id": "n11", "text": "Plotter", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.plotter ?? false)"}, {"kind": "chip", "id": "n12", "text": "Lathe", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.lathe ?? false)"}, {"kind": "chip", "id": "n13", "text": "Extruder", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.extruder ?? false)"}, {"kind": "chip", "id": "n14", "text": "Heated bed", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.heated_bed ?? false)"}, {"kind": "chip", "id": "n15", "text": "Spindle", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.spindle ?? false)"}, {"kind": "chip", "id": "n16", "text": "Probe", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.probe ?? false)"}, {"kind": "chip", "id": "n17", "text": "Fan", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.fan ?? false)"}]}]}
+             -
+               kind: "text"
+-              text: "Not detected"
++              text: 'Not confirmed'
+               wrap: "word"
+               layout:
+                 height: "auto"
+@@ -903,19 +833,7 @@
+                 foreground: "foreground"
+                 background: "transparent"
+               bindings:
+-                text: >-
+-                  concat("Not detected", (machine.interface_profile.printer ??
+-                  false) ? "" : " · Printer", (machine.interface_profile.cnc ??
+-                  false) ? "" : " · CNC", (machine.interface_profile.laser ??
+-                  false) ? "" : " · Laser", (machine.interface_profile.plotter
+-                  ?? false) ? "" : " · Plotter",
+-                  (machine.interface_profile.lathe ?? false) ? "" : " · Lathe",
+-                  (machine.interface_profile.extruder ?? false) ? "" : " ·
+-                  Extruder", (machine.interface_profile.heated_bed ?? false) ?
+-                  "" : " · Heated bed", (machine.interface_profile.spindle ??
+-                  false) ? "" : " · Spindle", (machine.interface_profile.probe
+-                  ?? false) ? "" : " · Probe", (machine.interface_profile.fan ??
+-                  false) ? "" : " · Fan")
++                text: 'concat("Not confirmed", (machine.interface_profile.printer ?? false) ? "" : " · Printer", (machine.interface_profile.cnc ?? false) ? "" : " · CNC", (machine.interface_profile.laser ?? false) ? "" : " · Laser", (machine.interface_profile.plotter ?? false) ? "" : " · Plotter", (machine.interface_profile.lathe ?? false) ? "" : " · Lathe", (machine.interface_profile.extruder ?? false) ? "" : " · Extruder", (machine.interface_profile.heated_bed ?? false) ? "" : " · Heated bed", (machine.interface_profile.spindle ?? false) ? "" : " · Spindle", (machine.interface_profile.probe ?? false) ? "" : " · Probe", (machine.interface_profile.fan ?? false) ? "" : " · Fan")'
+               visible_when: >-
+                 (machine.interface_profile.status ?? "unknown") == "ready" &&
+                 !((machine.interface_profile.printer ?? false) &&
+@@ -956,7 +874,7 @@
+                     foreground: "foreground"
+                     background: "transparent"
+                   bindings:
+-                    text: "text(machine.interface_profile.source ?? \"No reading\")"
++                    text: '(machine.interface_profile.source ?? "") == "" ? "No reading" : text(machine.interface_profile.source)'
+                   id: "n21"
+               layout:
+                 gap: 3
+@@ -1106,16 +1024,7 @@
+                 foreground: "foreground"
+                 background: "transparent"
+               bindings:
+-                text: >-
+-                  (at(machine.capabilities, "query.machine_config") ?? null) ==
+-                  null ? "Configuration support not reported" :
+-                  (at(machine.capabilities, "query.machine_config") ?? null) ==
+-                  false ? "Configuration read unsupported" :
+-                  (machine.interface_profile.status ?? "unknown") == "loading" ?
+-                  "Reading configuration…" : (machine.interface_profile.status
+-                  ?? "unknown") == "error" ? "Read failed · retry" :
+-                  (machine.interface_profile.status ?? "unknown") == "ready" ?
+-                  "Configuration read" : "Ready to read configuration"
++                text: '(at(machine.capabilities, "query.machine_config") ?? null) == null ? "Configuration support not reported" : (at(machine.capabilities, "query.machine_config") ?? null) == false ? "Configuration read unsupported" : (machine.interface_profile.status ?? "unknown") == "loading" ? "Reading configuration…" : (machine.interface_profile.status ?? "unknown") == "error" ? "Read failed · retry" : (machine.interface_profile.status ?? "unknown") == "ready" ? "Profile available" : "Ready to read configuration"'
+               id: "n5"
+               text_align: "center"
+             -
+@@ -1151,7 +1060,7 @@
+             - {"kind": "section", "id": "detected_group", "title": "Detected", "layout": {"shrink": 0, "height": "auto"}, "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (( (machine.interface_profile.printer ?? false)) || ( (machine.interface_profile.cnc ?? false)) || ( (machine.interface_profile.laser ?? false)) || ( (machine.interface_profile.plotter ?? false)) || ( (machine.interface_profile.lathe ?? false)) || ( (machine.interface_profile.extruder ?? false)) || ( (machine.interface_profile.heated_bed ?? false)) || ( (machine.interface_profile.spindle ?? false)) || ( (machine.interface_profile.probe ?? false)) || ( (machine.interface_profile.fan ?? false)))", "children": [{"kind": "container", "id": "detected_items", "style": {"background": "transparent"}, "layout": {"direction": "row", "wrap": true, "gap": 5, "height": "auto", "shrink": 0}, "children": [{"kind": "chip", "id": "n7", "text": "Printer", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.printer ?? false)"}, {"kind": "chip", "id": "n8", "text": "CNC", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.cnc ?? false)"}, {"kind": "chip", "id": "n9", "text": "Laser", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.laser ?? false)"}, {"kind": "chip", "id": "n10", "text": "Plotter", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.plotter ?? false)"}, {"kind": "chip", "id": "n11", "text": "Lathe", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.lathe ?? false)"}, {"kind": "chip", "id": "n12", "text": "Extruder", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.extruder ?? false)"}, {"kind": "chip", "id": "n13", "text": "Heated bed", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.heated_bed ?? false)"}, {"kind": "chip", "id": "n14", "text": "Spindle", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.spindle ?? false)"}, {"kind": "chip", "id": "n15", "text": "Probe", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.probe ?? false)"}, {"kind": "chip", "id": "n16", "text": "Fan", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.fan ?? false)"}]}]}
+             -
+               kind: "text"
+-              text: "Not detected"
++              text: 'Not confirmed'
+               wrap: "word"
+               layout:
+                 height: "auto"
+@@ -1161,19 +1070,7 @@
+                 foreground: "foreground"
+                 background: "transparent"
+               bindings:
+-                text: >-
+-                  concat("Not detected", (machine.interface_profile.printer ??
+-                  false) ? "" : " · Printer", (machine.interface_profile.cnc ??
+-                  false) ? "" : " · CNC", (machine.interface_profile.laser ??
+-                  false) ? "" : " · Laser", (machine.interface_profile.plotter
+-                  ?? false) ? "" : " · Plotter",
+-                  (machine.interface_profile.lathe ?? false) ? "" : " · Lathe",
+-                  (machine.interface_profile.extruder ?? false) ? "" : " ·
+-                  Extruder", (machine.interface_profile.heated_bed ?? false) ?
+-                  "" : " · Heated bed", (machine.interface_profile.spindle ??
+-                  false) ? "" : " · Spindle", (machine.interface_profile.probe
+-                  ?? false) ? "" : " · Probe", (machine.interface_profile.fan ??
+-                  false) ? "" : " · Fan")
++                text: 'concat("Not confirmed", (machine.interface_profile.printer ?? false) ? "" : " · Printer", (machine.interface_profile.cnc ?? false) ? "" : " · CNC", (machine.interface_profile.laser ?? false) ? "" : " · Laser", (machine.interface_profile.plotter ?? false) ? "" : " · Plotter", (machine.interface_profile.lathe ?? false) ? "" : " · Lathe", (machine.interface_profile.extruder ?? false) ? "" : " · Extruder", (machine.interface_profile.heated_bed ?? false) ? "" : " · Heated bed", (machine.interface_profile.spindle ?? false) ? "" : " · Spindle", (machine.interface_profile.probe ?? false) ? "" : " · Probe", (machine.interface_profile.fan ?? false) ? "" : " · Fan")'
+               visible_when: >-
+                 (machine.interface_profile.status ?? "unknown") == "ready" &&
+                 !((machine.interface_profile.printer ?? false) &&
+@@ -1214,7 +1111,7 @@
+                     foreground: "foreground"
+                     background: "transparent"
+                   bindings:
+-                    text: "text(machine.interface_profile.source ?? \"No reading\")"
++                    text: '(machine.interface_profile.source ?? "") == "" ? "No reading" : text(machine.interface_profile.source)'
+                   id: "n20"
+               layout:
+                 gap: 3
+@@ -1358,16 +1255,7 @@
+                 foreground: "foreground"
+                 background: "transparent"
+               bindings:
+-                text: >-
+-                  (at(machine.capabilities, "query.machine_config") ?? null) ==
+-                  null ? "Configuration support not reported" :
+-                  (at(machine.capabilities, "query.machine_config") ?? null) ==
+-                  false ? "Configuration read unsupported" :
+-                  (machine.interface_profile.status ?? "unknown") == "loading" ?
+-                  "Reading configuration…" : (machine.interface_profile.status
+-                  ?? "unknown") == "error" ? "Read failed · retry" :
+-                  (machine.interface_profile.status ?? "unknown") == "ready" ?
+-                  "Configuration read" : "Ready to read configuration"
++                text: '(at(machine.capabilities, "query.machine_config") ?? null) == null ? "Configuration support not reported" : (at(machine.capabilities, "query.machine_config") ?? null) == false ? "Configuration read unsupported" : (machine.interface_profile.status ?? "unknown") == "loading" ? "Reading configuration…" : (machine.interface_profile.status ?? "unknown") == "error" ? "Read failed · retry" : (machine.interface_profile.status ?? "unknown") == "ready" ? "Profile available" : "Ready to read configuration"'
+               id: "n6"
+               text_align: "center"
+             -
+@@ -1405,7 +1293,7 @@
+             - {"kind": "section", "id": "detected_group", "title": "Detected", "layout": {"shrink": 0, "height": "auto"}, "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (( (machine.interface_profile.printer ?? false)) || ( (machine.interface_profile.cnc ?? false)) || ( (machine.interface_profile.laser ?? false)) || ( (machine.interface_profile.plotter ?? false)) || ( (machine.interface_profile.lathe ?? false)) || ( (machine.interface_profile.extruder ?? false)) || ( (machine.interface_profile.heated_bed ?? false)) || ( (machine.interface_profile.spindle ?? false)) || ( (machine.interface_profile.probe ?? false)) || ( (machine.interface_profile.fan ?? false)))", "children": [{"kind": "container", "id": "detected_items", "style": {"background": "transparent"}, "layout": {"direction": "row", "wrap": true, "gap": 5, "height": "auto", "shrink": 0}, "children": [{"kind": "chip", "id": "n8", "text": "Printer", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.printer ?? false)"}, {"kind": "chip", "id": "n9", "text": "CNC", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.cnc ?? false)"}, {"kind": "chip", "id": "n10", "text": "Laser", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.laser ?? false)"}, {"kind": "chip", "id": "n11", "text": "Plotter", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.plotter ?? false)"}, {"kind": "chip", "id": "n12", "text": "Lathe", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.lathe ?? false)"}, {"kind": "chip", "id": "n13", "text": "Extruder", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.extruder ?? false)"}, {"kind": "chip", "id": "n14", "text": "Heated bed", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.heated_bed ?? false)"}, {"kind": "chip", "id": "n15", "text": "Spindle", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.spindle ?? false)"}, {"kind": "chip", "id": "n16", "text": "Probe", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.probe ?? false)"}, {"kind": "chip", "id": "n17", "text": "Fan", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.fan ?? false)"}]}]}
+             -
+               kind: "text"
+-              text: "Not detected"
++              text: 'Not confirmed'
+               wrap: "word"
+               layout:
+                 height: "auto"
+@@ -1415,19 +1303,7 @@
+                 foreground: "foreground"
+                 background: "transparent"
+               bindings:
+-                text: >-
+-                  concat("Not detected", (machine.interface_profile.printer ??
+-                  false) ? "" : " · Printer", (machine.interface_profile.cnc ??
+-                  false) ? "" : " · CNC", (machine.interface_profile.laser ??
+-                  false) ? "" : " · Laser", (machine.interface_profile.plotter
+-                  ?? false) ? "" : " · Plotter",
+-                  (machine.interface_profile.lathe ?? false) ? "" : " · Lathe",
+-                  (machine.interface_profile.extruder ?? false) ? "" : " ·
+-                  Extruder", (machine.interface_profile.heated_bed ?? false) ?
+-                  "" : " · Heated bed", (machine.interface_profile.spindle ??
+-                  false) ? "" : " · Spindle", (machine.interface_profile.probe
+-                  ?? false) ? "" : " · Probe", (machine.interface_profile.fan ??
+-                  false) ? "" : " · Fan")
++                text: 'concat("Not confirmed", (machine.interface_profile.printer ?? false) ? "" : " · Printer", (machine.interface_profile.cnc ?? false) ? "" : " · CNC", (machine.interface_profile.laser ?? false) ? "" : " · Laser", (machine.interface_profile.plotter ?? false) ? "" : " · Plotter", (machine.interface_profile.lathe ?? false) ? "" : " · Lathe", (machine.interface_profile.extruder ?? false) ? "" : " · Extruder", (machine.interface_profile.heated_bed ?? false) ? "" : " · Heated bed", (machine.interface_profile.spindle ?? false) ? "" : " · Spindle", (machine.interface_profile.probe ?? false) ? "" : " · Probe", (machine.interface_profile.fan ?? false) ? "" : " · Fan")'
+               visible_when: >-
+                 (machine.interface_profile.status ?? "unknown") == "ready" &&
+                 !((machine.interface_profile.printer ?? false) &&
+@@ -1468,7 +1344,7 @@
+                     foreground: "foreground"
+                     background: "transparent"
+                   bindings:
+-                    text: "text(machine.interface_profile.source ?? \"No reading\")"
++                    text: '(machine.interface_profile.source ?? "") == "" ? "No reading" : text(machine.interface_profile.source)'
+                   id: "n21"
+               layout:
+                 gap: 3
+@@ -1623,16 +1499,7 @@
+                 foreground: "foreground"
+                 background: "transparent"
+               bindings:
+-                text: >-
+-                  (at(machine.capabilities, "query.machine_config") ?? null) ==
+-                  null ? "Configuration support not reported" :
+-                  (at(machine.capabilities, "query.machine_config") ?? null) ==
+-                  false ? "Configuration read unsupported" :
+-                  (machine.interface_profile.status ?? "unknown") == "loading" ?
+-                  "Reading configuration…" : (machine.interface_profile.status
+-                  ?? "unknown") == "error" ? "Read failed · retry" :
+-                  (machine.interface_profile.status ?? "unknown") == "ready" ?
+-                  "Configuration read" : "Ready to read configuration"
++                text: '(at(machine.capabilities, "query.machine_config") ?? null) == null ? "Configuration support not reported" : (at(machine.capabilities, "query.machine_config") ?? null) == false ? "Configuration read unsupported" : (machine.interface_profile.status ?? "unknown") == "loading" ? "Reading configuration…" : (machine.interface_profile.status ?? "unknown") == "error" ? "Read failed · retry" : (machine.interface_profile.status ?? "unknown") == "ready" ? "Profile available" : "Ready to read configuration"'
+               id: "n6"
+               text_align: "center"
+             -
+@@ -1669,7 +1536,7 @@
+             - {"kind": "section", "id": "detected_group", "title": "Detected", "layout": {"shrink": 0, "height": "auto"}, "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (( (machine.interface_profile.printer ?? false)) || ( (machine.interface_profile.cnc ?? false)) || ( (machine.interface_profile.laser ?? false)) || ( (machine.interface_profile.plotter ?? false)) || ( (machine.interface_profile.lathe ?? false)) || ( (machine.interface_profile.extruder ?? false)) || ( (machine.interface_profile.heated_bed ?? false)) || ( (machine.interface_profile.spindle ?? false)) || ( (machine.interface_profile.probe ?? false)) || ( (machine.interface_profile.fan ?? false)))", "children": [{"kind": "container", "id": "detected_items", "style": {"background": "transparent"}, "layout": {"direction": "row", "wrap": true, "gap": 5, "height": "auto", "shrink": 0}, "children": [{"kind": "chip", "id": "n8", "text": "Printer", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.printer ?? false)"}, {"kind": "chip", "id": "n9", "text": "CNC", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.cnc ?? false)"}, {"kind": "chip", "id": "n10", "text": "Laser", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.laser ?? false)"}, {"kind": "chip", "id": "n11", "text": "Plotter", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.plotter ?? false)"}, {"kind": "chip", "id": "n12", "text": "Lathe", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.lathe ?? false)"}, {"kind": "chip", "id": "n13", "text": "Extruder", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.extruder ?? false)"}, {"kind": "chip", "id": "n14", "text": "Heated bed", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.heated_bed ?? false)"}, {"kind": "chip", "id": "n15", "text": "Spindle", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.spindle ?? false)"}, {"kind": "chip", "id": "n16", "text": "Probe", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.probe ?? false)"}, {"kind": "chip", "id": "n17", "text": "Fan", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.fan ?? false)"}]}]}
+             -
+               kind: "text"
+-              text: "Not detected"
++              text: 'Not confirmed'
+               wrap: "word"
+               layout:
+                 height: "auto"
+@@ -1679,19 +1546,7 @@
+                 foreground: "foreground"
+                 background: "transparent"
+               bindings:
+-                text: >-
+-                  concat("Not detected", (machine.interface_profile.printer ??
+-                  false) ? "" : " · Printer", (machine.interface_profile.cnc ??
+-                  false) ? "" : " · CNC", (machine.interface_profile.laser ??
+-                  false) ? "" : " · Laser", (machine.interface_profile.plotter
+-                  ?? false) ? "" : " · Plotter",
+-                  (machine.interface_profile.lathe ?? false) ? "" : " · Lathe",
+-                  (machine.interface_profile.extruder ?? false) ? "" : " ·
+-                  Extruder", (machine.interface_profile.heated_bed ?? false) ?
+-                  "" : " · Heated bed", (machine.interface_profile.spindle ??
+-                  false) ? "" : " · Spindle", (machine.interface_profile.probe
+-                  ?? false) ? "" : " · Probe", (machine.interface_profile.fan ??
+-                  false) ? "" : " · Fan")
++                text: 'concat("Not confirmed", (machine.interface_profile.printer ?? false) ? "" : " · Printer", (machine.interface_profile.cnc ?? false) ? "" : " · CNC", (machine.interface_profile.laser ?? false) ? "" : " · Laser", (machine.interface_profile.plotter ?? false) ? "" : " · Plotter", (machine.interface_profile.lathe ?? false) ? "" : " · Lathe", (machine.interface_profile.extruder ?? false) ? "" : " · Extruder", (machine.interface_profile.heated_bed ?? false) ? "" : " · Heated bed", (machine.interface_profile.spindle ?? false) ? "" : " · Spindle", (machine.interface_profile.probe ?? false) ? "" : " · Probe", (machine.interface_profile.fan ?? false) ? "" : " · Fan")'
+               visible_when: >-
+                 (machine.interface_profile.status ?? "unknown") == "ready" &&
+                 !((machine.interface_profile.printer ?? false) &&
+@@ -1732,7 +1587,7 @@
+                     foreground: "foreground"
+                     background: "transparent"
+                   bindings:
+-                    text: "text(machine.interface_profile.source ?? \"No reading\")"
++                    text: '(machine.interface_profile.source ?? "") == "" ? "No reading" : text(machine.interface_profile.source)'
+                   id: "n21"
+               layout:
+                 gap: 3

@@ -1,7 +1,7 @@
 #pragma once
 #include "internal.hpp"
 #include <functional>
-// Library component expansion (components-v0.1 section 5). Mirrors packages/core/src/components/{registry,template,expander}.ts.
+// Library component expansion (components-v0.1 section 5).
 // The expander turns one authored node of a registry kind into the plain primitive node tree it stands for; the screen
 // decoder then validates that tree exactly like hand-written nodes. Registry kinds are looked up lazily, one kind at a time;
 // the registry may share decoded kinds across decodes and each ExpansionState pins the ones it uses. No exceptions are used.

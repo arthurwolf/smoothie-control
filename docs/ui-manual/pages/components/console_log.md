@@ -25,6 +25,177 @@ kind: console_log
 
 This is a node fragment. Put it in a screen's `root` or in the `children` of a container or another library component. Library props are written directly on the node next to `kind`.
 
+## Screenshots
+
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `console_log` component with different settings, themes, panel shapes and neighbours.
+
+{% endraw %}
+<div class="shot-list">
+<section class="shot" id="shot-status_log">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/console_log/status_log.png' | relative_url }}" alt="Log with quick commands: The newest line is last. The three quick buttons send read-only commands to the machine when tapped." loading="lazy" width="508" height="468"><figcaption>light theme, 420 x 380 panel</figcaption></figure>
+<div class="shot-code"><h3>Log with quick commands</h3><p>The newest line is last. The three quick buttons send read-only commands to the machine when tapped.</p><pre><code class="language-yaml">content:
+  - id: serial_console
+    kind: console_log
+    label: Machine console
+    text: |-
+      ok
+      T:21.4 /0.0 B:20.1 /0.0
+      X:0.00 Y:0.00 Z:12.50 E:0.00
+      ok
+    max_lines: 6
+    height: 150
+    commands:
+      - {key: pos, text: Position, value: M114}
+      - {key: temp, text: Temps, value: M105}
+      - {key: endstops, text: Endstops, value: M119}</code></pre></div>
+</section>
+<section class="shot" id="shot-wrapped_long_cyberpunk">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/console_log/wrapped_long_cyberpunk.png' | relative_url }}" alt="Long lines wrap at the box edge: A long file path wraps inside the box instead of running off it. The small size keeps the quick buttons compact on a dense panel." loading="lazy" width="448" height="388"><figcaption>cyberpunk-dark theme, 360 x 300 panel</figcaption></figure>
+<div class="shot-code"><h3>Long lines wrap at the box edge</h3><p>A long file path wraps inside the box instead of running off it. The small size keeps the quick buttons compact on a dense panel.</p><pre><code class="language-yaml">content:
+  - id: job_console
+    kind: console_log
+    label: Job log
+    size: small
+    height: 140
+    max_lines: 6
+    text: |-
+      open /sd/jobs/bracket_rev_c_final_v2_with_long_name.gcode
+      start 1 of 4
+      M117 probe then home all axes
+      error: none
+    commands:
+      - {key: fw, text: Firmware, value: M115}
+      - {key: endstops, text: Endstops, value: M119}</code></pre></div>
+</section>
+<section class="shot" id="shot-empty_portrait_blueprint">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/console_log/empty_portrait_blueprint.png' | relative_url }}" alt="Empty log on a portrait panel: With no text the box shows a quiet placeholder instead of looking broken. With no quick buttons the log is read-only." loading="lazy" width="388" height="508"><figcaption>blueprint-dark theme, 300 x 420 panel</figcaption></figure>
+<div class="shot-code"><h3>Empty log on a portrait panel</h3><p>With no text the box shows a quiet placeholder instead of looking broken. With no quick buttons the log is read-only.</p><pre><code class="language-yaml">content:
+  - {id: idle_heading, kind: heading, text: Diagnostics}
+  - {id: idle_console, kind: console_log, label: Console, height: 160}</code></pre></div>
+</section>
+<section class="shot" id="shot-round_material">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/console_log/round_material.png' | relative_url }}" alt="Short log on a round display: On a round panel a short log stays inside the circle, with its quick button below it." loading="lazy" width="388" height="388"><figcaption>material-dark theme, 300 x 300 round panel</figcaption></figure>
+<div class="shot-code"><h3>Short log on a round display</h3><p>On a round panel a short log stays inside the circle, with its quick button below it.</p><pre><code class="language-yaml">content:
+  - id: round_log
+    kind: console_log
+    label: Log
+    height: 110
+    max_lines: 4
+    text: |-
+      ok
+      T:60.2 /60.0
+    commands: [{key: pos, text: Pos, value: M114}]</code></pre></div>
+</section>
+<section class="shot" id="shot-job_card_context">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/console_log/job_card_context.png' | relative_url }}" alt="Inside a job card with progress and a toolbar: The log sits in a card under the file name and a progress bar, so the machine replies stay beside the job they belong to. A toolbar above holds the page tools." loading="lazy" width="548" height="508"><figcaption>material-dark theme, 460 x 420 panel</figcaption></figure>
+<div class="shot-code"><h3>Inside a job card with progress and a toolbar</h3><p>The log sits in a card under the file name and a progress bar, so the machine replies stay beside the job they belong to. A toolbar above holds the page tools.</p><pre><code class="language-yaml">content:
+  - id: job_tools
+    kind: toolbar
+    a11y: {label: Job tools}
+    layout: {shrink: 0}
+    children:
+      - id: job_pause
+        kind: button
+        text: Pause
+        a11y: {label: Pause}
+      - id: job_files
+        kind: button
+        text: Files
+        a11y: {label: Files}
+  - id: job_card
+    kind: card
+    title: Bracket job
+    subtitle: Layer 14 of 40
+    variant: outlined
+    padding: medium
+    layout: {shrink: 0}
+    children:
+      - id: job_progress
+        kind: progress
+        value: 0.35
+        a11y: {label: Job progress}
+        layout: {shrink: 0}
+      - id: job_log
+        kind: console_log
+        label: Replies
+        size: small
+        height: 120
+        max_lines: 5
+        text: |-
+          ok
+          T:208.0 /210.0
+          ok
+          X:42.10 Y:18.30 Z:2.80
+        commands:
+          - {key: temp, text: Temps, value: M105}
+          - {key: pos, text: Position, value: M114}</code></pre></div>
+</section>
+<section class="shot" id="shot-tap_updates_log">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/console_log/tap_updates_log.png' | relative_url }}" alt="A quick button adds the reply to the log: After the Position button is tapped the host appends its reply, so the new line appears last.." loading="lazy" width="508" height="418"><figcaption>blueprint-dark theme, 420 x 330 panel</figcaption></figure>
+<div class="shot-code"><h3>A quick button adds the reply to the log</h3><p>After the Position button is tapped the host appends its reply, so the new line appears last..</p><pre><code class="language-yaml">state_defaults:
+  console: |-
+    ok
+    T:21.4 /0.0
+content:
+  - id: log_heading
+    kind: heading
+    text: Console
+    layout: {shrink: 0}
+  - id: reply_console
+    kind: console_log
+    label: Replies
+    height: 130
+    max_lines: 6
+    bindings: {text: "session.console ?? ''"}
+    commands:
+      - {key: pos, text: Position, value: M114}
+      - {key: temp, text: Temps, value: M105}
+    events:
+      command_sent:
+        - kind: set_state
+          scope: session
+          key: console
+          value: |-
+            ok
+            T:21.4 /0.0
+            X:0.00 Y:0.00 Z:12.50
+            ok
+after: [{tap: reply_console.command.0}]</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport_compact">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/console_log/small_viewport_compact.png' | relative_url }}" alt="Compact log on a small panel: On a small display the size small log keeps three lines in a short box, and one quick button stays readable beside it." loading="lazy" width="328" height="318"><figcaption>material-dark theme, 240 x 230 panel</figcaption></figure>
+<div class="shot-code"><h3>Compact log on a small panel</h3><p>On a small display the size small log keeps three lines in a short box, and one quick button stays readable beside it.</p><pre><code class="language-yaml">content:
+  - id: compact_console
+    kind: console_log
+    label: Log
+    size: small
+    height: 90
+    max_lines: 3
+    text: |-
+      ok
+      X:0.00 Y:0.00 Z:12.50
+      ok
+    commands: [{key: pos, text: Position, value: M114}]</code></pre></div>
+</section>
+<section class="shot" id="shot-disabled_quick_command">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/console_log/disabled_quick_command.png' | relative_url }}" alt="A greyed quick button cannot be tapped: The Temps button is greyed out because its enabled value is false, so it cannot be tapped. The Position button stays live." loading="lazy" width="488" height="348"><figcaption>cyberpunk-dark theme, 400 x 260 panel</figcaption></figure>
+<div class="shot-code"><h3>A greyed quick button cannot be tapped</h3><p>The Temps button is greyed out because its enabled value is false, so it cannot be tapped. The Position button stays live.</p><pre><code class="language-yaml">content:
+  - id: busy_console
+    kind: console_log
+    label: Console
+    height: 110
+    max_lines: 4
+    text: |-
+      busy
+      T:208.0 /210.0
+      ok
+    commands:
+      - {key: pos, text: Position, value: M114}
+      - {key: temp, text: Temps, value: M105, enabled: false}</code></pre></div>
+</section>
+</div>
+{% raw %}
+
 ## Props
 
 | Prop | Type | Default | Bindable | Description |

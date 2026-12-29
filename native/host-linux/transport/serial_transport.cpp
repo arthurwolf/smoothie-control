@@ -1,4 +1,6 @@
 #include "serial_transport.hpp"
+#include "serial_consoles.hpp"
+#include <sys/stat.h>
 #include <cerrno>
 #include <chrono>
 #include <climits>
@@ -46,18 +48,47 @@ void SerialTransport::drop(const char* code, const char* message, bool report_er
 }
 void SerialTransport::open(const OpenTransport& request) {
     if (fd_ >= 0) { emit(TransportError{request.key, sc_error("busy", "Serial transport already open"), DeliveryState::not_sent}); return; }
-    if (request.config.kind != TransportConfig::Kind::serial || !request.config.port_id || request.config.port_id->empty()) {
+    if (request.config.kind != TransportConfig::Kind::serial || !request.config.port_id || request.config.port_id->empty() ||
+        request.config.port_id->find('\0') != std::string::npos) {
         emit(TransportError{request.key, sc_error("invalid_transport", "Serial transport needs a port_id"), DeliveryState::not_sent}); return; }
     const unsigned speed = baud_to_speed(request.config.baud_rate);
     if (!speed) { emit(TransportError{request.key, sc_error("invalid_transport", "Unsupported baud rate"), DeliveryState::not_sent}); return; }
     char resolved[PATH_MAX];
     if (!realpath(request.config.port_id->c_str(), resolved)) { // by-id symlinks resolve here; a missing device is a normal reconnect case
         emit(TransportError{request.key, errno_error("transport_unavailable", "Resolve serial port"), DeliveryState::not_sent}); return; }
-    const int fd = ::open(resolved, O_RDWR | O_NOCTTY | O_NONBLOCK | O_CLOEXEC);
+    struct stat target {};
+    if (::stat(resolved, &target) != 0) {
+        emit(TransportError{request.key, errno_error("transport_unavailable", "Inspect serial port"), DeliveryState::not_sent});
+        return;
+    }
+    const auto consoles = active_serial_consoles();
+    if (!consoles) {
+        emit(TransportError{request.key, sc_error("console_unknown", "Cannot check the system console"), DeliveryState::not_sent});
+        return;
+    }
+    if (!S_ISCHR(target.st_mode) || reserved_terminal(target.st_rdev, *consoles)) {
+        emit(TransportError{request.key, sc_error("invalid_transport", "Choose a serial device outside the system console"), DeliveryState::not_sent});
+        return;
+    }
+    // Opening a tty can toggle DTR. Reject a known mismatch before opening,
+    // then compare the USB parent again in case hotplug reused this device number.
+    const auto candidate = expected_usb_serial_
+        ? usb_identity_detail::usb_device_identity("char", target.st_rdev) : std::nullopt;
+    if (expected_usb_serial_ && (!candidate || candidate->serial != *expected_usb_serial_)) {
+        emit(TransportError{request.key, sc_error("controller_identity_mismatch", "Serial endpoint does not match the saved USB serial"), DeliveryState::not_sent});
+        return;
+    }
+    const int fd = ::open(resolved, O_RDWR | O_NOCTTY | O_NONBLOCK | O_CLOEXEC | O_NOFOLLOW);
     if (fd < 0) { // EBUSY: another process holds the tty exclusively (TIOCEXCL)
         emit(TransportError{request.key, errno_error(errno == EBUSY ? "transport_busy" : "transport_unavailable", errno == EBUSY ? "Serial port is in use" : "Open serial port"), DeliveryState::not_sent}); return; }
+    struct stat opened {};
+    if (::fstat(fd, &opened) != 0 || opened.st_rdev != target.st_rdev || !isatty(fd)) {
+        ::close(fd);
+        emit(TransportError{request.key, sc_error("invalid_transport", "Configured device is not a serial terminal"), DeliveryState::not_sent});
+        return;
+    }
     auto identity = expected_usb_serial_ ? opened_usb_device_identity(fd) : std::nullopt;
-    if (expected_usb_serial_ && (!identity || identity->serial != *expected_usb_serial_)) {
+    if (candidate && (!identity || !(*identity == *candidate))) {
         ::close(fd);
         emit(TransportError{request.key, sc_error("controller_identity_mismatch", "Serial endpoint does not match the saved USB serial"), DeliveryState::not_sent});
         return;
@@ -88,17 +119,31 @@ void SerialTransport::write(const WriteBytes& request) {
     if (fd_ < 0 || request.key.session_id != key_.session_id) { emit(TransportError{request.key, sc_error("stale_callback", "No open serial port for this key"), DeliveryState::not_sent}); return; }
     if (request.bytes.size() > limits_.max_write_bytes) { emit(TransportError{request.key, sc_error("resource_limit", "Serial write too large"), DeliveryState::not_sent}); return; }
     std::size_t done = 0;
-    const auto deadline = now_ms() + limits_.write_timeout_ms;
+    const auto started = now_ms();
+    const auto fail_write = [&](ScError error) {
+        const auto connection = key_;
+        close_now();
+        emit(TransportError{request.key, std::move(error),
+                            done ? DeliveryState::partially_sent : DeliveryState::not_sent});
+        emit(TransportClosed{connection});
+    };
     while (done < request.bytes.size()) {
+        const auto elapsed = now_ms() - started;
+        if (elapsed >= limits_.write_timeout_ms) {
+            fail_write(sc_error("timeout", "Serial write timed out"));
+            return;
+        }
         const ssize_t n = ::write(fd_, request.bytes.data() + done, request.bytes.size() - done);
         if (n > 0) { done += std::size_t(n); continue; }
-        if (n < 0 && (errno == EAGAIN || errno == EINTR)) {
-            const auto now = now_ms();
-            if (now >= deadline) { emit(TransportError{request.key, sc_error("timeout", "Serial write timed out"), done ? DeliveryState::partially_sent : DeliveryState::not_sent}); return; }
-            pollfd p{fd_, POLLOUT, 0}; ::poll(&p, 1, int(std::min<std::uint64_t>(deadline - now, 100))); continue; }
-        const auto sent = done ? DeliveryState::partially_sent : DeliveryState::not_sent;
-        const RequestKey key = key_; const int error = errno; close_now(); errno = error;
-        emit(TransportError{key, errno_error("transport_closed", "Serial write failed"), sent}); emit(TransportClosed{key}); return;
+        if (n < 0 && errno == EINTR) continue;
+        if (n < 0 && errno == EAGAIN) {
+            pollfd p{fd_, POLLOUT, 0};
+            ::poll(&p, 1, int(std::min<std::uint64_t>(limits_.write_timeout_ms - elapsed, 100)));
+            continue;
+        }
+        if (n == 0) errno = EIO;
+        fail_write(errno_error("transport_closed", "Serial write failed"));
+        return;
     }
     emit(TransportWriteCompleted{request.key, done, DeliveryState::sent_unacknowledged});
 }

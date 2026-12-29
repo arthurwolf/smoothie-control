@@ -29,6 +29,265 @@ a11y: {label: Views}
 
 This is a node fragment. Put it in a screen's `root` or in the `children` of a container or another library component. Library props are written directly on the node next to `kind`.
 
+## Screenshots
+
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `tabs` component with different settings, themes, panel shapes and neighbours.
+
+{% endraw %}
+<div class="shot-list">
+<section class="shot" id="shot-underline_views">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/tabs/underline_views.png' | relative_url }}" alt="Underline tabs with a panel per tab: The underline marks the current tab, and each panel shows only while its tab is current, so no extra screen is needed." loading="lazy" width="508" height="308"><figcaption>light theme, 420 x 220 panel</figcaption></figure>
+<div class="shot-code"><h3>Underline tabs with a panel per tab</h3><p>The underline marks the current tab, and each panel shows only while its tab is current, so no extra screen is needed.</p><pre><code class="language-yaml">content:
+  - id: views_underline
+    kind: tabs
+    variant: underline
+    size: medium
+    items:
+      - {key: status, text: Status}
+      - {key: temps, text: Temps}
+      - {key: motion, text: Motion}
+    initial: status
+    a11y: {label: Printer views}
+    panel_1:
+      - {id: pv_status_text, kind: text, text: "Idle, no job running"}
+    panel_2:
+      - {id: pv_temps_text, kind: text, text: "Hotend 215 °C of 215 °C"}
+    panel_3:
+      - {id: pv_motion_text, kind: text, text: X 120.0  Y 80.0  Z 4.2}</code></pre></div>
+</section>
+<section class="shot" id="shot-filled_material">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/tabs/filled_material.png' | relative_url }}" alt="Filled tabs on the material theme: The filled variant paints the current tab as a solid accent button, which is the strongest marker on a touch panel." loading="lazy" width="508" height="328"><figcaption>material-dark theme, 420 x 240 panel</figcaption></figure>
+<div class="shot-code"><h3>Filled tabs on the material theme</h3><p>The filled variant paints the current tab as a solid accent button, which is the strongest marker on a touch panel.</p><pre><code class="language-yaml">state_defaults: {printer_tab: motion}
+content:
+  - id: filled_tabs
+    kind: tabs
+    variant: filled
+    size: large
+    select_key: printer_tab
+    items:
+      - {key: status, text: Status}
+      - {key: temps, text: Temps}
+      - {key: motion, text: Motion}
+    a11y: {label: Printer views filled}
+    panel_1: [{id: ft_status_text, kind: text, text: Idle}]
+    panel_2:
+      - {id: ft_temps_text, kind: text, text: "Bed 60 °C"}
+    panel_3:
+      - {id: ft_motion_text, kind: text, text: Jog step 10 mm}</code></pre></div>
+</section>
+<section class="shot" id="shot-scroll_small">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/tabs/scroll_small.png' | relative_url }}" alt="Five tabs that scroll sideways on a small panel: With five or more names on a small panel, scroll distribution keeps each tab at its natural width and the bar scrolls sideways; the panel of the current tab shows below the bar." loading="lazy" width="448" height="308"><figcaption>blueprint-dark theme, 360 x 220 panel</figcaption></figure>
+<div class="shot-code"><h3>Five tabs that scroll sideways on a small panel</h3><p>With five or more names on a small panel, scroll distribution keeps each tab at its natural width and the bar scrolls sideways; the panel of the current tab shows below the bar.</p><pre><code class="language-yaml">content:
+  - id: scroll_heading
+    kind: text
+    text: Mill
+    wrap: none
+    layout: {shrink: 0}
+    a11y: {label: Mill}
+  - id: scroll_tabs
+    kind: tabs
+    variant: pill
+    size: small
+    distribution: scroll
+    initial: pos
+    items:
+      - {key: pos, text: Position}
+      - {key: "off", text: Offsets}
+      - {key: probe, text: Probe}
+      - {key: spin, text: Spindle}
+      - {key: log, text: Log}
+    a11y: {label: Mill views}
+    panel_1:
+      - id: sc_pos_text
+        kind: text
+        text: X 12.500  Y 40.000  Z 2.000
+        wrap: none
+        layout: {shrink: 0}
+    panel_2:
+      - id: sc_off_text
+        kind: text
+        text: G54 X 0.000  Y 0.000
+        wrap: none
+        layout: {shrink: 0}
+    panel_3:
+      - id: sc_probe_text
+        kind: text
+        text: Probe Z touch at 1.250 mm
+        wrap: none
+        layout: {shrink: 0}
+      - id: sc_probe_note
+        kind: text
+        text: Tool length offset stored
+        wrap: none
+        layout: {shrink: 0}
+    panel_4:
+      - id: sc_spin_text
+        kind: text
+        text: Spindle 12000 rpm
+        wrap: none
+        layout: {shrink: 0}
+    panel_5:
+      - id: sc_log_text
+        kind: text
+        text: Job finished
+        wrap: none
+        layout: {shrink: 0}
+after: [{tap: scroll_tabs}]</code></pre></div>
+</section>
+<section class="shot" id="shot-pill_round">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/tabs/pill_round.png' | relative_url }}" alt="Pill tabs inside a round panel: Three short tabs stay inside the safe square of a round panel, and the pill keeps the bar calm on a dark theme." loading="lazy" width="448" height="448"><figcaption>cyberpunk-dark theme, 360 x 360 round panel</figcaption></figure>
+<div class="shot-code"><h3>Pill tabs inside a round panel</h3><p>Three short tabs stay inside the safe square of a round panel, and the pill keeps the bar calm on a dark theme.</p><pre><code class="language-yaml">container: {justify: center}
+content:
+  - id: round_tabs
+    kind: tabs
+    variant: pill
+    size: medium
+    items:
+      - {key: a, text: Axes}
+      - {key: b, text: Bed}
+      - {key: c, text: Fan}
+    a11y: {label: Quick views}
+    panel_1: [{id: rt_axes_text, kind: text, text: X 0  Y 0}]
+    panel_2:
+      - {id: rt_bed_text, kind: text, text: "Bed 24 °C"}
+    panel_3: [{id: rt_fan_text, kind: text, text: Fan 0 %}]</code></pre></div>
+</section>
+<section class="shot" id="shot-panel_context">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/tabs/panel_context.png' | relative_url }}" alt="Tabs above a temperature control on a portrait panel: Tabs hold the views of a printer, and the temperatures tab carries a live heater control beside its reading." loading="lazy" width="408" height="508"><figcaption>light theme, 320 x 420 panel</figcaption></figure>
+<div class="shot-code"><h3>Tabs above a temperature control on a portrait panel</h3><p>Tabs hold the views of a printer, and the temperatures tab carries a live heater control beside its reading.</p><pre><code class="language-yaml">content:
+  - id: pc_heading
+    kind: text
+    text: Printer
+    a11y: {label: Printer}
+  - id: pc_tabs
+    kind: tabs
+    variant: underline
+    size: medium
+    select_key: pc_tab
+    initial: temps
+    items:
+      - {key: status, text: Status}
+      - {key: temps, text: Temps}
+      - {key: motion, text: Motion}
+    a11y: {label: Printer views}
+    panel_1:
+      - {id: pc_status_text, kind: text, text: "Idle, SD ready"}
+    panel_2:
+      - id: pc_hotend
+        kind: temperature_control
+        label: Hotend
+        source: hotend
+        output_id: hotend
+        initial_target: 200
+        presets: [200, 230]
+        max_target: 260
+        variant: tonal
+        size: medium
+        tone: accent
+        a11y: {label: Hotend temperature control}
+    panel_3:
+      - {id: pc_motion_text, kind: text, text: X 120.0  Y 80.0}</code></pre></div>
+</section>
+<section class="shot" id="shot-card_job_tabs">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/tabs/card_job_tabs.png' | relative_url }}" alt="Tabs inside a job card with progress, a toggle and a button: The card heading, the tabs and the panel content read as one unit; a tap on the tab bar switches the view, and the progress bar and toggle stay in the card." loading="lazy" width="508" height="468"><figcaption>cyberpunk-dark theme, 420 x 380 panel</figcaption></figure>
+<div class="shot-code"><h3>Tabs inside a job card with progress, a toggle and a button</h3><p>The card heading, the tabs and the panel content read as one unit; a tap on the tab bar switches the view, and the progress bar and toggle stay in the card.</p><pre><code class="language-yaml">content:
+  - id: job_card
+    kind: card
+    title: Print job
+    subtitle: benchy.gcode
+    variant: outlined
+    padding: medium
+    children:
+      - id: jc_progress
+        kind: progress
+        value: 0.45
+        a11y: {label: Job progress}
+        layout: {shrink: 0, min_height: 12}
+      - id: jc_tabs
+        kind: tabs
+        variant: filled
+        size: medium
+        initial: info
+        items:
+          - {key: info, text: Info}
+          - {key: tune, text: Tune}
+        a11y: {label: Job views}
+        panel_1:
+          - id: jc_info_text
+            kind: text
+            text: Layer 45 of 100
+            wrap: none
+            layout: {shrink: 0}
+        panel_2:
+          - id: jc_fan_switch
+            kind: switch
+            label: Part fan on
+            initial: true
+            a11y: {label: Part fan on}
+          - id: jc_pause
+            kind: button
+            text: Pause
+            layout: {shrink: 0}
+after: [{tap: jc_tabs}]</code></pre></div>
+</section>
+<section class="shot" id="shot-large_desktop">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/tabs/large_desktop.png' | relative_url }}" alt="Large tabs across a desktop panel: The large size gives the bar 48 px of height for desktop and gloved use, and the tabs stretch across the full width of the panel." loading="lazy" width="808" height="348"><figcaption>light theme, 720 x 260 panel</figcaption></figure>
+<div class="shot-code"><h3>Large tabs across a desktop panel</h3><p>The large size gives the bar 48 px of height for desktop and gloved use, and the tabs stretch across the full width of the panel.</p><pre><code class="language-yaml">content:
+  - id: desktop_tabs
+    kind: tabs
+    variant: pill
+    size: large
+    initial: motion
+    items:
+      - {key: status, text: Status}
+      - {key: temps, text: Temps}
+      - {key: motion, text: Motion}
+      - {key: files, text: Files}
+    a11y: {label: Machine views large}
+    panel_1:
+      - {id: dt_status_text, kind: text, text: "Idle, no job running"}
+    panel_2:
+      - {id: dt_temps_text, kind: text, text: "Hotend 200 °C of 200 °C"}
+    panel_3:
+      - {id: dt_motion_text, kind: text, text: X 120.0  Y 80.0  Z 4.2}
+    panel_4:
+      - {id: dt_files_text, kind: text, text: benchy.gcode  12.4 MB}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_disabled">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/tabs/small_disabled.png' | relative_url }}" alt="Small filled tabs with a greyed-out tab on a small panel: On a small panel the small size keeps the bar at 32 px, and a tab with enabled false stays visible but greyed out and cannot be tapped." loading="lazy" width="328" height="268"><figcaption>blueprint-dark theme, 240 x 180 panel</figcaption></figure>
+<div class="shot-code"><h3>Small filled tabs with a greyed-out tab on a small panel</h3><p>On a small panel the small size keeps the bar at 32 px, and a tab with enabled false stays visible but greyed out and cannot be tapped.</p><pre><code class="language-yaml">content:
+  - id: small_tabs
+    kind: tabs
+    variant: filled
+    size: small
+    initial: pos
+    items:
+      - {key: pos, text: Pos}
+      - {key: "off", text: Offs}
+      - {key: probe, text: Probe, enabled: false}
+    a11y: {label: Mill views small}
+    panel_1:
+      - id: st_pos_text
+        kind: text
+        text: X 12.5  Y 40.0
+        wrap: none
+        layout: {shrink: 0}
+    panel_2:
+      - id: st_off_text
+        kind: text
+        text: G54 X 0.0
+        wrap: none
+        layout: {shrink: 0}
+    panel_3:
+      - id: st_probe_text
+        kind: text
+        text: Probe locked
+        wrap: none
+        layout: {shrink: 0}</code></pre></div>
+</section>
+</div>
+{% raw %}
+
 ## Props
 
 | Prop | Type | Default | Bindable | Description |

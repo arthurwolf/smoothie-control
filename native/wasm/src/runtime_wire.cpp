@@ -267,9 +267,59 @@ MachineSnapshot machine_snapshot_value(const JsonValue& value) {
     s.connection_state = enum_value<MachineSnapshot::ConnectionState>(string_member(value, "connection_state"), kConnections).value_or(MachineSnapshot::ConnectionState::disconnected);
     s.machine_state = string_member(value, "machine_state", "unknown");
     s.timestamp = std::uint64_t(number_or(value, "timestamp", 0));
+    if (const auto* raw = member(value, "status_observed_at")) {
+        if (const auto* observed = std::get_if<double>(&raw->data);
+            observed && detail::safe_integer(*observed) && *observed >= 0)
+            s.status_observed_at = std::uint64_t(*observed);
+    }
     if (const auto* caps = object_of(member(value, "capabilities"))) {
         for (const auto& [name, flag] : *caps) {
             if (const auto* b = std::get_if<bool>(&flag.data)) s.capabilities[name] = *b;
+        }
+    }
+    if (const auto* records = array_of(member(value, "probe_history")); records && records->size() <= 80) {
+        auto& history = s.probe_history.emplace();
+        for (const auto& row : *records) {
+            const auto id = [&](const char* key) {
+                const auto n = number_or(row, key, -1);
+                return detail::safe_integer(n) && n > 0 && n <= 4294967295. ? U32(n) : U32(0);
+            };
+            auto& h = history.emplace_back();
+            h.routine = string_member(row, "routine");
+            h.machine = string_member(row, "machine");
+            h.session = id("session"); h.run = id("run"); h.epoch = id("epoch");
+            h.configuration = id("configuration"); h.tool = id("tool"); h.calibration = id("calibration");
+            h.system = id("system");
+            const auto time = number_or(row, "timestamp", 0);
+            if (detail::safe_integer(time) && time > 0) h.timestamp = std::uint64_t(time);
+            h.report = string_member(row, "report");
+            h.x = number_member(row, "x"); h.y = number_member(row, "y");
+        }
+    }
+    if (const auto* progress = member(value, "probing")) {
+        ProbeProgress update;
+        update.routine = string_member(*progress, "routine");
+        update.stage = string_member(*progress, "stage");
+        update.review = string_member(*progress, "review");
+        update.verified = bool_member(*progress, "verified");
+        const auto run = number_or(*progress, "run", 0);
+        const auto session = number_or(*progress, "session", 0);
+        auto read = [&](const char* key, std::vector<double>& values, std::size_t limit) {
+            const auto* list = array_of(member(*progress, key));
+            if (!list || list->size() > limit) return false;
+            for (const auto& entry : *list) {
+                const auto* value = std::get_if<double>(&entry.data);
+                if (!value) return false;
+                values.push_back(*value);
+            }
+            return true;
+        };
+        if (detail::safe_integer(run) && run > 0 && run <= 4294967295. && session == s.session_id &&
+            read("position", update.position, 3) && read("leg_start", update.leg_start, 3) && read("destination", update.destination, 3) &&
+            read("contacts", update.contacts, 576) && read("scan_samples", update.scan_samples, 32)) {
+            update.run = U32(run);
+            update.session = s.session_id;
+            s.probing = std::move(update);
         }
     }
     measurement_map(value, "axes", s.axes);
@@ -302,6 +352,7 @@ MachineSnapshot machine_snapshot_value(const JsonValue& value) {
     if (const auto* job = member(value, "job")) {
         s.job.state = string_member(*job, "state", "unknown");
         s.job.path = optional_string(*job, "path");
+        s.job.reported_name = optional_string(*job, "reported_name");
         s.job.progress = optional_measurement(*job, "progress");
         s.job.total = optional_measurement(*job, "total");
         s.job.percent = optional_measurement(*job, "percent");
@@ -351,6 +402,7 @@ MachineSnapshot machine_snapshot_value(const JsonValue& value) {
     if (const auto* listing = member(value, "job_listing")) {
         MachineJobListing out;
         out.complete = bool_member(*listing, "complete");
+        if (member(*listing, "prefix")) out.prefix = string_member(*listing, "prefix");
         if (const auto* entries = array_of(member(*listing, "entries"))) {
             for (const auto& entry : *entries) out.entries.push_back({string_member(entry, "path"), string_member(entry, "kind", "unknown"), bool_member(entry, "selectable"), string_member(entry, "bytes")});
         }
@@ -694,6 +746,14 @@ Result<CoreEvent> core_event_value(const JsonValue& value, const Limits& limits,
         const auto scheme = enum_value<ControlScheme>(string_member(value, "scheme"), kControlSchemes);
         if (!scheme) return fail<CoreEvent>(sc_error("invalid_config", "Unknown control scheme"));
         event.data = ControlsChanged{*scheme};
+    } else if (kind == "input_availability_changed") {
+        const auto* touch = member(value, "touch");
+        const auto* keyboard = member(value, "keyboard");
+        const auto* touch_value = touch ? std::get_if<bool>(&touch->data) : nullptr;
+        const auto* keyboard_value = keyboard ? std::get_if<bool>(&keyboard->data) : nullptr;
+        if (!touch_value || !keyboard_value)
+            return fail<CoreEvent>(sc_error("invalid_config", "Input availability must contain booleans"));
+        event.data = InputAvailabilityChanged{*touch_value, *keyboard_value};
     } else if (kind == "measurements_changed") {
         event.data = MeasurementsChanged{std::uint64_t(number_or(value, "generation", 0))};
     } else if (kind == "host_root_changed") {

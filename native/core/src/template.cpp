@@ -1,7 +1,7 @@
 #include "components.hpp"
 #include <charconv>
 // Lexical side of component templates (components-v0.1 section 5): `{{placeholder}}` scanning and the decode-time
-// condition grammar used by `if:` and `when:`. Mirrors packages/core/src/components/template.ts.
+// condition grammar used by `if:` and `when:`.
 namespace smoothie_control::detail {
 namespace {
 bool lower(char c){return c>='a'&&c<='z';}

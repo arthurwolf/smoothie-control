@@ -57,7 +57,7 @@ describe('gamepad adapter', () => {
   env.state.pads = [attached];
   env.adapter.set_active(true);
   env.run_frame();
-  attached.buttons[0].pressed = true;
+  attached.buttons[0]!.pressed = true;
   env.run_frame();
   expect(env.events.at(-1)).toMatchObject({ kind: 'joystick', pressed: true });
 
@@ -69,9 +69,9 @@ describe('gamepad adapter', () => {
   env.run_frame();
   expect(env.events).toHaveLength(count);
 
-  attached.buttons[0].pressed = false;
+  attached.buttons[0]!.pressed = false;
   env.run_frame();
-  attached.buttons[0].pressed = true;
+  attached.buttons[0]!.pressed = true;
   env.run_frame();
   expect(env.events).toHaveLength(count + 1);
   expect(env.events.at(-1)).toMatchObject({ kind: 'joystick', pressed: true });

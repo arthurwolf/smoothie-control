@@ -1,0 +1,2048 @@
+# --- screen notes ---
+# description: "Read-only overview of axis positions and homing state, with the current job and its progress."
+# paths:
+#   - "Universal workspace > [Coordinates] Axis positions"
+#   - "Universal workspace > [Job] Job > [Coordinates] Axis positions"
+#   - "Universal workspace > [Motion] Manual movement > [Coordinates] Axis positions"
+# --- end screen notes ---
+# Edit this YAML directly, including individual size variants.
+schema_version: "0.1"
+id: "universal-large-axis-info"
+title: "Axis positions"
+session_defaults:
+  jog_step: 0.1
+  job_path: ""
+root:
+  kind: "container"
+  children:
+    -
+      kind: "container"
+      children:
+        -
+          kind: "icon"
+          asset: "shared/icons/ruler-measure.png"
+          layout:
+            width: 24
+            height: 24
+            shrink: 0
+          style:
+            foreground: "accent"
+            background: "transparent"
+          a11y:
+            label: "Axis positions"
+          id: "n3"
+        -
+          kind: "text"
+          text: "Axis positions"
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 1
+            min_width: 0
+          style:
+            text_role: "compact_title"
+            foreground: "foreground"
+            background: "transparent"
+          max_lines: 2
+          overflow: "ellipsis"
+          id: "n4"
+      layout:
+        direction: "row"
+        align: "center"
+        justify: "center"
+        gap: 6
+        height: "auto"
+        shrink: 0
+        min_height: 34
+        padding:
+          top: 0
+          right: 8
+          bottom: 0
+          left: 8
+      style:
+        background: "transparent"
+      id: "n2"
+    -
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  text: "State"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                    grow: 0
+                    basis: 40
+                  style:
+                    text_role: "caption"
+                    foreground: "muted"
+                    background: "transparent"
+                  id: "n8"
+                  text_align: "start"
+                -
+                  kind: "text"
+                  text: "—"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "body"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: >-
+                      (((machine.machine_state ?? "") == "" ||
+                      machine.machine_state == "unknown" ||
+                      machine.machine_state == "Unknown") ? "Waiting for status"
+                      : text(machine.machine_state))
+                  id: "n9"
+                  text_align: "start"
+              layout:
+                gap: 6
+                padding:
+                  left: 6
+                  right: 6
+                  top: 0
+                  bottom: 0
+                shrink: 0
+                direction: "row"
+                align: "center"
+              style:
+                background: "surface"
+                radius: 10
+              id: "n7"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  text: "File"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                    grow: 0
+                    basis: 40
+                  style:
+                    text_role: "caption"
+                    foreground: "muted"
+                    background: "transparent"
+                  id: "n11"
+                  text_align: "start"
+                -
+                  kind: "text"
+                  text: "—"
+                  wrap: "char"
+                  layout:
+                    shrink: 0
+                    width: 202
+                    height: "auto"
+                  style:
+                    {"text_role":"file_name","foreground":"foreground","background":"transparent"}
+                  bindings:
+                    text: >-
+                      (machine.job.path ?? "") != "" ? text(machine.job.path) :
+                      (machine.job.reported_name ?? "") != "" ?
+                      concat((machine.job.elapsed_s.validity ?? "") == "known" ?
+                      "Reported · " : "Last report · ",
+                      machine.job.reported_name) : machine.job.state == "idle" ?
+                      "None selected" : "Not reported"
+                  id: "n12"
+                  text_align: "start"
+              layout:
+                gap: 6
+                padding:
+                  left: 6
+                  right: 6
+                  top: 0
+                  bottom: 0
+                shrink: 0
+                direction: "row"
+                align: "center"
+              style:
+                background: "surface"
+                radius: 10
+              id: "n10"
+            -
+              kind: "container"
+              id: "rail_times"
+              children:
+                -
+                  kind: "container"
+                  children:
+                    -
+                      kind: "text"
+                      text: "Progress (%)"
+                      wrap: "word"
+                      layout:
+                        height: "auto"
+                        shrink: 0
+                      style:
+                        text_role: "caption"
+                        foreground: "muted"
+                        background: "transparent"
+                      id: "n14"
+                      text_align: "center"
+                    -
+                      kind: "text"
+                      text: "—"
+                      wrap: "word"
+                      layout:
+                        height: "auto"
+                        shrink: 0
+                      style:
+                        text_role: "body"
+                        foreground: "foreground"
+                        background: "transparent"
+                      bindings:
+                        text: >-
+                          (machine.job.percent.validity ?? "unknown") == "known"
+                          ? text(machine.job.percent.value ?? "No reading") :
+                          "No reading"
+                      id: "n15"
+                      text_align: "center"
+                    -
+                      id: "n15-progress"
+                      kind: "progress"
+                      min: 0
+                      max: 100
+                      value: 0
+                      bindings:
+                        value: "machine.job.percent.value ?? 0"
+                      visible_when: >-
+                        (machine.job.percent.validity ?? "") == "known" &&
+                        machine.job.percent.value != null &&
+                        machine.job.percent.value >= 0 &&
+                        machine.job.percent.value <= 100
+                      layout:
+                        height: 6
+                        shrink: 0
+                        width: 80
+                      style:
+                        background: "raised"
+                        foreground: "accent"
+                        radius: 3
+                      a11y:
+                        label: "Job progress"
+                  layout:
+                    gap: 2
+                    padding: 2
+                    shrink: 0
+                    direction: "column"
+                    align: "center"
+                    grow: 1
+                    basis: 0
+                    justify: "center"
+                  style:
+                    background: "surface"
+                    radius: 10
+                  id: "n13"
+                -
+                  kind: "time_remaining"
+                  id: "rail_countdown"
+                  label: "Time left"
+                  size: "small"
+                  visible_when: >-
+                    (machine.job.state ?? "") == "running" &&
+                    (machine.job.remaining_s.validity ?? "") == "known" &&
+                    (machine.job.remaining_s.unit ?? "") == "second" &&
+                    (machine.job.remaining_s.value ?? -1) >= 0 &&
+                    (machine.job.elapsed_s.validity ?? "") == "known" &&
+                    (machine.job.elapsed_s.unit ?? "") == "second" &&
+                    (machine.job.elapsed_s.value ?? -1) >= 0
+                  layout:
+                    width: 148
+                    shrink: 0
+                    padding: 2
+              layout:
+                direction: "row"
+                height: 68
+                gap: 6
+                align: "stretch"
+                shrink: 0
+                padding:
+                  top: 0
+                  bottom: 0
+                  left: 2
+                  right: 4
+            -
+              id: "workspace_divider"
+              kind: "divider"
+              size: "small"
+              layout:
+                height: 1
+                shrink: 0
+            -
+              kind: "menu_link"
+              text: "Job"
+              icon: "shared/icons/list-details.png"
+              variant: "normal"
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "job.yaml"
+                    mode: "push"
+              id: "n16"
+              layout: {}
+            -
+              kind: "menu_link"
+              text: "Coordinates"
+              icon: "shared/icons/focus-2.png"
+              variant: "current"
+              events:
+                activate: []
+              id: "n17"
+              layout: {}
+            -
+              kind: "menu_link"
+              text: "Motion"
+              icon: "shared/icons/arrows-move.png"
+              variant: "normal"
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "motion.yaml"
+                    mode: "push"
+              id: "n18"
+              layout: {}
+            -
+              kind: "menu_link"
+              text: "Settings"
+              icon: "shared/icons/settings.png"
+              variant: "normal"
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "settings.yaml"
+                    mode: "push"
+              id: "n19"
+              layout: {}
+          layout:
+            width: 260
+            shrink: 0
+            gap: 1
+            overflow: "scroll"
+          style:
+            background: "surface"
+            radius: 8
+          id: "n6"
+        -
+          kind: "divider"
+          orientation: "vertical"
+          size: "medium"
+          layout:
+            shrink: 0
+          id: "n20"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "banner"
+              tone: "warning"
+              size: "small"
+              text: "Position is stale"
+
+              visible_when: >-
+                (at(at(machine.machine_axes, ((machine.configured_axes ?? null)
+                == null ? "x" : machine.configured_axes.X)), "validity") ?? "")
+                == "stale" || (at(at(machine.machine_axes,
+                ((machine.configured_axes ?? null) == null ? "y" :
+                machine.configured_axes.Y)), "validity") ?? "") == "stale" ||
+                (at(at(machine.machine_axes, ((machine.configured_axes ?? null)
+                == null ? "z" : machine.configured_axes.Z)), "validity") ?? "")
+                == "stale"
+              id: "position_stale"
+              a11y: {label: "Position is stale"}
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "container"
+                  children:
+                    -
+                      kind: "text"
+                      text: "X machine"
+                      wrap: "none"
+                      layout:
+                        height: "auto"
+                        shrink: 0
+                      style:
+                        text_role: "caption"
+                        foreground: "muted"
+                        background: "transparent"
+                      max_lines: 1
+                      id: "n25"
+                      text_align: "center"
+                    -
+                      kind: "text"
+                      text: "—"
+                      wrap: "none"
+                      layout:
+                        height: "auto"
+                        shrink: 0
+                      style:
+                        text_role: "mono"
+                        foreground: "foreground"
+                        background: "transparent"
+                      bindings:
+                        text: >-
+                          at(at(machine.machine_axes, ((machine.configured_axes
+                          ?? null) == null ? "x" : machine.configured_axes.X)),
+                          "validity") == "known" && at(at(machine.machine_axes,
+                          ((machine.configured_axes ?? null) == null ? "x" :
+                          machine.configured_axes.X)), "value") != null &&
+                          (at(at(machine.machine_axes, ((machine.configured_axes
+                          ?? null) == null ? "x" : machine.configured_axes.X)),
+                          "unit") ?? "") != "" ? concat("",
+                          text(at(at(machine.machine_axes,
+                          ((machine.configured_axes ?? null) == null ? "x" :
+                          machine.configured_axes.X)), "value")), " ",
+                          at(at(machine.machine_axes, ((machine.configured_axes
+                          ?? null) == null ? "x" : machine.configured_axes.X)),
+                          "unit")) : ((at(at(machine.machine_axes,
+                          ((machine.configured_axes ?? null) == null ? "x" :
+                          machine.configured_axes.X)), "unit") ?? "") ==
+                          "controller_length" && (at(at(machine.machine_axes,
+                          ((machine.configured_axes ?? null) == null ? "x" :
+                          machine.configured_axes.X)), "value") ?? null) != null
+                          ? text(at(at(machine.machine_axes,
+                          ((machine.configured_axes ?? null) == null ? "x" :
+                          machine.configured_axes.X)), "value")) : "No reading")
+                      max_lines: 1
+                      id: "n26"
+                      text_align: "center"
+                    -
+                      kind: "text"
+                      layout: {shrink: 0, justify: "center"}
+                      bindings:
+                        text: >-
+                          (at(machine.homed, ((machine.configured_axes ?? null) == null ? "x" : machine.configured_axes.X)) ?? "") == "known_homed" ? "Homed" : (at(machine.homed, ((machine.configured_axes ?? null) == null ? "x" : machine.configured_axes.X)) ?? "") == "known_unhomed" ? "Unhomed" : "Ref: ?"
+                      id: "n27"
+                      max_lines: 2
+                      style: {"text_role": "caption", "foreground": "foreground", "background": "transparent"}
+                      text_align: "center"
+                      wrap: "word"
+                  layout:
+                    gap: 3
+                    padding:
+                      top: 8
+                      right: 5
+                      bottom: 8
+                      left: 6
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                    justify: "center"
+                  style:
+                    background: "surface"
+                    radius: 10
+                  visible_when: >-
+                    (at(machine.axes, ((machine.configured_axes ?? null) == null
+                    ? "x" : machine.configured_axes.X)) ?? null) != null
+                  id: "n24"
+                -
+                  kind: "container"
+                  children:
+                    -
+                      kind: "text"
+                      text: "Y machine"
+                      wrap: "none"
+                      layout:
+                        height: "auto"
+                        shrink: 0
+                      style:
+                        text_role: "caption"
+                        foreground: "muted"
+                        background: "transparent"
+                      max_lines: 1
+                      id: "n29"
+                      text_align: "center"
+                    -
+                      kind: "text"
+                      text: "—"
+                      wrap: "none"
+                      layout:
+                        height: "auto"
+                        shrink: 0
+                      style:
+                        text_role: "mono"
+                        foreground: "foreground"
+                        background: "transparent"
+                      bindings:
+                        text: >-
+                          at(at(machine.machine_axes, ((machine.configured_axes
+                          ?? null) == null ? "y" : machine.configured_axes.Y)),
+                          "validity") == "known" && at(at(machine.machine_axes,
+                          ((machine.configured_axes ?? null) == null ? "y" :
+                          machine.configured_axes.Y)), "value") != null &&
+                          (at(at(machine.machine_axes, ((machine.configured_axes
+                          ?? null) == null ? "y" : machine.configured_axes.Y)),
+                          "unit") ?? "") != "" ? concat("",
+                          text(at(at(machine.machine_axes,
+                          ((machine.configured_axes ?? null) == null ? "y" :
+                          machine.configured_axes.Y)), "value")), " ",
+                          at(at(machine.machine_axes, ((machine.configured_axes
+                          ?? null) == null ? "y" : machine.configured_axes.Y)),
+                          "unit")) : ((at(at(machine.machine_axes,
+                          ((machine.configured_axes ?? null) == null ? "y" :
+                          machine.configured_axes.Y)), "unit") ?? "") ==
+                          "controller_length" && (at(at(machine.machine_axes,
+                          ((machine.configured_axes ?? null) == null ? "y" :
+                          machine.configured_axes.Y)), "value") ?? null) != null
+                          ? text(at(at(machine.machine_axes,
+                          ((machine.configured_axes ?? null) == null ? "y" :
+                          machine.configured_axes.Y)), "value")) : "No reading")
+                      max_lines: 1
+                      id: "n30"
+                      text_align: "center"
+                    -
+                      kind: "text"
+                      layout: {shrink: 0, justify: "center"}
+                      bindings:
+                        text: >-
+                          (at(machine.homed, ((machine.configured_axes ?? null) == null ? "y" : machine.configured_axes.Y)) ?? "") == "known_homed" ? "Homed" : (at(machine.homed, ((machine.configured_axes ?? null) == null ? "y" : machine.configured_axes.Y)) ?? "") == "known_unhomed" ? "Unhomed" : "Ref: ?"
+                      id: "n31"
+                      max_lines: 2
+                      style: {"text_role": "caption", "foreground": "foreground", "background": "transparent"}
+                      text_align: "center"
+                      wrap: "word"
+                  layout:
+                    gap: 3
+                    padding:
+                      top: 8
+                      right: 5
+                      bottom: 8
+                      left: 6
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                    justify: "center"
+                  style:
+                    background: "surface"
+                    radius: 10
+                  visible_when: >-
+                    (at(machine.axes, ((machine.configured_axes ?? null) == null
+                    ? "y" : machine.configured_axes.Y)) ?? null) != null &&
+                    (machine.interface_profile.lathe != true ||
+                    machine.interface_profile.printer == true ||
+                    machine.interface_profile.cnc == true ||
+                    machine.interface_profile.laser == true ||
+                    machine.interface_profile.plotter == true)
+                  id: "n28"
+                -
+                  kind: "container"
+                  children:
+                    -
+                      kind: "text"
+                      text: "Z machine"
+                      wrap: "none"
+                      layout:
+                        height: "auto"
+                        shrink: 0
+                      style:
+                        text_role: "caption"
+                        foreground: "muted"
+                        background: "transparent"
+                      max_lines: 1
+                      id: "n33"
+                      text_align: "center"
+                    -
+                      kind: "text"
+                      text: "—"
+                      wrap: "none"
+                      layout:
+                        height: "auto"
+                        shrink: 0
+                      style:
+                        text_role: "mono"
+                        foreground: "foreground"
+                        background: "transparent"
+                      bindings:
+                        text: >-
+                          at(at(machine.machine_axes, ((machine.configured_axes
+                          ?? null) == null ? "z" : machine.configured_axes.Z)),
+                          "validity") == "known" && at(at(machine.machine_axes,
+                          ((machine.configured_axes ?? null) == null ? "z" :
+                          machine.configured_axes.Z)), "value") != null &&
+                          (at(at(machine.machine_axes, ((machine.configured_axes
+                          ?? null) == null ? "z" : machine.configured_axes.Z)),
+                          "unit") ?? "") != "" ? concat("",
+                          text(at(at(machine.machine_axes,
+                          ((machine.configured_axes ?? null) == null ? "z" :
+                          machine.configured_axes.Z)), "value")), " ",
+                          at(at(machine.machine_axes, ((machine.configured_axes
+                          ?? null) == null ? "z" : machine.configured_axes.Z)),
+                          "unit")) : ((at(at(machine.machine_axes,
+                          ((machine.configured_axes ?? null) == null ? "z" :
+                          machine.configured_axes.Z)), "unit") ?? "") ==
+                          "controller_length" && (at(at(machine.machine_axes,
+                          ((machine.configured_axes ?? null) == null ? "z" :
+                          machine.configured_axes.Z)), "value") ?? null) != null
+                          ? text(at(at(machine.machine_axes,
+                          ((machine.configured_axes ?? null) == null ? "z" :
+                          machine.configured_axes.Z)), "value")) : "No reading")
+                      max_lines: 1
+                      id: "n34"
+                      text_align: "center"
+                    -
+                      kind: "text"
+                      layout: {shrink: 0, justify: "center"}
+                      bindings:
+                        text: >-
+                          (at(machine.homed, ((machine.configured_axes ?? null) == null ? "z" : machine.configured_axes.Z)) ?? "") == "known_homed" ? "Homed" : (at(machine.homed, ((machine.configured_axes ?? null) == null ? "z" : machine.configured_axes.Z)) ?? "") == "known_unhomed" ? "Unhomed" : "Ref: ?"
+                      id: "n35"
+                      max_lines: 2
+                      style: {"text_role": "caption", "foreground": "foreground", "background": "transparent"}
+                      text_align: "center"
+                      wrap: "word"
+                  layout:
+                    gap: 3
+                    padding:
+                      top: 8
+                      right: 5
+                      bottom: 8
+                      left: 6
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                    justify: "center"
+                  style:
+                    background: "surface"
+                    radius: 10
+                  visible_when: >-
+                    (at(machine.axes, ((machine.configured_axes ?? null) == null
+                    ? "z" : machine.configured_axes.Z)) ?? null) != null
+                  id: "n32"
+                -
+                  kind: "container"
+                  children:
+                    -
+                      kind: "text"
+                      text: "A machine"
+                      wrap: "none"
+                      layout:
+                        height: "auto"
+                        shrink: 0
+                      style:
+                        text_role: "caption"
+                        foreground: "muted"
+                        background: "transparent"
+                      max_lines: 1
+                      id: "n37"
+                      text_align: "center"
+                    -
+                      kind: "text"
+                      text: "—"
+                      wrap: "none"
+                      layout:
+                        height: "auto"
+                        shrink: 0
+                      style:
+                        text_role: "mono"
+                        foreground: "foreground"
+                        background: "transparent"
+                      bindings:
+                        text: >-
+                          at(at(machine.machine_axes, ((machine.configured_axes
+                          ?? null) == null ? "a" : machine.configured_axes.A)),
+                          "validity") == "known" && at(at(machine.machine_axes,
+                          ((machine.configured_axes ?? null) == null ? "a" :
+                          machine.configured_axes.A)), "value") != null &&
+                          (at(at(machine.machine_axes, ((machine.configured_axes
+                          ?? null) == null ? "a" : machine.configured_axes.A)),
+                          "unit") ?? "") != "" ? concat("",
+                          text(at(at(machine.machine_axes,
+                          ((machine.configured_axes ?? null) == null ? "a" :
+                          machine.configured_axes.A)), "value")), " ",
+                          at(at(machine.machine_axes, ((machine.configured_axes
+                          ?? null) == null ? "a" : machine.configured_axes.A)),
+                          "unit")) : ((at(at(machine.machine_axes,
+                          ((machine.configured_axes ?? null) == null ? "a" :
+                          machine.configured_axes.A)), "unit") ?? "") ==
+                          "controller_length" && (at(at(machine.machine_axes,
+                          ((machine.configured_axes ?? null) == null ? "a" :
+                          machine.configured_axes.A)), "value") ?? null) != null
+                          ? text(at(at(machine.machine_axes,
+                          ((machine.configured_axes ?? null) == null ? "a" :
+                          machine.configured_axes.A)), "value")) : "No reading")
+                      max_lines: 1
+                      id: "n38"
+                      text_align: "center"
+                    -
+                      kind: "text"
+                      layout: {shrink: 0, justify: "center"}
+                      bindings:
+                        text: >-
+                          (at(machine.homed, ((machine.configured_axes ?? null) == null ? "a" : machine.configured_axes.A)) ?? "") == "known_homed" ? "Homed" : (at(machine.homed, ((machine.configured_axes ?? null) == null ? "a" : machine.configured_axes.A)) ?? "") == "known_unhomed" ? "Unhomed" : "Ref: ?"
+                      id: "n39"
+                      max_lines: 2
+                      style: {"text_role": "caption", "foreground": "foreground", "background": "transparent"}
+                      text_align: "center"
+                      wrap: "word"
+                  layout:
+                    gap: 3
+                    padding:
+                      top: 8
+                      right: 5
+                      bottom: 8
+                      left: 6
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                    justify: "center"
+                  style:
+                    background: "surface"
+                    radius: 10
+                  visible_when: "(machine.axis_slots.A.id ?? \"\") != \"\""
+                  id: "n36"
+                -
+                  kind: "container"
+                  children:
+                    -
+                      kind: "text"
+                      text: "B machine"
+                      wrap: "none"
+                      layout:
+                        height: "auto"
+                        shrink: 0
+                      style:
+                        text_role: "caption"
+                        foreground: "muted"
+                        background: "transparent"
+                      max_lines: 1
+                      id: "n41"
+                      text_align: "center"
+                    -
+                      kind: "text"
+                      text: "—"
+                      wrap: "none"
+                      layout:
+                        height: "auto"
+                        shrink: 0
+                      style:
+                        text_role: "mono"
+                        foreground: "foreground"
+                        background: "transparent"
+                      bindings:
+                        text: >-
+                          at(at(machine.machine_axes, ((machine.configured_axes
+                          ?? null) == null ? "b" : machine.configured_axes.B)),
+                          "validity") == "known" && at(at(machine.machine_axes,
+                          ((machine.configured_axes ?? null) == null ? "b" :
+                          machine.configured_axes.B)), "value") != null &&
+                          (at(at(machine.machine_axes, ((machine.configured_axes
+                          ?? null) == null ? "b" : machine.configured_axes.B)),
+                          "unit") ?? "") != "" ? concat("",
+                          text(at(at(machine.machine_axes,
+                          ((machine.configured_axes ?? null) == null ? "b" :
+                          machine.configured_axes.B)), "value")), " ",
+                          at(at(machine.machine_axes, ((machine.configured_axes
+                          ?? null) == null ? "b" : machine.configured_axes.B)),
+                          "unit")) : ((at(at(machine.machine_axes,
+                          ((machine.configured_axes ?? null) == null ? "b" :
+                          machine.configured_axes.B)), "unit") ?? "") ==
+                          "controller_length" && (at(at(machine.machine_axes,
+                          ((machine.configured_axes ?? null) == null ? "b" :
+                          machine.configured_axes.B)), "value") ?? null) != null
+                          ? text(at(at(machine.machine_axes,
+                          ((machine.configured_axes ?? null) == null ? "b" :
+                          machine.configured_axes.B)), "value")) : "No reading")
+                      max_lines: 1
+                      id: "n42"
+                      text_align: "center"
+                    -
+                      kind: "text"
+                      layout: {shrink: 0, justify: "center"}
+                      bindings:
+                        text: >-
+                          (at(machine.homed, ((machine.configured_axes ?? null) == null ? "b" : machine.configured_axes.B)) ?? "") == "known_homed" ? "Homed" : (at(machine.homed, ((machine.configured_axes ?? null) == null ? "b" : machine.configured_axes.B)) ?? "") == "known_unhomed" ? "Unhomed" : "Ref: ?"
+                      id: "n43"
+                      max_lines: 2
+                      style: {"text_role": "caption", "foreground": "foreground", "background": "transparent"}
+                      text_align: "center"
+                      wrap: "word"
+                  layout:
+                    gap: 3
+                    padding:
+                      top: 8
+                      right: 5
+                      bottom: 8
+                      left: 6
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                    justify: "center"
+                  style:
+                    background: "surface"
+                    radius: 10
+                  visible_when: "(machine.axis_slots.B.id ?? \"\") != \"\""
+                  id: "n40"
+                -
+                  kind: "container"
+                  children:
+                    -
+                      kind: "text"
+                      text: "C machine"
+                      wrap: "none"
+                      layout:
+                        height: "auto"
+                        shrink: 0
+                      style:
+                        text_role: "caption"
+                        foreground: "muted"
+                        background: "transparent"
+                      max_lines: 1
+                      id: "n45"
+                      text_align: "center"
+                    -
+                      kind: "text"
+                      text: "—"
+                      wrap: "none"
+                      layout:
+                        height: "auto"
+                        shrink: 0
+                      style:
+                        text_role: "mono"
+                        foreground: "foreground"
+                        background: "transparent"
+                      bindings:
+                        text: >-
+                          at(at(machine.machine_axes, ((machine.configured_axes
+                          ?? null) == null ? "c" : machine.configured_axes.C)),
+                          "validity") == "known" && at(at(machine.machine_axes,
+                          ((machine.configured_axes ?? null) == null ? "c" :
+                          machine.configured_axes.C)), "value") != null &&
+                          (at(at(machine.machine_axes, ((machine.configured_axes
+                          ?? null) == null ? "c" : machine.configured_axes.C)),
+                          "unit") ?? "") != "" ? concat("",
+                          text(at(at(machine.machine_axes,
+                          ((machine.configured_axes ?? null) == null ? "c" :
+                          machine.configured_axes.C)), "value")), " ",
+                          at(at(machine.machine_axes, ((machine.configured_axes
+                          ?? null) == null ? "c" : machine.configured_axes.C)),
+                          "unit")) : ((at(at(machine.machine_axes,
+                          ((machine.configured_axes ?? null) == null ? "c" :
+                          machine.configured_axes.C)), "unit") ?? "") ==
+                          "controller_length" && (at(at(machine.machine_axes,
+                          ((machine.configured_axes ?? null) == null ? "c" :
+                          machine.configured_axes.C)), "value") ?? null) != null
+                          ? text(at(at(machine.machine_axes,
+                          ((machine.configured_axes ?? null) == null ? "c" :
+                          machine.configured_axes.C)), "value")) : "No reading")
+                      max_lines: 1
+                      id: "n46"
+                      text_align: "center"
+                    -
+                      kind: "text"
+                      layout: {shrink: 0, justify: "center"}
+                      bindings:
+                        text: >-
+                          (at(machine.homed, ((machine.configured_axes ?? null) == null ? "c" : machine.configured_axes.C)) ?? "") == "known_homed" ? "Homed" : (at(machine.homed, ((machine.configured_axes ?? null) == null ? "c" : machine.configured_axes.C)) ?? "") == "known_unhomed" ? "Unhomed" : "Ref: ?"
+                      id: "n47"
+                      max_lines: 2
+                      style: {"text_role": "caption", "foreground": "foreground", "background": "transparent"}
+                      text_align: "center"
+                      wrap: "word"
+                  layout:
+                    gap: 3
+                    padding:
+                      top: 8
+                      right: 5
+                      bottom: 8
+                      left: 6
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                    justify: "center"
+                  style:
+                    background: "surface"
+                    radius: 10
+                  visible_when: "(machine.axis_slots.C.id ?? \"\") != \"\""
+                  id: "n44"
+              layout:
+                direction: "row"
+                wrap: true
+                gap: 6
+                min_height: 54
+                shrink: 0
+                grow: 1
+              id: "n23"
+              style:
+                background: "transparent"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "button"
+                  text: "X"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "observe-axis.yaml"
+                        mode: "push"
+                        arguments:
+                          axis: "x"
+                  id: "n49"
+                  visible_when: >-
+                    (at(machine.axes, ((machine.configured_axes ?? null) == null
+                    ? "x" : machine.configured_axes.X)) ?? null) != null
+                  text_align: "center"
+                  asset: "shared/icons/eye.png"
+                -
+                  kind: "button"
+                  text: "Y"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "observe-axis.yaml"
+                        mode: "push"
+                        arguments:
+                          axis: "y"
+                  id: "n50"
+                  visible_when: >-
+                    (at(machine.axes, ((machine.configured_axes ?? null) == null
+                    ? "y" : machine.configured_axes.Y)) ?? null) != null &&
+                    (machine.interface_profile.lathe != true ||
+                    machine.interface_profile.printer == true ||
+                    machine.interface_profile.cnc == true ||
+                    machine.interface_profile.laser == true ||
+                    machine.interface_profile.plotter == true)
+                  text_align: "center"
+                  asset: "shared/icons/eye.png"
+                -
+                  kind: "button"
+                  text: "Z"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "observe-axis.yaml"
+                        mode: "push"
+                        arguments:
+                          axis: "z"
+                  id: "n51"
+                  visible_when: >-
+                    (at(machine.axes, ((machine.configured_axes ?? null) == null
+                    ? "z" : machine.configured_axes.Z)) ?? null) != null
+                  text_align: "center"
+                  asset: "shared/icons/eye.png"
+                -
+                  kind: "button"
+                  text: "A"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "observe-axis.yaml"
+                        mode: "push"
+                        arguments:
+                          axis: "a"
+                  visible_when: >-
+                    ((machine.interface_profile.lathe != true ||
+                    machine.interface_profile.printer == true ||
+                    machine.interface_profile.cnc == true ||
+                    machine.interface_profile.laser == true ||
+                    machine.interface_profile.plotter == true)) &&
+                    ((at(machine.axes, ((machine.configured_axes ?? null) ==
+                    null ? "a" : machine.configured_axes.A)) ?? null) != null)
+                  id: "n52"
+                  text_align: "center"
+                  asset: "shared/icons/eye.png"
+                -
+                  kind: "button"
+                  text: "B"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "observe-axis.yaml"
+                        mode: "push"
+                        arguments:
+                          axis: "b"
+                  id: "n53"
+                  visible_when: >-
+                    (at(machine.axes, ((machine.configured_axes ?? null) == null
+                    ? "b" : machine.configured_axes.B)) ?? null) != null
+                  text_align: "center"
+                  asset: "shared/icons/eye.png"
+                -
+                  kind: "button"
+                  text: "C"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "observe-axis.yaml"
+                        mode: "push"
+                        arguments:
+                          axis: "c"
+                  id: "n54"
+                  visible_when: >-
+                    (at(machine.axes, ((machine.configured_axes ?? null) == null
+                    ? "c" : machine.configured_axes.C)) ?? null) != null
+                  text_align: "center"
+                  asset: "shared/icons/eye.png"
+              layout:
+                direction: "row"
+                gap: 6
+                shrink: 0
+                basis: 46
+                min_height: 46
+                max_height: 96
+                grow: 1
+              id: "n48"
+              style:
+                background: "transparent"
+            -
+              kind: "button"
+              text: "Refresh"
+              layout:
+                shrink: 0
+                basis: 50
+                min_height: 46
+                max_height: 96
+                grow: 0
+              style:
+                text_role: "button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                disabled_reason: >-
+                  Requires the appropriate observed state, connection,
+                  capability and host authorization.
+                label: "Refresh"
+              events:
+                activate:
+                  -
+                    kind: "machine_request"
+                    intent:
+                      kind: "refresh_status"
+              id: "n55"
+              asset: "shared/icons/refresh.png"
+              icon_stack: false
+              bindings:
+                text: >-
+                  (screen.status_refresh_delivery ?? "") == "pending" ?
+                  "Checking…" : (screen.status_refresh_delivery ?? "") ==
+                  "uncertain" ? "No reply" : (screen.status_refresh_delivery ??
+                  "") == "not_sent" ? "Not sent" : "Refresh"
+          layout:
+            gap: 8
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+            justify: "start"
+          id: "n21"
+          style:
+            background: "transparent"
+      layout:
+        direction: "row"
+        gap: 14
+        grow: 1
+        basis: 0
+        overflow: "clip"
+      id: "n5"
+      style:
+        background: "transparent"
+    -
+      kind: "container"
+      children:
+        -
+          kind: "button"
+          text: "Back"
+          layout:
+            height: 40
+            shrink: 0
+            grow: 1
+            basis: 0
+          style:
+            text_role: "button"
+            background: "raised"
+            foreground: "foreground"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "back"
+          id: "n58"
+          asset: "shared/icons/arrow-left.png"
+        -
+          kind: "button"
+          text: "Stop"
+          layout:
+            height: 40
+            shrink: 0
+            grow: 1
+            basis: 0
+          style:
+            text_role: "button"
+            background: "danger_surface"
+            foreground: "error"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "navigate"
+                target: "stop.yaml"
+                mode: "push"
+          id: "n59"
+          asset: "shared/icons/player-stop.png"
+      layout:
+        direction: "row"
+        gap: 6
+        shrink: 0
+        height: 40
+      style:
+        background: "transparent"
+      id: "n57"
+  layout:
+    width:
+      percent: 100
+    height:
+      percent: 100
+    gap: 3
+    padding: 8
+  style:
+    background: "background"
+  id: "n1"
+variants:
+  -
+    max_width: 699
+    min_width: 320
+    priority: 5
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/ruler-measure.png"
+              layout:
+                width: 24
+                height: 24
+                shrink: 0
+              style:
+                foreground: "accent"
+                background: "transparent"
+              a11y:
+                label: "Axis positions"
+              id: "n3"
+            -
+              kind: "text"
+              text: "Axis positions"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 1
+                min_width: 0
+              style:
+                text_role: "section"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 2
+              overflow: "ellipsis"
+              id: "n4"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 6
+            height: "auto"
+            shrink: 0
+            min_height: 34
+            padding:
+              top: 0
+              right: 8
+              bottom: 0
+              left: 8
+          style:
+            background: "transparent"
+          id: "n2"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "banner"
+              tone: "warning"
+              size: "small"
+              text: "Position is stale"
+
+              visible_when: >-
+                (at(at(machine.machine_axes, ((machine.configured_axes ?? null)
+                == null ? "x" : machine.configured_axes.X)), "validity") ?? "")
+                == "stale" || (at(at(machine.machine_axes,
+                ((machine.configured_axes ?? null) == null ? "y" :
+                machine.configured_axes.Y)), "validity") ?? "") == "stale" ||
+                (at(at(machine.machine_axes, ((machine.configured_axes ?? null)
+                == null ? "z" : machine.configured_axes.Z)), "validity") ?? "")
+                == "stale"
+              id: "position_stale"
+              a11y: {label: "Position is stale"}
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "container"
+                  children:
+                    -
+                      kind: "text"
+                      text: "X machine"
+                      wrap: "none"
+                      layout:
+                        height: "auto"
+                        shrink: 0
+                      style:
+                        text_role: "caption"
+                        foreground: "muted"
+                        background: "transparent"
+                      max_lines: 1
+                      id: "n9"
+                      text_align: "center"
+                    -
+                      kind: "text"
+                      text: "—"
+                      wrap: "none"
+                      layout:
+                        height: "auto"
+                        shrink: 0
+                      style:
+                        text_role: "mono"
+                        foreground: "foreground"
+                        background: "transparent"
+                      bindings:
+                        text: >-
+                          at(at(machine.machine_axes, ((machine.configured_axes
+                          ?? null) == null ? "x" : machine.configured_axes.X)),
+                          "validity") == "known" && at(at(machine.machine_axes,
+                          ((machine.configured_axes ?? null) == null ? "x" :
+                          machine.configured_axes.X)), "value") != null &&
+                          (at(at(machine.machine_axes, ((machine.configured_axes
+                          ?? null) == null ? "x" : machine.configured_axes.X)),
+                          "unit") ?? "") != "" ? concat("",
+                          text(at(at(machine.machine_axes,
+                          ((machine.configured_axes ?? null) == null ? "x" :
+                          machine.configured_axes.X)), "value")), " ",
+                          at(at(machine.machine_axes, ((machine.configured_axes
+                          ?? null) == null ? "x" : machine.configured_axes.X)),
+                          "unit")) : ((at(at(machine.machine_axes,
+                          ((machine.configured_axes ?? null) == null ? "x" :
+                          machine.configured_axes.X)), "unit") ?? "") ==
+                          "controller_length" && (at(at(machine.machine_axes,
+                          ((machine.configured_axes ?? null) == null ? "x" :
+                          machine.configured_axes.X)), "value") ?? null) != null
+                          ? text(at(at(machine.machine_axes,
+                          ((machine.configured_axes ?? null) == null ? "x" :
+                          machine.configured_axes.X)), "value")) : "No reading")
+                      max_lines: 1
+                      id: "n10"
+                      text_align: "center"
+                    -
+                      kind: "text"
+                      layout: {shrink: 0, justify: "center"}
+                      bindings:
+                        text: >-
+                          (at(machine.homed, ((machine.configured_axes ?? null) == null ? "x" : machine.configured_axes.X)) ?? "") == "known_homed" ? "Homed" : (at(machine.homed, ((machine.configured_axes ?? null) == null ? "x" : machine.configured_axes.X)) ?? "") == "known_unhomed" ? "Unhomed" : "Ref: ?"
+                      id: "n11"
+                      max_lines: 2
+                      style: {"text_role": "caption", "foreground": "foreground", "background": "transparent"}
+                      text_align: "center"
+                      wrap: "word"
+                  layout:
+                    gap: 3
+                    padding: 3
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                    justify: "center"
+                  style:
+                    background: "surface"
+                    radius: 10
+                  visible_when: >-
+                    (at(machine.axes, ((machine.configured_axes ?? null) == null
+                    ? "x" : machine.configured_axes.X)) ?? null) != null
+                  id: "n8"
+                -
+                  kind: "container"
+                  children:
+                    -
+                      kind: "text"
+                      text: "Y machine"
+                      wrap: "none"
+                      layout:
+                        height: "auto"
+                        shrink: 0
+                      style:
+                        text_role: "caption"
+                        foreground: "muted"
+                        background: "transparent"
+                      max_lines: 1
+                      id: "n13"
+                      text_align: "center"
+                    -
+                      kind: "text"
+                      text: "—"
+                      wrap: "none"
+                      layout:
+                        height: "auto"
+                        shrink: 0
+                      style:
+                        text_role: "mono"
+                        foreground: "foreground"
+                        background: "transparent"
+                      bindings:
+                        text: >-
+                          at(at(machine.machine_axes, ((machine.configured_axes
+                          ?? null) == null ? "y" : machine.configured_axes.Y)),
+                          "validity") == "known" && at(at(machine.machine_axes,
+                          ((machine.configured_axes ?? null) == null ? "y" :
+                          machine.configured_axes.Y)), "value") != null &&
+                          (at(at(machine.machine_axes, ((machine.configured_axes
+                          ?? null) == null ? "y" : machine.configured_axes.Y)),
+                          "unit") ?? "") != "" ? concat("",
+                          text(at(at(machine.machine_axes,
+                          ((machine.configured_axes ?? null) == null ? "y" :
+                          machine.configured_axes.Y)), "value")), " ",
+                          at(at(machine.machine_axes, ((machine.configured_axes
+                          ?? null) == null ? "y" : machine.configured_axes.Y)),
+                          "unit")) : ((at(at(machine.machine_axes,
+                          ((machine.configured_axes ?? null) == null ? "y" :
+                          machine.configured_axes.Y)), "unit") ?? "") ==
+                          "controller_length" && (at(at(machine.machine_axes,
+                          ((machine.configured_axes ?? null) == null ? "y" :
+                          machine.configured_axes.Y)), "value") ?? null) != null
+                          ? text(at(at(machine.machine_axes,
+                          ((machine.configured_axes ?? null) == null ? "y" :
+                          machine.configured_axes.Y)), "value")) : "No reading")
+                      max_lines: 1
+                      id: "n14"
+                      text_align: "center"
+                    -
+                      kind: "text"
+                      layout: {shrink: 0, justify: "center"}
+                      bindings:
+                        text: >-
+                          (at(machine.homed, ((machine.configured_axes ?? null) == null ? "y" : machine.configured_axes.Y)) ?? "") == "known_homed" ? "Homed" : (at(machine.homed, ((machine.configured_axes ?? null) == null ? "y" : machine.configured_axes.Y)) ?? "") == "known_unhomed" ? "Unhomed" : "Ref: ?"
+                      id: "n15"
+                      max_lines: 2
+                      style: {"text_role": "caption", "foreground": "foreground", "background": "transparent"}
+                      text_align: "center"
+                      wrap: "word"
+                  layout:
+                    gap: 3
+                    padding: 3
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                    justify: "center"
+                  style:
+                    background: "surface"
+                    radius: 10
+                  visible_when: >-
+                    (at(machine.axes, ((machine.configured_axes ?? null) == null
+                    ? "y" : machine.configured_axes.Y)) ?? null) != null &&
+                    (machine.interface_profile.lathe != true ||
+                    machine.interface_profile.printer == true ||
+                    machine.interface_profile.cnc == true ||
+                    machine.interface_profile.laser == true ||
+                    machine.interface_profile.plotter == true)
+                  id: "n12"
+                -
+                  kind: "container"
+                  children:
+                    -
+                      kind: "text"
+                      text: "Z machine"
+                      wrap: "none"
+                      layout:
+                        height: "auto"
+                        shrink: 0
+                      style:
+                        text_role: "caption"
+                        foreground: "muted"
+                        background: "transparent"
+                      max_lines: 1
+                      id: "n17"
+                      text_align: "center"
+                    -
+                      kind: "text"
+                      text: "—"
+                      wrap: "none"
+                      layout:
+                        height: "auto"
+                        shrink: 0
+                      style:
+                        text_role: "mono"
+                        foreground: "foreground"
+                        background: "transparent"
+                      bindings:
+                        text: >-
+                          at(at(machine.machine_axes, ((machine.configured_axes
+                          ?? null) == null ? "z" : machine.configured_axes.Z)),
+                          "validity") == "known" && at(at(machine.machine_axes,
+                          ((machine.configured_axes ?? null) == null ? "z" :
+                          machine.configured_axes.Z)), "value") != null &&
+                          (at(at(machine.machine_axes, ((machine.configured_axes
+                          ?? null) == null ? "z" : machine.configured_axes.Z)),
+                          "unit") ?? "") != "" ? concat("",
+                          text(at(at(machine.machine_axes,
+                          ((machine.configured_axes ?? null) == null ? "z" :
+                          machine.configured_axes.Z)), "value")), " ",
+                          at(at(machine.machine_axes, ((machine.configured_axes
+                          ?? null) == null ? "z" : machine.configured_axes.Z)),
+                          "unit")) : ((at(at(machine.machine_axes,
+                          ((machine.configured_axes ?? null) == null ? "z" :
+                          machine.configured_axes.Z)), "unit") ?? "") ==
+                          "controller_length" && (at(at(machine.machine_axes,
+                          ((machine.configured_axes ?? null) == null ? "z" :
+                          machine.configured_axes.Z)), "value") ?? null) != null
+                          ? text(at(at(machine.machine_axes,
+                          ((machine.configured_axes ?? null) == null ? "z" :
+                          machine.configured_axes.Z)), "value")) : "No reading")
+                      max_lines: 1
+                      id: "n18"
+                      text_align: "center"
+                    -
+                      kind: "text"
+                      layout: {shrink: 0, justify: "center"}
+                      bindings:
+                        text: >-
+                          (at(machine.homed, ((machine.configured_axes ?? null) == null ? "z" : machine.configured_axes.Z)) ?? "") == "known_homed" ? "Homed" : (at(machine.homed, ((machine.configured_axes ?? null) == null ? "z" : machine.configured_axes.Z)) ?? "") == "known_unhomed" ? "Unhomed" : "Ref: ?"
+                      id: "n19"
+                      max_lines: 2
+                      style: {"text_role": "caption", "foreground": "foreground", "background": "transparent"}
+                      text_align: "center"
+                      wrap: "word"
+                  layout:
+                    gap: 3
+                    padding: 3
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                    justify: "center"
+                  style:
+                    background: "surface"
+                    radius: 10
+                  visible_when: >-
+                    (at(machine.axes, ((machine.configured_axes ?? null) == null
+                    ? "z" : machine.configured_axes.Z)) ?? null) != null
+                  id: "n16"
+                -
+                  kind: "container"
+                  children:
+                    -
+                      kind: "text"
+                      text: "A machine"
+                      wrap: "none"
+                      layout:
+                        height: "auto"
+                        shrink: 0
+                      style:
+                        text_role: "caption"
+                        foreground: "muted"
+                        background: "transparent"
+                      max_lines: 1
+                      id: "n21"
+                      text_align: "center"
+                    -
+                      kind: "text"
+                      text: "—"
+                      wrap: "none"
+                      layout:
+                        height: "auto"
+                        shrink: 0
+                      style:
+                        text_role: "mono"
+                        foreground: "foreground"
+                        background: "transparent"
+                      bindings:
+                        text: >-
+                          at(at(machine.machine_axes, ((machine.configured_axes
+                          ?? null) == null ? "a" : machine.configured_axes.A)),
+                          "validity") == "known" && at(at(machine.machine_axes,
+                          ((machine.configured_axes ?? null) == null ? "a" :
+                          machine.configured_axes.A)), "value") != null &&
+                          (at(at(machine.machine_axes, ((machine.configured_axes
+                          ?? null) == null ? "a" : machine.configured_axes.A)),
+                          "unit") ?? "") != "" ? concat("",
+                          text(at(at(machine.machine_axes,
+                          ((machine.configured_axes ?? null) == null ? "a" :
+                          machine.configured_axes.A)), "value")), " ",
+                          at(at(machine.machine_axes, ((machine.configured_axes
+                          ?? null) == null ? "a" : machine.configured_axes.A)),
+                          "unit")) : ((at(at(machine.machine_axes,
+                          ((machine.configured_axes ?? null) == null ? "a" :
+                          machine.configured_axes.A)), "unit") ?? "") ==
+                          "controller_length" && (at(at(machine.machine_axes,
+                          ((machine.configured_axes ?? null) == null ? "a" :
+                          machine.configured_axes.A)), "value") ?? null) != null
+                          ? text(at(at(machine.machine_axes,
+                          ((machine.configured_axes ?? null) == null ? "a" :
+                          machine.configured_axes.A)), "value")) : "No reading")
+                      max_lines: 1
+                      id: "n22"
+                      text_align: "center"
+                    -
+                      kind: "text"
+                      layout: {shrink: 0, justify: "center"}
+                      bindings:
+                        text: >-
+                          (at(machine.homed, ((machine.configured_axes ?? null) == null ? "a" : machine.configured_axes.A)) ?? "") == "known_homed" ? "Homed" : (at(machine.homed, ((machine.configured_axes ?? null) == null ? "a" : machine.configured_axes.A)) ?? "") == "known_unhomed" ? "Unhomed" : "Ref: ?"
+                      id: "n23"
+                      max_lines: 2
+                      style: {"text_role": "caption", "foreground": "foreground", "background": "transparent"}
+                      text_align: "center"
+                      wrap: "word"
+                  layout:
+                    gap: 3
+                    padding: 3
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                    justify: "center"
+                  style:
+                    background: "surface"
+                    radius: 10
+                  visible_when: "(machine.axis_slots.A.id ?? \"\") != \"\""
+                  id: "n20"
+                -
+                  kind: "container"
+                  children:
+                    -
+                      kind: "text"
+                      text: "B machine"
+                      wrap: "none"
+                      layout:
+                        height: "auto"
+                        shrink: 0
+                      style:
+                        text_role: "caption"
+                        foreground: "muted"
+                        background: "transparent"
+                      max_lines: 1
+                      id: "n25"
+                      text_align: "center"
+                    -
+                      kind: "text"
+                      text: "—"
+                      wrap: "none"
+                      layout:
+                        height: "auto"
+                        shrink: 0
+                      style:
+                        text_role: "mono"
+                        foreground: "foreground"
+                        background: "transparent"
+                      bindings:
+                        text: >-
+                          at(at(machine.machine_axes, ((machine.configured_axes
+                          ?? null) == null ? "b" : machine.configured_axes.B)),
+                          "validity") == "known" && at(at(machine.machine_axes,
+                          ((machine.configured_axes ?? null) == null ? "b" :
+                          machine.configured_axes.B)), "value") != null &&
+                          (at(at(machine.machine_axes, ((machine.configured_axes
+                          ?? null) == null ? "b" : machine.configured_axes.B)),
+                          "unit") ?? "") != "" ? concat("",
+                          text(at(at(machine.machine_axes,
+                          ((machine.configured_axes ?? null) == null ? "b" :
+                          machine.configured_axes.B)), "value")), " ",
+                          at(at(machine.machine_axes, ((machine.configured_axes
+                          ?? null) == null ? "b" : machine.configured_axes.B)),
+                          "unit")) : ((at(at(machine.machine_axes,
+                          ((machine.configured_axes ?? null) == null ? "b" :
+                          machine.configured_axes.B)), "unit") ?? "") ==
+                          "controller_length" && (at(at(machine.machine_axes,
+                          ((machine.configured_axes ?? null) == null ? "b" :
+                          machine.configured_axes.B)), "value") ?? null) != null
+                          ? text(at(at(machine.machine_axes,
+                          ((machine.configured_axes ?? null) == null ? "b" :
+                          machine.configured_axes.B)), "value")) : "No reading")
+                      max_lines: 1
+                      id: "n26"
+                      text_align: "center"
+                    -
+                      kind: "text"
+                      layout: {shrink: 0, justify: "center"}
+                      bindings:
+                        text: >-
+                          (at(machine.homed, ((machine.configured_axes ?? null) == null ? "b" : machine.configured_axes.B)) ?? "") == "known_homed" ? "Homed" : (at(machine.homed, ((machine.configured_axes ?? null) == null ? "b" : machine.configured_axes.B)) ?? "") == "known_unhomed" ? "Unhomed" : "Ref: ?"
+                      id: "n27"
+                      max_lines: 2
+                      style: {"text_role": "caption", "foreground": "foreground", "background": "transparent"}
+                      text_align: "center"
+                      wrap: "word"
+                  layout:
+                    gap: 3
+                    padding: 3
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                    justify: "center"
+                  style:
+                    background: "surface"
+                    radius: 10
+                  visible_when: "(machine.axis_slots.B.id ?? \"\") != \"\""
+                  id: "n24"
+                -
+                  kind: "container"
+                  children:
+                    -
+                      kind: "text"
+                      text: "C machine"
+                      wrap: "none"
+                      layout:
+                        height: "auto"
+                        shrink: 0
+                      style:
+                        text_role: "caption"
+                        foreground: "muted"
+                        background: "transparent"
+                      max_lines: 1
+                      id: "n29"
+                      text_align: "center"
+                    -
+                      kind: "text"
+                      text: "—"
+                      wrap: "none"
+                      layout:
+                        height: "auto"
+                        shrink: 0
+                      style:
+                        text_role: "mono"
+                        foreground: "foreground"
+                        background: "transparent"
+                      bindings:
+                        text: >-
+                          at(at(machine.machine_axes, ((machine.configured_axes
+                          ?? null) == null ? "c" : machine.configured_axes.C)),
+                          "validity") == "known" && at(at(machine.machine_axes,
+                          ((machine.configured_axes ?? null) == null ? "c" :
+                          machine.configured_axes.C)), "value") != null &&
+                          (at(at(machine.machine_axes, ((machine.configured_axes
+                          ?? null) == null ? "c" : machine.configured_axes.C)),
+                          "unit") ?? "") != "" ? concat("",
+                          text(at(at(machine.machine_axes,
+                          ((machine.configured_axes ?? null) == null ? "c" :
+                          machine.configured_axes.C)), "value")), " ",
+                          at(at(machine.machine_axes, ((machine.configured_axes
+                          ?? null) == null ? "c" : machine.configured_axes.C)),
+                          "unit")) : ((at(at(machine.machine_axes,
+                          ((machine.configured_axes ?? null) == null ? "c" :
+                          machine.configured_axes.C)), "unit") ?? "") ==
+                          "controller_length" && (at(at(machine.machine_axes,
+                          ((machine.configured_axes ?? null) == null ? "c" :
+                          machine.configured_axes.C)), "value") ?? null) != null
+                          ? text(at(at(machine.machine_axes,
+                          ((machine.configured_axes ?? null) == null ? "c" :
+                          machine.configured_axes.C)), "value")) : "No reading")
+                      max_lines: 1
+                      id: "n30"
+                      text_align: "center"
+                    -
+                      kind: "text"
+                      layout: {shrink: 0, justify: "center"}
+                      bindings:
+                        text: >-
+                          (at(machine.homed, ((machine.configured_axes ?? null) == null ? "c" : machine.configured_axes.C)) ?? "") == "known_homed" ? "Homed" : (at(machine.homed, ((machine.configured_axes ?? null) == null ? "c" : machine.configured_axes.C)) ?? "") == "known_unhomed" ? "Unhomed" : "Ref: ?"
+                      id: "n31"
+                      max_lines: 2
+                      style: {"text_role": "caption", "foreground": "foreground", "background": "transparent"}
+                      text_align: "center"
+                      wrap: "word"
+                  layout:
+                    gap: 3
+                    padding: 3
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                    justify: "center"
+                  style:
+                    background: "surface"
+                    radius: 10
+                  visible_when: "(machine.axis_slots.C.id ?? \"\") != \"\""
+                  id: "n28"
+              layout:
+                direction: "row"
+                wrap: true
+                gap: 6
+                min_height: 44
+                shrink: 0
+                grow: 1
+              id: "n7"
+              style:
+                background: "transparent"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "button"
+                  text: "X"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "compact_title"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "observe-axis.yaml"
+                        mode: "push"
+                        arguments:
+                          axis: "x"
+                  id: "n33"
+                  visible_when: >-
+                    (at(machine.axes, ((machine.configured_axes ?? null) == null
+                    ? "x" : machine.configured_axes.X)) ?? null) != null
+                  text_align: "center"
+                  asset: "shared/icons/eye.png"
+                -
+                  kind: "button"
+                  text: "Y"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "compact_title"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "observe-axis.yaml"
+                        mode: "push"
+                        arguments:
+                          axis: "y"
+                  id: "n34"
+                  visible_when: >-
+                    (at(machine.axes, ((machine.configured_axes ?? null) == null
+                    ? "y" : machine.configured_axes.Y)) ?? null) != null &&
+                    (machine.interface_profile.lathe != true ||
+                    machine.interface_profile.printer == true ||
+                    machine.interface_profile.cnc == true ||
+                    machine.interface_profile.laser == true ||
+                    machine.interface_profile.plotter == true)
+                  text_align: "center"
+                  asset: "shared/icons/eye.png"
+                -
+                  kind: "button"
+                  text: "Z"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "compact_title"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "observe-axis.yaml"
+                        mode: "push"
+                        arguments:
+                          axis: "z"
+                  id: "n35"
+                  visible_when: >-
+                    (at(machine.axes, ((machine.configured_axes ?? null) == null
+                    ? "z" : machine.configured_axes.Z)) ?? null) != null
+                  text_align: "center"
+                  asset: "shared/icons/eye.png"
+                -
+                  kind: "button"
+                  text: "A"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "compact_title"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "observe-axis.yaml"
+                        mode: "push"
+                        arguments:
+                          axis: "a"
+                  visible_when: >-
+                    ((machine.interface_profile.lathe != true ||
+                    machine.interface_profile.printer == true ||
+                    machine.interface_profile.cnc == true ||
+                    machine.interface_profile.laser == true ||
+                    machine.interface_profile.plotter == true)) &&
+                    ((at(machine.axes, ((machine.configured_axes ?? null) ==
+                    null ? "a" : machine.configured_axes.A)) ?? null) != null)
+                  id: "n36"
+                  text_align: "center"
+                  asset: "shared/icons/eye.png"
+                -
+                  kind: "button"
+                  text: "B"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "observe-axis.yaml"
+                        mode: "push"
+                        arguments:
+                          axis: "b"
+                  id: "n37"
+                  visible_when: >-
+                    (at(machine.axes, ((machine.configured_axes ?? null) == null
+                    ? "b" : machine.configured_axes.B)) ?? null) != null
+                  text_align: "center"
+                  asset: "shared/icons/eye.png"
+                -
+                  kind: "button"
+                  text: "C"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "observe-axis.yaml"
+                        mode: "push"
+                        arguments:
+                          axis: "c"
+                  id: "n38"
+                  visible_when: >-
+                    (at(machine.axes, ((machine.configured_axes ?? null) == null
+                    ? "c" : machine.configured_axes.C)) ?? null) != null
+                  text_align: "center"
+                  asset: "shared/icons/eye.png"
+              layout:
+                direction: "row"
+                gap: 6
+                shrink: 0
+                basis: 46
+                min_height: 46
+                max_height: 96
+                grow: 1
+              id: "n32"
+              style:
+                background: "transparent"
+            -
+              kind: "button"
+              text: "Refresh"
+              layout:
+                shrink: 0
+                basis: 50
+                min_height: 46
+                max_height: 96
+                grow: 0
+              style:
+                text_role: "button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                disabled_reason: >-
+                  Requires the appropriate observed state, connection,
+                  capability and host authorization.
+                label: "Refresh"
+              events:
+                activate:
+                  -
+                    kind: "machine_request"
+                    intent:
+                      kind: "refresh_status"
+              id: "n39"
+              asset: "shared/icons/refresh.png"
+              icon_stack: false
+              bindings:
+                text: >-
+                  (screen.status_refresh_delivery ?? "") == "pending" ?
+                  "Checking…" : (screen.status_refresh_delivery ?? "") ==
+                  "uncertain" ? "No reply" : (screen.status_refresh_delivery ??
+                  "") == "not_sent" ? "Not sent" : "Refresh"
+          layout:
+            gap: 12
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+            justify: "start"
+          style:
+            background: "transparent"
+          id: "n5"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 40
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n42"
+              asset: "shared/icons/arrow-left.png"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 40
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "stop.yaml"
+                    mode: "push"
+              id: "n43"
+              asset: "shared/icons/player-stop.png"
+          layout:
+            direction: "row"
+            gap: 6
+            shrink: 0
+            height: 40
+          style:
+            background: "transparent"
+          id: "n41"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 3
+        padding: 8
+      style:
+        background: "background"
+      id: "n1"
+extensions:
+  smoothie:button-fit: "page"
+  smoothie-control:short-display-rail:
+    home: "home.yaml"
+    icons: "shared/icons/"
+    machine_status: true
+state_defaults:
+  status_refresh_delivery: ""

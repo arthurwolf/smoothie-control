@@ -7,9 +7,13 @@ set(sc_requires sc_contracts sc_core sc_plugins heap pthread spi_flash esp_parti
 if(IDF_TARGET STREQUAL "esp32s3")
     list(APPEND sc_requires esp_psram usb espressif__tinyusb esp_lcd_st77916 esp_driver_sdmmc)
 endif()
+set(sc_web_text "web/console.html")
+if(IDF_TARGET STREQUAL "esp32s3")
+    set(sc_web_text "")
+endif()
 idf_component_register(
     SRC_DIRS board display input storage transport audio update system
-    EMBED_TXTFILES "web/console.html"
+    EMBED_TXTFILES ${sc_web_text}
     INCLUDE_DIRS include
     REQUIRES ${sc_requires})
 if(NOT CMAKE_BUILD_EARLY_EXPANSION)
@@ -63,13 +67,30 @@ inline constexpr char kScreenCompilerPath[] = \"data/system/screen-compiler-v1.w
             set(sc_demo_options --compact-theme)
         else()
             set(sc_demo_source "${sc_repo_root}/demos/3d-printer")
-            set(sc_demo_options --compress)
         endif()
         if(IDF_TARGET STREQUAL "esp32s3")
             # Plan Task 4.4: embed the demo screens and the system screens (firmware/content/system) as packs for this
             # board's own target. sc-compile is the host build of the same compiler sources (native/core/CMakeLists.txt
             # SC_COMPILER_SOURCES), built here with the build machine's g++; a board without a target key (the
             # unconfigured default) embeds no packs.
+            include("${CMAKE_CURRENT_LIST_DIR}/embedded_screens.cmake")
+            if(CONFIG_SC_WEB_CONSOLE)
+                set(sc_web_header "${CMAKE_CURRENT_BINARY_DIR}/web_console.generated.hpp")
+                set(sc_web_page "${CMAKE_CURRENT_LIST_DIR}/web/console.html")
+                set(sc_web_tools "${sc_repo_root}/firmware/tools")
+                add_custom_command(
+                    OUTPUT "${sc_web_header}"
+                    COMMAND python3 -B "${sc_web_tools}/embed_console.py" "${sc_web_page}" "${sc_web_header}"
+                    DEPENDS "${sc_web_page}" "${sc_web_tools}/embed_console.py"
+                            "${sc_web_tools}/embed_demo.py" "${sc_web_tools}/content_tree.py"
+                    COMMENT "Compressing the web console"
+                    VERBATIM)
+                target_sources(${COMPONENT_LIB} PRIVATE "${sc_web_header}")
+                target_include_directories(${COMPONENT_LIB} PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
+                target_compile_definitions(${COMPONENT_LIB} PRIVATE SC_CONSOLE_DEFLATE=1)
+            endif()
+            set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+                "${sc_repo_root}/firmware/tools/list_targets.py" "${CMAKE_CURRENT_LIST_DIR}/board/profiles.cpp")
             set(sc_board_symbol "")
             foreach(sc_symbol WS_ORIGINAL_TOUCH WS_185B CROWPANEL_ADVANCE_50 WS_349_BAR WS_241_AMOLED EMULATED)
                 if(CONFIG_SC_BOARD_${sc_symbol})
@@ -91,38 +112,17 @@ inline constexpr char kScreenCompilerPath[] = \"data/system/screen-compiler-v1.w
                     message(FATAL_ERROR "list_targets.py failed for ${sc_board_symbol}")
                 endif()
             endif()
-            if(sc_pack_target)
-                file(STRINGS "${sc_repo_root}/native/core/CMakeLists.txt" sc_compiler_lists
-                     REGEX "^set\\((SC_COMPILER_SOURCES|SC_GENERATED_REGISTRY_SOURCES) ")
-                set(sc_compiler_host_sources "")
-                foreach(sc_line IN LISTS sc_compiler_lists)
-                    string(REGEX REPLACE "^set\\([A-Z_]+ (.*)\\)$" "\\1" sc_line "${sc_line}")
-                    separate_arguments(sc_line UNIX_COMMAND "${sc_line}")
-                    foreach(sc_source IN LISTS sc_line)
-                        list(APPEND sc_compiler_host_sources "${sc_repo_root}/native/core/${sc_source}")
-                    endforeach()
-                endforeach()
-                set(sc_compiler "${CMAKE_BINARY_DIR}/sc-compile-host")
-                execute_process(
-                    COMMAND /usr/bin/g++ -std=c++17 -O1 -ffp-contract=off "-I${sc_repo_root}/contracts/native/include"
-                            "-I${sc_repo_root}/native/core/include" "-I${sc_repo_root}/native/core/src"
-                            "-DSC_BOARD_TARGETS=\"${sc_pack_target}\"" "${sc_repo_root}/tools/screen-compiler/main.cpp"
-                            ${sc_compiler_host_sources} -o "${sc_compiler}"
-                    RESULT_VARIABLE sc_compiler_result ERROR_VARIABLE sc_compiler_error)
-                if(NOT sc_compiler_result EQUAL 0)
-                    message(FATAL_ERROR "Building sc-compile for the embedded packs failed: ${sc_compiler_error}")
-                endif()
-                list(APPEND sc_demo_options --compiler "${sc_compiler}" --target ${sc_pack_target})
+            sc_embed_screens("${COMPONENT_LIB}" "${sc_repo_root}" "${sc_demo_source}" "${sc_pack_target}")
+        else()
+            execute_process(
+                COMMAND python3 "${sc_repo_root}/firmware/tools/embed_demo.py" "${sc_demo_source}"
+                        "${CMAKE_BINARY_DIR}/builtin_demo.generated.hpp" ${sc_demo_options}
+                RESULT_VARIABLE sc_embed_result OUTPUT_VARIABLE sc_embed_output ERROR_VARIABLE sc_embed_error)
+            if(NOT sc_embed_result EQUAL 0)
+                message(FATAL_ERROR "embed_demo.py failed: ${sc_embed_error}")
             endif()
+            message(STATUS "embed_demo.py: ${sc_embed_output}")
         endif()
-        execute_process(
-            COMMAND python3 "${sc_repo_root}/firmware/tools/embed_demo.py" "${sc_demo_source}"
-                    "${CMAKE_BINARY_DIR}/builtin_demo.generated.hpp" ${sc_demo_options}
-            RESULT_VARIABLE sc_embed_result OUTPUT_VARIABLE sc_embed_output ERROR_VARIABLE sc_embed_error)
-        if(NOT sc_embed_result EQUAL 0)
-            message(FATAL_ERROR "embed_demo.py failed: ${sc_embed_error}")
-        endif()
-        message(STATUS "embed_demo.py: ${sc_embed_output}")
         target_include_directories(${COMPONENT_LIB} PRIVATE "${CMAKE_BINARY_DIR}")
         target_compile_definitions(${COMPONENT_LIB} PUBLIC SC_EMBEDDED_DEMO=1)
     endif()

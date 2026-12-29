@@ -191,22 +191,35 @@ root:
           title: Sliders and numbers
           gap: small
           children:
-            - id: feed_slider
-              kind: slider
-              label: Feed rate
-              variant: tonal
-              tone: success
-              size: large
-              min: 10
-              max: 200
-              step: 5
-              initial: 100
-              ticks: 4
-              unit: '%'
-              bind: feed_override_percent
-              events:
-                commit:
-                  - {kind: set_state, scope: session, key: feed_committed, value: true}
+            - kind: "container"
+              id: "feed_slider_row"
+              layout: {direction: "row", align: "stretch", gap: 4, grow: 0, height: 72, shrink: 0}
+              children:
+                - id: "feed_slider"
+                  kind: slider
+                  label: "Feed rate"
+                  variant: "tonal"
+                  tone: "success"
+                  size: "large"
+                  min: 10
+                  max: 200
+                  step: 5
+                  initial: 100
+                  ticks: 4
+                  unit: "%"
+                  bind: "feed_override_percent"
+                  events: {"commit": [{"kind": "set_state", "scope": "session", "key": "feed_committed", "value": true}]}
+                  show_value: false
+                  layout: {"grow": 1, "basis": 0, "min_width": 0}
+                - kind: text
+                  id: "feed_slider_reading"
+                  text: "%"
+                  bindings: {"text": "unit((screen.feed_override_percent ?? 100),\"%\",0)"}
+                  text_align: "center"
+                  wrap: "none"
+                  max_lines: 1
+                  layout: {"width": {"percent": 23}, "min_width": 56, "max_width": 168, "shrink": 0}
+                  style: {"background": "raised", "foreground": "foreground", "text_role": "mono", "radius": 8, "border_color": "border", "border_width": 1}
             - id: temp_window
               kind: range_slider
               label: Bed window

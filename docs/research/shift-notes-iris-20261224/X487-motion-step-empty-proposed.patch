@@ -1,0 +1,402 @@
+--- a/examples/interface-sets/universal/motion-step-menu.yaml
++++ b/examples/interface-sets/universal/motion-step-menu.yaml
+@@ -297,19 +297,36 @@
+             max_height: 168
+             grow: 1
+           visible_when: '((at(machine.axes, ((machine.configured_axes ?? null) == null ? "b" : machine.configured_axes.B)) ?? null) != null) || ((at(machine.axes, ((machine.configured_axes ?? null) == null ? "c" : machine.configured_axes.C)) ?? null) != null)'
+-        - kind: text
+-          text: No axes reported
+-          wrap: word
+-          layout:
+-            height: auto
+-            shrink: 0
+-          style:
+-            text_role: caption
+-            foreground: muted
+-            background: transparent
+-          visible_when: '!((((at(machine.axes, ((machine.configured_axes ?? null) == null ? "x" : machine.configured_axes.X)) ?? null) != null) ?? false) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? "y" : machine.configured_axes.Y)) ?? null) != null && (machine.interface_profile.lathe != true || machine.interface_profile.printer == true || machine.interface_profile.cnc == true || machine.interface_profile.laser == true || machine.interface_profile.plotter == true)) ?? false) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? "z" : machine.configured_axes.Z)) ?? null) != null) ?? false) || ((((at(machine.axes, ((machine.configured_axes ?? null) == null ? "a" : machine.configured_axes.A)) ?? null) != null) && ((machine.interface_profile.lathe != true || machine.interface_profile.printer == true || machine.interface_profile.cnc == true || machine.interface_profile.laser == true || machine.interface_profile.plotter == true))) ?? false) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? "b" : machine.configured_axes.B)) ?? null) != null) ?? false) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? "c" : machine.configured_axes.C)) ?? null) != null) ?? false))'
+-          id: n14
+-          text_align: center
++        - "kind": "container"
++          "id": "n14"
++          "visible_when": "!((((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)) ?? null) != null) ?? false) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)) ?? null) != null && (machine.interface_profile.lathe != true || machine.interface_profile.printer == true || machine.interface_profile.cnc == true || machine.interface_profile.laser == true || machine.interface_profile.plotter == true)) ?? false) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)) ?? null) != null) ?? false) || ((((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)) ?? null) != null) && ((machine.interface_profile.lathe != true || machine.interface_profile.printer == true || machine.interface_profile.cnc == true || machine.interface_profile.laser == true || machine.interface_profile.plotter == true))) ?? false) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)) ?? null) != null) ?? false) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)) ?? null) != null) ?? false))"
++          "layout":
++            "direction": "column"
++            "grow": 1
++            "basis": 0
++            "justify": "center"
++            "align": "stretch"
++            "shrink": 1
++          "style":
++            "background": "transparent"
++          "children":
++            - "kind": "container"
++              "layout":
++                "height": 36
++                "shrink": 0
++              "style":
++                "background": "transparent"
++              "children":
++                - "kind": "empty_state"
++                  "id": "n14_reason"
++                  "size": "small"
++                  "bindings":
++                    "title": "(machine.timestamp ?? 0) <= 0 ? \"Waiting for status\" : (((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)) ?? null) != null || (at(machine.axes, ((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)) ?? null) != null) && machine.interface_profile.status == \"ready\" && machine.interface_profile.lathe == true && machine.interface_profile.printer != true && machine.interface_profile.cnc != true && machine.interface_profile.laser != true && machine.interface_profile.plotter != true ? \"No eligible axes\" : \"No axes reported\")"
++                  "layout":
++                    "height": 36
++                    "padding": 0
++                    "shrink": 0
++              "id": "n14_host"
+       layout:
+         gap: 6
+         grow: 1
+@@ -668,19 +685,36 @@
+                 max_height: 78
+                 grow: 1
+               visible_when: '((at(machine.axes, ((machine.configured_axes ?? null) == null ? "b" : machine.configured_axes.B)) ?? null) != null) || ((at(machine.axes, ((machine.configured_axes ?? null) == null ? "c" : machine.configured_axes.C)) ?? null) != null)'
+-            - kind: text
+-              text: No axes reported
+-              wrap: word
+-              layout:
+-                height: auto
+-                shrink: 0
+-              style:
+-                text_role: caption
+-                foreground: muted
+-                background: transparent
+-              visible_when: '!((((at(machine.axes, ((machine.configured_axes ?? null) == null ? "x" : machine.configured_axes.X)) ?? null) != null) ?? false) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? "y" : machine.configured_axes.Y)) ?? null) != null && (machine.interface_profile.lathe != true || machine.interface_profile.printer == true || machine.interface_profile.cnc == true || machine.interface_profile.laser == true || machine.interface_profile.plotter == true)) ?? false) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? "z" : machine.configured_axes.Z)) ?? null) != null) ?? false) || ((((at(machine.axes, ((machine.configured_axes ?? null) == null ? "a" : machine.configured_axes.A)) ?? null) != null) && ((machine.interface_profile.lathe != true || machine.interface_profile.printer == true || machine.interface_profile.cnc == true || machine.interface_profile.laser == true || machine.interface_profile.plotter == true))) ?? false) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? "b" : machine.configured_axes.B)) ?? null) != null) ?? false) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? "c" : machine.configured_axes.C)) ?? null) != null) ?? false))'
+-              id: n14
+-              text_align: center
++            - "kind": "container"
++              "id": "n14"
++              "visible_when": "!((((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)) ?? null) != null) ?? false) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)) ?? null) != null && (machine.interface_profile.lathe != true || machine.interface_profile.printer == true || machine.interface_profile.cnc == true || machine.interface_profile.laser == true || machine.interface_profile.plotter == true)) ?? false) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)) ?? null) != null) ?? false) || ((((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)) ?? null) != null) && ((machine.interface_profile.lathe != true || machine.interface_profile.printer == true || machine.interface_profile.cnc == true || machine.interface_profile.laser == true || machine.interface_profile.plotter == true))) ?? false) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)) ?? null) != null) ?? false) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)) ?? null) != null) ?? false))"
++              "layout":
++                "direction": "column"
++                "grow": 1
++                "basis": 0
++                "justify": "center"
++                "align": "stretch"
++                "shrink": 1
++              "style":
++                "background": "transparent"
++              "children":
++                - "kind": "container"
++                  "layout":
++                    "height": 36
++                    "shrink": 0
++                  "style":
++                    "background": "transparent"
++                  "children":
++                    - "kind": "empty_state"
++                      "id": "n14_reason"
++                      "size": "small"
++                      "bindings":
++                        "title": "(machine.timestamp ?? 0) <= 0 ? \"Waiting for status\" : (((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)) ?? null) != null || (at(machine.axes, ((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)) ?? null) != null) && machine.interface_profile.status == \"ready\" && machine.interface_profile.lathe == true && machine.interface_profile.printer != true && machine.interface_profile.cnc != true && machine.interface_profile.laser != true && machine.interface_profile.plotter != true ? \"No eligible axes\" : \"No axes reported\")"
++                      "layout":
++                        "height": 36
++                        "padding": 0
++                        "shrink": 0
++                  "id": "n14_host"
+           layout:
+             gap: 4
+             grow: 1
+@@ -1025,19 +1059,36 @@
+                 max_height: 250
+                 grow: 1
+               visible_when: '((at(machine.axes, ((machine.configured_axes ?? null) == null ? "b" : machine.configured_axes.B)) ?? null) != null) || ((at(machine.axes, ((machine.configured_axes ?? null) == null ? "c" : machine.configured_axes.C)) ?? null) != null)'
+-            - kind: text
+-              text: No axes reported
+-              wrap: word
+-              layout:
+-                height: auto
+-                shrink: 0
+-              style:
+-                text_role: medium_caption
+-                foreground: muted
+-                background: transparent
+-              visible_when: '!((((at(machine.axes, ((machine.configured_axes ?? null) == null ? "x" : machine.configured_axes.X)) ?? null) != null) ?? false) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? "y" : machine.configured_axes.Y)) ?? null) != null && (machine.interface_profile.lathe != true || machine.interface_profile.printer == true || machine.interface_profile.cnc == true || machine.interface_profile.laser == true || machine.interface_profile.plotter == true)) ?? false) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? "z" : machine.configured_axes.Z)) ?? null) != null) ?? false) || ((((at(machine.axes, ((machine.configured_axes ?? null) == null ? "a" : machine.configured_axes.A)) ?? null) != null) && ((machine.interface_profile.lathe != true || machine.interface_profile.printer == true || machine.interface_profile.cnc == true || machine.interface_profile.laser == true || machine.interface_profile.plotter == true))) ?? false) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? "b" : machine.configured_axes.B)) ?? null) != null) ?? false) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? "c" : machine.configured_axes.C)) ?? null) != null) ?? false))'
+-              id: n14
+-              text_align: center
++            - "kind": "container"
++              "id": "n14"
++              "visible_when": "!((((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)) ?? null) != null) ?? false) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)) ?? null) != null && (machine.interface_profile.lathe != true || machine.interface_profile.printer == true || machine.interface_profile.cnc == true || machine.interface_profile.laser == true || machine.interface_profile.plotter == true)) ?? false) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)) ?? null) != null) ?? false) || ((((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)) ?? null) != null) && ((machine.interface_profile.lathe != true || machine.interface_profile.printer == true || machine.interface_profile.cnc == true || machine.interface_profile.laser == true || machine.interface_profile.plotter == true))) ?? false) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)) ?? null) != null) ?? false) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)) ?? null) != null) ?? false))"
++              "layout":
++                "direction": "column"
++                "grow": 1
++                "basis": 0
++                "justify": "center"
++                "align": "stretch"
++                "shrink": 1
++              "style":
++                "background": "transparent"
++              "children":
++                - "kind": "container"
++                  "layout":
++                    "height": 36
++                    "shrink": 0
++                  "style":
++                    "background": "transparent"
++                  "children":
++                    - "kind": "empty_state"
++                      "id": "n14_reason"
++                      "size": "small"
++                      "bindings":
++                        "title": "(machine.timestamp ?? 0) <= 0 ? \"Waiting for status\" : (((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)) ?? null) != null || (at(machine.axes, ((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)) ?? null) != null) && machine.interface_profile.status == \"ready\" && machine.interface_profile.lathe == true && machine.interface_profile.printer != true && machine.interface_profile.cnc != true && machine.interface_profile.laser != true && machine.interface_profile.plotter != true ? \"No eligible axes\" : \"No axes reported\")"
++                      "layout":
++                        "height": 36
++                        "padding": 0
++                        "shrink": 0
++                  "id": "n14_host"
+           layout:
+             gap: 6
+             grow: 1
+@@ -1380,19 +1431,36 @@
+                 max_height: 180
+                 grow: 1
+               visible_when: '((at(machine.axes, ((machine.configured_axes ?? null) == null ? "b" : machine.configured_axes.B)) ?? null) != null) || ((at(machine.axes, ((machine.configured_axes ?? null) == null ? "c" : machine.configured_axes.C)) ?? null) != null)'
+-            - kind: text
+-              text: No axes reported
+-              wrap: word
+-              layout:
+-                height: auto
+-                shrink: 0
+-              style:
+-                text_role: caption
+-                foreground: muted
+-                background: transparent
+-              visible_when: '!((((at(machine.axes, ((machine.configured_axes ?? null) == null ? "x" : machine.configured_axes.X)) ?? null) != null) ?? false) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? "y" : machine.configured_axes.Y)) ?? null) != null && (machine.interface_profile.lathe != true || machine.interface_profile.printer == true || machine.interface_profile.cnc == true || machine.interface_profile.laser == true || machine.interface_profile.plotter == true)) ?? false) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? "z" : machine.configured_axes.Z)) ?? null) != null) ?? false) || ((((at(machine.axes, ((machine.configured_axes ?? null) == null ? "a" : machine.configured_axes.A)) ?? null) != null) && ((machine.interface_profile.lathe != true || machine.interface_profile.printer == true || machine.interface_profile.cnc == true || machine.interface_profile.laser == true || machine.interface_profile.plotter == true))) ?? false) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? "b" : machine.configured_axes.B)) ?? null) != null) ?? false) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? "c" : machine.configured_axes.C)) ?? null) != null) ?? false))'
+-              id: n14
+-              text_align: center
++            - "kind": "container"
++              "id": "n14"
++              "visible_when": "!((((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)) ?? null) != null) ?? false) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)) ?? null) != null && (machine.interface_profile.lathe != true || machine.interface_profile.printer == true || machine.interface_profile.cnc == true || machine.interface_profile.laser == true || machine.interface_profile.plotter == true)) ?? false) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)) ?? null) != null) ?? false) || ((((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)) ?? null) != null) && ((machine.interface_profile.lathe != true || machine.interface_profile.printer == true || machine.interface_profile.cnc == true || machine.interface_profile.laser == true || machine.interface_profile.plotter == true))) ?? false) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)) ?? null) != null) ?? false) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)) ?? null) != null) ?? false))"
++              "layout":
++                "direction": "column"
++                "grow": 1
++                "basis": 0
++                "justify": "center"
++                "align": "stretch"
++                "shrink": 1
++              "style":
++                "background": "transparent"
++              "children":
++                - "kind": "container"
++                  "layout":
++                    "height": 36
++                    "shrink": 0
++                  "style":
++                    "background": "transparent"
++                  "children":
++                    - "kind": "empty_state"
++                      "id": "n14_reason"
++                      "size": "small"
++                      "bindings":
++                        "title": "(machine.timestamp ?? 0) <= 0 ? \"Waiting for status\" : (((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)) ?? null) != null || (at(machine.axes, ((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)) ?? null) != null) && machine.interface_profile.status == \"ready\" && machine.interface_profile.lathe == true && machine.interface_profile.printer != true && machine.interface_profile.cnc != true && machine.interface_profile.laser != true && machine.interface_profile.plotter != true ? \"No eligible axes\" : \"No axes reported\")"
++                      "layout":
++                        "height": 36
++                        "padding": 0
++                        "shrink": 0
++                  "id": "n14_host"
+           layout:
+             gap: 4
+             grow: 1
+@@ -1758,19 +1826,36 @@
+                 max_height: 44
+                 grow: 1
+               visible_when: '((at(machine.axes, ((machine.configured_axes ?? null) == null ? "b" : machine.configured_axes.B)) ?? null) != null) || ((at(machine.axes, ((machine.configured_axes ?? null) == null ? "c" : machine.configured_axes.C)) ?? null) != null)'
+-            - kind: text
+-              text: No axes reported
+-              wrap: word
+-              layout:
+-                height: auto
+-                shrink: 0
+-              style:
+-                text_role: tiny_button
+-                foreground: muted
+-                background: transparent
+-              visible_when: '!((((at(machine.axes, ((machine.configured_axes ?? null) == null ? "x" : machine.configured_axes.X)) ?? null) != null) ?? false) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? "y" : machine.configured_axes.Y)) ?? null) != null && (machine.interface_profile.lathe != true || machine.interface_profile.printer == true || machine.interface_profile.cnc == true || machine.interface_profile.laser == true || machine.interface_profile.plotter == true)) ?? false) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? "z" : machine.configured_axes.Z)) ?? null) != null) ?? false) || ((((at(machine.axes, ((machine.configured_axes ?? null) == null ? "a" : machine.configured_axes.A)) ?? null) != null) && ((machine.interface_profile.lathe != true || machine.interface_profile.printer == true || machine.interface_profile.cnc == true || machine.interface_profile.laser == true || machine.interface_profile.plotter == true))) ?? false) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? "b" : machine.configured_axes.B)) ?? null) != null) ?? false) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? "c" : machine.configured_axes.C)) ?? null) != null) ?? false))'
+-              id: n13
+-              text_align: center
++            - "kind": "container"
++              "id": "n13"
++              "visible_when": "!((((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)) ?? null) != null) ?? false) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)) ?? null) != null && (machine.interface_profile.lathe != true || machine.interface_profile.printer == true || machine.interface_profile.cnc == true || machine.interface_profile.laser == true || machine.interface_profile.plotter == true)) ?? false) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)) ?? null) != null) ?? false) || ((((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)) ?? null) != null) && ((machine.interface_profile.lathe != true || machine.interface_profile.printer == true || machine.interface_profile.cnc == true || machine.interface_profile.laser == true || machine.interface_profile.plotter == true))) ?? false) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)) ?? null) != null) ?? false) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)) ?? null) != null) ?? false))"
++              "layout":
++                "direction": "column"
++                "grow": 1
++                "basis": 0
++                "justify": "center"
++                "align": "stretch"
++                "shrink": 1
++              "style":
++                "background": "transparent"
++              "children":
++                - "kind": "container"
++                  "layout":
++                    "height": 36
++                    "shrink": 0
++                  "style":
++                    "background": "transparent"
++                  "children":
++                    - "kind": "empty_state"
++                      "id": "n13_reason"
++                      "size": "small"
++                      "bindings":
++                        "title": "(machine.timestamp ?? 0) <= 0 ? \"Waiting for status\" : (((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)) ?? null) != null || (at(machine.axes, ((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)) ?? null) != null) && machine.interface_profile.status == \"ready\" && machine.interface_profile.lathe == true && machine.interface_profile.printer != true && machine.interface_profile.cnc != true && machine.interface_profile.laser != true && machine.interface_profile.plotter != true ? \"No eligible axes\" : \"No axes reported\")"
++                      "layout":
++                        "height": 36
++                        "padding": 0
++                        "shrink": 0
++                  "id": "n13_host"
+           layout:
+             gap: 4
+             grow: 1
+@@ -2132,19 +2217,36 @@
+                 max_height: 40
+                 grow: 1
+               visible_when: '((at(machine.axes, ((machine.configured_axes ?? null) == null ? "b" : machine.configured_axes.B)) ?? null) != null) || ((at(machine.axes, ((machine.configured_axes ?? null) == null ? "c" : machine.configured_axes.C)) ?? null) != null)'
+-            - kind: text
+-              text: No axes reported
+-              wrap: word
+-              layout:
+-                height: auto
+-                shrink: 0
+-              style:
+-                text_role: caption
+-                foreground: muted
+-                background: transparent
+-              visible_when: '!((((at(machine.axes, ((machine.configured_axes ?? null) == null ? "x" : machine.configured_axes.X)) ?? null) != null) ?? false) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? "y" : machine.configured_axes.Y)) ?? null) != null && (machine.interface_profile.lathe != true || machine.interface_profile.printer == true || machine.interface_profile.cnc == true || machine.interface_profile.laser == true || machine.interface_profile.plotter == true)) ?? false) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? "z" : machine.configured_axes.Z)) ?? null) != null) ?? false) || ((((at(machine.axes, ((machine.configured_axes ?? null) == null ? "a" : machine.configured_axes.A)) ?? null) != null) && ((machine.interface_profile.lathe != true || machine.interface_profile.printer == true || machine.interface_profile.cnc == true || machine.interface_profile.laser == true || machine.interface_profile.plotter == true))) ?? false) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? "b" : machine.configured_axes.B)) ?? null) != null) ?? false) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? "c" : machine.configured_axes.C)) ?? null) != null) ?? false))'
+-              id: n14
+-              text_align: center
++            - "kind": "container"
++              "id": "n14"
++              "visible_when": "!((((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)) ?? null) != null) ?? false) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)) ?? null) != null && (machine.interface_profile.lathe != true || machine.interface_profile.printer == true || machine.interface_profile.cnc == true || machine.interface_profile.laser == true || machine.interface_profile.plotter == true)) ?? false) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)) ?? null) != null) ?? false) || ((((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)) ?? null) != null) && ((machine.interface_profile.lathe != true || machine.interface_profile.printer == true || machine.interface_profile.cnc == true || machine.interface_profile.laser == true || machine.interface_profile.plotter == true))) ?? false) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)) ?? null) != null) ?? false) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)) ?? null) != null) ?? false))"
++              "layout":
++                "direction": "column"
++                "grow": 1
++                "basis": 0
++                "justify": "center"
++                "align": "stretch"
++                "shrink": 1
++              "style":
++                "background": "transparent"
++              "children":
++                - "kind": "container"
++                  "layout":
++                    "height": 36
++                    "shrink": 0
++                  "style":
++                    "background": "transparent"
++                  "children":
++                    - "kind": "empty_state"
++                      "id": "n14_reason"
++                      "size": "small"
++                      "bindings":
++                        "title": "(machine.timestamp ?? 0) <= 0 ? \"Waiting for status\" : (((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)) ?? null) != null || (at(machine.axes, ((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)) ?? null) != null) && machine.interface_profile.status == \"ready\" && machine.interface_profile.lathe == true && machine.interface_profile.printer != true && machine.interface_profile.cnc != true && machine.interface_profile.laser != true && machine.interface_profile.plotter != true ? \"No eligible axes\" : \"No axes reported\")"
++                      "layout":
++                        "height": 36
++                        "padding": 0
++                        "shrink": 0
++                  "id": "n14_host"
+           layout:
+             gap: 4
+             grow: 1
+@@ -2525,19 +2627,36 @@
+                 max_height: 70
+                 grow: 1
+               visible_when: '((at(machine.axes, ((machine.configured_axes ?? null) == null ? "b" : machine.configured_axes.B)) ?? null) != null) || ((at(machine.axes, ((machine.configured_axes ?? null) == null ? "c" : machine.configured_axes.C)) ?? null) != null)'
+-            - kind: text
+-              text: No axes reported
+-              wrap: word
+-              layout:
+-                height: auto
+-                shrink: 0
+-              style:
+-                text_role: caption
+-                foreground: muted
+-                background: transparent
+-              visible_when: '!((((at(machine.axes, ((machine.configured_axes ?? null) == null ? "x" : machine.configured_axes.X)) ?? null) != null) ?? false) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? "y" : machine.configured_axes.Y)) ?? null) != null && (machine.interface_profile.lathe != true || machine.interface_profile.printer == true || machine.interface_profile.cnc == true || machine.interface_profile.laser == true || machine.interface_profile.plotter == true)) ?? false) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? "z" : machine.configured_axes.Z)) ?? null) != null) ?? false) || ((((at(machine.axes, ((machine.configured_axes ?? null) == null ? "a" : machine.configured_axes.A)) ?? null) != null) && ((machine.interface_profile.lathe != true || machine.interface_profile.printer == true || machine.interface_profile.cnc == true || machine.interface_profile.laser == true || machine.interface_profile.plotter == true))) ?? false) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? "b" : machine.configured_axes.B)) ?? null) != null) ?? false) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? "c" : machine.configured_axes.C)) ?? null) != null) ?? false))'
+-              id: n14
+-              text_align: center
++            - "kind": "container"
++              "id": "n14"
++              "visible_when": "!((((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)) ?? null) != null) ?? false) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)) ?? null) != null && (machine.interface_profile.lathe != true || machine.interface_profile.printer == true || machine.interface_profile.cnc == true || machine.interface_profile.laser == true || machine.interface_profile.plotter == true)) ?? false) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)) ?? null) != null) ?? false) || ((((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)) ?? null) != null) && ((machine.interface_profile.lathe != true || machine.interface_profile.printer == true || machine.interface_profile.cnc == true || machine.interface_profile.laser == true || machine.interface_profile.plotter == true))) ?? false) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)) ?? null) != null) ?? false) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)) ?? null) != null) ?? false))"
++              "layout":
++                "direction": "column"
++                "grow": 1
++                "basis": 0
++                "justify": "center"
++                "align": "stretch"
++                "shrink": 1
++              "style":
++                "background": "transparent"
++              "children":
++                - "kind": "container"
++                  "layout":
++                    "height": 36
++                    "shrink": 0
++                  "style":
++                    "background": "transparent"
++                  "children":
++                    - "kind": "empty_state"
++                      "id": "n14_reason"
++                      "size": "small"
++                      "bindings":
++                        "title": "(machine.timestamp ?? 0) <= 0 ? \"Waiting for status\" : (((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)) ?? null) != null || (at(machine.axes, ((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)) ?? null) != null) && machine.interface_profile.status == \"ready\" && machine.interface_profile.lathe == true && machine.interface_profile.printer != true && machine.interface_profile.cnc != true && machine.interface_profile.laser != true && machine.interface_profile.plotter != true ? \"No eligible axes\" : \"No axes reported\")"
++                      "layout":
++                        "height": 36
++                        "padding": 0
++                        "shrink": 0
++                  "id": "n14_host"
+           layout:
+             gap: 6
+             grow: 1
+@@ -2895,19 +3014,36 @@
+                 max_height: 56
+                 grow: 1
+               visible_when: '((at(machine.axes, ((machine.configured_axes ?? null) == null ? "b" : machine.configured_axes.B)) ?? null) != null) || ((at(machine.axes, ((machine.configured_axes ?? null) == null ? "c" : machine.configured_axes.C)) ?? null) != null)'
+-            - kind: text
+-              text: No axes reported
+-              wrap: word
+-              layout:
+-                height: auto
+-                shrink: 0
+-              style:
+-                text_role: caption
+-                foreground: muted
+-                background: transparent
+-              visible_when: '!((((at(machine.axes, ((machine.configured_axes ?? null) == null ? "x" : machine.configured_axes.X)) ?? null) != null) ?? false) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? "y" : machine.configured_axes.Y)) ?? null) != null && (machine.interface_profile.lathe != true || machine.interface_profile.printer == true || machine.interface_profile.cnc == true || machine.interface_profile.laser == true || machine.interface_profile.plotter == true)) ?? false) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? "z" : machine.configured_axes.Z)) ?? null) != null) ?? false) || ((((at(machine.axes, ((machine.configured_axes ?? null) == null ? "a" : machine.configured_axes.A)) ?? null) != null) && ((machine.interface_profile.lathe != true || machine.interface_profile.printer == true || machine.interface_profile.cnc == true || machine.interface_profile.laser == true || machine.interface_profile.plotter == true))) ?? false) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? "b" : machine.configured_axes.B)) ?? null) != null) ?? false) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? "c" : machine.configured_axes.C)) ?? null) != null) ?? false))'
+-              id: n14
+-              text_align: center
++            - "kind": "container"
++              "id": "n14"
++              "visible_when": "!((((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)) ?? null) != null) ?? false) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)) ?? null) != null && (machine.interface_profile.lathe != true || machine.interface_profile.printer == true || machine.interface_profile.cnc == true || machine.interface_profile.laser == true || machine.interface_profile.plotter == true)) ?? false) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)) ?? null) != null) ?? false) || ((((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)) ?? null) != null) && ((machine.interface_profile.lathe != true || machine.interface_profile.printer == true || machine.interface_profile.cnc == true || machine.interface_profile.laser == true || machine.interface_profile.plotter == true))) ?? false) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)) ?? null) != null) ?? false) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)) ?? null) != null) ?? false))"
++              "layout":
++                "direction": "column"
++                "grow": 1
++                "basis": 0
++                "justify": "center"
++                "align": "stretch"
++                "shrink": 1
++              "style":
++                "background": "transparent"
++              "children":
++                - "kind": "container"
++                  "layout":
++                    "height": 36
++                    "shrink": 0
++                  "style":
++                    "background": "transparent"
++                  "children":
++                    - "kind": "empty_state"
++                      "id": "n14_reason"
++                      "size": "small"
++                      "bindings":
++                        "title": "(machine.timestamp ?? 0) <= 0 ? \"Waiting for status\" : (((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)) ?? null) != null || (at(machine.axes, ((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)) ?? null) != null) && machine.interface_profile.status == \"ready\" && machine.interface_profile.lathe == true && machine.interface_profile.printer != true && machine.interface_profile.cnc != true && machine.interface_profile.laser != true && machine.interface_profile.plotter != true ? \"No eligible axes\" : \"No axes reported\")"
++                      "layout":
++                        "height": 36
++                        "padding": 0
++                        "shrink": 0
++                  "id": "n14_host"
+           layout:
+             gap: 6
+             grow: 1

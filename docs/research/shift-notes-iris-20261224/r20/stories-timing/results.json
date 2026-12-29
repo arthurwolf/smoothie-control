@@ -1,0 +1,3277 @@
+[
+  {
+    "case": {
+      "id": "cnc-running-time-retry4",
+      "family": "cnc",
+      "preset": "panel-landscape",
+      "title": "Inspect reported job duration and estimated remaining time",
+      "fixture": "read-only-job-observations",
+      "profile": {
+        "mode": "running",
+        "status": "Run",
+        "modal": "G54",
+        "axes": [
+          "X",
+          "Y",
+          "Z"
+        ],
+        "probe": false
+      },
+      "route": [],
+      "actions": [
+        {
+          "kind": "nav",
+          "path": "job.yaml",
+          "label": "Job",
+          "edge": {
+            "from": "home.yaml",
+            "to": "job.yaml",
+            "action": "job.yaml",
+            "node_ids": [
+              "n18",
+              "n18-active"
+            ],
+            "source": "examples/interface-sets/cnc/home.yaml",
+            "source_sha256": "23144d0143a8a295fbb718874a282f4086fba226f65c0ea1cbb0e33664461f7b",
+            "target_source": "examples/interface-sets/cnc/job.yaml",
+            "target_sha256": "ffeba8cf48ccf01bb347a102c9fc519d9b2756ce082b0978c4ca77d37f3d1e9d",
+            "param": null,
+            "label": "Job"
+          }
+        },
+        {
+          "kind": "check",
+          "job_state": "running",
+          "text": [
+            "Job control not permitted"
+          ],
+          "disable": [
+            "Pause"
+          ],
+          "path": "job.yaml",
+          "source": "examples/interface-sets/cnc/job.yaml",
+          "source_sha256": "ffeba8cf48ccf01bb347a102c9fc519d9b2756ce082b0978c4ca77d37f3d1e9d"
+        },
+        {
+          "kind": "nav",
+          "path": "shared/machine-v1/information/live-job-time.yaml",
+          "label": "Detailed timing",
+          "edge": {
+            "from": "job.yaml",
+            "to": "shared/machine-v1/information/live-job-time.yaml",
+            "action": "shared/machine-v1/information/live-job-time.yaml",
+            "node_ids": [
+              "n74"
+            ],
+            "source": "examples/interface-sets/cnc/job.yaml",
+            "source_sha256": "ffeba8cf48ccf01bb347a102c9fc519d9b2756ce082b0978c4ca77d37f3d1e9d",
+            "target_source": "examples/shared-screens/machine-v1/information/live-job-time.yaml",
+            "target_sha256": "f1865054eb3bbea44f651faa8d5e6f6a88623942eecfd00787cbbbfaa9366cbd",
+            "param": null,
+            "label": null
+          }
+        },
+        {
+          "kind": "check",
+          "job_state": "running",
+          "text": [
+            "Job timing",
+            "0:02:05",
+            "0:04:10"
+          ],
+          "observed_time": true,
+          "path": "shared/machine-v1/information/live-job-time.yaml",
+          "source": "examples/shared-screens/machine-v1/information/live-job-time.yaml",
+          "source_sha256": "f1865054eb3bbea44f651faa8d5e6f6a88623942eecfd00787cbbbfaa9366cbd"
+        }
+      ],
+      "returns": [
+        {
+          "from": "shared/machine-v1/information/live-job-time.yaml",
+          "to": "job.yaml",
+          "action": "back",
+          "node_ids": [
+            "n22"
+          ],
+          "source": "examples/shared-screens/machine-v1/information/live-job-time.yaml",
+          "source_sha256": "f1865054eb3bbea44f651faa8d5e6f6a88623942eecfd00787cbbbfaa9366cbd",
+          "target_source": "examples/interface-sets/cnc/job.yaml",
+          "target_sha256": "ffeba8cf48ccf01bb347a102c9fc519d9b2756ce082b0978c4ca77d37f3d1e9d",
+          "param": null,
+          "label": "Back"
+        },
+        {
+          "from": "job.yaml",
+          "to": "home.yaml",
+          "action": "back",
+          "node_ids": [
+            "n78"
+          ],
+          "source": "examples/interface-sets/cnc/job.yaml",
+          "source_sha256": "ffeba8cf48ccf01bb347a102c9fc519d9b2756ce082b0978c4ca77d37f3d1e9d",
+          "target_source": "examples/interface-sets/cnc/home.yaml",
+          "target_sha256": "23144d0143a8a295fbb718874a282f4086fba226f65c0ea1cbb0e33664461f7b",
+          "param": null,
+          "label": "Back"
+        }
+      ]
+    },
+    "fixture": {
+      "type": "cnc",
+      "axes": [
+        "X",
+        "Y",
+        "Z"
+      ],
+      "kind": "read-only-job-observations",
+      "modal": "G54",
+      "probe": false,
+      "status": "Run",
+      "mode": "running",
+      "readOnly": true
+    },
+    "steps": [
+      {
+        "action": "Home on selected panel",
+        "ms": 5486,
+        "png": "cnc-running-time-retry4-00.png",
+        "sha256": "5bb25703835fe9657252561fb84960f28bf8abe5b974f5d0ebf4fadbb55bc148",
+        "state": {
+          "path": "home.yaml",
+          "screen": "cnc-home",
+          "pending": 0,
+          "phase": "ready",
+          "connection": "connected",
+          "selected": "builtin:cnc",
+          "profile": "ready",
+          "capabilities": {
+            "protocol.grbl_mode": false,
+            "home": false,
+            "jog": false,
+            "tool": false,
+            "work_offset": false,
+            "z_offset": false,
+            "probe_search": false,
+            "probe_search.X": false,
+            "probe_search.Y": false,
+            "probe_search.Z": false,
+            "set_output": false,
+            "override": false,
+            "job.list": false,
+            "job.select": false,
+            "job.start": false,
+            "job.move": false,
+            "job.delete": false,
+            "query.status": true,
+            "query.position": true,
+            "query.temperature": true,
+            "query.modal_state": true,
+            "query.job_progress": true,
+            "query.job_time": true,
+            "job.pause": false,
+            "job.resume": false,
+            "job.cancel": false,
+            "query.machine_config": true,
+            "query.firmware_identity": false,
+            "query.endstops": false,
+            "query.homing": false,
+            "move_absolute_xy": false,
+            "stop": false,
+            "babystep": false,
+            "console": false,
+            "query.work_systems": false,
+            "query.installation_identity": false
+          },
+          "listing": {
+            "entries": [],
+            "complete": false
+          },
+          "job": {
+            "state": "running",
+            "progress": {
+              "value": 250,
+              "unit": "byte",
+              "observed_at": 4410,
+              "validity": "known"
+            },
+            "reported_name": "/sd/report.nc",
+            "total": {
+              "value": 1000,
+              "unit": "byte",
+              "observed_at": 4410,
+              "validity": "known"
+            },
+            "percent": {
+              "value": 25,
+              "unit": "percent",
+              "observed_at": 4410,
+              "validity": "known"
+            },
+            "elapsed_s": {
+              "value": 125,
+              "unit": "second",
+              "observed_at": 4922,
+              "validity": "known"
+            },
+            "remaining_s": {
+              "value": 250,
+              "unit": "second",
+              "observed_at": 4922,
+              "validity": "known"
+            }
+          },
+          "machine": "Run",
+          "workOffset": {
+            "value": 1,
+            "unit": "index",
+            "observed_at": 3443,
+            "validity": "known"
+          },
+          "axes": {
+            "x": {
+              "value": 10,
+              "unit": "controller_length",
+              "observed_at": 3642,
+              "validity": "unknown"
+            },
+            "y": {
+              "value": 20,
+              "unit": "controller_length",
+              "observed_at": 3642,
+              "validity": "unknown"
+            },
+            "z": {
+              "value": 30,
+              "unit": "controller_length",
+              "observed_at": 3642,
+              "validity": "unknown"
+            }
+          },
+          "machineAxes": {
+            "x": {
+              "value": 110,
+              "unit": "controller_length",
+              "observed_at": 2996,
+              "validity": "unknown"
+            },
+            "y": {
+              "value": 120,
+              "unit": "controller_length",
+              "observed_at": 2996,
+              "validity": "unknown"
+            },
+            "z": {
+              "value": 130,
+              "unit": "controller_length",
+              "observed_at": 2996,
+              "validity": "unknown"
+            }
+          },
+          "workAxes": {
+            "x": {
+              "value": 10,
+              "unit": "controller_length",
+              "observed_at": 3642,
+              "validity": "unknown"
+            },
+            "y": {
+              "value": 20,
+              "unit": "controller_length",
+              "observed_at": 3642,
+              "validity": "unknown"
+            },
+            "z": {
+              "value": 30,
+              "unit": "controller_length",
+              "observed_at": 3642,
+              "validity": "unknown"
+            }
+          },
+          "probeConfigured": false,
+          "previewSettings": {
+            "inputs": {
+              "keyboard": "auto",
+              "touch": "auto",
+              "pointer": "auto",
+              "buttons": "auto",
+              "encoder": "auto",
+              "joystick": "auto",
+              "gamepad": "auto"
+            },
+            "display": {
+              "brightness": 80,
+              "reduced_motion": false,
+              "timeout_s": 0
+            },
+            "sound": {
+              "enabled": true,
+              "volume_percent": 100
+            },
+            "wifi": {
+              "enabled": true,
+              "ssid": "",
+              "password": ""
+            },
+            "network": {
+              "hostname": "smoothie-control"
+            },
+            "live": {
+              "enabled": true
+            },
+            "probe": {
+              "owner": "",
+              "status": "Session only",
+              "values": {},
+              "retry": false
+            },
+            "available": true,
+            "interfaces": {
+              "count": 12,
+              "active": "cnc",
+              "entries": {
+                "0": {
+                  "id": "demo",
+                  "title": "3D printer demonstration",
+                  "description": "Illustrative printer workflows and device settings."
+                },
+                "1": {
+                  "id": "cnc",
+                  "title": "CNC mill / router",
+                  "description": "Work position and shortcuts for jogging, setup and programs."
+                },
+                "2": {
+                  "id": "laser",
+                  "title": "Laser",
+                  "description": "Check the enclosure, focus and work origin before choosing artwork."
+                },
+                "3": {
+                  "id": "lathe",
+                  "title": "Lathe",
+                  "description": "Radial X and longitudinal Z controls alongside turning setup."
+                },
+                "4": {
+                  "id": "marlin",
+                  "title": "Marlin-inspired",
+                  "description": "Open the printer menu or tune a job from the status view."
+                },
+                "5": {
+                  "id": "plotter",
+                  "title": "Plotter",
+                  "description": "Follow media alignment, pen setup and drawing selection."
+                },
+                "6": {
+                  "id": "printer",
+                  "title": "3D printer",
+                  "description": "Open temperatures, filament and the current print from Home."
+                },
+                "7": {
+                  "id": "prusa",
+                  "title": "Prusa-inspired",
+                  "description": "Home tiles open preheat, filament, file selection and tuning."
+                },
+                "8": {
+                  "id": "smoothie-glcd",
+                  "title": "Smoothieware GLCD-inspired",
+                  "description": "Watch the job, then open a menu with jog increments and probe readings."
+                },
+                "9": {
+                  "id": "universal",
+                  "title": "Universal",
+                  "description": "Dashboard tiles adapt to the detected machine and its available tools."
+                },
+                "10": {
+                  "id": "universal-large",
+                  "title": "Universal / large workspace",
+                  "description": "A side menu keeps status and navigation beside the current task."
+                },
+                "11": {
+                  "id": "universal-small",
+                  "title": "Universal / small panel",
+                  "description": "Compact controls leave more room for readings on small panels."
+                }
+              }
+            }
+          },
+          "previewNetwork": {
+            "state": "no_credentials",
+            "internet": "unknown",
+            "scanning": false,
+            "networks": [
+              {
+                "ssid": "Workshop WiFi",
+                "rssi": -48,
+                "secure": true
+              },
+              {
+                "ssid": "Guest",
+                "rssi": -60,
+                "secure": false
+              },
+              {
+                "ssid": "Garage",
+                "rssi": -67,
+                "secure": true
+              },
+              {
+                "ssid": "Neighbour 2.4G",
+                "rssi": -78,
+                "secure": true
+              },
+              {
+                "ssid": "Cafe Free",
+                "rssi": -84,
+                "secure": false
+              },
+              {
+                "ssid": "Hotspot",
+                "rssi": -90,
+                "secure": true
+              }
+            ]
+          },
+          "previewLive": {
+            "status": "idle"
+          },
+          "storageAvailable": true
+        },
+        "text": "CNC\nMACHINE STATE\nRun\nWork position · X 10  Y 20  Z 30\nJog\nSetup\nFiles\nJob · 25%\nSpindle\nNo reading\nSettings\nBack\nHome\nStop…"
+      },
+      {
+        "action": "Visible navigation: job.yaml",
+        "ms": 6027,
+        "png": "cnc-running-time-retry4-01.png",
+        "sha256": "836da915a8da6288e59eca105d6dec6d3e0937eca30ddbf1edbe307192e4e707",
+        "state": {
+          "path": "job.yaml",
+          "screen": "cnc-job",
+          "pending": 0,
+          "phase": "ready",
+          "connection": "connected",
+          "selected": "builtin:cnc",
+          "profile": "ready",
+          "capabilities": {
+            "protocol.grbl_mode": false,
+            "home": false,
+            "jog": false,
+            "tool": false,
+            "work_offset": false,
+            "z_offset": false,
+            "probe_search": false,
+            "probe_search.X": false,
+            "probe_search.Y": false,
+            "probe_search.Z": false,
+            "set_output": false,
+            "override": false,
+            "job.list": false,
+            "job.select": false,
+            "job.start": false,
+            "job.move": false,
+            "job.delete": false,
+            "query.status": true,
+            "query.position": true,
+            "query.temperature": true,
+            "query.modal_state": true,
+            "query.job_progress": true,
+            "query.job_time": true,
+            "job.pause": false,
+            "job.resume": false,
+            "job.cancel": false,
+            "query.machine_config": true,
+            "query.firmware_identity": false,
+            "query.endstops": false,
+            "query.homing": false,
+            "move_absolute_xy": false,
+            "stop": false,
+            "babystep": false,
+            "console": false,
+            "query.work_systems": false,
+            "query.installation_identity": false
+          },
+          "listing": {
+            "entries": [],
+            "complete": false
+          },
+          "job": {
+            "state": "running",
+            "progress": {
+              "value": 250,
+              "unit": "byte",
+              "observed_at": 4410,
+              "validity": "known"
+            },
+            "reported_name": "/sd/report.nc",
+            "total": {
+              "value": 1000,
+              "unit": "byte",
+              "observed_at": 4410,
+              "validity": "known"
+            },
+            "percent": {
+              "value": 25,
+              "unit": "percent",
+              "observed_at": 4410,
+              "validity": "known"
+            },
+            "elapsed_s": {
+              "value": 125,
+              "unit": "second",
+              "observed_at": 4922,
+              "validity": "known"
+            },
+            "remaining_s": {
+              "value": 250,
+              "unit": "second",
+              "observed_at": 4922,
+              "validity": "known"
+            }
+          },
+          "machine": "Run",
+          "workOffset": {
+            "value": 1,
+            "unit": "index",
+            "observed_at": 5533,
+            "validity": "known"
+          },
+          "axes": {
+            "x": {
+              "value": 10,
+              "unit": "controller_length",
+              "observed_at": 5690,
+              "validity": "unknown"
+            },
+            "y": {
+              "value": 20,
+              "unit": "controller_length",
+              "observed_at": 5690,
+              "validity": "unknown"
+            },
+            "z": {
+              "value": 30,
+              "unit": "controller_length",
+              "observed_at": 5690,
+              "validity": "unknown"
+            }
+          },
+          "machineAxes": {
+            "x": {
+              "value": 110,
+              "unit": "controller_length",
+              "observed_at": 5690,
+              "validity": "unknown"
+            },
+            "y": {
+              "value": 120,
+              "unit": "controller_length",
+              "observed_at": 5690,
+              "validity": "unknown"
+            },
+            "z": {
+              "value": 130,
+              "unit": "controller_length",
+              "observed_at": 5690,
+              "validity": "unknown"
+            }
+          },
+          "workAxes": {
+            "x": {
+              "value": 10,
+              "unit": "controller_length",
+              "observed_at": 5690,
+              "validity": "unknown"
+            },
+            "y": {
+              "value": 20,
+              "unit": "controller_length",
+              "observed_at": 5690,
+              "validity": "unknown"
+            },
+            "z": {
+              "value": 30,
+              "unit": "controller_length",
+              "observed_at": 5690,
+              "validity": "unknown"
+            }
+          },
+          "probeConfigured": false,
+          "previewSettings": {
+            "inputs": {
+              "keyboard": "auto",
+              "touch": "auto",
+              "pointer": "auto",
+              "buttons": "auto",
+              "encoder": "auto",
+              "joystick": "auto",
+              "gamepad": "auto"
+            },
+            "display": {
+              "brightness": 80,
+              "reduced_motion": false,
+              "timeout_s": 0
+            },
+            "sound": {
+              "enabled": true,
+              "volume_percent": 100
+            },
+            "wifi": {
+              "enabled": true,
+              "ssid": "",
+              "password": ""
+            },
+            "network": {
+              "hostname": "smoothie-control"
+            },
+            "live": {
+              "enabled": true
+            },
+            "probe": {
+              "owner": "",
+              "status": "Session only",
+              "values": {},
+              "retry": false
+            },
+            "available": true,
+            "interfaces": {
+              "count": 12,
+              "active": "cnc",
+              "entries": {
+                "0": {
+                  "id": "demo",
+                  "title": "3D printer demonstration",
+                  "description": "Illustrative printer workflows and device settings."
+                },
+                "1": {
+                  "id": "cnc",
+                  "title": "CNC mill / router",
+                  "description": "Work position and shortcuts for jogging, setup and programs."
+                },
+                "2": {
+                  "id": "laser",
+                  "title": "Laser",
+                  "description": "Check the enclosure, focus and work origin before choosing artwork."
+                },
+                "3": {
+                  "id": "lathe",
+                  "title": "Lathe",
+                  "description": "Radial X and longitudinal Z controls alongside turning setup."
+                },
+                "4": {
+                  "id": "marlin",
+                  "title": "Marlin-inspired",
+                  "description": "Open the printer menu or tune a job from the status view."
+                },
+                "5": {
+                  "id": "plotter",
+                  "title": "Plotter",
+                  "description": "Follow media alignment, pen setup and drawing selection."
+                },
+                "6": {
+                  "id": "printer",
+                  "title": "3D printer",
+                  "description": "Open temperatures, filament and the current print from Home."
+                },
+                "7": {
+                  "id": "prusa",
+                  "title": "Prusa-inspired",
+                  "description": "Home tiles open preheat, filament, file selection and tuning."
+                },
+                "8": {
+                  "id": "smoothie-glcd",
+                  "title": "Smoothieware GLCD-inspired",
+                  "description": "Watch the job, then open a menu with jog increments and probe readings."
+                },
+                "9": {
+                  "id": "universal",
+                  "title": "Universal",
+                  "description": "Dashboard tiles adapt to the detected machine and its available tools."
+                },
+                "10": {
+                  "id": "universal-large",
+                  "title": "Universal / large workspace",
+                  "description": "A side menu keeps status and navigation beside the current task."
+                },
+                "11": {
+                  "id": "universal-small",
+                  "title": "Universal / small panel",
+                  "description": "Compact controls leave more room for readings on small panels."
+                }
+              }
+            }
+          },
+          "previewNetwork": {
+            "state": "no_credentials",
+            "internet": "unknown",
+            "scanning": false,
+            "networks": [
+              {
+                "ssid": "Workshop WiFi",
+                "rssi": -48,
+                "secure": true
+              },
+              {
+                "ssid": "Guest",
+                "rssi": -60,
+                "secure": false
+              },
+              {
+                "ssid": "Garage",
+                "rssi": -67,
+                "secure": true
+              },
+              {
+                "ssid": "Neighbour 2.4G",
+                "rssi": -78,
+                "secure": true
+              },
+              {
+                "ssid": "Cafe Free",
+                "rssi": -84,
+                "secure": false
+              },
+              {
+                "ssid": "Hotspot",
+                "rssi": -90,
+                "secure": true
+              }
+            ]
+          },
+          "previewLive": {
+            "status": "idle"
+          },
+          "storageAvailable": true
+        },
+        "text": "Job running\n \nReported · /sd/report.nc\nRunning\nComplete\n25 %\nEstimated time left\n0:04:10\nElapsed 0:02:05\nJob control not permitted\nPause\nTune\nCancel job…\nMachining monitor\nJob recovery\nDetailed timing\nBack\nHome\nStop…",
+        "source": "examples/interface-sets/cnc/home.yaml",
+        "source_sha256": "23144d0143a8a295fbb718874a282f4086fba226f65c0ea1cbb0e33664461f7b",
+        "target_source": "examples/interface-sets/cnc/job.yaml",
+        "target_sha256": "ffeba8cf48ccf01bb347a102c9fc519d9b2756ce082b0978c4ca77d37f3d1e9d"
+      },
+      {
+        "action": "Verified job observation",
+        "ms": 6488,
+        "png": "cnc-running-time-retry4-02.png",
+        "sha256": "2752714a1be0875f866d49ac4bcbe461f0020994d0a370e48f6190434182a8da",
+        "state": {
+          "path": "job.yaml",
+          "screen": "cnc-job",
+          "pending": 0,
+          "phase": "ready",
+          "connection": "connected",
+          "selected": "builtin:cnc",
+          "profile": "ready",
+          "capabilities": {
+            "protocol.grbl_mode": false,
+            "home": false,
+            "jog": false,
+            "tool": false,
+            "work_offset": false,
+            "z_offset": false,
+            "probe_search": false,
+            "probe_search.X": false,
+            "probe_search.Y": false,
+            "probe_search.Z": false,
+            "set_output": false,
+            "override": false,
+            "job.list": false,
+            "job.select": false,
+            "job.start": false,
+            "job.move": false,
+            "job.delete": false,
+            "query.status": true,
+            "query.position": true,
+            "query.temperature": true,
+            "query.modal_state": true,
+            "query.job_progress": true,
+            "query.job_time": true,
+            "job.pause": false,
+            "job.resume": false,
+            "job.cancel": false,
+            "query.machine_config": true,
+            "query.firmware_identity": false,
+            "query.endstops": false,
+            "query.homing": false,
+            "move_absolute_xy": false,
+            "stop": false,
+            "babystep": false,
+            "console": false,
+            "query.work_systems": false,
+            "query.installation_identity": false
+          },
+          "listing": {
+            "entries": [],
+            "complete": false
+          },
+          "job": {
+            "state": "running",
+            "progress": {
+              "value": 250,
+              "unit": "byte",
+              "observed_at": 4410,
+              "validity": "known"
+            },
+            "reported_name": "/sd/report.nc",
+            "total": {
+              "value": 1000,
+              "unit": "byte",
+              "observed_at": 4410,
+              "validity": "known"
+            },
+            "percent": {
+              "value": 25,
+              "unit": "percent",
+              "observed_at": 4410,
+              "validity": "known"
+            },
+            "elapsed_s": {
+              "value": 125,
+              "unit": "second",
+              "observed_at": 4922,
+              "validity": "known"
+            },
+            "remaining_s": {
+              "value": 250,
+              "unit": "second",
+              "observed_at": 4922,
+              "validity": "known"
+            }
+          },
+          "machine": "Run",
+          "workOffset": {
+            "value": 1,
+            "unit": "index",
+            "observed_at": 6032,
+            "validity": "known"
+          },
+          "axes": {
+            "x": {
+              "value": 10,
+              "unit": "controller_length",
+              "observed_at": 5690,
+              "validity": "unknown"
+            },
+            "y": {
+              "value": 20,
+              "unit": "controller_length",
+              "observed_at": 5690,
+              "validity": "unknown"
+            },
+            "z": {
+              "value": 30,
+              "unit": "controller_length",
+              "observed_at": 5690,
+              "validity": "unknown"
+            }
+          },
+          "machineAxes": {
+            "x": {
+              "value": 110,
+              "unit": "controller_length",
+              "observed_at": 5690,
+              "validity": "unknown"
+            },
+            "y": {
+              "value": 120,
+              "unit": "controller_length",
+              "observed_at": 5690,
+              "validity": "unknown"
+            },
+            "z": {
+              "value": 130,
+              "unit": "controller_length",
+              "observed_at": 5690,
+              "validity": "unknown"
+            }
+          },
+          "workAxes": {
+            "x": {
+              "value": 10,
+              "unit": "controller_length",
+              "observed_at": 5690,
+              "validity": "unknown"
+            },
+            "y": {
+              "value": 20,
+              "unit": "controller_length",
+              "observed_at": 5690,
+              "validity": "unknown"
+            },
+            "z": {
+              "value": 30,
+              "unit": "controller_length",
+              "observed_at": 5690,
+              "validity": "unknown"
+            }
+          },
+          "probeConfigured": false,
+          "previewSettings": {
+            "inputs": {
+              "keyboard": "auto",
+              "touch": "auto",
+              "pointer": "auto",
+              "buttons": "auto",
+              "encoder": "auto",
+              "joystick": "auto",
+              "gamepad": "auto"
+            },
+            "display": {
+              "brightness": 80,
+              "reduced_motion": false,
+              "timeout_s": 0
+            },
+            "sound": {
+              "enabled": true,
+              "volume_percent": 100
+            },
+            "wifi": {
+              "enabled": true,
+              "ssid": "",
+              "password": ""
+            },
+            "network": {
+              "hostname": "smoothie-control"
+            },
+            "live": {
+              "enabled": true
+            },
+            "probe": {
+              "owner": "",
+              "status": "Session only",
+              "values": {},
+              "retry": false
+            },
+            "available": true,
+            "interfaces": {
+              "count": 12,
+              "active": "cnc",
+              "entries": {
+                "0": {
+                  "id": "demo",
+                  "title": "3D printer demonstration",
+                  "description": "Illustrative printer workflows and device settings."
+                },
+                "1": {
+                  "id": "cnc",
+                  "title": "CNC mill / router",
+                  "description": "Work position and shortcuts for jogging, setup and programs."
+                },
+                "2": {
+                  "id": "laser",
+                  "title": "Laser",
+                  "description": "Check the enclosure, focus and work origin before choosing artwork."
+                },
+                "3": {
+                  "id": "lathe",
+                  "title": "Lathe",
+                  "description": "Radial X and longitudinal Z controls alongside turning setup."
+                },
+                "4": {
+                  "id": "marlin",
+                  "title": "Marlin-inspired",
+                  "description": "Open the printer menu or tune a job from the status view."
+                },
+                "5": {
+                  "id": "plotter",
+                  "title": "Plotter",
+                  "description": "Follow media alignment, pen setup and drawing selection."
+                },
+                "6": {
+                  "id": "printer",
+                  "title": "3D printer",
+                  "description": "Open temperatures, filament and the current print from Home."
+                },
+                "7": {
+                  "id": "prusa",
+                  "title": "Prusa-inspired",
+                  "description": "Home tiles open preheat, filament, file selection and tuning."
+                },
+                "8": {
+                  "id": "smoothie-glcd",
+                  "title": "Smoothieware GLCD-inspired",
+                  "description": "Watch the job, then open a menu with jog increments and probe readings."
+                },
+                "9": {
+                  "id": "universal",
+                  "title": "Universal",
+                  "description": "Dashboard tiles adapt to the detected machine and its available tools."
+                },
+                "10": {
+                  "id": "universal-large",
+                  "title": "Universal / large workspace",
+                  "description": "A side menu keeps status and navigation beside the current task."
+                },
+                "11": {
+                  "id": "universal-small",
+                  "title": "Universal / small panel",
+                  "description": "Compact controls leave more room for readings on small panels."
+                }
+              }
+            }
+          },
+          "previewNetwork": {
+            "state": "no_credentials",
+            "internet": "unknown",
+            "scanning": false,
+            "networks": [
+              {
+                "ssid": "Workshop WiFi",
+                "rssi": -48,
+                "secure": true
+              },
+              {
+                "ssid": "Guest",
+                "rssi": -60,
+                "secure": false
+              },
+              {
+                "ssid": "Garage",
+                "rssi": -67,
+                "secure": true
+              },
+              {
+                "ssid": "Neighbour 2.4G",
+                "rssi": -78,
+                "secure": true
+              },
+              {
+                "ssid": "Cafe Free",
+                "rssi": -84,
+                "secure": false
+              },
+              {
+                "ssid": "Hotspot",
+                "rssi": -90,
+                "secure": true
+              }
+            ]
+          },
+          "previewLive": {
+            "status": "idle"
+          },
+          "storageAvailable": true
+        },
+        "text": "Job running\n \nReported · /sd/report.nc\nRunning\nComplete\n25 %\nEstimated time left\n0:04:10\nElapsed 0:02:05\nJob control not permitted\nPause\nTune\nCancel job…\nMachining monitor\nJob recovery\nDetailed timing\nBack\nHome\nStop…",
+        "source": "examples/interface-sets/cnc/job.yaml",
+        "source_sha256": "ffeba8cf48ccf01bb347a102c9fc519d9b2756ce082b0978c4ca77d37f3d1e9d",
+        "proof": {
+          "label": "read-only job observation",
+          "expected": {
+            "kind": "check",
+            "job_state": "running",
+            "text": [
+              "Job control not permitted"
+            ],
+            "disable": [
+              "Pause"
+            ],
+            "path": "job.yaml",
+            "source": "examples/interface-sets/cnc/job.yaml",
+            "source_sha256": "ffeba8cf48ccf01bb347a102c9fc519d9b2756ce082b0978c4ca77d37f3d1e9d"
+          },
+          "actual": {
+            "text": "   Job running      Reported · /sd/report.nc Running   Complete 25 %   Estimated time left 0:04:10 Elapsed 0:02:05  Job control not permitted   Pause Tune Cancel job… Machining monitor Job recovery Detailed timing  Back Home Stop…   ",
+            "job": {
+              "state": "running",
+              "progress": {
+                "value": 250,
+                "unit": "byte",
+                "observed_at": 4410,
+                "validity": "known"
+              },
+              "reported_name": "/sd/report.nc",
+              "total": {
+                "value": 1000,
+                "unit": "byte",
+                "observed_at": 4410,
+                "validity": "known"
+              },
+              "percent": {
+                "value": 25,
+                "unit": "percent",
+                "observed_at": 4410,
+                "validity": "known"
+              },
+              "elapsed_s": {
+                "value": 125,
+                "unit": "second",
+                "observed_at": 4922,
+                "validity": "known"
+              },
+              "remaining_s": {
+                "value": 250,
+                "unit": "second",
+                "observed_at": 4922,
+                "validity": "known"
+              }
+            },
+            "machine": "Run",
+            "workOffset": {
+              "value": 1,
+              "unit": "index",
+              "observed_at": 5533,
+              "validity": "known"
+            },
+            "axes": {
+              "x": {
+                "value": 10,
+                "unit": "controller_length",
+                "observed_at": 5690,
+                "validity": "unknown"
+              },
+              "y": {
+                "value": 20,
+                "unit": "controller_length",
+                "observed_at": 5690,
+                "validity": "unknown"
+              },
+              "z": {
+                "value": 30,
+                "unit": "controller_length",
+                "observed_at": 5690,
+                "validity": "unknown"
+              }
+            },
+            "machineAxes": {
+              "x": {
+                "value": 110,
+                "unit": "controller_length",
+                "observed_at": 5690,
+                "validity": "unknown"
+              },
+              "y": {
+                "value": 120,
+                "unit": "controller_length",
+                "observed_at": 5690,
+                "validity": "unknown"
+              },
+              "z": {
+                "value": 130,
+                "unit": "controller_length",
+                "observed_at": 5690,
+                "validity": "unknown"
+              }
+            },
+            "workAxes": {
+              "x": {
+                "value": 10,
+                "unit": "controller_length",
+                "observed_at": 5690,
+                "validity": "unknown"
+              },
+              "y": {
+                "value": 20,
+                "unit": "controller_length",
+                "observed_at": 5690,
+                "validity": "unknown"
+              },
+              "z": {
+                "value": 30,
+                "unit": "controller_length",
+                "observed_at": 5690,
+                "validity": "unknown"
+              }
+            },
+            "disabled": [
+              "Pause"
+            ]
+          },
+          "noNonTelemetryTraffic": true
+        }
+      },
+      {
+        "action": "Visible scroll to seek shared/machine-v1/information/live-job-time.yaml",
+        "ms": 7352,
+        "png": "cnc-running-time-retry4-03.png",
+        "sha256": "588cd841d95c55e0280fff85bcca6bc7025aa416eeac276acca7fca14b2ab105",
+        "state": {
+          "path": "job.yaml",
+          "screen": "cnc-job",
+          "pending": 0,
+          "phase": "ready",
+          "connection": "connected",
+          "selected": "builtin:cnc",
+          "profile": "ready",
+          "capabilities": {
+            "protocol.grbl_mode": false,
+            "home": false,
+            "jog": false,
+            "tool": false,
+            "work_offset": false,
+            "z_offset": false,
+            "probe_search": false,
+            "probe_search.X": false,
+            "probe_search.Y": false,
+            "probe_search.Z": false,
+            "set_output": false,
+            "override": false,
+            "job.list": false,
+            "job.select": false,
+            "job.start": false,
+            "job.move": false,
+            "job.delete": false,
+            "query.status": true,
+            "query.position": true,
+            "query.temperature": true,
+            "query.modal_state": true,
+            "query.job_progress": true,
+            "query.job_time": true,
+            "job.pause": false,
+            "job.resume": false,
+            "job.cancel": false,
+            "query.machine_config": true,
+            "query.firmware_identity": false,
+            "query.endstops": false,
+            "query.homing": false,
+            "move_absolute_xy": false,
+            "stop": false,
+            "babystep": false,
+            "console": false,
+            "query.work_systems": false,
+            "query.installation_identity": false
+          },
+          "listing": {
+            "entries": [],
+            "complete": false
+          },
+          "job": {
+            "state": "running",
+            "progress": {
+              "value": 250,
+              "unit": "byte",
+              "observed_at": 4410,
+              "validity": "known"
+            },
+            "reported_name": "/sd/report.nc",
+            "total": {
+              "value": 1000,
+              "unit": "byte",
+              "observed_at": 4410,
+              "validity": "known"
+            },
+            "percent": {
+              "value": 25,
+              "unit": "percent",
+              "observed_at": 4410,
+              "validity": "known"
+            },
+            "elapsed_s": {
+              "value": 125,
+              "unit": "second",
+              "observed_at": 4922,
+              "validity": "known"
+            },
+            "remaining_s": {
+              "value": 250,
+              "unit": "second",
+              "observed_at": 4922,
+              "validity": "known"
+            }
+          },
+          "machine": "Run",
+          "workOffset": {
+            "value": 1,
+            "unit": "index",
+            "observed_at": 6032,
+            "validity": "known"
+          },
+          "axes": {
+            "x": {
+              "value": 10,
+              "unit": "controller_length",
+              "observed_at": 6177,
+              "validity": "unknown"
+            },
+            "y": {
+              "value": 20,
+              "unit": "controller_length",
+              "observed_at": 6177,
+              "validity": "unknown"
+            },
+            "z": {
+              "value": 30,
+              "unit": "controller_length",
+              "observed_at": 6177,
+              "validity": "unknown"
+            }
+          },
+          "machineAxes": {
+            "x": {
+              "value": 110,
+              "unit": "controller_length",
+              "observed_at": 5690,
+              "validity": "unknown"
+            },
+            "y": {
+              "value": 120,
+              "unit": "controller_length",
+              "observed_at": 5690,
+              "validity": "unknown"
+            },
+            "z": {
+              "value": 130,
+              "unit": "controller_length",
+              "observed_at": 5690,
+              "validity": "unknown"
+            }
+          },
+          "workAxes": {
+            "x": {
+              "value": 10,
+              "unit": "controller_length",
+              "observed_at": 6177,
+              "validity": "unknown"
+            },
+            "y": {
+              "value": 20,
+              "unit": "controller_length",
+              "observed_at": 6177,
+              "validity": "unknown"
+            },
+            "z": {
+              "value": 30,
+              "unit": "controller_length",
+              "observed_at": 6177,
+              "validity": "unknown"
+            }
+          },
+          "probeConfigured": false,
+          "previewSettings": {
+            "inputs": {
+              "keyboard": "auto",
+              "touch": "auto",
+              "pointer": "auto",
+              "buttons": "auto",
+              "encoder": "auto",
+              "joystick": "auto",
+              "gamepad": "auto"
+            },
+            "display": {
+              "brightness": 80,
+              "reduced_motion": false,
+              "timeout_s": 0
+            },
+            "sound": {
+              "enabled": true,
+              "volume_percent": 100
+            },
+            "wifi": {
+              "enabled": true,
+              "ssid": "",
+              "password": ""
+            },
+            "network": {
+              "hostname": "smoothie-control"
+            },
+            "live": {
+              "enabled": true
+            },
+            "probe": {
+              "owner": "",
+              "status": "Session only",
+              "values": {},
+              "retry": false
+            },
+            "available": true,
+            "interfaces": {
+              "count": 12,
+              "active": "cnc",
+              "entries": {
+                "0": {
+                  "id": "demo",
+                  "title": "3D printer demonstration",
+                  "description": "Illustrative printer workflows and device settings."
+                },
+                "1": {
+                  "id": "cnc",
+                  "title": "CNC mill / router",
+                  "description": "Work position and shortcuts for jogging, setup and programs."
+                },
+                "2": {
+                  "id": "laser",
+                  "title": "Laser",
+                  "description": "Check the enclosure, focus and work origin before choosing artwork."
+                },
+                "3": {
+                  "id": "lathe",
+                  "title": "Lathe",
+                  "description": "Radial X and longitudinal Z controls alongside turning setup."
+                },
+                "4": {
+                  "id": "marlin",
+                  "title": "Marlin-inspired",
+                  "description": "Open the printer menu or tune a job from the status view."
+                },
+                "5": {
+                  "id": "plotter",
+                  "title": "Plotter",
+                  "description": "Follow media alignment, pen setup and drawing selection."
+                },
+                "6": {
+                  "id": "printer",
+                  "title": "3D printer",
+                  "description": "Open temperatures, filament and the current print from Home."
+                },
+                "7": {
+                  "id": "prusa",
+                  "title": "Prusa-inspired",
+                  "description": "Home tiles open preheat, filament, file selection and tuning."
+                },
+                "8": {
+                  "id": "smoothie-glcd",
+                  "title": "Smoothieware GLCD-inspired",
+                  "description": "Watch the job, then open a menu with jog increments and probe readings."
+                },
+                "9": {
+                  "id": "universal",
+                  "title": "Universal",
+                  "description": "Dashboard tiles adapt to the detected machine and its available tools."
+                },
+                "10": {
+                  "id": "universal-large",
+                  "title": "Universal / large workspace",
+                  "description": "A side menu keeps status and navigation beside the current task."
+                },
+                "11": {
+                  "id": "universal-small",
+                  "title": "Universal / small panel",
+                  "description": "Compact controls leave more room for readings on small panels."
+                }
+              }
+            }
+          },
+          "previewNetwork": {
+            "state": "no_credentials",
+            "internet": "unknown",
+            "scanning": false,
+            "networks": [
+              {
+                "ssid": "Workshop WiFi",
+                "rssi": -48,
+                "secure": true
+              },
+              {
+                "ssid": "Guest",
+                "rssi": -60,
+                "secure": false
+              },
+              {
+                "ssid": "Garage",
+                "rssi": -67,
+                "secure": true
+              },
+              {
+                "ssid": "Neighbour 2.4G",
+                "rssi": -78,
+                "secure": true
+              },
+              {
+                "ssid": "Cafe Free",
+                "rssi": -84,
+                "secure": false
+              },
+              {
+                "ssid": "Hotspot",
+                "rssi": -90,
+                "secure": true
+              }
+            ]
+          },
+          "previewLive": {
+            "status": "idle"
+          },
+          "storageAvailable": true
+        },
+        "text": "Job running\n \nReported · /sd/report.nc\nRunning\nComplete\n25 %\nEstimated time left\n0:04:10\nElapsed 0:02:05\nJob control not permitted\nPause\nTune\nCancel job…\nMachining monitor\nJob recovery\nDetailed timing\nBack\nHome\nStop…"
+      },
+      {
+        "action": "Visible navigation: shared/machine-v1/information/live-job-time.yaml",
+        "ms": 7856,
+        "png": "cnc-running-time-retry4-04.png",
+        "sha256": "fca34279ecd8ef3478fde907d67a398c5873bafbd4741f8857c84a35f717d370",
+        "state": {
+          "path": "shared/machine-v1/information/live-job-time.yaml",
+          "screen": "machine-v1-information-live-job-time",
+          "pending": 0,
+          "phase": "ready",
+          "connection": "connected",
+          "selected": "builtin:cnc",
+          "profile": "ready",
+          "capabilities": {
+            "protocol.grbl_mode": false,
+            "home": false,
+            "jog": false,
+            "tool": false,
+            "work_offset": false,
+            "z_offset": false,
+            "probe_search": false,
+            "probe_search.X": false,
+            "probe_search.Y": false,
+            "probe_search.Z": false,
+            "set_output": false,
+            "override": false,
+            "job.list": false,
+            "job.select": false,
+            "job.start": false,
+            "job.move": false,
+            "job.delete": false,
+            "query.status": true,
+            "query.position": true,
+            "query.temperature": true,
+            "query.modal_state": true,
+            "query.job_progress": true,
+            "query.job_time": true,
+            "job.pause": false,
+            "job.resume": false,
+            "job.cancel": false,
+            "query.machine_config": true,
+            "query.firmware_identity": false,
+            "query.endstops": false,
+            "query.homing": false,
+            "move_absolute_xy": false,
+            "stop": false,
+            "babystep": false,
+            "console": false,
+            "query.work_systems": false,
+            "query.installation_identity": false
+          },
+          "listing": {
+            "entries": [],
+            "complete": false
+          },
+          "job": {
+            "state": "running",
+            "progress": {
+              "value": 250,
+              "unit": "byte",
+              "observed_at": 7052,
+              "validity": "known"
+            },
+            "reported_name": "/sd/report.nc",
+            "total": {
+              "value": 1000,
+              "unit": "byte",
+              "observed_at": 7052,
+              "validity": "known"
+            },
+            "percent": {
+              "value": 25,
+              "unit": "percent",
+              "observed_at": 7052,
+              "validity": "known"
+            },
+            "elapsed_s": {
+              "value": 125,
+              "unit": "second",
+              "observed_at": 4922,
+              "validity": "known"
+            },
+            "remaining_s": {
+              "value": 250,
+              "unit": "second",
+              "observed_at": 4922,
+              "validity": "known"
+            }
+          },
+          "machine": "Run",
+          "workOffset": {
+            "value": 1,
+            "unit": "index",
+            "observed_at": 6032,
+            "validity": "known"
+          },
+          "axes": {
+            "x": {
+              "value": 10,
+              "unit": "controller_length",
+              "observed_at": 6177,
+              "validity": "unknown"
+            },
+            "y": {
+              "value": 20,
+              "unit": "controller_length",
+              "observed_at": 6177,
+              "validity": "unknown"
+            },
+            "z": {
+              "value": 30,
+              "unit": "controller_length",
+              "observed_at": 6177,
+              "validity": "unknown"
+            }
+          },
+          "machineAxes": {
+            "x": {
+              "value": 110,
+              "unit": "controller_length",
+              "observed_at": 5690,
+              "validity": "unknown"
+            },
+            "y": {
+              "value": 120,
+              "unit": "controller_length",
+              "observed_at": 5690,
+              "validity": "unknown"
+            },
+            "z": {
+              "value": 130,
+              "unit": "controller_length",
+              "observed_at": 5690,
+              "validity": "unknown"
+            }
+          },
+          "workAxes": {
+            "x": {
+              "value": 10,
+              "unit": "controller_length",
+              "observed_at": 6177,
+              "validity": "unknown"
+            },
+            "y": {
+              "value": 20,
+              "unit": "controller_length",
+              "observed_at": 6177,
+              "validity": "unknown"
+            },
+            "z": {
+              "value": 30,
+              "unit": "controller_length",
+              "observed_at": 6177,
+              "validity": "unknown"
+            }
+          },
+          "probeConfigured": false,
+          "previewSettings": {
+            "inputs": {
+              "keyboard": "auto",
+              "touch": "auto",
+              "pointer": "auto",
+              "buttons": "auto",
+              "encoder": "auto",
+              "joystick": "auto",
+              "gamepad": "auto"
+            },
+            "display": {
+              "brightness": 80,
+              "reduced_motion": false,
+              "timeout_s": 0
+            },
+            "sound": {
+              "enabled": true,
+              "volume_percent": 100
+            },
+            "wifi": {
+              "enabled": true,
+              "ssid": "",
+              "password": ""
+            },
+            "network": {
+              "hostname": "smoothie-control"
+            },
+            "live": {
+              "enabled": true
+            },
+            "probe": {
+              "owner": "",
+              "status": "Session only",
+              "values": {},
+              "retry": false
+            },
+            "available": true,
+            "interfaces": {
+              "count": 12,
+              "active": "cnc",
+              "entries": {
+                "0": {
+                  "id": "demo",
+                  "title": "3D printer demonstration",
+                  "description": "Illustrative printer workflows and device settings."
+                },
+                "1": {
+                  "id": "cnc",
+                  "title": "CNC mill / router",
+                  "description": "Work position and shortcuts for jogging, setup and programs."
+                },
+                "2": {
+                  "id": "laser",
+                  "title": "Laser",
+                  "description": "Check the enclosure, focus and work origin before choosing artwork."
+                },
+                "3": {
+                  "id": "lathe",
+                  "title": "Lathe",
+                  "description": "Radial X and longitudinal Z controls alongside turning setup."
+                },
+                "4": {
+                  "id": "marlin",
+                  "title": "Marlin-inspired",
+                  "description": "Open the printer menu or tune a job from the status view."
+                },
+                "5": {
+                  "id": "plotter",
+                  "title": "Plotter",
+                  "description": "Follow media alignment, pen setup and drawing selection."
+                },
+                "6": {
+                  "id": "printer",
+                  "title": "3D printer",
+                  "description": "Open temperatures, filament and the current print from Home."
+                },
+                "7": {
+                  "id": "prusa",
+                  "title": "Prusa-inspired",
+                  "description": "Home tiles open preheat, filament, file selection and tuning."
+                },
+                "8": {
+                  "id": "smoothie-glcd",
+                  "title": "Smoothieware GLCD-inspired",
+                  "description": "Watch the job, then open a menu with jog increments and probe readings."
+                },
+                "9": {
+                  "id": "universal",
+                  "title": "Universal",
+                  "description": "Dashboard tiles adapt to the detected machine and its available tools."
+                },
+                "10": {
+                  "id": "universal-large",
+                  "title": "Universal / large workspace",
+                  "description": "A side menu keeps status and navigation beside the current task."
+                },
+                "11": {
+                  "id": "universal-small",
+                  "title": "Universal / small panel",
+                  "description": "Compact controls leave more room for readings on small panels."
+                }
+              }
+            }
+          },
+          "previewNetwork": {
+            "state": "no_credentials",
+            "internet": "unknown",
+            "scanning": false,
+            "networks": [
+              {
+                "ssid": "Workshop WiFi",
+                "rssi": -48,
+                "secure": true
+              },
+              {
+                "ssid": "Guest",
+                "rssi": -60,
+                "secure": false
+              },
+              {
+                "ssid": "Garage",
+                "rssi": -67,
+                "secure": true
+              },
+              {
+                "ssid": "Neighbour 2.4G",
+                "rssi": -78,
+                "secure": true
+              },
+              {
+                "ssid": "Cafe Free",
+                "rssi": -84,
+                "secure": false
+              },
+              {
+                "ssid": "Hotspot",
+                "rssi": -90,
+                "secure": true
+              }
+            ]
+          },
+          "previewLive": {
+            "status": "idle"
+          },
+          "storageAvailable": true
+        },
+        "text": "Job timing\nEstimated time left\n0:04:10\nElapsed 0:02:05\nProcessed\n250 B\nTotal\n1.0 kB\nRefresh\nBack\nHome\nStop…",
+        "source": "examples/interface-sets/cnc/job.yaml",
+        "source_sha256": "ffeba8cf48ccf01bb347a102c9fc519d9b2756ce082b0978c4ca77d37f3d1e9d",
+        "target_source": "examples/shared-screens/machine-v1/information/live-job-time.yaml",
+        "target_sha256": "f1865054eb3bbea44f651faa8d5e6f6a88623942eecfd00787cbbbfaa9366cbd"
+      },
+      {
+        "action": "Verified job observation",
+        "ms": 8150,
+        "png": "cnc-running-time-retry4-05.png",
+        "sha256": "fca34279ecd8ef3478fde907d67a398c5873bafbd4741f8857c84a35f717d370",
+        "state": {
+          "path": "shared/machine-v1/information/live-job-time.yaml",
+          "screen": "machine-v1-information-live-job-time",
+          "pending": 0,
+          "phase": "ready",
+          "connection": "connected",
+          "selected": "builtin:cnc",
+          "profile": "ready",
+          "capabilities": {
+            "protocol.grbl_mode": false,
+            "home": false,
+            "jog": false,
+            "tool": false,
+            "work_offset": false,
+            "z_offset": false,
+            "probe_search": false,
+            "probe_search.X": false,
+            "probe_search.Y": false,
+            "probe_search.Z": false,
+            "set_output": false,
+            "override": false,
+            "job.list": false,
+            "job.select": false,
+            "job.start": false,
+            "job.move": false,
+            "job.delete": false,
+            "query.status": true,
+            "query.position": true,
+            "query.temperature": true,
+            "query.modal_state": true,
+            "query.job_progress": true,
+            "query.job_time": true,
+            "job.pause": false,
+            "job.resume": false,
+            "job.cancel": false,
+            "query.machine_config": true,
+            "query.firmware_identity": false,
+            "query.endstops": false,
+            "query.homing": false,
+            "move_absolute_xy": false,
+            "stop": false,
+            "babystep": false,
+            "console": false,
+            "query.work_systems": false,
+            "query.installation_identity": false
+          },
+          "listing": {
+            "entries": [],
+            "complete": false
+          },
+          "job": {
+            "state": "running",
+            "progress": {
+              "value": 250,
+              "unit": "byte",
+              "observed_at": 7052,
+              "validity": "known"
+            },
+            "reported_name": "/sd/report.nc",
+            "total": {
+              "value": 1000,
+              "unit": "byte",
+              "observed_at": 7052,
+              "validity": "known"
+            },
+            "percent": {
+              "value": 25,
+              "unit": "percent",
+              "observed_at": 7052,
+              "validity": "known"
+            },
+            "elapsed_s": {
+              "value": 125,
+              "unit": "second",
+              "observed_at": 7613,
+              "validity": "known"
+            },
+            "remaining_s": {
+              "value": 250,
+              "unit": "second",
+              "observed_at": 7613,
+              "validity": "known"
+            }
+          },
+          "machine": "Run",
+          "workOffset": {
+            "value": 1,
+            "unit": "index",
+            "observed_at": 6032,
+            "validity": "known"
+          },
+          "axes": {
+            "x": {
+              "value": 10,
+              "unit": "controller_length",
+              "observed_at": 6177,
+              "validity": "unknown"
+            },
+            "y": {
+              "value": 20,
+              "unit": "controller_length",
+              "observed_at": 6177,
+              "validity": "unknown"
+            },
+            "z": {
+              "value": 30,
+              "unit": "controller_length",
+              "observed_at": 6177,
+              "validity": "unknown"
+            }
+          },
+          "machineAxes": {
+            "x": {
+              "value": 110,
+              "unit": "controller_length",
+              "observed_at": 5690,
+              "validity": "unknown"
+            },
+            "y": {
+              "value": 120,
+              "unit": "controller_length",
+              "observed_at": 5690,
+              "validity": "unknown"
+            },
+            "z": {
+              "value": 130,
+              "unit": "controller_length",
+              "observed_at": 5690,
+              "validity": "unknown"
+            }
+          },
+          "workAxes": {
+            "x": {
+              "value": 10,
+              "unit": "controller_length",
+              "observed_at": 6177,
+              "validity": "unknown"
+            },
+            "y": {
+              "value": 20,
+              "unit": "controller_length",
+              "observed_at": 6177,
+              "validity": "unknown"
+            },
+            "z": {
+              "value": 30,
+              "unit": "controller_length",
+              "observed_at": 6177,
+              "validity": "unknown"
+            }
+          },
+          "probeConfigured": false,
+          "previewSettings": {
+            "inputs": {
+              "keyboard": "auto",
+              "touch": "auto",
+              "pointer": "auto",
+              "buttons": "auto",
+              "encoder": "auto",
+              "joystick": "auto",
+              "gamepad": "auto"
+            },
+            "display": {
+              "brightness": 80,
+              "reduced_motion": false,
+              "timeout_s": 0
+            },
+            "sound": {
+              "enabled": true,
+              "volume_percent": 100
+            },
+            "wifi": {
+              "enabled": true,
+              "ssid": "",
+              "password": ""
+            },
+            "network": {
+              "hostname": "smoothie-control"
+            },
+            "live": {
+              "enabled": true
+            },
+            "probe": {
+              "owner": "",
+              "status": "Session only",
+              "values": {},
+              "retry": false
+            },
+            "available": true,
+            "interfaces": {
+              "count": 12,
+              "active": "cnc",
+              "entries": {
+                "0": {
+                  "id": "demo",
+                  "title": "3D printer demonstration",
+                  "description": "Illustrative printer workflows and device settings."
+                },
+                "1": {
+                  "id": "cnc",
+                  "title": "CNC mill / router",
+                  "description": "Work position and shortcuts for jogging, setup and programs."
+                },
+                "2": {
+                  "id": "laser",
+                  "title": "Laser",
+                  "description": "Check the enclosure, focus and work origin before choosing artwork."
+                },
+                "3": {
+                  "id": "lathe",
+                  "title": "Lathe",
+                  "description": "Radial X and longitudinal Z controls alongside turning setup."
+                },
+                "4": {
+                  "id": "marlin",
+                  "title": "Marlin-inspired",
+                  "description": "Open the printer menu or tune a job from the status view."
+                },
+                "5": {
+                  "id": "plotter",
+                  "title": "Plotter",
+                  "description": "Follow media alignment, pen setup and drawing selection."
+                },
+                "6": {
+                  "id": "printer",
+                  "title": "3D printer",
+                  "description": "Open temperatures, filament and the current print from Home."
+                },
+                "7": {
+                  "id": "prusa",
+                  "title": "Prusa-inspired",
+                  "description": "Home tiles open preheat, filament, file selection and tuning."
+                },
+                "8": {
+                  "id": "smoothie-glcd",
+                  "title": "Smoothieware GLCD-inspired",
+                  "description": "Watch the job, then open a menu with jog increments and probe readings."
+                },
+                "9": {
+                  "id": "universal",
+                  "title": "Universal",
+                  "description": "Dashboard tiles adapt to the detected machine and its available tools."
+                },
+                "10": {
+                  "id": "universal-large",
+                  "title": "Universal / large workspace",
+                  "description": "A side menu keeps status and navigation beside the current task."
+                },
+                "11": {
+                  "id": "universal-small",
+                  "title": "Universal / small panel",
+                  "description": "Compact controls leave more room for readings on small panels."
+                }
+              }
+            }
+          },
+          "previewNetwork": {
+            "state": "no_credentials",
+            "internet": "unknown",
+            "scanning": false,
+            "networks": [
+              {
+                "ssid": "Workshop WiFi",
+                "rssi": -48,
+                "secure": true
+              },
+              {
+                "ssid": "Guest",
+                "rssi": -60,
+                "secure": false
+              },
+              {
+                "ssid": "Garage",
+                "rssi": -67,
+                "secure": true
+              },
+              {
+                "ssid": "Neighbour 2.4G",
+                "rssi": -78,
+                "secure": true
+              },
+              {
+                "ssid": "Cafe Free",
+                "rssi": -84,
+                "secure": false
+              },
+              {
+                "ssid": "Hotspot",
+                "rssi": -90,
+                "secure": true
+              }
+            ]
+          },
+          "previewLive": {
+            "status": "idle"
+          },
+          "storageAvailable": true
+        },
+        "text": "Job timing\nEstimated time left\n0:04:10\nElapsed 0:02:05\nProcessed\n250 B\nTotal\n1.0 kB\nRefresh\nBack\nHome\nStop…",
+        "source": "examples/shared-screens/machine-v1/information/live-job-time.yaml",
+        "source_sha256": "f1865054eb3bbea44f651faa8d5e6f6a88623942eecfd00787cbbbfaa9366cbd",
+        "proof": {
+          "label": "read-only job observation",
+          "expected": {
+            "kind": "check",
+            "job_state": "running",
+            "text": [
+              "Job timing",
+              "0:02:05",
+              "0:04:10"
+            ],
+            "observed_time": true,
+            "path": "shared/machine-v1/information/live-job-time.yaml",
+            "source": "examples/shared-screens/machine-v1/information/live-job-time.yaml",
+            "source_sha256": "f1865054eb3bbea44f651faa8d5e6f6a88623942eecfd00787cbbbfaa9366cbd"
+          },
+          "actual": {
+            "text": "   Job timing     Estimated time left 0:04:10 Elapsed 0:02:05      Processed 250 B    Total 1.0 kB Refresh  Back Home Stop…  ",
+            "job": {
+              "state": "running",
+              "progress": {
+                "value": 250,
+                "unit": "byte",
+                "observed_at": 7052,
+                "validity": "known"
+              },
+              "reported_name": "/sd/report.nc",
+              "total": {
+                "value": 1000,
+                "unit": "byte",
+                "observed_at": 7052,
+                "validity": "known"
+              },
+              "percent": {
+                "value": 25,
+                "unit": "percent",
+                "observed_at": 7052,
+                "validity": "known"
+              },
+              "elapsed_s": {
+                "value": 125,
+                "unit": "second",
+                "observed_at": 4922,
+                "validity": "known"
+              },
+              "remaining_s": {
+                "value": 250,
+                "unit": "second",
+                "observed_at": 4922,
+                "validity": "known"
+              }
+            },
+            "machine": "Run",
+            "workOffset": {
+              "value": 1,
+              "unit": "index",
+              "observed_at": 6032,
+              "validity": "known"
+            },
+            "axes": {
+              "x": {
+                "value": 10,
+                "unit": "controller_length",
+                "observed_at": 6177,
+                "validity": "unknown"
+              },
+              "y": {
+                "value": 20,
+                "unit": "controller_length",
+                "observed_at": 6177,
+                "validity": "unknown"
+              },
+              "z": {
+                "value": 30,
+                "unit": "controller_length",
+                "observed_at": 6177,
+                "validity": "unknown"
+              }
+            },
+            "machineAxes": {
+              "x": {
+                "value": 110,
+                "unit": "controller_length",
+                "observed_at": 5690,
+                "validity": "unknown"
+              },
+              "y": {
+                "value": 120,
+                "unit": "controller_length",
+                "observed_at": 5690,
+                "validity": "unknown"
+              },
+              "z": {
+                "value": 130,
+                "unit": "controller_length",
+                "observed_at": 5690,
+                "validity": "unknown"
+              }
+            },
+            "workAxes": {
+              "x": {
+                "value": 10,
+                "unit": "controller_length",
+                "observed_at": 6177,
+                "validity": "unknown"
+              },
+              "y": {
+                "value": 20,
+                "unit": "controller_length",
+                "observed_at": 6177,
+                "validity": "unknown"
+              },
+              "z": {
+                "value": 30,
+                "unit": "controller_length",
+                "observed_at": 6177,
+                "validity": "unknown"
+              }
+            },
+            "disabled": []
+          },
+          "noNonTelemetryTraffic": true
+        }
+      },
+      {
+        "action": "Visible navigation: back",
+        "ms": 8658,
+        "png": "cnc-running-time-retry4-06.png",
+        "sha256": "030f0e5c4ad42752743ca4c1f271558f7a5afb94f128fde407afb4ad23a38798",
+        "state": {
+          "path": "job.yaml",
+          "screen": "cnc-job",
+          "pending": 0,
+          "phase": "ready",
+          "connection": "connected",
+          "selected": "builtin:cnc",
+          "profile": "ready",
+          "capabilities": {
+            "protocol.grbl_mode": false,
+            "home": false,
+            "jog": false,
+            "tool": false,
+            "work_offset": false,
+            "z_offset": false,
+            "probe_search": false,
+            "probe_search.X": false,
+            "probe_search.Y": false,
+            "probe_search.Z": false,
+            "set_output": false,
+            "override": false,
+            "job.list": false,
+            "job.select": false,
+            "job.start": false,
+            "job.move": false,
+            "job.delete": false,
+            "query.status": true,
+            "query.position": true,
+            "query.temperature": true,
+            "query.modal_state": true,
+            "query.job_progress": true,
+            "query.job_time": true,
+            "job.pause": false,
+            "job.resume": false,
+            "job.cancel": false,
+            "query.machine_config": true,
+            "query.firmware_identity": false,
+            "query.endstops": false,
+            "query.homing": false,
+            "move_absolute_xy": false,
+            "stop": false,
+            "babystep": false,
+            "console": false,
+            "query.work_systems": false,
+            "query.installation_identity": false
+          },
+          "listing": {
+            "entries": [],
+            "complete": false
+          },
+          "job": {
+            "state": "running",
+            "progress": {
+              "value": 250,
+              "unit": "byte",
+              "observed_at": 7052,
+              "validity": "known"
+            },
+            "reported_name": "/sd/report.nc",
+            "total": {
+              "value": 1000,
+              "unit": "byte",
+              "observed_at": 7052,
+              "validity": "known"
+            },
+            "percent": {
+              "value": 25,
+              "unit": "percent",
+              "observed_at": 7052,
+              "validity": "known"
+            },
+            "elapsed_s": {
+              "value": 125,
+              "unit": "second",
+              "observed_at": 7613,
+              "validity": "known"
+            },
+            "remaining_s": {
+              "value": 250,
+              "unit": "second",
+              "observed_at": 7613,
+              "validity": "known"
+            }
+          },
+          "machine": "Run",
+          "focus": "n74",
+          "workOffset": {
+            "value": 1,
+            "unit": "index",
+            "observed_at": 8098,
+            "validity": "known"
+          },
+          "axes": {
+            "x": {
+              "value": 10,
+              "unit": "controller_length",
+              "observed_at": 8254,
+              "validity": "unknown"
+            },
+            "y": {
+              "value": 20,
+              "unit": "controller_length",
+              "observed_at": 8254,
+              "validity": "unknown"
+            },
+            "z": {
+              "value": 30,
+              "unit": "controller_length",
+              "observed_at": 8254,
+              "validity": "unknown"
+            }
+          },
+          "machineAxes": {
+            "x": {
+              "value": 110,
+              "unit": "controller_length",
+              "observed_at": 8254,
+              "validity": "unknown"
+            },
+            "y": {
+              "value": 120,
+              "unit": "controller_length",
+              "observed_at": 8254,
+              "validity": "unknown"
+            },
+            "z": {
+              "value": 130,
+              "unit": "controller_length",
+              "observed_at": 8254,
+              "validity": "unknown"
+            }
+          },
+          "workAxes": {
+            "x": {
+              "value": 10,
+              "unit": "controller_length",
+              "observed_at": 8254,
+              "validity": "unknown"
+            },
+            "y": {
+              "value": 20,
+              "unit": "controller_length",
+              "observed_at": 8254,
+              "validity": "unknown"
+            },
+            "z": {
+              "value": 30,
+              "unit": "controller_length",
+              "observed_at": 8254,
+              "validity": "unknown"
+            }
+          },
+          "probeConfigured": false,
+          "previewSettings": {
+            "inputs": {
+              "keyboard": "auto",
+              "touch": "auto",
+              "pointer": "auto",
+              "buttons": "auto",
+              "encoder": "auto",
+              "joystick": "auto",
+              "gamepad": "auto"
+            },
+            "display": {
+              "brightness": 80,
+              "reduced_motion": false,
+              "timeout_s": 0
+            },
+            "sound": {
+              "enabled": true,
+              "volume_percent": 100
+            },
+            "wifi": {
+              "enabled": true,
+              "ssid": "",
+              "password": ""
+            },
+            "network": {
+              "hostname": "smoothie-control"
+            },
+            "live": {
+              "enabled": true
+            },
+            "probe": {
+              "owner": "",
+              "status": "Session only",
+              "values": {},
+              "retry": false
+            },
+            "available": true,
+            "interfaces": {
+              "count": 12,
+              "active": "cnc",
+              "entries": {
+                "0": {
+                  "id": "demo",
+                  "title": "3D printer demonstration",
+                  "description": "Illustrative printer workflows and device settings."
+                },
+                "1": {
+                  "id": "cnc",
+                  "title": "CNC mill / router",
+                  "description": "Work position and shortcuts for jogging, setup and programs."
+                },
+                "2": {
+                  "id": "laser",
+                  "title": "Laser",
+                  "description": "Check the enclosure, focus and work origin before choosing artwork."
+                },
+                "3": {
+                  "id": "lathe",
+                  "title": "Lathe",
+                  "description": "Radial X and longitudinal Z controls alongside turning setup."
+                },
+                "4": {
+                  "id": "marlin",
+                  "title": "Marlin-inspired",
+                  "description": "Open the printer menu or tune a job from the status view."
+                },
+                "5": {
+                  "id": "plotter",
+                  "title": "Plotter",
+                  "description": "Follow media alignment, pen setup and drawing selection."
+                },
+                "6": {
+                  "id": "printer",
+                  "title": "3D printer",
+                  "description": "Open temperatures, filament and the current print from Home."
+                },
+                "7": {
+                  "id": "prusa",
+                  "title": "Prusa-inspired",
+                  "description": "Home tiles open preheat, filament, file selection and tuning."
+                },
+                "8": {
+                  "id": "smoothie-glcd",
+                  "title": "Smoothieware GLCD-inspired",
+                  "description": "Watch the job, then open a menu with jog increments and probe readings."
+                },
+                "9": {
+                  "id": "universal",
+                  "title": "Universal",
+                  "description": "Dashboard tiles adapt to the detected machine and its available tools."
+                },
+                "10": {
+                  "id": "universal-large",
+                  "title": "Universal / large workspace",
+                  "description": "A side menu keeps status and navigation beside the current task."
+                },
+                "11": {
+                  "id": "universal-small",
+                  "title": "Universal / small panel",
+                  "description": "Compact controls leave more room for readings on small panels."
+                }
+              }
+            }
+          },
+          "previewNetwork": {
+            "state": "no_credentials",
+            "internet": "unknown",
+            "scanning": false,
+            "networks": [
+              {
+                "ssid": "Workshop WiFi",
+                "rssi": -48,
+                "secure": true
+              },
+              {
+                "ssid": "Guest",
+                "rssi": -60,
+                "secure": false
+              },
+              {
+                "ssid": "Garage",
+                "rssi": -67,
+                "secure": true
+              },
+              {
+                "ssid": "Neighbour 2.4G",
+                "rssi": -78,
+                "secure": true
+              },
+              {
+                "ssid": "Cafe Free",
+                "rssi": -84,
+                "secure": false
+              },
+              {
+                "ssid": "Hotspot",
+                "rssi": -90,
+                "secure": true
+              }
+            ]
+          },
+          "previewLive": {
+            "status": "idle"
+          },
+          "storageAvailable": true
+        },
+        "text": "Job running\n \nReported · /sd/report.nc\nRunning\nComplete\n25 %\nEstimated time left\n0:04:10\nElapsed 0:02:05\nJob control not permitted\nPause\nTune\nCancel job…\nMachining monitor\nJob recovery\nDetailed timing\nBack\nHome\nStop…",
+        "source": "examples/shared-screens/machine-v1/information/live-job-time.yaml",
+        "source_sha256": "f1865054eb3bbea44f651faa8d5e6f6a88623942eecfd00787cbbbfaa9366cbd",
+        "target_source": "examples/interface-sets/cnc/job.yaml",
+        "target_sha256": "ffeba8cf48ccf01bb347a102c9fc519d9b2756ce082b0978c4ca77d37f3d1e9d"
+      },
+      {
+        "action": "Visible navigation: back",
+        "ms": 9049,
+        "png": "cnc-running-time-retry4-07.png",
+        "sha256": "e9a5d78339932960e6c20caafae05624fdc000951a7a18883822d7db7676ac25",
+        "state": {
+          "path": "home.yaml",
+          "screen": "cnc-home",
+          "pending": 0,
+          "phase": "ready",
+          "connection": "connected",
+          "selected": "builtin:cnc",
+          "profile": "ready",
+          "capabilities": {
+            "protocol.grbl_mode": false,
+            "home": false,
+            "jog": false,
+            "tool": false,
+            "work_offset": false,
+            "z_offset": false,
+            "probe_search": false,
+            "probe_search.X": false,
+            "probe_search.Y": false,
+            "probe_search.Z": false,
+            "set_output": false,
+            "override": false,
+            "job.list": false,
+            "job.select": false,
+            "job.start": false,
+            "job.move": false,
+            "job.delete": false,
+            "query.status": true,
+            "query.position": true,
+            "query.temperature": true,
+            "query.modal_state": true,
+            "query.job_progress": true,
+            "query.job_time": true,
+            "job.pause": false,
+            "job.resume": false,
+            "job.cancel": false,
+            "query.machine_config": true,
+            "query.firmware_identity": false,
+            "query.endstops": false,
+            "query.homing": false,
+            "move_absolute_xy": false,
+            "stop": false,
+            "babystep": false,
+            "console": false,
+            "query.work_systems": false,
+            "query.installation_identity": false
+          },
+          "listing": {
+            "entries": [],
+            "complete": false
+          },
+          "job": {
+            "state": "running",
+            "progress": {
+              "value": 250,
+              "unit": "byte",
+              "observed_at": 7052,
+              "validity": "known"
+            },
+            "reported_name": "/sd/report.nc",
+            "total": {
+              "value": 1000,
+              "unit": "byte",
+              "observed_at": 7052,
+              "validity": "known"
+            },
+            "percent": {
+              "value": 25,
+              "unit": "percent",
+              "observed_at": 7052,
+              "validity": "known"
+            },
+            "elapsed_s": {
+              "value": 125,
+              "unit": "second",
+              "observed_at": 7613,
+              "validity": "known"
+            },
+            "remaining_s": {
+              "value": 250,
+              "unit": "second",
+              "observed_at": 7613,
+              "validity": "known"
+            }
+          },
+          "machine": "Run",
+          "focus": "n18-active",
+          "workOffset": {
+            "value": 1,
+            "unit": "index",
+            "observed_at": 8580,
+            "validity": "known"
+          },
+          "axes": {
+            "x": {
+              "value": 10,
+              "unit": "controller_length",
+              "observed_at": 8254,
+              "validity": "unknown"
+            },
+            "y": {
+              "value": 20,
+              "unit": "controller_length",
+              "observed_at": 8254,
+              "validity": "unknown"
+            },
+            "z": {
+              "value": 30,
+              "unit": "controller_length",
+              "observed_at": 8254,
+              "validity": "unknown"
+            }
+          },
+          "machineAxes": {
+            "x": {
+              "value": 110,
+              "unit": "controller_length",
+              "observed_at": 8254,
+              "validity": "unknown"
+            },
+            "y": {
+              "value": 120,
+              "unit": "controller_length",
+              "observed_at": 8254,
+              "validity": "unknown"
+            },
+            "z": {
+              "value": 130,
+              "unit": "controller_length",
+              "observed_at": 8254,
+              "validity": "unknown"
+            }
+          },
+          "workAxes": {
+            "x": {
+              "value": 10,
+              "unit": "controller_length",
+              "observed_at": 8254,
+              "validity": "unknown"
+            },
+            "y": {
+              "value": 20,
+              "unit": "controller_length",
+              "observed_at": 8254,
+              "validity": "unknown"
+            },
+            "z": {
+              "value": 30,
+              "unit": "controller_length",
+              "observed_at": 8254,
+              "validity": "unknown"
+            }
+          },
+          "probeConfigured": false,
+          "previewSettings": {
+            "inputs": {
+              "keyboard": "auto",
+              "touch": "auto",
+              "pointer": "auto",
+              "buttons": "auto",
+              "encoder": "auto",
+              "joystick": "auto",
+              "gamepad": "auto"
+            },
+            "display": {
+              "brightness": 80,
+              "reduced_motion": false,
+              "timeout_s": 0
+            },
+            "sound": {
+              "enabled": true,
+              "volume_percent": 100
+            },
+            "wifi": {
+              "enabled": true,
+              "ssid": "",
+              "password": ""
+            },
+            "network": {
+              "hostname": "smoothie-control"
+            },
+            "live": {
+              "enabled": true
+            },
+            "probe": {
+              "owner": "",
+              "status": "Session only",
+              "values": {},
+              "retry": false
+            },
+            "available": true,
+            "interfaces": {
+              "count": 12,
+              "active": "cnc",
+              "entries": {
+                "0": {
+                  "id": "demo",
+                  "title": "3D printer demonstration",
+                  "description": "Illustrative printer workflows and device settings."
+                },
+                "1": {
+                  "id": "cnc",
+                  "title": "CNC mill / router",
+                  "description": "Work position and shortcuts for jogging, setup and programs."
+                },
+                "2": {
+                  "id": "laser",
+                  "title": "Laser",
+                  "description": "Check the enclosure, focus and work origin before choosing artwork."
+                },
+                "3": {
+                  "id": "lathe",
+                  "title": "Lathe",
+                  "description": "Radial X and longitudinal Z controls alongside turning setup."
+                },
+                "4": {
+                  "id": "marlin",
+                  "title": "Marlin-inspired",
+                  "description": "Open the printer menu or tune a job from the status view."
+                },
+                "5": {
+                  "id": "plotter",
+                  "title": "Plotter",
+                  "description": "Follow media alignment, pen setup and drawing selection."
+                },
+                "6": {
+                  "id": "printer",
+                  "title": "3D printer",
+                  "description": "Open temperatures, filament and the current print from Home."
+                },
+                "7": {
+                  "id": "prusa",
+                  "title": "Prusa-inspired",
+                  "description": "Home tiles open preheat, filament, file selection and tuning."
+                },
+                "8": {
+                  "id": "smoothie-glcd",
+                  "title": "Smoothieware GLCD-inspired",
+                  "description": "Watch the job, then open a menu with jog increments and probe readings."
+                },
+                "9": {
+                  "id": "universal",
+                  "title": "Universal",
+                  "description": "Dashboard tiles adapt to the detected machine and its available tools."
+                },
+                "10": {
+                  "id": "universal-large",
+                  "title": "Universal / large workspace",
+                  "description": "A side menu keeps status and navigation beside the current task."
+                },
+                "11": {
+                  "id": "universal-small",
+                  "title": "Universal / small panel",
+                  "description": "Compact controls leave more room for readings on small panels."
+                }
+              }
+            }
+          },
+          "previewNetwork": {
+            "state": "no_credentials",
+            "internet": "unknown",
+            "scanning": false,
+            "networks": [
+              {
+                "ssid": "Workshop WiFi",
+                "rssi": -48,
+                "secure": true
+              },
+              {
+                "ssid": "Guest",
+                "rssi": -60,
+                "secure": false
+              },
+              {
+                "ssid": "Garage",
+                "rssi": -67,
+                "secure": true
+              },
+              {
+                "ssid": "Neighbour 2.4G",
+                "rssi": -78,
+                "secure": true
+              },
+              {
+                "ssid": "Cafe Free",
+                "rssi": -84,
+                "secure": false
+              },
+              {
+                "ssid": "Hotspot",
+                "rssi": -90,
+                "secure": true
+              }
+            ]
+          },
+          "previewLive": {
+            "status": "idle"
+          },
+          "storageAvailable": true
+        },
+        "text": "CNC\nMACHINE STATE\nRun\nWork position · X 10  Y 20  Z 30\nJog\nSetup\nFiles\nJob · 25%\nSpindle\nNo reading\nSettings\nBack\nHome\nStop…",
+        "source": "examples/interface-sets/cnc/job.yaml",
+        "source_sha256": "ffeba8cf48ccf01bb347a102c9fc519d9b2756ce082b0978c4ca77d37f3d1e9d",
+        "target_source": "examples/interface-sets/cnc/home.yaml",
+        "target_sha256": "23144d0143a8a295fbb718874a282f4086fba226f65c0ea1cbb0e33664461f7b"
+      }
+    ],
+    "proofs": [
+      {
+        "label": "read-only job observation",
+        "expected": {
+          "kind": "check",
+          "job_state": "running",
+          "text": [
+            "Job control not permitted"
+          ],
+          "disable": [
+            "Pause"
+          ],
+          "path": "job.yaml",
+          "source": "examples/interface-sets/cnc/job.yaml",
+          "source_sha256": "ffeba8cf48ccf01bb347a102c9fc519d9b2756ce082b0978c4ca77d37f3d1e9d"
+        },
+        "actual": {
+          "text": "   Job running      Reported · /sd/report.nc Running   Complete 25 %   Estimated time left 0:04:10 Elapsed 0:02:05  Job control not permitted   Pause Tune Cancel job… Machining monitor Job recovery Detailed timing  Back Home Stop…   ",
+          "job": {
+            "state": "running",
+            "progress": {
+              "value": 250,
+              "unit": "byte",
+              "observed_at": 4410,
+              "validity": "known"
+            },
+            "reported_name": "/sd/report.nc",
+            "total": {
+              "value": 1000,
+              "unit": "byte",
+              "observed_at": 4410,
+              "validity": "known"
+            },
+            "percent": {
+              "value": 25,
+              "unit": "percent",
+              "observed_at": 4410,
+              "validity": "known"
+            },
+            "elapsed_s": {
+              "value": 125,
+              "unit": "second",
+              "observed_at": 4922,
+              "validity": "known"
+            },
+            "remaining_s": {
+              "value": 250,
+              "unit": "second",
+              "observed_at": 4922,
+              "validity": "known"
+            }
+          },
+          "machine": "Run",
+          "workOffset": {
+            "value": 1,
+            "unit": "index",
+            "observed_at": 5533,
+            "validity": "known"
+          },
+          "axes": {
+            "x": {
+              "value": 10,
+              "unit": "controller_length",
+              "observed_at": 5690,
+              "validity": "unknown"
+            },
+            "y": {
+              "value": 20,
+              "unit": "controller_length",
+              "observed_at": 5690,
+              "validity": "unknown"
+            },
+            "z": {
+              "value": 30,
+              "unit": "controller_length",
+              "observed_at": 5690,
+              "validity": "unknown"
+            }
+          },
+          "machineAxes": {
+            "x": {
+              "value": 110,
+              "unit": "controller_length",
+              "observed_at": 5690,
+              "validity": "unknown"
+            },
+            "y": {
+              "value": 120,
+              "unit": "controller_length",
+              "observed_at": 5690,
+              "validity": "unknown"
+            },
+            "z": {
+              "value": 130,
+              "unit": "controller_length",
+              "observed_at": 5690,
+              "validity": "unknown"
+            }
+          },
+          "workAxes": {
+            "x": {
+              "value": 10,
+              "unit": "controller_length",
+              "observed_at": 5690,
+              "validity": "unknown"
+            },
+            "y": {
+              "value": 20,
+              "unit": "controller_length",
+              "observed_at": 5690,
+              "validity": "unknown"
+            },
+            "z": {
+              "value": 30,
+              "unit": "controller_length",
+              "observed_at": 5690,
+              "validity": "unknown"
+            }
+          },
+          "disabled": [
+            "Pause"
+          ]
+        },
+        "noNonTelemetryTraffic": true
+      },
+      {
+        "label": "read-only job observation",
+        "expected": {
+          "kind": "check",
+          "job_state": "running",
+          "text": [
+            "Job timing",
+            "0:02:05",
+            "0:04:10"
+          ],
+          "observed_time": true,
+          "path": "shared/machine-v1/information/live-job-time.yaml",
+          "source": "examples/shared-screens/machine-v1/information/live-job-time.yaml",
+          "source_sha256": "f1865054eb3bbea44f651faa8d5e6f6a88623942eecfd00787cbbbfaa9366cbd"
+        },
+        "actual": {
+          "text": "   Job timing     Estimated time left 0:04:10 Elapsed 0:02:05      Processed 250 B    Total 1.0 kB Refresh  Back Home Stop…  ",
+          "job": {
+            "state": "running",
+            "progress": {
+              "value": 250,
+              "unit": "byte",
+              "observed_at": 7052,
+              "validity": "known"
+            },
+            "reported_name": "/sd/report.nc",
+            "total": {
+              "value": 1000,
+              "unit": "byte",
+              "observed_at": 7052,
+              "validity": "known"
+            },
+            "percent": {
+              "value": 25,
+              "unit": "percent",
+              "observed_at": 7052,
+              "validity": "known"
+            },
+            "elapsed_s": {
+              "value": 125,
+              "unit": "second",
+              "observed_at": 4922,
+              "validity": "known"
+            },
+            "remaining_s": {
+              "value": 250,
+              "unit": "second",
+              "observed_at": 4922,
+              "validity": "known"
+            }
+          },
+          "machine": "Run",
+          "workOffset": {
+            "value": 1,
+            "unit": "index",
+            "observed_at": 6032,
+            "validity": "known"
+          },
+          "axes": {
+            "x": {
+              "value": 10,
+              "unit": "controller_length",
+              "observed_at": 6177,
+              "validity": "unknown"
+            },
+            "y": {
+              "value": 20,
+              "unit": "controller_length",
+              "observed_at": 6177,
+              "validity": "unknown"
+            },
+            "z": {
+              "value": 30,
+              "unit": "controller_length",
+              "observed_at": 6177,
+              "validity": "unknown"
+            }
+          },
+          "machineAxes": {
+            "x": {
+              "value": 110,
+              "unit": "controller_length",
+              "observed_at": 5690,
+              "validity": "unknown"
+            },
+            "y": {
+              "value": 120,
+              "unit": "controller_length",
+              "observed_at": 5690,
+              "validity": "unknown"
+            },
+            "z": {
+              "value": 130,
+              "unit": "controller_length",
+              "observed_at": 5690,
+              "validity": "unknown"
+            }
+          },
+          "workAxes": {
+            "x": {
+              "value": 10,
+              "unit": "controller_length",
+              "observed_at": 6177,
+              "validity": "unknown"
+            },
+            "y": {
+              "value": 20,
+              "unit": "controller_length",
+              "observed_at": 6177,
+              "validity": "unknown"
+            },
+            "z": {
+              "value": 30,
+              "unit": "controller_length",
+              "observed_at": 6177,
+              "validity": "unknown"
+            }
+          },
+          "disabled": []
+        },
+        "noNonTelemetryTraffic": true
+      }
+    ],
+    "status": "completed",
+    "errors": [],
+    "networkRefusals": [],
+    "expectedBlockedLiveFetches": [],
+    "hostSetupShot": "cnc-running-time-retry4-host-setup.png",
+    "hostSetup": {
+      "transport": "loopback websocket",
+      "allControlPermissionsUnchecked": true,
+      "capabilities": {
+        "protocol.grbl_mode": false,
+        "home": false,
+        "jog": false,
+        "tool": false,
+        "work_offset": false,
+        "z_offset": false,
+        "probe_search": false,
+        "probe_search.X": false,
+        "probe_search.Y": false,
+        "probe_search.Z": false,
+        "set_output": false,
+        "override": false,
+        "job.list": false,
+        "job.select": false,
+        "job.start": false,
+        "job.move": false,
+        "job.delete": false,
+        "query.status": true,
+        "query.position": true,
+        "query.temperature": true,
+        "query.modal_state": true,
+        "query.job_progress": true,
+        "query.job_time": true,
+        "job.pause": false,
+        "job.resume": false,
+        "job.cancel": false,
+        "query.machine_config": true,
+        "query.firmware_identity": false,
+        "query.endstops": false,
+        "query.homing": false,
+        "move_absolute_xy": false,
+        "stop": false,
+        "babystep": false,
+        "console": false,
+        "query.work_systems": false,
+        "query.installation_identity": false
+      }
+    },
+    "wire": [
+      {
+        "cmd": "cat /sd/config.ini -d",
+        "allowed": true,
+        "received_ms": 4575.860003,
+        "response": "ui.machine_type cnc\nspindle.enable true\n\u001a",
+        "replied_ms": 4696.361011
+      },
+      {
+        "cmd": "$G",
+        "allowed": true,
+        "received_ms": 5491.191811,
+        "response": "[GC:G21 G54]\nok\n",
+        "replied_ms": 5611.336755
+      },
+      {
+        "cmd": "get status",
+        "allowed": true,
+        "received_ms": 5639.152544,
+        "response": "Run|WPos:10,20,30|MPos:110,120,130\nok\n",
+        "replied_ms": 5759.337624
+      },
+      {
+        "cmd": "$G",
+        "allowed": true,
+        "received_ms": 5988.945799,
+        "response": "[GC:G21 G54]\nok\n",
+        "replied_ms": 6109.237832
+      },
+      {
+        "cmd": "M114",
+        "allowed": true,
+        "received_ms": 6271.030881,
+        "response": "X:10 Y:20 Z:30\nok\n",
+        "replied_ms": 6393.38747
+      },
+      {
+        "cmd": "M105",
+        "allowed": true,
+        "received_ms": 6543.056995,
+        "response": "T:24 /0 B:22 /0\nok\n",
+        "replied_ms": 6663.991405
+      },
+      {
+        "cmd": "M27",
+        "allowed": true,
+        "received_ms": 7050.976507,
+        "response": "SD printing byte 250/1000\nok\n",
+        "replied_ms": 7171.945134
+      },
+      {
+        "cmd": "progress",
+        "allowed": true,
+        "received_ms": 7557.473582,
+        "response": "file: /sd/report.nc, 25 % complete, elapsed time: 00:02:05, est time: 00:04:10\nok\n",
+        "replied_ms": 7678.589311
+      },
+      {
+        "cmd": "$G",
+        "allowed": true,
+        "received_ms": 8175.583284,
+        "response": "[GC:G21 G54]\nok\n",
+        "replied_ms": 8295.758115
+      },
+      {
+        "cmd": "get status",
+        "allowed": true,
+        "received_ms": 8324.852291,
+        "response": "Run|WPos:10,20,30|MPos:110,120,130\nok\n",
+        "replied_ms": 8445.220603
+      },
+      {
+        "cmd": "$G",
+        "allowed": true,
+        "received_ms": 8675.81766,
+        "response": "[GC:G21 G54]\nok\n",
+        "replied_ms": 8796.210587
+      },
+      {
+        "cmd": "M114",
+        "allowed": true,
+        "received_ms": 8815.162506,
+        "response": "X:10 Y:20 Z:30\nok\n",
+        "replied_ms": 8936.473911
+      },
+      {
+        "cmd": "M105",
+        "allowed": true,
+        "received_ms": 9175.781254,
+        "response": "T:24 /0 B:22 /0\nok\n",
+        "replied_ms": 9296.081278
+      },
+      {
+        "cmd": "M27",
+        "allowed": true,
+        "received_ms": 9693.896133,
+        "response": "SD printing byte 250/1000\nok\n",
+        "replied_ms": 9814.393024
+      },
+      {
+        "cmd": "progress",
+        "allowed": true,
+        "received_ms": 10226.79237,
+        "response": "file: /sd/report.nc, 25 % complete, elapsed time: 00:02:05, est time: 00:04:10\nok\n",
+        "replied_ms": 10348.018461
+      },
+      {
+        "cmd": "$G",
+        "allowed": true,
+        "received_ms": 10740.438925,
+        "response": "[GC:G21 G54]\nok\n",
+        "replied_ms": 10860.754315
+      },
+      {
+        "cmd": "get status",
+        "allowed": true,
+        "received_ms": 10885.797045,
+        "response": "Run|WPos:10,20,30|MPos:110,120,130\nok\n",
+        "replied_ms": 11006.93432
+      },
+      {
+        "cmd": "$G",
+        "allowed": true,
+        "received_ms": 11224.312912,
+        "response": "[GC:G21 G54]\nok\n",
+        "replied_ms": 11344.43949
+      },
+      {
+        "cmd": "M114",
+        "allowed": true,
+        "received_ms": 11361.452596,
+        "response": "X:10 Y:20 Z:30\nok\n",
+        "replied_ms": 11481.617079
+      }
+    ],
+    "unexpectedWire": [],
+    "elapsed_ms": 9069,
+    "video": "cnc-running-time-retry4.webm"
+  }
+]

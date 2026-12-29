@@ -1,0 +1,92 @@
+--- a/examples/shared-screens/machine-v1/connection/review.yaml
++++ b/examples/shared-screens/machine-v1/connection/review.yaml
+@@ -83,7 +83,7 @@
+               visible_when: '(machine.connection_state ?? "unknown") == "connected"'
+               bindings:
+                 text: >-
+-                  (machine.machine_state ?? "") == "" || machine.machine_state == "unknown" ||
++                  (machine.status_observed_at ?? machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? "") == "" || machine.machine_state == "unknown" ||
+                   machine.machine_state == "Unknown" ? "Waiting for status" :
+                   concat("Machine · ", text(machine.machine_state))
+               wrap: word
+@@ -352,7 +352,7 @@
+                   visible_when: '(machine.connection_state ?? "unknown") == "connected"'
+                   bindings:
+                     text: >-
+-                      (machine.machine_state ?? "") == "" || machine.machine_state == "unknown" ||
++                      (machine.status_observed_at ?? machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? "") == "" || machine.machine_state == "unknown" ||
+                       machine.machine_state == "Unknown" ? "Waiting for status" :
+                       concat("Machine · ", text(machine.machine_state))
+                   wrap: word
+@@ -605,7 +605,7 @@
+                   visible_when: '(machine.connection_state ?? "unknown") == "connected"'
+                   bindings:
+                     text: >-
+-                      (machine.machine_state ?? "") == "" || machine.machine_state == "unknown" ||
++                      (machine.status_observed_at ?? machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? "") == "" || machine.machine_state == "unknown" ||
+                       machine.machine_state == "Unknown" ? "Waiting for status" :
+                       concat("Machine · ", text(machine.machine_state))
+                   wrap: word
+@@ -881,7 +881,7 @@
+                   visible_when: '(machine.connection_state ?? "unknown") == "connected"'
+                   bindings:
+                     text: >-
+-                      (machine.machine_state ?? "") == "" || machine.machine_state == "unknown" ||
++                      (machine.status_observed_at ?? machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? "") == "" || machine.machine_state == "unknown" ||
+                       machine.machine_state == "Unknown" ? "Waiting for status" :
+                       concat("Machine · ", text(machine.machine_state))
+                   wrap: word
+@@ -1158,7 +1158,7 @@
+                   visible_when: '(machine.connection_state ?? "unknown") == "connected"'
+                   bindings:
+                     text: >-
+-                      (machine.machine_state ?? "") == "" || machine.machine_state == "unknown" ||
++                      (machine.status_observed_at ?? machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? "") == "" || machine.machine_state == "unknown" ||
+                       machine.machine_state == "Unknown" ? "Waiting for status" :
+                       concat("Machine · ", text(machine.machine_state))
+                   wrap: word
+@@ -1422,7 +1422,7 @@
+                   visible_when: '(machine.connection_state ?? "unknown") == "connected"'
+                   bindings:
+                     text: >-
+-                      (machine.machine_state ?? "") == "" || machine.machine_state == "unknown" ||
++                      (machine.status_observed_at ?? machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? "") == "" || machine.machine_state == "unknown" ||
+                       machine.machine_state == "Unknown" ? "Waiting for status" :
+                       concat("Machine · ", text(machine.machine_state))
+                   wrap: word
+@@ -1684,7 +1684,7 @@
+                   visible_when: '(machine.connection_state ?? "unknown") == "connected"'
+                   bindings:
+                     text: >-
+-                      (machine.machine_state ?? "") == "" || machine.machine_state == "unknown" ||
++                      (machine.status_observed_at ?? machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? "") == "" || machine.machine_state == "unknown" ||
+                       machine.machine_state == "Unknown" ? "Waiting for status" :
+                       concat("Machine · ", text(machine.machine_state))
+                   wrap: word
+@@ -1959,7 +1959,7 @@
+                   visible_when: '(machine.connection_state ?? "unknown") == "connected"'
+                   bindings:
+                     text: >-
+-                      (machine.machine_state ?? "") == "" || machine.machine_state == "unknown" ||
++                      (machine.status_observed_at ?? machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? "") == "" || machine.machine_state == "unknown" ||
+                       machine.machine_state == "Unknown" ? "Waiting for status" :
+                       concat("Machine · ", text(machine.machine_state))
+                   wrap: word
+@@ -2253,7 +2253,7 @@
+                   visible_when: '(machine.connection_state ?? "unknown") == "connected"'
+                   bindings:
+                     text: >-
+-                      (machine.machine_state ?? "") == "" || machine.machine_state == "unknown" ||
++                      (machine.status_observed_at ?? machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? "") == "" || machine.machine_state == "unknown" ||
+                       machine.machine_state == "Unknown" ? "Waiting for status" :
+                       concat("Machine · ", text(machine.machine_state))
+                   wrap: word
+@@ -2525,7 +2525,7 @@
+                   visible_when: '(machine.connection_state ?? "unknown") == "connected"'
+                   bindings:
+                     text: >-
+-                      (machine.machine_state ?? "") == "" || machine.machine_state == "unknown" ||
++                      (machine.status_observed_at ?? machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? "") == "" || machine.machine_state == "unknown" ||
+                       machine.machine_state == "Unknown" ? "Waiting for status" :
+                       concat("Machine · ", text(machine.machine_state))
+                   wrap: word

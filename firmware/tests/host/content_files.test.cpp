@@ -1,11 +1,33 @@
 // Host tests for ContentFiles (plan Task 1.2): the single SD/flash write API and its change events.
 #include "sc_platform/content_files.hpp"
+#include "sc_platform/http_file.hpp"
+#include "sc_platform/interface_changes.hpp"
+#include "sc_platform/card_settings.hpp"
+#include "sc_platform/probe_card_archive.hpp"
+#include "sc_platform/probe_preferences.hpp"
+#include <mbedtls/sha256.h>
 #include <sys/stat.h>
 #include <unistd.h>
 #include <cstdlib>
+#include <cerrno>
+#include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <sstream>
+
+#ifdef SC_TEST_RENAME_FAILURES
+// Apply the specified errno to a single rename call. Zero performs real I/O.
+static std::vector<int> rename_errors;
+extern "C" int __real_rename(const char*, const char*);
+extern "C" int __wrap_rename(const char* from, const char* to) {
+    if (!rename_errors.empty()) {
+        const auto error = rename_errors.front();
+        rename_errors.erase(rename_errors.begin());
+        if (error) { errno = error; return -1; }
+    }
+    return __real_rename(from, to);
+}
+#endif
 
 using namespace smoothie_control::platform;
 namespace {
@@ -19,8 +41,8 @@ int failures = 0;
     } while (0)
 
 std::string make_root() {
-    char pattern[] = "/tmp/content-filesXXXXXX";
-    const char* made = mkdtemp(pattern);
+    auto pattern = (std::filesystem::temp_directory_path() / "content-filesXXXXXX").string();
+    const char* made = mkdtemp(pattern.data());
     if (!made) std::abort();
     return made;
 }
@@ -88,6 +110,182 @@ void write_atomic_emits_one_written_event_after_rename() {
     CHECK(files.read_range(sd("data/system/config.yaml"), 5, 3, back).ok() && back.empty());
     CHECK(files.read_range(sd("data/system/config.yaml"), 1, 2, back).ok() && back == bytes(": "));
     CHECK(files.read_range(sd("data/system/config.yaml"), UINT64_MAX, 3, back).ok() && back.empty());
+}
+
+void scans_are_bounded_and_stop_on_change() {
+    const auto root = make_root();
+    const std::string source(65537, 'x');
+    put(root + "/sample", source);
+    unsigned guards = 0;
+    ContentFiles files([&](ContentRoot, bool write, const auto& work) {
+        CHECK(!write);
+        ++guards;
+        return work(root);
+    }, {});
+    FileStamp stamp;
+    bool directory = true;
+    CHECK(files.inspect(sd("sample"), stamp, directory).ok());
+    CHECK(!directory && stamp.size == source.size() && guards == 1);
+    std::string result;
+    auto consume = [&](const uint8_t* data, size_t count) {
+        CHECK(count > 0 && count <= 4096);
+        result.append(reinterpret_cast<const char*>(data), count);
+    };
+    CHECK(files.read_blocks(sd("sample"), stamp, consume).ok());
+    CHECK(result == source && guards == 3);
+    result.clear();
+    put(root + "/sample", "changed");
+    CHECK(files.read_blocks(sd("sample"), stamp, consume).code == "content_changed");
+    CHECK(result.empty());
+    put(root + "/sample", "");
+    CHECK(files.stat(sd("sample"), stamp).ok());
+    CHECK(files.read_blocks(sd("sample"), stamp, consume).ok());
+    CHECK(result.empty());
+}
+
+void copy_slices_share_one_guard_and_reject_remounts() {
+    const auto root = make_root();
+    const std::string source(65537, 'x');
+    put(root + "/sample", source);
+    unsigned guards = 0;
+    bool inside = false;
+    ContentFiles files([&](ContentRoot, bool, const auto& work) {
+        CHECK(!inside);
+        inside = true;
+        ++guards;
+        auto result = work(root);
+        inside = false;
+        return result;
+    }, {});
+    FileStamp stamp;
+    CHECK(files.stat(sd("sample"), stamp).ok());
+    ContentWriteSession destination;
+    CHECK(files.begin_write(sd("copy"), stamp.size, ChangeOrigin::shell, destination).ok());
+    guards = 0;
+    CHECK(files.copy_slice(sd("sample"), stamp, destination, 65536).ok());
+    CHECK(guards == 1 && destination.written() == 65536);
+    CHECK(files.copy_slice(sd("sample"), stamp, destination, 4096).ok());
+    CHECK(guards == 2 && destination.written() == stamp.size);
+    CHECK(destination.commit().ok());
+    CHECK(get(root + "/copy") == source);
+    CHECK(files.begin_write(sd("copy"), stamp.size, ChangeOrigin::shell, destination).ok());
+    CHECK(files.copy_slice(sd("sample"), stamp, destination, 3).ok());
+    files.notify_volume_reset(ContentRoot::sd);
+    CHECK(files.copy_slice(sd("sample"), stamp, destination, 4096).code == "content_volume_changed");
+    CHECK(!destination.commit().ok());
+    CHECK(get(root + "/copy") == source && files.open_sessions() == 0);
+}
+
+void listing_visits_only_the_requested_window() {
+    const auto root = make_root();
+    ContentFiles files(root, "");
+    for (const auto* name : {"c", "a", "b"}) put(root + "/" + name, name);
+    std::string seen;
+    auto first = [&](const StampedDirectoryEntry& entry) {
+        CHECK(!entry.is_directory && entry.stamp.size == 1);
+        seen += entry.name;
+        return false;
+    };
+    size_t total = 0;
+    CHECK(files.visit_page(sd(""), 3, 1, total, first).ok());
+    CHECK(total == 3 && seen == "b");
+    CHECK(files.visit_page(sd(""), 3, 3, total, first).ok());
+    CHECK(total == 3 && seen == "b");
+    CHECK(files.visit_page(sd(""), 2, 0, total, first).code == "content_too_large");
+    CHECK(seen == "b");
+}
+
+void web_download_is_bounded_and_stops_on_replacement() {
+    using http_file::Download;
+    const auto root = make_root();
+    unsigned guards = 0;
+    ContentFiles files([&](ContentRoot, bool write, const auto& work) {
+        CHECK(!write);
+        ++guards;
+        return work(root);
+    }, {});
+    std::string source(Download::block_size, 'a');
+    source += "xyz";
+    put(root + "/source", source);
+    Download stream("/source");
+    CHECK(!stream.range(0, 1));
+    CHECK(stream.service(files) && stream.size() == source.size());
+    CHECK(!stream.range(0, 0) && !stream.range(0, Download::block_size + 1));
+    CHECK(!stream.range(UINT64_MAX, 1) && !stream.range(source.size(), 1));
+    CHECK(stream.range(0, Download::block_size) && stream.service(files));
+    CHECK(guards == 2);  // first stat and a single protected range read
+    CHECK(stream.data() == bytes(source.substr(0, Download::block_size)));
+    const auto* block = stream.data().data();
+    CHECK(stream.range(Download::block_size, 3) && stream.service(files));
+    CHECK(stream.data() == bytes("xyz") && stream.data().data() == block);
+    CHECK(stream.range(Download::block_size - 1, 3) && stream.service(files));
+    CHECK(stream.data() == bytes("axy") && guards == 4);
+    CHECK(!stream.service(files) && stream.data().empty() && guards == 4);
+    FileStamp stale;
+    CHECK(files.stat(sd("source"), stale).ok());
+    stale.mtime ^= 1;
+    auto stale_bytes = bytes("previous");
+    CHECK(files.read_range_if(sd("source"), 0, 3, stale_bytes, &stale).code == "content_changed");
+    CHECK(stale_bytes.empty());
+    CHECK(stream.range(0, 1));
+    put(root + "/source", "different");
+    CHECK(!stream.service(files) && stream.data().empty());
+    Download remount("/source");
+    CHECK(remount.service(files) && remount.range(0, 3));
+    files.notify_volume_reset(ContentRoot::sd);
+    CHECK(!remount.service(files) && remount.data().empty());
+    put(root + "/empty", "");
+    Download empty("/empty");
+    CHECK(empty.service(files) && empty.size() == 0 && !empty.range(0, 1));
+    for (const char* path : {"/", "/missing", "relative", "/../source", "/bad path"}) {
+        Download invalid(path);
+        CHECK(!invalid.service(files) && invalid.missing());
+    }
+}
+
+#ifdef SC_TEST_RENAME_FAILURES
+void failed_rename_preserves_previous_content() {
+    const auto root = make_root();
+    ContentFiles files(root, "");
+    put(root + "/original", "first");
+    auto replace = [&] { return files.write_atomic(sd("original"), bytes("second"), ChangeOrigin::shell); };
+    rename_errors = {EIO};
+    CHECK(!replace().ok() && get(root + "/original") == "first");
+    rename_errors = {EEXIST, 0, EIO};
+    CHECK(!replace().ok() && get(root + "/original") == "first");
+    CHECK(!present(root + "/.original.sc-prev"));
+    rename_errors = {EEXIST};
+    CHECK(replace().ok() && get(root + "/original") == "second");
+    CHECK(!present(root + "/.original.sc-prev"));
+    rename_errors = {EEXIST, 0, EIO, EIO};
+    CHECK(replace().code == "content_restore_failed");
+    CHECK(get(root + "/.original.sc-prev") == "second");
+    put(root + "/original", "third");
+    rename_errors = {EEXIST};
+    CHECK(replace().code == "content_recovery_pending");
+    CHECK(get(root + "/original") == "third" && get(root + "/.original.sc-prev") == "second");
+    CHECK(rename_errors.empty() && files.open_sessions() == 0);
+}
+#endif
+
+void temporary_names_require_exact_spelling_and_exclusive_creation() {
+    using namespace content_layout;
+    CHECK(temporary_name(".a.sc-tmp-1") && temporary_name(".a.b.sc-tmp-4294967295"));
+    for (const char* name : {"a.sc-tmp-1", ".sc-tmp-3", ".a.sc-tmp-", ".a.sc-tmp-0", ".a.sc-tmp-01",
+                             ".a.sc-tmp-4294967296", ".a.sc-tmp-1.txt", "a.sc-tmp-user"})
+        CHECK(!temporary_name(name));
+    CHECK(replaced_folder(".trash-a-b-999").value_or("") == "a-b");
+    for (const char* name : {".trash-user", ".trash-a-0", ".trash-A-1", ".trash-a-1000", ".trash-a-2.bak"})
+        CHECK(!replaced_folder(name));
+    const auto root = make_root();
+    ContentFiles files(root, "");
+    put(root + "/.a.sc-tmp-1", "other");
+    ContentWriteSession session;
+    CHECK(files.begin_write(sd("a"), 1, ChangeOrigin::shell, session).ok());
+    CHECK(files.remove(sd(".a.sc-tmp-2"), ChangeOrigin::sweeper).code == "content_busy");
+    CHECK(session.append(reinterpret_cast<const uint8_t*>("x"), 1).ok());
+    CHECK(session.commit().ok());
+    CHECK(get(root + "/a") == "x" && get(root + "/.a.sc-tmp-1") == "other");
 }
 
 void interrupted_session_publishes_nothing() {
@@ -332,7 +530,175 @@ void conditional_write_checks_source_and_dependencies() {
     const std::vector<ContentWriteExpectation> absent{{source, &next}, {override_path, nullptr}};
     CHECK(files.write_atomic_if(override_path, next, ChangeOrigin::llm, absent).ok());
     CHECK(files.write_atomic_if(override_path, original, ChangeOrigin::llm, absent).code == "edit_conflict");
+    const auto journal = bytes("oldcandidate");
+    CHECK(files.write_atomic_if(source, journal.data(), 3, ChangeOrigin::llm, {{source, &journal, 4}}).code == "edit_conflict");
+    CHECK(files.write_atomic_if(source, journal.data(), 3, ChangeOrigin::llm,
+                                {{source, &journal, SIZE_MAX}}).code == "edit_conflict");
+    CHECK(files.write_atomic_if(source, journal.data(), 3, ChangeOrigin::llm, {{source, &journal, 3}}).ok());
+    CHECK(get(root + "/" + source.relative) == "old");
+    const auto empty = bytes("");
+    CHECK(files.write_atomic_if(source, empty, ChangeOrigin::llm, {{source, nullptr}}).code == "edit_conflict");
+    CHECK(files.write_atomic(source, empty, ChangeOrigin::editor).ok());
+    CHECK(files.write_atomic_if(source, next, ChangeOrigin::llm, {{source, &journal, journal.size()}}).ok());
     CHECK(temporaries_in(root + "/data/screens/src/cnc") == 0);
+}
+
+void streamed_publication_checks_same_size_edits_and_card_changes() {
+    const auto root = make_root();
+    ContentFiles files(root, "");
+    const auto source = sd("source.yaml");
+    const auto pack = sd("result.scpk");
+    auto content = bytes(std::string(8193, 'a'));
+    CHECK(files.write_atomic(source, content, ChangeOrigin::editor).ok());
+    ContentDigest expected{files.generation(ContentRoot::sd), content.size(), {}};
+    CHECK(mbedtls_sha256(content.data(), content.size(), expected.sha256.data(), 0) == 0);
+    const std::vector<ContentWriteExpectation> guard{{source, nullptr, 0, expected}};
+    CHECK(files.write_atomic_if(pack, bytes("first"), ChangeOrigin::compiler, guard).ok());
+    content.back() = 'b';
+    CHECK(files.write_atomic(source, content, ChangeOrigin::editor).ok());
+    CHECK(files.write_atomic_if(pack, bytes("second"), ChangeOrigin::compiler, guard).code == "edit_conflict");
+    content.back() = 'a';
+    CHECK(files.write_atomic(source, content, ChangeOrigin::editor).ok());
+    CHECK(files.write_atomic_if(pack, bytes("third"), ChangeOrigin::compiler,
+                                {{source, &content, 0, expected}}).code == "edit_conflict");
+    files.notify_volume_reset(ContentRoot::sd);
+    CHECK(files.write_atomic_if(pack, bytes("fourth"), ChangeOrigin::compiler, guard).code == "content_volume_changed");
+    CHECK(get(root + "/result.scpk") == "first");
+    CHECK(temporaries_in(root) == 0);
+}
+
+void preferences_follow_the_original_tool() {
+    ProbePreferences prefs;
+    CHECK(!prefs.next(1));
+    prefs.select("mill/tool1");
+    auto first=prefs.next(1);
+    CHECK(first&&first==prefs.selected());
+    if(!first)return;
+    first->loaded=true;
+    first->due=601;
+    first->values["p_z_plate"]=smoothie_control::JsonValue::Object{{"reads",3}};
+    prefs.select("mill/tool2");
+    auto second=prefs.next(600);
+    CHECK(second&&second!=first&&second->values.empty());
+    if(!second)return;
+    second->loaded=true;
+    CHECK(!prefs.next(600));
+    CHECK(prefs.next(601)==first);
+    first->busy=true;first->due=0;
+    prefs.select("mill/tool1");
+    CHECK(prefs.selected()==first&&!prefs.next(602));
+    first->busy=false;first->retry=true;
+    prefs.select("");
+    CHECK(!prefs.next(603));
+    for(unsigned i=0;i<7;i++){
+        prefs.select("pending"+std::to_string(i));
+        CHECK(prefs.accepts_edit());
+        prefs.selected()->loaded=true;prefs.selected()->retry=true;
+    }
+    prefs.select("overflow");
+    CHECK(!prefs.accepts_edit());
+    prefs.select("mill/tool1");
+    CHECK(prefs.accepts_edit()&&prefs.selected()==first&&first->values.count("p_z_plate")==1);
+    first->retry=false;first->due=604;
+    CHECK(prefs.next(604)==first);
+}
+
+void history_preserves_foreign_or_damaged_files() {
+    const auto root=make_root();
+    ContentFiles files(root,"");
+    const std::string owner(64,'a');
+    const auto path=root+"/probe-"+owner.substr(0,24)+".bin";
+    auto digest=[](const uint8_t* data,size_t n){
+        uint8_t hash[32]{};
+        CHECK(mbedtls_sha256(data,n,hash,0)==0);
+        std::string result;
+        for(auto byte:hash){
+            result+="0123456789abcdef"[byte>>4];
+            result+="0123456789abcdef"[byte&15];
+        }
+        return result;
+    };
+    ProbeCardArchive first,second,collision,corrupt;
+    ProbeCardArchive::Rows rows{{"hole_centre","mill",1,1,1,1,2,1,1,44,"Measured",4.,5.}};
+    CHECK(first.update(files,owner,{},digest).ok&&!present(path));
+    CHECK(first.update(files,owner,rows,digest).ok);
+    auto restored=second.update(files,owner,{},digest);
+    CHECK(restored.ok&&restored.value==smoothie_control::probe_archive::projection(rows));
+    const auto saved=get(path);
+    CHECK(!collision.update(files,owner.substr(0,63)+"b",rows,digest).ok&&get(path)==saved);
+    CHECK(!first.update(files,owner.substr(0,63)+"b",rows,digest).ok&&get(path)==saved);
+    CHECK(!first.update(files,"../other",rows,digest).ok&&get(path)==saved);
+    rows.front().report="Offsets verified";
+    CHECK(second.update(files,owner,rows,digest).ok);
+    auto changed=get(path);
+    CHECK(changed!=saved&&!first.update(files,owner,rows,digest).ok&&get(path)==changed);
+    if(changed.empty())return;
+    changed.back()^=1;
+    put(path,changed);
+    CHECK(!corrupt.update(files,owner,rows,digest).ok&&get(path)==changed);
+    files.notify_volume_reset(ContentRoot::sd);
+    CHECK(!second.update(files,owner,rows,digest).ok&&get(path)==changed);
+}
+
+void card_saves_retry_only_the_document_they_loaded() {
+    const auto root = make_root();
+    ContentFiles files(root, "");
+    CardSettings card;
+    Recorder recorder;
+    recorder.root = root;
+    recorder.attach(files);
+    CHECK(card.save(files, "display.brightness: 75").ok());
+    CHECK(card.save(files, "display.brightness: 75").ok());
+    CHECK(recorder.events.size() == 1);  // An unchanged save emits no write.
+    CHECK(card.save(files, std::string(SettingsStore::max_file_bytes + 1, 'x')).code == "content_too_large");
+    CHECK(card.save(files, "display.brightness: 76").ok());
+    put(root + "/config.yaml", "display.brightness: 77");
+    const auto conflict = card.save(files, "display.brightness: 78");
+    CHECK(conflict.code == "edit_conflict" && !CardSettings::retryable(conflict));
+    CHECK(card.save(files, "display.brightness: 76").code == "edit_conflict");
+    CHECK(get(root + "/config.yaml") == "display.brightness: 77");
+    CHECK(recorder.events.size() == 2);
+    files.notify_volume_reset(ContentRoot::sd);
+    CHECK(card.save(files, "display.brightness: 80").code == "content_volume_changed");
+    CHECK(CardSettings::retryable(Status::failure("content_io_error", "temporary")));
+    CHECK(temporaries_in(root) == 0);
+
+    const auto fallback_root = make_root();
+    ContentFiles other(fallback_root, "");
+    put(fallback_root + "/config.yaml.tmp", "saved");
+    CardSettings recovery;
+    CHECK(recovery.save(other, "new").code == "edit_conflict");
+    recovery.remember(bytes("saved"), true, other.generation(ContentRoot::sd));
+    put(fallback_root + "/config.yaml.tmp", "later");
+    CHECK(recovery.save(other, "new").code == "edit_conflict");
+    CHECK(!present(fallback_root + "/config.yaml"));
+    recovery.remember(bytes("later"), true, other.generation(ContentRoot::sd));
+    CHECK(recovery.save(other, "new").ok());
+    CHECK(get(fallback_root + "/config.yaml") == "new");
+    CHECK(get(fallback_root + "/config.yaml.tmp") == "later");
+}
+
+void active_interface_revisions_track_shared_edits_and_swaps() {
+    InterfaceChanges changes;
+    changes.select(ContentRoot::sd, "laser");
+    const auto image = changes.assets();
+    const auto screen = changes.destinations();
+    changes.note({sd("jobs/example.gcode")});
+    changes.note({sd("data/screens/compiled/round-360/laser/home.scpk")});
+    changes.note({sd("data/screens/src/laser2/other.png")});
+    changes.note({{ContentRoot::flash, "data/screens/src/laser/home.yaml"}});
+    CHECK(changes.assets() == image && changes.destinations() == screen);
+    changes.note({sd("DATA/SCREENS/SRC/LASER/home.YML")});
+    CHECK(changes.assets() == image && changes.destinations() == screen + 1);
+    changes.note({sd("data/screens/src/shared/icons/fan.png"), ChangeKind::removed});
+    CHECK(changes.assets() == image + 1 && changes.destinations() == screen + 1);
+    changes.note({sd("data/screens/src/laser"), ChangeKind::renamed_from});
+    CHECK(changes.assets() == image + 2 && changes.destinations() == screen + 2);
+    changes.note({sd(""), ChangeKind::volume_reset});
+    CHECK(changes.assets() == image + 3 && changes.destinations() == screen + 3);
+    changes.select(ContentRoot::builtin, "demo");
+    changes.note({sd("data"), ChangeKind::directory_removed});
+    CHECK(changes.assets() == image + 4 && changes.destinations() == screen + 4);
 }
 
 void layout_helpers() {
@@ -350,6 +716,14 @@ void layout_helpers() {
 
 int main() {
     write_atomic_emits_one_written_event_after_rename();
+    scans_are_bounded_and_stop_on_change();
+    copy_slices_share_one_guard_and_reject_remounts();
+    listing_visits_only_the_requested_window();
+    web_download_is_bounded_and_stops_on_replacement();
+#ifdef SC_TEST_RENAME_FAILURES
+    failed_rename_preserves_previous_content();
+#endif
+    temporary_names_require_exact_spelling_and_exclusive_creation();
     interrupted_session_publishes_nothing();
     failed_write_emits_no_event();
     rename_emits_from_and_to();
@@ -360,6 +734,11 @@ int main() {
     source_write_removes_packs_before_publish();
     rename_of_source_directory_removes_pack_directories();
     conditional_write_checks_source_and_dependencies();
+    streamed_publication_checks_same_size_edits_and_card_changes();
+    preferences_follow_the_original_tool();
+    history_preserves_foreign_or_damaged_files();
+    card_saves_retry_only_the_document_they_loaded();
+    active_interface_revisions_track_shared_edits_and_swaps();
     layout_helpers();
     if (failures) {
         std::cerr << failures << " content-files check(s) failed\n";

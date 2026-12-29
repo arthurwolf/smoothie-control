@@ -2,6 +2,8 @@
 
 This guide turns both conversations into design decisions for Smoothie Control. See the [source inventory and findings](small-screen-ui-sources.md) and the [full Deep Research report](deep-research-report.md). Apply the [project screen rules](../screen-design-rules.md) when authoring. Treat framework ideas below as proposals.
 
+Later user review decisions are maintained in the authoritative screen rules and [operator recording guidance](../operator-recording-guidance.md). Apply the R40 typed pending-icon, actionable uncertainty and embedded viewport requirements across all applicable layouts; distinguish those approved design decisions from research suggestions and unverified implementation.
+
 ## Purpose, architecture and screen composition
 
 - Define the operator, task, starting conditions, success and cost of a mistake before choosing screens. Use the operator's vocabulary and mental model for labels and categories. Give each screen one primary job, a clear title or context cue, the information needed to decide and the controls needed to finish.

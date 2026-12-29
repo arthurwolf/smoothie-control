@@ -9,7 +9,7 @@ export function bind_pointer(input:{surface:HTMLElement;frame:()=>RenderFrame|un
  const list_item=(target:Element|null):{node_id:string;item_key:string}|undefined=>{const option=target?.closest<HTMLElement>('[data-item-key]');const node=option?.closest<HTMLElement>('[data-node-id]');return option&&node&&surface.contains(node)&&option.dataset.itemKey!==undefined&&node.dataset.nodeId?{node_id:node.dataset.nodeId,item_key:option.dataset.itemKey}:undefined;};
  // File columns dispatch on stable-key selection. A subsequent Activate could
  // otherwise reach the newly revealed confirmation or a previous row.
- const file_column=(id:string):boolean=>id==='file_play'||id==='file_more'||id==='file_size'||id==='file_select'||id==='controller_files';
+ const file_column=(id:string):boolean=>id==='file_play'||id==='file_more'||id==='file_size'||id==='file_select'||id==='controller_files'||id==='local_programs_entries'||id==='mounted_programs_entries';
  // Canvas and interactive svg surfaces own touch drags (press/drag/release events), so those never become list scrolling.
  const owns_drag=(node_id:string):boolean=>{const node=input.frame()?.nodes.find(candidate=>candidate.id===node_id);return node!==undefined&&(node.kind==='canvas'||node.kind==='svg')&&is_interactive(node);};
  const cancel=(id:number,state:PointerState):void=>{input.emit({kind:'pointer_cancel',id,x:state.x,y:state.y,source:state.source,timestamp:input.now_ms(),repeat:false});active.delete(id);try{if(surface.hasPointerCapture(id))surface.releasePointerCapture(id);}catch{}};
@@ -24,13 +24,16 @@ export function bind_pointer(input:{surface:HTMLElement;frame:()=>RenderFrame|un
  const handle=(event:PointerEvent):void=>{
   const point=coordinates(event);const state=active.get(event.pointerId);
   if(event.type==='pointerdown'){
-   if(!input.frame()||active.size>=16||event.pointerType==='mouse'&&event.button!==0||event.pointerType==='touch'&&native_editor(event.target))return;surface.focus({preventScroll:true});const source=event.pointerType==='touch'?'touch':'pointer';
+   // Overlay buttons own their click. Capturing the pointer on the surface would retarget it.
+   if(event.target instanceof Element && event.target.closest('.entry-screen'))return;
+   const panel_field=event.target instanceof HTMLInputElement && event.target.dataset.nodeId!==undefined && event.target.type!=='number';
+   if(!input.frame()||active.size>=16||event.pointerType==='mouse'&&event.button!==0||event.pointerType==='touch'&&!panel_field&&native_editor(event.target))return;surface.focus({preventScroll:true});const source=event.pointerType==='touch'?'touch':'pointer';
    const pressed_node=input.frame()?.nodes.find(node=>node.id===(event.target instanceof Element?event.target.closest<HTMLElement>('[data-node-id]')?.dataset.nodeId:undefined));const button_bounds=pressed_node?.kind==='button'?{...pressed_node.bounds}:undefined;
    const accepted=input.emit({kind:'pointer_down',id:event.pointerId,...point,source,timestamp:input.now_ms(),repeat:false});if(!accepted.ok)return;
    const node_id=event.target instanceof Element?event.target.closest<HTMLElement>('[data-node-id]')?.dataset.nodeId:undefined;
-   const pointer_state:PointerState={generation:identity(),source,...point,native_edit:event.target instanceof HTMLInputElement,down_x:point.x,down_y:point.y,scrolling:false,...(button_bounds?{button_bounds}:{}),...(node_id?{node_id}:{}),...(list_item(event.target instanceof Element?event.target:null)?{list_item:list_item(event.target instanceof Element?event.target:null)}:{})};
+   const pointer_state:PointerState={generation:identity(),source,...point,native_edit:!panel_field && event.target instanceof HTMLInputElement,down_x:point.x,down_y:point.y,scrolling:false,...(button_bounds?{button_bounds}:{}),...(node_id?{node_id}:{}),...(list_item(event.target instanceof Element?event.target:null)?{list_item:list_item(event.target instanceof Element?event.target:null)}:{})};
    active.set(event.pointerId,pointer_state);
-   try{surface.setPointerCapture(event.pointerId);}catch{}if(!(event.target instanceof HTMLInputElement))event.preventDefault();return;
+   try{surface.setPointerCapture(event.pointerId);}catch{}if(panel_field||!(event.target instanceof HTMLInputElement))event.preventDefault();return;
   }
   if(!state)return;const previous={x:state.x,y:state.y};state.x=point.x;state.y=point.y;
   if(state.generation!==identity()||event.type==='pointercancel'||event.type==='lostpointercapture'){cancel(event.pointerId,state);return;}

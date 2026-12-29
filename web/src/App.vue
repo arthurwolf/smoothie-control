@@ -2,7 +2,7 @@
  <main class="host-shell" :class="{'is-embed':embed!==undefined,'reduce-motion':reduced_motion}" :data-theme="shell.snapshot?.settings.theme ?? 'material-dark'">
   <header v-if="!embed" class="host-header">
    <a class="brand" :href="shell.application ? '#workspace' : undefined" :aria-label="shell.application ? 'Smoothie Control workspace' : undefined"><span class="brand-symbol" aria-hidden="true"><IconLayersIntersect :size="23"/></span><span>Smoothie<span class="brand-secondary">Control</span></span></a>
-   <div v-if="shell.application" class="header-actions"><button class="connection-status" aria-controls="platform-setup" @click="open_connection"><span class="status-dot"/>{{ shell.snapshot?.machine?.connection_state ?? 'Disconnected' }} · Connection</button><button :disabled="shell.snapshot?.phase==='importing'" class="quiet-button" @click="load_demo"><IconPlayerPlay :size="16"/>Printer demo</button><button class="setup-toggle" :aria-expanded="setup_open" aria-controls="platform-setup" @click="setup_open=!setup_open"><IconSettings :size="18"/>Setup</button></div>
+   <div v-if="shell.application" class="header-actions"><button class="connection-status" aria-controls="platform-setup" :aria-expanded="setup_open" @click="open_connection"><span class="status-dot"/>{{ connection_label }}</button><button :disabled="shell.snapshot?.phase==='importing'" class="quiet-button" @click="load_demo"><IconPlayerPlay :size="16" aria-hidden="true"/><span>Printer demo</span></button><button class="setup-toggle" aria-label="Setup" :aria-expanded="setup_open" aria-controls="platform-setup" @click="setup_open=!setup_open"><IconSettings :size="18"/>Setup</button></div>
   </header>
   <section v-if="shell.application && !embed" class="preview-toolbar" aria-label="Preview controls">
    <div class="display-control"><IconCircle v-if="display.shape==='round'" :size="19"/><IconSquare v-else :size="19"/><label for="display-preset" class="sr-only">Display size</label><select id="display-preset" v-model="display_id"><optgroup v-for="group in groups" :key="group" :label="group"><option v-for="preset in DISPLAY_PRESETS.filter(item=>item.group===group)" :key="preset.id" :value="preset.id">{{ preset.label }} · {{ preset.width }} × {{ preset.height }}</option></optgroup></select></div>
@@ -20,7 +20,7 @@
   </section>
   <div v-if="embed && !embed.allow_control" class="access-mode" role="status">{{ embed.allow_console ? 'Panel controls disabled · console enabled' : 'Read only · host lock' }}</div>
   <div class="workspace-feedback">
-   <p v-if="shell.error || current_error" role="alert" class="notice error">{{ shell.error ?? current_error?.message }}
+   <p v-if="shell.error || shell.current_error" role="alert" class="notice error">{{ shell.error ?? shell.current_error?.message }}
     <button class="icon-button" aria-label="Dismiss message" @click="dismiss_error"><IconX :size="16"/></button>
    </p>
   <p v-if="shell.message" role="status" class="notice">{{ shell.message }}</p>
@@ -29,7 +29,7 @@
   </div>
   <div v-if="shell.application" id="workspace" class="host-workspace" :class="{'setup-is-open':setup_open}">
    <DisplayStage :display="display" :fit="fit" :show-floats="show_floats && display.shape==='round'" @load-demo="load_demo"/>
-   <aside v-show="setup_open" id="platform-setup" tabindex="-1" ref="setup_panel" class="host-tools" data-panel-keyboard="local" aria-label="Platform setup"><div class="inspector-heading"><div><h2>Platform setup</h2><p>Connection, packages and preferences</p></div><button class="icon-button" aria-label="Close setup" @click="close_setup"><IconX :size="19"/></button></div><ConnectionSetup/><PackagePicker/><AppearanceSettings/><template v-if="setup_was_opened"><GestureSettings @opened="setup_open=false"/><FavoriteSettings @opened="setup_open=false"/></template><DiagnosticsView/></aside>
+   <aside v-show="setup_open" id="platform-setup" tabindex="-1" ref="setup_panel" class="host-tools" data-panel-keyboard="local" aria-label="Platform setup"><div class="inspector-heading"><div><h2>Platform setup</h2><p>Connection, packages and preferences</p></div><button class="icon-button" aria-label="Close setup" @click="close_setup"><IconX :size="19"/></button></div><ConnectionSetup @connected="setup_open && close_setup()"/><PackagePicker/><AppearanceSettings/><template v-if="setup_was_opened"><GestureSettings @opened="setup_open=false"/><FavoriteSettings @opened="setup_open=false"/></template><DiagnosticsView/></aside>
    <ControlsCard v-if="!embed"/>
   </div>
   <InterfaceGraph v-if="shell.application && !embed"/>
@@ -105,6 +105,14 @@ function reveal_setup():void {
  panel.focus({preventScroll:true});
  panel.scrollIntoView({block:'start'});
 }
+const connection_label=computed(()=>{
+ const state=shell.snapshot?.machine?.connection_state;
+ if(!state || state==='disconnected')return 'Connect · Disconnected';
+ if(state==='error')return 'Connection failed · Setup';
+ if(state==='connecting')return 'Connecting…';
+ if(state==='closing')return 'Disconnecting…';
+ return 'Connected · Setup';
+});
 /** The connection shortcut always targets the first section of setup. */
 function open_connection():void {
  if(setup_open.value)reveal_setup();
@@ -117,16 +125,14 @@ watch(setup_open,async open=>{
  await nextTick();
  if(setup_open.value)reveal_setup();
 });
-const ignored_error=shallowRef<unknown>();
-const current_error=computed(()=>shell.snapshot?.error===ignored_error.value?undefined:shell.snapshot?.error);
 /** Remove only this notification. Machine state and the diagnostic log are unaffected. */
 function dismiss_error():void {
- ignored_error.value=shell.snapshot?.error;
+ shell.ignored_error=shell.snapshot?.error;
  shell.error=undefined;
 }
 watch(()=>shell.snapshot,(snapshot,previous)=>{
  if(previous && snapshot?.phase==='ready' && snapshot.runtime.screen_instance_id!==previous.runtime.screen_instance_id
-    && snapshot.error===previous.error)ignored_error.value=previous.error;
+    && snapshot.error===previous.error)shell.ignored_error=previous.error;
 });
 const construction_error=ref<string>();
 /** Start a fresh browser session after application construction fails. */

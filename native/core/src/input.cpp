@@ -51,13 +51,19 @@ PointerRoute local(const RenderNode& n,double x,double y,double last_x,double la
 std::size_t scalar_count(const std::string& text){std::size_t n=0;for(auto c:text)if((static_cast<unsigned char>(c)&0xc0)!=0x80)n++;return n;}
 }
 std::optional<std::string> move_focus(const std::vector<std::string>& order,const std::optional<std::string>& focus,int delta){if(order.empty())return {};auto i=focus?std::find(order.begin(),order.end(),*focus):order.end();int n=int(order.size()),at=i==order.end()?(delta>0?-1:0):int(i-order.begin());return order[std::size_t((at+delta+n)%n)];}
-std::optional<std::string> spatial_target(const std::vector<RenderNode>& nodes,const std::vector<std::string>& order,const std::optional<std::string>& focus,InputEvent::Direction direction){
+static std::optional<std::string> scroll_parent(const std::string& id,const NodeDefinitions& defs,const std::map<std::string,std::string>& parents){auto at=parents.find(id);for(std::size_t depth=0;at!=parents.end()&&depth<=defs.size();depth++){auto def=defs.find(at->second);if(def!=defs.end()&&def->second->layout.overflow==LayoutDefinition::Overflow::scroll)return at->second;at=parents.find(at->second);}return std::nullopt;}
+std::optional<std::string> spatial_target(const std::vector<RenderNode>& nodes,const std::vector<std::string>& order,const std::optional<std::string>& focus,InputEvent::Direction direction,const NodeDefinitions& defs){
  using D=InputEvent::Direction;std::map<std::string,const RenderNode*> by_id;for(const auto& n:nodes)by_id[n.id]=&n;
  const RenderNode* from=nullptr;if(focus){auto found=by_id.find(*focus);if(found!=by_id.end())from=found->second;}
  const bool forward=direction==D::down||direction==D::right;
  if(!from){if(order.empty())return {};return forward?order.front():order.back();}
  const double fx=from->bounds.x+from->bounds.width/2,fy=from->bounds.y+from->bounds.height/2;std::optional<std::string> best;double best_score=0;
  const bool vertical=direction==D::up||direction==D::down;
+ // Scrolled rows can lie geometrically behind a fixed footer. Traverse
+ // aligned rows in the current scroll window before leaving that window.
+ const auto parents=vertical?parent_map(defs):std::map<std::string,std::string>{};
+ const auto holder=vertical?scroll_parent(from->id,defs,parents):std::nullopt;
+ bool best_in_window=false;
  const auto cross_start=[vertical](const Rect& r){return vertical?r.x:r.y;};
  const auto cross_end=[vertical](const Rect& r){return vertical?r.x+r.width:r.y+r.height;};
  for(const auto& id:order){
@@ -72,7 +78,11 @@ std::optional<std::string> spatial_target(const std::vector<RenderNode>& nodes,c
                      std::max(cross_start(from->bounds),cross_start(n.bounds))>1.0/64;
   const double diagonal_penalty=aligned?1.0:1.3;
   const double score=(primary+2*std::abs(vertical?cx-fx:cy-fy))*diagonal_penalty;
-  if(!best||score<best_score){best=id;best_score=score;}}
+  const bool in_window=aligned&&holder&&scroll_parent(id,defs,parents)==holder;
+  if(!best||(in_window!=best_in_window?in_window:score<best_score)){
+   best=id;best_score=score;best_in_window=in_window;
+  }
+ }
  return best;}
 std::vector<std::string> focus_order(const RenderFrame& frame,const NodeDefinitions& defs){return focus_order(frame.nodes,defs);}
 std::vector<std::string> focus_order(const std::vector<RenderNode>& nodes,const NodeDefinitions& defs){struct Item{std::string id;double order;std::size_t source;};std::vector<Item> items;ScrolledOutCheck scrolled_out{nodes,defs,{},{}};for(std::size_t index=0;index<nodes.size();index++){const auto& n=nodes[index];if(!n.interaction.enabled||!interactive(n)||!scrolled_out.focusable(n))continue;auto d=defs.find(n.id);
@@ -103,6 +113,19 @@ void ScrollIndex::build(const std::vector<RenderNode>& nodes,std::size_t count,c
    if(auto item=find(nodes,child.id))entries[std::size_t(item-entries.data())].parent=parent->node;
   }
  }
+}
+// A transient change also invalidates the tap, even if a later frame restores the button.
+bool press_target_changed(const InputState& input,const RenderFrame& previous,const RenderFrame& next){
+ if(!input.capture||input.capture->surface)return false;
+ const auto& id=input.capture->node_id;
+ const auto* old=find_node(previous,id);
+ const auto* now=find_node(next,id);
+ if(!old||!now||!now->interaction.enabled||old->kind!=now->kind)return true;
+ const auto changed=[](const Rect& a,const Rect& b){
+  return a.x!=b.x||a.y!=b.y||a.width!=b.width||a.height!=b.height;
+ };
+ return changed(old->bounds,now->bounds)||changed(old->clip,now->clip)||
+        (now->kind==PrimitiveKind::button&&(old->text!=now->text||old->a11y.label!=now->a11y.label));
 }
 RoutedInput route_input(const InputEvent& e,const InputState& original,const RenderFrame& frame,const NodeDefinitions& defs,U32 instance,const ScrollMetricsMap* metrics,const std::map<std::string,ScrollOffset>& offsets,const std::vector<std::string>* retained_order,const ScrollIndex* scroll_index){
  RoutedInput r;r.state=original;
@@ -136,7 +159,16 @@ auto scroll_reading=[&](int direction){
  r.scroll=RoutedInput::Scroll{node->id,0,next-current};
  return true;
 };
-switch(e.kind){case K::pointer_down:if(!r.state.capture){auto n=hit(frame,e.x,e.y);if(n){r.state.capture=InputState::Capture{e.id,n->id,instance,e.timestamp,std::nullopt};r.state.pressed_id=n->id;r.state.focus_id=n->id;if(is_surface(n)){auto p=local(*n,e.x,e.y,snap(e.x-n->bounds.x),snap(e.y-n->bounds.y),PointerRoute::Phase::press,true);r.state.capture->surface=InputState::Surface{p.x,p.y,p.x,p.y,false};r.pointer=p;}}}break;case K::pointer_move:if(r.state.capture&&r.state.capture->id==e.id){auto node=r.state.capture->surface?find_node(frame,r.state.capture->node_id):nullptr;if(r.state.capture->surface&&is_surface(node)){auto& surface=*r.state.capture->surface;auto p=local(*node,e.x,e.y,surface.last_x,surface.last_y,PointerRoute::Phase::drag,true);bool moved=surface.moved||std::abs(p.x-surface.start_x)>drag_threshold||std::abs(p.y-surface.start_y)>drag_threshold;surface.last_x=p.x;surface.last_y=p.y;surface.moved=moved;r.state.pressed_id=node->id;r.pointer=p;}else{auto n=hit(frame,e.x,e.y);if(n&&n->id==r.state.capture->node_id)r.state.pressed_id=n->id;else r.state.pressed_id.reset();}}break;case K::pointer_up:if(r.state.capture&&r.state.capture->id==e.id){auto n=hit(frame,e.x,e.y);auto node=r.state.capture->surface?find_node(frame,r.state.capture->node_id):nullptr;bool moved=r.state.capture->surface&&r.state.capture->surface->moved;if(r.state.capture->surface&&is_surface(node)){
+if(r.state.capture&&!r.state.capture->surface){
+ const auto& press=*r.state.capture;
+ const bool drag=(e.kind==K::pointer_move||e.kind==K::pointer_up)&&press.id==e.id&&
+                 std::hypot(e.x-press.down_x,e.y-press.down_y)>drag_threshold;
+ if(drag||e.kind==K::scroll){
+  r.state.capture.reset();
+  r.state.pressed_id.reset();
+ }
+}
+switch(e.kind){case K::pointer_down:if(!r.state.capture){auto n=hit(frame,e.x,e.y);if(n){r.state.capture=InputState::Capture{e.id,n->id,instance,e.timestamp,std::nullopt,e.x,e.y};r.state.pressed_id=n->id;r.state.focus_id=n->id;if(is_surface(n)){auto p=local(*n,e.x,e.y,snap(e.x-n->bounds.x),snap(e.y-n->bounds.y),PointerRoute::Phase::press,true);r.state.capture->surface=InputState::Surface{p.x,p.y,p.x,p.y,false};r.pointer=p;}}}break;case K::pointer_move:if(r.state.capture&&r.state.capture->id==e.id){auto node=r.state.capture->surface?find_node(frame,r.state.capture->node_id):nullptr;if(r.state.capture->surface&&is_surface(node)){auto& surface=*r.state.capture->surface;auto p=local(*node,e.x,e.y,surface.last_x,surface.last_y,PointerRoute::Phase::drag,true);bool moved=surface.moved||std::abs(p.x-surface.start_x)>drag_threshold||std::abs(p.y-surface.start_y)>drag_threshold;surface.last_x=p.x;surface.last_y=p.y;surface.moved=moved;r.state.pressed_id=node->id;r.pointer=p;}else{auto n=hit(frame,e.x,e.y);if(n&&n->id==r.state.capture->node_id)r.state.pressed_id=n->id;else r.state.pressed_id.reset();}}break;case K::pointer_up:if(r.state.capture&&r.state.capture->id==e.id){auto n=hit(frame,e.x,e.y);auto node=r.state.capture->surface?find_node(frame,r.state.capture->node_id):nullptr;bool moved=r.state.capture->surface&&r.state.capture->surface->moved;if(r.state.capture->surface&&is_surface(node)){
  const auto& surface=*r.state.capture->surface;
  r.pointer=local(*node,e.x,e.y,surface.last_x,surface.last_y,PointerRoute::Phase::release,false);
  moved=moved||std::abs(r.pointer->x-surface.start_x)>drag_threshold||
@@ -166,7 +198,7 @@ switch(e.kind){case K::pointer_down:if(!r.state.capture){auto n=hit(frame,e.x,e.
   }
   break;
  }
- case K::focus:if(std::find(order.begin(),order.end(),e.node_id)!=order.end()){r.state.focus_id=e.node_id;r.explicit_focus=true;}break;case K::focus_move:{if((e.direction==InputEvent::Direction::up||e.direction==InputEvent::Direction::down)&&(scroll_reading(e.direction==InputEvent::Direction::up?-1:1)||step_list_selection(e.direction==InputEvent::Direction::up?-1:1,focus,frame,defs,r)))break;auto target=spatial_target(frame.nodes,order,focus,e.direction);if(target)r.state.focus_id=target;break;}case K::focus_next:if(!scroll_reading(1)&&!step_list_selection(1,focus,frame,defs,r))r.state.focus_id=move(order,focus,1);break;case K::focus_previous:if(!scroll_reading(-1)&&!step_list_selection(-1,focus,frame,defs,r))r.state.focus_id=move(order,focus,-1);break;case K::activate:if(!e.repeat)r.activate_id=action_focus;break;case K::back:r.back=true;break;case K::adjust:if(focus){auto kind=defs.at(*focus)->kind;if(kind==PrimitiveKind::number_input||kind==PrimitiveKind::toggle||kind==PrimitiveKind::list)r.adjust=std::make_pair(*focus,e.delta);else if(kind==PrimitiveKind::canvas||kind==PrimitiveKind::svg)r.surface_adjust=std::make_pair(*focus,e.delta);}break;case K::key:if(e.pressed){if(!e.repeat&&action_focus&&(e.key=="Enter"||(e.key==" "&&defs.at(*focus)->kind!=PrimitiveKind::text_input&&defs.at(*focus)->kind!=PrimitiveKind::number_input))){r.activate_id=action_focus;r.submit=e.key=="Enter";}else if(e.key=="Escape")r.back=true;else if(e.key=="Tab"){bool reverse=std::find(e.modifiers.begin(),e.modifiers.end(),"shift")!=e.modifiers.end();r.state.focus_id=move(order,focus,reverse?-1:1);}else if(e.key=="ArrowDown"||e.key=="ArrowUp"){int direction=e.key=="ArrowDown"?1:-1;if(!scroll_reading(direction)&&!step_list_selection(direction,focus,frame,defs,r)){bool reverse=direction<0||std::find(e.modifiers.begin(),e.modifiers.end(),"shift")!=e.modifiers.end();r.state.focus_id=move(order,focus,reverse?-1:1);}}else if(e.key=="ArrowRight"||e.key=="ArrowLeft"){bool reverse=e.key=="ArrowLeft"||std::find(e.modifiers.begin(),e.modifiers.end(),"shift")!=e.modifiers.end();r.state.focus_id=move(order,focus,reverse?-1:1);}else if(e.key=="Backspace"&&focus)r.text=std::make_pair(*focus,e);}break;case K::text:case K::composition_start:case K::composition_update:case K::composition_end:if(focus)r.text=std::make_pair(*focus,e);break;case K::joystick:{const int direction=joystick_direction;if(direction&&direction!=r.state.joystick_direction&&!scroll_reading(direction<0?-1:1)&&!step_list_selection(direction<0?-1:1,focus,frame,defs,r))r.state.focus_id=move(order,focus,direction);if(e.pressed&&!r.state.joystick_pressed&&!e.repeat)r.activate_id=focus;r.state.joystick_direction=direction;r.state.joystick_pressed=e.pressed;break;}}return r;}
+ case K::focus:if(std::find(order.begin(),order.end(),e.node_id)!=order.end()){r.state.focus_id=e.node_id;r.explicit_focus=true;}break;case K::focus_move:{if((e.direction==InputEvent::Direction::up||e.direction==InputEvent::Direction::down)&&(scroll_reading(e.direction==InputEvent::Direction::up?-1:1)||step_list_selection(e.direction==InputEvent::Direction::up?-1:1,focus,frame,defs,r)))break;auto target=spatial_target(frame.nodes,order,focus,e.direction,defs);if(target)r.state.focus_id=target;break;}case K::focus_next:if(!scroll_reading(1)&&!step_list_selection(1,focus,frame,defs,r))r.state.focus_id=move(order,focus,1);break;case K::focus_previous:if(!scroll_reading(-1)&&!step_list_selection(-1,focus,frame,defs,r))r.state.focus_id=move(order,focus,-1);break;case K::activate:if(!e.repeat)r.activate_id=action_focus;break;case K::back:r.back=true;break;case K::adjust:if(focus){auto kind=defs.at(*focus)->kind;if(kind==PrimitiveKind::number_input||kind==PrimitiveKind::toggle||kind==PrimitiveKind::list)r.adjust=std::make_pair(*focus,e.delta);else if(kind==PrimitiveKind::canvas||kind==PrimitiveKind::svg)r.surface_adjust=std::make_pair(*focus,e.delta);}break;case K::key:if(e.pressed){if(!e.repeat&&action_focus&&(e.key=="Enter"||(e.key==" "&&defs.at(*focus)->kind!=PrimitiveKind::text_input&&defs.at(*focus)->kind!=PrimitiveKind::number_input))){r.activate_id=action_focus;r.submit=e.key=="Enter";}else if(e.key=="Escape")r.back=true;else if(e.key=="Tab"){bool reverse=std::find(e.modifiers.begin(),e.modifiers.end(),"shift")!=e.modifiers.end();r.state.focus_id=move(order,focus,reverse?-1:1);}else if(e.key=="ArrowDown"||e.key=="ArrowUp"){int direction=e.key=="ArrowDown"?1:-1;if(!scroll_reading(direction)&&!step_list_selection(direction,focus,frame,defs,r)){bool reverse=direction<0||std::find(e.modifiers.begin(),e.modifiers.end(),"shift")!=e.modifiers.end();r.state.focus_id=move(order,focus,reverse?-1:1);}}else if(e.key=="ArrowRight"||e.key=="ArrowLeft"){bool reverse=e.key=="ArrowLeft"||std::find(e.modifiers.begin(),e.modifiers.end(),"shift")!=e.modifiers.end();r.state.focus_id=move(order,focus,reverse?-1:1);}else if(e.key=="Backspace"&&focus)r.text=std::make_pair(*focus,e);}break;case K::text:case K::composition_start:case K::composition_update:case K::composition_end:if(focus)r.text=std::make_pair(*focus,e);break;case K::joystick:{const int direction=joystick_direction;if(direction&&direction!=r.state.joystick_direction&&!scroll_reading(direction<0?-1:1)&&!step_list_selection(direction<0?-1:1,focus,frame,defs,r))r.state.focus_id=move(order,focus,direction);if(e.pressed&&!r.state.joystick_pressed&&!e.repeat)r.activate_id=focus;r.state.joystick_direction=direction;r.state.joystick_pressed=e.pressed;break;}}return r;}
 /** Offset that brings [start, start+size) into the window with the reveal margin (section 7); unchanged when it already fits. */
 static double revealed_offset(double start,double size,double window_start,double window_size,double offset){
  constexpr double reveal_margin=8;const double free=window_size-size;if(free<=0)return offset+(start-window_start);
@@ -220,11 +252,10 @@ std::optional<std::string> follow_scroll_target(const std::vector<RenderNode>& n
  std::map<std::string,const RenderNode*> by_id;for(const auto& n:nodes)by_id[n.id]=&n;
  auto found=by_id.find(focus);if(found==by_id.end())return std::nullopt;const RenderNode& from=*found->second;if(from.clip.width>0&&from.clip.height>0)return std::nullopt;
  const auto parents=parent_map(defs);
- auto scroller_of=[&](const std::string& id)->std::optional<std::string>{auto at=parents.find(id);for(std::size_t depth=0;at!=parents.end()&&depth<=defs.size();depth++){auto def=defs.find(at->second);if(def!=defs.end()&&def->second->layout.overflow==LayoutDefinition::Overflow::scroll)return at->second;at=parents.find(at->second);}return std::nullopt;};
- const auto holder=scroller_of(focus);if(!holder)return std::nullopt;
+ const auto holder=scroll_parent(focus,defs,parents);if(!holder)return std::nullopt;
  const double fx=from.bounds.x+from.bounds.width/2,fy=from.bounds.y+from.bounds.height/2;std::optional<std::string> best;bool best_whole=false;double best_distance=0;
  for(const auto& id:focus_order(nodes,defs)){
-  auto it=by_id.find(id);if(it==by_id.end()||id==focus)continue;const RenderNode& n=*it->second;if(n.clip.width<=0||n.clip.height<=0||scroller_of(id)!=holder)continue;
+  auto it=by_id.find(id);if(it==by_id.end()||id==focus)continue;const RenderNode& n=*it->second;if(n.clip.width<=0||n.clip.height<=0||scroll_parent(id,defs,parents)!=holder)continue;
   const bool whole=n.clip.width>=n.bounds.width&&n.clip.height>=n.bounds.height;const double dx=n.bounds.x+n.bounds.width/2-fx,dy=n.bounds.y+n.bounds.height/2-fy,distance=dx*dx+dy*dy;
   if(!best||(whole&&!best_whole)||(whole==best_whole&&distance<best_distance)){best=id;best_whole=whole;best_distance=distance;}}
  return best;}

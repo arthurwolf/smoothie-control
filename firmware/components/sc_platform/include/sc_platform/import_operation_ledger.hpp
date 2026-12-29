@@ -2,6 +2,7 @@
 #include <array>
 #include <cstdint>
 #include <limits>
+#include <utility>
 #include <string>
 
 namespace smoothie_control::platform {
@@ -21,7 +22,7 @@ public:
         }
         return {};
     }
-    Admission admit(uint64_t transfer, uint64_t sequence, const std::string& fingerprint) {
+    Admission admit(uint64_t transfer, uint64_t sequence, std::string fingerprint) {
         if (!transfer || !sequence || fingerprint.empty() || fingerprint.size() > 256) return Admission::invalid;
         if (transfer_ && transfer_ != transfer) return Admission::busy;
         for (const auto& entry : entries_) {
@@ -34,7 +35,7 @@ public:
         for (const auto& entry : entries_) if (entry.sequence && entry.pending) return Admission::busy;
         for (auto& entry : entries_) {
             if (entry.sequence) continue;
-            entry.fingerprint = fingerprint;
+            entry.fingerprint = std::move(fingerprint);
             entry.sequence = sequence;
             entry.pending = true;
             transfer_ = transfer;

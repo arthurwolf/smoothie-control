@@ -1,0 +1,475 @@
+{
+  "fields": {
+    "query_kind": "string",
+    "axis": "string",
+    "output_id": "string",
+    "unit": "string",
+    "path": "string",
+    "text": "string",
+    "axes": "strings",
+    "zero_axes": "strings",
+    "delta": "number",
+    "feed_rate": "number",
+    "value": "number",
+    "percent": "number",
+    "tool": "number",
+    "index": "number",
+    "target": "string",
+    "absolute_target": "AbsoluteMoveTarget",
+    "prefix": "string",
+    "probe_sample": "boolean",
+    "selection": "ProbeSelection"
+  },
+  "intents": [
+    {
+      "kind": "connect",
+      "grant": "machine.connection",
+      "fields": []
+    },
+    {
+      "kind": "disconnect",
+      "grant": "machine.connection",
+      "fields": []
+    },
+    {
+      "kind": "refresh_status",
+      "grant": "machine.observe",
+      "fields": []
+    },
+    {
+      "kind": "query",
+      "grant": "machine.observe",
+      "fields": [
+        "query_kind"
+      ]
+    },
+    {
+      "kind": "home",
+      "grant": "machine.homing",
+      "fields": [
+        "axes"
+      ]
+    },
+    {
+      "kind": "jog",
+      "grant": "machine.movement",
+      "fields": [
+        "axis",
+        "delta",
+        "feed_rate"
+      ]
+    },
+    {
+      "kind": "set_output",
+      "grant": "machine.output",
+      "fields": [
+        "output_id",
+        "value",
+        "unit"
+      ]
+    },
+    {
+      "kind": "job_list",
+      "grant": "machine.observe",
+      "fields": [
+        "path?",
+        "prefix?"
+      ]
+    },
+    {
+      "kind": "job_select",
+      "grant": "machine.job",
+      "fields": [
+        "path"
+      ]
+    },
+    {
+      "kind": "job_start",
+      "grant": "machine.job",
+      "fields": [
+        "path?"
+      ]
+    },
+    {
+      "kind": "job_pause",
+      "grant": "machine.job",
+      "fields": []
+    },
+    {
+      "kind": "job_resume",
+      "grant": "machine.job",
+      "fields": []
+    },
+    {
+      "kind": "job_cancel",
+      "grant": "machine.job",
+      "fields": [
+        "path?"
+      ]
+    },
+    {
+      "kind": "stop",
+      "grant": "machine.job",
+      "fields": []
+    },
+    {
+      "kind": "console_command",
+      "grant": "machine.console",
+      "fields": [
+        "text"
+      ]
+    },
+    {
+      "kind": "set_override",
+      "grant": "machine.output",
+      "fields": [
+        "target",
+        "percent"
+      ],
+      "values": {
+        "target": [
+          "feed",
+          "speed",
+          "flow"
+        ]
+      }
+    },
+    {
+      "kind": "set_babystep",
+      "grant": "machine.movement",
+      "fields": [
+        "axis",
+        "delta"
+      ]
+    },
+    {
+      "kind": "set_z_offset",
+      "grant": "machine.output",
+      "fields": [
+        "value"
+      ]
+    },
+    {
+      "kind": "set_tool",
+      "grant": "machine.output",
+      "fields": [
+        "tool"
+      ]
+    },
+    {
+      "kind": "set_work_offset",
+      "grant": "machine.output",
+      "fields": [
+        "index",
+        "zero_axes?"
+      ]
+    },
+    {
+      "kind": "move_absolute_xy",
+      "grant": "machine.movement",
+      "fields": [
+        "absolute_target",
+        "feed_rate"
+      ]
+    },
+    {
+      "kind": "unlock",
+      "grant": "machine.console",
+      "fields": []
+    },
+    {
+      "kind": "probe_search",
+      "grant": "machine.movement",
+      "fields": [
+        "axis",
+        "delta",
+        "feed_rate",
+        "probe_sample?"
+      ]
+    },
+    {
+      "kind": "job_move",
+      "grant": "machine.job",
+      "fields": [
+        "path",
+        "target"
+      ]
+    },
+    {
+      "kind": "job_delete",
+      "grant": "machine.job",
+      "fields": [
+        "path"
+      ]
+    },
+    {
+      "kind": "probe_cycle",
+      "grant": "machine.movement",
+      "fields": ["target", "selection?"],
+      "values": {"target": ["review", "start", "discard", "apply", "reconcile"]}
+    }
+  ],
+  "plugin": {
+    "scene.present": "scene",
+    "navigation.request": "navigation",
+    "dialog.open": "dialogs",
+    "dialog.close": "dialogs",
+    "state.get": "state",
+    "state.set": "state",
+    "asset.read": "assets",
+    "sound.play": "sound"
+  },
+  "operations": [
+    {
+      "kind": "firmware_identity",
+      "capability": "query.firmware_identity",
+      "evidence": "GcodeDispatch or CommandShell M115",
+      "meaning": "Controller-reported Smoothieware generation and build",
+      "mutating": false
+    },
+    {
+      "kind": "machine_config",
+      "capability": "query.machine_config",
+      "evidence": "SimpleShell cat -d 0 / CommandShell cat -d; Ctrl-Z EOF",
+      "meaning": "Advisory SD configuration hints; no capability discovery or physical identity proof",
+      "mutating": false
+    },
+    {
+      "kind": "job_time",
+      "capability": "query.job_time",
+      "evidence": "Player progress_command",
+      "meaning": "Observed elapsed and estimated remaining seconds of the board-resident file",
+      "mutating": false
+    },
+    {
+      "kind": "modal_state",
+      "capability": "query.modal_state",
+      "evidence": "SimpleShell $G / CommandShell grblDG_cmd",
+      "meaning": "Observed G20/G21 length mode; no mode mutation",
+      "mutating": false
+    },
+    {
+      "kind": "status",
+      "capability": "query.status",
+      "evidence": "Robot::get_query_string; shell get status",
+      "meaning": "Parsed controller state observation",
+      "mutating": false
+    },
+    {
+      "kind": "position",
+      "capability": "query.position",
+      "evidence": "Robot M114 default work coordinates",
+      "meaning": "Parsed work-position observation",
+      "mutating": false
+    },
+    {
+      "kind": "temperature",
+      "capability": "query.temperature",
+      "evidence": "TemperatureControl M105",
+      "meaning": "Parsed current/target temperature observation",
+      "mutating": false
+    },
+    {
+      "kind": "endstops",
+      "capability": "query.endstops",
+      "evidence": "Endstops M119",
+      "meaning": "Parsed endstop observation, not homing proof",
+      "mutating": false
+    },
+    {
+      "kind": "homing",
+      "capability": "query.homing",
+      "evidence": "Endstops G28.6",
+      "meaning": "Explicit axis homing flags",
+      "mutating": false
+    },
+    {
+      "kind": "job_progress",
+      "capability": "query.job_progress",
+      "evidence": "Player M27 progress_command -b",
+      "meaning": "Observed file byte position, not time remaining",
+      "mutating": false
+    },
+    {
+      "kind": "home",
+      "capability": "home",
+      "evidence": "Endstops G28 (non-GRBL) / G28.2 (GRBL)",
+      "meaning": "Controller accepted home command; no homed-state inference",
+      "mutating": true
+    },
+    {
+      "kind": "jog",
+      "capability": "jog",
+      "evidence": "SimpleShell/CommandShell $J -r axis F",
+      "meaning": "Controller reply after handler; no independent physical position proof",
+      "mutating": true
+    },
+    {
+      "kind": "move_absolute_xy",
+      "capability": "move_absolute_xy",
+      "evidence": "Pinned SimpleShell/CommandShell noncontinuous XY delta vector",
+      "meaning": "Controller acknowledged the coordinated request; arrival requires observation",
+      "mutating": true
+    },
+    {
+      "kind": "set_output",
+      "capability": "set_output",
+      "evidence": "Configured Switch/Spindle/TemperatureControl bindings",
+      "meaning": "Setter processed; measured output remains unchanged",
+      "mutating": true
+    },
+    {
+      "kind": "job_list",
+      "capability": "job.list",
+      "evidence": "SimpleShell/CommandShell M20 Begin/End file list",
+      "meaning": "Bounded root listing, no recursive enumeration",
+      "mutating": false
+    },
+    {
+      "kind": "job_select",
+      "capability": "job.select",
+      "evidence": "Player M23/handle_m23",
+      "meaning": "File selected and not started",
+      "mutating": true
+    },
+    {
+      "kind": "job_start",
+      "capability": "job.start",
+      "evidence": "Player M24",
+      "meaning": "Start requested for selected file; running requires observation",
+      "mutating": true
+    },
+    {
+      "kind": "job_pause",
+      "capability": "job.pause",
+      "evidence": "Player M25",
+      "meaning": "File feeder paused; queued motion can remain",
+      "mutating": true
+    },
+    {
+      "kind": "job_resume",
+      "capability": "job.resume",
+      "evidence": "Player M24 after M25 only",
+      "meaning": "Paused feeder resumed; not M600 suspend recovery",
+      "mutating": true
+    },
+    {
+      "kind": "job_cancel",
+      "capability": "job.cancel",
+      "evidence": "Player abort_command",
+      "meaning": "Board-resident file abort requested; heaters not guaranteed off",
+      "mutating": true
+    },
+    {
+      "kind": "stop",
+      "capability": "stop",
+      "evidence": "Dispatcher M112 / Kernel halt",
+      "meaning": "Best-effort software halt; no safety-rated or physical-stop claim",
+      "mutating": true
+    },
+    {
+      "kind": "set_override",
+      "capability": "override",
+      "evidence": "Robot M220; Extruder/Laser M221",
+      "meaning": "Override percent accepted by the controller; the effective value is known only from later telemetry",
+      "mutating": true
+    },
+    {
+      "kind": "set_babystep",
+      "capability": "babystep",
+      "evidence": "Robot G43.2 incremental tool offset",
+      "meaning": "Offset step accepted; no physical position proof",
+      "mutating": true
+    },
+    {
+      "kind": "set_z_offset",
+      "capability": "z_offset",
+      "evidence": "Endstops M206 home offset",
+      "meaning": "Home offset accepted; takes effect at the next homing cycle",
+      "mutating": true
+    },
+    {
+      "kind": "set_tool",
+      "capability": "tool",
+      "evidence": "ToolManager T<n>",
+      "meaning": "Tool select accepted; no tool-presence proof",
+      "mutating": true
+    },
+    {
+      "kind": "set_work_offset",
+      "capability": "work_offset",
+      "evidence": "Robot G54-G59.3 / G10 L20 P<n>",
+      "meaning": "Work coordinate system command accepted; no position proof",
+      "mutating": true
+    },
+    {
+      "kind": "unlock",
+      "capability": "console",
+      "evidence": "Smoothieware M999 halt reset",
+      "meaning": "Controller acknowledged unlock; machine state requires fresh telemetry",
+      "mutating": true
+    },
+    {
+      "kind": "console_command",
+      "capability": "console",
+      "evidence": "Single-line console dispatcher",
+      "meaning": "Privileged command handler replied; command conservatively mutating",
+      "mutating": true
+    }
+  ],
+  "profiles": {
+    "v1": {
+      "command_bytes": 128,
+      "source_root": "https://github.com/Smoothieware/Smoothieware/tree/38e2cc083db0e4f768535a9bf2d32cdf104ea980/src",
+      "add": [],
+      "overrides": {}
+    },
+    "v2": {
+      "command_bytes": 128,
+      "source_root": "https://github.com/Smoothieware/SmoothieV2/tree/2a21c0108b1d095ecd8b2b9358e94055f053c003/Firmware/src",
+      "add": [
+        {
+          "kind": "probe_search",
+          "capability": "probe_search",
+          "evidence": "ZProbe::probe_XYZ relative travel",
+          "meaning": "One measured machine-frame contact",
+          "mutating": true
+        },
+        {
+          "kind": "work_systems",
+          "capability": "query.work_systems",
+          "evidence": "CommandShell grblDP_cmd",
+          "meaning": "G54 through G59 in current controller units",
+          "mutating": false
+        },
+        {
+          "kind": "installation_identity",
+          "capability": "query.installation_identity",
+          "evidence": "CommandShell cat fixed marker, one line",
+          "meaning": "Observed provisioned installation marker",
+          "mutating": false
+        },
+        {
+          "kind": "job_move",
+          "capability": "job.move",
+          "evidence": "V2 CommandShell::mv_cmd",
+          "meaning": "Move or rename one listed program",
+          "mutating": true
+        },
+        {
+          "kind": "job_delete",
+          "capability": "job.delete",
+          "evidence": "V2 CommandShell::rm_cmd",
+          "meaning": "Delete one listed program",
+          "mutating": true
+        }
+      ],
+      "overrides": {
+        "stop": {
+          "evidence": "Consoles::process_command_buffer ^X; web_socket handle_command",
+          "meaning": "Controller reported ALARM: Abort during cycle after ordered control-X; physical stop unverified"
+        }
+      }
+    }
+  }
+}

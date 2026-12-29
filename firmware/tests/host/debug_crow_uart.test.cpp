@@ -6,6 +6,10 @@
 #include <cassert>
 #include <chrono>
 #include <thread>
+#if CONFIG_SC_WEB_CONSOLE
+#include "sc_platform/http_file.hpp"
+#include <future>
+#endif
 #include <deque>
 #include <string>
 #ifndef EXPECTED_DEBUG_UART_BAUD
@@ -25,6 +29,37 @@ int main(){
  unsigned repaints=0;
  debug_start(2,2,[](smoothie_control::InputEvent){return true;},{},[&]{++repaints;});
  assert(installed && tx_pin==43 && rx_pin==44);
+#if CONFIG_SC_WEB_CONSOLE
+ // A queued request may be withdrawn, but must never run after its owner returns.
+ http_file::Download file("/sample");
+ unsigned deliveries=0;
+ debug_download_provider([&](http_file::Download& current){
+  assert(&current==&file && debug_command_from_web());
+  ++deliveries;
+  return true;
+ });
+ assert(!debug_remote_download(file,0));
+ debug_poll();
+ assert(!deliveries);
+ auto response=std::async(std::launch::async,[&]{
+  std::string reply;
+  return debug_remote_download(file,2000) && debug_remote_command("hello",reply,2000)
+         && reply.find("OK 1 input=0")==0;
+ });
+ while(response.wait_for(std::chrono::milliseconds(1))!=std::future_status::ready)debug_poll();
+ assert(response.get() && deliveries==1 && !debug_command_from_web());
+ // Once admitted, the HTTP task lends the scheduler its stack. Even a
+ // failing provider must release it and leave the next command usable.
+ debug_download_provider([](http_file::Download&) -> bool {throw std::bad_alloc();});
+ auto rejected=std::async(std::launch::async,[&]{
+  std::string reply;
+  return !debug_remote_download(file,2000) && debug_remote_command("hello",reply,2000)
+         && reply.find("OK 1 input=0")==0;
+ });
+ while(rejected.wait_for(std::chrono::milliseconds(1))!=std::future_status::ready)debug_poll();
+ assert(rejected.get() && !debug_command_from_web());
+ debug_download_provider({});
+#endif
  // Screenshots must not consume five-inch navigation memory outside a lease.
  assert(host_live_allocations==0);
  auto command=[&](const std::string& line){tx.clear();for(char c:line+"\n")rx.push_back(c);for(int i=0;i<100;++i)debug_poll();return tx;};
@@ -70,8 +105,9 @@ int main(){
  assert(tx.find("SCDBG1 80 OK pending")!=std::string::npos);
  tx.clear();
  for(char c:std::string("2 hello\n"))rx.push_back(c);
- debug_poll();
  tx_full=true;
+ debug_poll();
+ assert(tx.empty());
  const auto start=std::chrono::steady_clock::now();
  debug_poll();
  assert(std::chrono::steady_clock::now()-start<std::chrono::milliseconds(500));
@@ -79,6 +115,10 @@ int main(){
  for(int i=0;i<100;++i)debug_poll();
  assert(tx.find("SCDBG1 2 OK")!=std::string::npos && !tx.empty() && tx.back()=='\n');
  debug_stop();assert(!installed && host_live_allocations==2);
+#if CONFIG_SC_WEB_CONSOLE
+ std::string inactive_reply;
+ assert(!debug_remote_command("hello",inactive_reply,0));
+#endif
  for(int stage: {2,3}){
   fail_stage=stage;debug_start(2,2,[](smoothie_control::InputEvent){return true;});
   assert(!installed && host_live_allocations==2);

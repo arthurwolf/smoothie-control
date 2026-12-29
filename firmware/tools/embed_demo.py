@@ -17,16 +17,19 @@ target and embedded as SCPK packs keyed by their path below src/ ("demo/home.yam
 YAML members stay embedded for the readers that still use them.
 """
 import argparse
+from contextlib import contextmanager
 import hashlib
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
+from typing import NamedTuple
 import zlib
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from content_tree import content_files, reject_local_shared, safe_member  # noqa: E402
+from content_tree import bundled_library, content_files, read_content_members, reject_local_shared  # noqa: E402
 
 
 def compact_theme(text: bytes) -> bytes:
@@ -50,13 +53,10 @@ def collect(source: Path, library: Path):
     if "package.yaml" not in files:
         raise ValueError("Demo folder has no package.yaml")
     reject_local_shared(source, files)
-    members = [("package.yaml", safe_member(source, "package.yaml").read_bytes())]
-    members += [(name, safe_member(source, name).read_bytes()) for name in files if name != "package.yaml"]
+    files.remove("package.yaml")
+    members = read_content_members(source, ["package.yaml", *files])
     if any(b"shared/" in data for _, data in members):
-        # Gesture utilities use fixed shared paths at runtime. Interface-specific tasks
-        # can call local routes that the standalone demo does not provide.
-        members += [("shared/" + name, safe_member(library, name).read_bytes())
-                    for name in content_files(library) if not name.startswith("machine-v1/")]
+        members.extend(("shared/" + name, data) for name, data in bundled_library(library, members))
     return members
 
 
@@ -73,32 +73,93 @@ def pack_key(member):
     return member if member.startswith("shared/") else BUILTIN_FOLDER + "/" + member
 
 
-def compile_packs(members, compiler: Path, target: str):
-    """Compile the members plus the system screens for one target; return [(source path below src/, pack bytes)]."""
+class CompiledPack(NamedTuple):
+    name: str
+    length: int
+    sha: bytes
+    stored: bytes
+    packed_length: int
+
+
+def compile_packs(members, compiler: Path, target: str, compress: bool):
+    """Keep compressed bytes and metadata, never a second set of all raw packs."""
     with tempfile.TemporaryDirectory(prefix="embed-demo-") as staging:
         root = Path(staging)
-        for name, data in members:
-            path = root / "src" / pack_key(name)
-            path.parent.mkdir(parents=True, exist_ok=True)
+        folders = set()
+
+        def stage(name, data):
+            path = root / 'src' / name
+            if path.parent not in folders:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                folders.add(path.parent)
             path.write_bytes(data)
+            # Built-in sources have no card modification time. The compiler
+            # stores the staging mtime in every source and dependency stamp.
+            os.utime(path, (0, 0))
+
+        for name, data in members:
+            stage(pack_key(name), data)
         for screen in sorted(SYSTEM_SCREENS.glob("*.yaml")):
-            path = root / "src/system" / screen.name
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_bytes(screen.read_bytes())
+            stage('system/' + screen.name, screen.read_bytes())
         run = subprocess.run([str(compiler), "--src", staging, "--out", staging, "--target", target, "--jsonl"],
                              capture_output=True, text=True)
         lines = [json.loads(line) for line in run.stdout.splitlines() if line.startswith("{")]
         errors = [line for line in lines if line.get("type") == "error"]
         if run.returncode != 0 or errors:
             raise ValueError("sc-compile failed (exit %d): %s %s" % (run.returncode, json.dumps(errors[:5]), run.stderr[-2000:]))
-        packs = [(line["source"], (root / line["pack"]).read_bytes()) for line in lines if line.get("type") == "result"]
-    return sorted(packs)
+        reports = [line for line in lines if line.get("type") == "result"]
+        if not lines or lines[-1] != {"type": "summary", "compiled": len(reports), "failed": 0}:
+            raise ValueError("Incomplete sc-compile result")
+        packs = []
+        for line in sorted(reports, key=lambda report: report['source']):
+            name = line['source']
+            if packs and name == packs[-1].name:
+                raise ValueError(f"Duplicate compiled screen: {name}")
+            raw = (root / line['pack']).read_bytes()
+            if line['target'] != target or line['bytes'] != len(raw):
+                raise ValueError(f"Compiled screen differs from its report: {name}")
+            stored, packed = stored_form(name, raw, compress)
+            packs.append(CompiledPack(name, len(raw), hashlib.sha256(raw).digest(), stored, packed))
+        return packs
+
+
+@contextmanager
+def publish_header(output):
+    """Preserve the previous header until an entire replacement is available."""
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile('w', dir=output.parent, delete=False, encoding='utf-8') as stream:
+            temporary = Path(stream.name)
+            yield stream
+        if output.is_file() and output.stat().st_size == temporary.stat().st_size:
+            with output.open('rb') as previous, temporary.open('rb') as candidate:
+                while True:
+                    block = candidate.read(65536)
+                    if block != previous.read(65536):
+                        break
+                    if not block:
+                        return
+        temporary.replace(output)
+        temporary = None
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+
+
+_DECIMAL_BYTES = tuple(map(str, range(256)))
+
+
+def digest_initializer(digest: bytes) -> str:
+    """Emit the fixed-size digest directly in the file index."""
+    if len(digest) != 32:
+        raise ValueError("Invalid embedded digest length")
+    return '{' + ','.join(map(_DECIMAL_BYTES.__getitem__, digest)) + '}'
 
 
 def write_array(target, name, stored):
     target.write('static const uint8_t ' + name + '[] = {\n')
     for offset in range(0, len(stored), 32):
-        target.write(','.join(str(b) for b in stored[offset:offset+32]) + ',\n')
+        target.write(','.join(map(_DECIMAL_BYTES.__getitem__, stored[offset:offset+32])) + ',\n')
     target.write('};\n')
 
 
@@ -108,55 +169,71 @@ def stored_form(name, data, compress):
     return (packed, len(packed)) if len(packed) < len(data) else (data, 0)
 
 
+def member_arrays(members, compress, share):
+    """Keep the original file order while sharing immutable bytes between identical members."""
+    arrays, indices, seen = [], [], {}
+    for name, data, _ in members:
+        # The package descriptor must always be readable without decompression.
+        index = len(arrays)
+        if share and name != "package.yaml":
+            index = seen.setdefault(data, index)
+        if index == len(arrays):
+            arrays.append(stored_form(name, data, compress))
+        indices.append(index)
+    return arrays, indices
+
+
 def generate(source: Path, output: Path, compact: bool = False, compress: bool = False, compiler: Path = None,
              target_key: str = None):
     source = source.resolve(strict=True)
     library = source.parents[1] / "examples/shared-screens"
     collected = collect(source, library)
-    members = [(name, data, hashlib.sha256(data).hexdigest()) for name, data in collected]
-    packs = compile_packs(collected, compiler, target_key) if compiler else []
-    member_storage = [stored_form(name, data, compress) for name, data, _ in members]
-    pack_storage = [stored_form(name, data, compress) for name, data in packs]
+    members = [(name, data, hashlib.sha256(data).digest()) for name, data in collected]
+    packs = compile_packs(collected, compiler, target_key, compress) if compiler else []
+    member_storage, indices = member_arrays(members, compress, share=compress and not compact)
     # This is a flash-space budget. S3 content is compressed independently,
     # and runtime reads enforce their own uncompressed per-file limits.
-    if sum(len(data) for data, _ in member_storage + pack_storage) > APPLICATION_BUDGET:
+    if sum(len(data) for data, _ in member_storage) + sum(len(pack.stored) for pack in packs) > APPLICATION_BUDGET:
         raise ValueError("Embedded demo exceeds reserved application budget")
     theme = (source.parents[1] / "themes/material-dark.yaml").read_bytes()
     if compact:
         theme = compact_theme(theme)
     output.parent.mkdir(parents=True, exist_ok=True)
-    with output.open("w") as target:
+    with publish_header(output) as target:
         target.write('// Generated by firmware/tools/embed_demo.py from ' + source.name + '; do not edit.\n')
         target.write('namespace smoothie_control::platform {\n')
-        packed_lengths = []
-        for index, (stored, packed) in enumerate(member_storage):
-            packed_lengths.append(packed)
+        STORED.update(members=0, packs=0)
+        for index, (stored, _) in enumerate(member_storage):
             STORED["members"] += len(stored)
             write_array(target, 'demo_' + str(index), stored)
-        target.write('static const uint8_t demo_theme_data[] = {' + ','.join(str(b) for b in theme) + '};\n')
-        target.write('static const BuiltinFile demo_theme = {"material-dark.yaml",demo_theme_data,' + str(len(theme)) + ',"' + hashlib.sha256(theme).hexdigest() + '"};\n')
+        stored_theme, packed_size = stored_form("material-dark.yaml", theme, compress)
+        write_array(target, 'demo_theme_data', stored_theme)
+        target.write(f'static const BuiltinFile demo_theme = {{"material-dark.yaml",demo_theme_data,'
+                     f'{len(theme)},{digest_initializer(hashlib.sha256(theme).digest())},{packed_size}}};\n')
+        # Preserve listing order. The runtime binary-searches the two sorted ranges after package.yaml.
+        shared_begin = next((i for i, (path, _, _) in enumerate(members) if path.startswith("shared/")), len(members))
+        target.write(f'static constexpr size_t demo_shared_begin = {shared_begin};\n')
         target.write('static const BuiltinFile demo_files[] = {\n')
-        for index, (name, data, sha) in enumerate(members):
-            target.write('{' + json.dumps(name) + ',demo_' + str(index) + ',' + str(len(data)) + ',"' + sha + '",' + str(packed_lengths[index]) + '},\n')
+        for index, (name, data, sha) in zip(indices, members):
+            packed = member_storage[index][1]
+            target.write('{' + json.dumps(name) + ',demo_' + str(index) + ',' + str(len(data)) + ',' + digest_initializer(sha) + ',' + str(packed) + '},\n')
         target.write('};\n')
         # Packs of the firmware's own target, keyed by source path below src/ (absent without --compiler).
         target.write('static constexpr char demo_pack_target[] = ' + json.dumps(target_key or "") + ';\n')
         target.write('static constexpr size_t demo_pack_count = ' + str(len(packs)) + ';\n')
         if packs:
-            pack_lengths = []
-            for index, (stored, packed) in enumerate(pack_storage):
-                pack_lengths.append(packed)
-                STORED["packs"] += len(stored)
-                write_array(target, 'demo_pack_' + str(index), stored)
+            for index, pack in enumerate(packs):
+                STORED["packs"] += len(pack.stored)
+                write_array(target, 'demo_pack_' + str(index), pack.stored)
             target.write('static const BuiltinFile demo_packs[] = {\n')
-            for index, (name, data) in enumerate(packs):
-                target.write('{' + json.dumps(name) + ',demo_pack_' + str(index) + ',' + str(len(data)) + ',"' + hashlib.sha256(data).hexdigest() + '",' + str(pack_lengths[index]) + '},\n')
+            for index, pack in enumerate(packs):
+                target.write('{' + json.dumps(pack.name) + ',demo_pack_' + str(index) + ',' +
+                             str(pack.length) + ',' + digest_initializer(pack.sha) + ',' + str(pack.packed_length) + '},\n')
             target.write('};\n')
         else:
             target.write('static const BuiltinFile* const demo_packs = nullptr;\n')
         target.write('}\n')
-    return len(members), sum(len(data) for _, data, _ in members), len(packs), sum(len(data) for _, data in packs)
-    return len(members), sum(len(data) for _, data, _ in members)
+    return len(members), sum(len(data) for _, data, _ in members), len(packs), sum(pack.length for pack in packs)
 
 
 if __name__ == "__main__":

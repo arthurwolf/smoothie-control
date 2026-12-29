@@ -59,25 +59,40 @@ async function capture(): Promise<ImageBitmap | null> {
 }
 
 /** Starts posting pictures to the host page: one capture at a time, only after a change, at most twice a second. */
-export function start_snapshots(): void {
+export function start_snapshots(): () => void {
+ if (window.parent === window) return () => undefined;
+ let timer: number | undefined;
+ let stopped = false;
  let is_busy = false;
  let is_dirty = true;
  let is_active = true;
  let last_at = 0;
  const debug = window as unknown as { __snapshot?: { ticks: number; sent: number; skipped: number; error: string; last_ms: number; total_ms: number; last_bytes: number } };
  debug.__snapshot ??= { ticks: 0, sent: 0, skipped: 0, error: '', last_ms: 0, total_ms: 0, last_bytes: 0 };
- new MutationObserver(() => { is_dirty = true; }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, characterData: true });
- window.addEventListener('message', event => {
+ /** Coalesce changes while a frame is pending or being encoded. */
+ function schedule(): void {
+  if (stopped || !is_active || is_busy || !is_dirty || timer !== undefined) return;
+  const delay = Math.max(0, Math.ceil(last_at + MIN_INTERVAL_MS - performance.now()));
+  timer = window.setTimeout(() => { timer = undefined; void tick(); }, delay);
+ }
+ const observer = new MutationObserver(() => { is_dirty = true; schedule(); });
+ const on_message = (event: MessageEvent): void => {
   if (event.source !== window.parent) return;
   const data = event.data as { type?: unknown; active?: unknown } | null;
   if (data?.type !== 'control.snapshot') return;
   is_active = data.active !== false;
-  if (is_active) is_dirty = true;
- });
+  if (is_active) {
+   is_dirty = true;
+   schedule();
+  } else {
+   window.clearTimeout(timer);
+   timer = undefined;
+  }
+ };
  const tick = async (): Promise<void> => {
-  if (is_busy || window.parent === window) return;
   const now = performance.now();
-  if (!is_active || !is_dirty || now - last_at < MIN_INTERVAL_MS) { debug.__snapshot!.skipped += 1; return; }
+  if (stopped || !is_active || !is_dirty) return;
+  if (now - last_at < MIN_INTERVAL_MS) { debug.__snapshot!.skipped += 1; schedule(); return; }
   is_busy = true;
   is_dirty = false;
   last_at = now;
@@ -85,6 +100,7 @@ export function start_snapshots(): void {
   try {
    const began = performance.now();
    const bitmap = await capture();
+   if (stopped || !is_active) { bitmap?.close(); return; }
    debug.__snapshot!.last_ms = Math.round(performance.now() - began);
    debug.__snapshot!.total_ms += debug.__snapshot!.last_ms;
    debug.__snapshot!.last_bytes = last_bytes;
@@ -94,7 +110,16 @@ export function start_snapshots(): void {
    // A picture the browser cannot draw is skipped; the next change tries again.
   } finally {
    is_busy = false;
+   schedule();
   }
  };
- window.setInterval(() => { void tick(); }, 250);
+ observer.observe(document.documentElement, { subtree: true, childList: true, attributes: true, characterData: true });
+ window.addEventListener('message', on_message);
+ schedule();
+ return () => {
+  stopped = true;
+  window.clearTimeout(timer);
+  observer.disconnect();
+  window.removeEventListener('message', on_message);
+ };
 }

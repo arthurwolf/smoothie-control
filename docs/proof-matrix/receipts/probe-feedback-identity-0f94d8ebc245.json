@@ -1,0 +1,34 @@
+{
+  "schema": "proof-receipt/v1",
+  "id": "probe-feedback-identity-0f94d8ebc245",
+  "case": "control.probe.feedback-identity",
+  "fixture": "post-lift-identity-v1",
+  "criterion": "Refuse a completed lift with missing or future observation time, expired feedback or wrong controller session. Keep Apply disabled and G54 unchanged.",
+  "scope": "source",
+  "run": "ni-build 0f94d8ebc2454b989504644f06da3d77",
+  "revision": "Input inventory c6952f9bd982a8ace4ff2a7855c98c886093d341041f6d8b2e3c9c8b11329e1b",
+  "recorded_at": "2026-12-27T01:27:45.894930+00:00",
+  "outcome": "passed",
+  "summary": "After the final Z lift, absent, future, stale and wrong-session observations stopped the run. Apply stayed disabled and the simulated controller received zero offset writes.",
+  "assertions": [
+    {
+      "check": "Refuse a completed lift with missing or future observation time, expired feedback or wrong controller session. Keep Apply disabled and G54 unchanged.",
+      "observed": "After the final Z lift, absent, future, stale and wrong-session observations stopped the run. Apply stayed disabled and the simulated controller received zero offset writes.",
+      "result": "met"
+    }
+  ],
+  "inputs": {
+    "native/machine/include/smoothie_control/probe_session.hpp": "d67dcc11e3390fa3a732de6d583895f420a43f52eb414e6533d42a59841bb278",
+    "native/machine/src/probe_channel.cpp": "7d3dad1d5a10665d5bc73bf50c9c0be5e3475965983d56e234fc5c62bd647714",
+    "native/machine/src/probe_write.cpp": "ce962ca3fe3416dc32a049609ddc1b02dbc431d9addfc52dbec98e3d96c1e8a8",
+    "native/machine/tests/machine_tests.cpp": "26887dd620f4b6812a25a4a0c2cf0b649fe46f7cafc59153f76c5c1a47cff058",
+    "native/machine/tests/probe_channel.hpp": "4fc8105669ba8022c96745654d99f69736aed5a2193dd8fda46ef33122a327d3"
+  },
+  "evidence": [
+    {
+      "label": "Checked log entries",
+      "path": "docs/proof-matrix/observations/probe-feedback-identity-0f94d8ebc245.json",
+      "sha256": "387f6e0bba678d480127ccfd12c270ae8dee6cb000e472f657d5c4889fc6efd9"
+    }
+  ]
+}

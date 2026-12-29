@@ -1,0 +1,597 @@
+schema_version: "0.1"
+id: "probe-alignment"
+title: "Alignment"
+root:
+  kind: "container"
+  layout:
+    gap: 4
+    padding: 4
+  children:
+    -
+      kind: "text"
+      text: "Alignment"
+      wrap: "word"
+      layout:
+        height: "auto"
+        shrink: 0
+      style:
+        text_role: "section"
+        foreground: "foreground"
+      id: "root_0"
+    -
+      kind: "container"
+      layout:
+        grow: 2
+        basis: 0
+        gap: 5
+        overflow: "scroll"
+      children:
+        -
+          kind: "container"
+          layout:
+            direction: "row"
+            gap: 4
+            height: 50
+            shrink: 0
+          children:
+            -
+              kind: "button"
+              text: "Edge angle"
+              layout:
+                height: 48
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                label: "Edge angle"
+              events:
+                activate:
+                  -
+                    kind: "set_state"
+                    scope: "session"
+                    key: "probe_routine"
+                    value: "edge_angle"
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/probing/edge_angle_geometry.yaml"
+                    mode: "push"
+              id: "root_1_0_0"
+            -
+              kind: "canvas"
+              id: "picture_edge_angle"
+              view_box:
+                - 0
+                - 0
+                - 52
+                - 44
+              fit: "meet"
+              layout:
+                width: 52
+                shrink: 0
+              draw:
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 12
+                      y: 34
+                    -
+                      x: 12
+                      y: 11
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 12
+                      y: 11
+                    -
+                      x: 42
+                      y: 11
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 7
+                      y: 1
+                    -
+                      x: 7
+                      y: 9
+                  width: 2
+                  color: "accent"
+                -
+                  kind: "circle"
+                  x: 7
+                  y: 9
+                  radius: 3.5
+                  fill: "#ee365d"
+              a11y:
+                label: "edge"
+          visible_when: >-
+            machine.interface_profile.probe == true && at(machine.capabilities,
+            "probing.edge_angle") == true
+          id: "root_1_0"
+        -
+          kind: "container"
+          layout:
+            direction: "row"
+            gap: 4
+            height: 50
+            shrink: 0
+          children:
+            -
+              kind: "button"
+              text: "Rotated rectangle"
+              layout:
+                height: 48
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                label: "Rotated rectangle"
+              events:
+                activate:
+                  -
+                    kind: "set_state"
+                    scope: "session"
+                    key: "probe_routine"
+                    value: "rotated_rectangle"
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/probing/rotated_rectangle_geometry.yaml"
+                    mode: "push"
+              id: "root_1_1_0"
+            -
+              kind: "canvas"
+              id: "picture_rotated_rectangle"
+              view_box:
+                - 0
+                - 0
+                - 52
+                - 44
+              fit: "meet"
+              layout:
+                width: 52
+                shrink: 0
+              draw:
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 12
+                      y: 34
+                    -
+                      x: 12
+                      y: 11
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 12
+                      y: 11
+                    -
+                      x: 42
+                      y: 11
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 42
+                      y: 11
+                    -
+                      x: 42
+                      y: 34
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 42
+                      y: 34
+                    -
+                      x: 12
+                      y: 34
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 7
+                      y: 1
+                    -
+                      x: 7
+                      y: 9
+                  width: 2
+                  color: "accent"
+                -
+                  kind: "circle"
+                  x: 7
+                  y: 9
+                  radius: 3.5
+                  fill: "#ee365d"
+              a11y:
+                label: "box"
+          visible_when: >-
+            machine.interface_profile.probe == true && at(machine.capabilities,
+            "probing.rotated_rectangle") == true
+          id: "root_1_1"
+        -
+          kind: "container"
+          layout:
+            direction: "row"
+            gap: 4
+            height: 50
+            shrink: 0
+          children:
+            -
+              kind: "button"
+              text: "Two-hole alignment"
+              layout:
+                height: 48
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                label: "Two-hole alignment"
+              events:
+                activate:
+                  -
+                    kind: "set_state"
+                    scope: "session"
+                    key: "probe_routine"
+                    value: "two_hole_alignment"
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/probing/two_hole_alignment_geometry.yaml"
+                    mode: "push"
+              id: "root_1_2_0"
+            -
+              kind: "canvas"
+              id: "picture_two_hole_alignment"
+              view_box:
+                - 0
+                - 0
+                - 52
+                - 44
+              fit: "meet"
+              layout:
+                width: 52
+                shrink: 0
+              draw:
+                -
+                  kind: "circle"
+                  x: 26
+                  y: 22
+                  radius: 15
+                  fill: "accent"
+                -
+                  kind: "circle"
+                  x: 26
+                  y: 22
+                  radius: 11
+                  fill: "background"
+                -
+                  kind: "circle"
+                  x: 13
+                  y: 22
+                  radius: 4
+                  fill: "success"
+                -
+                  kind: "circle"
+                  x: 39
+                  y: 22
+                  radius: 4
+                  fill: "success"
+                -
+                  kind: "circle"
+                  x: 26
+                  y: 9
+                  radius: 4
+                  fill: "success"
+                -
+                  kind: "circle"
+                  x: 26
+                  y: 35
+                  radius: 4
+                  fill: "success"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 7
+                      y: 1
+                    -
+                      x: 7
+                      y: 9
+                  width: 2
+                  color: "accent"
+                -
+                  kind: "circle"
+                  x: 7
+                  y: 9
+                  radius: 3.5
+                  fill: "#ee365d"
+              a11y:
+                label: "pattern"
+          visible_when: >-
+            machine.interface_profile.probe == true && at(machine.capabilities,
+            "probing.two_hole_alignment") == true
+          id: "root_1_2"
+        -
+          kind: "container"
+          layout:
+            direction: "row"
+            gap: 4
+            height: 50
+            shrink: 0
+          children:
+            -
+              kind: "button"
+              text: "Surface inclination"
+              layout:
+                height: 48
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                label: "Surface inclination"
+              events:
+                activate:
+                  -
+                    kind: "set_state"
+                    scope: "session"
+                    key: "probe_routine"
+                    value: "surface_inclination"
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/probing/surface_inclination_geometry.yaml"
+                    mode: "push"
+              id: "root_1_3_0"
+            -
+              kind: "canvas"
+              id: "picture_surface_inclination"
+              view_box:
+                - 0
+                - 0
+                - 52
+                - 44
+              fit: "meet"
+              layout:
+                width: 52
+                shrink: 0
+              draw:
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 5
+                      y: 30
+                    -
+                      x: 25
+                      y: 23
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 25
+                      y: 23
+                    -
+                      x: 48
+                      y: 30
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 48
+                      y: 30
+                    -
+                      x: 28
+                      y: 38
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 28
+                      y: 38
+                    -
+                      x: 5
+                      y: 30
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 26
+                      y: 6
+                    -
+                      x: 26
+                      y: 20
+                  width: 2
+                  color: "accent"
+                -
+                  kind: "circle"
+                  x: 26
+                  y: 20
+                  radius: 3.5
+                  fill: "#ee365d"
+              a11y:
+                label: "plane"
+          visible_when: >-
+            machine.interface_profile.probe == true && at(machine.capabilities,
+            "probing.surface_inclination") == true
+          id: "root_1_3"
+        -
+          kind: "container"
+          layout:
+            direction: "row"
+            gap: 4
+            height: 50
+            shrink: 0
+          children:
+            -
+              kind: "button"
+              text: "Angled slot"
+              layout:
+                height: 48
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                label: "Angled slot"
+              events:
+                activate:
+                  -
+                    kind: "set_state"
+                    scope: "session"
+                    key: "probe_routine"
+                    value: "angled_slot"
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/probing/angled_slot_geometry.yaml"
+                    mode: "push"
+              id: "root_1_4_0"
+            -
+              kind: "canvas"
+              id: "picture_angled_slot"
+              view_box:
+                - 0
+                - 0
+                - 52
+                - 44
+              fit: "meet"
+              layout:
+                width: 52
+                shrink: 0
+              draw:
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 12
+                      y: 34
+                    -
+                      x: 12
+                      y: 11
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 12
+                      y: 11
+                    -
+                      x: 42
+                      y: 11
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 42
+                      y: 11
+                    -
+                      x: 42
+                      y: 34
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 42
+                      y: 34
+                    -
+                      x: 12
+                      y: 34
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 7
+                      y: 1
+                    -
+                      x: 7
+                      y: 9
+                  width: 2
+                  color: "accent"
+                -
+                  kind: "circle"
+                  x: 7
+                  y: 9
+                  radius: 3.5
+                  fill: "#ee365d"
+              a11y:
+                label: "slot"
+          visible_when: >-
+            machine.interface_profile.probe == true && at(machine.capabilities,
+            "probing.angled_slot") == true
+          id: "root_1_4"
+      visible_when: >-
+        machine.interface_profile.probe == true && at(machine.capabilities,
+        "probing.alignment") == true
+      id: "root_1"
+    -
+      kind: "button"
+      text: "Back"
+      layout:
+        height: 48
+        shrink: 0
+      style:
+        text_role: "button"
+        background: "raised"
+        foreground: "foreground"
+        radius: 8
+      a11y:
+        label: "Back"
+      events:
+        activate:
+          -
+            kind: "back"
+      id: "root_2"
+  id: "root"
+requires: 'machine.interface_profile.probe == true && at(machine.capabilities, "probing.alignment") == true'

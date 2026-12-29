@@ -26,6 +26,200 @@ text: Copied
 
 This is a node fragment. Put it in a screen's `root` or in the `children` of a container or another library component. Library props are written directly on the node next to `kind`.
 
+## Screenshots
+
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `toast` component with different settings, themes, panel shapes and neighbours.
+
+{% endraw %}
+<div class="shot-list">
+<section class="shot" id="shot-plain_bottom">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/toast/plain_bottom.png' | relative_url }}" alt="A plain notice at the bottom: The default toast is a neutral rounded pill near the bottom edge; tap its text to dismiss it." loading="lazy" width="508" height="328"><figcaption>light theme, 420 x 240 panel</figcaption></figure>
+<div class="shot-code"><h3>A plain notice at the bottom</h3><p>The default toast is a neutral rounded pill near the bottom edge; tap its text to dismiss it.</p><pre><code class="language-yaml">content:
+  - id: copy_button
+    kind: button
+    text: Copy G-code
+    a11y: {label: Copy G-code}
+    layout: {shrink: 0}
+  - {id: copied, kind: toast, text: Copied, position: bottom}</code></pre></div>
+</section>
+<section class="shot" id="shot-positions_tones">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/toast/positions_tones.png' | relative_url }}" alt="Three positions and tones over a status panel: Each toast sits at the top, center or bottom of the screen over the panel, and its tone colors the message to show success, warning or error." loading="lazy" width="508" height="308"><figcaption>blueprint-dark theme, 420 x 220 panel</figcaption></figure>
+<div class="shot-code"><h3>Three positions and tones over a status panel</h3><p>Each toast sits at the top, center or bottom of the screen over the panel, and its tone colors the message to show success, warning or error.</p><pre><code class="language-yaml">content:
+  - id: status_title
+    kind: text
+    text: Machine status
+    wrap: none
+    layout: {shrink: 0}
+  - id: status_tool
+    kind: key_value
+    label: Tool
+    value: T2
+    layout: {shrink: 0}
+  - id: status_bed
+    kind: key_value
+    label: Bed
+    value: "48 C"
+    layout: {shrink: 0}
+  - id: status_upload
+    kind: key_value
+    label: Upload
+    value: stopped
+    layout: {shrink: 0}
+  - id: top_toast
+    kind: toast
+    text: Tool changed
+    tone: success
+    position: top
+    a11y: {label: Tool changed notice}
+  - id: center_toast
+    kind: toast
+    text: Bed too cold
+    tone: warning
+    position: center
+    a11y: {label: Bed temperature notice}
+  - id: bottom_toast
+    kind: toast
+    text: Upload failed
+    tone: error
+    position: bottom
+    a11y: {label: Upload failed notice}</code></pre></div>
+</section>
+<section class="shot" id="shot-variants_over_content">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/toast/variants_over_content.png' | relative_url }}" alt="Outlined variant over busy content: The outlined variant has no solid fill, so it stays readable over a list of values; the toast is the last child, so it paints on top." loading="lazy" width="448" height="258"><figcaption>material-dark theme, 360 x 170 panel</figcaption></figure>
+<div class="shot-code"><h3>Outlined variant over busy content</h3><p>The outlined variant has no solid fill, so it stays readable over a list of values; the toast is the last child, so it paints on top.</p><pre><code class="language-yaml">content:
+  - id: value_list
+    kind: key_value
+    label: Nozzle
+    value: "210 C"
+    layout: {shrink: 0}
+  - id: value_list_two
+    kind: key_value
+    label: Bed
+    value: "60 C"
+    layout: {shrink: 0}
+  - id: value_list_three
+    kind: key_value
+    label: Fan
+    value: "100 percent"
+    layout: {shrink: 0}
+  - id: value_list_four
+    kind: key_value
+    label: Speed
+    value: "120 mm/s"
+    layout: {shrink: 0}
+  - id: layer_notice
+    kind: toast
+    text: Layer 42 reached
+    variant: outlined
+    tone: accent
+    position: bottom</code></pre></div>
+</section>
+<section class="shot" id="shot-filled_success_panel">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/toast/filled_success_panel.png' | relative_url }}" alt="Filled success toast in a portrait panel: The filled variant takes the tone as its solid background, and the small size with an icon fits a narrow portrait panel." loading="lazy" width="328" height="408"><figcaption>cyberpunk-dark theme, 240 x 320 panel</figcaption></figure>
+<div class="shot-code"><h3>Filled success toast in a portrait panel</h3><p>The filled variant takes the tone as its solid background, and the small size with an icon fits a narrow portrait panel.</p><pre><code class="language-yaml">content:
+  - id: panel_title
+    kind: text
+    text: Job panel
+    wrap: none
+    layout: {shrink: 0}
+  - id: panel_button
+    kind: button
+    text: Save profile
+    a11y: {label: Save profile}
+    layout: {shrink: 0}
+  - id: saved_toast
+    kind: toast
+    text: Profile saved
+    icon: icons/check.png
+    variant: filled
+    tone: success
+    size: small
+    position: bottom</code></pre></div>
+</section>
+<section class="shot" id="shot-round_short_message">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/toast/round_short_message.png' | relative_url }}" alt="Short message on a round display: On a round display keep the message under about 22 characters and place the toast near the bottom, inside the safe square." loading="lazy" width="448" height="448"><figcaption>light theme, 360 x 360 round panel</figcaption></figure>
+<div class="shot-code"><h3>Short message on a round display</h3><p>On a round display keep the message under about 22 characters and place the toast near the bottom, inside the safe square.</p><pre><code class="language-yaml">content:
+  - id: round_toast
+    kind: toast
+    text: Probe done
+    tone: success
+    position: bottom
+    a11y: {label: Probe done notice}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_size_viewport">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/toast/small_size_viewport.png' | relative_url }}" alt="Small size on a small viewport: The small size is a 32 px pill with caption text; on a small viewport the outlined accent notice stays short enough to fit beside the value." loading="lazy" width="248" height="208"><figcaption>cyberpunk-dark theme, 160 x 120 panel</figcaption></figure>
+<div class="shot-code"><h3>Small size on a small viewport</h3><p>The small size is a 32 px pill with caption text; on a small viewport the outlined accent notice stays short enough to fit beside the value.</p><pre><code class="language-yaml">content:
+  - id: small_value
+    kind: key_value
+    label: Feed
+    value: "1200 mm/min"
+    layout: {shrink: 0}
+  - id: small_notice
+    kind: toast
+    text: Saved
+    variant: outlined
+    tone: accent
+    size: small
+    position: bottom</code></pre></div>
+</section>
+<section class="shot" id="shot-dismissed_after_tap">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/toast/dismissed_after_tap.png' | relative_url }}" alt="Notice dismissed by a tap: After the operator taps the message, the toast hides and the panel shows only its values; the dismissed flag keeps it hidden until it is reset." loading="lazy" width="508" height="288"><figcaption>light theme, 420 x 200 panel</figcaption></figure>
+<div class="shot-code"><h3>Notice dismissed by a tap</h3><p>After the operator taps the message, the toast hides and the panel shows only its values; the dismissed flag keeps it hidden until it is reset.</p><pre><code class="language-yaml">content:
+  - id: dismiss_title
+    kind: text
+    text: Tool status
+    wrap: none
+    layout: {shrink: 0}
+  - id: dismiss_tool
+    kind: key_value
+    label: Tool
+    value: T1
+    layout: {shrink: 0}
+  - id: dismiss_notice
+    kind: toast
+    text: Bed too cold
+    tone: warning
+    position: top
+    a11y: {label: Bed temperature notice}
+after: [{tap: dismiss_notice}]</code></pre></div>
+</section>
+<section class="shot" id="shot-timed_notice_panel">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/toast/timed_notice_panel.png' | relative_url }}" alt="Timed warning in a realistic panel: A centered warning with a duration hides itself after the stored time; it sits over a panel of neighbour values, a divider and a button." loading="lazy" width="468" height="388"><figcaption>material-dark theme, 380 x 300 panel</figcaption></figure>
+<div class="shot-code"><h3>Timed warning in a realistic panel</h3><p>A centered warning with a duration hides itself after the stored time; it sits over a panel of neighbour values, a divider and a button.</p><pre><code class="language-yaml">content:
+  - id: panel_heading
+    kind: text
+    text: Print panel
+    wrap: none
+    layout: {shrink: 0}
+  - id: panel_nozzle
+    kind: key_value
+    label: Nozzle
+    value: "215 C"
+    layout: {shrink: 0}
+  - id: panel_bed
+    kind: key_value
+    label: Bed
+    value: "58 C"
+    layout: {shrink: 0}
+  - id: panel_divider
+    kind: divider
+    layout: {shrink: 0}
+  - id: panel_pause
+    kind: button
+    text: Pause job
+    a11y: {label: Pause job}
+    layout: {shrink: 0}
+  - id: timed_warning
+    kind: toast
+    text: Bed below target
+    tone: warning
+    position: center
+    duration_ms: 4000
+    a11y: {label: Bed below target notice}</code></pre></div>
+</section>
+</div>
+{% raw %}
+
 ## Props
 
 | Prop | Type | Default | Bindable | Description |

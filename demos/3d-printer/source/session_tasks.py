@@ -1,14 +1,21 @@
+# Historical screen authoring only. Do not run or import. Edit the saved YAML and its size variants directly.
 """Keep simulated print and bed checks independent of transient status messages."""
 import re
 from copy import deepcopy
 
 CORNERS = ('Rear left', 'Rear right', 'Front left', 'Front right')
-PRINT_STATES = {'Simulated print running':'running', 'Simulated print paused':'paused',
-                'Simulated print cancelled':'idle', 'Simulated print complete':'idle'}
+# Source state(s), destination and feedback for authoring-only transitions.
+TRANSITIONS = {
+    'start': (('idle',), 'running', 'running'),
+    'pause': (('running',), 'paused', 'paused'),
+    'resume': (('paused',), 'running', 'running'),
+    'finish': (('running',), 'idle', 'complete'),
+    'stop': (('running', 'paused'), 'idle', 'cancelled'),
+}
 PRINT_STATE = '(session.demo_print ?? "idle")'
 CHOSEN_FILE = '(session.chosen_filename ?? "Calibration cube")'
 CHOSEN_DURATION = '(session.chosen_duration ?? "20 min")'
-IDLE_STATUS = 'session.status ?? "Ready to print"'
+IDLE_STATUS = 'session.status ?? "No job"'
 
 
 def corner_key(label):
@@ -20,6 +27,8 @@ def print_destinations(control):
                                        ('running','printing','Printing','printer')]:
         link = deepcopy(control)
         link.update(id=control['id']+'_'+state, text=label, visible_when=f'{PRINT_STATE} == "{state}"')
+        if 'enabled_when' in link:
+            link['enabled_when'] = link['visible_when']
         link['events']['activate'] = [{'kind':'navigate','target':target+'.yaml','mode':'replace'}]
         if 'a11y' in link:
             link['a11y']['label'] = 'Return to '+state+' print'
@@ -53,18 +62,29 @@ def session_tasks(name, parent):
             result.extend(print_destinations(item))
             continue
         for index, event in enumerate(actions):
-            if event.get('key') == 'status' and isinstance(event.get('value'),str) and event['value'] in PRINT_STATES:
-                actions.insert(index,dict(kind='set_state',scope='session',key='demo_print',value=PRINT_STATES[event['value']]))
-                if name == 'print-confirm':
+            if event.get('kind') == 'print_transition':
+                transition = event['event']
+                allowed, destination, feedback = TRANSITIONS[transition]
+                condition = ' || '.join(f'{PRINT_STATE} == "{state}"' for state in allowed)
+                if 'enabled_when' in item:
+                    condition = f'({item["enabled_when"]}) && ({condition})'
+                item['enabled_when'] = condition
+                actions[index:index+1] = [
+                    dict(kind='set_state', scope='session', key='demo_print', value=destination),
+                    dict(kind='set_state', scope='session', key='status', value='Simulated print '+feedback),
+                ]
+                if transition == 'start':
                     # The chosen file becomes the current print only here, so browsing never renames a paused one.
                     actions[index:index] = [dict(kind='set_state',scope='session',key=key,value={'expr':source})
                                             for key, source in (('filename',CHOSEN_FILE),('duration',CHOSEN_DURATION))]
                     start = item
                 break
             if event.get('key') == 'progress' and event.get('value') == 50:
-                item['enabled_when'] = '(session.progress ?? 0) < 50'
+                item['enabled_when'] = f'{PRINT_STATE} == "running" && (session.progress ?? 0) < 50'
         if item.get('bindings', {}).get('text') == IDLE_STATUS:
             item['bindings']['text'] = (f'{PRINT_STATE} == "paused" ? concat(text(session.filename ?? "Print"), " paused · ", '
+                                        f'text(session.progress ?? 0), " %") : '
+                                        f'{PRINT_STATE} == "running" ? concat(text(session.filename ?? "Print"), " · ", '
                                         f'text(session.progress ?? 0), " %") : {IDLE_STATUS}')
         if name == 'leveling' and label in CORNERS:
             item['bindings'] = {'text':f'(session.{corner_key(label)} ?? false) ? "{label} ✓" : "{label}"'}

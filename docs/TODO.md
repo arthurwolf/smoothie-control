@@ -2,23 +2,23 @@
 
 History: see TODO.archive.md, TODO.archive-part-5.md, TODO.archive-part-6.md, TODO.archive-part-7.md
 
+## Component adoption (plan/2026-12-21-complete-component-adoption.md)
+- [ ] In progress · Job review, filament confirmation, full render matrix and remaining pairs · [Rollout evidence](plan/component-adoption/rollout/)
+  - 03:14 · 660 × 114 = 75,240 pairs · 32,803 reviewed · 42,437 open · 834 proposed edits · 30 changed sources and 15 binding conflicts at scan time
+  - [Simulation failures](plan/component-adoption/rollout/operator-failures-dec29.jsonl) · 129 device cases, 4 mesh, 3 Wi-Fi Cancel, 2 login · pending retest
+  - Pending · 58 simulation files, later edits including 299 and 321–323, native filament, packaged startup, numeric and audit checks, touch and physical controls in simulation
+  - Frozen matrix · 2,360 of 74,660 views · refresh after fan and engine changes
+  - Gallery ledger at this checkpoint contained 100 current records and 58 historical records. Only 26 current records matched source bytes. Refresh the other 74 from matched renders and rerun the independent audit.
+
 ## Shift notes
 First 242: docs/research/shift-notes-status.md.
-- [x] Map 335 notes in plan/2026-12-20-shift-notes.md.
-- [ ] In progress: six pilots, repairs and replay. See plan/shift-verification.md.
+- [ ] In progress: 125 walks, 1,097 screens indexed. Remote reruns interrupted. See plan/shift-verification.md.
 - [ ] Round panel image size with the new demo screens (2026-12-18, committed firmware plus new screens and the compressed demo budget): 5,991,952 bytes, 24/24 emulator tests pass. It fits the 6 MiB first application slot but not the 5 MiB second one; the whole embedded demo is 628,623 bytes, so the image is over 5 MiB even without it (default build; the size-optimized build is unmeasured). These screens build only with the uncommitted compressed-size demo budget in firmware/tools/embed_demo.py. The previously failing notification-removal emulator test now passes in the separate 25-test firmware suite (receipt 0aa1a8a7e9624565bb25594e597378de).
 
 ## Global machine alarm
-- [x] Trace alarm telemetry and implement a persistent shared alarm overlay with unlock and home; browser loopback interaction passed.
 - [ ] In progress: targeted alarm, machine, browser and firmware-host checks pass; S3 builds pass but exceed the smaller OTA slot. Full shared suite: native passes, six unrelated component/theme count assertions fail after concurrent changes; physical panel unverified.
 
 ## Interaction performance (plan/2026-12-15-interaction-performance.md)
-- [x] Verify round recovery, selection and custody.
-- [x] Matched focus, press and navigation baselines (see plan for coverage).
-- [x] Record 52 candidate decisions and fix eight confirmed defects with regression coverage.
-- [x] Compare integrated timings and memory on the recorded workloads, verify final panel state.
-- [x] Implement 24 follow-up panel changes and verify host display, USB queue and target tests.
-- [x] Restore round USB recovery, complete paired demo, reinstall normal optimized firmware and repeat saved interface.
 - [ ] In progress — finish matched performance coverage and resolve the black long-bar screen (plan/2026-12-16-bar-display.md). The latest firmware update was accepted but did not confirm startup; the board is absent from USB and reconnection was requested. A replacement using the previous working configuration passed 25 emulator tests but is not installed. Physical visibility, prefix-transfer compatibility and complete physical acceptance remain open; see the performance plan for browser and timing evidence.
 
 ## Power observations side controls (2026-12-06)
@@ -297,18 +297,10 @@ The [execution plan](plan/2026-12-02-research-led-screen-improvement.md) and [co
 
 Goal from the user; no commits, no sub-agents. Builds on the uncommitted `size_classes` work (spacing tokens, per-size overrides).
 
-- [x] 1. Fade disabled controls once (engine bakes `disabled_opacity`; firmware must not multiply again), with a regression test.
-- [x] 2. Theme default padding per kind and size class (button, text/number input, toggle, list); explicit padding including 0 wins; measured and painted by both hosts; library paddings become theme values.
-- [x] 3. One engine-owned button content layout (icon, label, alignment, line breaking, key-hint width) used by both painters.
-- [x] 4. Wire `sizing.minimum_target`, `spacing` (padding, margin, gap), `states.error_label`, `sound.enabled`/`sound.volume`.
-- [x] 5. Physical-size scaling from per-display pixel density; unknown density unchanged.
 - [ ] 6. PARTIAL: minimum touch target (7 mm) applies per whole screen when it fits (scrolls when it does not); round, 5-inch, 2.41-inch and portrait-bar screens mostly keep sub-7 mm controls, Stop included (exceptions listed in docs/component-set-gaps-report.html). Next: per-region growth or redesigned footers.
-- [x] 7. Right-to-left mirroring and SD translation catalogues; glyph coverage report.
-- [x] 8. Gates (hardware unverified, see report): tests, qualification, parity, S3 build, size report, before/after screen renders, `docs/theme-styles.html`, HTML report.
 
 ## Screen simplification (docs/plan/2026-12-09-screen-simplification.md), status 2026-12-11
 
-- [x] Tasks 12, 16, 17; engine part of Task 15; Task 21 first part (`machine.axis_slots.<L>.axis`)
 - [ ] Task 21 rest: `known()` helper, dynamic-axis expressions, request status
 - [ ] Tasks 19, 20, 22 (style classes, library components, decode-time pruning): not started
 - [ ] Task 18: fail on documents over 160 KB (blocked: large documents remain)
@@ -319,33 +311,37 @@ Goal from the user; no commits, no sub-agents. Builds on the uncommitted `size_c
 
 ## Theme styles: Material 3 roobot, deeper botify, verre, vector-defense (2026-12-11)
 
-- [x] Engine, contracts, browser painter and themes for the new theme features
 - [ ] Verify: theme tests, ESP32-S3 firmware build, rendered gallery in docs/theme-styles.html, qualification against baseline. Open: native component parity fails 682 of 684 in the tree because the stored fixtures and component_cases.cpp predate the uncommitted insets/label_box/icon_box layout work (684 of 684 pass in a scratch copy with both updated).
-- [x] Centring regression (2026-12-12): icon-over-caption buttons centred as one group, caption box hugs text, tall centred buttons always stack; regression tests in 231-control-insets-unit.test.ts; 2,289 screen renders / 9,358 buttons compared before/after, 10 flagged (one wrapped "Connection" caption); review at docs/component-set-gaps-review.html. Unverified: dark themes, firmware painter output, physical boards; S3 firmware not rebuilt after this engine change.
 
 ## Files and filament
-- [x] Controller file rows and inline start confirmation, shared engine and screen compiler built (receipt 168b08ce454149f7ba528c964e6aaa6a).
-- [x] Filament controls, service guards and opt-in profiles in source.
-- [x] Integrated generated screens across 11 families.
 - [ ] Runtime verification of these later changes remains outside the exhausted one-hour test window.
 
-## Idle-aware machine navigation
-- [x] Inventory bar layouts and implement shared Back, Home and conditional Stop.
-- [x] Verify state changes and rebuild browser engine. Native checks covered 513 screens and 3906 layouts. Runtime checks passed for 71 machine combinations and 105 demo cases.
-
 ## Prominent values
-- [~] Inventory and design rules
-- [ ] Engine and screens
-- [ ] Verify layouts and actions
-
-### Shift notes, 19 December
-- [x] Test five hours of panel navigation.
-- [x] Append and verify the offline chapter.
+- [x] Inventory and design rules
+- [x] Engine and screens
+- [~] Verify layouts and actions. 264 focused tests passed, 982 adaptive sources decoded and compiled, 124 registry files consistent. All 925 browser cases returned across two runs, including 44 corrected movement cases on the local GPU. Another 46 cases exercised screens containing the updated reusable controls. Eleven zero-width nodes were confined to unsupported 240-pixel Universal Large layouts. Rebuild both WebAssembly outputs and recheck the firmware when the build hosts reconnect. The firmware connection timed out without a receipt. On 2026-12-21 at 07:42, automatic host selection for both retries failed before compilation on all three hosts.
 
 ## Six-hour ESP32 review 2026-12-19
-- [x] Bound pack prediction memory and check navigation.
-- [x] Apply six hourly studies. Storage, settings and worker host checks passed.
 - [~] Verify S3 firmware, latest transport cases and browser rebuild.
 
-- [x] Flashed bar, verified 167 YAML updates and card Home.
-- [~] Resolve lit black screen on 3.49-inch panel.
+
+- [~] Probe parity, see Dec 23 plan.
+
+## Speed 26 Dec
+- [x] Baseline
+- [~] Transfers and memory
+- [ ] Verify and log
+
+
+## Architecture · 29 Dec
+- [~] Source inventory and package reader
+- [ ] Deferred checks in research/architecture-authoring-sprint.md
+
+## Operator layout sprint 2026-12-29
+- [~] Operator screens SP1-1 through SP1-12 · integration tests, multi-size captures and review
+- [x] Browser simulation · 38 layout/diagnostic/axis tests, 120 navigation/override tests, 99 alarm/timing tests, 58 adjustment/input/console tests and 45 warning cases · local single-core fallback
+- [x] Filament initial view · 12 cases at 320 × 240 and round 360
+- [x] Filament delivery · 41 cases, 6703 assertions on the matching December 29 browser engine · one-core fallback
+- [x] Spindle · 105 distinct simulated cases across 11 families (two runs), six paired comparisons SC1-17 through SC1-22 · one-core fallback
+- [x] Universal Large Live inputs · four workspace sizes · 23 tests including short bars and shared wide panels
+- [x] Switches · 32 simulated checks for 11 families, SC1-32 to SC1-35 with delivery, timeout and missing readings

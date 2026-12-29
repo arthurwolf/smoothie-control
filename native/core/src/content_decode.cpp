@@ -69,7 +69,11 @@ Result<void> fail_node(const char* code,std::string message){return Result<void>
     auto text=std::get_if<std::string>(&markup->data);if(!text)return fail_node("invalid_content","svg markup must be text");
     auto parsed=parse_svg(*text,l);
     if(!parsed.ok){ScError e=sc_error(parsed.error.code,"svg markup line "+std::to_string(parsed.error.line)+" column "+std::to_string(parsed.error.column)+": "+parsed.error.message);e.details["content_pointer"]=pointer+"/markup";e.details["markup_line"]=double(parsed.error.line);e.details["markup_column"]=double(parsed.error.column);return Result<void>::failure(std::move(e));}
-    svg_items=std::move(parsed.value.items);Array box;for(double x:parsed.value.view_box)box.push_back(x);svg_view_box=JsonValue(std::move(box));svg_fit=JsonValue(parsed.value.fit);draw_value=&svg_items;view_box=&svg_view_box;fit=&svg_fit;
+    svg_items=std::move(parsed.value.items);
+    const auto& box=parsed.value.view_box;
+    svg_view_box=JsonValue(Array(box.begin(),box.end()));
+    svg_fit=JsonValue(parsed.value.fit);
+    draw_value=&svg_items;view_box=&svg_view_box;fit=&svg_fit;
    }else if(!draw_value)return fail_node("invalid_content","svg needs markup or draw");
   }
   if(draw_value){auto decoded=validate_draw_list(*draw_value,l,"draw");if(!decoded.ok)return Result<void>::failure(decoded.error);n.widget.edit().draw=std::make_shared<const JsonValue>(*draw_value);}
@@ -80,6 +84,7 @@ Result<void> fail_node(const char* code,std::string message){return Result<void>
 /** `repeat: {items, max}` on a child node: the node is a template decoded `max` times. In copy i every string has `$item` replaced by
  *  `<items>.<i>` and `$index` by i, ids get `_i`, and the copy shows only while the list has an item i with a non-empty id. */
 std::string repeat_text(const std::string& text,const std::string& item,const std::string& index){
+ if(text.find('$')==std::string::npos)return text;
  std::string out=text;
  for(const auto& pair:{std::pair<std::string,const std::string*>{"$item",&item},{"$index",&index}})
   for(auto at=out.find(pair.first);at!=std::string::npos;at=out.find(pair.first,at+pair.second->size()))out.replace(at,pair.first.size(),*pair.second);
@@ -92,6 +97,7 @@ JsonValue repeat_copy(const JsonValue& value,const std::string& item,const std::
  if(const auto* map=object(value)){JsonValue::Object out;for(const auto& kv:*map){auto entry=repeat_copy(kv.second,item,index);if(kv.first=="id")if(const auto* id=std::get_if<std::string>(&entry.data))entry=JsonValue(*id+"_"+index);out[kv.first]=std::move(entry);}return JsonValue(std::move(out));}
  return value;
 }
+} // namespace
 Result<std::vector<JsonValue>> repeat_copies(const JsonValue& child){
  using Out=Result<std::vector<JsonValue>>;const auto* map=object(child);
  if(!map||!map->count("repeat"))return Out::success({});
@@ -102,12 +108,16 @@ Result<std::vector<JsonValue>> repeat_copies(const JsonValue& child){
  if(!items||items->empty()||max<1||max>32||max!=double(int(max)))return bad();
  std::vector<JsonValue> copies;copies.reserve(std::size_t(max));
  for(int i=0;i<int(max);i++){const std::string index=std::to_string(i),item=*items+"."+index;
-  JsonValue::Object source=*map;source.erase("repeat");auto copy=repeat_copy(JsonValue(std::move(source)),item,index);
-  JsonValue::Object out=*object(copy);std::string shown="(("+item+".id ?? \"\") != \"\")";
+  // The template is an object. Edit its expanded copy directly instead of cloning both trees per item.
+  auto copy=repeat_copy(child,item,index);
+  auto& out=std::get<JsonValue::Object>(copy.data);
+  out.erase("repeat");
+  std::string shown="(("+item+".id ?? \"\") != \"\")";
   if(out.count("visible_when"))if(const auto* own=std::get_if<std::string>(&out.at("visible_when").data))shown+=" && ("+*own+")";
-  out["visible_when"]=JsonValue(shown);copies.emplace_back(std::move(out));}
+  out["visible_when"]=JsonValue(std::move(shown));copies.push_back(std::move(copy));}
  return Out::success(std::move(copies));
 }
+namespace {
 // Out of line: the copy list must not sit in every recursive frame.
 [[gnu::noinline]] Result<void> decode_repeated(const JsonValue& child,Ctx& ctx,std::size_t depth,const std::string& pointer,NodeDefinition& n){
  auto copies=repeat_copies(child);if(!copies.ok)return Result<void>::failure(copies.error);
@@ -120,6 +130,7 @@ Result<std::vector<JsonValue>> repeat_copies(const JsonValue& child){
  {std::set<std::string> keys{"id","kind","layout","style","visible_when","enabled_when","a11y","bindings","events","on_change","animate","extensions",kMetaKey};auto add=[&](std::initializer_list<const char*> k){for(auto x:k)keys.insert(x);};
  if(kind=="container"){n.kind=PrimitiveKind::container;add({"children","outlet"});}else if(kind=="text"){n.kind=PrimitiveKind::text;add({"text","short_text","text_rotation"});}else if(kind=="image"||kind=="icon"){n.kind=kind=="image"?PrimitiveKind::image:PrimitiveKind::icon;add({"asset"});}else if(kind=="button"){n.kind=PrimitiveKind::button;add({"text","short_text","asset","icon_stack","text_rotation"});}else if(kind=="value"){n.kind=PrimitiveKind::value;add({"value","text"});}else if(kind=="progress"){n.kind=PrimitiveKind::progress;add({"value","min","max"});}else if(kind=="toggle"){n.kind=PrimitiveKind::toggle;add({"value","text"});}else if(kind=="number_input"){n.kind=PrimitiveKind::number_input;add({"value","min","max","step"});}else if(kind=="text_input"){n.kind=PrimitiveKind::text_input;add({"value","max_length","placeholder","secret","charset"});}else if(kind=="list"){n.kind=PrimitiveKind::list;add({"items","window_start","window_size","selected_key","children"});}else if(kind=="canvas"){n.kind=PrimitiveKind::canvas;add({"draw","view_box","fit"});}else{n.kind=PrimitiveKind::svg;add({"markup","draw","view_box","fit"});}
  if(n.kind==PrimitiveKind::text||n.kind==PrimitiveKind::button||n.kind==PrimitiveKind::value||n.kind==PrimitiveKind::toggle)add({"wrap","max_lines","overflow","text_align"});
+ if(n.kind==PrimitiveKind::text_input)add({"text_align"});
  auto a=allowed(object,keys);if(!a.ok)return Result<void>::failure(a.error);}
 
  n.id=f.text("id",true);if(n.id=="~alarm.backdrop"||n.id=="~alarm.panel"||n.id=="~alarm.title"||n.id=="~alarm.reason"||n.id=="~alarm.unlock"||n.id=="~alarm.home"||n.id=="~home.backdrop"||n.id=="~home.panel"||n.id=="~home.title"||n.id=="~home.cancel"||n.id.rfind("~home.axis.",0)==0)return fail_node("invalid_content","Reserved system node id "+n.id);if(!ctx.ids->insert(n.id).second)return fail_node("invalid_content","Duplicate node id "+n.id);{auto box=decode_box(f,n);if(!box.ok)return box;}
@@ -196,12 +207,18 @@ Result<void> node_impl(const JsonValue& v,Ctx& ctx,std::size_t depth,const std::
  return decode_node_tail(f,n,ctx,pointer,meta);}
 bool focusable(const NodeDefinition& root,const std::string& id){if(root.id==id)return root.kind==PrimitiveKind::button||root.kind==PrimitiveKind::toggle||root.kind==PrimitiveKind::number_input||root.kind==PrimitiveKind::text_input||root.kind==PrimitiveKind::list||root.kind==PrimitiveKind::canvas||(root.kind==PrimitiveKind::svg&&!root.events.empty());for(const auto& child:root.children)if(focusable(child,id))return true;return false;}
 }
-Result<MachineIntent> decode_intent(const JsonValue& v,const Limits&){Fields f(v,{"kind","query_kind","axes","axis","delta","feed_rate","output_id","value","unit","path","text","target","percent","tool","index","zero_axes","absolute_target"});MachineIntent i;auto k=f.text("kind",true);std::set<std::string> fields{"kind"};auto add=[&](std::initializer_list<const char*> keys){for(auto x:keys)fields.insert(x);};if(k=="connect")i.kind=MachineIntent::Kind::connect;else if(k=="disconnect")i.kind=MachineIntent::Kind::disconnect;else if(k=="refresh_status")i.kind=MachineIntent::Kind::refresh_status;else if(k=="query"){i.kind=MachineIntent::Kind::query;add({"query_kind"});i.query_kind=f.text("query_kind",true);}else if(k=="home"){i.kind=MachineIntent::Kind::home;add({"axes"});for(const auto& a:f.items("axes",true)){auto s=std::get_if<std::string>(&a.data);if(!s||s->empty())f.reject("invalid_content","Invalid axis");else i.axes.push_back(*s);}}else if(k=="jog"){i.kind=MachineIntent::Kind::jog;add({"axis","delta","feed_rate"});i.axis=f.text("axis",true);i.delta=f.numeric("delta",0,-16777216,16777216,true);i.feed_rate=f.numeric("feed_rate",0,std::numeric_limits<double>::denorm_min(),16777216,true);}else if(k=="set_output"){i.kind=MachineIntent::Kind::set_output;add({"output_id","value","unit"});i.output_id=f.text("output_id",true);i.value=f.numeric("value",0,-16777216,16777216,true);i.unit=f.text("unit",true);}else if(k=="job_list"){i.kind=MachineIntent::Kind::job_list;add({"path"});if(f.get("path"))i.path=f.text("path",true);}else if(k=="job_select"){i.kind=MachineIntent::Kind::job_select;add({"path"});i.path=f.text("path",true);}else if(k=="job_start"){i.kind=MachineIntent::Kind::job_start;add({"path"});if(f.get("path"))i.path=f.text("path",true);}else if(k=="job_pause")i.kind=MachineIntent::Kind::job_pause;else if(k=="job_resume")i.kind=MachineIntent::Kind::job_resume;else if(k=="job_cancel"){i.kind=MachineIntent::Kind::job_cancel;add({"path"});if(f.get("path"))i.path=f.text("path",true);}else if(k=="stop")i.kind=MachineIntent::Kind::stop;else if(k=="console_command"){i.kind=MachineIntent::Kind::console_command;add({"text"});i.text=f.text("text",true);}
+Result<MachineIntent> decode_intent(const JsonValue& v,const Limits&){Fields f(v,{"kind","query_kind","axes","axis","delta","feed_rate","output_id","value","unit","path","prefix","text","target","percent","tool","index","zero_axes","absolute_target"});MachineIntent i;auto k=f.text("kind",true);std::set<std::string> fields{"kind"};auto add=[&](std::initializer_list<const char*> keys){for(auto x:keys)fields.insert(x);};if(k=="connect")i.kind=MachineIntent::Kind::connect;else if(k=="disconnect")i.kind=MachineIntent::Kind::disconnect;else if(k=="refresh_status")i.kind=MachineIntent::Kind::refresh_status;else if(k=="query"){i.kind=MachineIntent::Kind::query;add({"query_kind"});i.query_kind=f.text("query_kind",true);}else if(k=="home"){i.kind=MachineIntent::Kind::home;add({"axes"});for(const auto& a:f.items("axes",true)){auto s=std::get_if<std::string>(&a.data);if(!s||s->empty())f.reject("invalid_content","Invalid axis");else i.axes.push_back(*s);}}else if(k=="jog"){i.kind=MachineIntent::Kind::jog;add({"axis","delta","feed_rate"});i.axis=f.text("axis",true);i.delta=f.numeric("delta",0,-16777216,16777216,true);i.feed_rate=f.numeric("feed_rate",0,std::numeric_limits<double>::denorm_min(),16777216,true);}else if(k=="set_output"){i.kind=MachineIntent::Kind::set_output;add({"output_id","value","unit"});i.output_id=f.text("output_id",true);i.value=f.numeric("value",0,-16777216,16777216,true);i.unit=f.text("unit",true);}else if(k=="job_list"){i.kind=MachineIntent::Kind::job_list;add({"path","prefix"});if(f.get("prefix"))i.prefix=f.text("prefix");if(f.get("path"))i.path=f.text("path",true);}else if(k=="job_move"){i.kind=MachineIntent::Kind::job_move;add({"path","target"});i.path=f.text("path",true);i.target=f.text("target",true);}else if(k=="job_select"||k=="job_delete"){i.kind=k=="job_select"?MachineIntent::Kind::job_select:MachineIntent::Kind::job_delete;add({"path"});i.path=f.text("path",true);}else if(k=="job_start"){i.kind=MachineIntent::Kind::job_start;add({"path"});if(f.get("path"))i.path=f.text("path",true);}else if(k=="job_pause")i.kind=MachineIntent::Kind::job_pause;else if(k=="job_resume")i.kind=MachineIntent::Kind::job_resume;else if(k=="job_cancel"){i.kind=MachineIntent::Kind::job_cancel;add({"path"});if(f.get("path"))i.path=f.text("path",true);}else if(k=="stop")i.kind=MachineIntent::Kind::stop;else if(k=="console_command"){i.kind=MachineIntent::Kind::console_command;add({"text"});i.text=f.text("text",true);}
  else if(k=="set_override"){i.kind=MachineIntent::Kind::set_override;add({"target","percent"});i.target=f.text("target",true);if(!one_of(i.target,{"feed","speed","flow"}))f.reject("invalid_content","set_override target must be feed, speed or flow");i.percent=f.numeric("percent",0,0,16777216,true);}
  else if(k=="set_babystep"){i.kind=MachineIntent::Kind::set_babystep;add({"axis","delta"});i.axis=f.text("axis",true);if(i.axis.empty())f.reject("invalid_content","set_babystep needs an axis");i.delta=f.numeric("delta",0,-16777216,16777216,true);}
  else if(k=="set_z_offset"){i.kind=MachineIntent::Kind::set_z_offset;add({"value"});i.value=f.numeric("value",0,-16777216,16777216,true);}
  else if(k=="set_tool"){i.kind=MachineIntent::Kind::set_tool;add({"tool"});i.tool=f.numeric("tool",0,0,255,true);if(std::floor(i.tool)!=i.tool)f.reject("invalid_content","Integer tool required");}
  else if(k=="set_work_offset"){i.kind=MachineIntent::Kind::set_work_offset;add({"index","zero_axes"});i.index=f.numeric("index",1,1,9,true);if(std::floor(i.index)!=i.index)f.reject("invalid_content","Integer index required");if(f.get("zero_axes"))i.zero_axes_present=true;if(f.get("zero_axes"))for(const auto& a:f.items("zero_axes")){auto text=std::get_if<std::string>(&a.data);if(!text||text->empty())f.reject("invalid_content","Invalid zero_axes list");else i.zero_axes.push_back(*text);}}
+ else if(k=="probe_cycle"){
+  i.kind=MachineIntent::Kind::probe_cycle;
+  add({"target"});
+  i.target=f.text("target",true);
+  if(!one_of(i.target,{"review","start","apply","discard","reconcile"}))f.reject("invalid_content","Unknown probing action");
+ }
  else if(k=="move_absolute_xy"){
   i.kind=MachineIntent::Kind::move_absolute_xy;
   add({"absolute_target","feed_rate"});
@@ -242,7 +259,7 @@ std::optional<std::string> expression_of(const JsonValue& v){auto o=object(v);if
 Result<MachineIntent> decode_intent_with_expressions(const JsonValue& v,const Limits& l,std::map<std::string,std::string>& expressions){
  auto o=object(v);if(!o)return Result<MachineIntent>::failure(sc_error("invalid_content","Machine intent must be a mapping"));auto kind=string(field(*o,"kind"));Object plain=*o;
  enum class Shape{number,text,axes};struct Entry {const char* kind;const char* name;Shape shape;double placeholder;};
- static const Entry table[]={{"jog","axis",Shape::text,0},{"jog","delta",Shape::number,0},{"jog","feed_rate",Shape::number,1},{"set_output","value",Shape::number,0},{"set_output","output_id",Shape::text,0},{"set_output","unit",Shape::text,0},{"console_command","text",Shape::text,0},{"job_list","path",Shape::text,0},{"job_select","path",Shape::text,0},{"job_start","path",Shape::text,0},{"job_cancel","path",Shape::text,0},{"home","axes",Shape::axes,0},{"query","query_kind",Shape::text,0},{"set_override","percent",Shape::number,100},{"set_babystep","axis",Shape::text,0},{"set_babystep","delta",Shape::number,0.01},{"set_z_offset","value",Shape::number,0},{"set_tool","tool",Shape::number,0},{"set_work_offset","index",Shape::number,1},{"set_work_offset","zero_axes",Shape::axes,0},{"move_absolute_xy","feed_rate",Shape::number,1}};
+ static const Entry table[]={{"jog","axis",Shape::text,0},{"jog","delta",Shape::number,0},{"jog","feed_rate",Shape::number,1},{"set_output","value",Shape::number,0},{"set_output","output_id",Shape::text,0},{"set_output","unit",Shape::text,0},{"console_command","text",Shape::text,0},{"job_list","path",Shape::text,0},{"job_list","prefix",Shape::text,0},{"job_move","target",Shape::text,0},{"job_move","path",Shape::text,0},{"job_delete","path",Shape::text,0},{"job_select","path",Shape::text,0},{"job_start","path",Shape::text,0},{"job_cancel","path",Shape::text,0},{"home","axes",Shape::axes,0},{"query","query_kind",Shape::text,0},{"set_override","percent",Shape::number,100},{"set_babystep","axis",Shape::text,0},{"set_babystep","delta",Shape::number,0.01},{"set_z_offset","value",Shape::number,0},{"set_tool","tool",Shape::number,0},{"set_work_offset","index",Shape::number,1},{"set_work_offset","zero_axes",Shape::axes,0},{"move_absolute_xy","feed_rate",Shape::number,1}};
  for(const auto& e:table){if(kind!=e.kind)continue;auto it=o->find(e.name);if(it==o->end())continue;auto expr=expression_of(it->second);if(!expr)continue;auto parsed=parse_binding(*expr,l,BindingScope::event);if(!parsed.ok){auto err=parsed.error;err.message=std::string("intent.")+e.name+": "+err.message;return Result<MachineIntent>::failure(err);}expressions[e.name]=*expr;plain[e.name]=e.shape==Shape::number?JsonValue(e.placeholder):e.shape==Shape::text?JsonValue(std::string("x")):JsonValue(Array{JsonValue(std::string("X"))});}
  if(kind=="move_absolute_xy"){
   auto it=plain.find("absolute_target");
@@ -399,7 +416,7 @@ Result<ScreenDefinition> decode_screen(const Bytes& bytes,const Limits& limits,c
  // Files are read by plain path now; a legacy inventory (paths, lengths, hashes) is no longer authoritative.
  if(f.get("files"))m.warnings.push_back("package.yaml files list is ignored; files are read by path");
  const auto& required_content=f.items("required_content");
- if(required_content.size()>256)f.reject("limit_exceeded","At most 256 required content paths are supported");
+ if(required_content.size()>384)f.reject("limit_exceeded","At most 384 required content paths are supported");
  else {
   std::set<ContentPath> paths;
   for(const auto& raw:required_content){

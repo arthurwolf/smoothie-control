@@ -42,10 +42,13 @@ def main():
         rts = roots_of(doc); vs = doc.get("variants") or []
         placeholders = text.count("Waiting for the machine profile")
         exprs = sum(len(m) for m in re.findall(r"(?m)^\s*(?:visible_when|enabled_when|when):\s*(.+)$", text))
+        nodes = sum(count_nodes(r) for r in rts)
+        lines = text.count("\n")
+        conditional = sum(1 for v in vs if isinstance(v, dict) and v.get("when"))
         for t in (s, total):
-            t["files"] += 1; t["bytes"] += size; t["lines"] += text.count("\n"); t["roots"] += len(rts)
-            t["nodes"] += sum(count_nodes(r) for r in rts); t["variants"] += len(vs)
-            t["when_variants"] += sum(1 for v in vs if isinstance(v, dict) and v.get("when"))
+            t["files"] += 1; t["bytes"] += size; t["lines"] += lines; t["roots"] += len(rts)
+            t["nodes"] += nodes; t["variants"] += len(vs)
+            t["when_variants"] += conditional
             t["placeholder_roots"] += placeholders; t["expr_bytes"] += exprs
             t["over_200k"] += size > 200_000; t["largest"] = max(t["largest"], size)
         if group != "shared-screens": groups.setdefault(body_hash(doc), []).append(str(rel))

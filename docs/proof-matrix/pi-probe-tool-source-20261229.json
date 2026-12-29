@@ -1,0 +1,55 @@
+{
+  "scope": "physical",
+  "outcome": "blocked",
+  "observations": [
+    {
+      "path": "../firmware-source-mirrors/Smoothieware-v1/src/modules/utils/simpleshell/SimpleShell.cpp",
+      "lines": "703-713,879-894",
+      "sha256": "fb25a02a3afc71cbe9b2e446a9003175476336d0e3db812db96e3d648712f6f9",
+      "observation": "get_active_tool returns 0 when PublicData has no tool manager reply"
+    },
+    {
+      "path": "../firmware-source-mirrors/Smoothieware-v1/src/modules/tools/toolmanager/ToolManager.cpp",
+      "lines": "49-77,114-117",
+      "sha256": "c3b30c1f34b7c0f8d88e3ad2e08c2a6df58684a367592e38565181f653735e83",
+      "observation": "Selected logical tool index"
+    },
+    {
+      "path": "../firmware-source-mirrors/Smoothieware-v1/src/modules/tools/extruder/ExtruderMaker.cpp",
+      "lines": "49-78",
+      "sha256": "96b0207ff03dda9159f636bc97657f1c0350390d0e868913481ff0b8a68ef4a6",
+      "observation": "Tool manager instantiated for multiple extruders and populated with enabled extruders"
+    },
+    {
+      "path": "../firmware-source-mirrors/Smoothieware-v2/Firmware/src/CommandShell.cpp",
+      "lines": "922-938",
+      "sha256": "b02099dca9f4e182d0c41dba8e9daad6e5fd0578163c3024a85c445138251272",
+      "observation": "grblDG_cmd uses literal 0 for the T field"
+    },
+    {
+      "path": "native/machine/src/host_observation.cpp",
+      "lines": "17-29",
+      "sha256": "bfb69397bc9df3e6243c905a6260ff4a6687ea7e6f4989c863c9e9a9d4e461b0",
+      "observation": "Host-provided tool field"
+    },
+    {
+      "path": "native/machine/src/telemetry_store.cpp",
+      "lines": "115-134,357",
+      "sha256": "4ebad981c59c8e2cf63c6f01ee299cf262e0ca64c61090916302ce76dd568d04",
+      "observation": "Modal report and exported tool measurement are separate"
+    },
+    {
+      "path": "native/machine/src/probe_channel.cpp",
+      "lines": "150-161",
+      "sha256": "e6b4feb69967c2cf305f10822cca875b90b5f24314cce39230117f0dbde30bb1",
+      "observation": "Automatic cycles require supported feedback and a complete profile"
+    }
+  ],
+  "status": "No qualified physical tool sensor or authorized machine test. Smoothieware V1 can return 0 without a tool manager and the inspected V2 modal response always emits T0.",
+  "hardware_tests_run": 0,
+  "remaining": [
+    "Qualify fresh physical tool evidence for the selected controller and tool after every reconnect",
+    "Demonstrate storage isolation with tool replacement and reconnect on the installed Pi",
+    "Confirm a stale tool report and a retained T0 do not restore settings"
+  ]
+}

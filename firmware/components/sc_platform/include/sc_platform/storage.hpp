@@ -3,6 +3,7 @@
 #include "sd_select.hpp"
 #include <nvs.h>
 #include <sdmmc_cmd.h>
+#include <array>
 #include <map>
 namespace smoothie_control::platform {
 class ContentFiles;
@@ -80,10 +81,11 @@ public:
     // Small single-file settings at the SD root (config.yaml). The name is one simple lowercase
     // file name. Writes go through ContentFiles::write_atomic; a complete name.tmp left by an
     // interrupted legacy replace is read when the main file is absent.
-    Status read_root_file(const std::string& name,size_t limit,std::vector<uint8_t>& out);
+    Status read_root_file(const std::string& name,size_t limit,std::vector<uint8_t>& out,bool* fallback=nullptr);
     // Card removal: invalidates the mount generation and notifies ContentFiles.
     void removed();
 };
+std::string format_sha256(const std::array<uint8_t, 32>& digest);
 std::string sha256_hex(const uint8_t* bytes,size_t count);
 // Production ContentFiles over this volume: SD and interface-flash roots, volume serial,
 // volume_reset events on mount changes, unmount refused during open write sessions.

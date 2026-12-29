@@ -20,7 +20,7 @@ root:
           layout: {direction: "row", align: "center", gap: 8, height: 38, shrink: 0}
           style: {background: "transparent"}
           id: "standard-12"
-        - {kind: "text", text: "DEMO · No machine commands", layout: {height: 18, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+        - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 18, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "small"}, {kind: "text", id: "demo_notice", text: "No machine commands", style: {text_role: "caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
       layout: {direction: "column", gap: 3, shrink: 0}
       style: {background: "transparent"}
       id: "standard-11"
@@ -33,7 +33,7 @@ root:
             -
               kind: "container"
               children:
-                - {kind: "text", text: "XY position", layout: {height: 24, shrink: 0}, style: {text_role: "caption", foreground: "foreground", background: "transparent"}, bindings: {text: "concat(\"X \", fmt(session.x ?? 0, 2), \"  Y \", fmt(session.y ?? 0, 2), \" mm\")"}, id: "binding-9a75a48bb4fca866"}
+                - {kind: "text", text: "XY position", layout: {height: 24, shrink: 0}, style: {text_role: "caption", foreground: "foreground", background: "transparent"}, bindings: {text: 'concat((session.x ?? null) == null ? "X unset" : concat("X ", fmt(session.x, 2), " mm"), "  ", (session.y ?? null) == null ? "Y unset" : concat("Y ", fmt(session.y, 2), " mm"))'}, id: "binding-9a75a48bb4fca866"}
                 -
                   kind: "canvas"
                   id: "demo_xy_wheel"
@@ -208,28 +208,88 @@ root:
             -
               kind: "container"
               children:
-                - {kind: "text", text: "Z position", layout: {height: 28, shrink: 0}, style: {text_role: "section", foreground: "foreground", background: "transparent"}, bindings: {text: "concat(\"Z \", fmt((session.z ?? 0), 2), \" mm\")"}, id: "binding-cd46b236a81d617d"}
+                - {kind: "text", text: "Z position", layout: {height: 28, shrink: 0}, style: {text_role: "section", foreground: "foreground", background: "transparent"}, bindings: {text: '(session.z ?? null) == null ? "Z unset" : concat("Z ", fmt(session.z, 2), " mm")'}, id: "binding-cd46b236a81d617d"}
                 -
                   kind: "container"
                   children:
-                    - {kind: "button", text: "−0.1 mm", layout: {height: 52, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}, a11y: {label: "−0.1 mm"}, events: {activate: [{kind: "set_state", scope: "session", key: "z", value: {expr: "min(250, max(0, (session.z ?? 0) + (-0.1)))"}}]}, id: "standard-18"}
-                    - {kind: "button", text: "+0.1 mm", layout: {height: 52, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}, a11y: {label: "+0.1 mm"}, events: {activate: [{kind: "set_state", scope: "session", key: "z", value: {expr: "min(250, max(0, (session.z ?? 0) + (0.1)))"}}]}, id: "standard-19"}
+                    -
+                      kind: "button"
+                      text: "0.1 mm"
+                      layout: {height: 52, shrink: 0, grow: 1, basis: 0}
+                      style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}
+                      a11y: {label: "Z −0.1 mm"}
+                      events: {activate: [{kind: "set_state", scope: "session", key: "z", value: {expr: "min(250, max(0, (session.z ?? 0) + (-0.1)))"}}]}
+                      asset: "icons/square-rounded-minus.png"
+                      extensions:
+                        smoothie:step-sign: "−"
+                      id: "standard-18"
+                    -
+                      kind: "button"
+                      text: "0.1 mm"
+                      layout: {height: 52, shrink: 0, grow: 1, basis: 0}
+                      style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}
+                      a11y: {label: "Z +0.1 mm"}
+                      events: {activate: [{kind: "set_state", scope: "session", key: "z", value: {expr: "min(250, max(0, (session.z ?? 0) + (0.1)))"}}]}
+                      asset: "icons/square-rounded-plus.png"
+                      extensions:
+                        smoothie:step-sign: "+"
+                      id: "standard-19"
                   layout: {direction: "row", gap: 6, shrink: 0}
                   style: {background: "transparent"}
                   id: "standard-17"
                 -
                   kind: "container"
                   children:
-                    - {kind: "button", text: "−1 mm", layout: {height: 52, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}, a11y: {label: "−1 mm"}, events: {activate: [{kind: "set_state", scope: "session", key: "z", value: {expr: "min(250, max(0, (session.z ?? 0) + (-1)))"}}]}, id: "standard-21"}
-                    - {kind: "button", text: "+1 mm", layout: {height: 52, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}, a11y: {label: "+1 mm"}, events: {activate: [{kind: "set_state", scope: "session", key: "z", value: {expr: "min(250, max(0, (session.z ?? 0) + (1)))"}}]}, id: "standard-22"}
+                    -
+                      kind: "button"
+                      text: "1 mm"
+                      layout: {height: 52, shrink: 0, grow: 1, basis: 0}
+                      style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}
+                      a11y: {label: "Z −1 mm"}
+                      events: {activate: [{kind: "set_state", scope: "session", key: "z", value: {expr: "min(250, max(0, (session.z ?? 0) + (-1)))"}}]}
+                      asset: "icons/square-rounded-minus.png"
+                      extensions:
+                        smoothie:step-sign: "−"
+                      id: "standard-21"
+                    -
+                      kind: "button"
+                      text: "1 mm"
+                      layout: {height: 52, shrink: 0, grow: 1, basis: 0}
+                      style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}
+                      a11y: {label: "Z +1 mm"}
+                      events: {activate: [{kind: "set_state", scope: "session", key: "z", value: {expr: "min(250, max(0, (session.z ?? 0) + (1)))"}}]}
+                      asset: "icons/square-rounded-plus.png"
+                      extensions:
+                        smoothie:step-sign: "+"
+                      id: "standard-22"
                   layout: {direction: "row", gap: 6, shrink: 0}
                   style: {background: "transparent"}
                   id: "standard-20"
                 -
                   kind: "container"
                   children:
-                    - {kind: "button", text: "−10 mm", layout: {height: 52, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}, a11y: {label: "−10 mm"}, events: {activate: [{kind: "set_state", scope: "session", key: "z", value: {expr: "min(250, max(0, (session.z ?? 0) + (-10)))"}}]}, id: "standard-24"}
-                    - {kind: "button", text: "+10 mm", layout: {height: 52, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}, a11y: {label: "+10 mm"}, events: {activate: [{kind: "set_state", scope: "session", key: "z", value: {expr: "min(250, max(0, (session.z ?? 0) + (10)))"}}]}, id: "standard-25"}
+                    -
+                      kind: "button"
+                      text: "10 mm"
+                      layout: {height: 52, shrink: 0, grow: 1, basis: 0}
+                      style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}
+                      a11y: {label: "Z −10 mm"}
+                      events: {activate: [{kind: "set_state", scope: "session", key: "z", value: {expr: "min(250, max(0, (session.z ?? 0) + (-10)))"}}]}
+                      asset: "icons/square-rounded-minus.png"
+                      extensions:
+                        smoothie:step-sign: "−"
+                      id: "standard-24"
+                    -
+                      kind: "button"
+                      text: "10 mm"
+                      layout: {height: 52, shrink: 0, grow: 1, basis: 0}
+                      style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}
+                      a11y: {label: "Z +10 mm"}
+                      events: {activate: [{kind: "set_state", scope: "session", key: "z", value: {expr: "min(250, max(0, (session.z ?? 0) + (10)))"}}]}
+                      asset: "icons/square-rounded-plus.png"
+                      extensions:
+                        smoothie:step-sign: "+"
+                      id: "standard-25"
                   layout: {direction: "row", gap: 6, shrink: 0}
                   style: {background: "transparent"}
                   id: "standard-23"
@@ -251,7 +311,7 @@ root:
                   kind: "container"
                   children:
                     - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}, text: "Move Z", layout: {height: 52, shrink: 0, basis: 0, grow: 1}, events: {activate: [{kind: "navigate", target: "demo-move-axis.yaml", mode: "push", arguments: {axis: "z", return_path: "history"}}]}, a11y: {label: "Move Z"}, asset: "icons/arrows-vertical.png", id: "standard-31"}
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}, text: "Home axes", layout: {height: 52, shrink: 0, basis: 0, grow: 1}, events: {activate: [{kind: "navigate", target: "homing.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Home axes"}, asset: "icons/home.png", id: "standard-32"}
+                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}, text: "Reference axes", layout: {height: 52, shrink: 0, basis: 0, grow: 1}, events: {activate: [{kind: "navigate", target: "homing.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Reference axes"}, asset: "icons/focus-2.png", id: "standard-32"}
                   layout: {direction: "row", gap: 6, shrink: 0}
                   style: {background: "transparent"}
                   id: "standard-30"
@@ -331,7 +391,7 @@ variants:
                   layout: {direction: "row", align: "center", gap: 8, height: 38, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-23"
-                - {kind: "text", text: "DEMO · No machine commands", layout: {height: 18, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+                - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 18, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "small"}, {kind: "text", id: "demo_notice", text: "No machine commands", style: {text_role: "caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
               layout: {direction: "column", gap: 3, shrink: 0}
               style: {background: "transparent"}
               id: "wide-22"
@@ -344,7 +404,7 @@ variants:
                     -
                       kind: "container"
                       children:
-                        - {kind: "text", text: "XY position", layout: {height: 24, shrink: 0}, style: {text_role: "caption", foreground: "foreground", background: "transparent"}, bindings: {text: "concat(\"X \", fmt(session.x ?? 0, 2), \"  Y \", fmt(session.y ?? 0, 2), \" mm\")"}, id: "binding-9a75a48bb4fca866"}
+                        - {kind: "text", text: "XY position", layout: {height: 24, shrink: 0}, style: {text_role: "caption", foreground: "foreground", background: "transparent"}, bindings: {text: 'concat((session.x ?? null) == null ? "X unset" : concat("X ", fmt(session.x, 2), " mm"), "  ", (session.y ?? null) == null ? "Y unset" : concat("Y ", fmt(session.y, 2), " mm"))'}, id: "binding-9a75a48bb4fca866"}
                         -
                           kind: "canvas"
                           id: "demo_xy_wheel"
@@ -531,30 +591,32 @@ variants:
                     -
                       kind: "container"
                       children:
-                        - {kind: "text", text: "Z position", layout: {height: 28, shrink: 0}, style: {text_role: "section", foreground: "foreground", background: "transparent"}, bindings: {text: "concat(\"Z \", fmt((session.z ?? 0), 2), \" mm\")"}, id: "binding-cd46b236a81d617d"}
+                        - {kind: "text", text: "Z position", layout: {height: 28, shrink: 0}, style: {text_role: "section", foreground: "foreground", background: "transparent"}, bindings: {text: '(session.z ?? null) == null ? "Z unset" : concat("Z ", fmt(session.z, 2), " mm")'}, id: "binding-cd46b236a81d617d"}
                         -
                           kind: "container"
                           children:
                             -
                               kind: "button"
-                              text: "−0.1 mm"
+                              text: "0.1 mm"
                               layout: {height: 52, shrink: 0, grow: 1, basis: 0}
                               style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}
-                              a11y: {label: "−0.1 mm"}
+                              a11y: {label: "Z −0.1 mm"}
                               events: {activate: [{kind: "set_state", scope: "session", key: "z", value: {expr: "min(250, max(0, (session.z ?? 0) + (-0.1)))"}}]}
-                              id: "wide-29"
+                              asset: "icons/square-rounded-minus.png"
                               extensions:
-                                smoothie:font-size: 16
+                                smoothie:step-sign: "−"
+                              id: "wide-29"
                             -
                               kind: "button"
-                              text: "+0.1 mm"
+                              text: "0.1 mm"
                               layout: {height: 52, shrink: 0, grow: 1, basis: 0}
                               style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}
-                              a11y: {label: "+0.1 mm"}
+                              a11y: {label: "Z +0.1 mm"}
                               events: {activate: [{kind: "set_state", scope: "session", key: "z", value: {expr: "min(250, max(0, (session.z ?? 0) + (0.1)))"}}]}
-                              id: "wide-30"
+                              asset: "icons/square-rounded-plus.png"
                               extensions:
-                                smoothie:font-size: 16
+                                smoothie:step-sign: "+"
+                              id: "wide-30"
                           layout: {direction: "row", gap: 6, shrink: 0}
                           style: {background: "transparent"}
                           id: "wide-28"
@@ -563,24 +625,26 @@ variants:
                           children:
                             -
                               kind: "button"
-                              text: "−1 mm"
+                              text: "1 mm"
                               layout: {height: 52, shrink: 0, grow: 1, basis: 0}
                               style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}
-                              a11y: {label: "−1 mm"}
+                              a11y: {label: "Z −1 mm"}
                               events: {activate: [{kind: "set_state", scope: "session", key: "z", value: {expr: "min(250, max(0, (session.z ?? 0) + (-1)))"}}]}
-                              id: "wide-32"
+                              asset: "icons/square-rounded-minus.png"
                               extensions:
-                                smoothie:font-size: 16
+                                smoothie:step-sign: "−"
+                              id: "wide-32"
                             -
                               kind: "button"
-                              text: "+1 mm"
+                              text: "1 mm"
                               layout: {height: 52, shrink: 0, grow: 1, basis: 0}
                               style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}
-                              a11y: {label: "+1 mm"}
+                              a11y: {label: "Z +1 mm"}
                               events: {activate: [{kind: "set_state", scope: "session", key: "z", value: {expr: "min(250, max(0, (session.z ?? 0) + (1)))"}}]}
-                              id: "wide-33"
+                              asset: "icons/square-rounded-plus.png"
                               extensions:
-                                smoothie:font-size: 16
+                                smoothie:step-sign: "+"
+                              id: "wide-33"
                           layout: {direction: "row", gap: 6, shrink: 0}
                           style: {background: "transparent"}
                           id: "wide-31"
@@ -589,24 +653,26 @@ variants:
                           children:
                             -
                               kind: "button"
-                              text: "−10 mm"
+                              text: "10 mm"
                               layout: {height: 52, shrink: 0, grow: 1, basis: 0}
                               style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}
-                              a11y: {label: "−10 mm"}
+                              a11y: {label: "Z −10 mm"}
                               events: {activate: [{kind: "set_state", scope: "session", key: "z", value: {expr: "min(250, max(0, (session.z ?? 0) + (-10)))"}}]}
-                              id: "wide-35"
+                              asset: "icons/square-rounded-minus.png"
                               extensions:
-                                smoothie:font-size: 16
+                                smoothie:step-sign: "−"
+                              id: "wide-35"
                             -
                               kind: "button"
-                              text: "+10 mm"
+                              text: "10 mm"
                               layout: {height: 52, shrink: 0, grow: 1, basis: 0}
                               style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}
-                              a11y: {label: "+10 mm"}
+                              a11y: {label: "Z +10 mm"}
                               events: {activate: [{kind: "set_state", scope: "session", key: "z", value: {expr: "min(250, max(0, (session.z ?? 0) + (10)))"}}]}
-                              id: "wide-36"
+                              asset: "icons/square-rounded-plus.png"
                               extensions:
-                                smoothie:font-size: 16
+                                smoothie:step-sign: "+"
+                              id: "wide-36"
                           layout: {direction: "row", gap: 6, shrink: 0}
                           style: {background: "transparent"}
                           id: "wide-34"
@@ -664,11 +730,11 @@ variants:
                             -
                               kind: "button"
                               style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}
-                              text: "Home axes"
+                              text: "Reference axes"
                               layout: {height: 52, shrink: 0, basis: 0, grow: 1}
                               events: {activate: [{kind: "navigate", target: "homing.yaml", mode: "push", arguments: {return_path: "history"}}]}
-                              a11y: {label: "Home axes"}
-                              asset: "icons/home.png"
+                              a11y: {label: "Reference axes"}
+                              asset: "icons/focus-2.png"
                               id: "wide-43"
                               extensions:
                                 smoothie:font-size: 16
@@ -754,7 +820,7 @@ variants:
                   layout: {direction: "row", align: "center", gap: 11.2, height: 53.2, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-23"
-                - {kind: "text", text: "DEMO · No machine commands", layout: {height: 25.2, shrink: 0}, style: {text_role: "medium_caption", foreground: "muted", background: "transparent"}, id: "n3"}
+                - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 25.2, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "medium"}, {kind: "text", id: "demo_notice", text: "No machine commands", style: {text_role: "medium_caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
               layout: {direction: "column", gap: 4.2, shrink: 0}
               style: {background: "transparent"}
               id: "wide-22"
@@ -767,7 +833,7 @@ variants:
                     -
                       kind: "container"
                       children:
-                        - {kind: "text", text: "XY position", layout: {height: 33.6, shrink: 0}, style: {text_role: "medium_caption", foreground: "foreground", background: "transparent"}, bindings: {text: "concat(\"X \", fmt(session.x ?? 0, 2), \"  Y \", fmt(session.y ?? 0, 2), \" mm\")"}, id: "binding-9a75a48bb4fca866"}
+                        - {kind: "text", text: "XY position", layout: {height: 33.6, shrink: 0}, style: {text_role: "medium_caption", foreground: "foreground", background: "transparent"}, bindings: {text: 'concat((session.x ?? null) == null ? "X unset" : concat("X ", fmt(session.x, 2), " mm"), "  ", (session.y ?? null) == null ? "Y unset" : concat("Y ", fmt(session.y, 2), " mm"))'}, id: "binding-9a75a48bb4fca866"}
                         -
                           kind: "canvas"
                           id: "demo_xy_wheel"
@@ -954,30 +1020,32 @@ variants:
                     -
                       kind: "container"
                       children:
-                        - {kind: "text", text: "Z position", layout: {height: 39.2, shrink: 0}, style: {text_role: "medium_section", foreground: "foreground", background: "transparent"}, bindings: {text: "concat(\"Z \", fmt((session.z ?? 0), 2), \" mm\")"}, id: "binding-cd46b236a81d617d"}
+                        - {kind: "text", text: "Z position", layout: {height: 39.2, shrink: 0}, style: {text_role: "medium_section", foreground: "foreground", background: "transparent"}, bindings: {text: '(session.z ?? null) == null ? "Z unset" : concat("Z ", fmt(session.z, 2), " mm")'}, id: "binding-cd46b236a81d617d"}
                         -
                           kind: "container"
                           children:
                             -
                               kind: "button"
-                              text: "−0.1 mm"
+                              text: "0.1 mm"
                               layout: {height: 72.8, shrink: 0, grow: 1, basis: 0.0}
-                              style: {background: "raised", foreground: "foreground", radius: 14.0, text_role: "large_button"}
-                              a11y: {label: "−0.1 mm"}
+                              style: {background: "raised", foreground: "foreground", radius: 14.0, text_role: "medium_button"}
+                              a11y: {label: "Z −0.1 mm"}
                               events: {activate: [{kind: "set_state", scope: "session", key: "z", value: {expr: "min(250, max(0, (session.z ?? 0) + (-0.1)))"}}]}
-                              id: "wide-29"
+                              asset: "icons/square-rounded-minus.png"
                               extensions:
-                                smoothie:font-size: 31
+                                smoothie:step-sign: "−"
+                              id: "wide-29"
                             -
                               kind: "button"
-                              text: "+0.1 mm"
+                              text: "0.1 mm"
                               layout: {height: 72.8, shrink: 0, grow: 1, basis: 0.0}
-                              style: {background: "raised", foreground: "foreground", radius: 14.0, text_role: "large_button"}
-                              a11y: {label: "+0.1 mm"}
+                              style: {background: "raised", foreground: "foreground", radius: 14.0, text_role: "medium_button"}
+                              a11y: {label: "Z +0.1 mm"}
                               events: {activate: [{kind: "set_state", scope: "session", key: "z", value: {expr: "min(250, max(0, (session.z ?? 0) + (0.1)))"}}]}
-                              id: "wide-30"
+                              asset: "icons/square-rounded-plus.png"
                               extensions:
-                                smoothie:font-size: 31
+                                smoothie:step-sign: "+"
+                              id: "wide-30"
                           layout: {direction: "row", gap: 8.4, shrink: 0}
                           style: {background: "transparent"}
                           id: "wide-28"
@@ -986,24 +1054,26 @@ variants:
                           children:
                             -
                               kind: "button"
-                              text: "−1 mm"
+                              text: "1 mm"
                               layout: {height: 72.8, shrink: 0, grow: 1, basis: 0.0}
-                              style: {background: "raised", foreground: "foreground", radius: 14.0, text_role: "large_button"}
-                              a11y: {label: "−1 mm"}
+                              style: {background: "raised", foreground: "foreground", radius: 14.0, text_role: "medium_button"}
+                              a11y: {label: "Z −1 mm"}
                               events: {activate: [{kind: "set_state", scope: "session", key: "z", value: {expr: "min(250, max(0, (session.z ?? 0) + (-1)))"}}]}
-                              id: "wide-32"
+                              asset: "icons/square-rounded-minus.png"
                               extensions:
-                                smoothie:font-size: 31
+                                smoothie:step-sign: "−"
+                              id: "wide-32"
                             -
                               kind: "button"
-                              text: "+1 mm"
+                              text: "1 mm"
                               layout: {height: 72.8, shrink: 0, grow: 1, basis: 0.0}
-                              style: {background: "raised", foreground: "foreground", radius: 14.0, text_role: "large_button"}
-                              a11y: {label: "+1 mm"}
+                              style: {background: "raised", foreground: "foreground", radius: 14.0, text_role: "medium_button"}
+                              a11y: {label: "Z +1 mm"}
                               events: {activate: [{kind: "set_state", scope: "session", key: "z", value: {expr: "min(250, max(0, (session.z ?? 0) + (1)))"}}]}
-                              id: "wide-33"
+                              asset: "icons/square-rounded-plus.png"
                               extensions:
-                                smoothie:font-size: 31
+                                smoothie:step-sign: "+"
+                              id: "wide-33"
                           layout: {direction: "row", gap: 8.4, shrink: 0}
                           style: {background: "transparent"}
                           id: "wide-31"
@@ -1012,24 +1082,26 @@ variants:
                           children:
                             -
                               kind: "button"
-                              text: "−10 mm"
+                              text: "10 mm"
                               layout: {height: 72.8, shrink: 0, grow: 1, basis: 0.0}
-                              style: {background: "raised", foreground: "foreground", radius: 14.0, text_role: "large_button"}
-                              a11y: {label: "−10 mm"}
+                              style: {background: "raised", foreground: "foreground", radius: 14.0, text_role: "medium_button"}
+                              a11y: {label: "Z −10 mm"}
                               events: {activate: [{kind: "set_state", scope: "session", key: "z", value: {expr: "min(250, max(0, (session.z ?? 0) + (-10)))"}}]}
-                              id: "wide-35"
+                              asset: "icons/square-rounded-minus.png"
                               extensions:
-                                smoothie:font-size: 31
+                                smoothie:step-sign: "−"
+                              id: "wide-35"
                             -
                               kind: "button"
-                              text: "+10 mm"
+                              text: "10 mm"
                               layout: {height: 72.8, shrink: 0, grow: 1, basis: 0.0}
-                              style: {background: "raised", foreground: "foreground", radius: 14.0, text_role: "large_button"}
-                              a11y: {label: "+10 mm"}
+                              style: {background: "raised", foreground: "foreground", radius: 14.0, text_role: "medium_button"}
+                              a11y: {label: "Z +10 mm"}
                               events: {activate: [{kind: "set_state", scope: "session", key: "z", value: {expr: "min(250, max(0, (session.z ?? 0) + (10)))"}}]}
-                              id: "wide-36"
+                              asset: "icons/square-rounded-plus.png"
                               extensions:
-                                smoothie:font-size: 31
+                                smoothie:step-sign: "+"
+                              id: "wide-36"
                           layout: {direction: "row", gap: 8.4, shrink: 0}
                           style: {background: "transparent"}
                           id: "wide-34"
@@ -1087,11 +1159,11 @@ variants:
                             -
                               kind: "button"
                               style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 14.0}
-                              text: "Home axes"
+                              text: "Reference axes"
                               layout: {height: 72.8, shrink: 0, basis: 0.0, grow: 1}
                               events: {activate: [{kind: "navigate", target: "homing.yaml", mode: "push", arguments: {return_path: "history"}}]}
-                              a11y: {label: "Home axes"}
-                              asset: "icons/home.png"
+                              a11y: {label: "Reference axes"}
+                              asset: "icons/focus-2.png"
                               id: "wide-43"
                               extensions:
                                 smoothie:font-size: 31
@@ -1177,7 +1249,7 @@ variants:
                   layout: {direction: "row", align: "center", gap: 14.4, height: 68.4, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-23"
-                - {kind: "text", text: "DEMO · No machine commands", layout: {height: 32.4, shrink: 0}, style: {text_role: "large_caption", foreground: "muted", background: "transparent"}, id: "n3"}
+                - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 32.4, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "medium"}, {kind: "text", id: "demo_notice", text: "No machine commands", style: {text_role: "large_caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
               layout: {direction: "column", gap: 5.4, shrink: 0}
               style: {background: "transparent"}
               id: "wide-22"
@@ -1190,7 +1262,7 @@ variants:
                     -
                       kind: "container"
                       children:
-                        - {kind: "text", text: "XY position", layout: {height: 43.2, shrink: 0}, style: {text_role: "large_caption", foreground: "foreground", background: "transparent"}, bindings: {text: "concat(\"X \", fmt(session.x ?? 0, 2), \"  Y \", fmt(session.y ?? 0, 2), \" mm\")"}, id: "binding-9a75a48bb4fca866"}
+                        - {kind: "text", text: "XY position", layout: {height: 43.2, shrink: 0}, style: {text_role: "large_caption", foreground: "foreground", background: "transparent"}, bindings: {text: 'concat((session.x ?? null) == null ? "X unset" : concat("X ", fmt(session.x, 2), " mm"), "  ", (session.y ?? null) == null ? "Y unset" : concat("Y ", fmt(session.y, 2), " mm"))'}, id: "binding-9a75a48bb4fca866"}
                         -
                           kind: "canvas"
                           id: "demo_xy_wheel"
@@ -1377,28 +1449,88 @@ variants:
                     -
                       kind: "container"
                       children:
-                        - {kind: "text", text: "Z position", layout: {height: 50.4, shrink: 0}, style: {text_role: "large_section", foreground: "foreground", background: "transparent"}, bindings: {text: "concat(\"Z \", fmt((session.z ?? 0), 2), \" mm\")"}, id: "binding-cd46b236a81d617d"}
+                        - {kind: "text", text: "Z position", layout: {height: 50.4, shrink: 0}, style: {text_role: "large_section", foreground: "foreground", background: "transparent"}, bindings: {text: '(session.z ?? null) == null ? "Z unset" : concat("Z ", fmt(session.z, 2), " mm")'}, id: "binding-cd46b236a81d617d"}
                         -
                           kind: "container"
                           children:
-                            - {kind: "button", text: "−0.1 mm", layout: {height: 93.6, shrink: 0, grow: 1, basis: 0.0}, style: {background: "raised", foreground: "foreground", radius: 18.0, text_role: "large_button"}, a11y: {label: "−0.1 mm"}, events: {activate: [{kind: "set_state", scope: "session", key: "z", value: {expr: "min(250, max(0, (session.z ?? 0) + (-0.1)))"}}]}, id: "wide-29"}
-                            - {kind: "button", text: "+0.1 mm", layout: {height: 93.6, shrink: 0, grow: 1, basis: 0.0}, style: {background: "raised", foreground: "foreground", radius: 18.0, text_role: "large_button"}, a11y: {label: "+0.1 mm"}, events: {activate: [{kind: "set_state", scope: "session", key: "z", value: {expr: "min(250, max(0, (session.z ?? 0) + (0.1)))"}}]}, id: "wide-30"}
+                            -
+                              kind: "button"
+                              text: "0.1 mm"
+                              layout: {height: 93.6, shrink: 0, grow: 1, basis: 0.0}
+                              style: {background: "raised", foreground: "foreground", radius: 18.0, text_role: "large_button"}
+                              a11y: {label: "Z −0.1 mm"}
+                              events: {activate: [{kind: "set_state", scope: "session", key: "z", value: {expr: "min(250, max(0, (session.z ?? 0) + (-0.1)))"}}]}
+                              asset: "icons/square-rounded-minus.png"
+                              extensions:
+                                smoothie:step-sign: "−"
+                              id: "wide-29"
+                            -
+                              kind: "button"
+                              text: "0.1 mm"
+                              layout: {height: 93.6, shrink: 0, grow: 1, basis: 0.0}
+                              style: {background: "raised", foreground: "foreground", radius: 18.0, text_role: "large_button"}
+                              a11y: {label: "Z +0.1 mm"}
+                              events: {activate: [{kind: "set_state", scope: "session", key: "z", value: {expr: "min(250, max(0, (session.z ?? 0) + (0.1)))"}}]}
+                              asset: "icons/square-rounded-plus.png"
+                              extensions:
+                                smoothie:step-sign: "+"
+                              id: "wide-30"
                           layout: {direction: "row", gap: 10.8, shrink: 0}
                           style: {background: "transparent"}
                           id: "wide-28"
                         -
                           kind: "container"
                           children:
-                            - {kind: "button", text: "−1 mm", layout: {height: 93.6, shrink: 0, grow: 1, basis: 0.0}, style: {background: "raised", foreground: "foreground", radius: 18.0, text_role: "large_button"}, a11y: {label: "−1 mm"}, events: {activate: [{kind: "set_state", scope: "session", key: "z", value: {expr: "min(250, max(0, (session.z ?? 0) + (-1)))"}}]}, id: "wide-32"}
-                            - {kind: "button", text: "+1 mm", layout: {height: 93.6, shrink: 0, grow: 1, basis: 0.0}, style: {background: "raised", foreground: "foreground", radius: 18.0, text_role: "large_button"}, a11y: {label: "+1 mm"}, events: {activate: [{kind: "set_state", scope: "session", key: "z", value: {expr: "min(250, max(0, (session.z ?? 0) + (1)))"}}]}, id: "wide-33"}
+                            -
+                              kind: "button"
+                              text: "1 mm"
+                              layout: {height: 93.6, shrink: 0, grow: 1, basis: 0.0}
+                              style: {background: "raised", foreground: "foreground", radius: 18.0, text_role: "large_button"}
+                              a11y: {label: "Z −1 mm"}
+                              events: {activate: [{kind: "set_state", scope: "session", key: "z", value: {expr: "min(250, max(0, (session.z ?? 0) + (-1)))"}}]}
+                              asset: "icons/square-rounded-minus.png"
+                              extensions:
+                                smoothie:step-sign: "−"
+                              id: "wide-32"
+                            -
+                              kind: "button"
+                              text: "1 mm"
+                              layout: {height: 93.6, shrink: 0, grow: 1, basis: 0.0}
+                              style: {background: "raised", foreground: "foreground", radius: 18.0, text_role: "large_button"}
+                              a11y: {label: "Z +1 mm"}
+                              events: {activate: [{kind: "set_state", scope: "session", key: "z", value: {expr: "min(250, max(0, (session.z ?? 0) + (1)))"}}]}
+                              asset: "icons/square-rounded-plus.png"
+                              extensions:
+                                smoothie:step-sign: "+"
+                              id: "wide-33"
                           layout: {direction: "row", gap: 10.8, shrink: 0}
                           style: {background: "transparent"}
                           id: "wide-31"
                         -
                           kind: "container"
                           children:
-                            - {kind: "button", text: "−10 mm", layout: {height: 93.6, shrink: 0, grow: 1, basis: 0.0}, style: {background: "raised", foreground: "foreground", radius: 18.0, text_role: "large_button"}, a11y: {label: "−10 mm"}, events: {activate: [{kind: "set_state", scope: "session", key: "z", value: {expr: "min(250, max(0, (session.z ?? 0) + (-10)))"}}]}, id: "wide-35"}
-                            - {kind: "button", text: "+10 mm", layout: {height: 93.6, shrink: 0, grow: 1, basis: 0.0}, style: {background: "raised", foreground: "foreground", radius: 18.0, text_role: "large_button"}, a11y: {label: "+10 mm"}, events: {activate: [{kind: "set_state", scope: "session", key: "z", value: {expr: "min(250, max(0, (session.z ?? 0) + (10)))"}}]}, id: "wide-36"}
+                            -
+                              kind: "button"
+                              text: "10 mm"
+                              layout: {height: 93.6, shrink: 0, grow: 1, basis: 0.0}
+                              style: {background: "raised", foreground: "foreground", radius: 18.0, text_role: "large_button"}
+                              a11y: {label: "Z −10 mm"}
+                              events: {activate: [{kind: "set_state", scope: "session", key: "z", value: {expr: "min(250, max(0, (session.z ?? 0) + (-10)))"}}]}
+                              asset: "icons/square-rounded-minus.png"
+                              extensions:
+                                smoothie:step-sign: "−"
+                              id: "wide-35"
+                            -
+                              kind: "button"
+                              text: "10 mm"
+                              layout: {height: 93.6, shrink: 0, grow: 1, basis: 0.0}
+                              style: {background: "raised", foreground: "foreground", radius: 18.0, text_role: "large_button"}
+                              a11y: {label: "Z +10 mm"}
+                              events: {activate: [{kind: "set_state", scope: "session", key: "z", value: {expr: "min(250, max(0, (session.z ?? 0) + (10)))"}}]}
+                              asset: "icons/square-rounded-plus.png"
+                              extensions:
+                                smoothie:step-sign: "+"
+                              id: "wide-36"
                           layout: {direction: "row", gap: 10.8, shrink: 0}
                           style: {background: "transparent"}
                           id: "wide-34"
@@ -1428,7 +1560,7 @@ variants:
                               a11y: {label: "Move Z"}
                               asset: "icons/arrows-vertical.png"
                               id: "wide-42"
-                            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 18.0}, text: "Home axes", layout: {height: 93.6, shrink: 0, basis: 0.0, grow: 1}, events: {activate: [{kind: "navigate", target: "homing.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Home axes"}, asset: "icons/home.png", id: "wide-43"}
+                            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 18.0}, text: "Reference axes", layout: {height: 93.6, shrink: 0, basis: 0.0, grow: 1}, events: {activate: [{kind: "navigate", target: "homing.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Reference axes"}, asset: "icons/focus-2.png", id: "wide-43"}
                           layout: {direction: "row", gap: 10.8, shrink: 0}
                           style: {background: "transparent"}
                           id: "wide-41"
@@ -1510,7 +1642,7 @@ variants:
                   layout: {direction: "row", align: "center", gap: 20.0, height: 95.0, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-23"
-                - {kind: "text", text: "DEMO · No machine commands", layout: {height: 45.0, shrink: 0}, style: {text_role: "huge_caption", foreground: "muted", background: "transparent"}, id: "n3"}
+                - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 45.0, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "medium"}, {kind: "text", id: "demo_notice", text: "No machine commands", style: {text_role: "huge_caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
               layout: {direction: "column", gap: 7.5, shrink: 0}
               style: {background: "transparent"}
               id: "wide-22"
@@ -1523,7 +1655,7 @@ variants:
                     -
                       kind: "container"
                       children:
-                        - {kind: "text", text: "XY position", layout: {height: 60.0, shrink: 0}, style: {text_role: "huge_caption", foreground: "foreground", background: "transparent"}, bindings: {text: "concat(\"X \", fmt(session.x ?? 0, 2), \"  Y \", fmt(session.y ?? 0, 2), \" mm\")"}, id: "binding-9a75a48bb4fca866"}
+                        - {kind: "text", text: "XY position", layout: {height: 60.0, shrink: 0}, style: {text_role: "huge_caption", foreground: "foreground", background: "transparent"}, bindings: {text: 'concat((session.x ?? null) == null ? "X unset" : concat("X ", fmt(session.x, 2), " mm"), "  ", (session.y ?? null) == null ? "Y unset" : concat("Y ", fmt(session.y, 2), " mm"))'}, id: "binding-9a75a48bb4fca866"}
                         -
                           kind: "canvas"
                           id: "demo_xy_wheel"
@@ -1710,28 +1842,88 @@ variants:
                     -
                       kind: "container"
                       children:
-                        - {kind: "text", text: "Z position", layout: {height: 70.0, shrink: 0}, style: {text_role: "huge_section", foreground: "foreground", background: "transparent"}, bindings: {text: "concat(\"Z \", fmt((session.z ?? 0), 2), \" mm\")"}, id: "binding-cd46b236a81d617d"}
+                        - {kind: "text", text: "Z position", layout: {height: 70.0, shrink: 0}, style: {text_role: "huge_section", foreground: "foreground", background: "transparent"}, bindings: {text: '(session.z ?? null) == null ? "Z unset" : concat("Z ", fmt(session.z, 2), " mm")'}, id: "binding-cd46b236a81d617d"}
                         -
                           kind: "container"
                           children:
-                            - {kind: "button", text: "−0.1 mm", layout: {height: 130.0, shrink: 0, grow: 1, basis: 0.0}, style: {background: "raised", foreground: "foreground", radius: 25.0, text_role: "huge_button"}, a11y: {label: "−0.1 mm"}, events: {activate: [{kind: "set_state", scope: "session", key: "z", value: {expr: "min(250, max(0, (session.z ?? 0) + (-0.1)))"}}]}, id: "wide-29"}
-                            - {kind: "button", text: "+0.1 mm", layout: {height: 130.0, shrink: 0, grow: 1, basis: 0.0}, style: {background: "raised", foreground: "foreground", radius: 25.0, text_role: "huge_button"}, a11y: {label: "+0.1 mm"}, events: {activate: [{kind: "set_state", scope: "session", key: "z", value: {expr: "min(250, max(0, (session.z ?? 0) + (0.1)))"}}]}, id: "wide-30"}
+                            -
+                              kind: "button"
+                              text: "0.1 mm"
+                              layout: {height: 130.0, shrink: 0, grow: 1, basis: 0.0}
+                              style: {background: "raised", foreground: "foreground", radius: 25.0, text_role: "huge_button"}
+                              a11y: {label: "Z −0.1 mm"}
+                              events: {activate: [{kind: "set_state", scope: "session", key: "z", value: {expr: "min(250, max(0, (session.z ?? 0) + (-0.1)))"}}]}
+                              asset: "icons/square-rounded-minus.png"
+                              extensions:
+                                smoothie:step-sign: "−"
+                              id: "wide-29"
+                            -
+                              kind: "button"
+                              text: "0.1 mm"
+                              layout: {height: 130.0, shrink: 0, grow: 1, basis: 0.0}
+                              style: {background: "raised", foreground: "foreground", radius: 25.0, text_role: "huge_button"}
+                              a11y: {label: "Z +0.1 mm"}
+                              events: {activate: [{kind: "set_state", scope: "session", key: "z", value: {expr: "min(250, max(0, (session.z ?? 0) + (0.1)))"}}]}
+                              asset: "icons/square-rounded-plus.png"
+                              extensions:
+                                smoothie:step-sign: "+"
+                              id: "wide-30"
                           layout: {direction: "row", gap: 15.0, shrink: 0}
                           style: {background: "transparent"}
                           id: "wide-28"
                         -
                           kind: "container"
                           children:
-                            - {kind: "button", text: "−1 mm", layout: {height: 130.0, shrink: 0, grow: 1, basis: 0.0}, style: {background: "raised", foreground: "foreground", radius: 25.0, text_role: "huge_button"}, a11y: {label: "−1 mm"}, events: {activate: [{kind: "set_state", scope: "session", key: "z", value: {expr: "min(250, max(0, (session.z ?? 0) + (-1)))"}}]}, id: "wide-32"}
-                            - {kind: "button", text: "+1 mm", layout: {height: 130.0, shrink: 0, grow: 1, basis: 0.0}, style: {background: "raised", foreground: "foreground", radius: 25.0, text_role: "huge_button"}, a11y: {label: "+1 mm"}, events: {activate: [{kind: "set_state", scope: "session", key: "z", value: {expr: "min(250, max(0, (session.z ?? 0) + (1)))"}}]}, id: "wide-33"}
+                            -
+                              kind: "button"
+                              text: "1 mm"
+                              layout: {height: 130.0, shrink: 0, grow: 1, basis: 0.0}
+                              style: {background: "raised", foreground: "foreground", radius: 25.0, text_role: "huge_button"}
+                              a11y: {label: "Z −1 mm"}
+                              events: {activate: [{kind: "set_state", scope: "session", key: "z", value: {expr: "min(250, max(0, (session.z ?? 0) + (-1)))"}}]}
+                              asset: "icons/square-rounded-minus.png"
+                              extensions:
+                                smoothie:step-sign: "−"
+                              id: "wide-32"
+                            -
+                              kind: "button"
+                              text: "1 mm"
+                              layout: {height: 130.0, shrink: 0, grow: 1, basis: 0.0}
+                              style: {background: "raised", foreground: "foreground", radius: 25.0, text_role: "huge_button"}
+                              a11y: {label: "Z +1 mm"}
+                              events: {activate: [{kind: "set_state", scope: "session", key: "z", value: {expr: "min(250, max(0, (session.z ?? 0) + (1)))"}}]}
+                              asset: "icons/square-rounded-plus.png"
+                              extensions:
+                                smoothie:step-sign: "+"
+                              id: "wide-33"
                           layout: {direction: "row", gap: 15.0, shrink: 0}
                           style: {background: "transparent"}
                           id: "wide-31"
                         -
                           kind: "container"
                           children:
-                            - {kind: "button", text: "−10 mm", layout: {height: 130.0, shrink: 0, grow: 1, basis: 0.0}, style: {background: "raised", foreground: "foreground", radius: 25.0, text_role: "huge_button"}, a11y: {label: "−10 mm"}, events: {activate: [{kind: "set_state", scope: "session", key: "z", value: {expr: "min(250, max(0, (session.z ?? 0) + (-10)))"}}]}, id: "wide-35"}
-                            - {kind: "button", text: "+10 mm", layout: {height: 130.0, shrink: 0, grow: 1, basis: 0.0}, style: {background: "raised", foreground: "foreground", radius: 25.0, text_role: "huge_button"}, a11y: {label: "+10 mm"}, events: {activate: [{kind: "set_state", scope: "session", key: "z", value: {expr: "min(250, max(0, (session.z ?? 0) + (10)))"}}]}, id: "wide-36"}
+                            -
+                              kind: "button"
+                              text: "10 mm"
+                              layout: {height: 130.0, shrink: 0, grow: 1, basis: 0.0}
+                              style: {background: "raised", foreground: "foreground", radius: 25.0, text_role: "huge_button"}
+                              a11y: {label: "Z −10 mm"}
+                              events: {activate: [{kind: "set_state", scope: "session", key: "z", value: {expr: "min(250, max(0, (session.z ?? 0) + (-10)))"}}]}
+                              asset: "icons/square-rounded-minus.png"
+                              extensions:
+                                smoothie:step-sign: "−"
+                              id: "wide-35"
+                            -
+                              kind: "button"
+                              text: "10 mm"
+                              layout: {height: 130.0, shrink: 0, grow: 1, basis: 0.0}
+                              style: {background: "raised", foreground: "foreground", radius: 25.0, text_role: "huge_button"}
+                              a11y: {label: "Z +10 mm"}
+                              events: {activate: [{kind: "set_state", scope: "session", key: "z", value: {expr: "min(250, max(0, (session.z ?? 0) + (10)))"}}]}
+                              asset: "icons/square-rounded-plus.png"
+                              extensions:
+                                smoothie:step-sign: "+"
+                              id: "wide-36"
                           layout: {direction: "row", gap: 15.0, shrink: 0}
                           style: {background: "transparent"}
                           id: "wide-34"
@@ -1761,7 +1953,7 @@ variants:
                               a11y: {label: "Move Z"}
                               asset: "icons/arrows-vertical.png"
                               id: "wide-42"
-                            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "huge_button", radius: 25.0}, text: "Home axes", layout: {height: 130.0, shrink: 0, basis: 0.0, grow: 1}, events: {activate: [{kind: "navigate", target: "homing.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Home axes"}, asset: "icons/home.png", id: "wide-43"}
+                            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "huge_button", radius: 25.0}, text: "Reference axes", layout: {height: 130.0, shrink: 0, basis: 0.0, grow: 1}, events: {activate: [{kind: "navigate", target: "homing.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Reference axes"}, asset: "icons/focus-2.png", id: "wide-43"}
                           layout: {direction: "row", gap: 15.0, shrink: 0}
                           style: {background: "transparent"}
                           id: "wide-41"
@@ -1822,7 +2014,7 @@ variants:
               layout: {direction: "row", align: "center", gap: 8, height: 26, shrink: 0}
               style: {background: "transparent"}
               id: "compact-12"
-            - {kind: "text", text: "Demo: no commands", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+            - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 16, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "small"}, {kind: "text", id: "demo_notice", text: "No commands", style: {text_role: "caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
           id: "compact-11"
@@ -1838,7 +2030,7 @@ variants:
               layout: {direction: "row", gap: 4, shrink: 0}
               style: {background: "transparent"}
               id: "compact-14"
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "compact_title", radius: 6}, text: "Home axes", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "homing.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Home axes"}, asset: "icons/home.png", id: "compact-18"}
+            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "compact_title", radius: 6}, text: "Reference axes", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "homing.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Reference axes"}, asset: "icons/focus-2.png", id: "compact-18"}
             - {kind: "button", asset: "icons/stack-2.png", text: "Filament setup", layout: {height: 44, shrink: 0}, style: {background: "raised", foreground: "foreground", text_role: "compact_title", radius: 6}, a11y: {label: "Filament setup"}, events: {activate: [{kind: "navigate", target: "filament.yaml", mode: "push", arguments: {return_path: "history"}}]}, id: "filament-setup"}
           layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll"}
           style: {background: "transparent"}
@@ -1870,7 +2062,7 @@ variants:
               layout: {direction: "row", align: "center", gap: 8, height: 26, shrink: 0}
               style: {background: "transparent"}
               id: "compact-12"
-            - {kind: "text", text: "Demo: no commands", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+            - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 16, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "small"}, {kind: "text", id: "demo_notice", text: "No commands", style: {text_role: "caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
           id: "compact-11"
@@ -1919,7 +2111,7 @@ variants:
               layout: {direction: "row", gap: 4, shrink: 0}
               style: {background: "transparent"}
               id: "compact-14"
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Home axes", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "homing.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Home axes"}, asset: "icons/home.png", id: "compact-18", wrap: "word", max_lines: 2, overflow: "ellipsis"}
+            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Reference axes", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "homing.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Reference axes"}, asset: "icons/focus-2.png", id: "compact-18", wrap: "word", max_lines: 2, overflow: "ellipsis"}
             - {kind: "button", text: "Filament setup", layout: {height: 44, shrink: 0}, style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, a11y: {label: "Filament setup"}, events: {activate: [{kind: "navigate", target: "filament.yaml", mode: "push", arguments: {return_path: "history"}}]}, id: "filament-setup", wrap: "word", max_lines: 2, overflow: "ellipsis"}
           layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll"}
           style: {background: "transparent"}
@@ -1961,7 +2153,7 @@ variants:
               layout: {direction: "row", align: "center", gap: 8, height: 26, shrink: 0}
               style: {background: "transparent"}
               id: "compact-12"
-            - {kind: "text", text: "Demo: no commands", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+            - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 16, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "small"}, {kind: "text", id: "demo_notice", text: "No commands", style: {text_role: "caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
           id: "compact-11"
@@ -1977,7 +2169,7 @@ variants:
               layout: {direction: "row", gap: 4, shrink: 0}
               style: {background: "transparent"}
               id: "compact-14"
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Home axes", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "homing.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Home axes"}, asset: "icons/home.png", id: "compact-18"}
+            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Reference axes", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "homing.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Reference axes"}, asset: "icons/focus-2.png", id: "compact-18"}
             - {kind: "button", asset: "icons/stack-2.png", text: "Filament setup", layout: {height: 44, shrink: 0}, style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, a11y: {label: "Filament setup"}, events: {activate: [{kind: "navigate", target: "filament.yaml", mode: "push", arguments: {return_path: "history"}}]}, id: "filament-setup"}
           layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll"}
           style: {background: "transparent"}
@@ -2055,11 +2247,11 @@ variants:
             -
               kind: "button"
               style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}
-              text: "Home axes"
+              text: "Reference axes"
               layout: {height: 32, shrink: 0}
               events: {activate: [{kind: "navigate", target: "homing.yaml", mode: "push", arguments: {return_path: "history"}}]}
-              a11y: {label: "Home axes"}
-              asset: "icons/home.png"
+              a11y: {label: "Reference axes"}
+              asset: "icons/focus-2.png"
               id: "compact-18"
               extensions:
                 smoothie:font-size: 11
@@ -2124,7 +2316,7 @@ variants:
               layout: {direction: "row", align: "center", gap: 8, height: 26, shrink: 0}
               style: {background: "transparent"}
               id: "compact-12"
-            - {kind: "text", text: "Demo: no commands", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+            - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 16, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "small"}, {kind: "text", id: "demo_notice", text: "No commands", style: {text_role: "caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
           id: "compact-11"
@@ -2176,11 +2368,11 @@ variants:
             -
               kind: "button"
               style: {background: "raised", foreground: "foreground", text_role: "compact_title", radius: 6}
-              text: "Home axes"
+              text: "Reference axes"
               layout: {height: 44, shrink: 0}
               events: {activate: [{kind: "navigate", target: "homing.yaml", mode: "push", arguments: {return_path: "history"}}]}
-              a11y: {label: "Home axes"}
-              asset: "icons/home.png"
+              a11y: {label: "Reference axes"}
+              asset: "icons/focus-2.png"
               id: "compact-18"
               extensions:
                 smoothie:font-size: 18
@@ -2262,7 +2454,7 @@ variants:
               layout: {direction: "row", gap: 4, shrink: 0}
               style: {background: "transparent"}
               id: "compact-14"
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}, text: "Home axes", layout: {height: 32, shrink: 0}, events: {activate: [{kind: "navigate", target: "homing.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Home axes"}, id: "compact-18", wrap: "word"}
+            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}, text: "Reference axes", layout: {height: 32, shrink: 0}, events: {activate: [{kind: "navigate", target: "homing.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Reference axes"}, asset: "icons/focus-2.png", id: "compact-18", wrap: "word"}
             - {kind: "button", text: "Filament setup", layout: {height: 32, shrink: 0}, style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}, a11y: {label: "Filament setup"}, events: {activate: [{kind: "navigate", target: "filament.yaml", mode: "push", arguments: {return_path: "history"}}]}, id: "filament-setup", wrap: "word"}
           layout: {direction: "column", grow: 1, gap: 4, overflow: "scroll"}
           style: {background: "transparent"}

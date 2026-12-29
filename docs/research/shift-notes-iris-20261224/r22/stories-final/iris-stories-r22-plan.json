@@ -1,0 +1,269 @@
+[
+  {
+    "id": "cnc-extra-axis-reference-retry",
+    "family": "cnc",
+    "preset": "wide",
+    "title": "Four-axis readback includes explicit unreferenced A flag",
+    "fixture": "read-only-explicit-input-reference-observations",
+    "profile": {
+      "mode": "idle",
+      "status": "Idle",
+      "modal": "G54",
+      "axes": [
+        "X",
+        "Y",
+        "Z",
+        "A"
+      ],
+      "probe": false,
+      "homing": "X:1 Y:1 Z:1 A:0",
+      "endstops": "X_min:0 A_min:1"
+    },
+    "route": [],
+    "actions": [
+      {
+        "kind": "nav",
+        "path": "milling-preflight.yaml",
+        "label": "Setup",
+        "param": null,
+        "edge": {
+          "from": "home.yaml",
+          "to": "milling-preflight.yaml",
+          "action": "milling-preflight.yaml",
+          "node_ids": [
+            "n16"
+          ],
+          "source": "examples/interface-sets/cnc/home.yaml",
+          "source_sha256": "23144d0143a8a295fbb718874a282f4086fba226f65c0ea1cbb0e33664461f7b",
+          "target_source": "examples/interface-sets/cnc/milling-preflight.yaml",
+          "target_sha256": "3e381d5b48218e356217bfaf0375cbcf92f034260c0d9d742c48c94a0949e6d9",
+          "param": null,
+          "label": "Setup"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/common/homing.yaml",
+        "label": "Reference",
+        "param": null,
+        "edge": {
+          "from": "milling-preflight.yaml",
+          "to": "shared/machine-v1/common/homing.yaml",
+          "action": "shared/machine-v1/common/homing.yaml",
+          "node_ids": [
+            "n6"
+          ],
+          "source": "examples/interface-sets/cnc/milling-preflight.yaml",
+          "source_sha256": "3e381d5b48218e356217bfaf0375cbcf92f034260c0d9d742c48c94a0949e6d9",
+          "target_source": "examples/shared-screens/machine-v1/common/homing.yaml",
+          "target_sha256": "0a50fbc0c87b7051a86aa544527e448f2dddfa14efef6168bbb645c262723620",
+          "param": null,
+          "label": "Reference"
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "Reference axes",
+          "Referencing not permitted",
+          "X referenced",
+          "Y referenced",
+          "Z referenced",
+          "A not referenced"
+        ],
+        "disable": [
+          "Reference X",
+          "Reference Y",
+          "Reference Z",
+          "Reference A"
+        ],
+        "homed": {
+          "x": "known_homed",
+          "y": "known_homed",
+          "z": "known_homed",
+          "a": "known_unhomed"
+        },
+        "path": "shared/machine-v1/common/homing.yaml",
+        "source": "examples/shared-screens/machine-v1/common/homing.yaml",
+        "source_sha256": "0a50fbc0c87b7051a86aa544527e448f2dddfa14efef6168bbb645c262723620"
+      }
+    ],
+    "returns": [
+      {
+        "from": "shared/machine-v1/common/homing.yaml",
+        "to": "milling-preflight.yaml",
+        "action": "back",
+        "node_ids": [
+          "n28"
+        ],
+        "source": "examples/shared-screens/machine-v1/common/homing.yaml",
+        "source_sha256": "0a50fbc0c87b7051a86aa544527e448f2dddfa14efef6168bbb645c262723620",
+        "target_source": "examples/interface-sets/cnc/milling-preflight.yaml",
+        "target_sha256": "3e381d5b48218e356217bfaf0375cbcf92f034260c0d9d742c48c94a0949e6d9",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "milling-preflight.yaml",
+        "to": "home.yaml",
+        "action": "back",
+        "node_ids": [
+          "n12"
+        ],
+        "source": "examples/interface-sets/cnc/milling-preflight.yaml",
+        "source_sha256": "3e381d5b48218e356217bfaf0375cbcf92f034260c0d9d742c48c94a0949e6d9",
+        "target_source": "examples/interface-sets/cnc/home.yaml",
+        "target_sha256": "23144d0143a8a295fbb718874a282f4086fba226f65c0ea1cbb0e33664461f7b",
+        "param": null,
+        "label": "Back"
+      }
+    ]
+  },
+  {
+    "id": "plotter-live-input-unknown-retry",
+    "family": "plotter",
+    "preset": "esp-square",
+    "title": "Known axis endstop, no dedicated probe reading, no invented peripheral state",
+    "fixture": "read-only-explicit-input-reference-observations",
+    "profile": {
+      "mode": "idle",
+      "status": "Idle",
+      "modal": "G54",
+      "axes": [
+        "X",
+        "Y"
+      ],
+      "probe": false,
+      "homing": "X:1 Y:0",
+      "endstops": "X_min:1 Y_min:0"
+    },
+    "route": [],
+    "actions": [
+      {
+        "kind": "nav",
+        "path": "settings.yaml",
+        "label": "Settings",
+        "param": null,
+        "edge": {
+          "from": "home.yaml",
+          "to": "settings.yaml",
+          "action": "settings.yaml",
+          "node_ids": [
+            "n38"
+          ],
+          "source": "examples/interface-sets/plotter/home.yaml",
+          "source_sha256": "7b17ae84e01af36eaf26f7ce9d4424e48e63d3d929cd7b294bad2fd289ff7e4a",
+          "target_source": "examples/interface-sets/plotter/settings.yaml",
+          "target_sha256": "f71e6f94675349cbd2c664cdb5bb5a887058a519516b3ab1f97ec4f1983737e7",
+          "param": null,
+          "label": "Settings"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/diagnostics/overview.yaml",
+        "label": "Diagnostics",
+        "param": null,
+        "edge": {
+          "from": "settings.yaml",
+          "to": "shared/machine-v1/diagnostics/overview.yaml",
+          "action": "shared/machine-v1/diagnostics/overview.yaml",
+          "node_ids": [
+            "n22"
+          ],
+          "source": "examples/interface-sets/plotter/settings.yaml",
+          "source_sha256": "f71e6f94675349cbd2c664cdb5bb5a887058a519516b3ab1f97ec4f1983737e7",
+          "target_source": "examples/shared-screens/machine-v1/diagnostics/overview.yaml",
+          "target_sha256": "601480596f767b26d2f3aee83e8fbdffc9864ed33af22d721ee15721983093a5",
+          "param": null,
+          "label": "Diagnostics"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/information/live-inputs.yaml",
+        "label": "Inputs",
+        "param": null,
+        "edge": {
+          "from": "shared/machine-v1/diagnostics/overview.yaml",
+          "to": "shared/machine-v1/information/live-inputs.yaml",
+          "action": "shared/machine-v1/information/live-inputs.yaml",
+          "node_ids": [
+            "n11"
+          ],
+          "source": "examples/shared-screens/machine-v1/diagnostics/overview.yaml",
+          "source_sha256": "601480596f767b26d2f3aee83e8fbdffc9864ed33af22d721ee15721983093a5",
+          "target_source": "examples/shared-screens/machine-v1/information/live-inputs.yaml",
+          "target_sha256": "3339a0a479e2bdf6d75489d1df9cc6123579a1accfb49e322fa569e9244c83c2",
+          "param": null,
+          "label": "Inputs"
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "Live inputs",
+          "Door",
+          "No reading",
+          "Coolant",
+          "Light"
+        ],
+        "probe_observation": null,
+        "endstops": {
+          "X_min": "triggered",
+          "Y_min": "open"
+        },
+        "path": "shared/machine-v1/information/live-inputs.yaml",
+        "source": "examples/shared-screens/machine-v1/information/live-inputs.yaml",
+        "source_sha256": "3339a0a479e2bdf6d75489d1df9cc6123579a1accfb49e322fa569e9244c83c2",
+        "absent": [
+          "Probe"
+        ]
+      }
+    ],
+    "returns": [
+      {
+        "from": "shared/machine-v1/information/live-inputs.yaml",
+        "to": "shared/machine-v1/diagnostics/overview.yaml",
+        "action": "back",
+        "node_ids": [
+          "n21"
+        ],
+        "source": "examples/shared-screens/machine-v1/information/live-inputs.yaml",
+        "source_sha256": "3339a0a479e2bdf6d75489d1df9cc6123579a1accfb49e322fa569e9244c83c2",
+        "target_source": "examples/shared-screens/machine-v1/diagnostics/overview.yaml",
+        "target_sha256": "601480596f767b26d2f3aee83e8fbdffc9864ed33af22d721ee15721983093a5",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "shared/machine-v1/diagnostics/overview.yaml",
+        "to": "settings.yaml",
+        "action": "back",
+        "node_ids": [
+          "n29"
+        ],
+        "source": "examples/shared-screens/machine-v1/diagnostics/overview.yaml",
+        "source_sha256": "601480596f767b26d2f3aee83e8fbdffc9864ed33af22d721ee15721983093a5",
+        "target_source": "examples/interface-sets/plotter/settings.yaml",
+        "target_sha256": "f71e6f94675349cbd2c664cdb5bb5a887058a519516b3ab1f97ec4f1983737e7",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "settings.yaml",
+        "to": "home.yaml",
+        "action": "back",
+        "node_ids": [
+          "n25"
+        ],
+        "source": "examples/interface-sets/plotter/settings.yaml",
+        "source_sha256": "f71e6f94675349cbd2c664cdb5bb5a887058a519516b3ab1f97ec4f1983737e7",
+        "target_source": "examples/interface-sets/plotter/home.yaml",
+        "target_sha256": "7b17ae84e01af36eaf26f7ce9d4424e48e63d3d929cd7b294bad2fd289ff7e4a",
+        "param": null,
+        "label": "Back"
+      }
+    ]
+  }
+]

@@ -49,6 +49,26 @@ describe('serial event ownership', () => {
 });
 
 describe('bounded read ownership', () => {
+ it('should preserve admission order and reclaim capacity after head, middle and tail cancellations', async () => {
+  const gate = new ReadGate(1, 5);
+  const permit = await gate.enter(new AbortController().signal);
+  if (!permit.ok) throw new Error(permit.error.code);
+  const readers = Array.from({ length: 5 }, () => new AbortController());
+  const waiting = readers.map(reader => gate.enter(reader.signal));
+  for (const index of [2, 0, 4]) {
+   readers[index]!.abort();
+   expect((await waiting[index]!).ok).toBe(false);
+  }
+  const more = readers.slice(0, 3).map(() => gate.enter(new AbortController().signal));
+  expect((await gate.enter(new AbortController().signal)).ok).toBe(false);
+  permit.value();
+  for (const queued of [waiting[1]!, waiting[3]!, ...more]) {
+   const acquired = await queued;
+   if (!acquired.ok) throw new Error(acquired.error.code);
+   acquired.value();
+  }
+  gate.dispose();
+ });
  it('should remove cancelled waiters and release one permit only once', async () => {
   const gate = new ReadGate(1, 1); const first = await gate.enter(new AbortController().signal);
   if (!first.ok) throw new Error(first.error.code);

@@ -45,7 +45,7 @@ config SC_BOARD_WS_349_BAR
     depends on IDF_TARGET_ESP32S3
     help
         Long bar panel, 172x640 in its native orientation (landscape rotation is a later step). AXS15231B QSPI
-        display and AXS15231B I2C touch, backlight on GPIO8, SD over one-bit SDMMC. A card mount has been
+        display and AXS15231B I2C touch, SD over one-bit SDMMC. A card mount has been
         observed; interface loading remains unqualified. This board has no provisioned rescue application. See
         docs/hardware.md (Waveshare 3.49 section) for the vendor evidence and open points.
 config SC_BOARD_WS_241_AMOLED
@@ -63,6 +63,13 @@ config SC_BOARD_EMULATED
         LVGL flush path as the ST77916; screenshots use the debug protocol. Not hardware qualification: SPI/QSPI
         timing, DMA, touch, backlight, SD and USB are not modelled. Never flash this image to a controller.
 endchoice
+config SC_BAR_REVISION_2
+    bool "Waveshare 3.49 V2 (Rev1.1 PCB) confirmed"
+    depends on SC_BOARD_WS_349_BAR
+    default n
+    help
+        Select only for a confirmed V2. Reset uses EXIO5 and brightness uses
+        GPIO42 with EXIO1 enable. V1 uses GPIO21 and GPIO8 instead.
 config SC_EMULATED_SHORT_RECTANGLE
     bool "Use a 640x172 rectangular framebuffer in the emulator"
     depends on SC_BOARD_EMULATED

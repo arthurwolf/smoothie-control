@@ -116,6 +116,26 @@ public:
                std::find(dependency_keys.begin(), dependency_keys.end(), effect.key) != dependency_keys.end();
     }
 
+    // A positive FORMAT check is shared by the foreground and idle readers.
+    // The generation alone is insufficient: replacing FORMAT on the same
+    // volume invalidates it. Never hold the checked-set lock across a read.
+    template<class Verify>
+    bool verify_format(ContentRoot root, uint64_t generation, const std::string& line, Verify verify) {
+        auto& keys = roots_[index(root)];
+        uint64_t revision;
+        {
+            std::lock_guard<std::mutex> lock(mutex_);
+            sync_locked(keys, generation);
+            if (!line.empty() && keys.format == line) return true;
+            revision = keys.revision;
+        }
+        if (!verify()) return false;
+        std::lock_guard<std::mutex> lock(mutex_);
+        if (keys.generation != generation || keys.revision != revision) return false;
+        keys.format = line;
+        return true;
+    }
+
     /** A different generation clears the root first (the volume was reset since its keys were marked). */
     bool contains(ContentRoot root, uint64_t generation, uint64_t source_key) {
         std::lock_guard<std::mutex> lock(mutex_);
@@ -143,26 +163,30 @@ public:
         for (const auto dependency : dependency_keys) insert_sorted(r.dependencies, dependency);
         return true;
     }
-    void invalidate(const ChangeEvent& event) {
+    Effect invalidate(const ChangeEvent& event) {
         const auto effect = classify(event);
+        // The listener can pass this classification on without hashing the
+        // source path again for each consumer.
+        if (effect.kind == Effect::Kind::none) return effect;
         std::lock_guard<std::mutex> lock(mutex_);
         record_for_tickets_locked(event, effect);
         auto& r = roots_[index(event.path.root)];
         if (event.kind == ChangeKind::volume_reset) {
             clear_locked(r);
             r.generation = event.generation;
-            return;
+            return effect;
         }
-        if (effect.kind == Effect::Kind::clear_root) { clear_locked(r); return; }
-        if (effect.kind != Effect::Kind::erase_key) return;
+        if (effect.kind == Effect::Kind::clear_root) { clear_locked(r); return effect; }
+        if (effect.kind != Effect::Kind::erase_key) return effect;
         // The compiler's own pack write (a compile or restamp) leaves every source unchanged: screens that depend on
         // the one compiled stay verified. Packs copied in by anyone else are treated like a source change.
         const bool own_pack = event.origin == ChangeOrigin::compiler &&
                               content_layout::starts_with(event.path.relative, content_layout::kCompiledPrefix);
         // A library, theme, frame or package.yaml changed: rare, so the whole root is re-verified.
-        if (!own_pack && std::binary_search(r.dependencies.begin(), r.dependencies.end(), effect.key)) { clear_locked(r); return; }
+        if (!own_pack && std::binary_search(r.dependencies.begin(), r.dependencies.end(), effect.key)) { clear_locked(r); return effect; }
         const auto at = std::lower_bound(r.checked.begin(), r.checked.end(), effect.key);
         if (at != r.checked.end() && *at == effect.key) r.checked.erase(at);
+        return effect;
     }
     void clear(ContentRoot root) {
         std::lock_guard<std::mutex> lock(mutex_);
@@ -196,7 +220,8 @@ public:
 private:
     struct RootKeys {
         std::vector<uint64_t> checked, dependencies;  // both sorted
-        uint64_t generation = 0;
+        uint64_t generation = 0, revision = 0;
+        std::string format;
     };
     static size_t index(ContentRoot root) { return size_t(root) % 3; }
     static bool is_screens_ancestor_or_inside(const std::string& relative) {
@@ -216,6 +241,8 @@ private:
         keys.insert(keys.begin() + offset, value);
     }
     static void clear_locked(RootKeys& r) {
+        ++r.revision;
+        r.format.clear();
         r.checked.clear();
         r.dependencies.clear();
     }

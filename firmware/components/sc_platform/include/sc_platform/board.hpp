@@ -37,10 +37,9 @@ struct BoardProfile {
     int lcd_clock = -1, lcd_cs = -1, backlight = -1;
     std::array<int,4> lcd_data{{-1,-1,-1,-1}};
     Pin lcd_reset, touch_reset, sd_cs;
-    // Second panel reset line pulsed together with lcd_reset. Waveshare 3.49 revision 2 routes the panel RST to
-    // TCA9554 EXIO5 (GPIO21 becomes the tearing-effect input); revision 1 uses GPIO21. The purchased revision is not
-    // known, so both are pulsed; an expander that does not answer is skipped.
+    // Expander reset may be the only reset line. Never drive the V2 tearing-effect output.
     Pin lcd_reset_alt;
+    Pin backlight_enable;
     int system_sda = -1, system_scl = -1, expander_address = -1;
     int touch_sda = -1, touch_scl = -1, touch_irq = -1, touch_address = -1;
     int sd_clock = -1, sd_mosi = -1, sd_miso = -1;

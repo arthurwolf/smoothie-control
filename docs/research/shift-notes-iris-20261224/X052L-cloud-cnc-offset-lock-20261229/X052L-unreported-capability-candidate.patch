@@ -1,0 +1,84 @@
+--- a/examples/interface-sets/cnc/coordinate-g59-1.yaml
++++ b/examples/interface-sets/cnc/coordinate-g59-1.yaml
+@@ -132,11 +132,12 @@
+         -
+           kind: "alert"
+           id: "locked_work_offset"
+-          text: "Work system change not permitted"
+           layout:
+             height: "auto"
+             shrink: 0
+           bindings:
++            text: >-
++              (machine.capabilities.work_offset ?? null) == null ? "Work system change capability unreported" : "Work system change not permitted"
+             visible: >-
+               (machine.timestamp ?? 0) > 0 && (machine.capabilities.work_offset
+               ?? false) != true
+@@ -633,6 +634,9 @@
+               kind: "text"
+               id: "locked-work-offset"
+               text: "Work system change not permitted"
++              bindings:
++                text: >-
++                  (machine.capabilities.work_offset ?? null) == null ? "Work system change capability unreported" : "Work system change not permitted"
+               wrap: "word"
+               layout:
+                 height: "auto"
+@@ -1159,11 +1163,12 @@
+             -
+               kind: "alert"
+               id: "locked_work_offset"
+-              text: "Work system change not permitted"
+               layout:
+                 height: "auto"
+                 shrink: 0
+               bindings:
++                text: >-
++                  (machine.capabilities.work_offset ?? null) == null ? "Work system change capability unreported" : "Work system change not permitted"
+                 visible: >-
+                   (machine.timestamp ?? 0) > 0 &&
+                   (machine.capabilities.work_offset ?? false) != true
+@@ -1653,11 +1658,12 @@
+             -
+               kind: "alert"
+               id: "locked_work_offset"
+-              text: "Work system change not permitted"
+               layout:
+                 height: "auto"
+                 shrink: 0
+               bindings:
++                text: >-
++                  (machine.capabilities.work_offset ?? null) == null ? "Work system change capability unreported" : "Work system change not permitted"
+                 visible: >-
+                   (machine.timestamp ?? 0) > 0 &&
+                   (machine.capabilities.work_offset ?? false) != true
+@@ -2179,6 +2185,9 @@
+               kind: "text"
+               id: "locked-work-offset"
+               text: "Work system change not permitted"
++              bindings:
++                text: >-
++                  (machine.capabilities.work_offset ?? null) == null ? "Work system change capability unreported" : "Work system change not permitted"
+               wrap: "word"
+               layout:
+                 height: "auto"
+@@ -2695,6 +2704,9 @@
+               kind: "text"
+               id: "locked-work-offset"
+               text: "Work system change not permitted"
++              bindings:
++                text: >-
++                  (machine.capabilities.work_offset ?? null) == null ? "Work system change capability unreported" : "Work system change not permitted"
+               wrap: "word"
+               layout:
+                 height: "auto"
+@@ -3203,6 +3215,9 @@
+               kind: "text"
+               id: "locked-work-offset"
+               text: "Work system change not permitted"
++              bindings:
++                text: >-
++                  (machine.capabilities.work_offset ?? null) == null ? "Work system change capability unreported" : "Work system change not permitted"
+               wrap: "word"
+               layout:
+                 height: "auto"

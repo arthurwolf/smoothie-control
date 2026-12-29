@@ -33,6 +33,251 @@ body:
 
 This is a node fragment. Put it in a screen's `root` or in the `children` of a container or another library component. Library props are written directly on the node next to `kind`.
 
+## Screenshots
+
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `popover` component with different settings, themes, panel shapes and neighbours.
+
+{% endraw %}
+<div class="shot-list">
+<section class="shot" id="shot-edges_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/popover/edges_light.png' | relative_url }}" alt="Bottom and top placements: The panel opens along the edge named by placement; a clearance strip keeps the wrapped label visible beside the panel." loading="lazy" width="508" height="408"><figcaption>light theme, 420 x 320 panel</figcaption></figure>
+<div class="shot-code"><h3>Bottom and top placements</h3><p>The panel opens along the edge named by placement; a clearance strip keeps the wrapped label visible beside the panel.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 16}
+content:
+  - id: bed_pop
+    kind: popover
+    title: Heated bed
+    placement: bottom
+    open: true
+    clearance: 90
+    children:
+      - id: bed_label
+        kind: label
+        text: Bed 60 C
+        layout: {shrink: 0}
+    body:
+      - id: bed_text
+        kind: label
+        text: "Target 60 C, stable for 2 minutes"
+        layout: {shrink: 0}
+  - id: hotend_pop
+    kind: popover
+    title: Hotend
+    placement: top
+    trigger: none
+    open: false
+    clearance: 90
+    children:
+      - id: hotend_label
+        kind: label
+        text: Hotend 215 C
+        layout: {shrink: 0}
+    body:
+      - id: hotend_text
+        kind: label
+        text: Target 215 C
+        layout: {shrink: 0}</code></pre></div>
+</section>
+<section class="shot" id="shot-start_end_sizes">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/popover/start_end_sizes.png' | relative_url }}" alt="Side placements at three sizes: Start and end open the panel to the side of a narrow region; the three sizes set the panel width, which is limited by the wrapper." loading="lazy" width="648" height="348"><figcaption>material-dark theme, 560 x 260 panel</figcaption></figure>
+<div class="shot-code"><h3>Side placements at three sizes</h3><p>Start and end open the panel to the side of a narrow region; the three sizes set the panel width, which is limited by the wrapper.</p><pre><code class="language-yaml">container: {direction: row, padding: 12, gap: 12}
+content:
+  - id: fan_pop_small
+    kind: popover
+    title: Fan
+    placement: start
+    size: small
+    open: true
+    clearance: 170
+    min_width: 170
+    children:
+      - id: fan_label
+        kind: label
+        text: Fan 80%
+        layout: {shrink: 0}
+    body:
+      - id: fan_text
+        kind: label
+        text: Speed 80%
+        layout: {shrink: 0}
+  - id: flow_pop_medium
+    kind: popover
+    title: Flow
+    placement: end
+    size: medium
+    open: true
+    clearance: 230
+    min_width: 230
+    children:
+      - id: flow_label
+        kind: label
+        text: Flow 100%
+        layout: {shrink: 0}
+    body:
+      - id: flow_text
+        kind: label
+        text: Flow override 100%
+        layout: {shrink: 0}</code></pre></div>
+</section>
+<section class="shot" id="shot-outlined_warning">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/popover/outlined_warning.png' | relative_url }}" alt="Outlined warning on a dark theme: The outlined variant keeps the panel transparent with a warning border, so the content under it stays readable." loading="lazy" width="448" height="388"><figcaption>cyberpunk-dark theme, 360 x 300 panel</figcaption></figure>
+<div class="shot-code"><h3>Outlined warning on a dark theme</h3><p>The outlined variant keeps the panel transparent with a warning border, so the content under it stays readable.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 12}
+content:
+  - id: supply_pop
+    kind: popover
+    title: Supply warning
+    placement: bottom
+    variant: outlined
+    tone: warning
+    open: true
+    clearance: 80
+    children:
+      - id: supply_label
+        kind: label
+        text: Supply 22.1 V
+        layout: {shrink: 0}
+    body:
+      - id: supply_text
+        kind: label
+        text: Below the 24 V target
+        layout: {shrink: 0}</code></pre></div>
+</section>
+<section class="shot" id="shot-round_manual_open">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/popover/round_manual_open.png' | relative_url }}" alt="Opened from a button on a round panel: With trigger none the wrapped region keeps its touches and a button elsewhere sets the open key; the panel sits at the top of the circle." loading="lazy" width="408" height="408"><figcaption>blueprint-dark theme, 320 x 320 round panel</figcaption></figure>
+<div class="shot-code"><h3>Opened from a button on a round panel</h3><p>With trigger none the wrapped region keeps its touches and a button elsewhere sets the open key; the panel sits at the top of the circle.</p><pre><code class="language-yaml">state_defaults: {info_open: true}
+content:
+  - id: info_pop
+    kind: popover
+    title: Probe
+    placement: top
+    trigger: none
+    open_key: info_open
+    size: small
+    tone: accent
+    clearance: 110
+    children:
+      - id: probe_label
+        kind: label
+        text: Probe ready
+        layout: {shrink: 0}
+    body:
+      - id: probe_text
+        kind: label
+        text: Z offset 0.10 mm
+        layout: {shrink: 0}</code></pre></div>
+</section>
+<section class="shot" id="shot-panel_context">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/popover/panel_context.png' | relative_url }}" alt="Tapped status reading beside other components: Tapping the PSU reading opens its tonal popover below it; the heading, a second reading and a note show how the panel sits in a machine screen." loading="lazy" width="448" height="448"><figcaption>light theme, 360 x 360 panel</figcaption></figure>
+<div class="shot-code"><h3>Tapped status reading beside other components</h3><p>Tapping the PSU reading opens its tonal popover below it; the heading, a second reading and a note show how the panel sits in a machine screen.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 12}
+content:
+  - id: tile_heading
+    kind: heading
+    text: Status
+    a11y: {label: Status heading}
+  - id: power_pop
+    kind: popover
+    title: Power
+    placement: bottom
+    variant: tonal
+    open: false
+    clearance: 110
+    children:
+      - id: power_label
+        kind: label
+        text: PSU 24.1 V
+        layout: {shrink: 0}
+    body:
+      - id: power_text
+        kind: label
+        text: Supply is within range
+        layout: {shrink: 0}
+  - id: temp_label
+    kind: label
+    text: "Bed 60 C, hotend 215 C"
+    layout: {shrink: 0}
+  - id: status_note
+    kind: label
+    text: Tap the reading to see its detail.
+    layout: {shrink: 0}
+after: [{tap: power_pop}]</code></pre></div>
+</section>
+<section class="shot" id="shot-tonal_success_large">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/popover/tonal_success_large.png' | relative_url }}" alt="Tonal success panel at the large size: The tonal variant keeps a quiet page surface with a thin border, and the large size gives the success confirmation room beside its status line." loading="lazy" width="508" height="288"><figcaption>light theme, 420 x 200 panel</figcaption></figure>
+<div class="shot-code"><h3>Tonal success panel at the large size</h3><p>The tonal variant keeps a quiet page surface with a thin border, and the large size gives the success confirmation room beside its status line.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 12}
+content:
+  - id: sync_pop
+    kind: popover
+    title: Sync complete
+    placement: bottom
+    variant: tonal
+    tone: success
+    size: large
+    open: true
+    clearance: 110
+    children:
+      - id: sync_label
+        kind: label
+        text: Profile synced
+        layout: {shrink: 0}
+    body:
+      - id: sync_text
+        kind: label
+        text: "3 of 3 profiles written to the board"
+        layout: {shrink: 0}</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_error">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/popover/portrait_error.png' | relative_url }}" alt="Error panel on a portrait screen: On a tall narrow screen the small filled popover opens above a fault reading, with the error tone marking the panel as a failure." loading="lazy" width="348" height="528"><figcaption>blueprint-dark theme, 260 x 440 panel</figcaption></figure>
+<div class="shot-code"><h3>Error panel on a portrait screen</h3><p>On a tall narrow screen the small filled popover opens above a fault reading, with the error tone marking the panel as a failure.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 16}
+content:
+  - id: fault_pop
+    kind: popover
+    title: Fault
+    placement: top
+    variant: filled
+    tone: error
+    size: small
+    open: true
+    clearance: 120
+    children:
+      - id: fault_label
+        kind: label
+        text: Hotend sensor
+        layout: {shrink: 0}
+    body:
+      - id: fault_text
+        kind: label
+        text: Open circuit
+        layout: {shrink: 0}
+  - id: fault_note
+    kind: label
+    text: Retry from the heater screen.
+    layout: {shrink: 0}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/popover/small_viewport.png' | relative_url }}" alt="Small square display: On a 140 by 120 display the small popover fits the wrapper width, and a short label with a reserved strip keeps its text readable." loading="lazy" width="228" height="208"><figcaption>cyberpunk-dark theme, 140 x 120 panel</figcaption></figure>
+<div class="shot-code"><h3>Small square display</h3><p>On a 140 by 120 display the small popover fits the wrapper width, and a short label with a reserved strip keeps its text readable.</p><pre><code class="language-yaml">container: {direction: column, padding: 8, gap: 8}
+content:
+  - id: fan_mini_pop
+    kind: popover
+    title: Fan
+    placement: bottom
+    size: small
+    open: true
+    clearance: 70
+    min_width: 120
+    children:
+      - id: fan_mini_label
+        kind: label
+        text: Fan 80%
+        layout: {shrink: 0}
+    body:
+      - id: fan_mini_text
+        kind: label
+        text: Speed 80%
+        layout: {shrink: 0}</code></pre></div>
+</section>
+</div>
+{% raw %}
+
 ## Props
 
 | Prop | Type | Default | Bindable | Description |

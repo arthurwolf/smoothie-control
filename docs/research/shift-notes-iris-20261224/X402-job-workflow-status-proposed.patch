@@ -1,0 +1,84 @@
+--- a/examples/interface-sets/universal-small/job-center.yaml
++++ b/examples/interface-sets/universal-small/job-center.yaml
+@@ -60,6 +60,14 @@
+       style:
+         background: "transparent"
+       id: "n2"
++    - id: workflow_status
++      kind: status_bar
++      variant: text
++      size: small
++      a11y: {label: Reported job status}
++      layout: {shrink: 0}
++      bindings:
++        text: "(machine.connection_state ?? \"\") != \"connected\" || (machine.timestamp ?? 0) <= 0 ? \"Job status unavailable\" : (machine.job.state ?? \"unknown\") == \"selected\" ? ((machine.job.path ?? \"\") != \"\" ? \"Last reported · File selected\" : \"Selection unconfirmed\") : (machine.job.state ?? \"unknown\") == \"idle\" ? \"Last reported · Idle\" : (machine.job.state ?? \"unknown\") == \"starting\" ? \"Start requested\" : (machine.job.state ?? \"unknown\") == \"running\" ? \"Last reported · Running\" : (machine.job.state ?? \"unknown\") == \"pause_requested\" ? \"Pause requested\" : (machine.job.state ?? \"unknown\") == \"paused\" ? \"Last reported · Paused\" : (machine.job.state ?? \"unknown\") == \"resume_requested\" ? \"Resume requested\" : (machine.job.state ?? \"unknown\") == \"suspended\" ? \"Last reported · Suspended\" : (machine.job.state ?? \"unknown\") == \"cancelling\" ? \"Cancel requested\" : (machine.job.state ?? \"unknown\") == \"complete\" ? \"Last reported · File complete\" : (machine.job.state ?? \"unknown\") == \"failed\" ? \"Last reported · Failed\" : \"Job status unavailable\""
+     -
+       kind: container
+       children:
+@@ -325,6 +333,14 @@
+           style:
+             background: "transparent"
+           id: "n2"
++        - id: workflow_status
++          kind: status_bar
++          variant: text
++          size: small
++          a11y: {label: Reported job status}
++          layout: {shrink: 0}
++          bindings:
++            text: "(machine.connection_state ?? \"\") != \"connected\" || (machine.timestamp ?? 0) <= 0 ? \"Job status unavailable\" : (machine.job.state ?? \"unknown\") == \"selected\" ? ((machine.job.path ?? \"\") != \"\" ? \"Last reported · File selected\" : \"Selection unconfirmed\") : (machine.job.state ?? \"unknown\") == \"idle\" ? \"Last reported · Idle\" : (machine.job.state ?? \"unknown\") == \"starting\" ? \"Start requested\" : (machine.job.state ?? \"unknown\") == \"running\" ? \"Last reported · Running\" : (machine.job.state ?? \"unknown\") == \"pause_requested\" ? \"Pause requested\" : (machine.job.state ?? \"unknown\") == \"paused\" ? \"Last reported · Paused\" : (machine.job.state ?? \"unknown\") == \"resume_requested\" ? \"Resume requested\" : (machine.job.state ?? \"unknown\") == \"suspended\" ? \"Last reported · Suspended\" : (machine.job.state ?? \"unknown\") == \"cancelling\" ? \"Cancel requested\" : (machine.job.state ?? \"unknown\") == \"complete\" ? \"Last reported · File complete\" : (machine.job.state ?? \"unknown\") == \"failed\" ? \"Last reported · Failed\" : \"Job status unavailable\""
+         -
+           kind: "container"
+           children:
+@@ -554,6 +570,8 @@
+             -
+               kind: "text"
+               text: "Job workflow"
++              bindings:
++                text: "(machine.connection_state ?? \"\") != \"connected\" || (machine.timestamp ?? 0) <= 0 ? \"Job · No status\" : (machine.job.state ?? \"unknown\") == \"selected\" ? ((machine.job.path ?? \"\") != \"\" ? \"Job · Last: selected\" : \"Job · File unconfirmed\") : (machine.job.state ?? \"unknown\") == \"idle\" ? \"Job · Last: idle\" : (machine.job.state ?? \"unknown\") == \"starting\" ? \"Job · Start request\" : (machine.job.state ?? \"unknown\") == \"running\" ? \"Job · Last: running\" : (machine.job.state ?? \"unknown\") == \"pause_requested\" ? \"Job · Pause request\" : (machine.job.state ?? \"unknown\") == \"paused\" ? \"Job · Last: paused\" : (machine.job.state ?? \"unknown\") == \"resume_requested\" ? \"Job · Resume req.\" : (machine.job.state ?? \"unknown\") == \"suspended\" ? \"Job · Last: suspended\" : (machine.job.state ?? \"unknown\") == \"cancelling\" ? \"Job · Cancel req.\" : (machine.job.state ?? \"unknown\") == \"complete\" ? \"Job · Last: file done\" : (machine.job.state ?? \"unknown\") == \"failed\" ? \"Job · Last: failed\" : \"Job · No status\""
+               wrap: "word"
+               layout:
+                 height: "auto"
+@@ -822,6 +840,8 @@
+             -
+               kind: "text"
+               text: "Job workflow"
++              bindings:
++                text: "(machine.connection_state ?? \"\") != \"connected\" || (machine.timestamp ?? 0) <= 0 ? \"Job · No status\" : (machine.job.state ?? \"unknown\") == \"selected\" ? ((machine.job.path ?? \"\") != \"\" ? \"Job · Last: selected\" : \"Job · File unconfirmed\") : (machine.job.state ?? \"unknown\") == \"idle\" ? \"Job · Last: idle\" : (machine.job.state ?? \"unknown\") == \"starting\" ? \"Job · Start request\" : (machine.job.state ?? \"unknown\") == \"running\" ? \"Job · Last: running\" : (machine.job.state ?? \"unknown\") == \"pause_requested\" ? \"Job · Pause request\" : (machine.job.state ?? \"unknown\") == \"paused\" ? \"Job · Last: paused\" : (machine.job.state ?? \"unknown\") == \"resume_requested\" ? \"Job · Resume req.\" : (machine.job.state ?? \"unknown\") == \"suspended\" ? \"Job · Last: suspended\" : (machine.job.state ?? \"unknown\") == \"cancelling\" ? \"Job · Cancel req.\" : (machine.job.state ?? \"unknown\") == \"complete\" ? \"Job · Last: file done\" : (machine.job.state ?? \"unknown\") == \"failed\" ? \"Job · Last: failed\" : \"Job · No status\""
+               wrap: "word"
+               layout:
+                 height: 12
+@@ -1120,6 +1140,8 @@
+             -
+               kind: "text"
+               text: "Job workflow"
++              bindings:
++                text: "(machine.connection_state ?? \"\") != \"connected\" || (machine.timestamp ?? 0) <= 0 ? \"Job · No status\" : (machine.job.state ?? \"unknown\") == \"selected\" ? ((machine.job.path ?? \"\") != \"\" ? \"Job · Last: selected\" : \"Job · File unconfirmed\") : (machine.job.state ?? \"unknown\") == \"idle\" ? \"Job · Last: idle\" : (machine.job.state ?? \"unknown\") == \"starting\" ? \"Job · Start request\" : (machine.job.state ?? \"unknown\") == \"running\" ? \"Job · Last: running\" : (machine.job.state ?? \"unknown\") == \"pause_requested\" ? \"Job · Pause request\" : (machine.job.state ?? \"unknown\") == \"paused\" ? \"Job · Last: paused\" : (machine.job.state ?? \"unknown\") == \"resume_requested\" ? \"Job · Resume req.\" : (machine.job.state ?? \"unknown\") == \"suspended\" ? \"Job · Last: suspended\" : (machine.job.state ?? \"unknown\") == \"cancelling\" ? \"Job · Cancel req.\" : (machine.job.state ?? \"unknown\") == \"complete\" ? \"Job · Last: file done\" : (machine.job.state ?? \"unknown\") == \"failed\" ? \"Job · Last: failed\" : \"Job · No status\""
+               wrap: "none"
+               layout:
+                 height: "auto"
+@@ -1386,6 +1408,8 @@
+             -
+               kind: "text"
+               text: "Job workflow"
++              bindings:
++                text: "(machine.connection_state ?? \"\") != \"connected\" || (machine.timestamp ?? 0) <= 0 ? \"Job · No status\" : (machine.job.state ?? \"unknown\") == \"selected\" ? ((machine.job.path ?? \"\") != \"\" ? \"Job · Last: selected\" : \"Job · File unconfirmed\") : (machine.job.state ?? \"unknown\") == \"idle\" ? \"Job · Last: idle\" : (machine.job.state ?? \"unknown\") == \"starting\" ? \"Job · Start request\" : (machine.job.state ?? \"unknown\") == \"running\" ? \"Job · Last: running\" : (machine.job.state ?? \"unknown\") == \"pause_requested\" ? \"Job · Pause request\" : (machine.job.state ?? \"unknown\") == \"paused\" ? \"Job · Last: paused\" : (machine.job.state ?? \"unknown\") == \"resume_requested\" ? \"Job · Resume req.\" : (machine.job.state ?? \"unknown\") == \"suspended\" ? \"Job · Last: suspended\" : (machine.job.state ?? \"unknown\") == \"cancelling\" ? \"Job · Cancel req.\" : (machine.job.state ?? \"unknown\") == \"complete\" ? \"Job · Last: file done\" : (machine.job.state ?? \"unknown\") == \"failed\" ? \"Job · Last: failed\" : \"Job · No status\""
+               wrap: "word"
+               layout:
+                 height: "auto"
+@@ -1719,6 +1743,15 @@
+         -
+           kind: "container"
+           children:
++            - kind: text
++              id: workflow_status
++              text: Job status unavailable
++              wrap: word
++              text_align: center
++              layout: {height: auto, shrink: 0}
++              style: {text_role: caption, foreground: foreground, background: transparent}
++              bindings:
++                text: "(machine.connection_state ?? \"\") != \"connected\" || (machine.timestamp ?? 0) <= 0 ? \"Job status unavailable\" : (machine.job.state ?? \"unknown\") == \"selected\" ? ((machine.job.path ?? \"\") != \"\" ? \"Last reported · File selected\" : \"Selection unconfirmed\") : (machine.job.state ?? \"unknown\") == \"idle\" ? \"Last reported · Idle\" : (machine.job.state ?? \"unknown\") == \"starting\" ? \"Start requested\" : (machine.job.state ?? \"unknown\") == \"running\" ? \"Last reported · Running\" : (machine.job.state ?? \"unknown\") == \"pause_requested\" ? \"Pause requested\" : (machine.job.state ?? \"unknown\") == \"paused\" ? \"Last reported · Paused\" : (machine.job.state ?? \"unknown\") == \"resume_requested\" ? \"Resume requested\" : (machine.job.state ?? \"unknown\") == \"suspended\" ? \"Last reported · Suspended\" : (machine.job.state ?? \"unknown\") == \"cancelling\" ? \"Cancel requested\" : (machine.job.state ?? \"unknown\") == \"complete\" ? \"Last reported · File complete\" : (machine.job.state ?? \"unknown\") == \"failed\" ? \"Last reported · Failed\" : \"Job status unavailable\""
+             -
+               kind: "container"
+               id: "prow1"

@@ -1,9 +1,7 @@
-"""Author the portable demo package from its content and design definitions.
-Run with Python 3 from any directory. No application/dependency execution.
-YAML output uses a deterministic restricted subset; manifest digests follow bytes.
-"""
+# Historical screen authoring only. Do not run or import. Edit the saved YAML and its size variants directly.
+raise SystemExit("Screen generation retired. Edit the YAML files directly. See CLAUDE.md.")
 from pathlib import Path
-from session_tasks import session_tasks
+from session_tasks import PRINT_STATE, session_tasks
 from copy import deepcopy
 import json, hashlib, shutil, re
 import sys
@@ -25,7 +23,7 @@ def text(value,role='body',height=24,color='foreground',binding=None):
  return n
 def box(children,direction='column',**values):return node('container',children=children,layout=layout(direction=direction,**values),style={'background':'transparent'})
 ICON_ROOT=ROOT.parents[1]/'assets/icons/tabler'
-PAGE_ICONS={'home':'cube-3d-sphere','files':'folder','file-details':'file-3d','print-confirm':'player-play','printing':'printer','paused':'player-pause','stop-confirm':'alert-triangle','complete':'check','prepare':'tools','preheat':'flame','temperature':'thermometer','move':'arrows-move','move-x':'axis-x','move-y':'axis-y','move-z':'arrows-vertical','homing':'home','filament':'stack-2','load':'download','unload':'upload','tune':'adjustments-horizontal','fan':'windmill','speed-flow':'gauge','z-offset':'ruler-measure','settings':'settings','leveling':'border-all','level-point':'circle-dot','mesh':'grid-dots','motion':'route','extrusion':'droplet','about':'info-circle'}
+PAGE_ICONS={'home':'cube-3d-sphere','files':'folder','file-details':'file-3d','print-confirm':'player-play','printing':'printer','paused':'player-pause','stop-confirm':'alert-triangle','complete':'check','prepare':'tools','preheat':'flame','temperature':'thermometer','move':'arrows-move','move-x':'axis-x','move-y':'axis-y','move-z':'arrows-vertical','homing':'focus-2','filament':'stack-2','load':'download','unload':'upload','tune':'adjustments-horizontal','fan':'windmill','speed-flow':'gauge','z-offset':'ruler-measure','settings':'settings','leveling':'border-all','level-point':'circle-dot','mesh':'grid-dots','motion':'route','extrusion':'droplet','about':'info-circle'}
 PAGE_ICONS.update({'wifi':'wifi','wifi-networks':'scan','display-settings':'sun','live-iss':'satellite'})
 PAGE_ICONS['absolute-move']='arrows-move'
 PARAMETRIC_SCREENS={
@@ -48,7 +46,7 @@ HISTORY_RETURN_SCREENS={'homing','file-details','move','demo-move-axis','absolut
                         'tune','fan','speed-flow','z-offset'} | SETTINGS_DETOURS
 HISTORY_DETOURS={
  'move':{'homing','filament'},'motion':{'move'},'printing':{'tune'},'tune':{'temperature','fan','speed-flow','z-offset'},
- 'paused':{'filament'},'prepare':{'filament','preheat','temperature','move','homing'},'filament':{'load','unload','preheat','extrusion'},
+ 'print-confirm':{'preheat'},'paused':{'filament'},'prepare':{'filament','preheat','temperature','move','homing'},'filament':{'load','unload','preheat','extrusion'},
  'extrusion':{'load','unload'},'preheat':set(),
  'live-iss':{'wifi'},'settings':SETTINGS_DETOURS,
 }
@@ -94,6 +92,7 @@ def interface_text(value):
 def action_icon(label,target=None):
  if label=='Back':return 'arrow-left'
  if label=='Home':return 'home'
+ if label.startswith('Home '):return 'focus-2'
  if target in PAGE_ICONS:return PAGE_ICONS[target]
  for fragment,name in [('Pause','player-pause'),('Resume','player-play'),('Start','player-play'),('Stop','player-stop'),('Cancel','x'),('Finish','check'),('Advance','progress'),('PLA','flame'),('PETG','flame'),('Cool','thermometer'),('Disable','thermometer'),('Reset','refresh'),('Save','check'),('Apply','check'),('Load','download'),('Unload','upload'),('Fan','windmill'),('Home','home'),('Front','circle-dot'),('Rear','circle-dot'),('Center','circle-dot'),('+','arrow-right'),('−','arrow-left'),('-','arrow-left')]:
   if fragment in label:return name
@@ -125,7 +124,9 @@ def configure(original,compact=False,tiny=False):
 
 def temperatures(compact=False):
  if compact:
-  cards=[box([text('22°','compact_title',24),text(label,'caption',14,'muted')],basis=0,grow=1,align='center') for label in ['Nozzle','Bed']]
+  cards=[box([text('0 °C','compact_title',24,'foreground',f'unit(session.{key} ?? 0,"°C",0)'),
+              text(label+' target','caption',14,'muted')],basis=0,grow=1,align='center')
+         for label,key in [('Nozzle','nozzle'),('Bed','bed')]]
   return box(cards,'row',height=40,gap=12,shrink=0)
  cards=[]
  for label,key in [('Nozzle','nozzle'),('Bed','bed')]:
@@ -144,8 +145,8 @@ def home_body(compact=False,tiny=False,narrow=False):
   if not narrow:
    for n in buttons:n['layout']['basis']={'percent':48}
   grid=box(buttons,'column' if narrow else 'row',wrap=not narrow,gap=4 if tiny else 6,height=194 if narrow else 60 if tiny else 94,shrink=0)
-  return [grid] if tiny else [temperatures(True),text('Ready to print','caption',20,'muted','session.status ?? "Ready to print"'),grid]
- visual=box([text('Demo printer','caption',20,'muted'),printer_visual(),text('Ready to print','section',32,'foreground','session.status ?? "Ready to print"')],basis=0,grow=1,align='center',justify='center',padding=16,gap=10)
+  return [grid] if tiny else [temperatures(True),text('No job','caption',20,'muted','session.status ?? "No job"'),grid]
+ visual=box([text('Demo printer','caption',20,'muted'),printer_visual(),text('No job','section',32,'foreground','session.status ?? "No job"')],basis=0,grow=1,align='center',justify='center',padding=16,gap=10)
  visual['style']={'background':'surface','radius':14}
  actions=[]
  for label,target in [('Print','files'),('Prepare','prepare'),('Tune','tune'),('Settings','settings')]:
@@ -304,9 +305,12 @@ def networks_body(compact,tiny):
  nodes=[rescan,
   hx_text('networks_header','Scanning for networks…',compact,tiny,visible=scanning),
   hx_text('networks_error','',compact,tiny,'concat("Scan failed: ", network.scan_error ?? "", ".")',visible=f'!{scanning} && ({scan_failed})'),
-  hx_text('networks_empty','No networks found.',compact,tiny,visible=f'{results_ready} && ({empty})'),
+  node('empty_state',id='networks_empty',title='No networks found',size='small',
+       description='Move closer and rescan.' if not tiny else 'Try Rescan.',
+       visible_when=f'{results_ready} && ({empty})',layout=layout(shrink=0)),
  ]
- for message in nodes[2:4]:message['wrap']='word'
+ nodes[2]['wrap']='word'
+ nodes[2]['style']['foreground']='error'
  for i in range(16):
   ssid='(network.networks.%d.ssid ?? "")'%i;rssi='(network.networks.%d.rssi ?? 0)'%i;secure='(network.networks.%d.secure ?? false)'%i
   # A network name may occupy 32 bytes; leave room for the wrapped name,
@@ -393,6 +397,9 @@ def demo_jog_controls(axis,compact,tiny):
   for sign,glyph in ((-1,'−'),(1,'+')):
    value={'expr':f'min({limit}, max(0, {position} + ({sign*distance:g})))'}
    control=demo_state_button(f'{glyph}{distance:g} mm',axis,value,compact,tiny)
+   control['text']=f'{distance:g} mm'
+   control['asset']='icons/square-rounded-'+('plus' if sign>0 else 'minus')+'.png'
+   control.setdefault('extensions',{})['smoothie:step-sign']=glyph
    control['layout'].update(grow=1,basis=0)
    controls.append(control)
   rows.append(box(controls,'row',gap=6,shrink=0))
@@ -416,6 +423,9 @@ def demo_jog_body(name,compact,tiny):
  precision=box(([exact] if tiny else [text('Go to position (mm)','caption',18),exact]),gap=4,shrink=0)
  precision['visible_when']=editor_open
  home=configure(next(n for n in CONTENT[name]['nodes'] if n.get('text')==f'Simulate home {axis.upper()}'),compact,tiny)
+ home['asset']='icons/focus-2.png'
+ home['events']['activate'].append(dict(kind='set_state',scope='session',key='last_reference',
+                                        value='Last simulated reference · '+axis.upper()))
  home['visible_when']='(screen.precise_move ?? (parameters.entry == "exact")) == false'
  return [position_label,*rows,precision,home]
 
@@ -509,12 +519,101 @@ def demo_absolute_body(compact,tiny):
  target['visible_when']='screen.show_target == true'
  return [readout,canvas,target]
 
+def mesh_inspector(variant):
+ # Short rails keep the compact three-line presentation.
+ if variant.get('max_height',999)<300:return
+ from button_sizes import controls as walk_nodes
+ body=next(group for group in walk_nodes(variant['root']) if group.get('id')=='n4')
+ rows=body['children']
+ cells=[]
+ for edge,row in zip(('Rear','Mid','Front'),rows[1:4]):
+  values=row['text'].removeprefix(edge).split()
+  if len(values)!=3:raise ValueError('Expected three example heights per row')
+  cells.extend([edge,*values])
+ small=variant.get('shape')=='round' or 'max_width' in variant
+ table=node('table',id='demo_bed_mesh',rows=['rear','middle','front'],cells=cells,
+            columns=[{'text':'mm'},*({'text':caption,'align':'end'} for caption in ('Left','Mid','Right'))],
+            size='small' if small else 'medium',striped=True,variant='filled',
+            layout=layout(shrink=0),a11y={'label':'Example bed heights in millimetres, rear row first'})
+ if variant.get('max_width',999)<320:
+  # Tall strips have room for nine point names but cannot fit four columns.
+  points=[(cells[i]+' '+side,cells[i+j]) for i in (0,4,8)
+          for j,side in enumerate(('left','mid','right'),1)]
+  table=node('definition_list',id='demo_bed_mesh',orientation='side',size='small',
+             items=[{'text':name,'value':value} for name,value in points],
+             layout=layout(shrink=0),a11y={'label':'Example heights in millimetres'})
+  rows[0]['text']='Height (mm)'
+  rows[1:4]=[table]
+  return
+ rows[:4]=[table]
+ body['layout'].update(gap=6,padding=4)
+ if variant.get('shape')=='round':
+  accept,level=rows[1:]
+  for button_node in (accept,level):
+   button_node.pop('asset',None)
+   button_node['layout'].update(grow=1,basis=0,min_width=0)
+  level['text']='Level bed'
+  accept['bindings']['text']=(accept['bindings']['text'].replace(' of 4 corners checked','/4 checked')
+                              .replace('Accept demo mesh','Accept mesh').replace('Mesh accepted','Accepted'))
+  rows[1:]=[dict(box([accept,level],'row',gap=6,shrink=0),id='mesh_actions')]
+
+def demo_file_rows(root):
+ """Keep the original sample metadata and review actions on one target per file."""
+ for group in controls(root):
+  children=group.get('children',[])
+  rows=[child for child in children if any(a.get('key')=='chosen_filename' for a in child.get('events',{}).get('activate',[]))]
+  if not rows:continue
+  if group['layout'].get('direction')=='row':
+   group['layout']=layout(direction='column',height='auto',gap=4,shrink=0)
+  for item in children:
+   if item['kind']!='button':continue
+   item['layout']=layout(height=max(44,item['layout']['height']),shrink=0,padding=4)
+   item.update(text_align='start',wrap='word',max_lines=2)
+   item['style']['radius']=5
+  group['children']=rows+[child for child in children if child not in rows]
+
+def file_properties(root):
+ # Keep the primary action reachable before the optional print settings.
+ from button_sizes import controls as walk_nodes
+ for group in walk_nodes(root):
+  fields=group.get('children',[])
+  if [f.get('text') for f in fields[:2]]!=['File','Time'] or len(fields)!=4:continue
+  if fields[3]['kind']!='container':continue
+  for field in fields[:2]:
+   field.update(kind='key_value',label=field.pop('text'),bindings={'value':field['bindings']['text']})
+   field.pop('style')
+   field.pop('wrap',None)
+   field['layout'].update(min_height=24)
+  fields[2:]=[fields[3],node('definition_list',id='print_settings',size='small',
+   a11y={'label':'Print settings'},layout=layout(shrink=0),
+   items=[{'text':'Material','value':'PLA'},{'text':'Layer height','value':'0.20 mm'},{'text':'Nozzle','value':'0.4 mm'}])]
+  group['layout'].update(gap=4,padding=6)
+  return
+
 def body(name,compact=False,tiny=False,narrow=False):
  if name=='home':return home_body(compact,tiny,narrow)
  if name=='absolute-move':return demo_absolute_body(compact,tiny)
  if name in HOST_SCREENS:return host_body(name,compact,tiny)
  if name in {'move-x','move-y','move-z'}:return demo_jog_body(name,compact,tiny)
  nodes=[configure(n,compact,tiny) for n in CONTENT[name]['nodes']]
+ if name=='homing':
+  nodes[1]['bindings']={'text':'session.last_reference ?? "No simulated reference yet"'}
+  for control in nodes:
+   axes=[event['key'].upper() for event in control.get('events',{}).get('activate',[])
+         if event.get('key') in ('x','y','z')]
+   if axes:
+    control['a11y']['label']='Simulate reference '+' '.join(axes)
+    control['events']['activate'].append(dict(kind='set_state',scope='session',key='last_reference',
+        value='Last simulated reference · '+' '.join(axes)))
+ if name=='filament':
+  nodes[0].update(text='Nozzle target',bindings={'text':(
+      'concat((session.demo_print ?? "idle") == "paused" ? '
+      'concat(session.filename ?? "Print", " paused · ", unit(session.progress ?? 0,"%",0), " · ") : "", '
+      '"Nozzle target · ", unit(session.nozzle ?? 0,"°C",0))')})
+  nodes[2]['enabled_when']='(session.filament ?? "Unknown") != "Unloaded"'
+  nodes[2]['a11y']['disabled_reason']='The simulated extruder is empty.'
+ if name=='print-confirm':
+  nodes.append(configure(button('Preheat presets','preheat',mode='push'),compact,tiny))
  if name=='preheat' and tiny:
   nodes[1]['style']['text_role']='caption'
   nodes[1]['layout']['min_height']=16
@@ -525,14 +624,17 @@ def body(name,compact=False,tiny=False,narrow=False):
   action.update(id=f'filament_{name}_confirmation',
                 bindings={'text':f'screen.confirmed ? "{confirmation}" : "{action_label}"'})
   action['a11y'].pop('label')
+  action['enabled_when']='!(screen.confirmed ?? false)'
+  if name=='unload':
+   action['enabled_when']+=' && (session.filament ?? "Unknown") == "Loaded"'
+   action['a11y']['disabled_reason']='Load simulated filament first.'
   activate=action['events']['activate']
   status=next(event for event in activate if event.get('key')=='status')
-  status['value']={'expr':f'(session.status ?? "") == "Simulated print paused" ? session.status : "{status["value"]}"'}
+  status['value']={'expr':f'(session.demo_print ?? "idle") == "paused" ? session.status : "{status["value"]}"'}
   activate.append({'kind':'set_state','scope':'screen','key':'confirmed','value':True})
   return_action=next(n for n in nodes if n.get('text')=='Return to filament')
-  return_action.update(text='Filament menu',
-                       bindings={'text':'parameters.return_path == "menu" ? "Filament menu" : "Previous screen"'})
-  return_action['a11y'].pop('label',None)
+  # The footer already returns to the menu or the actual history caller.
+  nodes.remove(return_action)
  adjustment_keys={
   'fan':('fan',),
   'speed-flow':('speed','flow'),
@@ -647,7 +749,7 @@ def fit_job_summary(name, content, tiny):
  children=content['children']
  if name=='print-confirm':
   summary=children[0]
-  summary['bindings']={'text':'concat("Job · ", session.filename ?? "Calibration cube")'}
+  summary['bindings']={'text':'concat(session.filename ?? "Calibration cube", " · PLA · Nozzle ", unit(session.nozzle ?? 0,"°C",0), " · Bed ", unit(session.bed ?? 0,"°C",0))'}
  elif name in {'paused','stop-confirm','complete'}:
   summary=children[0]
   progress='100' if name=='complete' else 'session.progress ?? 0'
@@ -659,7 +761,7 @@ def fit_job_summary(name, content, tiny):
   summary['style']['text_role']='caption'
   summary['layout']['min_height']=16
  if name=='print-confirm':
-  summary.update(wrap='word',max_lines=2,overflow='ellipsis')
+  summary.update(wrap='word')
   actions=[item for item in children if item['kind']=='button']
   for action in actions:
    action.pop('asset',None)
@@ -697,7 +799,7 @@ def fit_demo_primary_actions(name,content):
    action.pop('asset',None)
    action['layout'].update(grow=1,basis=0,min_width=64)
   if name=='paused':actions[1]['text']='Stop…'
-  if name=='stop-confirm':actions[0]['text']='Stop demo';actions[1]['text']='Keep job'
+  if name=='stop-confirm':actions[0]['text']='Stop demo'
   for action in actions:children.remove(action)
   row=box(actions,'row',wrap=True,gap=4,shrink=0)
   row['id']='demo_'+name.replace('-','_')+'_primary_actions'
@@ -920,8 +1022,14 @@ def root(name,compact=False,tiny=False,wide=False,narrow=False):
     if action.get('kind')=='navigate' and legacy=='stop-confirm' and name in {'printing','paused'}:
      action['arguments']={'job_screen':name}
     if action.get('kind')=='navigate' and name=='stop-confirm' and legacy=='printing':
-     actions.insert(actions.index(action),{**action,'target':'paused.yaml','if':'parameters.job_screen == "paused"'})
-     action['if']='parameters.job_screen == "printing"'
+     if n.get('text')=='Return to job':
+      n['bindings']={'text':f'{PRINT_STATE} == "paused" ? "Stay paused" : {PRINT_STATE} == "running" ? "Keep printing" : "Return"'}
+      n.pop('a11y',None)  # Use the resolved caption as the accessible name.
+     # A saved route describes where review began, not the current print state.
+     review_return='parameters.job_screen != "history"'
+     actions.insert(actions.index(action),{**action,'target':'paused.yaml','if':f'{review_return} && {PRINT_STATE} == "paused"'})
+     actions.insert(actions.index(action),{**action,'target':'home.yaml','if':f'{review_return} && {PRINT_STATE} == "idle"'})
+     action['if']=f'{review_return} && {PRINT_STATE} == "running"'
      actions.insert(actions.index(action)+1,{'kind':'back','if':'parameters.job_screen == "history"'})
     if action.get('kind')=='navigate' and legacy in PARAMETRIC_ROUTES:
      destination,arguments=PARAMETRIC_ROUTES[legacy]
@@ -955,6 +1063,18 @@ def root(name,compact=False,tiny=False,wide=False,narrow=False):
     for i,label in zip(positions,order):children[i]=controls[label]
    for child in children:prioritize_controls(child)
   prioritize_controls(result)
+  if not compact:
+   # Fit both rows of actions at 800 × 480 without shrinking Pause or Stop.
+   filename,_,bar,buttons=content['children']
+   filename['layout'].update(grow=1,basis=0,min_width=0)
+   ring=node('progress_circular',id=bar['id'],size='large',bindings=bar['bindings'],
+             a11y=bar['a11y'],layout={'width':72,'height':72,'shrink':0})
+   summary=box([filename,ring],'row',gap=12,align='center',shrink=0)
+   summary['id']='demo_print_reading'
+   for action in buttons['children']:
+    action['layout'].update(basis={'percent':30},grow=1,min_width=0)
+   buttons['layout']['height']=132
+   content['children']=[summary,buttons]
  return result
 
 def upscale(tree,factor,prefix):
@@ -1047,8 +1167,8 @@ for name,screen in CONTENT.items():
    variants.append({'priority':31,'shape':'round','min_width':360,'min_height':360,'root':round_print})
   if name=='home':
    status=variants[-1]['root']['children'][-1]['children'][0]
-   status['text']='Ready to print'
-   status['bindings']={'text':'session.status ?? "Ready to print"'}
+   status['text']='No job'
+   status['bindings']={'text':'session.status ?? "No job"'}
   if name=='move':
    # Larger scaling needs more vertical room than the standard motion controls.
    for variant in variants:
@@ -1222,8 +1342,12 @@ for name,screen in CONTENT.items():
      if item.get('text')=='Home':item['visible_when']='(screen.precise_move ?? (parameters.entry == "exact")) == false'
     precision=next(item for item in content['children'] if item.get('visible_when')=='(screen.precise_move ?? (parameters.entry == "exact")) == true')
     precision['layout'].update(direction='row',align='center',gap=4)
-    label=precision['children'][0];label.update(text='Target',wrap='none');label['layout'].update(width=50,height=28)
-    for field in precision['children'][1:]:field['layout'].update(width=70,grow=0,basis='auto',height=28)
+    for field in precision['children']:
+     field['layout'].update(width=70,grow=0,basis='auto',height=28)
+    label=text('Target','caption',28)
+    label.update(wrap='none',id='demo_axis_target_label')
+    label['layout']['width']=50
+    precision['children'].insert(0,label)
    if name=='absolute-move':
     content=compact_round['children'][1]
     content['layout']['overflow']='scroll'
@@ -1309,7 +1433,7 @@ for name,screen in CONTENT.items():
     controls=[item for item in content['children'] if item['kind']!='text']
     region=box(readings,height=32,shrink=0,overflow='scroll')
     region['id']='demo_filament_information';region['a11y']={'label':'Demo filament information','role':'region'}
-    content['children']=[*controls,region]
+    content['children']=[region,*controls]
    if name=='complete':
     content=compact_round['children'][1]
     readings=[item for item in content['children'] if item['kind']=='text']
@@ -1337,10 +1461,12 @@ for name,screen in CONTENT.items():
    for action in grid['children']:
     action.pop('asset',None);action['layout'].pop('basis',None);action['layout']['height']=28
    content['layout'].update(justify='start',align='center')
-   status=text('Ready to print','caption',18,'muted','session.status ?? "Ready to print"');status['id']='demo_status'
+   status=text('No job','caption',18,'muted','session.status ?? "No job"');status['id']='demo_status'
    content['children'].append(status)
    for reading_id,label in [('demo_nozzle_reading','Nozzle: 22 °C'),('demo_bed_reading','Bed: 22 °C')]:
-    reading=text(label,'caption',18,'muted');reading['id']=reading_id
+    key='nozzle' if reading_id=='demo_nozzle_reading' else 'bed'
+    reading=text(label,'caption',18,'muted',f'concat("{key.title()} target ", unit(session.{key} ?? 0,"°C",0))')
+    reading['id']=reading_id
     content['children'].append(reading)
    content['children'].extend(footer['children'])
    round_home['children']=[heading,content]
@@ -1374,6 +1500,8 @@ for name,screen in CONTENT.items():
   document['extensions']['smoothie-control:simulated-print'] = True
  for variant_layout in [document,*document.get("variants",[])]:
   session_tasks(name,variant_layout["root"])
+  if name=="files":demo_file_rows(variant_layout["root"])
+  if name=="file-details":file_properties(variant_layout["root"])
  apply_button_sizes(document)
  def narrow_buttons(layout_root,drop_symbols):
   # A 172 px bar: label-size captions on up to two lines, inline symbols, and no button narrower than 120 px.
@@ -1413,6 +1541,8 @@ for name,screen in CONTENT.items():
    reduced=not any(v.get('min_width')==1800 for v in variants)
    if name in HOST_SCREENS or reduced or len(encoded(document))>240000:
     variants.remove(narrow);narrow_buttons(variant_layout['root'],False)
+ if name=='mesh':
+  for variant_layout in [document,*document['variants']]:mesh_inspector(variant_layout)
  data=('\n'.join(yaml(document,compact=name in HOST_SCREENS and COMPACT_YAML_FOR_HOST_SCREENS or name not in HOST_SCREENS and COMPACT_YAML_FOR_EXISTING_SCREENS))+'\n').encode();path=name+'.yaml'
  previous=(ROOT/path).read_bytes() if (ROOT/path).exists() else b''
  if previous.startswith(b'# --- screen notes ---'):

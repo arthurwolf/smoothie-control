@@ -30,44 +30,84 @@ root:
           bindings:
             text: >-
               (network.login.applying ?? false) ? "Updating login…" :
+              ((network.login.observation_stale ?? true) || (network.login.enabled ?? null) == null) ? "Login status unknown" :
               (network.login.enabled ?? false) ? "Password login enabled for smoothie" :
               "Password login disabled for smoothie"
         - kind: text
-          id: login_help
+          id: login_ssh_status
           wrap: word
-          text: Password of 8 or more characters.
+          text: SSH service status unknown
           layout: {height: auto, shrink: 0}
-        - kind: text_input
-          id: login_password
-          placeholder: New password
-          value: ""
-          secret: true
-          charset: password
-          max_length: 63
-          enabled_when: "!(network.login.applying ?? false)"
-          layout: {height: 46, shrink: 0}
-          style: {background: raised, foreground: foreground, border_color: border, border_width: 1, radius: 8}
-          a11y: {label: New password}
-          events:
-            change:
-              - kind: set_setting
-                key: pi_login.password
-                value_expr: "screen.draft_login_password"
+          bindings:
+            text: >-
+              (network.login.ssh_observation_stale ?? true) ? "SSH service status unknown" :
+              (network.login.ssh_state ?? "unknown") == "active" ? "SSH service running" :
+              (network.login.ssh_state ?? "unknown") == "inactive" ? "SSH service stopped" :
+              (network.login.ssh_state ?? "unknown") == "failed" ? "SSH service failed" :
+              (network.login.ssh_state ?? "unknown") == "activating" ? "SSH service starting" :
+              (network.login.ssh_state ?? "unknown") == "deactivating" ? "SSH service stopping" :
+              "SSH service status unknown"
+        - kind: fieldset
+          id: login_new_password
+          legend: New password
+          variant: plain
+          gap: small
+          layout: {padding: 0, shrink: 0}
+          children:
+            - kind: text
+              id: login_help
+              wrap: word
+              text: Password of 8 or more characters.
+              layout: {height: auto, shrink: 0}
+            - kind: text_input
+              id: login_password
+              placeholder: New password
+              value: ""
+              secret: true
+              charset: password
+              max_length: 63
+              enabled_when: "!(network.login.applying ?? false)"
+              layout: {height: 46, shrink: 0}
+              style: {background: raised, foreground: foreground, border_color: border, border_width: 1, radius: 8}
+              a11y: {label: New password}
+            - kind: button
+              id: save_login_password
+              text: Set password
+              enabled_when: '(screen.draft_login_password ?? "") != "" && !(network.login.applying ?? false)'
+              layout: {height: 46, shrink: 0}
+              style: {text_role: button, background: raised, foreground: foreground, radius: 8}
+              events:
+                activate:
+                  - kind: set_setting
+                    key: pi_login.password
+                    value_expr: "screen.draft_login_password"
+        - kind: divider
+          id: login_disable_separator
+          orientation: horizontal
+          size: small
+          layout: {shrink: 0}
         - kind: button
           extensions: {"smoothie:font-size": 18}
           id: disable_login
           text: Disable password login
-          enabled_when: "(network.login.enabled ?? false) && !(network.login.applying ?? false)"
+          enabled_when: "!(network.login.observation_stale ?? true) && (network.login.enabled ?? false) && !(network.login.applying ?? false)"
           layout: {height: 46, shrink: 0}
           style: {text_role: compact_title, background: raised, foreground: foreground, radius: 8}
           a11y: {label: Disable password login}
           events: {activate: [{kind: set_setting, key: pi_login.disable, value: true}]}
-        - kind: text
+        - kind: alert
           id: login_error
-          wrap: word
-          text: ""
+          tone: error
+          size: small
+          closable: false
           layout: {height: auto, shrink: 0}
           visible_when: '(network.login.error ?? "") != ""'
+          bindings: {text: 'len(network.login.error ?? "") > 60 ? "Login settings error" : (network.login.error ?? "")'}
+        - kind: text
+          id: login_error_detail
+          wrap: char
+          layout: {height: auto, shrink: 0}
+          visible_when: 'len(network.login.error ?? "") > 60'
           bindings: {text: 'network.login.error ?? ""'}
           style: {foreground: error}
     - id: login_footer
@@ -102,17 +142,12 @@ variants:
           id: login_unavailable_body
           layout: {direction: column, width: {percent: 100}, grow: 1, min_height: 0, gap: 8, overflow: scroll}
           children:
-            - kind: text
-              id: login_unavailable_title
-              text: Unavailable
-              wrap: word
-              layout: {height: auto, shrink: 0}
-              style: {text_role: section, foreground: foreground}
-            - kind: text
-              id: login_unavailable_reason
-              wrap: word
-              text: "Requires Raspberry Pi."
-              layout: {height: auto, shrink: 0}
+            - kind: empty_state
+              id: login_unavailable_message
+              title: Panel login
+              description: Raspberry Pi only
+              size: small
+              layout: {width: {percent: 100}, grow: 1, shrink: 0, height: auto, gap: 4, padding: 0}
         - id: login_unavailable_footer
           kind: container
           layout: {direction: row, gap: 6, height: 40, shrink: 0}

@@ -15,6 +15,10 @@ let pending_port: MeasurementPort | undefined;
 const WRAP_MODES: readonly (TextMeasureRequest["wrap"])[] = [undefined, "none", "word", "char"];
 const port_of = (handle: number): MeasurementPort | undefined => measurement_ports.get(handle) ?? pending_port;
 
+/** Connect the shared engine to its per-controller synchronous policy ports. */
+export function install_machine_callback(callback: NonNullable<EngineModule["sc_machine"]>): void {
+    engine.sc_machine = callback;
+}
 engine.sc_host = {
     measure_text(handle, text, text_role, max_width, theme_id, generation, wrap, max_lines, out, font_size) {
         const port = port_of(handle);
@@ -69,6 +73,7 @@ const text_decoder = new TextDecoder();
 export function invoke_engine<T>(operation: string, args: unknown): T {
     const request = text_encoder.encode(encode_wire({ fn: operation, args }));
     const pointer = engine._sc_alloc(request.length);
+    if (!pointer) throw new Error("Cannot allocate the engine request buffer.");
     try {
         engine.HEAPU8.set(request, pointer);
         const reply_pointer = engine._sc_invoke(pointer, request.length);

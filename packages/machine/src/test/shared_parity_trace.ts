@@ -3,7 +3,7 @@ import type {MachineConfig,MachineEffect,MachineEvent,MachineIntent,MachineSnaps
 import {config,harness} from './harness';
 
 interface TraceEvent {kind:string;now_ms?:number;id?:number;session_id?:number;intent?:MachineIntent;text?:string;channel?:number;allowed?:boolean;observation?:unknown;accepted_bytes?:number;delivery_state?:string;error?:string;expect_commands?:string[];expect_error?:string;expect_snapshot?:Record<string,unknown>;expect_result?:Record<string,unknown>}
-interface Scenario {name:string;limits?:{max_write_bytes?:number;max_response_bytes?:number};output_mapping?:boolean;generation?:'v1'|'v2';capabilities?:Record<string,boolean>;events:TraceEvent[]}
+interface Scenario {name:string;firmware_version?:string;limits?:{max_write_bytes?:number;max_response_bytes?:number};output_mapping?:boolean;generation?:'v1'|'v2';capabilities?:Record<string,boolean>;events:TraceEvent[]}
 interface Fixture {version:number;scenarios:Scenario[]}
 /** Strip wording only from objects that have the structured error signature. */
 function without_error_messages(value:unknown):unknown {
@@ -37,7 +37,7 @@ function normalize(effects:readonly MachineEffect[]):unknown[] {
 /** Replay fixture events without opening a real transport. Explicit channel aliases preserve stale keys. */
 function run(scenario:Scenario):unknown {
  let allowed=true;const base=config(scenario.generation??'v2');
- const configuration:MachineConfig={...base,limits:{...base.limits,...scenario.limits},profile:{...base.profile,axis_map:{x:'X',y:'Y',z:'Z'},units:{x:'mm',y:'mm',z:'mm',...(scenario.output_mapping?{laser:'normalized'}:{})},...(scenario.output_mapping?{output_map:[{id:'laser',kind:'spindle' as const,unit:'normalized',min:0,max:1,write:{on_code:'M3',off_code:'M5',parameter:'S' as const}}]}:{}),capabilities:{...base.profile.capabilities,override:true,'override.feed':true,'override.flow':true,babystep:true,z_offset:true,tool:true,work_offset:true,'query.job_time':true,...scenario.capabilities}},authorization_port:{authorize:()=>({ok:true,value:{allowed}})}};
+ const configuration:MachineConfig={...base,limits:{...base.limits,...scenario.limits},profile:{...base.profile,...(scenario.firmware_version ? {firmware_version:scenario.firmware_version} : {}),axis_map:{x:'X',y:'Y',z:'Z'},units:{x:'mm',y:'mm',z:'mm',...(scenario.output_mapping?{laser:'normalized'}:{})},...(scenario.output_mapping?{output_map:[{id:'laser',kind:'spindle' as const,unit:'normalized',min:0,max:1,write:{on_code:'M3',off_code:'M5',parameter:'S' as const}}]}:{}),capabilities:{...base.profile.capabilities,override:true,'override.feed':true,'override.flow':true,babystep:true,z_offset:true,tool:true,work_offset:true,'query.job_time':true,...scenario.capabilities}},authorization_port:{authorize:()=>({ok:true,value:{allowed}})}};
  const h=harness(configuration);const channels=new Map<number,{session_id:number;request_id:number}>();let next_channel=0;let snapshot:unknown=null;
  const turns=[];
  for(const entry of scenario.events){

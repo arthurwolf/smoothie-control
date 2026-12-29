@@ -1,0 +1,687 @@
+# --- screen notes ---
+# description: "Demo file list with sample print jobs."
+# paths:
+#   - "Printer status > [Print] Demo files"
+#   - "Printer status > [Paused] Print paused > [Print] Demo files"
+#   - "Printer status > [Printing] Printing > [Print] Demo files"
+# --- end screen notes ---
+schema_version: "0.1"
+id: "files"
+title: "Demo files"
+root:
+  kind: "container"
+  children:
+    -
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children: [{kind: "icon", asset: "icons/folder.png", layout: {width: 26, height: 26, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "folder"}, id: "standard-13"}, {kind: "text", text: "Demo files", layout: {height: 38, shrink: 0, grow: 1, basis: 0}, style: {text_role: "title", foreground: "foreground", background: "transparent"}, id: "n2"}]
+          layout: {direction: "row", align: "center", gap: 8, height: 38, shrink: 0}
+          style: {background: "transparent"}
+          id: "standard-12"
+        - {kind: "text", text: "DEMO · No machine commands", layout: {height: 18, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+      layout: {direction: "column", gap: 3, shrink: 0}
+      style: {background: "transparent"}
+      id: "standard-11"
+    -
+      kind: "container"
+      children:
+        - {kind: "text", text: "Demo files · no SD card required", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, id: "standard-14"}
+        -
+          kind: "container"
+          children:
+            -
+              {"kind":"button","style":{"background":"raised","foreground":"foreground","text_role":"file_name","radius":5},"text":"Calibration cube · 20 min","layout":{"height":72,"shrink":0,"padding":4},"events":{"activate":[{"kind":"set_state","scope":"session","key":"chosen_filename","value":"Calibration cube"},{"kind":"set_state","scope":"session","key":"chosen_duration","value":"20 min"},{"kind":"set_state","scope":"session","key":"sample_id","value":"sample_cube"},{"kind":"set_state","scope":"session","key":"sample_folder","value":{"expr":"session.sample_cube ?? \"main\""}},{"kind":"navigate","target":"file-details.yaml","mode":"push","arguments":{"return_path":"history"},"if":"parameters.file_mode == \"manage\""},{"kind":"back","if":"parameters.file_mode == \"pick\""}]},"a11y":{"label":"Calibration cube · 20 min"},"asset":"icons/file-3d.png","id":"standard-16","text_align":"start","wrap":"word","max_lines":2,"visible_when":"(session.sample_cube ?? \"main\") == ((screen.archive ?? false) ? \"archive\" : \"main\")","extensions":{"smoothie:button-fit":"fixed","smoothie:font-size":15}}
+            -
+              {"kind":"button","style":{"background":"raised","foreground":"foreground","text_role":"file_name","radius":5},"text":"Benchy · 1 h 25 min","layout":{"height":72,"shrink":0,"padding":4},"events":{"activate":[{"kind":"set_state","scope":"session","key":"chosen_filename","value":"Benchy"},{"kind":"set_state","scope":"session","key":"chosen_duration","value":"1 h 25 min"},{"kind":"set_state","scope":"session","key":"sample_id","value":"sample_boat"},{"kind":"set_state","scope":"session","key":"sample_folder","value":{"expr":"session.sample_boat ?? \"main\""}},{"kind":"navigate","target":"file-details.yaml","mode":"push","arguments":{"return_path":"history"},"if":"parameters.file_mode == \"manage\""},{"kind":"back","if":"parameters.file_mode == \"pick\""}]},"a11y":{"label":"Benchy · 1 h 25 min"},"asset":"icons/file-3d.png","id":"standard-17","text_align":"start","wrap":"word","max_lines":2,"visible_when":"(session.sample_boat ?? \"main\") == ((screen.archive ?? false) ? \"archive\" : \"main\")","extensions":{"smoothie:button-fit":"fixed","smoothie:font-size":15}}
+            -
+              {"kind":"button","style":{"background":"raised","foreground":"foreground","text_role":"file_name","radius":5},"text":"Bracket · 45 min","layout":{"height":72,"shrink":0,"padding":4},"events":{"activate":[{"kind":"set_state","scope":"session","key":"chosen_filename","value":"Bracket"},{"kind":"set_state","scope":"session","key":"chosen_duration","value":"45 min"},{"kind":"set_state","scope":"session","key":"sample_id","value":"sample_bracket"},{"kind":"set_state","scope":"session","key":"sample_folder","value":{"expr":"session.sample_bracket ?? \"main\""}},{"kind":"navigate","target":"file-details.yaml","mode":"push","arguments":{"return_path":"history"},"if":"parameters.file_mode == \"manage\""},{"kind":"back","if":"parameters.file_mode == \"pick\""}]},"a11y":{"label":"Bracket · 45 min"},"asset":"icons/file-3d.png","id":"standard-18","text_align":"start","wrap":"word","max_lines":2,"visible_when":"(session.sample_bracket ?? \"main\") == ((screen.archive ?? false) ? \"archive\" : \"main\")","extensions":{"smoothie:button-fit":"fixed","smoothie:font-size":15}}
+            -
+              {"kind":"button","asset":"icons/adjustments-horizontal.png","text":"Programs on this Pi","layout":{"height":72,"shrink":0,"padding":4},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":5},"a11y":{"label":"Programs on this Pi"},"events":{"activate":[{"kind":"navigate","target":"shared/device-v1/responsive/local-programs.yaml","mode":"push"}]},"id":"local-programs-link","visible_when":"parameters.file_mode == \"manage\" && (capabilities.target_pi ?? false)","text_align":"start","wrap":"word","max_lines":2}
+          layout: {direction: "column", height: "auto", gap: 4, shrink: 0}
+          style: {background: "transparent"}
+          id: "standard-15"
+        - {"kind":"button","id":"open_archive","text":"Open archive","a11y":{"label":"Open archive"},"layout":{"height":44,"shrink":0},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"screen","key":"archive","value":true}]},"visible_when":"!(screen.archive ?? false)"}
+        - {"kind":"button","id":"open_main","text":"Main folder","a11y":{"label":"Main folder"},"layout":{"height":44,"shrink":0},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"screen","key":"archive","value":false}]},"visible_when":"screen.archive ?? false"}
+        - {"kind":"button","id":"reset_samples","text":"Restore samples","a11y":{"label":"Restore samples"},"layout":{"height":44,"shrink":0},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"session","key":"sample_cube","value":"main"},{"kind":"set_state","scope":"session","key":"sample_boat","value":"main"},{"kind":"set_state","scope":"session","key":"sample_bracket","value":"main"}]},"visible_when":"parameters.file_mode == \"manage\""}
+      layout: {direction: "column", grow: 1, gap: 16, overflow: "scroll", padding: 20}
+      style: {background: "surface", radius: 14}
+      id: "n4"
+    -
+      kind: "container"
+      children:
+        - {"kind":"button","asset":"icons/arrow-left.png","text":"Back","layout":{"height":44,"shrink":0,"grow":1,"basis":0,"max_width":140},"style":{"background":"raised","foreground":"foreground","radius":10,"text_role":"label"},"a11y":{"label":"Back"},"events":{"activate":[{"kind":"navigate","target":"home.yaml","mode":"replace","if":"parameters.file_mode == \"manage\""},{"kind":"back","if":"parameters.file_mode == \"pick\""}]},"id":"standard-21"}
+        -
+          kind: "button"
+          asset: "icons/home.png"
+          text: "Home"
+          layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}
+          style: {background: "raised", foreground: "foreground", radius: 10, text_role: "compact_title"}
+          a11y: {label: "Home"}
+          events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}
+          id: "standard-22"
+          extensions:
+            smoothie:font-size: 18
+            smoothie:icon-size: 25
+      layout: {direction: "row", height: 44, gap: 8, shrink: 0}
+      style: {background: "transparent"}
+      id: "standard-19"
+  layout: {direction: "column", grow: 1, gap: 18, padding: 24, width: {percent: 100}, height: {percent: 100}}
+  style: {background: "background"}
+  id: "n1"
+variants:
+  -
+    priority: 10
+    min_width: 1100
+    min_height: 420
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            - {kind: "text", text: "Demo printer", layout: {height: 32, shrink: 0}, style: {text_role: "section", foreground: "foreground", background: "transparent"}, id: "wide-12"}
+            - {kind: "text", text: "Single extruder", layout: {height: 26, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "wide-13"}
+            - {"kind":"menu_link","text":"Status","icon":"icons/cube-3d-sphere.png","variant":"normal","events":{"activate":[{"kind":"navigate","target":"home.yaml","mode":"replace"}]},"id":"wide-14","visible_when":"parameters.file_mode == \"manage\" && (true)"}
+            - {"kind":"menu_link","text":"Paused","icon":"icons/player-pause.png","variant":"current","events":{"activate":[{"kind":"navigate","target":"paused.yaml","mode":"replace"}]},"id":"wide-15_paused","visible_when":"parameters.file_mode == \"manage\" && ((session.demo_print ?? \"idle\") == \"paused\")"}
+            - {"kind":"menu_link","text":"Printing","icon":"icons/printer.png","variant":"current","events":{"activate":[{"kind":"navigate","target":"printing.yaml","mode":"replace"}]},"id":"wide-15_running","visible_when":"parameters.file_mode == \"manage\" && ((session.demo_print ?? \"idle\") == \"running\")"}
+            - {"kind":"menu_link","text":"Print","icon":"icons/folder.png","variant":"current","events":{"activate":[{"kind":"navigate","target":"files.yaml","mode":"replace"}]},"id":"wide-15","visible_when":"parameters.file_mode == \"manage\" && ((session.demo_print ?? \"idle\") == \"idle\")"}
+            - {"kind":"menu_link","text":"Prepare","icon":"icons/tools.png","variant":"normal","events":{"activate":[{"kind":"navigate","target":"prepare.yaml","mode":"replace"}]},"id":"wide-16","visible_when":"parameters.file_mode == \"manage\" && (true)"}
+            - {"kind":"menu_link","text":"Tune","icon":"icons/adjustments-horizontal.png","variant":"normal","events":{"activate":[{"kind":"navigate","target":"tune.yaml","mode":"replace"}]},"id":"wide-17","visible_when":"parameters.file_mode == \"manage\" && (true)"}
+            - {"kind":"menu_link","text":"Settings","icon":"icons/settings.png","variant":"normal","events":{"activate":[{"kind":"navigate","target":"settings.yaml","mode":"replace"}]},"id":"wide-18","visible_when":"parameters.file_mode == \"manage\" && (true)"}
+            - {kind: "text", text: "Illustrative values", layout: {height: 24, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "wide-19"}
+          layout: {direction: "column", width: 200, padding: 10, gap: 6, shrink: 0}
+          style: {background: "surface"}
+          id: "wide-11"
+        - {kind: "divider", orientation: "vertical", size: "medium", layout: {shrink: 0}, id: "wide-20"}
+        -
+          kind: "container"
+          children:
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "container"
+                  children: [{kind: "icon", asset: "icons/folder.png", layout: {width: 26, height: 26, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "folder"}, id: "wide-24"}, {kind: "text", text: "Demo files", layout: {height: 38, shrink: 0, grow: 1, basis: 0}, style: {text_role: "title", foreground: "foreground", background: "transparent"}, id: "n2"}]
+                  layout: {direction: "row", align: "center", gap: 8, height: 38, shrink: 0}
+                  style: {background: "transparent"}
+                  id: "wide-23"
+                - {kind: "text", text: "DEMO · No machine commands", layout: {height: 18, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+              layout: {direction: "column", gap: 3, shrink: 0}
+              style: {background: "transparent"}
+              id: "wide-22"
+            -
+              kind: "container"
+              children:
+                - {kind: "text", text: "Demo files · no SD card required", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, id: "wide-25"}
+                -
+                  kind: "container"
+                  children:
+                    -
+                      {"kind":"button","style":{"background":"raised","foreground":"foreground","text_role":"file_name","radius":5},"text":"Calibration cube · 20 min","layout":{"height":72,"shrink":0,"padding":4},"events":{"activate":[{"kind":"set_state","scope":"session","key":"chosen_filename","value":"Calibration cube"},{"kind":"set_state","scope":"session","key":"chosen_duration","value":"20 min"},{"kind":"set_state","scope":"session","key":"sample_id","value":"sample_cube"},{"kind":"set_state","scope":"session","key":"sample_folder","value":{"expr":"session.sample_cube ?? \"main\""}},{"kind":"navigate","target":"file-details.yaml","mode":"push","arguments":{"return_path":"history"},"if":"parameters.file_mode == \"manage\""},{"kind":"back","if":"parameters.file_mode == \"pick\""}]},"a11y":{"label":"Calibration cube · 20 min"},"asset":"icons/file-3d.png","id":"wide-27","text_align":"start","wrap":"word","max_lines":2,"extensions":{"smoothie:font-size":15,"smoothie:icon-size":23,"smoothie:button-fit":"fixed"},"visible_when":"(session.sample_cube ?? \"main\") == ((screen.archive ?? false) ? \"archive\" : \"main\")"}
+                    -
+                      {"kind":"button","style":{"background":"raised","foreground":"foreground","text_role":"file_name","radius":5},"text":"Benchy · 1 h 25 min","layout":{"height":72,"shrink":0,"padding":4},"events":{"activate":[{"kind":"set_state","scope":"session","key":"chosen_filename","value":"Benchy"},{"kind":"set_state","scope":"session","key":"chosen_duration","value":"1 h 25 min"},{"kind":"set_state","scope":"session","key":"sample_id","value":"sample_boat"},{"kind":"set_state","scope":"session","key":"sample_folder","value":{"expr":"session.sample_boat ?? \"main\""}},{"kind":"navigate","target":"file-details.yaml","mode":"push","arguments":{"return_path":"history"},"if":"parameters.file_mode == \"manage\""},{"kind":"back","if":"parameters.file_mode == \"pick\""}]},"a11y":{"label":"Benchy · 1 h 25 min"},"asset":"icons/file-3d.png","id":"wide-28","text_align":"start","wrap":"word","max_lines":2,"extensions":{"smoothie:font-size":15,"smoothie:icon-size":23,"smoothie:button-fit":"fixed"},"visible_when":"(session.sample_boat ?? \"main\") == ((screen.archive ?? false) ? \"archive\" : \"main\")"}
+                    -
+                      {"kind":"button","style":{"background":"raised","foreground":"foreground","text_role":"file_name","radius":5},"text":"Bracket · 45 min","layout":{"height":72,"shrink":0,"padding":4},"events":{"activate":[{"kind":"set_state","scope":"session","key":"chosen_filename","value":"Bracket"},{"kind":"set_state","scope":"session","key":"chosen_duration","value":"45 min"},{"kind":"set_state","scope":"session","key":"sample_id","value":"sample_bracket"},{"kind":"set_state","scope":"session","key":"sample_folder","value":{"expr":"session.sample_bracket ?? \"main\""}},{"kind":"navigate","target":"file-details.yaml","mode":"push","arguments":{"return_path":"history"},"if":"parameters.file_mode == \"manage\""},{"kind":"back","if":"parameters.file_mode == \"pick\""}]},"a11y":{"label":"Bracket · 45 min"},"asset":"icons/file-3d.png","id":"wide-29","text_align":"start","wrap":"word","max_lines":2,"extensions":{"smoothie:font-size":15,"smoothie:icon-size":23,"smoothie:button-fit":"fixed"},"visible_when":"(session.sample_bracket ?? \"main\") == ((screen.archive ?? false) ? \"archive\" : \"main\")"}
+                    -
+                      {"kind":"button","asset":"icons/adjustments-horizontal.png","text":"Programs on this Pi","layout":{"height":72,"shrink":0,"padding":4},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":5},"a11y":{"label":"Programs on this Pi"},"events":{"activate":[{"kind":"navigate","target":"shared/device-v1/responsive/local-programs.yaml","mode":"push"}]},"id":"local-programs-link","visible_when":"parameters.file_mode == \"manage\" && (capabilities.target_pi ?? false)","text_align":"start","wrap":"word","max_lines":2}
+                  layout: {direction: "column", height: "auto", gap: 4, shrink: 0}
+                  style: {background: "transparent"}
+                  id: "wide-26"
+                - {"kind":"button","id":"open_archive","text":"Open archive","a11y":{"label":"Open archive"},"layout":{"height":44,"shrink":0},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"screen","key":"archive","value":true}]},"visible_when":"!(screen.archive ?? false)"}
+                - {"kind":"button","id":"open_main","text":"Main folder","a11y":{"label":"Main folder"},"layout":{"height":44,"shrink":0},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"screen","key":"archive","value":false}]},"visible_when":"screen.archive ?? false"}
+                - {"kind":"button","id":"reset_samples","text":"Restore samples","a11y":{"label":"Restore samples"},"layout":{"height":44,"shrink":0},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"session","key":"sample_cube","value":"main"},{"kind":"set_state","scope":"session","key":"sample_boat","value":"main"},{"kind":"set_state","scope":"session","key":"sample_bracket","value":"main"}]},"visible_when":"parameters.file_mode == \"manage\""}
+              layout: {direction: "column", grow: 1, gap: 16, overflow: "scroll", padding: 20}
+              style: {background: "surface", radius: 14}
+              id: "n4"
+            -
+              kind: "container"
+              children:
+                - {"kind":"button","asset":"icons/arrow-left.png","text":"Back","layout":{"height":44,"shrink":0,"grow":1,"basis":0,"max_width":140},"style":{"background":"raised","foreground":"foreground","radius":10,"text_role":"label"},"a11y":{"label":"Back"},"events":{"activate":[{"kind":"navigate","target":"home.yaml","mode":"replace","if":"parameters.file_mode == \"manage\""},{"kind":"back","if":"parameters.file_mode == \"pick\""}]},"id":"wide-32"}
+                -
+                  kind: "button"
+                  asset: "icons/home.png"
+                  text: "Home"
+                  layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}
+                  style: {background: "raised", foreground: "foreground", radius: 10, text_role: "compact_title"}
+                  a11y: {label: "Home"}
+                  events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}
+                  id: "wide-33"
+                  extensions:
+                    smoothie:font-size: 18
+                    smoothie:icon-size: 25
+              layout: {direction: "row", height: 44, gap: 8, shrink: 0}
+              style: {background: "transparent"}
+              id: "wide-30"
+          layout: {direction: "column", grow: 1, gap: 18, padding: 24}
+          style: {background: "background"}
+          id: "wide-21"
+      layout: {direction: "row", width: {percent: 100}, height: {percent: 100}}
+      style: {background: "background"}
+      id: "n1"
+  -
+    priority: 12
+    min_width: 1800
+    min_height: 420
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            - {kind: "text", text: "Demo printer", layout: {height: 44.8, shrink: 0}, style: {text_role: "medium_section", foreground: "foreground", background: "transparent"}, id: "wide-12"}
+            - {kind: "text", text: "Single extruder", layout: {height: 36.4, shrink: 0}, style: {text_role: "medium_caption", foreground: "muted", background: "transparent"}, id: "wide-13"}
+            - {"kind":"menu_link","text":"Status","icon":"icons/cube-3d-sphere.png","variant":"normal","events":{"activate":[{"kind":"navigate","target":"home.yaml","mode":"replace"}]},"id":"wide-14","visible_when":"parameters.file_mode == \"manage\" && (true)"}
+            - {"kind":"menu_link","text":"Paused","icon":"icons/player-pause.png","variant":"current","events":{"activate":[{"kind":"navigate","target":"paused.yaml","mode":"replace"}]},"id":"wide-15_paused","visible_when":"parameters.file_mode == \"manage\" && ((session.demo_print ?? \"idle\") == \"paused\")"}
+            - {"kind":"menu_link","text":"Printing","icon":"icons/printer.png","variant":"current","events":{"activate":[{"kind":"navigate","target":"printing.yaml","mode":"replace"}]},"id":"wide-15_running","visible_when":"parameters.file_mode == \"manage\" && ((session.demo_print ?? \"idle\") == \"running\")"}
+            - {"kind":"menu_link","text":"Print","icon":"icons/folder.png","variant":"current","events":{"activate":[{"kind":"navigate","target":"files.yaml","mode":"replace"}]},"id":"wide-15","visible_when":"parameters.file_mode == \"manage\" && ((session.demo_print ?? \"idle\") == \"idle\")"}
+            - {"kind":"menu_link","text":"Prepare","icon":"icons/tools.png","variant":"normal","events":{"activate":[{"kind":"navigate","target":"prepare.yaml","mode":"replace"}]},"id":"wide-16","visible_when":"parameters.file_mode == \"manage\" && (true)"}
+            - {"kind":"menu_link","text":"Tune","icon":"icons/adjustments-horizontal.png","variant":"normal","events":{"activate":[{"kind":"navigate","target":"tune.yaml","mode":"replace"}]},"id":"wide-17","visible_when":"parameters.file_mode == \"manage\" && (true)"}
+            - {"kind":"menu_link","text":"Settings","icon":"icons/settings.png","variant":"normal","events":{"activate":[{"kind":"navigate","target":"settings.yaml","mode":"replace"}]},"id":"wide-18","visible_when":"parameters.file_mode == \"manage\" && (true)"}
+            - {kind: "text", text: "Illustrative values", layout: {height: 33.6, shrink: 0}, style: {text_role: "medium_caption", foreground: "muted", background: "transparent"}, id: "wide-19"}
+          layout: {direction: "column", width: 280.0, padding: 14.0, gap: 8.4, shrink: 0}
+          style: {background: "surface"}
+          id: "wide-11"
+        - {kind: "divider", orientation: "vertical", size: "medium", layout: {shrink: 0}, id: "wide-20"}
+        -
+          kind: "container"
+          children:
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "container"
+                  children: [{kind: "icon", asset: "icons/folder.png", layout: {width: 36.4, height: 36.4, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "folder"}, id: "wide-24"}, {kind: "text", text: "Demo files", layout: {height: 53.2, shrink: 0, grow: 1, basis: 0.0}, style: {text_role: "medium_title", foreground: "foreground", background: "transparent"}, id: "n2"}]
+                  layout: {direction: "row", align: "center", gap: 11.2, height: 53.2, shrink: 0}
+                  style: {background: "transparent"}
+                  id: "wide-23"
+                - {kind: "text", text: "DEMO · No machine commands", layout: {height: 25.2, shrink: 0}, style: {text_role: "medium_caption", foreground: "muted", background: "transparent"}, id: "n3"}
+              layout: {direction: "column", gap: 4.2, shrink: 0}
+              style: {background: "transparent"}
+              id: "wide-22"
+            -
+              kind: "container"
+              children:
+                - {kind: "text", text: "Demo files · no SD card required", layout: {height: "auto", min_height: 36.4, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "medium_body"}, id: "wide-25"}
+                -
+                  kind: "container"
+                  children:
+                    -
+                      {"kind":"button","style":{"background":"raised","foreground":"foreground","text_role":"file_name","radius":5},"text":"Calibration cube · 20 min","layout":{"height":100.8,"shrink":0,"padding":4},"events":{"activate":[{"kind":"set_state","scope":"session","key":"chosen_filename","value":"Calibration cube"},{"kind":"set_state","scope":"session","key":"chosen_duration","value":"20 min"},{"kind":"set_state","scope":"session","key":"sample_id","value":"sample_cube"},{"kind":"set_state","scope":"session","key":"sample_folder","value":{"expr":"session.sample_cube ?? \"main\""}},{"kind":"navigate","target":"file-details.yaml","mode":"push","arguments":{"return_path":"history"},"if":"parameters.file_mode == \"manage\""},{"kind":"back","if":"parameters.file_mode == \"pick\""}]},"a11y":{"label":"Calibration cube · 20 min"},"asset":"icons/file-3d.png","id":"wide-27","text_align":"start","wrap":"word","max_lines":2,"extensions":{"smoothie:font-size":15,"smoothie:icon-size":42,"smoothie:button-fit":"fixed"},"visible_when":"(session.sample_cube ?? \"main\") == ((screen.archive ?? false) ? \"archive\" : \"main\")"}
+                    -
+                      {"kind":"button","style":{"background":"raised","foreground":"foreground","text_role":"file_name","radius":5},"text":"Benchy · 1 h 25 min","layout":{"height":100.8,"shrink":0,"padding":4},"events":{"activate":[{"kind":"set_state","scope":"session","key":"chosen_filename","value":"Benchy"},{"kind":"set_state","scope":"session","key":"chosen_duration","value":"1 h 25 min"},{"kind":"set_state","scope":"session","key":"sample_id","value":"sample_boat"},{"kind":"set_state","scope":"session","key":"sample_folder","value":{"expr":"session.sample_boat ?? \"main\""}},{"kind":"navigate","target":"file-details.yaml","mode":"push","arguments":{"return_path":"history"},"if":"parameters.file_mode == \"manage\""},{"kind":"back","if":"parameters.file_mode == \"pick\""}]},"a11y":{"label":"Benchy · 1 h 25 min"},"asset":"icons/file-3d.png","id":"wide-28","text_align":"start","wrap":"word","max_lines":2,"extensions":{"smoothie:font-size":15,"smoothie:icon-size":42,"smoothie:button-fit":"fixed"},"visible_when":"(session.sample_boat ?? \"main\") == ((screen.archive ?? false) ? \"archive\" : \"main\")"}
+                    -
+                      {"kind":"button","style":{"background":"raised","foreground":"foreground","text_role":"file_name","radius":5},"text":"Bracket · 45 min","layout":{"height":100.8,"shrink":0,"padding":4},"events":{"activate":[{"kind":"set_state","scope":"session","key":"chosen_filename","value":"Bracket"},{"kind":"set_state","scope":"session","key":"chosen_duration","value":"45 min"},{"kind":"set_state","scope":"session","key":"sample_id","value":"sample_bracket"},{"kind":"set_state","scope":"session","key":"sample_folder","value":{"expr":"session.sample_bracket ?? \"main\""}},{"kind":"navigate","target":"file-details.yaml","mode":"push","arguments":{"return_path":"history"},"if":"parameters.file_mode == \"manage\""},{"kind":"back","if":"parameters.file_mode == \"pick\""}]},"a11y":{"label":"Bracket · 45 min"},"asset":"icons/file-3d.png","id":"wide-29","text_align":"start","wrap":"word","max_lines":2,"extensions":{"smoothie:font-size":15,"smoothie:icon-size":42,"smoothie:button-fit":"fixed"},"visible_when":"(session.sample_bracket ?? \"main\") == ((screen.archive ?? false) ? \"archive\" : \"main\")"}
+                    -
+                      {"kind":"button","asset":"icons/adjustments-horizontal.png","text":"Programs on this Pi","layout":{"height":100.8,"shrink":0,"padding":4},"style":{"background":"raised","foreground":"foreground","text_role":"medium_button","radius":5},"a11y":{"label":"Programs on this Pi"},"events":{"activate":[{"kind":"navigate","target":"shared/device-v1/responsive/local-programs.yaml","mode":"push"}]},"id":"local-programs-link","visible_when":"parameters.file_mode == \"manage\" && (capabilities.target_pi ?? false)","text_align":"start","wrap":"word","max_lines":2}
+                  layout: {direction: "column", height: "auto", gap: 4, shrink: 0}
+                  style: {background: "transparent"}
+                  id: "wide-26"
+                - {"kind":"button","id":"open_archive","text":"Open archive","a11y":{"label":"Open archive"},"layout":{"height":44,"shrink":0},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"screen","key":"archive","value":true}]},"visible_when":"!(screen.archive ?? false)"}
+                - {"kind":"button","id":"open_main","text":"Main folder","a11y":{"label":"Main folder"},"layout":{"height":44,"shrink":0},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"screen","key":"archive","value":false}]},"visible_when":"screen.archive ?? false"}
+                - {"kind":"button","id":"reset_samples","text":"Restore samples","a11y":{"label":"Restore samples"},"layout":{"height":44,"shrink":0},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"session","key":"sample_cube","value":"main"},{"kind":"set_state","scope":"session","key":"sample_boat","value":"main"},{"kind":"set_state","scope":"session","key":"sample_bracket","value":"main"}]},"visible_when":"parameters.file_mode == \"manage\""}
+              layout: {direction: "column", grow: 1, gap: 22.4, overflow: "scroll", padding: 28.0}
+              style: {background: "surface", radius: 19.6}
+              id: "n4"
+            -
+              kind: "container"
+              children:
+                - {"kind":"button","asset":"icons/arrow-left.png","text":"Back","layout":{"height":61.6,"shrink":0,"grow":1,"basis":0.0,"max_width":196.0},"style":{"background":"raised","foreground":"foreground","radius":14.0,"text_role":"medium_label"},"a11y":{"label":"Back"},"events":{"activate":[{"kind":"navigate","target":"home.yaml","mode":"replace","if":"parameters.file_mode == \"manage\""},{"kind":"back","if":"parameters.file_mode == \"pick\""}]},"id":"wide-32"}
+                -
+                  kind: "button"
+                  asset: "icons/home.png"
+                  text: "Home"
+                  layout: {height: 61.6, shrink: 0, grow: 1, basis: 0.0, max_width: 196.0}
+                  style: {background: "raised", foreground: "foreground", radius: 14.0, text_role: "medium_button"}
+                  a11y: {label: "Home"}
+                  events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}
+                  id: "wide-33"
+                  extensions:
+                    smoothie:font-size: 25
+                    smoothie:icon-size: 35
+              layout: {direction: "row", height: 61.6, gap: 11.2, shrink: 0}
+              style: {background: "transparent"}
+              id: "wide-30"
+          layout: {direction: "column", grow: 1, gap: 25.2, padding: 33.6}
+          style: {background: "background"}
+          id: "wide-21"
+      layout: {direction: "row", width: {percent: 100}, height: {percent: 100}}
+      style: {background: "background"}
+      id: "n1"
+  -
+    priority: 15
+    min_width: 1800
+    min_height: 900
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            - {kind: "text", text: "Demo printer", layout: {height: 57.6, shrink: 0}, style: {text_role: "large_section", foreground: "foreground", background: "transparent"}, id: "wide-12"}
+            - {kind: "text", text: "Single extruder", layout: {height: 46.8, shrink: 0}, style: {text_role: "large_caption", foreground: "muted", background: "transparent"}, id: "wide-13"}
+            - {"kind":"menu_link","text":"Status","icon":"icons/cube-3d-sphere.png","variant":"normal","events":{"activate":[{"kind":"navigate","target":"home.yaml","mode":"replace"}]},"id":"wide-14","visible_when":"parameters.file_mode == \"manage\" && (true)"}
+            - {"kind":"menu_link","text":"Paused","icon":"icons/player-pause.png","variant":"current","events":{"activate":[{"kind":"navigate","target":"paused.yaml","mode":"replace"}]},"id":"wide-15_paused","visible_when":"parameters.file_mode == \"manage\" && ((session.demo_print ?? \"idle\") == \"paused\")"}
+            - {"kind":"menu_link","text":"Printing","icon":"icons/printer.png","variant":"current","events":{"activate":[{"kind":"navigate","target":"printing.yaml","mode":"replace"}]},"id":"wide-15_running","visible_when":"parameters.file_mode == \"manage\" && ((session.demo_print ?? \"idle\") == \"running\")"}
+            - {"kind":"menu_link","text":"Print","icon":"icons/folder.png","variant":"current","events":{"activate":[{"kind":"navigate","target":"files.yaml","mode":"replace"}]},"id":"wide-15","visible_when":"parameters.file_mode == \"manage\" && ((session.demo_print ?? \"idle\") == \"idle\")"}
+            - {"kind":"menu_link","text":"Prepare","icon":"icons/tools.png","variant":"normal","events":{"activate":[{"kind":"navigate","target":"prepare.yaml","mode":"replace"}]},"id":"wide-16","visible_when":"parameters.file_mode == \"manage\" && (true)"}
+            - {"kind":"menu_link","text":"Tune","icon":"icons/adjustments-horizontal.png","variant":"normal","events":{"activate":[{"kind":"navigate","target":"tune.yaml","mode":"replace"}]},"id":"wide-17","visible_when":"parameters.file_mode == \"manage\" && (true)"}
+            - {"kind":"menu_link","text":"Settings","icon":"icons/settings.png","variant":"normal","events":{"activate":[{"kind":"navigate","target":"settings.yaml","mode":"replace"}]},"id":"wide-18","visible_when":"parameters.file_mode == \"manage\" && (true)"}
+            - {kind: "text", text: "Illustrative values", layout: {height: 43.2, shrink: 0}, style: {text_role: "large_caption", foreground: "muted", background: "transparent"}, id: "wide-19"}
+          layout: {direction: "column", width: 360.0, padding: 18.0, gap: 10.8, shrink: 0}
+          style: {background: "surface"}
+          id: "wide-11"
+        - {kind: "divider", orientation: "vertical", size: "medium", layout: {shrink: 0}, id: "wide-20"}
+        -
+          kind: "container"
+          children:
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "container"
+                  children: [{kind: "icon", asset: "icons/folder.png", layout: {width: 46.8, height: 46.8, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "folder"}, id: "wide-24"}, {kind: "text", text: "Demo files", layout: {height: 68.4, shrink: 0, grow: 1, basis: 0.0}, style: {text_role: "large_title", foreground: "foreground", background: "transparent"}, id: "n2"}]
+                  layout: {direction: "row", align: "center", gap: 14.4, height: 68.4, shrink: 0}
+                  style: {background: "transparent"}
+                  id: "wide-23"
+                - {kind: "text", text: "DEMO · No machine commands", layout: {height: 32.4, shrink: 0}, style: {text_role: "large_caption", foreground: "muted", background: "transparent"}, id: "n3"}
+              layout: {direction: "column", gap: 5.4, shrink: 0}
+              style: {background: "transparent"}
+              id: "wide-22"
+            -
+              kind: "container"
+              children:
+                - {kind: "text", text: "Demo files · no SD card required", layout: {height: "auto", min_height: 46.8, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "large_body"}, id: "wide-25"}
+                -
+                  kind: "container"
+                  children:
+                    -
+                      {"kind":"button","style":{"background":"raised","foreground":"foreground","text_role":"file_name","radius":5},"text":"Calibration cube · 20 min","layout":{"height":129.6,"shrink":0,"padding":4},"events":{"activate":[{"kind":"set_state","scope":"session","key":"chosen_filename","value":"Calibration cube"},{"kind":"set_state","scope":"session","key":"chosen_duration","value":"20 min"},{"kind":"set_state","scope":"session","key":"sample_id","value":"sample_cube"},{"kind":"set_state","scope":"session","key":"sample_folder","value":{"expr":"session.sample_cube ?? \"main\""}},{"kind":"navigate","target":"file-details.yaml","mode":"push","arguments":{"return_path":"history"},"if":"parameters.file_mode == \"manage\""},{"kind":"back","if":"parameters.file_mode == \"pick\""}]},"a11y":{"label":"Calibration cube · 20 min"},"asset":"icons/file-3d.png","id":"wide-27","text_align":"start","wrap":"word","max_lines":2,"extensions":{"smoothie:font-size":15,"smoothie:icon-size":28,"smoothie:button-fit":"fixed"},"visible_when":"(session.sample_cube ?? \"main\") == ((screen.archive ?? false) ? \"archive\" : \"main\")"}
+                    -
+                      {"kind":"button","style":{"background":"raised","foreground":"foreground","text_role":"file_name","radius":5},"text":"Benchy · 1 h 25 min","layout":{"height":129.6,"shrink":0,"padding":4},"events":{"activate":[{"kind":"set_state","scope":"session","key":"chosen_filename","value":"Benchy"},{"kind":"set_state","scope":"session","key":"chosen_duration","value":"1 h 25 min"},{"kind":"set_state","scope":"session","key":"sample_id","value":"sample_boat"},{"kind":"set_state","scope":"session","key":"sample_folder","value":{"expr":"session.sample_boat ?? \"main\""}},{"kind":"navigate","target":"file-details.yaml","mode":"push","arguments":{"return_path":"history"},"if":"parameters.file_mode == \"manage\""},{"kind":"back","if":"parameters.file_mode == \"pick\""}]},"a11y":{"label":"Benchy · 1 h 25 min"},"asset":"icons/file-3d.png","id":"wide-28","text_align":"start","wrap":"word","max_lines":2,"extensions":{"smoothie:font-size":15,"smoothie:icon-size":28,"smoothie:button-fit":"fixed"},"visible_when":"(session.sample_boat ?? \"main\") == ((screen.archive ?? false) ? \"archive\" : \"main\")"}
+                    -
+                      {"kind":"button","style":{"background":"raised","foreground":"foreground","text_role":"file_name","radius":5},"text":"Bracket · 45 min","layout":{"height":129.6,"shrink":0,"padding":4},"events":{"activate":[{"kind":"set_state","scope":"session","key":"chosen_filename","value":"Bracket"},{"kind":"set_state","scope":"session","key":"chosen_duration","value":"45 min"},{"kind":"set_state","scope":"session","key":"sample_id","value":"sample_bracket"},{"kind":"set_state","scope":"session","key":"sample_folder","value":{"expr":"session.sample_bracket ?? \"main\""}},{"kind":"navigate","target":"file-details.yaml","mode":"push","arguments":{"return_path":"history"},"if":"parameters.file_mode == \"manage\""},{"kind":"back","if":"parameters.file_mode == \"pick\""}]},"a11y":{"label":"Bracket · 45 min"},"asset":"icons/file-3d.png","id":"wide-29","text_align":"start","wrap":"word","max_lines":2,"extensions":{"smoothie:font-size":15,"smoothie:icon-size":28,"smoothie:button-fit":"fixed"},"visible_when":"(session.sample_bracket ?? \"main\") == ((screen.archive ?? false) ? \"archive\" : \"main\")"}
+                    -
+                      {"kind":"button","asset":"icons/adjustments-horizontal.png","text":"Programs on this Pi","layout":{"height":129.6,"shrink":0,"padding":4},"style":{"background":"raised","foreground":"foreground","text_role":"large_button","radius":5},"a11y":{"label":"Programs on this Pi"},"events":{"activate":[{"kind":"navigate","target":"shared/device-v1/responsive/local-programs.yaml","mode":"push"}]},"id":"local-programs-link","visible_when":"parameters.file_mode == \"manage\" && (capabilities.target_pi ?? false)","text_align":"start","wrap":"word","max_lines":2}
+                  layout: {direction: "column", height: "auto", gap: 4, shrink: 0}
+                  style: {background: "transparent"}
+                  id: "wide-26"
+                - {"kind":"button","id":"open_archive","text":"Open archive","a11y":{"label":"Open archive"},"layout":{"height":44,"shrink":0},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"screen","key":"archive","value":true}]},"visible_when":"!(screen.archive ?? false)"}
+                - {"kind":"button","id":"open_main","text":"Main folder","a11y":{"label":"Main folder"},"layout":{"height":44,"shrink":0},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"screen","key":"archive","value":false}]},"visible_when":"screen.archive ?? false"}
+                - {"kind":"button","id":"reset_samples","text":"Restore samples","a11y":{"label":"Restore samples"},"layout":{"height":44,"shrink":0},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"session","key":"sample_cube","value":"main"},{"kind":"set_state","scope":"session","key":"sample_boat","value":"main"},{"kind":"set_state","scope":"session","key":"sample_bracket","value":"main"}]},"visible_when":"parameters.file_mode == \"manage\""}
+              layout: {direction: "column", grow: 1, gap: 28.8, overflow: "scroll", padding: 36.0}
+              style: {background: "surface", radius: 25.2}
+              id: "n4"
+            -
+              kind: "container"
+              children:
+                - {"kind":"button","asset":"icons/arrow-left.png","text":"Back","layout":{"height":79.2,"shrink":0,"grow":1,"basis":0.0,"max_width":252.0},"style":{"background":"raised","foreground":"foreground","radius":18.0,"text_role":"large_label"},"a11y":{"label":"Back"},"events":{"activate":[{"kind":"navigate","target":"home.yaml","mode":"replace","if":"parameters.file_mode == \"manage\""},{"kind":"back","if":"parameters.file_mode == \"pick\""}]},"id":"wide-32"}
+                -
+                  kind: "button"
+                  asset: "icons/home.png"
+                  text: "Home"
+                  layout: {height: 79.2, shrink: 0, grow: 1, basis: 0.0, max_width: 252.0}
+                  style: {background: "raised", foreground: "foreground", radius: 18.0, text_role: "large_button"}
+                  a11y: {label: "Home"}
+                  events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}
+                  id: "wide-33"
+                  extensions:
+                    smoothie:font-size: 29
+                    smoothie:icon-size: 42
+              layout: {direction: "row", height: 79.2, gap: 14.4, shrink: 0}
+              style: {background: "transparent"}
+              id: "wide-30"
+          layout: {direction: "column", grow: 1, gap: 32.4, padding: 43.2}
+          style: {background: "background"}
+          id: "wide-21"
+      layout: {direction: "row", width: {percent: 100}, height: {percent: 100}}
+      style: {background: "background"}
+      id: "n1"
+  -
+    priority: 17
+    min_width: 3000
+    min_height: 1200
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            - {kind: "text", text: "Demo printer", layout: {height: 80.0, shrink: 0}, style: {text_role: "huge_section", foreground: "foreground", background: "transparent"}, id: "wide-12"}
+            - {kind: "text", text: "Single extruder", layout: {height: 65.0, shrink: 0}, style: {text_role: "huge_caption", foreground: "muted", background: "transparent"}, id: "wide-13"}
+            - {"kind":"menu_link","text":"Status","icon":"icons/cube-3d-sphere.png","variant":"normal","events":{"activate":[{"kind":"navigate","target":"home.yaml","mode":"replace"}]},"id":"wide-14","visible_when":"parameters.file_mode == \"manage\" && (true)"}
+            - {"kind":"menu_link","text":"Paused","icon":"icons/player-pause.png","variant":"current","events":{"activate":[{"kind":"navigate","target":"paused.yaml","mode":"replace"}]},"id":"wide-15_paused","visible_when":"parameters.file_mode == \"manage\" && ((session.demo_print ?? \"idle\") == \"paused\")"}
+            - {"kind":"menu_link","text":"Printing","icon":"icons/printer.png","variant":"current","events":{"activate":[{"kind":"navigate","target":"printing.yaml","mode":"replace"}]},"id":"wide-15_running","visible_when":"parameters.file_mode == \"manage\" && ((session.demo_print ?? \"idle\") == \"running\")"}
+            - {"kind":"menu_link","text":"Print","icon":"icons/folder.png","variant":"current","events":{"activate":[{"kind":"navigate","target":"files.yaml","mode":"replace"}]},"id":"wide-15","visible_when":"parameters.file_mode == \"manage\" && ((session.demo_print ?? \"idle\") == \"idle\")"}
+            - {"kind":"menu_link","text":"Prepare","icon":"icons/tools.png","variant":"normal","events":{"activate":[{"kind":"navigate","target":"prepare.yaml","mode":"replace"}]},"id":"wide-16","visible_when":"parameters.file_mode == \"manage\" && (true)"}
+            - {"kind":"menu_link","text":"Tune","icon":"icons/adjustments-horizontal.png","variant":"normal","events":{"activate":[{"kind":"navigate","target":"tune.yaml","mode":"replace"}]},"id":"wide-17","visible_when":"parameters.file_mode == \"manage\" && (true)"}
+            - {"kind":"menu_link","text":"Settings","icon":"icons/settings.png","variant":"normal","events":{"activate":[{"kind":"navigate","target":"settings.yaml","mode":"replace"}]},"id":"wide-18","visible_when":"parameters.file_mode == \"manage\" && (true)"}
+            - {kind: "text", text: "Illustrative values", layout: {height: 60.0, shrink: 0}, style: {text_role: "huge_caption", foreground: "muted", background: "transparent"}, id: "wide-19"}
+          layout: {direction: "column", width: 500.0, padding: 25.0, gap: 15.0, shrink: 0}
+          style: {background: "surface"}
+          id: "wide-11"
+        - {kind: "divider", orientation: "vertical", size: "medium", layout: {shrink: 0}, id: "wide-20"}
+        -
+          kind: "container"
+          children:
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "container"
+                  children: [{kind: "icon", asset: "icons/folder.png", layout: {width: 65.0, height: 65.0, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "folder"}, id: "wide-24"}, {kind: "text", text: "Demo files", layout: {height: 95.0, shrink: 0, grow: 1, basis: 0.0}, style: {text_role: "huge_title", foreground: "foreground", background: "transparent"}, id: "n2"}]
+                  layout: {direction: "row", align: "center", gap: 20.0, height: 95.0, shrink: 0}
+                  style: {background: "transparent"}
+                  id: "wide-23"
+                - {kind: "text", text: "DEMO · No machine commands", layout: {height: 45.0, shrink: 0}, style: {text_role: "huge_caption", foreground: "muted", background: "transparent"}, id: "n3"}
+              layout: {direction: "column", gap: 7.5, shrink: 0}
+              style: {background: "transparent"}
+              id: "wide-22"
+            -
+              kind: "container"
+              children:
+                - {kind: "text", text: "Demo files · no SD card required", layout: {height: "auto", min_height: 65.0, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "huge_body"}, id: "wide-25"}
+                -
+                  kind: "container"
+                  children:
+                    -
+                      {"kind":"button","style":{"background":"raised","foreground":"foreground","text_role":"file_name","radius":5},"text":"Calibration cube · 20 min","layout":{"height":180.0,"shrink":0,"padding":4},"events":{"activate":[{"kind":"set_state","scope":"session","key":"chosen_filename","value":"Calibration cube"},{"kind":"set_state","scope":"session","key":"chosen_duration","value":"20 min"},{"kind":"set_state","scope":"session","key":"sample_id","value":"sample_cube"},{"kind":"set_state","scope":"session","key":"sample_folder","value":{"expr":"session.sample_cube ?? \"main\""}},{"kind":"navigate","target":"file-details.yaml","mode":"push","arguments":{"return_path":"history"},"if":"parameters.file_mode == \"manage\""},{"kind":"back","if":"parameters.file_mode == \"pick\""}]},"a11y":{"label":"Calibration cube · 20 min"},"asset":"icons/file-3d.png","id":"wide-27","text_align":"start","wrap":"word","max_lines":2,"visible_when":"(session.sample_cube ?? \"main\") == ((screen.archive ?? false) ? \"archive\" : \"main\")","extensions":{"smoothie:button-fit":"fixed","smoothie:font-size":15}}
+                    -
+                      {"kind":"button","style":{"background":"raised","foreground":"foreground","text_role":"file_name","radius":5},"text":"Benchy · 1 h 25 min","layout":{"height":180.0,"shrink":0,"padding":4},"events":{"activate":[{"kind":"set_state","scope":"session","key":"chosen_filename","value":"Benchy"},{"kind":"set_state","scope":"session","key":"chosen_duration","value":"1 h 25 min"},{"kind":"set_state","scope":"session","key":"sample_id","value":"sample_boat"},{"kind":"set_state","scope":"session","key":"sample_folder","value":{"expr":"session.sample_boat ?? \"main\""}},{"kind":"navigate","target":"file-details.yaml","mode":"push","arguments":{"return_path":"history"},"if":"parameters.file_mode == \"manage\""},{"kind":"back","if":"parameters.file_mode == \"pick\""}]},"a11y":{"label":"Benchy · 1 h 25 min"},"asset":"icons/file-3d.png","id":"wide-28","text_align":"start","wrap":"word","max_lines":2,"visible_when":"(session.sample_boat ?? \"main\") == ((screen.archive ?? false) ? \"archive\" : \"main\")","extensions":{"smoothie:button-fit":"fixed","smoothie:font-size":15}}
+                    -
+                      {"kind":"button","style":{"background":"raised","foreground":"foreground","text_role":"file_name","radius":5},"text":"Bracket · 45 min","layout":{"height":180.0,"shrink":0,"padding":4},"events":{"activate":[{"kind":"set_state","scope":"session","key":"chosen_filename","value":"Bracket"},{"kind":"set_state","scope":"session","key":"chosen_duration","value":"45 min"},{"kind":"set_state","scope":"session","key":"sample_id","value":"sample_bracket"},{"kind":"set_state","scope":"session","key":"sample_folder","value":{"expr":"session.sample_bracket ?? \"main\""}},{"kind":"navigate","target":"file-details.yaml","mode":"push","arguments":{"return_path":"history"},"if":"parameters.file_mode == \"manage\""},{"kind":"back","if":"parameters.file_mode == \"pick\""}]},"a11y":{"label":"Bracket · 45 min"},"asset":"icons/file-3d.png","id":"wide-29","text_align":"start","wrap":"word","max_lines":2,"visible_when":"(session.sample_bracket ?? \"main\") == ((screen.archive ?? false) ? \"archive\" : \"main\")","extensions":{"smoothie:button-fit":"fixed","smoothie:font-size":15}}
+                    -
+                      {"kind":"button","asset":"icons/adjustments-horizontal.png","text":"Programs on this Pi","layout":{"height":180.0,"shrink":0,"padding":4},"style":{"background":"raised","foreground":"foreground","text_role":"huge_button","radius":5},"a11y":{"label":"Programs on this Pi"},"events":{"activate":[{"kind":"navigate","target":"shared/device-v1/responsive/local-programs.yaml","mode":"push"}]},"id":"local-programs-link","visible_when":"parameters.file_mode == \"manage\" && (capabilities.target_pi ?? false)","text_align":"start","wrap":"word","max_lines":2}
+                  layout: {direction: "column", height: "auto", gap: 4, shrink: 0}
+                  style: {background: "transparent"}
+                  id: "wide-26"
+                - {"kind":"button","id":"open_archive","text":"Open archive","a11y":{"label":"Open archive"},"layout":{"height":44,"shrink":0},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"screen","key":"archive","value":true}]},"visible_when":"!(screen.archive ?? false)"}
+                - {"kind":"button","id":"open_main","text":"Main folder","a11y":{"label":"Main folder"},"layout":{"height":44,"shrink":0},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"screen","key":"archive","value":false}]},"visible_when":"screen.archive ?? false"}
+                - {"kind":"button","id":"reset_samples","text":"Restore samples","a11y":{"label":"Restore samples"},"layout":{"height":44,"shrink":0},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"session","key":"sample_cube","value":"main"},{"kind":"set_state","scope":"session","key":"sample_boat","value":"main"},{"kind":"set_state","scope":"session","key":"sample_bracket","value":"main"}]},"visible_when":"parameters.file_mode == \"manage\""}
+              layout: {direction: "column", grow: 1, gap: 40.0, overflow: "scroll", padding: 50.0}
+              style: {background: "surface", radius: 35.0}
+              id: "n4"
+            -
+              kind: "container"
+              children:
+                - {"kind":"button","asset":"icons/arrow-left.png","text":"Back","layout":{"height":110.0,"shrink":0,"grow":1,"basis":0.0,"max_width":350.0},"style":{"background":"raised","foreground":"foreground","radius":25.0,"text_role":"huge_label"},"a11y":{"label":"Back"},"events":{"activate":[{"kind":"navigate","target":"home.yaml","mode":"replace","if":"parameters.file_mode == \"manage\""},{"kind":"back","if":"parameters.file_mode == \"pick\""}]},"id":"wide-32"}
+                -
+                  kind: "button"
+                  asset: "icons/home.png"
+                  text: "Home"
+                  layout: {height: 110.0, shrink: 0, grow: 1, basis: 0.0, max_width: 350.0}
+                  style: {background: "raised", foreground: "foreground", radius: 25.0, text_role: "huge_label"}
+                  a11y: {label: "Home"}
+                  events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}
+                  id: "wide-33"
+                  extensions:
+                    smoothie:font-size: 35
+                    smoothie:icon-size: 47
+              layout: {direction: "row", height: 110.0, gap: 20.0, shrink: 0}
+              style: {background: "transparent"}
+              id: "wide-30"
+          layout: {direction: "column", grow: 1, gap: 45.0, padding: 60.0}
+          style: {background: "background"}
+          id: "wide-21"
+      layout: {direction: "row", width: {percent: 100}, height: {percent: 100}}
+      style: {background: "background"}
+      id: "n1"
+  -
+    priority: 20
+    max_width: 799
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "container"
+              children: [{kind: "icon", asset: "icons/folder.png", layout: {width: 18, height: 18, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "folder"}, id: "compact-13"}, {kind: "text", text: "Demo files", layout: {height: 26, shrink: 0, grow: 1, basis: 0}, style: {text_role: "compact_title", foreground: "foreground", background: "transparent"}, id: "n2"}]
+              layout: {direction: "row", align: "center", gap: 8, height: 26, shrink: 0}
+              style: {background: "transparent"}
+              id: "compact-12"
+            - {kind: "text", text: "Demo: no commands", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+          layout: {direction: "column", gap: 0, shrink: 0}
+          style: {background: "transparent"}
+          id: "compact-11"
+        -
+          kind: "container"
+          children:
+            -
+              {"kind":"button","style":{"background":"raised","foreground":"foreground","text_role":"file_name","radius":5},"text":"Calibration cube · 20 min","layout":{"height":44,"shrink":0,"padding":4},"events":{"activate":[{"kind":"set_state","scope":"session","key":"chosen_filename","value":"Calibration cube"},{"kind":"set_state","scope":"session","key":"chosen_duration","value":"20 min"},{"kind":"set_state","scope":"session","key":"sample_id","value":"sample_cube"},{"kind":"set_state","scope":"session","key":"sample_folder","value":{"expr":"session.sample_cube ?? \"main\""}},{"kind":"navigate","target":"file-details.yaml","mode":"push","arguments":{"return_path":"history"},"if":"parameters.file_mode == \"manage\""},{"kind":"back","if":"parameters.file_mode == \"pick\""}]},"a11y":{"label":"Calibration cube · 20 min"},"asset":"icons/file-3d.png","id":"compact-15","text_align":"start","wrap":"word","max_lines":2,"visible_when":"(session.sample_cube ?? \"main\") == ((screen.archive ?? false) ? \"archive\" : \"main\")","extensions":{"smoothie:button-fit":"fixed","smoothie:font-size":15}}
+            -
+              {"kind":"button","style":{"background":"raised","foreground":"foreground","text_role":"file_name","radius":5},"text":"Benchy · 1 h 25 min","layout":{"height":44,"shrink":0,"padding":4},"events":{"activate":[{"kind":"set_state","scope":"session","key":"chosen_filename","value":"Benchy"},{"kind":"set_state","scope":"session","key":"chosen_duration","value":"1 h 25 min"},{"kind":"set_state","scope":"session","key":"sample_id","value":"sample_boat"},{"kind":"set_state","scope":"session","key":"sample_folder","value":{"expr":"session.sample_boat ?? \"main\""}},{"kind":"navigate","target":"file-details.yaml","mode":"push","arguments":{"return_path":"history"},"if":"parameters.file_mode == \"manage\""},{"kind":"back","if":"parameters.file_mode == \"pick\""}]},"a11y":{"label":"Benchy · 1 h 25 min"},"asset":"icons/file-3d.png","id":"compact-16","text_align":"start","wrap":"word","max_lines":2,"visible_when":"(session.sample_boat ?? \"main\") == ((screen.archive ?? false) ? \"archive\" : \"main\")","extensions":{"smoothie:button-fit":"fixed","smoothie:font-size":15}}
+            -
+              {"kind":"button","style":{"background":"raised","foreground":"foreground","text_role":"file_name","radius":5},"text":"Bracket · 45 min","layout":{"height":44,"shrink":0,"padding":4},"events":{"activate":[{"kind":"set_state","scope":"session","key":"chosen_filename","value":"Bracket"},{"kind":"set_state","scope":"session","key":"chosen_duration","value":"45 min"},{"kind":"set_state","scope":"session","key":"sample_id","value":"sample_bracket"},{"kind":"set_state","scope":"session","key":"sample_folder","value":{"expr":"session.sample_bracket ?? \"main\""}},{"kind":"navigate","target":"file-details.yaml","mode":"push","arguments":{"return_path":"history"},"if":"parameters.file_mode == \"manage\""},{"kind":"back","if":"parameters.file_mode == \"pick\""}]},"a11y":{"label":"Bracket · 45 min"},"asset":"icons/file-3d.png","id":"compact-17","text_align":"start","wrap":"word","max_lines":2,"visible_when":"(session.sample_bracket ?? \"main\") == ((screen.archive ?? false) ? \"archive\" : \"main\")","extensions":{"smoothie:button-fit":"fixed","smoothie:font-size":15}}
+            -
+              {"kind":"button","asset":"icons/adjustments-horizontal.png","text":"Programs on this Pi","layout":{"height":44,"shrink":0,"padding":4},"style":{"background":"raised","foreground":"foreground","text_role":"label","radius":5},"a11y":{"label":"Programs on this Pi"},"events":{"activate":[{"kind":"navigate","target":"shared/device-v1/responsive/local-programs.yaml","mode":"push"}]},"id":"local-programs-link","visible_when":"parameters.file_mode == \"manage\" && (capabilities.target_pi ?? false)","text_align":"start","wrap":"word","max_lines":2}
+            - {kind: "text", text: "Demo files · no SD card required", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-14"}
+            - {"kind":"button","id":"open_archive","text":"Open archive","a11y":{"label":"Open archive"},"layout":{"height":44,"shrink":0},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"screen","key":"archive","value":true}]},"visible_when":"!(screen.archive ?? false)"}
+            - {"kind":"button","id":"open_main","text":"Main folder","a11y":{"label":"Main folder"},"layout":{"height":44,"shrink":0},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"screen","key":"archive","value":false}]},"visible_when":"screen.archive ?? false"}
+            - {"kind":"button","id":"reset_samples","text":"Restore samples","a11y":{"label":"Restore samples"},"layout":{"height":44,"shrink":0},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"session","key":"sample_cube","value":"main"},{"kind":"set_state","scope":"session","key":"sample_boat","value":"main"},{"kind":"set_state","scope":"session","key":"sample_bracket","value":"main"}]},"visible_when":"parameters.file_mode == \"manage\""}
+          layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll"}
+          style: {background: "transparent"}
+          id: "n4"
+        -
+          kind: "container"
+          children:
+            - {"kind":"button","asset":"icons/arrow-left.png","text":"Back","layout":{"height":44,"shrink":0,"grow":1,"basis":0},"style":{"background":"raised","foreground":"foreground","radius":10,"text_role":"label"},"a11y":{"label":"Back"},"events":{"activate":[{"kind":"navigate","target":"home.yaml","mode":"replace","if":"parameters.file_mode == \"manage\""},{"kind":"back","if":"parameters.file_mode == \"pick\""}]},"id":"compact-19"}
+            - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-20"}
+          layout: {direction: "row", height: 44, gap: 8, shrink: 0}
+          style: {background: "transparent"}
+          id: "compact-18"
+      layout: {direction: "column", grow: 1, gap: 6, padding: 6, width: {percent: 100}, height: {percent: 100}}
+      style: {background: "background"}
+      id: "n1"
+  -
+    priority: 25
+    max_width: 319
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "container"
+              children: [{kind: "icon", asset: "icons/folder.png", layout: {width: 18, height: 18, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "folder"}, id: "compact-13"}, {kind: "text", text: "Demo files", layout: {height: 26, shrink: 0, grow: 1, basis: 0}, style: {text_role: "compact_title", foreground: "foreground", background: "transparent"}, id: "n2"}]
+              layout: {direction: "row", align: "center", gap: 8, height: 26, shrink: 0}
+              style: {background: "transparent"}
+              id: "compact-12"
+            - {kind: "text", text: "Demo: no commands", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+          layout: {direction: "column", gap: 0, shrink: 0}
+          style: {background: "transparent"}
+          id: "compact-11"
+        -
+          kind: "container"
+          children:
+            -
+              {"kind":"button","style":{"background":"raised","foreground":"foreground","text_role":"file_name","radius":5},"text":"Calibration cube · 20 min","layout":{"height":44,"shrink":0,"padding":4},"events":{"activate":[{"kind":"set_state","scope":"session","key":"chosen_filename","value":"Calibration cube"},{"kind":"set_state","scope":"session","key":"chosen_duration","value":"20 min"},{"kind":"set_state","scope":"session","key":"sample_id","value":"sample_cube"},{"kind":"set_state","scope":"session","key":"sample_folder","value":{"expr":"session.sample_cube ?? \"main\""}},{"kind":"navigate","target":"file-details.yaml","mode":"push","arguments":{"return_path":"history"},"if":"parameters.file_mode == \"manage\""},{"kind":"back","if":"parameters.file_mode == \"pick\""}]},"a11y":{"label":"Calibration cube · 20 min"},"id":"compact-15","text_align":"start","wrap":"word","max_lines":2,"overflow":"ellipsis","visible_when":"(session.sample_cube ?? \"main\") == ((screen.archive ?? false) ? \"archive\" : \"main\")","extensions":{"smoothie:button-fit":"fixed","smoothie:font-size":15}}
+            -
+              {"kind":"button","style":{"background":"raised","foreground":"foreground","text_role":"file_name","radius":5},"text":"Benchy · 1 h 25 min","layout":{"height":44,"shrink":0,"padding":4},"events":{"activate":[{"kind":"set_state","scope":"session","key":"chosen_filename","value":"Benchy"},{"kind":"set_state","scope":"session","key":"chosen_duration","value":"1 h 25 min"},{"kind":"set_state","scope":"session","key":"sample_id","value":"sample_boat"},{"kind":"set_state","scope":"session","key":"sample_folder","value":{"expr":"session.sample_boat ?? \"main\""}},{"kind":"navigate","target":"file-details.yaml","mode":"push","arguments":{"return_path":"history"},"if":"parameters.file_mode == \"manage\""},{"kind":"back","if":"parameters.file_mode == \"pick\""}]},"a11y":{"label":"Benchy · 1 h 25 min"},"id":"compact-16","text_align":"start","wrap":"word","max_lines":2,"overflow":"ellipsis","visible_when":"(session.sample_boat ?? \"main\") == ((screen.archive ?? false) ? \"archive\" : \"main\")","extensions":{"smoothie:button-fit":"fixed","smoothie:font-size":15}}
+            -
+              {"kind":"button","style":{"background":"raised","foreground":"foreground","text_role":"file_name","radius":5},"text":"Bracket · 45 min","layout":{"height":44,"shrink":0,"padding":4},"events":{"activate":[{"kind":"set_state","scope":"session","key":"chosen_filename","value":"Bracket"},{"kind":"set_state","scope":"session","key":"chosen_duration","value":"45 min"},{"kind":"set_state","scope":"session","key":"sample_id","value":"sample_bracket"},{"kind":"set_state","scope":"session","key":"sample_folder","value":{"expr":"session.sample_bracket ?? \"main\""}},{"kind":"navigate","target":"file-details.yaml","mode":"push","arguments":{"return_path":"history"},"if":"parameters.file_mode == \"manage\""},{"kind":"back","if":"parameters.file_mode == \"pick\""}]},"a11y":{"label":"Bracket · 45 min"},"id":"compact-17","text_align":"start","wrap":"word","max_lines":2,"overflow":"ellipsis","visible_when":"(session.sample_bracket ?? \"main\") == ((screen.archive ?? false) ? \"archive\" : \"main\")","extensions":{"smoothie:button-fit":"fixed","smoothie:font-size":15}}
+            -
+              {"kind":"button","text":"Programs on this Pi","layout":{"height":44,"shrink":0,"padding":4},"style":{"background":"raised","foreground":"foreground","text_role":"label","radius":5},"a11y":{"label":"Programs on this Pi"},"events":{"activate":[{"kind":"navigate","target":"shared/device-v1/responsive/local-programs.yaml","mode":"push"}]},"id":"local-programs-link","visible_when":"parameters.file_mode == \"manage\" && (capabilities.target_pi ?? false)","text_align":"start","wrap":"word","max_lines":2,"overflow":"ellipsis"}
+            - {kind: "text", text: "Demo files · no SD card required", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-14"}
+            - {"kind":"button","id":"open_archive","text":"Open archive","a11y":{"label":"Open archive"},"layout":{"height":44,"shrink":0},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"screen","key":"archive","value":true}]},"visible_when":"!(screen.archive ?? false)"}
+            - {"kind":"button","id":"open_main","text":"Main folder","a11y":{"label":"Main folder"},"layout":{"height":44,"shrink":0},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"screen","key":"archive","value":false}]},"visible_when":"screen.archive ?? false"}
+            - {"kind":"button","id":"reset_samples","text":"Restore samples","a11y":{"label":"Restore samples"},"layout":{"height":44,"shrink":0},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"session","key":"sample_cube","value":"main"},{"kind":"set_state","scope":"session","key":"sample_boat","value":"main"},{"kind":"set_state","scope":"session","key":"sample_bracket","value":"main"}]},"visible_when":"parameters.file_mode == \"manage\""}
+          layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll"}
+          style: {background: "transparent"}
+          id: "n4"
+        -
+          kind: "container"
+          children:
+            - {"kind":"button","asset":"icons/arrow-left.png","text":"Back","layout":{"height":44,"shrink":0,"grow":1,"basis":0},"style":{"background":"raised","foreground":"foreground","radius":10,"text_role":"label"},"a11y":{"label":"Back"},"events":{"activate":[{"kind":"navigate","target":"home.yaml","mode":"replace","if":"parameters.file_mode == \"manage\""},{"kind":"back","if":"parameters.file_mode == \"pick\""}]},"id":"compact-19","wrap":"word","max_lines":2,"overflow":"ellipsis"}
+            - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-20", wrap: "word", max_lines: 2, overflow: "ellipsis"}
+          layout: {direction: "row", height: 44, gap: 8, shrink: 0}
+          style: {background: "transparent"}
+          id: "compact-18"
+      layout: {direction: "column", grow: 1, gap: 6, padding: 6, width: {percent: 100}, height: {percent: 100}}
+      style: {background: "background"}
+      id: "n1"
+  -
+    priority: 30
+    shape: "round"
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "container"
+              children: [{kind: "icon", asset: "icons/folder.png", layout: {width: 18, height: 18, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "folder"}, id: "compact-13"}, {kind: "text", text: "Demo files", layout: {height: 26, shrink: 0, grow: 1, basis: 0}, style: {text_role: "compact_title", foreground: "foreground", background: "transparent"}, id: "n2"}]
+              layout: {direction: "row", align: "center", gap: 8, height: 26, shrink: 0}
+              style: {background: "transparent"}
+              id: "compact-12"
+            - {kind: "text", text: "Demo: no commands", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+          layout: {direction: "column", gap: 0, shrink: 0}
+          style: {background: "transparent"}
+          id: "compact-11"
+        -
+          kind: "container"
+          children:
+            -
+              {"kind":"button","style":{"background":"raised","foreground":"foreground","text_role":"file_name","radius":5},"text":"Calibration cube · 20 min","layout":{"height":44,"shrink":0,"padding":4},"events":{"activate":[{"kind":"set_state","scope":"session","key":"chosen_filename","value":"Calibration cube"},{"kind":"set_state","scope":"session","key":"chosen_duration","value":"20 min"},{"kind":"set_state","scope":"session","key":"sample_id","value":"sample_cube"},{"kind":"set_state","scope":"session","key":"sample_folder","value":{"expr":"session.sample_cube ?? \"main\""}},{"kind":"navigate","target":"file-details.yaml","mode":"push","arguments":{"return_path":"history"},"if":"parameters.file_mode == \"manage\""},{"kind":"back","if":"parameters.file_mode == \"pick\""}]},"a11y":{"label":"Calibration cube · 20 min"},"asset":"icons/file-3d.png","id":"compact-15","text_align":"start","wrap":"word","max_lines":2,"visible_when":"(session.sample_cube ?? \"main\") == ((screen.archive ?? false) ? \"archive\" : \"main\")","extensions":{"smoothie:button-fit":"fixed","smoothie:font-size":15}}
+            -
+              {"kind":"button","style":{"background":"raised","foreground":"foreground","text_role":"file_name","radius":5},"text":"Benchy · 1 h 25 min","layout":{"height":44,"shrink":0,"padding":4},"events":{"activate":[{"kind":"set_state","scope":"session","key":"chosen_filename","value":"Benchy"},{"kind":"set_state","scope":"session","key":"chosen_duration","value":"1 h 25 min"},{"kind":"set_state","scope":"session","key":"sample_id","value":"sample_boat"},{"kind":"set_state","scope":"session","key":"sample_folder","value":{"expr":"session.sample_boat ?? \"main\""}},{"kind":"navigate","target":"file-details.yaml","mode":"push","arguments":{"return_path":"history"},"if":"parameters.file_mode == \"manage\""},{"kind":"back","if":"parameters.file_mode == \"pick\""}]},"a11y":{"label":"Benchy · 1 h 25 min"},"asset":"icons/file-3d.png","id":"compact-16","text_align":"start","wrap":"word","max_lines":2,"visible_when":"(session.sample_boat ?? \"main\") == ((screen.archive ?? false) ? \"archive\" : \"main\")","extensions":{"smoothie:button-fit":"fixed","smoothie:font-size":15}}
+            -
+              {"kind":"button","style":{"background":"raised","foreground":"foreground","text_role":"file_name","radius":5},"text":"Bracket · 45 min","layout":{"height":44,"shrink":0,"padding":4},"events":{"activate":[{"kind":"set_state","scope":"session","key":"chosen_filename","value":"Bracket"},{"kind":"set_state","scope":"session","key":"chosen_duration","value":"45 min"},{"kind":"set_state","scope":"session","key":"sample_id","value":"sample_bracket"},{"kind":"set_state","scope":"session","key":"sample_folder","value":{"expr":"session.sample_bracket ?? \"main\""}},{"kind":"navigate","target":"file-details.yaml","mode":"push","arguments":{"return_path":"history"},"if":"parameters.file_mode == \"manage\""},{"kind":"back","if":"parameters.file_mode == \"pick\""}]},"a11y":{"label":"Bracket · 45 min"},"asset":"icons/file-3d.png","id":"compact-17","text_align":"start","wrap":"word","max_lines":2,"visible_when":"(session.sample_bracket ?? \"main\") == ((screen.archive ?? false) ? \"archive\" : \"main\")","extensions":{"smoothie:button-fit":"fixed","smoothie:font-size":15}}
+            -
+              {"kind":"button","asset":"icons/adjustments-horizontal.png","text":"Programs on this Pi","layout":{"height":44,"shrink":0,"padding":4},"style":{"background":"raised","foreground":"foreground","text_role":"label","radius":5},"a11y":{"label":"Programs on this Pi"},"events":{"activate":[{"kind":"navigate","target":"shared/device-v1/responsive/local-programs.yaml","mode":"push"}]},"id":"local-programs-link","visible_when":"parameters.file_mode == \"manage\" && (capabilities.target_pi ?? false)","text_align":"start","wrap":"word","max_lines":2}
+            - {kind: "text", text: "Demo files · no SD card required", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-14"}
+            - {"kind":"button","id":"open_archive","text":"Open archive","a11y":{"label":"Open archive"},"layout":{"height":44,"shrink":0},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"screen","key":"archive","value":true}]},"visible_when":"!(screen.archive ?? false)"}
+            - {"kind":"button","id":"open_main","text":"Main folder","a11y":{"label":"Main folder"},"layout":{"height":44,"shrink":0},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"screen","key":"archive","value":false}]},"visible_when":"screen.archive ?? false"}
+            - {"kind":"button","id":"reset_samples","text":"Restore samples","a11y":{"label":"Restore samples"},"layout":{"height":44,"shrink":0},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"session","key":"sample_cube","value":"main"},{"kind":"set_state","scope":"session","key":"sample_boat","value":"main"},{"kind":"set_state","scope":"session","key":"sample_bracket","value":"main"}]},"visible_when":"parameters.file_mode == \"manage\""}
+          layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll"}
+          style: {background: "transparent"}
+          id: "n4"
+        -
+          kind: "container"
+          children:
+            - {"kind":"button","asset":"icons/arrow-left.png","text":"Back","layout":{"height":44,"shrink":0,"grow":1,"basis":0},"style":{"background":"raised","foreground":"foreground","radius":10,"text_role":"label"},"a11y":{"label":"Back"},"events":{"activate":[{"kind":"navigate","target":"home.yaml","mode":"replace","if":"parameters.file_mode == \"manage\""},{"kind":"back","if":"parameters.file_mode == \"pick\""}]},"id":"compact-19"}
+            - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-20"}
+          layout: {direction: "row", height: 44, gap: 8, shrink: 0}
+          style: {background: "transparent"}
+          id: "compact-18"
+      layout: {direction: "column", grow: 1, gap: 6, padding: 6, width: {percent: 100}, height: {percent: 100}}
+      style: {background: "background"}
+      id: "n1"
+  -
+    priority: 40
+    max_height: 200
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "container"
+              children: [{kind: "icon", asset: "icons/folder.png", layout: {width: 12, height: 12, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "folder"}, id: "compact-13"}, {kind: "text", text: "Demo files", layout: {height: 20, shrink: 0, grow: 1, basis: 0}, style: {text_role: "tiny_title", foreground: "foreground", background: "transparent"}, id: "n2"}]
+              layout: {direction: "row", align: "center", gap: 4, height: 20, shrink: 0}
+              style: {background: "transparent"}
+              id: "compact-12"
+            - {kind: "text", text: "DEMO · No machine commands", layout: {height: 14, shrink: 0}, style: {text_role: "micro", foreground: "muted", background: "transparent"}, id: "n3"}
+          layout: {direction: "column", gap: 0, shrink: 0}
+          style: {background: "transparent"}
+          id: "compact-11"
+        -
+          kind: "container"
+          children:
+            -
+              {"kind":"button","style":{"background":"raised","foreground":"foreground","text_role":"file_name","radius":5},"text":"Calibration cube · 20 min","layout":{"height":44,"shrink":0,"padding":4},"events":{"activate":[{"kind":"set_state","scope":"session","key":"chosen_filename","value":"Calibration cube"},{"kind":"set_state","scope":"session","key":"chosen_duration","value":"20 min"},{"kind":"set_state","scope":"session","key":"sample_id","value":"sample_cube"},{"kind":"set_state","scope":"session","key":"sample_folder","value":{"expr":"session.sample_cube ?? \"main\""}},{"kind":"navigate","target":"file-details.yaml","mode":"push","arguments":{"return_path":"history"},"if":"parameters.file_mode == \"manage\""},{"kind":"back","if":"parameters.file_mode == \"pick\""}]},"a11y":{"label":"Calibration cube · 20 min"},"asset":"icons/file-3d.png","id":"compact-15","text_align":"start","wrap":"word","max_lines":2,"extensions":{"smoothie:font-size":15,"smoothie:icon-size":14,"smoothie:button-fit":"fixed"},"visible_when":"(session.sample_cube ?? \"main\") == ((screen.archive ?? false) ? \"archive\" : \"main\")"}
+            -
+              {"kind":"button","style":{"background":"raised","foreground":"foreground","text_role":"file_name","radius":5},"text":"Benchy · 1 h 25 min","layout":{"height":44,"shrink":0,"padding":4},"events":{"activate":[{"kind":"set_state","scope":"session","key":"chosen_filename","value":"Benchy"},{"kind":"set_state","scope":"session","key":"chosen_duration","value":"1 h 25 min"},{"kind":"set_state","scope":"session","key":"sample_id","value":"sample_boat"},{"kind":"set_state","scope":"session","key":"sample_folder","value":{"expr":"session.sample_boat ?? \"main\""}},{"kind":"navigate","target":"file-details.yaml","mode":"push","arguments":{"return_path":"history"},"if":"parameters.file_mode == \"manage\""},{"kind":"back","if":"parameters.file_mode == \"pick\""}]},"a11y":{"label":"Benchy · 1 h 25 min"},"asset":"icons/file-3d.png","id":"compact-16","text_align":"start","wrap":"word","max_lines":2,"extensions":{"smoothie:font-size":15,"smoothie:icon-size":14,"smoothie:button-fit":"fixed"},"visible_when":"(session.sample_boat ?? \"main\") == ((screen.archive ?? false) ? \"archive\" : \"main\")"}
+            -
+              {"kind":"button","style":{"background":"raised","foreground":"foreground","text_role":"file_name","radius":5},"text":"Bracket · 45 min","layout":{"height":44,"shrink":0,"padding":4},"events":{"activate":[{"kind":"set_state","scope":"session","key":"chosen_filename","value":"Bracket"},{"kind":"set_state","scope":"session","key":"chosen_duration","value":"45 min"},{"kind":"set_state","scope":"session","key":"sample_id","value":"sample_bracket"},{"kind":"set_state","scope":"session","key":"sample_folder","value":{"expr":"session.sample_bracket ?? \"main\""}},{"kind":"navigate","target":"file-details.yaml","mode":"push","arguments":{"return_path":"history"},"if":"parameters.file_mode == \"manage\""},{"kind":"back","if":"parameters.file_mode == \"pick\""}]},"a11y":{"label":"Bracket · 45 min"},"asset":"icons/file-3d.png","id":"compact-17","text_align":"start","wrap":"word","max_lines":2,"extensions":{"smoothie:font-size":15,"smoothie:icon-size":14,"smoothie:button-fit":"fixed"},"visible_when":"(session.sample_bracket ?? \"main\") == ((screen.archive ?? false) ? \"archive\" : \"main\")"}
+            -
+              {"kind":"button","asset":"icons/adjustments-horizontal.png","text":"Programs on this Pi","layout":{"height":44,"shrink":0,"padding":4},"style":{"background":"raised","foreground":"foreground","text_role":"tiny_button","radius":5},"a11y":{"label":"Programs on this Pi"},"events":{"activate":[{"kind":"navigate","target":"shared/device-v1/responsive/local-programs.yaml","mode":"push"}]},"id":"local-programs-link","visible_when":"parameters.file_mode == \"manage\" && (capabilities.target_pi ?? false)","text_align":"start","wrap":"word","max_lines":2}
+            - {kind: "text", text: "Demo files · no SD card required", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-14"}
+            - {"kind":"button","id":"open_archive","text":"Open archive","a11y":{"label":"Open archive"},"layout":{"height":44,"shrink":0},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"screen","key":"archive","value":true}]},"visible_when":"!(screen.archive ?? false)"}
+            - {"kind":"button","id":"open_main","text":"Main folder","a11y":{"label":"Main folder"},"layout":{"height":44,"shrink":0},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"screen","key":"archive","value":false}]},"visible_when":"screen.archive ?? false"}
+            - {"kind":"button","id":"reset_samples","text":"Restore samples","a11y":{"label":"Restore samples"},"layout":{"height":44,"shrink":0},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"session","key":"sample_cube","value":"main"},{"kind":"set_state","scope":"session","key":"sample_boat","value":"main"},{"kind":"set_state","scope":"session","key":"sample_bracket","value":"main"}]},"visible_when":"parameters.file_mode == \"manage\""}
+          layout: {direction: "column", grow: 1, gap: 4, overflow: "scroll"}
+          style: {background: "transparent"}
+          id: "n4"
+        -
+          kind: "container"
+          children:
+            - {"kind":"button","asset":"icons/arrow-left.png","text":"Back","layout":{"height":28,"shrink":0,"grow":1,"basis":0},"style":{"background":"raised","foreground":"foreground","radius":10,"text_role":"tiny_button"},"a11y":{"label":"Back"},"events":{"activate":[{"kind":"navigate","target":"home.yaml","mode":"replace","if":"parameters.file_mode == \"manage\""},{"kind":"back","if":"parameters.file_mode == \"pick\""}]},"id":"compact-19"}
+            -
+              kind: "button"
+              asset: "icons/home.png"
+              text: "Home"
+              layout: {height: 28, shrink: 0, grow: 1, basis: 0}
+              style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}
+              a11y: {label: "Home"}
+              events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}
+              id: "compact-20"
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
+          layout: {direction: "row", height: 28, gap: 8, shrink: 0}
+          style: {background: "transparent"}
+          id: "compact-18"
+      layout: {direction: "column", grow: 1, gap: 4, padding: 4, width: {percent: 100}, height: {percent: 100}}
+      style: {background: "background"}
+      id: "n1"
+  -
+    priority: 45
+    shape: "round"
+    max_height: 299
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "container"
+              children: [{kind: "text", text: "Demo files", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "foreground", background: "transparent"}, id: "n2", a11y: {label: "Demo files. No machine commands."}, wrap: "none", max_lines: 1}]
+              layout: {direction: "row", align: "center", gap: 4, height: 16, shrink: 0, justify: "center"}
+              style: {background: "transparent"}
+              id: "compact-12"
+            - {kind: "text", text: "No commands", layout: {height: 14, shrink: 0}, style: {text_role: "micro", foreground: "muted", background: "transparent"}, id: "n3"}
+          layout: {direction: "column", gap: 0, shrink: 0}
+          style: {background: "transparent"}
+          id: "compact-11"
+        -
+          kind: "container"
+          children:
+            -
+              {"kind":"button","style":{"background":"raised","foreground":"foreground","text_role":"file_name","radius":5},"text":"Calibration cube · 20 min","layout":{"height":44,"shrink":0,"padding":4},"events":{"activate":[{"kind":"set_state","scope":"session","key":"chosen_filename","value":"Calibration cube"},{"kind":"set_state","scope":"session","key":"chosen_duration","value":"20 min"},{"kind":"set_state","scope":"session","key":"sample_id","value":"sample_cube"},{"kind":"set_state","scope":"session","key":"sample_folder","value":{"expr":"session.sample_cube ?? \"main\""}},{"kind":"navigate","target":"file-details.yaml","mode":"push","arguments":{"return_path":"history"},"if":"parameters.file_mode == \"manage\""},{"kind":"back","if":"parameters.file_mode == \"pick\""}]},"a11y":{"label":"Calibration cube · 20 min"},"id":"compact-15","wrap":"word","text_align":"start","max_lines":2,"visible_when":"(session.sample_cube ?? \"main\") == ((screen.archive ?? false) ? \"archive\" : \"main\")","extensions":{"smoothie:button-fit":"fixed","smoothie:font-size":15}}
+            -
+              {"kind":"button","style":{"background":"raised","foreground":"foreground","text_role":"file_name","radius":5},"text":"Benchy · 1 h 25 min","layout":{"height":44,"shrink":0,"padding":4},"events":{"activate":[{"kind":"set_state","scope":"session","key":"chosen_filename","value":"Benchy"},{"kind":"set_state","scope":"session","key":"chosen_duration","value":"1 h 25 min"},{"kind":"set_state","scope":"session","key":"sample_id","value":"sample_boat"},{"kind":"set_state","scope":"session","key":"sample_folder","value":{"expr":"session.sample_boat ?? \"main\""}},{"kind":"navigate","target":"file-details.yaml","mode":"push","arguments":{"return_path":"history"},"if":"parameters.file_mode == \"manage\""},{"kind":"back","if":"parameters.file_mode == \"pick\""}]},"a11y":{"label":"Benchy · 1 h 25 min"},"id":"compact-16","wrap":"word","text_align":"start","max_lines":2,"visible_when":"(session.sample_boat ?? \"main\") == ((screen.archive ?? false) ? \"archive\" : \"main\")","extensions":{"smoothie:button-fit":"fixed","smoothie:font-size":15}}
+            -
+              {"kind":"button","style":{"background":"raised","foreground":"foreground","text_role":"file_name","radius":5},"text":"Bracket · 45 min","layout":{"height":44,"shrink":0,"padding":4},"events":{"activate":[{"kind":"set_state","scope":"session","key":"chosen_filename","value":"Bracket"},{"kind":"set_state","scope":"session","key":"chosen_duration","value":"45 min"},{"kind":"set_state","scope":"session","key":"sample_id","value":"sample_bracket"},{"kind":"set_state","scope":"session","key":"sample_folder","value":{"expr":"session.sample_bracket ?? \"main\""}},{"kind":"navigate","target":"file-details.yaml","mode":"push","arguments":{"return_path":"history"},"if":"parameters.file_mode == \"manage\""},{"kind":"back","if":"parameters.file_mode == \"pick\""}]},"a11y":{"label":"Bracket · 45 min"},"id":"compact-17","wrap":"word","text_align":"start","max_lines":2,"visible_when":"(session.sample_bracket ?? \"main\") == ((screen.archive ?? false) ? \"archive\" : \"main\")","extensions":{"smoothie:button-fit":"fixed","smoothie:font-size":15}}
+            -
+              {"kind":"button","text":"Programs on this Pi","layout":{"height":44,"shrink":0,"padding":4},"style":{"background":"raised","foreground":"foreground","text_role":"tiny_button","radius":5},"a11y":{"label":"Programs on this Pi"},"events":{"activate":[{"kind":"navigate","target":"shared/device-v1/responsive/local-programs.yaml","mode":"push"}]},"id":"local-programs-link","visible_when":"parameters.file_mode == \"manage\" && (capabilities.target_pi ?? false)","wrap":"word","text_align":"start","max_lines":2}
+            - {kind: "text", text: "Demo files · no SD card required", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-14"}
+            - {"kind":"button","id":"open_archive","text":"Open archive","a11y":{"label":"Open archive"},"layout":{"height":44,"shrink":0},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"screen","key":"archive","value":true}]},"visible_when":"!(screen.archive ?? false)"}
+            - {"kind":"button","id":"open_main","text":"Main folder","a11y":{"label":"Main folder"},"layout":{"height":44,"shrink":0},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"screen","key":"archive","value":false}]},"visible_when":"screen.archive ?? false"}
+            - {"kind":"button","id":"reset_samples","text":"Restore samples","a11y":{"label":"Restore samples"},"layout":{"height":44,"shrink":0},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"session","key":"sample_cube","value":"main"},{"kind":"set_state","scope":"session","key":"sample_boat","value":"main"},{"kind":"set_state","scope":"session","key":"sample_bracket","value":"main"}]},"visible_when":"parameters.file_mode == \"manage\""}
+          layout: {direction: "column", grow: 1, gap: 4, overflow: "scroll"}
+          style: {background: "transparent"}
+          id: "n4"
+        -
+          kind: "container"
+          children:
+            - {"kind":"button","text":"Back","layout":{"height":24,"shrink":0,"grow":1,"basis":0,"max_width":47},"style":{"background":"raised","foreground":"foreground","radius":10,"text_role":"tiny_button"},"a11y":{"label":"Back"},"events":{"activate":[{"kind":"navigate","target":"home.yaml","mode":"replace","if":"parameters.file_mode == \"manage\""},{"kind":"back","if":"parameters.file_mode == \"pick\""}]},"id":"compact-19","wrap":"none","max_lines":1}
+            - {kind: "button", text: "Home", layout: {height: 24, shrink: 0, grow: 1, basis: 0, max_width: 47}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-20", wrap: "none", max_lines: 1}
+          layout: {direction: "row", height: 24, gap: 4, shrink: 0, justify: "center"}
+          style: {background: "transparent"}
+          id: "compact-18"
+      layout: {direction: "column", grow: 1, gap: 0, padding: {top: 14, right: 3, bottom: 12, left: 3}, width: {percent: 100}, height: {percent: 100}}
+      style: {background: "background"}
+      id: "n1"
+extensions:
+  smoothie:button-fit: "page"
+  smoothie-control:short-display-rail: {home: "home.yaml", icons: "icons/", machine_status: false}
+  smoothie-control:simulated-print: true
+
+parameters: {file_mode: {values: ["manage", "pick"], default: "manage"}}

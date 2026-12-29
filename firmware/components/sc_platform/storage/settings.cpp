@@ -1,6 +1,8 @@
 #include <sdkconfig.h>
 #include "sc_platform/storage.hpp"
 #include <nvs_flash.h>
+#include <mbedtls/sha256.h>
+#include <algorithm>
 #include <cstring>
 #if CONFIG_SC_BOARD_EMULATED
 // Emulation only: QEMU's flash reads corrupt the partition table, so no NVS partition is found. Settings live in RAM
@@ -9,43 +11,33 @@
 #include <esp_attr.h>
 #include <esp_log.h>
 #include <esp_rom_crc.h>
-#include <map>
+#include "sc_platform/emulated_settings.hpp"
 #include <mutex>
 #include <string>
 #include <vector>
 namespace {
-std::map<std::string,std::vector<uint8_t>> emu_nvs_store[3];
+namespace warm = smoothie_control::platform::emulated_settings;
+warm::Store emu_nvs_store;
 std::mutex emu_nvs_mutex;
 #if CONFIG_SPIRAM_ALLOW_NOINIT_SEG_EXTERNAL_MEMORY
-struct EmuNvsImage { uint32_t magic, length, crc; uint8_t data[64*1024]; };
-EXT_RAM_NOINIT_ATTR EmuNvsImage emu_nvs_image;
-constexpr uint32_t emu_nvs_magic=0x53434e31; // "SCN1"
-// Record: u8 handle, u8 key length, key, u32 value length, value.
-void emu_nvs_save(){
-    std::vector<uint8_t> out;
-    for(uint8_t h=0;h<3;++h)for(const auto& [key,value]:emu_nvs_store[h]){
-        out.push_back(h);out.push_back(uint8_t(key.size()));out.insert(out.end(),key.begin(),key.end());
-        const uint32_t n=value.size();out.insert(out.end(),reinterpret_cast<const uint8_t*>(&n),reinterpret_cast<const uint8_t*>(&n)+4);
-        out.insert(out.end(),value.begin(),value.end());
-    }
-    emu_nvs_image.magic=0;
-    if(out.size()>sizeof(emu_nvs_image.data)){ESP_LOGW("sc_emu_nvs","settings image %u bytes exceeds the warm-reset copy; not kept",unsigned(out.size()));return;}
-    std::memcpy(emu_nvs_image.data,out.data(),out.size());
-    emu_nvs_image.length=out.size();emu_nvs_image.crc=esp_rom_crc32_le(0,emu_nvs_image.data,out.size());emu_nvs_image.magic=emu_nvs_magic;
+EXT_RAM_NOINIT_ATTR warm::Image emu_nvs_image;
+
+uint32_t image_crc(const uint8_t* data, uint32_t size) {
+    return esp_rom_crc32_le(0, data, size);
 }
-void emu_nvs_load(){
-    const auto& im=emu_nvs_image;
-    if(im.magic!=emu_nvs_magic||im.length>sizeof(im.data)||esp_rom_crc32_le(0,im.data,im.length)!=im.crc){ESP_LOGW("sc_emu_nvs","warm-reset settings copy absent; starting empty");return;}
-    size_t at=0,keys=0;
-    while(at+2<=im.length){
-        const uint8_t h=im.data[at],klen=im.data[at+1];at+=2;
-        if(h>2||at+klen+4>im.length)break;
-        std::string key(reinterpret_cast<const char*>(im.data+at),klen);at+=klen;
-        uint32_t n;std::memcpy(&n,im.data+at,4);at+=4;
-        if(at+n>im.length)break;
-        emu_nvs_store[h][key].assign(im.data+at,im.data+at+n);at+=n;++keys;
+
+void emu_nvs_save() {
+    if (!warm::save(emu_nvs_image, emu_nvs_store, image_crc))
+        ESP_LOGW("sc_emu_nvs", "settings do not fit the warm-reset copy; not kept");
+}
+
+void emu_nvs_load() {
+    if (!warm::load(emu_nvs_image, emu_nvs_store, image_crc)) {
+        ESP_LOGW("sc_emu_nvs", "warm-reset settings copy absent or invalid; starting empty");
+        return;
     }
-    ESP_LOGW("sc_emu_nvs","restored %u settings keys after a warm reset",unsigned(keys));
+    ESP_LOGW("sc_emu_nvs", "restored %u settings keys after a warm reset",
+             unsigned(emu_nvs_store[1].size() + emu_nvs_store[2].size()));
 }
 #else
 void emu_nvs_save(){}
@@ -93,57 +85,115 @@ Status Settings::initialize(){
     if(!s.ok())return s;
     return idf_status(nvs_open("sc_secrets",NVS_READWRITE,&secrets_),"credential namespace");
 }
-Status Settings::read(const std::string& key,std::vector<uint8_t>& out,bool secret){
-    if(key.empty()||key.size()>15)return Status::failure("settings_key_invalid","NVS key length");
-    nvs_handle_t h=secret?secrets_:ordinary_;size_t size=0;
-    const auto length_status=nvs_get_blob(h,key.c_str(),nullptr,&size);
-    if(length_status==ESP_ERR_NVS_NOT_FOUND)return Status::failure("settings_not_found","No persisted settings record");
-    auto s=idf_status(length_status,"settings length");if(!s.ok())return s;
-    if(size<sizeof(Header)||size>sizeof(Header)+16384)return Status::failure("settings_record_invalid","Settings length");
-    std::vector<uint8_t> encoded(size);
-    s=idf_status(nvs_get_blob(h,key.c_str(),encoded.data(),&size),"settings read");if(!s.ok())return s;
-    Header header{};std::memcpy(&header,encoded.data(),sizeof(header));
-    if(header.version>settings_version)return Status::failure("settings_future_version","Preserving unsupported future record");
-    if(header.version!=settings_version||header.length!=size-sizeof(Header))return Status::failure("settings_record_invalid","Settings header");
-    const auto digest=sha256_hex(encoded.data()+sizeof(Header),header.length);
-    static const char hex[]="0123456789abcdef";std::string stored;
-    for(auto b:header.digest){stored+=hex[b>>4];stored+=hex[b&15];}
-    if(digest!=stored)return Status::failure("settings_checksum_failed","Settings digest");
-    out.assign(encoded.begin()+sizeof(Header),encoded.end());return {};
+namespace {
+using SettingsRecord = std::vector<uint8_t>;
+constexpr size_t max_setting = 16384;
+
+bool valid_key(const std::string& key) {
+    return !key.empty() && key.size() <= 15 && key.find('\0') == std::string::npos;
 }
-Status Settings::write(const std::string& key,const std::vector<uint8_t>& value,bool secret){
-    if(key.empty()||key.size()>15||value.size()>16384)return Status::failure("resource_limit","Settings bound");
-    std::vector<uint8_t> existing;auto old=read(key,existing,secret);
-    // Unknown, oversized, corrupt or unreadable existing records are evidence,
-    // not permission to overwrite an unsupported future format.
-    if(!old.ok()&&old.code!="settings_not_found")return old;
-    Header header{};header.version=settings_version;header.length=value.size();
-    auto digest=sha256_hex(value.data(),value.size());
-    if(digest.size()!=64)return Status::failure("hash_failed","Settings digest calculation");
-    auto nibble=[](char c)->uint8_t{return c<='9'?c-'0':c-'a'+10;};
-    for(size_t i=0;i<32;++i)header.digest[i]=(nibble(digest[i*2])<<4)|nibble(digest[i*2+1]);
-    std::vector<uint8_t> encoded(sizeof(Header)+value.size());std::memcpy(encoded.data(),&header,sizeof(header));
-    std::copy(value.begin(),value.end(),encoded.begin()+sizeof(Header));
-    const auto h=secret?secrets_:ordinary_;
-    auto s=idf_status(nvs_set_blob(h,key.c_str(),encoded.data(),encoded.size()),"settings stage");if(!s.ok())return s;
-    s=idf_status(nvs_commit(h),"settings commit");if(!s.ok())return s;
-    std::vector<uint8_t> verify;s=read(key,verify,secret);if(!s.ok())return s;
-    return verify==value?Status{}:Status::failure("settings_readback_failed","Committed value differs");
+
+// Keep the header attached until the caller needs to take ownership of the payload.
+// This also lets a conditional update reuse the same storage for its readback.
+Status load_record(nvs_handle_t handle, const std::string& key, SettingsRecord& record) {
+    if (!valid_key(key))
+        return Status::failure("settings_key_invalid", "NVS key length or character");
+    size_t size = 0;
+    const auto length_status = nvs_get_blob(handle, key.c_str(), nullptr, &size);
+    if (length_status == ESP_ERR_NVS_NOT_FOUND)
+        return Status::failure("settings_not_found", "No persisted settings record");
+    auto status = idf_status(length_status, "settings length");
+    if (!status.ok()) return status;
+    if (size < sizeof(Header) || size > sizeof(Header) + max_setting)
+        return Status::failure("settings_record_invalid", "Settings length");
+
+    record.resize(size);
+    status = idf_status(nvs_get_blob(handle, key.c_str(), record.data(), &size), "settings read");
+    if (!status.ok()) return status;
+    if (size != record.size())
+        return Status::failure("settings_record_invalid", "Settings changed during read");
+    Header header{};
+    std::memcpy(&header, record.data(), sizeof(header));
+    if (header.version > settings_version)
+        return Status::failure("settings_future_version", "Preserving unsupported future record");
+    if (header.version != settings_version || header.length != size - sizeof(Header))
+        return Status::failure("settings_record_invalid", "Settings header");
+    uint8_t digest[32];
+    if (mbedtls_sha256(record.data() + sizeof(Header), header.length, digest, 0) != 0)
+        return Status::failure("hash_failed", "Settings digest calculation");
+    if (std::memcmp(digest, header.digest, sizeof(digest)) != 0)
+        return Status::failure("settings_checksum_failed", "Settings digest");
+    return {};
 }
-Status Settings::erase_if_equal(const std::string& key,const std::vector<uint8_t>& expected,bool secret){
-    std::vector<uint8_t> current;auto s=read(key,current,secret);if(!s.ok())return s;
-    if(current!=expected)return Status::failure("settings_conflict","Settings value changed");
-    const auto h=secret?secrets_:ordinary_;
-    s=idf_status(nvs_erase_key(h,key.c_str()),"settings erase");if(!s.ok())return s;
-    s=idf_status(nvs_commit(h),"settings erase commit");if(!s.ok())return s;
-    s=read(key,current,secret);
-    if(s.code=="settings_not_found")return {};
-    return s.ok()?Status::failure("settings_readback_failed","Erased value remains"):s;
+
+bool matches(const SettingsRecord& record, const SettingsRecord& value) {
+    return record.size() == sizeof(Header) + value.size()
+        && std::equal(value.begin(), value.end(), record.begin() + sizeof(Header));
 }
-Status Settings::replace_if_equal(const std::string& key,const std::vector<uint8_t>& expected,
-                                  const std::vector<uint8_t>& replacement,bool secret){
-    std::vector<uint8_t> current;auto s=read(key,current,secret);if(!s.ok())return s;
-    if(current!=expected)return Status::failure("settings_conflict","Settings value changed");
-    return write(key,replacement,secret);
+
+Status store_record(nvs_handle_t handle, const std::string& key, const SettingsRecord& value,
+                    const SettingsRecord* expected) {
+    if (!valid_key(key) || value.size() > max_setting)
+        return Status::failure("resource_limit", "Settings bound");
+    SettingsRecord record;
+    auto status = load_record(handle, key, record);
+    // An unsupported, corrupt or unreadable record must survive even an unconditional save.
+    if (!status.ok() && (expected || status.code != "settings_not_found")) return status;
+    if (expected && !matches(record, *expected))
+        return Status::failure("settings_conflict", "Settings value changed");
+
+    if (!status.ok() || !matches(record, value)) {
+        Header header{};
+        header.version = settings_version;
+        header.length = value.size();
+        if (mbedtls_sha256(value.data(), value.size(), header.digest, 0) != 0)
+            return Status::failure("hash_failed", "Settings digest calculation");
+        record.resize(sizeof(Header) + value.size());
+        std::memcpy(record.data(), &header, sizeof(header));
+        std::copy(value.begin(), value.end(), record.begin() + sizeof(Header));
+        status = idf_status(nvs_set_blob(handle, key.c_str(), record.data(), record.size()), "settings stage");
+        if (!status.ok()) return status;
+    }
+    // A previous commit may have failed after staging the same bytes.
+    status = idf_status(nvs_commit(handle), "settings commit");
+    if (!status.ok()) return status;
+    status = load_record(handle, key, record);
+    if (!status.ok()) return status;
+    return matches(record, value) ? Status{} : Status::failure("settings_readback_failed", "Committed value differs");
+}
+} // namespace
+
+Status Settings::read(const std::string& key, SettingsRecord& out, bool secret) {
+    SettingsRecord record;
+    auto status = load_record(secret ? secrets_ : ordinary_, key, record);
+    if (!status.ok()) return status;
+    record.erase(record.begin(), record.begin() + sizeof(Header));
+    out = std::move(record);
+    return {};
+}
+
+Status Settings::write(const std::string& key, const SettingsRecord& value, bool secret) {
+    return store_record(secret ? secrets_ : ordinary_, key, value, nullptr);
+}
+
+Status Settings::erase_if_equal(const std::string& key, const SettingsRecord& expected, bool secret) {
+    const auto handle = secret ? secrets_ : ordinary_;
+    SettingsRecord record;
+    auto status = load_record(handle, key, record);
+    if (!status.ok()) return status;
+    if (!matches(record, expected))
+        return Status::failure("settings_conflict", "Settings value changed");
+    status = idf_status(nvs_erase_key(handle, key.c_str()), "settings erase");
+    if (!status.ok()) return status;
+    status = idf_status(nvs_commit(handle), "settings erase commit");
+    if (!status.ok()) return status;
+    status = load_record(handle, key, record);
+    if (status.code == "settings_not_found") return {};
+    return status.ok() ? Status::failure("settings_readback_failed", "Erased value remains") : status;
+}
+
+Status Settings::replace_if_equal(const std::string& key, const SettingsRecord& expected,
+                                  const SettingsRecord& replacement, bool secret) {
+    return store_record(secret ? secrets_ : ordinary_, key, replacement, &expected);
 }
 }

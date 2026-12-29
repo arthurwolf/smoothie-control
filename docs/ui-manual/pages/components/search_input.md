@@ -26,6 +26,185 @@ label: Search files
 
 This is a node fragment. Put it in a screen's `root` or in the `children` of a container or another library component. Library props are written directly on the node next to `kind`.
 
+## Screenshots
+
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `search_input` component with different settings, themes, panel shapes and neighbours.
+
+{% endraw %}
+<div class="shot-list">
+<section class="shot" id="shot-variants">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/search_input/variants.png' | relative_url }}" alt="Filled, outlined and plain: The three variants share a 44 px height; filled is raised, outlined has a thin border, and plain shows only the hint and the caret." loading="lazy" width="508" height="348"><figcaption>light theme, 420 x 260 panel</figcaption></figure>
+<div class="shot-code"><h3>Filled, outlined and plain</h3><p>The three variants share a 44 px height; filled is raised, outlined has a thin border, and plain shows only the hint and the caret.</p><pre><code class="language-yaml">content:
+  - id: filled_search
+    kind: search_input
+    label: Search files
+    placeholder: Search files
+    variant: filled
+    a11y: {label: Filled search}
+  - id: outlined_search
+    kind: search_input
+    label: Search files
+    placeholder: Search files
+    variant: outlined
+    a11y: {label: Outlined search}
+  - id: plain_search
+    kind: search_input
+    label: Search files
+    placeholder: Search files
+    variant: plain
+    a11y: {label: Plain search}</code></pre></div>
+</section>
+<section class="shot" id="shot-sizes_dark">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/search_input/sizes_dark.png' | relative_url }}" alt="Three heights on cyberpunk: Small is 32 px for dense panels, medium is the 44 px touch target, and large is 56 px for primary choices." loading="lazy" width="508" height="368"><figcaption>cyberpunk-dark theme, 420 x 280 panel</figcaption></figure>
+<div class="shot-code"><h3>Three heights on cyberpunk</h3><p>Small is 32 px for dense panels, medium is the 44 px touch target, and large is 56 px for primary choices.</p><pre><code class="language-yaml">content:
+  - id: small_search
+    kind: search_input
+    label: Filter jobs
+    placeholder: Filter jobs
+    size: small
+    variant: outlined
+    a11y: {label: Small search}
+  - id: medium_search
+    kind: search_input
+    label: Filter jobs
+    placeholder: Filter jobs
+    size: medium
+    variant: outlined
+    a11y: {label: Medium search}
+  - id: large_search
+    kind: search_input
+    label: Filter jobs
+    placeholder: Filter jobs
+    size: large
+    variant: outlined
+    a11y: {label: Large search}</code></pre></div>
+</section>
+<section class="shot" id="shot-round_small">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/search_input/round_small.png' | relative_url }}" alt="Small search on a round panel: A round panel holds one small field inside the safe square; the hint shows while the field is empty." loading="lazy" width="328" height="328"><figcaption>material-dark theme, 240 x 240 round panel</figcaption></figure>
+<div class="shot-code"><h3>Small search on a round panel</h3><p>A round panel holds one small field inside the safe square; the hint shows while the field is empty.</p><pre><code class="language-yaml">content:
+  - id: round_search
+    kind: search_input
+    label: Search
+    placeholder: Search
+    size: small
+    variant: filled
+    a11y: {label: Round search}</code></pre></div>
+</section>
+<section class="shot" id="shot-file_panel_states">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/search_input/file_panel_states.png' | relative_url }}" alt="Files panel with a typed query and a locked field: The query field holds the text "gear" and has focus; the read-only folder field beneath shows its text without accepting input, above the matching file results." loading="lazy" width="448" height="418"><figcaption>blueprint-dark theme, 360 x 330 panel</figcaption></figure>
+<div class="shot-code"><h3>Files panel with a typed query and a locked field</h3><p>The query field holds the text "gear" and has focus; the read-only folder field beneath shows its text without accepting input, above the matching file results.</p><pre><code class="language-yaml">state_defaults: {file_query: gear}
+content:
+  - id: files_panel
+    kind: panel
+    children:
+      - {id: files_heading, kind: heading, text: Files}
+      - id: files_search
+        kind: search_input
+        label: Search files
+        placeholder: Search files
+        bind: file_query
+        variant: outlined
+        a11y: {label: Search files}
+      - id: locked_search
+        kind: search_input
+        label: Current folder
+        initial: "/gcode/projects"
+        readonly: true
+        variant: filled
+        a11y: {label: Current folder}
+      - id: result_one
+        kind: text
+        text: gear_housing.gcode
+        wrap: none
+        layout: {shrink: 0}
+      - id: result_two
+        kind: text
+        text: gear_cover_v2.gcode
+        wrap: none
+        layout: {shrink: 0}
+      - id: open_button
+        kind: button
+        text: Open selected
+        a11y: {label: Open selected}
+after: [{focus: files_search}]</code></pre></div>
+</section>
+<section class="shot" id="shot-icon_field">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/search_input/icon_field.png' | relative_url }}" alt="Scan field with a leading icon: The leading icon sits at the start of the field and the hint text follows it, so the box reads as a scan-for-part search." loading="lazy" width="508" height="288"><figcaption>light theme, 420 x 200 panel</figcaption></figure>
+<div class="shot-code"><h3>Scan field with a leading icon</h3><p>The leading icon sits at the start of the field and the hint text follows it, so the box reads as a scan-for-part search.</p><pre><code class="language-yaml">content:
+  - id: icon_search
+    kind: search_input
+    label: Scan parts
+    placeholder: Scan a part number
+    icon: icons/scan.png
+    variant: filled
+    a11y: {label: Scan parts search}
+  - id: icon_hint
+    kind: text
+    text: Point the scanner at a barcode or type the part number.
+    wrap: none
+    layout: {shrink: 0}</code></pre></div>
+</section>
+<section class="shot" id="shot-disabled_field">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/search_input/disabled_field.png' | relative_url }}" alt="Disabled filter with a kept value: The disabled field is greyed out and ignores taps, keys and encoder clicks, while the value it already holds stays readable above the active field." loading="lazy" width="508" height="308"><figcaption>material-dark theme, 420 x 220 panel</figcaption></figure>
+<div class="shot-code"><h3>Disabled filter with a kept value</h3><p>The disabled field is greyed out and ignores taps, keys and encoder clicks, while the value it already holds stays readable above the active field.</p><pre><code class="language-yaml">content:
+  - id: disabled_search
+    kind: search_input
+    label: Filter jobs
+    placeholder: Filter jobs
+    initial: paused jobs
+    disabled: true
+    variant: outlined
+    a11y: {label: Disabled filter}
+  - id: active_search
+    kind: search_input
+    label: Filter files
+    placeholder: Filter files
+    variant: outlined
+    a11y: {label: Active filter}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/search_input/small_viewport.png' | relative_url }}" alt="Compact search in a small panel: On a 160 by 120 pixel screen a small outlined field fits one row, and the 32 px height leaves room for a result line below it." loading="lazy" width="248" height="208"><figcaption>cyberpunk-dark theme, 160 x 120 panel</figcaption></figure>
+<div class="shot-code"><h3>Compact search in a small panel</h3><p>On a 160 by 120 pixel screen a small outlined field fits one row, and the 32 px height leaves room for a result line below it.</p><pre><code class="language-yaml">content:
+  - id: small_view_search
+    kind: search_input
+    label: Find
+    placeholder: Find
+    size: small
+    variant: outlined
+    a11y: {label: Compact search}
+  - id: small_view_result
+    kind: text
+    text: "3 matches"
+    wrap: none
+    layout: {shrink: 0}</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_panel">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/search_input/portrait_panel.png' | relative_url }}" alt="Portrait panel with stacked searches: On a tall portrait screen the search fields stack full width, one for the file list and one for the material, each with its own bind key." loading="lazy" width="388" height="568"><figcaption>blueprint-dark theme, 300 x 480 panel</figcaption></figure>
+<div class="shot-code"><h3>Portrait panel with stacked searches</h3><p>On a tall portrait screen the search fields stack full width, one for the file list and one for the material, each with its own bind key.</p><pre><code class="language-yaml">state_defaults: {portrait_query: bracket}
+content:
+  - {id: portrait_heading, kind: heading, text: Library}
+  - id: portrait_files
+    kind: search_input
+    label: Search files
+    placeholder: Search files
+    bind: portrait_query
+    variant: outlined
+    a11y: {label: Portrait file search}
+  - id: portrait_material
+    kind: search_input
+    label: Search materials
+    placeholder: Search materials
+    size: large
+    variant: filled
+    a11y: {label: Material search}
+  - id: portrait_open
+    kind: button
+    text: Open
+    a11y: {label: Open}</code></pre></div>
+</section>
+</div>
+{% raw %}
+
 ## Props
 
 | Prop | Type | Default | Bindable | Description |

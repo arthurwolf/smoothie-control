@@ -16,7 +16,9 @@ function buttons(height: number, fixed = false) {
         ...(index===2 ? {extensions:{"smoothie:font-size":17,"smoothie:icon-size":19}} : {}),
     })) as unknown as NodeDefinition[];
     const page = screen("fit", rows, fixed ? {extensions:{"smoothie:button-fit":"fixed"}} : {});
-    return frame(driver.load(page)).nodes.filter(n=>n.kind==="button");
+    const [a,b,c,...extra] = frame(driver.load(page)).nodes.filter(n=>n.kind==="button");
+    if (!a || !b || !c || extra.length) throw new Error("Expected three rendered buttons");
+    return [a,b,c] as const;
 }
 
 describe("page-wide icon button fitting", () => {
@@ -55,6 +57,7 @@ describe("page-wide text button fitting", () => {
             ...(index===3 ? {extensions:{"smoothie:font-size":15}} : {}),
         })) as unknown as NodeDefinition[];
         const [minus,plus,apply,reset] = frame(driver.load(screen("mixed",rows))).nodes.filter(n=>n.kind==="button");
+        if (!minus || !plus || !apply || !reset) throw new Error("Missing mixed button");
         expect(minus.font_size).toBeGreaterThan(16);
         expect(minus.font_size).toBe(plus.font_size);
         expect(minus.font_size).toBe(apply.font_size);

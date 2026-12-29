@@ -29,6 +29,185 @@ children:
 
 This is a node fragment. Put it in a screen's `root` or in the `children` of a container or another library component. Library props are written directly on the node next to `kind`.
 
+## Screenshots
+
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `stack` component with different settings, themes, panel shapes and neighbours.
+
+{% endraw %}
+<div class="shot-list">
+<section class="shot" id="shot-row_gaps">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/stack/row_gaps.png' | relative_url }}" alt="Three rows of labels at each gap size: The gap sets the space between neighbours, from none where children touch to large for a wide spacing; the three rows show none, small and large." loading="lazy" width="508" height="318"><figcaption>light theme, 420 x 230 panel</figcaption></figure>
+<div class="shot-code"><h3>Three rows of labels at each gap size</h3><p>The gap sets the space between neighbours, from none where children touch to large for a wide spacing; the three rows show none, small and large.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 10}
+content:
+  - id: gap_none
+    kind: stack
+    direction: row
+    gap: none
+    children:
+      - {id: n1, kind: label, text: None A}
+      - {id: n2, kind: label, text: None B}
+      - {id: n3, kind: label, text: None C}
+  - id: gap_small
+    kind: stack
+    direction: row
+    gap: small
+    children:
+      - {id: s1, kind: label, text: Small A}
+      - {id: s2, kind: label, text: Small B}
+      - {id: s3, kind: label, text: Small C}
+  - id: gap_large
+    kind: stack
+    direction: row
+    gap: large
+    children:
+      - {id: l1, kind: label, text: Large A}
+      - {id: l2, kind: label, text: Large B}
+      - {id: l3, kind: label, text: Large C}</code></pre></div>
+</section>
+<section class="shot" id="shot-justify_and_align">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/stack/justify_and_align.png' | relative_url }}" alt="Space between, centered and stretched buttons: Space_between pushes the first and last button to the edges, align stretch makes the column buttons fill the width, and the footer row is centered; button outlines show each child's extent." loading="lazy" width="508" height="298"><figcaption>cyberpunk-dark theme, 420 x 210 panel</figcaption></figure>
+<div class="shot-code"><h3>Space between, centered and stretched buttons</h3><p>Space_between pushes the first and last button to the edges, align stretch makes the column buttons fill the width, and the footer row is centered; button outlines show each child's extent.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 10}
+content:
+  - id: spread_row
+    kind: stack
+    direction: row
+    justify: space_between
+    align: center
+    gap: small
+    children:
+      - {id: sp_a, kind: button, text: Left}
+      - {id: sp_b, kind: button, text: Middle}
+      - {id: sp_c, kind: button, text: Right}
+  - id: stretch_col
+    kind: stack
+    direction: column
+    align: stretch
+    gap: small
+    children:
+      - {id: st_a, kind: button, text: Full width A}
+      - {id: st_b, kind: button, text: Full width B}
+  - id: center_row
+    kind: stack
+    direction: row
+    justify: center
+    gap: medium
+    children:
+      - {id: ce_a, kind: button, text: OK}
+      - {id: ce_b, kind: button, text: Cancel}</code></pre></div>
+</section>
+<section class="shot" id="shot-wrap_narrow">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/stack/wrap_narrow.png' | relative_url }}" alt="Wrapping chips on a narrow row: With wrap on, children that do not fit the row move to the next line instead of being cut off; the same row without wrap would run past the panel edge." loading="lazy" width="328" height="288"><figcaption>material-dark theme, 240 x 200 panel</figcaption></figure>
+<div class="shot-code"><h3>Wrapping chips on a narrow row</h3><p>With wrap on, children that do not fit the row move to the next line instead of being cut off; the same row without wrap would run past the panel edge.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 10}
+content:
+  - id: chip_wrap
+    kind: stack
+    direction: row
+    wrap: true
+    gap: small
+    children:
+      - {id: w1, kind: label, text: Home}
+      - {id: w2, kind: label, text: Probe}
+      - {id: w3, kind: label, text: Jog}
+      - {id: w4, kind: label, text: Spindle}
+      - {id: w5, kind: label, text: Macros}</code></pre></div>
+</section>
+<section class="shot" id="shot-round_panel">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/stack/round_panel.png' | relative_url }}" alt="Centered stack on a round panel: On a round panel a centered column keeps the heading and the reading inside the safe circle." loading="lazy" width="408" height="408"><figcaption>blueprint-dark theme, 320 x 320 round panel</figcaption></figure>
+<div class="shot-code"><h3>Centered stack on a round panel</h3><p>On a round panel a centered column keeps the heading and the reading inside the safe circle.</p><pre><code class="language-yaml">content:
+  - id: round_stack
+    kind: stack
+    direction: column
+    align: center
+    justify: center
+    gap: small
+    children:
+      - {id: round_head, kind: heading, text: Probe}
+      - {id: round_value, kind: label, text: Z 0.120 mm}</code></pre></div>
+</section>
+<section class="shot" id="shot-stat_panel_context">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/stack/stat_panel_context.png' | relative_url }}" alt="Two readouts placed in a row on a machine panel: The stack puts the two readouts side by side with a medium gap; the heading above it stays outside the row." loading="lazy" width="508" height="348"><figcaption>material-dark theme, 420 x 260 panel</figcaption></figure>
+<div class="shot-code"><h3>Two readouts placed in a row on a machine panel</h3><p>The stack puts the two readouts side by side with a medium gap; the heading above it stays outside the row.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 12}
+content:
+  - id: panel_heading
+    kind: heading
+    text: Machine status
+    a11y: {label: Machine status heading}
+  - id: readout_row
+    kind: stack
+    direction: row
+    gap: medium
+    grow: 1
+    children:
+      - id: r_temp
+        kind: stat
+        caption: Hotend
+        value: 214
+        unit: C
+        trend: neutral
+        a11y: {label: Hotend temperature}
+      - id: r_feed
+        kind: stat
+        caption: Feed
+        value: 100
+        unit: "%"
+        decimals: 0
+        trend: neutral
+        a11y: {label: Feed rate}</code></pre></div>
+</section>
+<section class="shot" id="shot-end_alignment">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/stack/end_alignment.png' | relative_url }}" alt="Stack aligned and packed to the end edges: With justify end the row packs its buttons against the right edge, and with align end the column pushes its labels to the right; the empty space on the left is the stack's free room." loading="lazy" width="508" height="308"><figcaption>light theme, 420 x 220 panel</figcaption></figure>
+<div class="shot-code"><h3>Stack aligned and packed to the end edges</h3><p>With justify end the row packs its buttons against the right edge, and with align end the column pushes its labels to the right; the empty space on the left is the stack's free room.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 10}
+content:
+  - id: end_row
+    kind: stack
+    direction: row
+    justify: end
+    gap: small
+    children:
+      - {id: e_a, kind: button, text: Save}
+      - {id: e_b, kind: button, text: Discard}
+  - id: end_col
+    kind: stack
+    direction: column
+    align: end
+    gap: none
+    children:
+      - {id: e_title, kind: label, text: Last job, role: caption, tone: muted}
+      - {id: e_value, kind: label, text: "42 min", role: metric}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport_pair">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/stack/small_viewport_pair.png' | relative_url }}" alt="Label pair in a small window: On a 160 by 120 panel the column stack keeps the caption above its value with no gap, so both stay readable without overlapping." loading="lazy" width="248" height="208"><figcaption>cyberpunk-dark theme, 160 x 120 panel</figcaption></figure>
+<div class="shot-code"><h3>Label pair in a small window</h3><p>On a 160 by 120 panel the column stack keeps the caption above its value with no gap, so both stay readable without overlapping.</p><pre><code class="language-yaml">container: {direction: column, padding: 8, gap: 6}
+content:
+  - id: small_pair
+    kind: stack
+    direction: column
+    gap: none
+    children:
+      - {id: sm_title, kind: label, text: Nozzle, role: caption, tone: muted}
+      - {id: sm_value, kind: label, text: "215 C", role: metric}</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_stack_column">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/stack/portrait_stack_column.png' | relative_url }}" alt="Tall column of readouts on a portrait panel: On a tall portrait panel the column stack spreads its three readouts top to bottom with a large gap, and grow lets the stack take the extra height." loading="lazy" width="348" height="608"><figcaption>blueprint-dark theme, 260 x 520 panel</figcaption></figure>
+<div class="shot-code"><h3>Tall column of readouts on a portrait panel</h3><p>On a tall portrait panel the column stack spreads its three readouts top to bottom with a large gap, and grow lets the stack take the extra height.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 12}
+content:
+  - id: portrait_heading
+    kind: heading
+    text: Probe
+    a11y: {label: Probe heading}
+  - id: portrait_column
+    kind: stack
+    direction: column
+    gap: large
+    grow: 1
+    children:
+      - {id: p_x, kind: label, text: X 10.000 mm, role: metric}
+      - {id: p_y, kind: label, text: Y 20.500 mm, role: metric}
+      - {id: p_z, kind: label, text: Z 0.120 mm, role: metric}</code></pre></div>
+</section>
+</div>
+{% raw %}
+
 ## Props
 
 | Prop | Type | Default | Bindable | Description |

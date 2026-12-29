@@ -1,26 +1,21 @@
 import type { Result } from '@smoothie-control/contracts';
-import {is_record, type GuestRequest, type Json, type Operation } from './abi/codec';
+import {is_record, type GuestRequest, type Json } from './abi/codec';
 import { failure } from './abi/errors';
 export interface GrantSnapshot { declared: readonly string[]; host: readonly string[]; user: readonly string[]; machine: readonly string[]; active: boolean; revision: number; }
-export const CAPABILITIES:readonly string[]=['scene','navigation','dialogs','state','assets','sound','machine.observe','machine.movement','machine.homing','machine.output','machine.console','machine.job','machine.connection'];
-const FAMILY: Record<Operation,string> = { 'scene.present':'scene', 'navigation.request':'navigation', 'dialog.open':'dialogs', 'dialog.close':'dialogs', 'state.get':'state', 'state.set':'state', 'machine.request':'machine.observe', 'sound.play':'sound', 'asset.read':'assets', 'lifecycle.finish':'lifecycle' };
-/** Mutation permissions remain distinct; downstream machine policy is always authoritative. */
+import {CAPABILITIES, families, machine_grants} from './capability_tables';
+export {CAPABILITIES};
+/** All supported machine operations must have explicit grants in the contract. */
 export function required_capability(request: GuestRequest): string {
-  if (request.operation !== 'machine.request') return FAMILY[request.operation];
+  if (request.operation !== 'machine.request') return families[request.operation];
   const intent = request.payload.intent as { [key: string]: Json } | undefined;
-  switch (intent?.kind) {
-    case 'jog': case 'set_babystep': return 'machine.movement'; case 'home': return 'machine.homing';
-    case 'set_override': case 'set_z_offset': case 'set_tool': case 'set_work_offset': return 'machine.output';
-    case 'set_output': return 'machine.output'; case 'console_command': return 'machine.console';
-    case 'job_select': case 'job_start': case 'job_pause': case 'job_resume': case 'job_cancel': case 'stop': return 'machine.job';
-    case 'connect': case 'disconnect': return 'machine.connection'; default: return 'machine.observe';
-  }
+  return typeof intent?.kind === 'string' ? machine_grants.get(intent.kind) ?? '' : '';
 }
 /** No wildcard or allow-all default; all authority sources must intersect. */
 export function authorize(request: GuestRequest, snapshot: GrantSnapshot): Result<void> {
   if (!snapshot.active) return failure('permission_denied', 'Plugin session is inactive');
   if (request.operation === 'lifecycle.finish') return { ok: true, value: undefined };
   const capability = required_capability(request);
+  if (!capability) return failure('unsupported_operation', 'Unknown operation');
   if (![snapshot.declared,snapshot.host,snapshot.user,snapshot.machine].every(set => set.includes(capability))) return failure('permission_denied', `Plugin capability denied: ${capability}`);
   return { ok: true, value: undefined };
 }

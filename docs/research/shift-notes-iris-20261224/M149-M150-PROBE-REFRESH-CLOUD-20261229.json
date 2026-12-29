@@ -1,0 +1,52 @@
+{
+  "utc": "2026-12-29T03:44:22.265888+00:00",
+  "case_ids": [
+    "M149",
+    "M150"
+  ],
+  "scope": "Exact native WASM isolated cloud replay: three authored Probe layouts, 10 viewport/family cases; actual core effect interception only, no controller or host writes. Geometry/text are not pixel or hardware evidence.",
+  "preimage": {
+    "examples/interface-sets/universal-small/probe.yaml": "d3cd843895eb2c870fd592e1808ad8b1db99bb0145eb68acc425947df582685f",
+    "examples/interface-sets/universal-large/probe.yaml": "1407160f09394f951f11db089f49624db66fdb945c7057a1f3ae3f81a723775a",
+    "examples/shared-screens/machine-v1/common/probe.yaml": "a85e97f30f3f3351b3470a5ad0800c6fc7c1d4fe6c037af85d28ee707cc8ca30",
+    "packages/core/generated/engine.mjs": "cb2ddc79715d61ffed5d895b7fe601e30f7f7813e1907af110edfb324f020c8a",
+    "packages/core/generated/screen_compiler.wasm": "2529af88135dd4504c55882b0ebe82024bafd5aae678baeb179755e5175c7273",
+    "packages/core/src/test/runtime_helpers.ts": "3ddbf58826980b4e1b4490bee788ce50e31877fe2db1b458d9383f7c70fce463"
+  },
+  "local_drift": [],
+  "files": {
+    "verify_probe_m149_m150.ts": "f7e18d133ceb70bc67e8b7983d4859b2e4876d96fbdd0e9caa6aef7fbbf6aa91",
+    "m149-m150-baseline-final-r2.json": "0e2adf93446c5001393d85a0d21ca82dd011c28cfbf244a33701ed90ea7d1124",
+    "m149-m150-baseline-final-r2.stderr": "7d0c51cca30a22670aba342064706df763646514533356099b25e1d69f5c93e1",
+    "m149-m150-candidate-r2.json": "6b0a933eeee4ae43116fb37305a7216420a29907a80f9e0bd06dbb2763aa9a1f",
+    "M150-rejected-acknowledged.patch": "0ded953abdf19b8a8557d34e648b9f3fc8b3f5df554e83c7c53aa0e2551f6bbb",
+    "m149-m150-candidate-epoch-final.json": "effef48cd232de6efffe71ac0186b2d0982a200de9701a3de463be71fa6e749b",
+    "m149-m150-candidate-epoch-final.stderr": "7d0c51cca30a22670aba342064706df763646514533356099b25e1d69f5c93e1",
+    "M150-epoch-guarded-proposed.patch": "7653aacce4e787e01efd604ee76d63f4104fe49618445fb610eac9eda2e78e8e"
+  },
+  "before": {
+    "M149_subjects_correct": 10,
+    "M150_success_visible": 0,
+    "timeout_not_sent_retry_correct": 10
+  },
+  "rejected_candidate": {
+    "reason": "Simple Refreshed label retains old controller success across session replacement",
+    " stale_success_on_replacement": 10
+  },
+  "proposed_epoch_candidate": {
+    "M149_subjects_correct": 10,
+    "M150_success_visible": 10,
+    "retry_and_new_controller_reset": 10,
+    "late_old_ack_not_false_success": 10,
+    "unexpected_effects": 0,
+    "actual_cases": 10,
+    "status": "isolated proposal; not applied to shared source or accepted visually",
+    "engine_existing_contract": "runtime.cpp CoreMachineSnapshot sets connection_epoch; status_refresh_reply stores epoch/time when declared; existing Homing screen uses same contract."
+  },
+  "limitations": [
+    "No output screenshots or actual touch hardware; deterministic text/clip rectangle only.",
+    "Paused owners protected; project YAML unchanged.",
+    "Node transform-types with Bun.file compatibility shim because isolated cloud lacks Bun; actual compiled native C++ WASM and authored reader used, no runtime engine changes.",
+    "Other stale error-label semantics not changed."
+  ]
+}

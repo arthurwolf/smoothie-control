@@ -157,12 +157,12 @@ expand:
       layout: {grow: "{{orientation_grow}}", basis: "{{orientation_basis}}", min_width: "{{size_px}}", min_height: "{{size_px}}"}
       draw:
         - {kind: rounded_rect, x: 0, y: 0, width: "=w", height: "=h", radius: 4, color: "part:track"}
-        - {kind: rounded_rect, when: "{{value}} != unset && {{orientation}} == 'horizontal'", x: 0, y: 0, width: "=max(0, w * clamp(({{value}} - {{min}}) / ({{max}} - {{min}}), 0, 1))", height: "=h", radius: 4, color: "part:fill"}
-        - {kind: rounded_rect, when: "{{value}} != unset && {{warn_at}} != unset && {{orientation}} == 'horizontal'", if: "=({{invert}}) ? ({{value}} <= {{warn_at}}) : ({{value}} >= {{warn_at}})", x: 0, y: 0, width: "=max(0, w * clamp(({{value}} - {{min}}) / ({{max}} - {{min}}), 0, 1))", height: "=h", radius: 4, color: "part:warn_fill"}
-        - {kind: rounded_rect, when: "{{value}} != unset && {{error_at}} != unset && {{orientation}} == 'horizontal'", if: "=({{invert}}) ? ({{value}} <= {{error_at}}) : ({{value}} >= {{error_at}})", x: 0, y: 0, width: "=max(0, w * clamp(({{value}} - {{min}}) / ({{max}} - {{min}}), 0, 1))", height: "=h", radius: 4, color: "part:error_fill"}
-        - {kind: rounded_rect, when: "{{value}} != unset && {{orientation}} == 'vertical'", x: 0, y: "=h * (1 - clamp(({{value}} - {{min}}) / ({{max}} - {{min}}), 0, 1))", width: "=w", height: "=max(0, h * clamp(({{value}} - {{min}}) / ({{max}} - {{min}}), 0, 1))", radius: 4, color: "part:fill"}
-        - {kind: rounded_rect, when: "{{value}} != unset && {{warn_at}} != unset && {{orientation}} == 'vertical'", if: "=({{invert}}) ? ({{value}} <= {{warn_at}}) : ({{value}} >= {{warn_at}})", x: 0, y: "=h * (1 - clamp(({{value}} - {{min}}) / ({{max}} - {{min}}), 0, 1))", width: "=w", height: "=max(0, h * clamp(({{value}} - {{min}}) / ({{max}} - {{min}}), 0, 1))", radius: 4, color: "part:warn_fill"}
-        - {kind: rounded_rect, when: "{{value}} != unset && {{error_at}} != unset && {{orientation}} == 'vertical'", if: "=({{invert}}) ? ({{value}} <= {{error_at}}) : ({{value}} >= {{error_at}})", x: 0, y: "=h * (1 - clamp(({{value}} - {{min}}) / ({{max}} - {{min}}), 0, 1))", width: "=w", height: "=max(0, h * clamp(({{value}} - {{min}}) / ({{max}} - {{min}}), 0, 1))", radius: 4, color: "part:error_fill"}
+        - {kind: rounded_rect, when: "{{value}} != unset && {{orientation}} == 'horizontal'", x: 0, y: 0, width: "=max(0, w * clamp((({{value}} ?? {{min}}) - {{min}}) / ({{max}} - {{min}}), 0, 1))", height: "=h", radius: 4, color: "part:fill"}
+        - {kind: rounded_rect, when: "{{value}} != unset && {{warn_at}} != unset && {{orientation}} == 'horizontal'", if: "=({{value}} != null) && (({{invert}}) ? ({{value}} <= {{warn_at}}) : ({{value}} >= {{warn_at}}))", x: 0, y: 0, width: "=max(0, w * clamp((({{value}} ?? {{min}}) - {{min}}) / ({{max}} - {{min}}), 0, 1))", height: "=h", radius: 4, color: "part:warn_fill"}
+        - {kind: rounded_rect, when: "{{value}} != unset && {{error_at}} != unset && {{orientation}} == 'horizontal'", if: "=({{value}} != null) && (({{invert}}) ? ({{value}} <= {{error_at}}) : ({{value}} >= {{error_at}}))", x: 0, y: 0, width: "=max(0, w * clamp((({{value}} ?? {{min}}) - {{min}}) / ({{max}} - {{min}}), 0, 1))", height: "=h", radius: 4, color: "part:error_fill"}
+        - {kind: rounded_rect, when: "{{value}} != unset && {{orientation}} == 'vertical'", x: 0, y: "=h * (1 - clamp((({{value}} ?? {{min}}) - {{min}}) / ({{max}} - {{min}}), 0, 1))", width: "=w", height: "=max(0, h * clamp((({{value}} ?? {{min}}) - {{min}}) / ({{max}} - {{min}}), 0, 1))", radius: 4, color: "part:fill"}
+        - {kind: rounded_rect, when: "{{value}} != unset && {{warn_at}} != unset && {{orientation}} == 'vertical'", if: "=({{value}} != null) && (({{invert}}) ? ({{value}} <= {{warn_at}}) : ({{value}} >= {{warn_at}}))", x: 0, y: "=h * (1 - clamp((({{value}} ?? {{min}}) - {{min}}) / ({{max}} - {{min}}), 0, 1))", width: "=w", height: "=max(0, h * clamp((({{value}} ?? {{min}}) - {{min}}) / ({{max}} - {{min}}), 0, 1))", radius: 4, color: "part:warn_fill"}
+        - {kind: rounded_rect, when: "{{value}} != unset && {{error_at}} != unset && {{orientation}} == 'vertical'", if: "=({{value}} != null) && (({{invert}}) ? ({{value}} <= {{error_at}}) : ({{value}} >= {{error_at}}))", x: 0, y: "=h * (1 - clamp((({{value}} ?? {{min}}) - {{min}}) / ({{max}} - {{min}}), 0, 1))", width: "=w", height: "=max(0, h * clamp((({{value}} ?? {{min}}) - {{min}}) / ({{max}} - {{min}}), 0, 1))", radius: 4, color: "part:error_fill"}
         - kind: repeat
           when: "{{ticks}} > 0 && {{orientation}} == 'horizontal'"
           count: "{{ticks}}"
@@ -177,13 +177,15 @@ expand:
             - {kind: rect, x: 0, y: "=h * (i + 1) / ({{ticks}} + 1) - 0.5", width: "=w", height: 1, color: "part:tick"}
     - kind: text
       part: readout
-      if: "{{show_value}} == true && {{value}} != unset"
+      if: "{{show_value}} == true"
+      visible_when: "({{value}}) != null"
       text: "--"
       bindings:
-        text: "concat(fmt({{value}}, {{decimals}}), {{unit}})"
+        text: "concat(fmt(({{value}}) ?? {{min}}, {{decimals}}), {{unit}})"
     - kind: text
       part: readout_none
-      if: "{{show_value}} == true && {{value}} == unset"
+      if: "{{show_value}} == true"
+      visible_when: "(({{value}}) ?? null) == null"
       text: "--"
 example:
   caption: >-

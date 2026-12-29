@@ -41,17 +41,16 @@ root:
       kind: "container"
       children:
         -
-          kind: "text"
+          kind: alert
+          tone: warning
+          size: small
+          closable: false
           id: "display_card_note"
           text: "Settings storage unavailable. Changes last until restart."
           layout:
             height: "auto"
             min_height: 26
             shrink: 0
-          style:
-            background: "transparent"
-            foreground: "muted"
-            text_role: "body"
           visible_when: "(settings.available ?? true) == false"
         -
           kind: "container"
@@ -60,38 +59,87 @@ root:
               kind: "container"
               children:
                 -
-                  kind: "slider"
-                  id: "brightness"
-                  label: "Brightness"
-                  unit: "%"
-                  size: "medium"
-                  variant: "tonal"
-                  min: 5
-                  max: 100
-                  step: 5
-                  bind: "range_brightness"
-                  bindings:
-                    value: >-
-                      (screen.preview_brightness ?? false) ?
-                      screen.range_brightness : (settings.display.brightness ??
-                      80)
-                  events:
-                    change:
-                      -
-                        kind: "set_state"
-                        scope: "screen"
-                        key: "preview_brightness"
-                        value: true
-                    commit:
-                      -
-                        kind: "set_setting"
-                        key: "display.brightness"
-                        value_expr: "screen.range_brightness"
-                      -
-                        kind: "set_state"
-                        scope: "screen"
-                        key: "preview_brightness"
-                        value: false
+                  kind: "text"
+                  id: "pi_brightness_notice"
+                  text: "Display brightness unavailable"
+                  bindings: {text: 'live.pi_brightness ?? "Display brightness unavailable"'}
+                  visible_when: "capabilities.target_pi ?? false"
+                  layout: {height: auto, shrink: 0}
+                  wrap: "word"
+                -
+                  kind: "container"
+                  id: "brightness_row"
+                  layout:
+                    direction: "row"
+                    align: "stretch"
+                    gap: 4
+                    grow: 0
+                    height: 56
+                    shrink: 0
+                  children:
+                    -
+                      kind: "slider"
+                      id: "brightness"
+                      label: "Brightness"
+                      unit: "%"
+                      size: "medium"
+                      variant: "tonal"
+                      min: 5
+                      max: 100
+                      step: 5
+                      bind: "range_brightness"
+                      bindings:
+                        value: >-
+                          (screen.preview_brightness ?? false) ?
+                          screen.range_brightness : (settings.display.brightness
+                          ?? 80)
+                      events:
+                        change:
+                          -
+                            kind: "set_state"
+                            scope: "screen"
+                            key: "preview_brightness"
+                            value: true
+                        commit:
+                          -
+                            kind: "set_setting"
+                            key: "display.brightness"
+                            value_expr: "screen.range_brightness"
+                          -
+                            kind: "set_state"
+                            scope: "screen"
+                            key: "preview_brightness"
+                            value: false
+                      show_value: false
+                      layout:
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                    -
+                      kind: "text"
+                      id: "brightness_reading"
+                      text: "%"
+                      bindings:
+                        text: >-
+                          unit(((screen.preview_brightness ?? false) ?
+                          screen.range_brightness : (settings.display.brightness
+                          ?? 80)),"%",0)
+                      text_align: "center"
+                      wrap: "none"
+                      max_lines: 1
+                      layout:
+                        width:
+                          percent: 23
+                        min_width: 56
+                        max_width: 168
+                        shrink: 0
+                      style:
+                        background: "raised"
+                        foreground: "foreground"
+                        text_role: "mono"
+                        radius: 8
+                        border_color: "border"
+                        border_width: 1
               layout:
                 direction: "column"
                 gap: 8
@@ -132,8 +180,7 @@ root:
                     border_width: 1
                     radius: 8
                     text_role: "section"
-                  a11y:
-                    label: "Screen timeout seconds, zero means never"
+                  a11y: {label: "Screen timeout seconds, zero means never"}
                   events:
                     change:
                       -
@@ -170,42 +217,99 @@ root:
           bindings:
             text: >-
               (settings.display.timeout_s ?? 0) == 0 ? "Screen stays on" :
+              (capabilities.target_pi ?? false) ? ((live.pi_timeout_inhibited ?? false) ?
+              "Timeout paused" : concat("Blank after ", text(settings.display.timeout_s), " s")) :
               (settings.display.timeout_s ?? 0) < 60 ? concat("Off after ",
               text((settings.display.timeout_s ?? 0)), " s") : concat("Off after
               ", text(floor((settings.display.timeout_s ?? 0) / 60)), " min ",
               text(mod((settings.display.timeout_s ?? 0), 60)), " s")
+        - id: pi_display_orientation
+          kind: button
+          text: Display orientation
+          visible_when: 'capabilities.target_pi ?? false'
+          layout: {height: 40, shrink: 0}
+          style: {text_role: button, background: raised, foreground: foreground, radius: 8}
+          events: {activate: [{kind: navigate, target: shared/device-v1/responsive/pi-orientation.yaml, mode: push}]}
+        - kind: stack
+          id: display_switches
+          direction: row
+          align: stretch
+          gap: large
+          layout: {shrink: 0}
+          children:
+            -
+              kind: "switch"
+              id: "reduce_display_motion"
+              label: "Reduced motion"
+              bindings:
+                value: "settings.display.reduced_motion ?? false"
+              layout:
+                min_height: 52
+                grow: 1
+                basis: 0
+                shrink: 0
+              events:
+                change:
+                  -
+                    kind: "set_setting"
+                    key: "display.reduced_motion"
+                    value:
+                      expr: "!(settings.display.reduced_motion ?? false)"
+            -
+              kind: "switch"
+              id: "sound_enabled"
+              label: "Sound"
+              bindings:
+                value: "settings.sound.enabled ?? true"
+              layout:
+                min_height: 52
+                grow: 1
+                basis: 0
+                shrink: 0
+              events:
+                change:
+                  -
+                    kind: "set_setting"
+                    key: "sound.enabled"
+                    value:
+                      expr: "!(settings.sound.enabled ?? true)"
+        - kind: button
+          id: pi_audio_output
+          text: Sound output
+          visible_when: "capabilities.target_pi ?? false"
+          layout: {height: 48, shrink: 0}
+          style: {background: raised, foreground: foreground, radius: 8}
+          events: {activate: [{kind: navigate, target: shared/device-v1/responsive/pi-audio.yaml, mode: push}]}
         -
-          kind: "switch"
-          id: "reduce_display_motion"
-          label: "Reduced motion"
-          bindings:
-            value: "settings.display.reduced_motion ?? false"
-          layout:
-            min_height: 52
-            shrink: 0
-          events:
-            change:
-              -
-                kind: "set_setting"
-                key: "display.reduced_motion"
-                value:
-                  expr: "!(settings.display.reduced_motion ?? false)"
-        -
-          kind: "switch"
-          id: "sound_enabled"
-          label: "Sound"
-          bindings:
-            value: "settings.sound.enabled ?? true"
-          layout:
-            min_height: 52
-            shrink: 0
-          events:
-            change:
-              -
-                kind: "set_setting"
-                key: "sound.enabled"
-                value:
-                  expr: "!(settings.sound.enabled ?? true)"
+          kind: "container"
+          id: "pi_sound_volume_group"
+          visible_when: "capabilities.target_pi ?? false"
+          layout: {direction: "column", gap: 8, shrink: 0}
+          style: {background: "transparent"}
+          children:
+            -
+              kind: "text"
+              id: "pi_sound_volume_label"
+              text: "Sound volume (%)"
+              layout: {height: "auto", min_height: 26, shrink: 0}
+              style: {background: "transparent", foreground: "muted", text_role: "body"}
+            -
+              kind: "number_input"
+              id: "pi_sound_volume"
+              bindings:
+                value: "settings.sound.volume_percent ?? 100"
+              min: 0
+              max: 100
+              step: 5
+              layout: {height: 52, shrink: 0}
+              style: {background: "raised", foreground: "foreground", border_color: "border", border_width: 1, radius: 8, text_role: "section"}
+              a11y: {label: "Sound volume percent"}
+              events:
+                change:
+                  -
+                    kind: "set_setting"
+                    key: "sound.volume_percent"
+                    value_expr: "screen.draft_pi_sound_volume"
       layout:
         direction: "column"
         grow: 1
@@ -307,17 +411,16 @@ variants:
           kind: "container"
           children:
             -
-              kind: "text"
+              kind: alert
+              tone: warning
+              size: small
+              closable: false
               id: "display_card_note"
               text: "Settings storage unavailable. Changes last until restart."
               layout:
                 height: "auto"
                 min_height: 26
                 shrink: 0
-              style:
-                background: "transparent"
-                foreground: "muted"
-                text_role: "body"
               visible_when: "(settings.available ?? true) == false"
             -
               kind: "container"
@@ -326,38 +429,87 @@ variants:
                   kind: "container"
                   children:
                     -
-                      kind: "slider"
-                      id: "brightness"
-                      label: "Brightness"
-                      unit: "%"
-                      size: "medium"
-                      variant: "tonal"
-                      min: 5
-                      max: 100
-                      step: 5
-                      bind: "range_brightness"
-                      bindings:
-                        value: >-
-                          (screen.preview_brightness ?? false) ?
-                          screen.range_brightness : (settings.display.brightness
-                          ?? 80)
-                      events:
-                        change:
-                          -
-                            kind: "set_state"
-                            scope: "screen"
-                            key: "preview_brightness"
-                            value: true
-                        commit:
-                          -
-                            kind: "set_setting"
-                            key: "display.brightness"
-                            value_expr: "screen.range_brightness"
-                          -
-                            kind: "set_state"
-                            scope: "screen"
-                            key: "preview_brightness"
-                            value: false
+                      kind: "text"
+                      id: "pi_brightness_notice"
+                      text: "Display brightness unavailable"
+                      bindings: {text: 'live.pi_brightness ?? "Display brightness unavailable"'}
+                      visible_when: "capabilities.target_pi ?? false"
+                      layout: {height: auto, shrink: 0}
+                      wrap: "word"
+                    -
+                      kind: "container"
+                      id: "brightness_row"
+                      layout:
+                        direction: "row"
+                        align: "stretch"
+                        gap: 4
+                        grow: 0
+                        height: 56
+                        shrink: 0
+                      children:
+                        -
+                          kind: "slider"
+                          id: "brightness"
+                          label: "Brightness"
+                          unit: "%"
+                          size: "medium"
+                          variant: "tonal"
+                          min: 5
+                          max: 100
+                          step: 5
+                          bind: "range_brightness"
+                          bindings:
+                            value: >-
+                              (screen.preview_brightness ?? false) ?
+                              screen.range_brightness :
+                              (settings.display.brightness ?? 80)
+                          events:
+                            change:
+                              -
+                                kind: "set_state"
+                                scope: "screen"
+                                key: "preview_brightness"
+                                value: true
+                            commit:
+                              -
+                                kind: "set_setting"
+                                key: "display.brightness"
+                                value_expr: "screen.range_brightness"
+                              -
+                                kind: "set_state"
+                                scope: "screen"
+                                key: "preview_brightness"
+                                value: false
+                          show_value: false
+                          layout:
+                            grow: 1
+                            basis: 0
+                            min_width: 0
+                        -
+                          kind: "text"
+                          id: "brightness_reading"
+                          text: "%"
+                          bindings:
+                            text: >-
+                              unit(((screen.preview_brightness ?? false) ?
+                              screen.range_brightness :
+                              (settings.display.brightness ?? 80)),"%",0)
+                          text_align: "center"
+                          wrap: "none"
+                          max_lines: 1
+                          layout:
+                            width:
+                              percent: 23
+                            min_width: 56
+                            max_width: 168
+                            shrink: 0
+                          style:
+                            background: "raised"
+                            foreground: "foreground"
+                            text_role: "mono"
+                            radius: 8
+                            border_color: "border"
+                            border_width: 1
                   layout:
                     direction: "column"
                     gap: 8
@@ -398,8 +550,7 @@ variants:
                         border_width: 1
                         radius: 8
                         text_role: "section"
-                      a11y:
-                        label: "Screen timeout seconds, zero means never"
+                      a11y: {label: "Screen timeout seconds, zero means never"}
                       events:
                         change:
                           -
@@ -436,43 +587,100 @@ variants:
               bindings:
                 text: >-
                   (settings.display.timeout_s ?? 0) == 0 ? "Screen stays on" :
+                  (capabilities.target_pi ?? false) ? ((live.pi_timeout_inhibited ?? false) ?
+                  "Timeout paused" : concat("Blank after ", text(settings.display.timeout_s), " s")) :
                   (settings.display.timeout_s ?? 0) < 60 ? concat("Off after ",
                   text((settings.display.timeout_s ?? 0)), " s") : concat("Off
                   after ", text(floor((settings.display.timeout_s ?? 0) / 60)),
                   " min ", text(mod((settings.display.timeout_s ?? 0), 60)), "
                   s")
+            - id: pi_display_orientation
+              kind: button
+              text: Display orientation
+              visible_when: 'capabilities.target_pi ?? false'
+              layout: {height: 40, shrink: 0}
+              style: {text_role: button, background: raised, foreground: foreground, radius: 8}
+              events: {activate: [{kind: navigate, target: shared/device-v1/responsive/pi-orientation.yaml, mode: push}]}
+            - kind: stack
+              id: display_switches
+              direction: row
+              align: stretch
+              gap: large
+              layout: {shrink: 0}
+              children:
+                -
+                  kind: "switch"
+                  id: "reduce_display_motion"
+                  label: "Reduced motion"
+                  bindings:
+                    value: "settings.display.reduced_motion ?? false"
+                  layout:
+                    min_height: 52
+                    grow: 1
+                    basis: 0
+                    shrink: 0
+                  events:
+                    change:
+                      -
+                        kind: "set_setting"
+                        key: "display.reduced_motion"
+                        value:
+                          expr: "!(settings.display.reduced_motion ?? false)"
+                -
+                  kind: "switch"
+                  id: "sound_enabled"
+                  label: "Sound"
+                  bindings:
+                    value: "settings.sound.enabled ?? true"
+                  layout:
+                    min_height: 52
+                    grow: 1
+                    basis: 0
+                    shrink: 0
+                  events:
+                    change:
+                      -
+                        kind: "set_setting"
+                        key: "sound.enabled"
+                        value:
+                          expr: "!(settings.sound.enabled ?? true)"
+            - kind: button
+              id: pi_audio_output
+              text: Sound output
+              visible_when: "capabilities.target_pi ?? false"
+              layout: {height: 48, shrink: 0}
+              style: {background: raised, foreground: foreground, radius: 8}
+              events: {activate: [{kind: navigate, target: shared/device-v1/responsive/pi-audio.yaml, mode: push}]}
             -
-              kind: "switch"
-              id: "reduce_display_motion"
-              label: "Reduced motion"
-              bindings:
-                value: "settings.display.reduced_motion ?? false"
-              layout:
-                min_height: 52
-                shrink: 0
-              events:
-                change:
-                  -
-                    kind: "set_setting"
-                    key: "display.reduced_motion"
-                    value:
-                      expr: "!(settings.display.reduced_motion ?? false)"
-            -
-              kind: "switch"
-              id: "sound_enabled"
-              label: "Sound"
-              bindings:
-                value: "settings.sound.enabled ?? true"
-              layout:
-                min_height: 52
-                shrink: 0
-              events:
-                change:
-                  -
-                    kind: "set_setting"
-                    key: "sound.enabled"
-                    value:
-                      expr: "!(settings.sound.enabled ?? true)"
+              kind: "container"
+              id: "pi_sound_volume_group"
+              visible_when: "capabilities.target_pi ?? false"
+              layout: {direction: "column", gap: 8, shrink: 0}
+              style: {background: "transparent"}
+              children:
+                -
+                  kind: "text"
+                  id: "pi_sound_volume_label"
+                  text: "Sound volume (%)"
+                  layout: {height: "auto", min_height: 26, shrink: 0}
+                  style: {background: "transparent", foreground: "muted", text_role: "body"}
+                -
+                  kind: "number_input"
+                  id: "pi_sound_volume"
+                  bindings:
+                    value: "settings.sound.volume_percent ?? 100"
+                  min: 0
+                  max: 100
+                  step: 5
+                  layout: {height: 52, shrink: 0}
+                  style: {background: "raised", foreground: "foreground", border_color: "border", border_width: 1, radius: 8, text_role: "section"}
+                  a11y: {label: "Sound volume percent"}
+                  events:
+                    change:
+                      -
+                        kind: "set_setting"
+                        key: "sound.volume_percent"
+                        value_expr: "screen.draft_pi_sound_volume"
           layout:
             direction: "column"
             grow: 1
@@ -572,17 +780,16 @@ variants:
           kind: "container"
           children:
             -
-              kind: "text"
+              kind: alert
+              tone: warning
+              size: small
+              closable: false
               id: "display_card_note"
               text: "Settings storage unavailable. Changes last until restart."
               layout:
                 height: "auto"
                 min_height: 16
                 shrink: 0
-              style:
-                background: "transparent"
-                foreground: "muted"
-                text_role: "caption"
               visible_when: "(settings.available ?? true) == false"
             -
               kind: "container"
@@ -591,38 +798,87 @@ variants:
                   kind: "container"
                   children:
                     -
-                      kind: "slider"
-                      id: "brightness"
-                      label: "Bright"
-                      unit: "%"
-                      size: "small"
-                      variant: "tonal"
-                      min: 5
-                      max: 100
-                      step: 5
-                      bind: "range_brightness"
-                      bindings:
-                        value: >-
-                          (screen.preview_brightness ?? false) ?
-                          screen.range_brightness : (settings.display.brightness
-                          ?? 80)
-                      events:
-                        change:
-                          -
-                            kind: "set_state"
-                            scope: "screen"
-                            key: "preview_brightness"
-                            value: true
-                        commit:
-                          -
-                            kind: "set_setting"
-                            key: "display.brightness"
-                            value_expr: "screen.range_brightness"
-                          -
-                            kind: "set_state"
-                            scope: "screen"
-                            key: "preview_brightness"
-                            value: false
+                      kind: "text"
+                      id: "pi_brightness_notice"
+                      text: "Display brightness unavailable"
+                      bindings: {text: 'live.pi_brightness ?? "Display brightness unavailable"'}
+                      visible_when: "capabilities.target_pi ?? false"
+                      layout: {height: auto, shrink: 0}
+                      wrap: "word"
+                    -
+                      kind: "container"
+                      id: "brightness_row"
+                      layout:
+                        direction: "row"
+                        align: "stretch"
+                        gap: 4
+                        grow: 0
+                        height: 40
+                        shrink: 0
+                      children:
+                        -
+                          kind: "slider"
+                          id: "brightness"
+                          label: "Bright"
+                          unit: "%"
+                          size: "small"
+                          variant: "tonal"
+                          min: 5
+                          max: 100
+                          step: 5
+                          bind: "range_brightness"
+                          bindings:
+                            value: >-
+                              (screen.preview_brightness ?? false) ?
+                              screen.range_brightness :
+                              (settings.display.brightness ?? 80)
+                          events:
+                            change:
+                              -
+                                kind: "set_state"
+                                scope: "screen"
+                                key: "preview_brightness"
+                                value: true
+                            commit:
+                              -
+                                kind: "set_setting"
+                                key: "display.brightness"
+                                value_expr: "screen.range_brightness"
+                              -
+                                kind: "set_state"
+                                scope: "screen"
+                                key: "preview_brightness"
+                                value: false
+                          show_value: false
+                          layout:
+                            grow: 1
+                            basis: 0
+                            min_width: 0
+                        -
+                          kind: "text"
+                          id: "brightness_reading"
+                          text: "%"
+                          bindings:
+                            text: >-
+                              unit(((screen.preview_brightness ?? false) ?
+                              screen.range_brightness :
+                              (settings.display.brightness ?? 80)),"%",0)
+                          text_align: "center"
+                          wrap: "none"
+                          max_lines: 1
+                          layout:
+                            width:
+                              percent: 23
+                            min_width: 56
+                            max_width: 168
+                            shrink: 0
+                          style:
+                            background: "raised"
+                            foreground: "foreground"
+                            text_role: "mono"
+                            radius: 8
+                            border_color: "border"
+                            border_width: 1
                   layout:
                     direction: "column"
                     gap: 2
@@ -664,8 +920,7 @@ variants:
                         border_width: 1
                         radius: 8
                         text_role: "label"
-                      a11y:
-                        label: "Screen timeout seconds, zero means never"
+                      a11y: {label: "Screen timeout seconds, zero means never"}
                       events:
                         change:
                           -
@@ -704,11 +959,20 @@ variants:
               bindings:
                 text: >-
                   (settings.display.timeout_s ?? 0) == 0 ? "Screen stays on" :
+                  (capabilities.target_pi ?? false) ? ((live.pi_timeout_inhibited ?? false) ?
+                  "Timeout paused" : concat("Blank after ", text(settings.display.timeout_s), " s")) :
                   (settings.display.timeout_s ?? 0) < 60 ? concat("Off after ",
                   text((settings.display.timeout_s ?? 0)), " s") : concat("Off
                   after ", text(floor((settings.display.timeout_s ?? 0) / 60)),
                   " min ", text(mod((settings.display.timeout_s ?? 0), 60)), "
                   s")
+            - id: pi_display_orientation
+              kind: button
+              text: Display orientation
+              visible_when: 'capabilities.target_pi ?? false'
+              layout: {height: 40, shrink: 0}
+              style: {text_role: button, background: raised, foreground: foreground, radius: 8}
+              events: {activate: [{kind: navigate, target: shared/device-v1/responsive/pi-orientation.yaml, mode: push}]}
             -
               kind: "switch"
               id: "reduce_display_motion"
@@ -741,6 +1005,43 @@ variants:
                     key: "sound.enabled"
                     value:
                       expr: "!(settings.sound.enabled ?? true)"
+            - kind: button
+              id: pi_audio_output
+              text: Sound output
+              visible_when: "capabilities.target_pi ?? false"
+              layout: {height: 48, shrink: 0}
+              style: {background: raised, foreground: foreground, radius: 8}
+              events: {activate: [{kind: navigate, target: shared/device-v1/responsive/pi-audio.yaml, mode: push}]}
+            -
+              kind: "container"
+              id: "pi_sound_volume_group"
+              visible_when: "capabilities.target_pi ?? false"
+              layout: {direction: "column", gap: 8, shrink: 0}
+              style: {background: "transparent"}
+              children:
+                -
+                  kind: "text"
+                  id: "pi_sound_volume_label"
+                  text: "Sound volume (%)"
+                  layout: {height: "auto", min_height: 26, shrink: 0}
+                  style: {background: "transparent", foreground: "muted", text_role: "body"}
+                -
+                  kind: "number_input"
+                  id: "pi_sound_volume"
+                  bindings:
+                    value: "settings.sound.volume_percent ?? 100"
+                  min: 0
+                  max: 100
+                  step: 5
+                  layout: {height: 52, shrink: 0}
+                  style: {background: "raised", foreground: "foreground", border_color: "border", border_width: 1, radius: 8, text_role: "section"}
+                  a11y: {label: "Sound volume percent"}
+                  events:
+                    change:
+                      -
+                        kind: "set_setting"
+                        key: "sound.volume_percent"
+                        value_expr: "screen.draft_pi_sound_volume"
           layout:
             direction: "column"
             grow: 1
@@ -837,17 +1138,16 @@ variants:
           kind: "container"
           children:
             -
-              kind: "text"
+              kind: alert
+              tone: warning
+              size: small
+              closable: false
               id: "display_card_note"
               text: "Settings storage unavailable. Changes last until restart."
               layout:
                 height: "auto"
                 min_height: 16
                 shrink: 0
-              style:
-                background: "transparent"
-                foreground: "muted"
-                text_role: "caption"
               visible_when: "(settings.available ?? true) == false"
             -
               kind: "container"
@@ -856,38 +1156,87 @@ variants:
                   kind: "container"
                   children:
                     -
-                      kind: "slider"
-                      id: "brightness"
-                      label: "Bright"
-                      unit: "%"
-                      size: "small"
-                      variant: "tonal"
-                      min: 5
-                      max: 100
-                      step: 5
-                      bind: "range_brightness"
-                      bindings:
-                        value: >-
-                          (screen.preview_brightness ?? false) ?
-                          screen.range_brightness : (settings.display.brightness
-                          ?? 80)
-                      events:
-                        change:
-                          -
-                            kind: "set_state"
-                            scope: "screen"
-                            key: "preview_brightness"
-                            value: true
-                        commit:
-                          -
-                            kind: "set_setting"
-                            key: "display.brightness"
-                            value_expr: "screen.range_brightness"
-                          -
-                            kind: "set_state"
-                            scope: "screen"
-                            key: "preview_brightness"
-                            value: false
+                      kind: "text"
+                      id: "pi_brightness_notice"
+                      text: "Display brightness unavailable"
+                      bindings: {text: 'live.pi_brightness ?? "Display brightness unavailable"'}
+                      visible_when: "capabilities.target_pi ?? false"
+                      layout: {height: auto, shrink: 0}
+                      wrap: "word"
+                    -
+                      kind: "container"
+                      id: "brightness_row"
+                      layout:
+                        direction: "row"
+                        align: "stretch"
+                        gap: 4
+                        grow: 0
+                        height: 40
+                        shrink: 0
+                      children:
+                        -
+                          kind: "slider"
+                          id: "brightness"
+                          label: "Bright"
+                          unit: "%"
+                          size: "small"
+                          variant: "tonal"
+                          min: 5
+                          max: 100
+                          step: 5
+                          bind: "range_brightness"
+                          bindings:
+                            value: >-
+                              (screen.preview_brightness ?? false) ?
+                              screen.range_brightness :
+                              (settings.display.brightness ?? 80)
+                          events:
+                            change:
+                              -
+                                kind: "set_state"
+                                scope: "screen"
+                                key: "preview_brightness"
+                                value: true
+                            commit:
+                              -
+                                kind: "set_setting"
+                                key: "display.brightness"
+                                value_expr: "screen.range_brightness"
+                              -
+                                kind: "set_state"
+                                scope: "screen"
+                                key: "preview_brightness"
+                                value: false
+                          show_value: false
+                          layout:
+                            grow: 1
+                            basis: 0
+                            min_width: 0
+                        -
+                          kind: "text"
+                          id: "brightness_reading"
+                          text: "%"
+                          bindings:
+                            text: >-
+                              unit(((screen.preview_brightness ?? false) ?
+                              screen.range_brightness :
+                              (settings.display.brightness ?? 80)),"%",0)
+                          text_align: "center"
+                          wrap: "none"
+                          max_lines: 1
+                          layout:
+                            width:
+                              percent: 23
+                            min_width: 56
+                            max_width: 168
+                            shrink: 0
+                          style:
+                            background: "raised"
+                            foreground: "foreground"
+                            text_role: "mono"
+                            radius: 8
+                            border_color: "border"
+                            border_width: 1
                   layout:
                     direction: "column"
                     gap: 2
@@ -928,8 +1277,7 @@ variants:
                         border_width: 1
                         radius: 8
                         text_role: "label"
-                      a11y:
-                        label: "Screen timeout seconds, zero means never"
+                      a11y: {label: "Screen timeout seconds, zero means never"}
                       events:
                         change:
                           -
@@ -966,11 +1314,20 @@ variants:
               bindings:
                 text: >-
                   (settings.display.timeout_s ?? 0) == 0 ? "Screen stays on" :
+                  (capabilities.target_pi ?? false) ? ((live.pi_timeout_inhibited ?? false) ?
+                  "Timeout paused" : concat("Blank after ", text(settings.display.timeout_s), " s")) :
                   (settings.display.timeout_s ?? 0) < 60 ? concat("Off after ",
                   text((settings.display.timeout_s ?? 0)), " s") : concat("Off
                   after ", text(floor((settings.display.timeout_s ?? 0) / 60)),
                   " min ", text(mod((settings.display.timeout_s ?? 0), 60)), "
                   s")
+            - id: pi_display_orientation
+              kind: button
+              text: Display orientation
+              visible_when: 'capabilities.target_pi ?? false'
+              layout: {height: 40, shrink: 0}
+              style: {text_role: button, background: raised, foreground: foreground, radius: 8}
+              events: {activate: [{kind: navigate, target: shared/device-v1/responsive/pi-orientation.yaml, mode: push}]}
             -
               kind: "switch"
               id: "reduce_display_motion"
@@ -1003,6 +1360,43 @@ variants:
                     key: "sound.enabled"
                     value:
                       expr: "!(settings.sound.enabled ?? true)"
+            - kind: button
+              id: pi_audio_output
+              text: Sound output
+              visible_when: "capabilities.target_pi ?? false"
+              layout: {height: 48, shrink: 0}
+              style: {background: raised, foreground: foreground, radius: 8}
+              events: {activate: [{kind: navigate, target: shared/device-v1/responsive/pi-audio.yaml, mode: push}]}
+            -
+              kind: "container"
+              id: "pi_sound_volume_group"
+              visible_when: "capabilities.target_pi ?? false"
+              layout: {direction: "column", gap: 8, shrink: 0}
+              style: {background: "transparent"}
+              children:
+                -
+                  kind: "text"
+                  id: "pi_sound_volume_label"
+                  text: "Sound volume (%)"
+                  layout: {height: "auto", min_height: 26, shrink: 0}
+                  style: {background: "transparent", foreground: "muted", text_role: "body"}
+                -
+                  kind: "number_input"
+                  id: "pi_sound_volume"
+                  bindings:
+                    value: "settings.sound.volume_percent ?? 100"
+                  min: 0
+                  max: 100
+                  step: 5
+                  layout: {height: 52, shrink: 0}
+                  style: {background: "raised", foreground: "foreground", border_color: "border", border_width: 1, radius: 8, text_role: "section"}
+                  a11y: {label: "Sound volume percent"}
+                  events:
+                    change:
+                      -
+                        kind: "set_setting"
+                        key: "sound.volume_percent"
+                        value_expr: "screen.draft_pi_sound_volume"
           layout:
             direction: "column"
             grow: 1
@@ -1099,17 +1493,16 @@ variants:
           kind: "container"
           children:
             -
-              kind: "text"
+              kind: alert
+              tone: warning
+              size: small
+              closable: false
               id: "display_card_note"
               text: "Settings storage unavailable. Changes last until restart."
               layout:
                 height: "auto"
                 min_height: 14
                 shrink: 0
-              style:
-                background: "transparent"
-                foreground: "muted"
-                text_role: "micro"
               visible_when: "(settings.available ?? true) == false"
             -
               kind: "container"
@@ -1118,38 +1511,87 @@ variants:
                   kind: "container"
                   children:
                     -
-                      kind: "slider"
-                      id: "brightness"
-                      label: "Bright"
-                      unit: "%"
-                      size: "small"
-                      variant: "tonal"
-                      min: 5
-                      max: 100
-                      step: 5
-                      bind: "range_brightness"
-                      bindings:
-                        value: >-
-                          (screen.preview_brightness ?? false) ?
-                          screen.range_brightness : (settings.display.brightness
-                          ?? 80)
-                      events:
-                        change:
-                          -
-                            kind: "set_state"
-                            scope: "screen"
-                            key: "preview_brightness"
-                            value: true
-                        commit:
-                          -
-                            kind: "set_setting"
-                            key: "display.brightness"
-                            value_expr: "screen.range_brightness"
-                          -
-                            kind: "set_state"
-                            scope: "screen"
-                            key: "preview_brightness"
-                            value: false
+                      kind: "text"
+                      id: "pi_brightness_notice"
+                      text: "Display brightness unavailable"
+                      bindings: {text: 'live.pi_brightness ?? "Display brightness unavailable"'}
+                      visible_when: "capabilities.target_pi ?? false"
+                      layout: {height: auto, shrink: 0}
+                      wrap: "word"
+                    -
+                      kind: "container"
+                      id: "brightness_row"
+                      layout:
+                        direction: "row"
+                        align: "stretch"
+                        gap: 4
+                        grow: 0
+                        height: 40
+                        shrink: 0
+                      children:
+                        -
+                          kind: "slider"
+                          id: "brightness"
+                          label: "Bright"
+                          unit: "%"
+                          size: "small"
+                          variant: "tonal"
+                          min: 5
+                          max: 100
+                          step: 5
+                          bind: "range_brightness"
+                          bindings:
+                            value: >-
+                              (screen.preview_brightness ?? false) ?
+                              screen.range_brightness :
+                              (settings.display.brightness ?? 80)
+                          events:
+                            change:
+                              -
+                                kind: "set_state"
+                                scope: "screen"
+                                key: "preview_brightness"
+                                value: true
+                            commit:
+                              -
+                                kind: "set_setting"
+                                key: "display.brightness"
+                                value_expr: "screen.range_brightness"
+                              -
+                                kind: "set_state"
+                                scope: "screen"
+                                key: "preview_brightness"
+                                value: false
+                          show_value: false
+                          layout:
+                            grow: 1
+                            basis: 0
+                            min_width: 0
+                        -
+                          kind: "text"
+                          id: "brightness_reading"
+                          text: "%"
+                          bindings:
+                            text: >-
+                              unit(((screen.preview_brightness ?? false) ?
+                              screen.range_brightness :
+                              (settings.display.brightness ?? 80)),"%",0)
+                          text_align: "center"
+                          wrap: "none"
+                          max_lines: 1
+                          layout:
+                            width:
+                              percent: 23
+                            min_width: 56
+                            max_width: 168
+                            shrink: 0
+                          style:
+                            background: "raised"
+                            foreground: "foreground"
+                            text_role: "mono"
+                            radius: 8
+                            border_color: "border"
+                            border_width: 1
                   layout:
                     direction: "column"
                     gap: 2
@@ -1192,9 +1634,7 @@ variants:
                         border_width: 1
                         radius: 8
                         text_role: "tiny_button"
-                      a11y:
-                        label: "Timeout s;0=off"
-                        description: "Screen timeout seconds, zero means never"
+                      a11y: {label: "Screen timeout seconds, zero means never"}
                       events:
                         change:
                           -
@@ -1233,11 +1673,20 @@ variants:
               bindings:
                 text: >-
                   (settings.display.timeout_s ?? 0) == 0 ? "Screen stays on" :
+                  (capabilities.target_pi ?? false) ? ((live.pi_timeout_inhibited ?? false) ?
+                  "Timeout paused" : concat("Blank after ", text(settings.display.timeout_s), " s")) :
                   (settings.display.timeout_s ?? 0) < 60 ? concat("Off after ",
                   text((settings.display.timeout_s ?? 0)), " s") : concat("Off
                   after ", text(floor((settings.display.timeout_s ?? 0) / 60)),
                   " min ", text(mod((settings.display.timeout_s ?? 0), 60)), "
                   s")
+            - id: pi_display_orientation
+              kind: button
+              text: Display orientation
+              visible_when: 'capabilities.target_pi ?? false'
+              layout: {height: 40, shrink: 0}
+              style: {text_role: button, background: raised, foreground: foreground, radius: 8}
+              events: {activate: [{kind: navigate, target: shared/device-v1/responsive/pi-orientation.yaml, mode: push}]}
             -
               kind: "switch"
               id: "reduce_display_motion"
@@ -1270,6 +1719,43 @@ variants:
                     key: "sound.enabled"
                     value:
                       expr: "!(settings.sound.enabled ?? true)"
+            - kind: button
+              id: pi_audio_output
+              text: Sound output
+              visible_when: "capabilities.target_pi ?? false"
+              layout: {height: 48, shrink: 0}
+              style: {background: raised, foreground: foreground, radius: 8}
+              events: {activate: [{kind: navigate, target: shared/device-v1/responsive/pi-audio.yaml, mode: push}]}
+            -
+              kind: "container"
+              id: "pi_sound_volume_group"
+              visible_when: "capabilities.target_pi ?? false"
+              layout: {direction: "column", gap: 8, shrink: 0}
+              style: {background: "transparent"}
+              children:
+                -
+                  kind: "text"
+                  id: "pi_sound_volume_label"
+                  text: "Sound volume (%)"
+                  layout: {height: "auto", min_height: 26, shrink: 0}
+                  style: {background: "transparent", foreground: "muted", text_role: "body"}
+                -
+                  kind: "number_input"
+                  id: "pi_sound_volume"
+                  bindings:
+                    value: "settings.sound.volume_percent ?? 100"
+                  min: 0
+                  max: 100
+                  step: 5
+                  layout: {height: 52, shrink: 0}
+                  style: {background: "raised", foreground: "foreground", border_color: "border", border_width: 1, radius: 8, text_role: "section"}
+                  a11y: {label: "Sound volume percent"}
+                  events:
+                    change:
+                      -
+                        kind: "set_setting"
+                        key: "sound.volume_percent"
+                        value_expr: "screen.draft_pi_sound_volume"
           layout:
             direction: "column"
             grow: 1
@@ -1367,57 +1853,102 @@ variants:
           kind: "container"
           children:
             -
-              kind: "text"
+              kind: alert
+              tone: warning
+              size: small
+              closable: false
               id: "display_card_note"
               text: "Settings storage unavailable. Changes last until restart."
               layout:
                 height: "auto"
                 min_height: 14
                 shrink: 0
-              style:
-                background: "transparent"
-                foreground: "muted"
-                text_role: "micro"
               visible_when: "(settings.available ?? true) == false"
             -
               kind: "container"
               children:
                 -
-                  kind: "slider"
-                  id: "brightness"
-                  label: "Bright"
-                  unit: "%"
-                  size: "small"
-                  variant: "tonal"
-                  min: 5
-                  max: 100
-                  step: 5
-                  bind: "range_brightness"
-                  bindings:
-                    value: >-
-                      (screen.preview_brightness ?? false) ?
-                      screen.range_brightness : (settings.display.brightness ??
-                      80)
-                  events:
-                    change:
-                      -
-                        kind: "set_state"
-                        scope: "screen"
-                        key: "preview_brightness"
-                        value: true
-                    commit:
-                      -
-                        kind: "set_setting"
-                        key: "display.brightness"
-                        value_expr: "screen.range_brightness"
-                      -
-                        kind: "set_state"
-                        scope: "screen"
-                        key: "preview_brightness"
-                        value: false
+                  kind: "text"
+                  id: "pi_brightness_notice"
+                  text: "Display brightness unavailable"
+                  bindings: {text: 'live.pi_brightness ?? "Display brightness unavailable"'}
+                  visible_when: "capabilities.target_pi ?? false"
+                  layout: {height: auto, shrink: 0}
+                  wrap: "word"
+                -
+                  kind: "container"
+                  id: "brightness_row"
                   layout:
+                    direction: "row"
+                    align: "stretch"
+                    gap: 4
                     grow: 1
                     height: 40
+                    shrink: 0
+                  children:
+                    -
+                      kind: "slider"
+                      id: "brightness"
+                      label: "Bright"
+                      unit: "%"
+                      size: "small"
+                      variant: "tonal"
+                      min: 5
+                      max: 100
+                      step: 5
+                      bind: "range_brightness"
+                      bindings:
+                        value: >-
+                          (screen.preview_brightness ?? false) ?
+                          screen.range_brightness : (settings.display.brightness
+                          ?? 80)
+                      events:
+                        change:
+                          -
+                            kind: "set_state"
+                            scope: "screen"
+                            key: "preview_brightness"
+                            value: true
+                        commit:
+                          -
+                            kind: "set_setting"
+                            key: "display.brightness"
+                            value_expr: "screen.range_brightness"
+                          -
+                            kind: "set_state"
+                            scope: "screen"
+                            key: "preview_brightness"
+                            value: false
+                      show_value: false
+                      layout:
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                    -
+                      kind: "text"
+                      id: "brightness_reading"
+                      text: "%"
+                      bindings:
+                        text: >-
+                          unit(((screen.preview_brightness ?? false) ?
+                          screen.range_brightness : (settings.display.brightness
+                          ?? 80)),"%",0)
+                      text_align: "center"
+                      wrap: "none"
+                      max_lines: 1
+                      layout:
+                        width:
+                          percent: 23
+                        min_width: 56
+                        max_width: 168
+                        shrink: 0
+                      style:
+                        background: "raised"
+                        foreground: "foreground"
+                        text_role: "mono"
+                        radius: 8
+                        border_color: "border"
+                        border_width: 1
               layout:
                 direction: "row"
                 gap: 4
@@ -1464,9 +1995,7 @@ variants:
                     border_width: 1
                     radius: 8
                     text_role: "tiny_button"
-                  a11y:
-                    label: "Timeout s;0=off"
-                    description: "Screen timeout seconds, zero means never"
+                  a11y: {label: "Screen timeout seconds, zero means never"}
                   events:
                     change:
                       -
@@ -1497,11 +2026,20 @@ variants:
               bindings:
                 text: >-
                   (settings.display.timeout_s ?? 0) == 0 ? "Screen stays on" :
+                  (capabilities.target_pi ?? false) ? ((live.pi_timeout_inhibited ?? false) ?
+                  "Timeout paused" : concat("Blank after ", text(settings.display.timeout_s), " s")) :
                   (settings.display.timeout_s ?? 0) < 60 ? concat("Off after ",
                   text((settings.display.timeout_s ?? 0)), " s") : concat("Off
                   after ", text(floor((settings.display.timeout_s ?? 0) / 60)),
                   " min ", text(mod((settings.display.timeout_s ?? 0), 60)), "
                   s")
+            - id: pi_display_orientation
+              kind: button
+              text: Display orientation
+              visible_when: 'capabilities.target_pi ?? false'
+              layout: {height: 40, shrink: 0}
+              style: {text_role: button, background: raised, foreground: foreground, radius: 8}
+              events: {activate: [{kind: navigate, target: shared/device-v1/responsive/pi-orientation.yaml, mode: push}]}
             -
               kind: "switch"
               id: "reduce_display_motion"
@@ -1534,6 +2072,43 @@ variants:
                     key: "sound.enabled"
                     value:
                       expr: "!(settings.sound.enabled ?? true)"
+            - kind: button
+              id: pi_audio_output
+              text: Sound output
+              visible_when: "capabilities.target_pi ?? false"
+              layout: {height: 48, shrink: 0}
+              style: {background: raised, foreground: foreground, radius: 8}
+              events: {activate: [{kind: navigate, target: shared/device-v1/responsive/pi-audio.yaml, mode: push}]}
+            -
+              kind: "container"
+              id: "pi_sound_volume_group"
+              visible_when: "capabilities.target_pi ?? false"
+              layout: {direction: "column", gap: 8, shrink: 0}
+              style: {background: "transparent"}
+              children:
+                -
+                  kind: "text"
+                  id: "pi_sound_volume_label"
+                  text: "Sound volume (%)"
+                  layout: {height: "auto", min_height: 26, shrink: 0}
+                  style: {background: "transparent", foreground: "muted", text_role: "body"}
+                -
+                  kind: "number_input"
+                  id: "pi_sound_volume"
+                  bindings:
+                    value: "settings.sound.volume_percent ?? 100"
+                  min: 0
+                  max: 100
+                  step: 5
+                  layout: {height: 52, shrink: 0}
+                  style: {background: "raised", foreground: "foreground", border_color: "border", border_width: 1, radius: 8, text_role: "section"}
+                  a11y: {label: "Sound volume percent"}
+                  events:
+                    change:
+                      -
+                        kind: "set_setting"
+                        key: "sound.volume_percent"
+                        value_expr: "screen.draft_pi_sound_volume"
           layout:
             direction: "column"
             grow: 1
@@ -1631,57 +2206,102 @@ variants:
           kind: "container"
           children:
             -
-              kind: "text"
+              kind: alert
+              tone: warning
+              size: small
+              closable: false
               id: "display_card_note"
               text: "Settings storage unavailable. Changes last until restart."
               layout:
                 height: "auto"
                 min_height: 14
                 shrink: 0
-              style:
-                background: "transparent"
-                foreground: "muted"
-                text_role: "micro"
               visible_when: "(settings.available ?? true) == false"
             -
               kind: "container"
               children:
                 -
-                  kind: "slider"
-                  id: "brightness"
-                  label: "Bright"
-                  unit: "%"
-                  size: "small"
-                  variant: "tonal"
-                  min: 5
-                  max: 100
-                  step: 5
-                  bind: "range_brightness"
-                  bindings:
-                    value: >-
-                      (screen.preview_brightness ?? false) ?
-                      screen.range_brightness : (settings.display.brightness ??
-                      80)
-                  events:
-                    change:
-                      -
-                        kind: "set_state"
-                        scope: "screen"
-                        key: "preview_brightness"
-                        value: true
-                    commit:
-                      -
-                        kind: "set_setting"
-                        key: "display.brightness"
-                        value_expr: "screen.range_brightness"
-                      -
-                        kind: "set_state"
-                        scope: "screen"
-                        key: "preview_brightness"
-                        value: false
+                  kind: "text"
+                  id: "pi_brightness_notice"
+                  text: "Display brightness unavailable"
+                  bindings: {text: 'live.pi_brightness ?? "Display brightness unavailable"'}
+                  visible_when: "capabilities.target_pi ?? false"
+                  layout: {height: auto, shrink: 0}
+                  wrap: "word"
+                -
+                  kind: "container"
+                  id: "brightness_row"
                   layout:
+                    direction: "row"
+                    align: "stretch"
+                    gap: 4
                     grow: 1
                     height: 40
+                    shrink: 0
+                  children:
+                    -
+                      kind: "slider"
+                      id: "brightness"
+                      label: "Bright"
+                      unit: "%"
+                      size: "small"
+                      variant: "tonal"
+                      min: 5
+                      max: 100
+                      step: 5
+                      bind: "range_brightness"
+                      bindings:
+                        value: >-
+                          (screen.preview_brightness ?? false) ?
+                          screen.range_brightness : (settings.display.brightness
+                          ?? 80)
+                      events:
+                        change:
+                          -
+                            kind: "set_state"
+                            scope: "screen"
+                            key: "preview_brightness"
+                            value: true
+                        commit:
+                          -
+                            kind: "set_setting"
+                            key: "display.brightness"
+                            value_expr: "screen.range_brightness"
+                          -
+                            kind: "set_state"
+                            scope: "screen"
+                            key: "preview_brightness"
+                            value: false
+                      show_value: false
+                      layout:
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                    -
+                      kind: "text"
+                      id: "brightness_reading"
+                      text: "%"
+                      bindings:
+                        text: >-
+                          unit(((screen.preview_brightness ?? false) ?
+                          screen.range_brightness : (settings.display.brightness
+                          ?? 80)),"%",0)
+                      text_align: "center"
+                      wrap: "none"
+                      max_lines: 1
+                      layout:
+                        width:
+                          percent: 23
+                        min_width: 56
+                        max_width: 168
+                        shrink: 0
+                      style:
+                        background: "raised"
+                        foreground: "foreground"
+                        text_role: "mono"
+                        radius: 8
+                        border_color: "border"
+                        border_width: 1
               layout:
                 direction: "row"
                 gap: 4
@@ -1728,9 +2348,7 @@ variants:
                     border_width: 1
                     radius: 8
                     text_role: "tiny_button"
-                  a11y:
-                    label: "Timeout s;0=off"
-                    description: "Screen timeout seconds, zero means never"
+                  a11y: {label: "Screen timeout seconds, zero means never"}
                   events:
                     change:
                       -
@@ -1761,11 +2379,20 @@ variants:
               bindings:
                 text: >-
                   (settings.display.timeout_s ?? 0) == 0 ? "Screen stays on" :
+                  (capabilities.target_pi ?? false) ? ((live.pi_timeout_inhibited ?? false) ?
+                  "Timeout paused" : concat("Blank after ", text(settings.display.timeout_s), " s")) :
                   (settings.display.timeout_s ?? 0) < 60 ? concat("Off after ",
                   text((settings.display.timeout_s ?? 0)), " s") : concat("Off
                   after ", text(floor((settings.display.timeout_s ?? 0) / 60)),
                   " min ", text(mod((settings.display.timeout_s ?? 0), 60)), "
                   s")
+            - id: pi_display_orientation
+              kind: button
+              text: Display orientation
+              visible_when: 'capabilities.target_pi ?? false'
+              layout: {height: 40, shrink: 0}
+              style: {text_role: button, background: raised, foreground: foreground, radius: 8}
+              events: {activate: [{kind: navigate, target: shared/device-v1/responsive/pi-orientation.yaml, mode: push}]}
             -
               kind: "switch"
               id: "reduce_display_motion"
@@ -1798,6 +2425,43 @@ variants:
                     key: "sound.enabled"
                     value:
                       expr: "!(settings.sound.enabled ?? true)"
+            - kind: button
+              id: pi_audio_output
+              text: Sound output
+              visible_when: "capabilities.target_pi ?? false"
+              layout: {height: 48, shrink: 0}
+              style: {background: raised, foreground: foreground, radius: 8}
+              events: {activate: [{kind: navigate, target: shared/device-v1/responsive/pi-audio.yaml, mode: push}]}
+            -
+              kind: "container"
+              id: "pi_sound_volume_group"
+              visible_when: "capabilities.target_pi ?? false"
+              layout: {direction: "column", gap: 8, shrink: 0}
+              style: {background: "transparent"}
+              children:
+                -
+                  kind: "text"
+                  id: "pi_sound_volume_label"
+                  text: "Sound volume (%)"
+                  layout: {height: "auto", min_height: 26, shrink: 0}
+                  style: {background: "transparent", foreground: "muted", text_role: "body"}
+                -
+                  kind: "number_input"
+                  id: "pi_sound_volume"
+                  bindings:
+                    value: "settings.sound.volume_percent ?? 100"
+                  min: 0
+                  max: 100
+                  step: 5
+                  layout: {height: 52, shrink: 0}
+                  style: {background: "raised", foreground: "foreground", border_color: "border", border_width: 1, radius: 8, text_role: "section"}
+                  a11y: {label: "Sound volume percent"}
+                  events:
+                    change:
+                      -
+                        kind: "set_setting"
+                        key: "sound.volume_percent"
+                        value_expr: "screen.draft_pi_sound_volume"
           layout:
             direction: "column"
             grow: 1
@@ -1894,17 +2558,16 @@ variants:
           kind: "container"
           children:
             -
-              kind: "text"
+              kind: alert
+              tone: warning
+              size: small
+              closable: false
               id: "display_card_note"
               text: "Settings storage unavailable. Changes last until restart."
               layout:
                 height: "auto"
                 min_height: 16
                 shrink: 0
-              style:
-                background: "transparent"
-                foreground: "muted"
-                text_role: "caption"
               visible_when: "(settings.available ?? true) == false"
             -
               kind: "container"
@@ -1913,38 +2576,87 @@ variants:
                   kind: "container"
                   children:
                     -
-                      kind: "slider"
-                      id: "brightness"
-                      label: "Bright"
-                      unit: "%"
-                      size: "small"
-                      variant: "tonal"
-                      min: 5
-                      max: 100
-                      step: 5
-                      bind: "range_brightness"
-                      bindings:
-                        value: >-
-                          (screen.preview_brightness ?? false) ?
-                          screen.range_brightness : (settings.display.brightness
-                          ?? 80)
-                      events:
-                        change:
-                          -
-                            kind: "set_state"
-                            scope: "screen"
-                            key: "preview_brightness"
-                            value: true
-                        commit:
-                          -
-                            kind: "set_setting"
-                            key: "display.brightness"
-                            value_expr: "screen.range_brightness"
-                          -
-                            kind: "set_state"
-                            scope: "screen"
-                            key: "preview_brightness"
-                            value: false
+                      kind: "text"
+                      id: "pi_brightness_notice"
+                      text: "Display brightness unavailable"
+                      bindings: {text: 'live.pi_brightness ?? "Display brightness unavailable"'}
+                      visible_when: "capabilities.target_pi ?? false"
+                      layout: {height: auto, shrink: 0}
+                      wrap: "word"
+                    -
+                      kind: "container"
+                      id: "brightness_row"
+                      layout:
+                        direction: "row"
+                        align: "stretch"
+                        gap: 4
+                        grow: 0
+                        height: 40
+                        shrink: 0
+                      children:
+                        -
+                          kind: "slider"
+                          id: "brightness"
+                          label: "Bright"
+                          unit: "%"
+                          size: "small"
+                          variant: "tonal"
+                          min: 5
+                          max: 100
+                          step: 5
+                          bind: "range_brightness"
+                          bindings:
+                            value: >-
+                              (screen.preview_brightness ?? false) ?
+                              screen.range_brightness :
+                              (settings.display.brightness ?? 80)
+                          events:
+                            change:
+                              -
+                                kind: "set_state"
+                                scope: "screen"
+                                key: "preview_brightness"
+                                value: true
+                            commit:
+                              -
+                                kind: "set_setting"
+                                key: "display.brightness"
+                                value_expr: "screen.range_brightness"
+                              -
+                                kind: "set_state"
+                                scope: "screen"
+                                key: "preview_brightness"
+                                value: false
+                          show_value: false
+                          layout:
+                            grow: 1
+                            basis: 0
+                            min_width: 0
+                        -
+                          kind: "text"
+                          id: "brightness_reading"
+                          text: "%"
+                          bindings:
+                            text: >-
+                              unit(((screen.preview_brightness ?? false) ?
+                              screen.range_brightness :
+                              (settings.display.brightness ?? 80)),"%",0)
+                          text_align: "center"
+                          wrap: "none"
+                          max_lines: 1
+                          layout:
+                            width:
+                              percent: 23
+                            min_width: 56
+                            max_width: 168
+                            shrink: 0
+                          style:
+                            background: "raised"
+                            foreground: "foreground"
+                            text_role: "mono"
+                            radius: 8
+                            border_color: "border"
+                            border_width: 1
                   layout:
                     direction: "column"
                     gap: 2
@@ -1986,8 +2698,7 @@ variants:
                         border_width: 1
                         radius: 8
                         text_role: "label"
-                      a11y:
-                        label: "Screen timeout seconds, zero means never"
+                      a11y: {label: "Screen timeout seconds, zero means never"}
                       events:
                         change:
                           -
@@ -2026,26 +2737,24 @@ variants:
               bindings:
                 text: >-
                   (settings.display.timeout_s ?? 0) == 0 ? "Screen stays on" :
+                  (capabilities.target_pi ?? false) ? ((live.pi_timeout_inhibited ?? false) ?
+                  "Timeout paused" : concat("Blank after ", text(settings.display.timeout_s), " s")) :
                   (settings.display.timeout_s ?? 0) < 60 ? concat("Off after ",
                   text((settings.display.timeout_s ?? 0)), " s") : concat("Off
                   after ", text(floor((settings.display.timeout_s ?? 0) / 60)),
                   " min ", text(mod((settings.display.timeout_s ?? 0), 60)), "
                   s")
-            -
-              kind: "text"
-              id: "display_motion_name"
-              text: "Motion"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "caption"
-                foreground: "muted"
-                background: "transparent"
+            - id: pi_display_orientation
+              kind: button
+              text: Display orientation
+              visible_when: 'capabilities.target_pi ?? false'
+              layout: {height: 40, shrink: 0}
+              style: {text_role: button, background: raised, foreground: foreground, radius: 8}
+              events: {activate: [{kind: navigate, target: shared/device-v1/responsive/pi-orientation.yaml, mode: push}]}
             -
               kind: "switch"
               id: "reduce_display_motion"
-              label: "Reduced"
+              label: "Reduced motion"
               bindings:
                 value: "settings.display.reduced_motion ?? false"
               layout:
@@ -2074,6 +2783,43 @@ variants:
                     key: "sound.enabled"
                     value:
                       expr: "!(settings.sound.enabled ?? true)"
+            - kind: button
+              id: pi_audio_output
+              text: Sound output
+              visible_when: "capabilities.target_pi ?? false"
+              layout: {height: 48, shrink: 0}
+              style: {background: raised, foreground: foreground, radius: 8}
+              events: {activate: [{kind: navigate, target: shared/device-v1/responsive/pi-audio.yaml, mode: push}]}
+            -
+              kind: "container"
+              id: "pi_sound_volume_group"
+              visible_when: "capabilities.target_pi ?? false"
+              layout: {direction: "column", gap: 8, shrink: 0}
+              style: {background: "transparent"}
+              children:
+                -
+                  kind: "text"
+                  id: "pi_sound_volume_label"
+                  text: "Sound volume (%)"
+                  layout: {height: "auto", min_height: 26, shrink: 0}
+                  style: {background: "transparent", foreground: "muted", text_role: "body"}
+                -
+                  kind: "number_input"
+                  id: "pi_sound_volume"
+                  bindings:
+                    value: "settings.sound.volume_percent ?? 100"
+                  min: 0
+                  max: 100
+                  step: 5
+                  layout: {height: 52, shrink: 0}
+                  style: {background: "raised", foreground: "foreground", border_color: "border", border_width: 1, radius: 8, text_role: "section"}
+                  a11y: {label: "Sound volume percent"}
+                  events:
+                    change:
+                      -
+                        kind: "set_setting"
+                        key: "sound.volume_percent"
+                        value_expr: "screen.draft_pi_sound_volume"
           layout:
             direction: "column"
             grow: 1
@@ -2176,17 +2922,16 @@ variants:
               kind: "container"
               children:
                 -
-                  kind: "text"
+                  kind: alert
+                  tone: warning
+                  size: small
+                  closable: false
                   id: "display_card_note"
                   text: "Settings storage unavailable. Changes last until restart."
                   layout:
                     height: "auto"
                     min_height: 14
                     shrink: 0
-                  style:
-                    background: "transparent"
-                    foreground: "muted"
-                    text_role: "micro"
                   visible_when: "(settings.available ?? true) == false"
                 -
                   kind: "container"
@@ -2195,38 +2940,87 @@ variants:
                       kind: "container"
                       children:
                         -
-                          kind: "slider"
-                          id: "brightness"
-                          label: "Bright"
-                          unit: "%"
-                          size: "small"
-                          variant: "tonal"
-                          min: 5
-                          max: 100
-                          step: 5
-                          bind: "range_brightness"
-                          bindings:
-                            value: >-
-                              (screen.preview_brightness ?? false) ?
-                              screen.range_brightness :
-                              (settings.display.brightness ?? 80)
-                          events:
-                            change:
-                              -
-                                kind: "set_state"
-                                scope: "screen"
-                                key: "preview_brightness"
-                                value: true
-                            commit:
-                              -
-                                kind: "set_setting"
-                                key: "display.brightness"
-                                value_expr: "screen.range_brightness"
-                              -
-                                kind: "set_state"
-                                scope: "screen"
-                                key: "preview_brightness"
-                                value: false
+                          kind: "text"
+                          id: "pi_brightness_notice"
+                          text: "Display brightness unavailable"
+                          bindings: {text: 'live.pi_brightness ?? "Display brightness unavailable"'}
+                          visible_when: "capabilities.target_pi ?? false"
+                          layout: {height: auto, shrink: 0}
+                          wrap: "word"
+                        -
+                          kind: "container"
+                          id: "brightness_row"
+                          layout:
+                            direction: "row"
+                            align: "stretch"
+                            gap: 4
+                            grow: 0
+                            height: 40
+                            shrink: 0
+                          children:
+                            -
+                              kind: "slider"
+                              id: "brightness"
+                              label: "Bright"
+                              unit: "%"
+                              size: "small"
+                              variant: "tonal"
+                              min: 5
+                              max: 100
+                              step: 5
+                              bind: "range_brightness"
+                              bindings:
+                                value: >-
+                                  (screen.preview_brightness ?? false) ?
+                                  screen.range_brightness :
+                                  (settings.display.brightness ?? 80)
+                              events:
+                                change:
+                                  -
+                                    kind: "set_state"
+                                    scope: "screen"
+                                    key: "preview_brightness"
+                                    value: true
+                                commit:
+                                  -
+                                    kind: "set_setting"
+                                    key: "display.brightness"
+                                    value_expr: "screen.range_brightness"
+                                  -
+                                    kind: "set_state"
+                                    scope: "screen"
+                                    key: "preview_brightness"
+                                    value: false
+                              show_value: false
+                              layout:
+                                grow: 1
+                                basis: 0
+                                min_width: 0
+                            -
+                              kind: "text"
+                              id: "brightness_reading"
+                              text: "%"
+                              bindings:
+                                text: >-
+                                  unit(((screen.preview_brightness ?? false) ?
+                                  screen.range_brightness :
+                                  (settings.display.brightness ?? 80)),"%",0)
+                              text_align: "center"
+                              wrap: "none"
+                              max_lines: 1
+                              layout:
+                                width:
+                                  percent: 23
+                                min_width: 56
+                                max_width: 168
+                                shrink: 0
+                              style:
+                                background: "raised"
+                                foreground: "foreground"
+                                text_role: "mono"
+                                radius: 8
+                                border_color: "border"
+                                border_width: 1
                       layout:
                         direction: "column"
                         gap: 2
@@ -2269,9 +3063,7 @@ variants:
                             border_width: 1
                             radius: 8
                             text_role: "tiny_button"
-                          a11y:
-                            label: "Timeout s;0=off"
-                            description: "Screen timeout seconds, zero means never"
+                          a11y: {label: "Screen timeout seconds, zero means never"}
                           events:
                             change:
                               -
@@ -2310,11 +3102,20 @@ variants:
                   bindings:
                     text: >-
                       (settings.display.timeout_s ?? 0) == 0 ? "Screen stays on"
+                      : (capabilities.target_pi ?? false) ? ((live.pi_timeout_inhibited ?? false) ?
+                      "Timeout paused" : concat("Blank after ", text(settings.display.timeout_s), " s"))
                       : (settings.display.timeout_s ?? 0) < 60 ? concat("Off
                       after ", text((settings.display.timeout_s ?? 0)), " s") :
                       concat("Off after ",
                       text(floor((settings.display.timeout_s ?? 0) / 60)), " min
                       ", text(mod((settings.display.timeout_s ?? 0), 60)), " s")
+                - id: pi_display_orientation
+                  kind: button
+                  text: Display orientation
+                  visible_when: 'capabilities.target_pi ?? false'
+                  layout: {height: 40, shrink: 0}
+                  style: {text_role: button, background: raised, foreground: foreground, radius: 8}
+                  events: {activate: [{kind: navigate, target: shared/device-v1/responsive/pi-orientation.yaml, mode: push}]}
                 -
                   kind: "switch"
                   id: "reduce_display_motion"
@@ -2347,6 +3148,43 @@ variants:
                         key: "sound.enabled"
                         value:
                           expr: "!(settings.sound.enabled ?? true)"
+                - kind: button
+                  id: pi_audio_output
+                  text: Sound output
+                  visible_when: "capabilities.target_pi ?? false"
+                  layout: {height: 48, shrink: 0}
+                  style: {background: raised, foreground: foreground, radius: 8}
+                  events: {activate: [{kind: navigate, target: shared/device-v1/responsive/pi-audio.yaml, mode: push}]}
+                -
+                  kind: "container"
+                  id: "pi_sound_volume_group"
+                  visible_when: "capabilities.target_pi ?? false"
+                  layout: {direction: "column", gap: 8, shrink: 0}
+                  style: {background: "transparent"}
+                  children:
+                    -
+                      kind: "text"
+                      id: "pi_sound_volume_label"
+                      text: "Sound volume (%)"
+                      layout: {height: "auto", min_height: 26, shrink: 0}
+                      style: {background: "transparent", foreground: "muted", text_role: "body"}
+                    -
+                      kind: "number_input"
+                      id: "pi_sound_volume"
+                      bindings:
+                        value: "settings.sound.volume_percent ?? 100"
+                      min: 0
+                      max: 100
+                      step: 5
+                      layout: {height: 52, shrink: 0}
+                      style: {background: "raised", foreground: "foreground", border_color: "border", border_width: 1, radius: 8, text_role: "section"}
+                      a11y: {label: "Sound volume percent"}
+                      events:
+                        change:
+                          -
+                            kind: "set_setting"
+                            key: "sound.volume_percent"
+                            value_expr: "screen.draft_pi_sound_volume"
               layout:
                 direction: "column"
                 grow: 1

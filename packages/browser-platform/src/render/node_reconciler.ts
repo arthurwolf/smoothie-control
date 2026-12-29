@@ -2,7 +2,10 @@ import type { RenderNode } from '@smoothie-control/contracts';
 export interface NodeResource {
  readonly kind:RenderNode['kind'];readonly element:HTMLElement;
  current?:RenderNode;
- signature?:string;
+ seen?:number;
+ painted_ratio?:number;
+ painted_scope?:string;
+ painted_asset_version?:number;
  hint_url?:string;
  generation:number;draw_generation:number;release_draw_assets:()=>void;
  asset_key?:string;image?:HTMLElement;release_assets:()=>void;
@@ -10,6 +13,9 @@ export interface NodeResource {
 /** Stable ID/kind reconciliation releases replaced resources before detaching elements. */
 export class NodeReconciler {
  readonly nodes=new Map<string,NodeResource>();
+ // Only decoration layers need a second pass after the controls are painted.
+ readonly decorations=new Map<string,RenderNode>();
+ private pass=0;
  constructor(private readonly document:Document,private readonly report:(error:unknown)=>void=()=>undefined){}
  private retire(resource:NodeResource):void{
   resource.generation++;resource.draw_generation++;
@@ -18,8 +24,19 @@ export class NodeReconciler {
   }
  }
  reconcile(frame_nodes:readonly RenderNode[],surface:HTMLElement):void{
-  const live=new Set(frame_nodes.map(node=>node.id));
-  for(const [id,resource]of this.nodes){if(live.has(id))continue;this.nodes.delete(id);this.retire(resource);}
+  // Count each surviving resource once. Avoid a temporary id array and Set
+  // and skip the cleanup walk entirely for ordinary focus updates.
+  this.decorations.clear();
+  const pass=++this.pass;
+  let retained=0;
+  for(const node of frame_nodes){
+   if(node.decoration)this.decorations.set(node.id,node);
+   const resource=this.nodes.get(node.id);
+   if(resource&&resource.seen!==pass){resource.seen=pass;++retained;}
+  }
+  if(retained!==this.nodes.size){
+   for(const [id,resource]of this.nodes){if(resource.seen===pass)continue;this.nodes.delete(id);this.retire(resource);}
+  }
   for(const [index,node]of frame_nodes.entries()){
    let resource=this.nodes.get(node.id);
    if(resource?.kind!==node.kind){
@@ -43,5 +60,5 @@ export class NodeReconciler {
   if(tag==='input')(element as HTMLInputElement).type=node.kind==='number_input'?'number':node.secret?'password':'text';
   return {kind:node.kind,element,generation:0,draw_generation:0,release_draw_assets:()=>undefined,release_assets:()=>undefined};
  }
- dispose():void{const resources=[...this.nodes.values()];this.nodes.clear();for(const resource of resources)this.retire(resource);}
+ dispose():void{const resources=[...this.nodes.values()];this.nodes.clear();this.decorations.clear();for(const resource of resources)this.retire(resource);}
 }

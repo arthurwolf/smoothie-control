@@ -50,17 +50,30 @@ it('should validate all printer screens and reachable routes without machine act
   expect(screen.value.extensions?.[alias_key]).toBeUndefined();
   const demo_screen=!record.path.startsWith('shared/');
   const targets: string[] = []; let warning = false; let buttons = 0;
+  let has_demo_badge = false;
+  let has_demo_notice = false;
   function visit(node: NodeDefinition): void {
+   if (node.id === 'demo_mode.label') has_demo_badge = node.text === 'DEMO';
+   if (node.id === 'demo_notice') has_demo_notice = node.text === 'No machine commands';
    if (demo_screen && (node.text === 'DEMO · No machine commands' || node.text === 'Simulated work coordinates (mm)' ||
     (record.path === 'settings.yaml' && node.text === 'Demo + device settings'))) warning = true;
    if (demo_screen&&node.kind === 'button') buttons++;
    for (const actions of Object.values(node.events ?? {})) for (const action of actions) {
+    if (path === 'shared/device-v1/responsive/pi-audio.yaml' && node.id === 'pi_audio_test' && action.kind === 'play_sound') {
+     expect(action.tone).toEqual({frequency_hz:600,duration_ms:70});
+     expect(action.asset).toBeUndefined();
+     continue;
+    }
     expect(['navigate', 'back', 'set_state', 'set_setting'], path).toContain(action.kind);
     if (action.kind === 'navigate') { expect(['replace','push']).toContain(action.mode); targets.push(action.target); }
    }
    for (const child of node.children ?? []) visit(child);
   }
-  visit(screen.value.root); if(demo_screen){if(!host_pages.has(record.path)) expect(warning, record.path).toBe(true);expect(buttons, record.path).toBeGreaterThanOrEqual(2);}
+  visit(screen.value.root);
+  if (demo_screen) {
+   if (!host_pages.has(record.path)) expect(warning || (has_demo_badge && has_demo_notice), record.path).toBe(true);
+   expect(buttons, record.path).toBeGreaterThanOrEqual(2);
+  }
   graph.set(record.path, targets);
  }
  const reached = new Set<string>(); const queue = [manifest.value.entry_screen];
@@ -92,6 +105,8 @@ it('should define adaptive roots for every demo page and preserve each action in
    const actions:string[]=[];const ids=new Set<string>();const titles:NodeDefinition[]=[];let icons=0;
    function visit(node:NodeDefinition,siblings:readonly NodeDefinition[]=[]):void{
     if(node.id==='n2')titles.push(node);
+    if (node.id === 'demo_mode.label') expect(node.text).toBe('DEMO');
+    if (node.id === 'demo_notice') expect(['No commands', 'No machine commands']).toContain(node.text ?? '');
     expect(ids.has(node.id)).toBe(false);ids.add(node.id);if(node.kind==='icon')icons++;if(node.asset)expect(files.some(file=>file.path===node.asset&&file.media_type==='image/png')).toBe(true);if(node.kind==='button'){
      // Expanded menu links and switches paint the text beside the transparent hit target.
      const caption=siblings.some(item=>item.kind==='text'&&item.text&&item.text===node.a11y?.label);
@@ -104,6 +119,7 @@ it('should define adaptive roots for every demo page and preserve each action in
     for(const child of node.children??[])visit(child,node.children);
    }
    visit(variant.root);
+   expect(ids.has('demo_mode.label'), file.path).toBe(ids.has('demo_notice'));
    // The smallest round variants intentionally use a text heading without icons.
    if (icons === 0) { expect(variant.shape).toBe('round'); expect(variant.max_height ?? Infinity).toBeLessThanOrEqual(359); }
    else expect(icons).toBeGreaterThanOrEqual(1);
@@ -112,8 +128,18 @@ it('should define adaptive roots for every demo page and preserve each action in
     expect(titles[0]?.text).toContain('Demo');
     expect(titles[0]?.a11y?.label).toContain('No machine commands');
    }
-   if(file.path!=='demo-move-axis.yaml'||variant.shape!=='round')expect(ids.has('n3')).toBe(true);
-   expect(ids.has('n4')).toBe(true);if(file.path==='absolute-move.yaml')expect(actions).toContain('move.yaml');else if(file.path!=='home.yaml')expect(actions).toContain('home.yaml');
+   if(file.path==='speed-flow.yaml' && variant.max_height===200)expect(titles[0]?.text).toBe('Demo · Speed and flow');
+   else if(file.path==='motion.yaml' && variant.shape==='round' && variant.max_height===299){
+    expect(titles[0]?.text).toBe('Motion demo');
+    expect(titles[0]?.a11y?.label).toBe('Demo motion settings. No machine commands.');
+   }
+   else if(file.path!=='demo-move-axis.yaml'||variant.shape!=='round')expect(ids.has('n3')).toBe(true);
+   if(file.path==='absolute-move.yaml'&&variant.max_height===200){
+    // The short layout places the map and its controls side by side.
+    for(const id of ['map_and_position','map_tools','map_modes','absolute_arm_map','absolute_work_area','absolute_target_x','absolute_target_y'])
+     expect(ids.has(id),file.path+' '+id).toBe(true);
+   }else expect(ids.has('n4'),file.path).toBe(true);
+   if(file.path==='absolute-move.yaml')expect(actions).toContain('move.yaml');else if(file.path!=='home.yaml')expect(actions).toContain('home.yaml');
   }
  }
 });

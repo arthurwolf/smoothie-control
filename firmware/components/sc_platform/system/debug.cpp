@@ -35,10 +35,17 @@ struct RemoteSlot {
     std::mutex gate;                 // serialises callers
     std::mutex m;                    // guards the fields below
     std::condition_variable cv;
-    enum class State {idle,queued,running,done} state=State::idle;
-    std::string line,reply;
+    // A speculative load lets an idle scheduler skip the lock. Transitions
+    // and access to the borrowed callback are still serialized by m.
+    enum class State {idle,queued,running,done,cancelled,failed};
+    std::atomic<State> state{State::idle};
+    bool accepting=false;
+    std::function<void(DebugProtocol&)> work;
 };
 RemoteSlot remote;
+#if CONFIG_SC_WEB_CONSOLE
+std::function<bool(http_file::Download&)> download_provider;
+#endif
 // True while a debug_remote_command (web console) line runs, so storage writes record origin web.
 std::atomic<bool> remote_running{false};
 struct Session {
@@ -72,6 +79,10 @@ struct Session {
 #if CONFIG_SC_BOARD_WS_349_BAR
     bool poll_recorded=false,receive_recorded=false,transmit_recorded=false;
 #endif
+    // A single transport read can span multiple lines. Only one line may
+    // execute per turn, so retain its suffix until the reply has drained.
+    uint8_t received[64]{};
+    size_t cursor=0,available=0;
     std::string request,response;size_t sent=0;
     uint64_t partial_at=0,flush_at=0,flush_revision=0,reboot_at=0;
     unsigned reboot=0;
@@ -95,8 +106,8 @@ StatusProviders status_providers;
 std::function<std::string()> button_status_provider;
 std::function<std::string(const std::vector<std::string>&)> console_extension;
 #if CONFIG_SC_USB_COMPOSITE
-int serial_read(uint8_t* bytes,size_t count){return usb_device_read(bytes,count);}
-int serial_write(const void* bytes,size_t count){return usb_device_write(static_cast<const uint8_t*>(bytes),count);}
+int serial_read(uint8_t* bytes,size_t count){return usb_device_read(bytes,count,session->output_epoch);}
+int serial_write(const void* bytes,size_t count){return usb_device_write(static_cast<const uint8_t*>(bytes),count,session->output_epoch);}
 #elif CONFIG_SC_DEBUG_UART
 constexpr uart_port_t debug_uart=UART_NUM_1;
 #if CONFIG_SC_BOARD_EMULATED
@@ -111,6 +122,30 @@ int serial_write(const void* bytes,size_t count){return uart_tx_chars(debug_uart
 int serial_read(uint8_t* bytes,size_t count){return usb_serial_jtag_read_bytes(bytes,count,0);}
 int serial_write(const void* bytes,size_t count){return usb_serial_jtag_write_bytes(bytes,count,0);}
 #endif
+bool next_byte(Session& s, uint8_t& byte) {
+    if (!s.available) {
+        const int count = serial_read(s.received, sizeof s.received);
+        if (count <= 0) return false;
+        s.cursor = 0;
+        s.available = size_t(count);
+    }
+    byte = s.received[s.cursor++];
+    --s.available;
+    return true;
+}
+
+void send_response(Session& s) {
+    const int n = serial_write(s.response.data() + s.sent, s.response.size() - s.sent);
+    if (n <= 0) return;
+#if CONFIG_SC_BOARD_WS_349_BAR
+    if (!s.transmit_recorded) {
+        s.transmit_recorded = true;
+        boot_trace_error("usb_debug_transmitted");
+    }
+#endif
+    s.sent += std::min<size_t>(size_t(n), s.response.size() - s.sent);
+}
+
 InputEvent event_from(const DebugInput& d){
     InputEvent e;e.source=InputEvent::Source::platform;e.timestamp=uint64_t(esp_timer_get_time())/1000;
     using K=InputEvent::Kind;
@@ -218,6 +253,9 @@ void debug_start(unsigned width,unsigned height,std::function<bool(InputEvent)> 
     candidate->protocol.trace_available(false);
 #endif
     candidate->protocol.clock=[] {return uint64_t(esp_timer_get_time());};
+#if CONFIG_SC_DEBUG_USB || CONFIG_SC_USB_COMPOSITE
+    candidate->protocol.folder_base64 = true;
+#endif
     candidate->protocol.extension=[](const std::vector<std::string>& args){return console_extension?console_extension(args):std::string();};
     candidate->protocol.buttons=[] {return button_status_provider?button_status_provider():std::string();};
 #if !CONFIG_SC_USB_COMPOSITE
@@ -326,8 +364,20 @@ void debug_start(unsigned width,unsigned height,std::function<bool(InputEvent)> 
     if(usb_serial_jtag_driver_install(&config)!=ESP_OK){boot_trace_error("usb_serial_jtag_install_failed");ESP_LOGE("sc_debug","USB debug driver unavailable");return;}
 #endif
     session=std::move(candidate);
+    std::lock_guard<std::mutex> lock(remote.m);
+    remote.accepting=true;
 }
-void debug_stop(){if(session){
+void debug_stop(){
+    {
+        std::lock_guard<std::mutex> lock(remote.m);
+        remote.accepting=false;
+        if(remote.state==RemoteSlot::State::queued){
+            remote.work={};
+            remote.state=RemoteSlot::State::cancelled;
+            remote.cv.notify_one();
+        }
+    }
+    if(session){
 #if CONFIG_SC_USB_COMPOSITE
     usb_device_stop();
 #elif CONFIG_SC_DEBUG_UART
@@ -335,20 +385,64 @@ void debug_stop(){if(session){
 #else
     usb_serial_jtag_driver_uninstall();
 #endif
-    session.reset();}console_extension={};}
-bool debug_remote_command(const std::string& line,std::string& reply,unsigned timeout_ms){
+    session.reset();}
+    console_extension={};
+#if CONFIG_SC_WEB_CONSOLE
+    download_provider={};
+#endif
+}
+
+namespace {
+// The caller owns the buffers. Withdrawing work is safe only while queued.
+// Once the scheduler starts, it must finish before the caller can return.
+using RemoteState=RemoteSlot::State;
+RemoteState submit_remote(std::function<void(DebugProtocol&)> work, unsigned timeout_ms) {
     std::lock_guard<std::mutex> caller(remote.gate);
     std::unique_lock<std::mutex> lock(remote.m);
-    remote.line=line;remote.reply.clear();remote.state=RemoteSlot::State::queued;
-    const bool answered=remote.cv.wait_for(lock,std::chrono::milliseconds(timeout_ms),[]{return remote.state==RemoteSlot::State::done;});
-    if(!answered){
-        // Withdraw a command the scheduler never took; one already running is allowed to finish.
-        if(remote.state==RemoteSlot::State::queued){remote.state=RemoteSlot::State::idle;return false;}
-        remote.cv.wait(lock,[]{return remote.state==RemoteSlot::State::done;});
+    if (!remote.accepting) return RemoteState::cancelled;
+    remote.work=std::move(work);
+    remote.state=RemoteSlot::State::queued;
+    auto done=[] {
+        const auto state=remote.state.load();
+        return state==RemoteState::done || state==RemoteState::cancelled || state==RemoteState::failed;
+    };
+    if (!remote.cv.wait_for(lock,std::chrono::milliseconds(timeout_ms),done)) {
+        if (remote.state==RemoteSlot::State::queued) {
+            remote.work={};
+            remote.state=RemoteSlot::State::idle;
+            return RemoteState::cancelled;
+        }
+        remote.cv.wait(lock,done);
     }
-    reply=std::move(remote.reply);remote.state=RemoteSlot::State::idle;
-    return true;
+    return remote.state.exchange(RemoteState::idle);
 }
+}
+
+bool debug_remote_command(const std::string& line,std::string& reply,unsigned timeout_ms){
+    const auto state=submit_remote([&](DebugProtocol& protocol) {
+        reply=protocol.command("1 "+line,4096);
+        constexpr char head[]="SCDBG1 1 ";
+        if(reply.compare(0,sizeof(head)-1,head)==0)reply.erase(0,sizeof(head)-1);
+        while(!reply.empty()&&(reply.back()=='\n'||reply.back()=='\r'))reply.pop_back();
+    },timeout_ms);
+    // A failed command might already have acted. Never describe it as
+    // unaccepted or retry it as an ordinary queue timeout.
+    if(state==RemoteState::failed)reply="ERR uncertain";
+    return state!=RemoteState::cancelled;
+}
+
+#if CONFIG_SC_WEB_CONSOLE
+void debug_download_provider(std::function<bool(http_file::Download&)> provider) {
+    download_provider=std::move(provider);
+}
+bool debug_remote_download(http_file::Download& file,unsigned timeout_ms) {
+    bool served=false;
+    const auto completed=submit_remote([&](DebugProtocol&) {
+        served=download_provider && download_provider(file);
+    },timeout_ms);
+    return completed==RemoteState::done && served;
+}
+#endif
 bool debug_maintenance_mode(){return session&&session->maintenance;}
 bool debug_recovery_usable(bool sdk_valid_at_boot){
 #if CONFIG_SC_USB_COMPOSITE
@@ -402,6 +496,7 @@ void debug_poll(){
         if(s.reboot && (s.sent<s.response.size() || !usb_device_output_drained()))s.reboot=0;
         s.protocol.disable_input();s.request.clear();s.response.clear();s.sent=0;
         s.partial_at=0;s.discard=false;s.carriage_return=false;
+        s.cursor=s.available=0;
         s.output_epoch=output_epoch;
     }
     if(s.reboot&&uint64_t(esp_timer_get_time())>=s.reboot_at&&s.sent>=s.response.size()&&usb_device_output_drained()){
@@ -419,15 +514,15 @@ void debug_poll(){
 #else
     size_t pending_bytes=0;uart_get_buffered_data_len(debug_uart,&pending_bytes);
 #endif
-    if(pending_bytes>=384){
+    if(pending_bytes+s.available>=384){
 #else
-    if(usb_serial_jtag_get_read_bytes_available()>=384){
+    if(usb_serial_jtag_get_read_bytes_available()+s.available>=384){
 #endif
         s.protocol.disable_input();s.request.clear();s.discard=true;s.quarantine=true;s.carriage_return=false;
     }
     if(s.quarantine){
         uint8_t dropped=0;unsigned drain_budget=64;
-        while(drain_budget--&&serial_read(&dropped,1)==1){
+        while(drain_budget--&&next_byte(s,dropped)){
             if(dropped=='\n'){s.quarantine=false;s.discard=false;s.partial_at=0;break;}
         }
         return;
@@ -441,40 +536,39 @@ void debug_poll(){
     }
     // A slow/disconnected computer can stall only this response, never the UI.
     if(s.sent<s.response.size()){
-        const int n=serial_write(s.response.data()+s.sent,s.response.size()-s.sent);
-        if(n>0){
-#if CONFIG_SC_BOARD_WS_349_BAR
-            if(!s.transmit_recorded){s.transmit_recorded=true;boot_trace_error("usb_debug_transmitted");}
-#endif
-            s.sent+=std::min<size_t>(size_t(n),s.response.size()-s.sent);
-        }
+        send_response(s);
         return;
     }
     s.response.clear();s.sent=0;
-    if(s.request.empty()){
-        std::string line;bool took=false;
-        {std::lock_guard<std::mutex> lock(remote.m);if(remote.state==RemoteSlot::State::queued){line=std::move(remote.line);remote.state=RemoteSlot::State::running;took=true;}}
-        if(took){
+    if(s.request.empty() && remote.state.load(std::memory_order_relaxed)==RemoteState::queued){
+        std::function<void(DebugProtocol&)> work;
+        {
+            std::lock_guard<std::mutex> lock(remote.m);
+            if(remote.state==RemoteSlot::State::queued){
+                work=std::move(remote.work);
+                remote.state=RemoteSlot::State::running;
+            }
+        }
+        if(work){
             remote_running=true;
-            auto out=s.protocol.command("1 "+line,4096);
+            auto outcome=RemoteState::done;
+            try { work(s.protocol); }
+            catch (...) { outcome=RemoteState::failed; }
             remote_running=false;
-            constexpr char head[]="SCDBG1 1 ";
-            if(out.compare(0,sizeof(head)-1,head)==0)out.erase(0,sizeof(head)-1);
-            while(!out.empty()&&(out.back()=='\n'||out.back()=='\r'))out.pop_back();
-            {std::lock_guard<std::mutex> lock(remote.m);remote.reply=std::move(out);remote.state=RemoteSlot::State::done;}
-            remote.cv.notify_all();
+            work={};
+            {
+                std::lock_guard<std::mutex> lock(remote.m);
+                remote.state=outcome;
+            }
+            remote.cv.notify_one();
             return;
         }
     }
     uint8_t byte=0;
-#if CONFIG_SC_BOARD_EMULATED
-    // Consume one complete bounded frame when it is already queued. A slow
-    // emulated scheduler must not expire its tail between 64-byte slices.
+    // A complete maximum-size frame including STX and newline can be
+    // admitted in one turn. Stop immediately at the first line boundary.
     unsigned budget=258;
-#else
-    unsigned budget=64;
-#endif
-    while(budget--&&serial_read(&byte,1)==1){
+    while(budget--&&next_byte(s,byte)){
 #if CONFIG_SC_BOARD_WS_349_BAR
         if(!s.receive_recorded){s.receive_recorded=true;boot_trace_error("usb_debug_received");}
 #endif
@@ -482,9 +576,13 @@ void debug_poll(){
         if(byte=='\r'){if(s.carriage_return)s.discard=true;s.carriage_return=true;continue;}
         if(byte=='\n'){
             if(s.partial_at&&uint64_t(esp_timer_get_time())-s.partial_at>2000000)s.discard=true;
-            const auto line=!s.request.empty()&&(s.request[0]<'0'||s.request[0]>'9')?"1 "+s.request:s.request;
-            s.response=s.discard?"SCDBG1 0 ERR line_too_long\n":s.protocol.command(line);
-            s.request.clear();s.discard=false;s.partial_at=0;s.carriage_return=false;return;
+            if (s.discard) s.response="SCDBG1 0 ERR line_too_long\n";
+            else if (!s.request.empty() && (s.request.front()<'0' || s.request.front()>'9'))
+                s.response=s.protocol.command("1 "+s.request);
+            else s.response=s.protocol.command(s.request);
+            s.request.clear();s.discard=false;s.partial_at=0;s.carriage_return=false;
+            send_response(s);
+            return;
         }
         if(s.carriage_return){s.discard=true;s.request.clear();s.carriage_return=false;}
         if(!s.partial_at)s.partial_at=esp_timer_get_time();

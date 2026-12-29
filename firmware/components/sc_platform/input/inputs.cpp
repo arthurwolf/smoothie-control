@@ -111,17 +111,12 @@ static esp_err_t cst9217_read_report(i2c_master_dev_handle_t device, uint8_t *by
 // AXS15231B touch (Waveshare 3.49, vendor esp_lcd_axs15231b.c): one fixed 11-byte request, then an 8-byte report whose
 // byte 1 is the point count and bytes 2..5 hold point 1 (X and Y, 12 bit). The report is repacked into the CST816 layout
 // that poll() already decodes: byte 0 finger count, bytes 1..2 X, bytes 3..4 Y.
-static esp_err_t axs15231b_read_report(i2c_master_dev_handle_t device, uint8_t *bytes, int timeout_ms) {
+static esp_err_t axs15231b_read_report(i2c_master_dev_handle_t device, uint8_t (&report)[8], int timeout_ms) {
     static const uint8_t request[11] = {0xb5, 0xab, 0xa5, 0x5a, 0x00, 0x00, 0x00, 0x08, 0x00, 0x00, 0x00};
-    uint8_t report[8]{};
     auto error = i2c_master_transmit(device, request, sizeof(request), timeout_ms);
     if (error != ESP_OK)
         return error;
-    error = i2c_master_receive(device, report, sizeof(report), timeout_ms);
-    if (error != ESP_OK)
-        return error;
-    smoothie_control::platform::decode_axs15231b_report(report, bytes);
-    return ESP_OK;
+    return i2c_master_receive(device, report, sizeof(report), timeout_ms);
 }
 
 void Inputs::emit(InputEvent e) {
@@ -245,7 +240,7 @@ Status Inputs::initialize_touch() {
         ESP_LOGI("sc_input","GT911 product id %c%c%c%c",product[0],product[1],product[2],product[3]);
     } else if (p.touch_kind == TouchKind::axs15231b) {
         // A successful report read proves the AXS15231B answers at its address; INT and RST are not wired on this board.
-        uint8_t probe[5]{};
+        uint8_t probe[8]{};
         s=idf_status(axs15231b_read_report(touch_,probe,20),"AXS15231B report read");
         if(!s.ok()){
             ESP_LOGE("sc_input","%s (address 0x%02x acknowledgement: %s)",s.message.c_str(),p.touch_address,
@@ -607,6 +602,8 @@ void Inputs::cancel_touch() {
     e.kind = InputEvent::Kind::pointer_cancel;
     e.source = InputEvent::Source::touch;
     e.timestamp = now_ms();
+    if (board_.profile().touch_kind == TouchKind::axs15231b)
+        edges_.log().record('c', -1, false, uint32_t(e.timestamp), touch_error_count_);
     sink_(e);
 }
 void Inputs::set_session(uint32_t session) {
@@ -671,6 +668,7 @@ unsigned Inputs::poll(uint64_t at) {
         uint8_t reg = 2, bytes[10]{};
         const bool cst9217 = board_.profile().touch_kind == TouchKind::cst9217;
         const bool gt911 = board_.profile().touch_kind == TouchKind::gt911;
+        bool fresh = true;
         esp_err_t error;
         if (gt911) { // status 0x814e (bit 7 ready, low nibble point count), then point 1 at 0x814f: id, x lo/hi, y lo/hi
             const uint8_t status_register[2]={0x81,0x4e};
@@ -679,9 +677,17 @@ unsigned Inputs::poll(uint64_t at) {
                 const uint8_t clear[3]={0x81,0x4e,0};
                 i2c_master_transmit(touch_, clear, sizeof(clear), 10); // the controller holds the report until cleared
             }
-        } else if (board_.profile().touch_kind == TouchKind::axs15231b)
-            error = axs15231b_read_report(touch_, bytes, 10);
-        else
+        } else if (board_.profile().touch_kind == TouchKind::axs15231b) {
+            uint8_t report[8]{};
+            error = axs15231b_read_report(touch_, report, 10);
+            if (error == ESP_OK) {
+                fresh = decode_axs15231b_report(report, bytes, board_.profile().height, board_.profile().width);
+                if (pressed_ && (!fresh || bytes[0] != 1)) {
+                    const uint32_t header = (uint32_t(report[0]) << 10) | (uint32_t(report[1]) << 2) | (report[2] >> 6);
+                    edges_.log().record('r', -1, fresh, uint32_t(at), header);
+                }
+            }
+        } else
             error = cst9217 ? cst9217_read_report(touch_, bytes, 10, 10)
                             : i2c_master_transmit_receive(touch_, &reg, 1, bytes, 5, 10);
         if (cst9217 && error == ESP_OK && bytes[6] != 0xab) {
@@ -707,7 +713,7 @@ unsigned Inputs::poll(uint64_t at) {
             touch_read_failed_=true;
             touch_contact_=false;
             cancel_touch();
-        } else if (gt911 && !(bytes[0] & 0x80)) {
+        } else if (!fresh || (gt911 && !(bytes[0] & 0x80))) {
             // No new report since the last read: the previous contact state still holds.
         } else {
             if(touch_read_failed_)ESP_LOGI("sc_input","Touch reads recovered after %u failures",unsigned(touch_error_count_));
@@ -739,9 +745,8 @@ unsigned Inputs::poll(uint64_t at) {
                 // Vendor lvgl_port.c (portrait, Rotated off): the controller's X axis runs along the 640 px long edge and
                 // its Y axis along the 172 px short edge, so screen x = controller Y and screen y = 640 - controller X.
                 // Without this swap every touch fell outside the 172 px width and was cancelled.
-                const int controller_x = std::min<int>(raw_x, board_.profile().height - 1), controller_y = std::min<int>(raw_y, board_.profile().width - 1);
-                raw_x = controller_y;
-                raw_y = board_.profile().height - 1 - controller_x;
+                std::swap(raw_x, raw_y);
+                raw_y = board_.profile().height - 1 - raw_y;
             }
             const double x = calibration_.xx * raw_x + calibration_.xy * raw_y + calibration_.x0;
             const double y = calibration_.yx * raw_x + calibration_.yy * raw_y + calibration_.y0;
@@ -759,12 +764,18 @@ unsigned Inputs::poll(uint64_t at) {
                 e.x = last_x_;
                 e.y = last_y_;
                 pressed_ = false;
+                if (p.touch_kind == TouchKind::axs15231b)
+                    edges_.log().record('t', -1, false, uint32_t(at));
                 ESP_LOGI("sc_input","Touch release at %.0f,%.0f",e.x,e.y);
                 emit(e);
             } else if (touch_armed_ && fingers == 1 && inside && (!pressed_ || x != last_x_ || y != last_y_)) {
                 InputEvent e;
                 e.kind = pressed_ ? InputEvent::Kind::pointer_move : InputEvent::Kind::pointer_down;
                 e.source = InputEvent::Source::touch;
+                if (p.touch_kind == TouchKind::axs15231b) {
+                    const auto distance = pressed_ ? std::hypot(x - last_x_, y - last_y_) : 0.0;
+                    edges_.log().record(pressed_ ? 'm' : 't', -1, true, uint32_t(at), uint32_t(distance));
+                }
                 e.x = x;
                 e.y = y;
                 pressed_ = true;

@@ -1,17 +1,10 @@
 #include <sdkconfig.h>
 #include "sc_platform/audio.hpp"
+#include "sc_platform/audio_pcm.hpp"
 #include <esp_log.h>
 #include <cmath>
 #include <cstring>
 namespace smoothie_control::platform {
-namespace {
-uint16_t le16(const uint8_t *p) {
-    return uint16_t(p[0]) | (uint16_t(p[1]) << 8);
-}
-uint32_t le32(const uint8_t *p) {
-    return uint32_t(le16(p)) | (uint32_t(le16(p + 2)) << 16);
-}
-} // namespace
 void Audio::preferences(bool enabled, double volume) {
     muted_.store(!enabled);
     volume_.store(std::clamp(std::isfinite(volume) ? float(volume) : 0.0f, 0.0f, 1.0f));
@@ -144,79 +137,25 @@ Status Audio::play(RequestKey key, std::optional<AssetReference> asset, std::opt
         op,
         [this, op, asset = std::move(asset), tone, reader = std::move(reader), done] {
             Status s;
-            std::vector<int16_t> samples;
-            unsigned rate = 22050, channels = 1;
-            size_t frames = 0;
+            AudioPcm decoded;
             if (op->cancelled())
                 s = Status::failure("cancelled", "Sound cancelled before output");
             if (s.ok() && tone) {
-                if (!std::isfinite(tone->frequency_hz) || !std::isfinite(tone->duration_ms) ||
-                    tone->frequency_hz < 20 || tone->frequency_hz > 10000 || tone->duration_ms <= 0 ||
-                    tone->duration_ms > 3000)
-                    s = Status::failure("sound_request_invalid", "Tone frequency/duration bounds");
-                if (s.ok()) {
-                    frames = size_t(rate * tone->duration_ms / 1000);
-                    samples.resize(frames);
-                    for (size_t i = 0; i < frames; ++i) {
-                        const double envelope = std::min({1.0, double(i) / 100.0, double(frames - i) / 100.0});
-                        samples[i] =
-                            int16_t(std::sin(6.283185307179586 * tone->frequency_hz * i / rate) * 16000 * envelope);
-                    }
-                }
+                auto result = make_tone_pcm(*tone);
+                if (result.ok) decoded = std::move(result.value);
+                else s = Status::failure(result.error.code, result.error.message);
             }
             if (s.ok() && asset) {
                 FileInfo file;
                 s = reader(file, op.get());
-                Bytes bytes = std::move(file.document);
                 if (s.ok()) {
-                    if (bytes.size() < 44 || memcmp(bytes.data(), "RIFF", 4) || memcmp(bytes.data() + 8, "WAVE", 4) ||
-                        uint64_t(le32(bytes.data() + 4)) + 8 != bytes.size())
-                        s = Status::failure("audio_format_unsupported", "Only RIFF/WAVE PCM16 assets");
-                    size_t offset = 12, data_offset = 0, data_bytes = 0;
-                    bool format = false;
-                    while (s.ok() && offset + 8 <= bytes.size()) {
-                        const auto length = le32(bytes.data() + offset + 4);
-                        const auto next = uint64_t(offset) + 8 + length;
-                        if (next > bytes.size()) {
-                            s = Status::failure("audio_asset_invalid", "Truncated WAV chunk");
-                            break;
-                        }
-                        if (!memcmp(bytes.data() + offset, "fmt ", 4)) {
-                            if (format || length < 16 || le16(bytes.data() + offset + 8) != 1 ||
-                                le16(bytes.data() + offset + 22) != 16) {
-                                s = Status::failure("audio_format_unsupported", "WAV requires integer PCM16");
-                                break;
-                            }
-                            channels = le16(bytes.data() + offset + 10);
-                            rate = le32(bytes.data() + offset + 12);
-                            format = true;
-                        }
-                        if (!memcmp(bytes.data() + offset, "data", 4)) {
-                            if (data_offset) {
-                                s = {"audio_asset_invalid", "Duplicate WAV data chunk"};
-                                break;
-                            }
-                            data_offset = offset + 8;
-                            data_bytes = length;
-                        }
-                        offset = next + (length & 1);
-                    }
-                    if (s.ok() &&
-                        (!format || !data_offset || channels < 1 || channels > 2 || data_bytes % (channels * 2)))
-                        s = Status::failure("audio_asset_invalid", "Missing/misaligned WAV data");
-                    if (s.ok()) {
-                        frames = data_bytes / (channels * 2);
-                        if (rate < 8000 || rate > 48000 || !frames || frames > uint64_t(rate) * 10)
-                            s = {"audio_format_unsupported", "WAV duration/rate outside bounded PCM subset"};
-                        if (s.ok())
-                            samples.resize(data_bytes / 2);
-                        for (size_t i = 0; i < samples.size(); ++i)
-                            samples[i] = int16_t(le16(bytes.data() + data_offset + i * 2));
-                    }
+                    auto result = decode_wav_pcm(file.document);
+                    if (result.ok) decoded = std::move(result.value);
+                    else s = Status::failure(result.error.code, result.error.message);
                 }
             }
             if (s.ok())
-                s = pcm(op, samples.data(), frames, channels, rate);
+                s = pcm(op, decoded.samples.data(), decoded.frames, decoded.channels, decoded.rate);
             busy_.store(false);
             auto result = s.ok() ? Result<JsonValue>::success(JsonValue{})
                                  : Result<JsonValue>::failure(sc_error(s.code, s.message));

@@ -1,0 +1,86 @@
+schema_version: "0.1"
+id: pi-diagnostics
+title: Pi diagnostics
+root:
+  kind: container
+  id: pi_diagnostics_root
+  layout: {direction: column, height: {percent: 100}, width: {percent: 100}, padding: 8, gap: 6}
+  style: {background: background}
+  children:
+    - kind: scroll_area
+      id: pi_diagnostics_body
+      axis: vertical
+      sizing: fill
+      gap: small
+      fade: false
+      a11y: {label: Pi diagnostics report}
+      children:
+        - kind: heading
+          id: pi_diagnostics_title
+          text: Pi diagnostics
+          level: h3
+          layout: {height: auto, shrink: 0}
+        - kind: text
+          id: pi_diagnostics_status
+          text: No report yet
+          bindings:
+            text: 'live.pi_diagnostics.status ?? "No report yet"'
+          layout: {height: auto, shrink: 0}
+          style: {text_role: section, foreground: foreground}
+          wrap: word
+        - kind: heading
+          id: pi_diagnostics_history_heading
+          visible_when: '(live.pi_diagnostics.errors ?? "") != ""'
+          text: Controller history
+          level: h4
+          layout: {height: auto, shrink: 0}
+        - kind: text
+          id: pi_diagnostics_errors
+          visible_when: '(live.pi_diagnostics.errors ?? "") != ""'
+          text: ""
+          bindings: {text: 'live.pi_diagnostics.errors ?? ""'}
+          layout: {height: auto, shrink: 0}
+          wrap: word
+        - kind: heading
+          id: pi_diagnostics_services_heading
+          visible_when: '(live.pi_diagnostics.services ?? "") != ""'
+          text: Services
+          level: h4
+          layout: {height: auto, shrink: 0}
+        - kind: text
+          id: pi_diagnostics_services
+          visible_when: '(live.pi_diagnostics.services ?? "") != ""'
+          text: ""
+          bindings: {text: 'live.pi_diagnostics.services ?? ""'}
+          layout: {height: auto, shrink: 0}
+          wrap: word
+        - kind: heading
+          id: pi_diagnostics_devices_heading
+          visible_when: '(live.pi_diagnostics.devices ?? "") != ""'
+          text: Devices
+          level: h4
+          layout: {height: auto, shrink: 0}
+        - kind: text
+          id: pi_diagnostics_devices
+          visible_when: '(live.pi_diagnostics.devices ?? "") != ""'
+          text: ""
+          bindings: {text: 'live.pi_diagnostics.devices ?? ""'}
+          layout: {height: auto, shrink: 0}
+          wrap: word
+    - kind: container
+      id: pi_diagnostics_actions
+      layout: {direction: row, height: 48, shrink: 0, gap: 6}
+      children:
+        - kind: button
+          id: pi_diagnostics_back
+          text: Back
+          layout: {grow: 1, basis: 0, min_width: 0}
+          style: {text_role: button, background: raised, foreground: foreground, radius: 8}
+          events: {activate: [{kind: back}]}
+        - kind: button
+          id: pi_diagnostics_refresh
+          text: Refresh
+          enabled_when: '!(live.pi_diagnostics.pending ?? false)'
+          layout: {grow: 1, basis: 0, min_width: 0}
+          style: {text_role: button, background: accent, foreground: on_accent, radius: 8}
+          events: {activate: [{kind: set_setting, key: pi_diagnostics.refresh, value: true}]}

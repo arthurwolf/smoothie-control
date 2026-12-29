@@ -15,6 +15,13 @@ esac
 directory=/run/smoothie-display-mode
 exec 9>"$directory/lock"
 flock -x 9
+if [ "$mode" = desktop ]; then
+    # Hold the profile writer's directory lock until the panel stops or is restored.
+    test -z "${SC_MACHINE_SERIAL+x}${SC_MACHINE_HTTP_ORIGIN+x}${SC_MACHINE_GENERATION+x}" || exit 69
+    test "${SC_STATE_DIR:-}" = /data/state && test ! -L "$SC_STATE_DIR" && test -d "$SC_STATE_DIR" || exit 69
+    exec 8<"$SC_STATE_DIR"
+    flock -n -x 8 || exit 75
+fi
 previous_request=
 if [ -f "$directory/request" ]; then
     read -r previous_request <"$directory/request" || previous_request=
@@ -22,6 +29,23 @@ fi
 restore_service=no
 if /usr/bin/systemctl is-active --quiet "$previous_service.service"; then
     restore_service=yes
+fi
+if [ "$mode" = desktop ]; then
+    # Check the locked directory after the service query, before publishing.
+    /usr/bin/python3 -I - <<'PYTHON'
+import os
+import stat
+import sys
+state = os.fstat(8)
+if not stat.S_ISDIR(state.st_mode) or not os.path.samestat(state, os.lstat("/data/state")):
+    sys.exit("Controller settings unavailable")
+try:
+    os.stat("machine.yaml", dir_fd=8, follow_symlinks=False)
+except FileNotFoundError:
+    pass
+else:
+    sys.exit("Cannot leave the panel with a configured controller")
+PYTHON
 fi
 pending=$(mktemp "$directory/request.XXXXXX")
 trap 'rm -f -- "$pending"' EXIT

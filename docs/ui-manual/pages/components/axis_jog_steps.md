@@ -115,7 +115,7 @@ children:
           : at(machine.capabilities, 'jog.rotary') == true
             && at(at(machine.status_machine_axes, {{axis}}), 'unit') == 'degree'
             && at(at(machine.status_machine_axes, {{axis}}), 'validity') == 'known'
-            && at(at(machine.status_machine_axes, {{axis}}), 'observed_at') == machine.timestamp
+            && at(at(machine.status_machine_axes, {{axis}}), 'observed_at') == machine.status_observed_at
             && at(at(machine.configured_axis_limits, {{axis}}), 'min') != null
             && at(at(machine.configured_axis_limits, {{axis}}), 'max') != null
             && (at(at(machine.configured_axis_limits, {{axis}}), 'max_feed_rate') ?? 0) > 0)
@@ -123,7 +123,9 @@ children:
     children:
       - kind: button
         part: negative
-        text: "−{{distance}} {{unit_suffix}}"
+        asset: shared/icons/square-rounded-minus.png
+        extensions: {"smoothie:step-sign": "−"}
+        text: "{{distance}} {{unit_suffix}}"
         a11y:
           label: "Jog {{label}} −{{distance}} {{unit_suffix}}"
           disabled_reason: Requires an idle controller and a current reading in the configured units.
@@ -148,7 +150,9 @@ children:
                     'max_feed_rate') ?? {{feed_rate}}) * 1000000) / 1000000)
       - kind: button
         part: positive
-        text: "+{{distance}} {{unit_suffix}}"
+        asset: shared/icons/square-rounded-plus.png
+        extensions: {"smoothie:step-sign": "+"}
+        text: "{{distance}} {{unit_suffix}}"
         a11y:
           label: "Jog {{label}} +{{distance}} {{unit_suffix}}"
           disabled_reason: Requires an idle controller and a current reading in the configured units.

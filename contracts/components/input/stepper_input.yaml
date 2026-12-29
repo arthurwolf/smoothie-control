@@ -214,12 +214,14 @@ expand:
     - kind: button
       part: minus
       if: "{{readonly}} == false"
-      text: "-"
+      asset: "shared/icons/square-rounded-minus.png"
+      extensions: {"smoothie:step-sign": "−"}
+      bindings: {text: "concat(text({{step}}), {{unit}})"}
       a11y: {label: "Decrease", role: button}
       enabled_when: >-
         !({{disabled}}) && ({{wrap}} == true || clamp(({{value}}) ??
         ({{state.v}}) ?? {{initial}}, {{min}}, {{max}}) > {{min}})
-      layout: {width: "{{size_px}}", height: "{{size_px}}", shrink: 0}
+      layout: {min_width: "{{size_px}}", height: "{{size_px}}", shrink: 0}
       events:
         activate:
           - {kind: set_state, scope: "{{state.v.scope}}", key: "{{state.v.key}}", value: {expr: "(clamp(({{value}}) ?? ({{state.v}}) ?? {{initial}}, {{min}}, {{max}}) - {{step}} < {{min}} ? ({{wrap}} == true ? {{max}} : {{min}}) : round((clamp(({{value}}) ?? ({{state.v}}) ?? {{initial}}, {{min}}, {{max}}) - {{step}}) * 1000000) / 1000000)"}}
@@ -230,6 +232,7 @@ expand:
       children:
         - kind: text
           part: value_text
+          text_align: center
           text: ""
           bindings:
             text: >-
@@ -238,12 +241,14 @@ expand:
     - kind: button
       part: plus
       if: "{{readonly}} == false"
-      text: "+"
+      asset: "shared/icons/square-rounded-plus.png"
+      extensions: {"smoothie:step-sign": "+"}
+      bindings: {text: "concat(text({{step}}), {{unit}})"}
       a11y: {label: "Increase", role: button}
       enabled_when: >-
         !({{disabled}}) && ({{wrap}} == true || clamp(({{value}}) ??
         ({{state.v}}) ?? {{initial}}, {{min}}, {{max}}) < {{max}})
-      layout: {width: "{{size_px}}", height: "{{size_px}}", shrink: 0}
+      layout: {min_width: "{{size_px}}", height: "{{size_px}}", shrink: 0}
       events:
         activate:
           - {kind: set_state, scope: "{{state.v.scope}}", key: "{{state.v.key}}", value: {expr: "(clamp(({{value}}) ?? ({{state.v}}) ?? {{initial}}, {{min}}, {{max}}) + {{step}} > {{max}} ? ({{wrap}} == true ? {{min}} : {{max}}) : round((clamp(({{value}}) ?? ({{state.v}}) ?? {{initial}}, {{min}}, {{max}}) + {{step}}) * 1000000) / 1000000)"}}

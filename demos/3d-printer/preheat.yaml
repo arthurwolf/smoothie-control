@@ -20,7 +20,7 @@ root:
           layout: {direction: "row", align: "center", gap: 8, height: 38, shrink: 0}
           style: {background: "transparent"}
           id: "standard-12"
-        - {kind: "text", text: "DEMO · No machine commands", layout: {height: 18, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+        - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 18, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "small"}, {kind: "text", id: "demo_notice", text: "No machine commands", style: {text_role: "caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
       layout: {direction: "column", gap: 3, shrink: 0}
       style: {background: "transparent"}
       id: "standard-11"
@@ -28,15 +28,56 @@ root:
       kind: "container"
       children:
         -
-          kind: "text"
-          text: "Targets · Nozzle 0 °C · Bed 0 °C"
-          layout: {height: "auto", min_height: 32, shrink: 0}
-          bindings:
-            text: >-
-              concat("Targets · Nozzle ", unit(session.nozzle ?? 0,"°C",0), " ·
-              Bed ", unit(session.bed ?? 0,"°C",0))
-          style: {background: "transparent", foreground: "foreground", text_role: "section"}
+          kind: stack
           id: "binding-3836d74a7adfbfd8"
+          direction: row
+          gap: medium
+          align: center
+          layout: {shrink: 0}
+          children:
+            - kind: stat
+              id: nozzle_target
+              caption: "Nozzle target"
+              align: center
+              size: small
+              unit: "°C"
+              decimals: 0
+              layout: {grow: 1, basis: 0}
+              visible_when: "(session.nozzle ?? null) != null"
+              bindings: {value: "session.nozzle"}
+            - kind: label
+              id: nozzle_missing
+              text: "Nozzle · No target"
+              tone: foreground
+              layout: {grow: 1, basis: 0}
+              visible_when: "(session.nozzle ?? null) == null"
+            - kind: stat
+              id: bed_target
+              caption: "Bed target"
+              align: center
+              size: small
+              unit: "°C"
+              decimals: 0
+              layout: {grow: 1, basis: 0}
+              visible_when: "(session.bed ?? null) != null"
+              bindings: {value: "session.bed"}
+            - kind: label
+              id: bed_missing
+              text: "Bed · No target"
+              tone: foreground
+              layout: {grow: 1, basis: 0}
+              visible_when: "(session.bed ?? null) == null"
+            - kind: tag
+              id: preset_match
+              size: small
+              tone: neutral
+              layout: {shrink: 0}
+              visible_when: "(session.nozzle ?? null) != null && (session.bed ?? null) != null"
+              bindings:
+                text: >-
+                  session.nozzle == 200 && session.bed == 60 ? "PLA targets" :
+                  session.nozzle == 235 && session.bed == 80 ? "PETG targets" :
+                  session.nozzle == 0 && session.bed == 0 ? "Targets off" : "Custom targets"
         -
           kind: "container"
           children:
@@ -149,7 +190,7 @@ variants:
                   layout: {direction: "row", align: "center", gap: 8, height: 38, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-23"
-                - {kind: "text", text: "DEMO · No machine commands", layout: {height: 18, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+                - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 18, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "small"}, {kind: "text", id: "demo_notice", text: "No machine commands", style: {text_role: "caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
               layout: {direction: "column", gap: 3, shrink: 0}
               style: {background: "transparent"}
               id: "wide-22"
@@ -157,15 +198,56 @@ variants:
               kind: "container"
               children:
                 -
-                  kind: "text"
-                  text: "Targets · Nozzle 0 °C · Bed 0 °C"
-                  layout: {height: "auto", min_height: 32, shrink: 0}
-                  bindings:
-                    text: >-
-                      concat("Targets · Nozzle ", unit(session.nozzle ??
-                      0,"°C",0), " · Bed ", unit(session.bed ?? 0,"°C",0))
-                  style: {background: "transparent", foreground: "foreground", text_role: "section"}
+                  kind: stack
                   id: "binding-3836d74a7adfbfd8"
+                  direction: row
+                  gap: medium
+                  align: center
+                  layout: {shrink: 0}
+                  children:
+                    - kind: stat
+                      id: nozzle_target
+                      caption: "Nozzle target"
+                      align: center
+                      size: small
+                      unit: "°C"
+                      decimals: 0
+                      layout: {grow: 1, basis: 0}
+                      visible_when: "(session.nozzle ?? null) != null"
+                      bindings: {value: "session.nozzle"}
+                    - kind: label
+                      id: nozzle_missing
+                      text: "Nozzle · No target"
+                      tone: foreground
+                      layout: {grow: 1, basis: 0}
+                      visible_when: "(session.nozzle ?? null) == null"
+                    - kind: stat
+                      id: bed_target
+                      caption: "Bed target"
+                      align: center
+                      size: small
+                      unit: "°C"
+                      decimals: 0
+                      layout: {grow: 1, basis: 0}
+                      visible_when: "(session.bed ?? null) != null"
+                      bindings: {value: "session.bed"}
+                    - kind: label
+                      id: bed_missing
+                      text: "Bed · No target"
+                      tone: foreground
+                      layout: {grow: 1, basis: 0}
+                      visible_when: "(session.bed ?? null) == null"
+                    - kind: tag
+                      id: preset_match
+                      size: small
+                      tone: neutral
+                      layout: {shrink: 0}
+                      visible_when: "(session.nozzle ?? null) != null && (session.bed ?? null) != null"
+                      bindings:
+                        text: >-
+                          session.nozzle == 200 && session.bed == 60 ? "PLA targets" :
+                          session.nozzle == 235 && session.bed == 80 ? "PETG targets" :
+                          session.nozzle == 0 && session.bed == 0 ? "Targets off" : "Custom targets"
                 -
                   kind: "container"
                   children:
@@ -292,7 +374,7 @@ variants:
                   layout: {direction: "row", align: "center", gap: 11.2, height: 53.2, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-23"
-                - {kind: "text", text: "DEMO · No machine commands", layout: {height: 25.2, shrink: 0}, style: {text_role: "medium_caption", foreground: "muted", background: "transparent"}, id: "n3"}
+                - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 25.2, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "medium"}, {kind: "text", id: "demo_notice", text: "No machine commands", style: {text_role: "medium_caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
               layout: {direction: "column", gap: 4.2, shrink: 0}
               style: {background: "transparent"}
               id: "wide-22"
@@ -300,15 +382,56 @@ variants:
               kind: "container"
               children:
                 -
-                  kind: "text"
-                  text: "Targets · Nozzle 0 °C · Bed 0 °C"
-                  layout: {height: "auto", min_height: 44.8, shrink: 0}
-                  bindings:
-                    text: >-
-                      concat("Targets · Nozzle ", unit(session.nozzle ??
-                      0,"°C",0), " · Bed ", unit(session.bed ?? 0,"°C",0))
-                  style: {background: "transparent", foreground: "foreground", text_role: "medium_section"}
+                  kind: stack
                   id: "binding-3836d74a7adfbfd8"
+                  direction: row
+                  gap: medium
+                  align: center
+                  layout: {shrink: 0}
+                  children:
+                    - kind: stat
+                      id: nozzle_target
+                      caption: "Nozzle target"
+                      align: center
+                      size: small
+                      unit: "°C"
+                      decimals: 0
+                      layout: {grow: 1, basis: 0}
+                      visible_when: "(session.nozzle ?? null) != null"
+                      bindings: {value: "session.nozzle"}
+                    - kind: label
+                      id: nozzle_missing
+                      text: "Nozzle · No target"
+                      tone: foreground
+                      layout: {grow: 1, basis: 0}
+                      visible_when: "(session.nozzle ?? null) == null"
+                    - kind: stat
+                      id: bed_target
+                      caption: "Bed target"
+                      align: center
+                      size: small
+                      unit: "°C"
+                      decimals: 0
+                      layout: {grow: 1, basis: 0}
+                      visible_when: "(session.bed ?? null) != null"
+                      bindings: {value: "session.bed"}
+                    - kind: label
+                      id: bed_missing
+                      text: "Bed · No target"
+                      tone: foreground
+                      layout: {grow: 1, basis: 0}
+                      visible_when: "(session.bed ?? null) == null"
+                    - kind: tag
+                      id: preset_match
+                      size: small
+                      tone: neutral
+                      layout: {shrink: 0}
+                      visible_when: "(session.nozzle ?? null) != null && (session.bed ?? null) != null"
+                      bindings:
+                        text: >-
+                          session.nozzle == 200 && session.bed == 60 ? "PLA targets" :
+                          session.nozzle == 235 && session.bed == 80 ? "PETG targets" :
+                          session.nozzle == 0 && session.bed == 0 ? "Targets off" : "Custom targets"
                 -
                   kind: "container"
                   children:
@@ -435,7 +558,7 @@ variants:
                   layout: {direction: "row", align: "center", gap: 14.4, height: 68.4, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-23"
-                - {kind: "text", text: "DEMO · No machine commands", layout: {height: 32.4, shrink: 0}, style: {text_role: "large_caption", foreground: "muted", background: "transparent"}, id: "n3"}
+                - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 32.4, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "medium"}, {kind: "text", id: "demo_notice", text: "No machine commands", style: {text_role: "large_caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
               layout: {direction: "column", gap: 5.4, shrink: 0}
               style: {background: "transparent"}
               id: "wide-22"
@@ -443,15 +566,56 @@ variants:
               kind: "container"
               children:
                 -
-                  kind: "text"
-                  text: "Targets · Nozzle 0 °C · Bed 0 °C"
-                  layout: {height: "auto", min_height: 57.6, shrink: 0}
-                  bindings:
-                    text: >-
-                      concat("Targets · Nozzle ", unit(session.nozzle ??
-                      0,"°C",0), " · Bed ", unit(session.bed ?? 0,"°C",0))
-                  style: {background: "transparent", foreground: "foreground", text_role: "large_section"}
+                  kind: stack
                   id: "binding-3836d74a7adfbfd8"
+                  direction: row
+                  gap: medium
+                  align: center
+                  layout: {shrink: 0}
+                  children:
+                    - kind: stat
+                      id: nozzle_target
+                      caption: "Nozzle target"
+                      align: center
+                      size: small
+                      unit: "°C"
+                      decimals: 0
+                      layout: {grow: 1, basis: 0}
+                      visible_when: "(session.nozzle ?? null) != null"
+                      bindings: {value: "session.nozzle"}
+                    - kind: label
+                      id: nozzle_missing
+                      text: "Nozzle · No target"
+                      tone: foreground
+                      layout: {grow: 1, basis: 0}
+                      visible_when: "(session.nozzle ?? null) == null"
+                    - kind: stat
+                      id: bed_target
+                      caption: "Bed target"
+                      align: center
+                      size: small
+                      unit: "°C"
+                      decimals: 0
+                      layout: {grow: 1, basis: 0}
+                      visible_when: "(session.bed ?? null) != null"
+                      bindings: {value: "session.bed"}
+                    - kind: label
+                      id: bed_missing
+                      text: "Bed · No target"
+                      tone: foreground
+                      layout: {grow: 1, basis: 0}
+                      visible_when: "(session.bed ?? null) == null"
+                    - kind: tag
+                      id: preset_match
+                      size: small
+                      tone: neutral
+                      layout: {shrink: 0}
+                      visible_when: "(session.nozzle ?? null) != null && (session.bed ?? null) != null"
+                      bindings:
+                        text: >-
+                          session.nozzle == 200 && session.bed == 60 ? "PLA targets" :
+                          session.nozzle == 235 && session.bed == 80 ? "PETG targets" :
+                          session.nozzle == 0 && session.bed == 0 ? "Targets off" : "Custom targets"
                 -
                   kind: "container"
                   children:
@@ -578,7 +742,7 @@ variants:
                   layout: {direction: "row", align: "center", gap: 20.0, height: 95.0, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-23"
-                - {kind: "text", text: "DEMO · No machine commands", layout: {height: 45.0, shrink: 0}, style: {text_role: "huge_caption", foreground: "muted", background: "transparent"}, id: "n3"}
+                - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 45.0, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "medium"}, {kind: "text", id: "demo_notice", text: "No machine commands", style: {text_role: "huge_caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
               layout: {direction: "column", gap: 7.5, shrink: 0}
               style: {background: "transparent"}
               id: "wide-22"
@@ -586,15 +750,56 @@ variants:
               kind: "container"
               children:
                 -
-                  kind: "text"
-                  text: "Targets · Nozzle 0 °C · Bed 0 °C"
-                  layout: {height: "auto", min_height: 80.0, shrink: 0}
-                  bindings:
-                    text: >-
-                      concat("Targets · Nozzle ", unit(session.nozzle ??
-                      0,"°C",0), " · Bed ", unit(session.bed ?? 0,"°C",0))
-                  style: {background: "transparent", foreground: "foreground", text_role: "huge_section"}
+                  kind: stack
                   id: "binding-3836d74a7adfbfd8"
+                  direction: row
+                  gap: medium
+                  align: center
+                  layout: {shrink: 0}
+                  children:
+                    - kind: stat
+                      id: nozzle_target
+                      caption: "Nozzle target"
+                      align: center
+                      size: small
+                      unit: "°C"
+                      decimals: 0
+                      layout: {grow: 1, basis: 0}
+                      visible_when: "(session.nozzle ?? null) != null"
+                      bindings: {value: "session.nozzle"}
+                    - kind: label
+                      id: nozzle_missing
+                      text: "Nozzle · No target"
+                      tone: foreground
+                      layout: {grow: 1, basis: 0}
+                      visible_when: "(session.nozzle ?? null) == null"
+                    - kind: stat
+                      id: bed_target
+                      caption: "Bed target"
+                      align: center
+                      size: small
+                      unit: "°C"
+                      decimals: 0
+                      layout: {grow: 1, basis: 0}
+                      visible_when: "(session.bed ?? null) != null"
+                      bindings: {value: "session.bed"}
+                    - kind: label
+                      id: bed_missing
+                      text: "Bed · No target"
+                      tone: foreground
+                      layout: {grow: 1, basis: 0}
+                      visible_when: "(session.bed ?? null) == null"
+                    - kind: tag
+                      id: preset_match
+                      size: small
+                      tone: neutral
+                      layout: {shrink: 0}
+                      visible_when: "(session.nozzle ?? null) != null && (session.bed ?? null) != null"
+                      bindings:
+                        text: >-
+                          session.nozzle == 200 && session.bed == 60 ? "PLA targets" :
+                          session.nozzle == 235 && session.bed == 80 ? "PETG targets" :
+                          session.nozzle == 0 && session.bed == 0 ? "Targets off" : "Custom targets"
                 -
                   kind: "container"
                   children:
@@ -688,7 +893,7 @@ variants:
               layout: {direction: "row", align: "center", gap: 8, height: 26, shrink: 0}
               style: {background: "transparent"}
               id: "compact-12"
-            - {kind: "text", text: "Demo: no commands", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+            - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 16, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "small"}, {kind: "text", id: "demo_notice", text: "No commands", style: {text_role: "caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
           id: "compact-11"
@@ -697,14 +902,14 @@ variants:
           children:
             -
               kind: "text"
-              text: "Targets · Nozzle 0 °C · Bed 0 °C"
-              layout: {height: "auto", min_height: 24, shrink: 0}
+              id: "binding-3836d74a7adfbfd8"
+              layout: {height: auto, min_height: 16, shrink: 0}
+              style: {text_role: caption, foreground: foreground, background: transparent}
+              wrap: word
               bindings:
                 text: >-
-                  concat("Targets · Nozzle ", unit(session.nozzle ?? 0,"°C",0),
-                  " · Bed ", unit(session.bed ?? 0,"°C",0))
-              style: {background: "transparent", foreground: "foreground", text_role: "compact_title"}
-              id: "binding-3836d74a7adfbfd8"
+                  concat("Targets · Nozzle ", unit(session.nozzle, "°C", 0) ?? "No target",
+                  " · Bed ", unit(session.bed, "°C", 0) ?? "No target")
             - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "compact_title", radius: 6}, text: "PLA · 200 / 60 °C", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "set_state", scope: "session", key: "nozzle", value: 200}, {kind: "set_state", scope: "session", key: "bed", value: 60}]}, a11y: {label: "PLA · 200 / 60 °C"}, asset: "icons/flame.png", id: "compact-15"}
             - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "compact_title", radius: 6}, text: "PETG · 235 / 80 °C", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "set_state", scope: "session", key: "nozzle", value: 235}, {kind: "set_state", scope: "session", key: "bed", value: 80}]}, a11y: {label: "PETG · 235 / 80 °C"}, asset: "icons/flame.png", id: "compact-16"}
             - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "compact_title", radius: 6}, text: "Cool down", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "set_state", scope: "session", key: "nozzle", value: 0}, {kind: "set_state", scope: "session", key: "bed", value: 0}]}, a11y: {label: "Cool down"}, asset: "icons/thermometer.png", id: "compact-17"}
@@ -754,7 +959,7 @@ variants:
               layout: {direction: "row", align: "center", gap: 8, height: 26, shrink: 0}
               style: {background: "transparent"}
               id: "compact-12"
-            - {kind: "text", text: "Demo: no commands", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+            - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 16, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "small"}, {kind: "text", id: "demo_notice", text: "No commands", style: {text_role: "caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
           id: "compact-11"
@@ -763,14 +968,14 @@ variants:
           children:
             -
               kind: "text"
-              text: "Targets · Nozzle 0 °C · Bed 0 °C"
-              layout: {height: "auto", min_height: 24, shrink: 0}
+              id: "binding-3836d74a7adfbfd8"
+              layout: {height: auto, min_height: 16, shrink: 0}
+              style: {text_role: caption, foreground: foreground, background: transparent}
+              wrap: word
               bindings:
                 text: >-
-                  concat("Targets · Nozzle ", unit(session.nozzle ?? 0,"°C",0),
-                  " · Bed ", unit(session.bed ?? 0,"°C",0))
-              style: {background: "transparent", foreground: "foreground", text_role: "compact_title"}
-              id: "binding-3836d74a7adfbfd8"
+                  concat("Targets · Nozzle ", unit(session.nozzle, "°C", 0) ?? "No target",
+                  " · Bed ", unit(session.bed, "°C", 0) ?? "No target")
             -
               kind: "button"
               style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}
@@ -856,7 +1061,7 @@ variants:
               layout: {direction: "row", align: "center", gap: 8, height: 26, shrink: 0}
               style: {background: "transparent"}
               id: "compact-12"
-            - {kind: "text", text: "Demo: no commands", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+            - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 16, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "small"}, {kind: "text", id: "demo_notice", text: "No commands", style: {text_role: "caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
           id: "compact-11"
@@ -865,14 +1070,14 @@ variants:
           children:
             -
               kind: "text"
-              text: "Targets · Nozzle 0 °C · Bed 0 °C"
-              layout: {height: "auto", min_height: 24, shrink: 0}
+              id: "binding-3836d74a7adfbfd8"
+              layout: {height: auto, min_height: 16, shrink: 0}
+              style: {text_role: caption, foreground: foreground, background: transparent}
+              wrap: word
               bindings:
                 text: >-
-                  concat("Targets · Nozzle ", unit(session.nozzle ?? 0,"°C",0),
-                  " · Bed ", unit(session.bed ?? 0,"°C",0))
-              style: {background: "transparent", foreground: "foreground", text_role: "compact_title"}
-              id: "binding-3836d74a7adfbfd8"
+                  concat("Targets · Nozzle ", unit(session.nozzle, "°C", 0) ?? "No target",
+                  " · Bed ", unit(session.bed, "°C", 0) ?? "No target")
             - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "PLA · 200 / 60 °C", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "set_state", scope: "session", key: "nozzle", value: 200}, {kind: "set_state", scope: "session", key: "bed", value: 60}]}, a11y: {label: "PLA · 200 / 60 °C"}, asset: "icons/flame.png", id: "compact-15"}
             - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "PETG · 235 / 80 °C", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "set_state", scope: "session", key: "nozzle", value: 235}, {kind: "set_state", scope: "session", key: "bed", value: 80}]}, a11y: {label: "PETG · 235 / 80 °C"}, asset: "icons/flame.png", id: "compact-16"}
             - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Cool down", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "set_state", scope: "session", key: "nozzle", value: 0}, {kind: "set_state", scope: "session", key: "bed", value: 0}]}, a11y: {label: "Cool down"}, asset: "icons/thermometer.png", id: "compact-17"}
@@ -931,14 +1136,14 @@ variants:
           children:
             -
               kind: "text"
-              text: "Targets · Nozzle 0 °C · Bed 0 °C"
-              layout: {height: "auto", min_height: 16, shrink: 0}
+              id: "binding-3836d74a7adfbfd8"
+              layout: {height: auto, min_height: 16, shrink: 0}
+              style: {text_role: caption, foreground: foreground, background: transparent}
+              wrap: word
               bindings:
                 text: >-
-                  concat("Targets · Nozzle ", unit(session.nozzle ?? 0,"°C",0),
-                  " · Bed ", unit(session.bed ?? 0,"°C",0))
-              style: {background: "transparent", foreground: "foreground", text_role: "caption"}
-              id: "binding-3836d74a7adfbfd8"
+                  concat("Targets · Nozzle ", unit(session.nozzle, "°C", 0) ?? "No target",
+                  " · Bed ", unit(session.bed, "°C", 0) ?? "No target")
             -
               kind: "button"
               style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}
@@ -1036,8 +1241,8 @@ variants:
               layout: {direction: "row", align: "center", gap: 4, height: 16, shrink: 0, justify: "center"}
               style: {background: "transparent"}
               id: "compact-12"
-            - {kind: "text", text: "No commands", layout: {height: 14, shrink: 0}, style: {text_role: "micro", foreground: "muted", background: "transparent"}, id: "n3", bindings: {text: "concat(\"Nozzle \", unit(session.nozzle ?? 0,\"°C\",0))"}, a11y: {label: "Simulated nozzle target"}}
-            - {kind: "text", text: "Bed 0 °C", layout: {height: 14, shrink: 0}, style: {text_role: "micro", foreground: "muted", background: "transparent"}, bindings: {text: "concat(\"Bed \", unit(session.bed ?? 0,\"°C\",0))"}, id: "demo_bed_target", a11y: {label: "Simulated bed target"}}
+            - {kind: "text", layout: {height: 14, shrink: 0}, style: {text_role: "micro", foreground: "foreground", background: "transparent"}, id: "n3", bindings: {text: 'concat("Nozzle ", unit(session.nozzle, "°C", 0) ?? "No target")'}, a11y: {label: "Simulated nozzle target"}}
+            - {kind: "text", layout: {height: 14, shrink: 0}, style: {text_role: "micro", foreground: "foreground", background: "transparent"}, bindings: {text: 'concat("Bed ", unit(session.bed, "°C", 0) ?? "No target")'}, id: "demo_bed_target", a11y: {label: "Simulated bed target"}}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
           id: "compact-11"
@@ -1060,17 +1265,18 @@ variants:
               kind: "container"
               children:
                 -
-                  kind: "text"
-                  text: "Targets · Nozzle 0 °C · Bed 0 °C"
-                  layout: {height: "auto", min_height: 16, shrink: 0}
+                  kind: tag
+                  id: "binding-3836d74a7adfbfd8"
+                  size: small
+                  tone: neutral
+                  layout: {shrink: 0}
+                  visible_when: "(session.nozzle ?? null) != null && (session.bed ?? null) != null"
                   bindings:
                     text: >-
-                      concat("Targets · Nozzle ", unit(session.nozzle ??
-                      0,"°C",0), " · Bed ", unit(session.bed ?? 0,"°C",0))
-                  style: {background: "transparent", foreground: "foreground", text_role: "caption"}
-                  id: "binding-3836d74a7adfbfd8"
-                  wrap: "word"
-              layout: {direction: "column", height: 32, shrink: 0, overflow: "scroll"}
+                      session.nozzle == 200 && session.bed == 60 ? "PLA targets" :
+                      session.nozzle == 235 && session.bed == 80 ? "PETG targets" :
+                      session.nozzle == 0 && session.bed == 0 ? "Targets off" : "Custom targets"
+              layout: {direction: "column", height: auto, shrink: 0}
               style: {background: "transparent"}
               id: "demo_preheat_information"
               a11y: {label: "Demo preheat information", role: "region"}

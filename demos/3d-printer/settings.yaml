@@ -62,19 +62,23 @@ root:
               kind: "button"
               style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}
               text: "Reset demo session"
+              enabled_when: "(session.demo_print ?? \"idle\") == \"idle\""
               layout: {height: 72, shrink: 0, basis: {percent: 48}, grow: 1}
               events:
                 activate:
-                  - {kind: "set_state", scope: "session", key: "status", value: "Simulated printer ready"}
+                  - {kind: "set_state", scope: "session", key: "status", value: "No job"}
+                  - {kind: "set_state", scope: "session", key: "last_reference", value: "No simulated reference yet"}
+                  - {kind: "set_state", scope: "session", key: "chosen_filename", value: "Calibration cube"}
+                  - {kind: "set_state", scope: "session", key: "chosen_duration", value: "20 min"}
                   - {kind: "set_state", scope: "session", key: "progress", value: 0}
                   - {kind: "set_state", scope: "session", key: "nozzle", value: 0}
                   - {kind: "set_state", scope: "session", key: "bed", value: 0}
                   - {kind: "set_state", scope: "session", key: "fan", value: 0}
-                  - {kind: "set_state", scope: "session", key: "filament", value: "Not loaded"}
+                  - {kind: "set_state", scope: "session", key: "filament", value: "Unloaded"}
                   - {kind: "set_state", scope: "session", key: "filename", value: "Calibration cube"}
                   - {kind: "set_state", scope: "session", key: "duration", value: "20 min"}
                   - {kind: "navigate", target: "home.yaml", mode: "replace"}
-              a11y: {label: "Reset demo session"}
+              a11y: {label: "Reset demo session", disabled_reason: "Finish or cancel the simulated print first."}
               asset: "icons/cube-3d-sphere.png"
               id: "standard-25"
           layout: {direction: "row", wrap: true, gap: 12, height: 492, shrink: 0}
@@ -275,19 +279,23 @@ variants:
                       kind: "button"
                       style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 10}
                       text: "Reset demo session"
+                      enabled_when: "(session.demo_print ?? \"idle\") == \"idle\""
                       layout: {height: 72, shrink: 0, basis: {percent: 48}, grow: 1}
                       events:
                         activate:
-                          - {kind: "set_state", scope: "session", key: "status", value: "Simulated printer ready"}
+                          - {kind: "set_state", scope: "session", key: "status", value: "No job"}
+                          - {kind: "set_state", scope: "session", key: "last_reference", value: "No simulated reference yet"}
+                          - {kind: "set_state", scope: "session", key: "chosen_filename", value: "Calibration cube"}
+                          - {kind: "set_state", scope: "session", key: "chosen_duration", value: "20 min"}
                           - {kind: "set_state", scope: "session", key: "progress", value: 0}
                           - {kind: "set_state", scope: "session", key: "nozzle", value: 0}
                           - {kind: "set_state", scope: "session", key: "bed", value: 0}
                           - {kind: "set_state", scope: "session", key: "fan", value: 0}
-                          - {kind: "set_state", scope: "session", key: "filament", value: "Not loaded"}
+                          - {kind: "set_state", scope: "session", key: "filament", value: "Unloaded"}
                           - {kind: "set_state", scope: "session", key: "filename", value: "Calibration cube"}
                           - {kind: "set_state", scope: "session", key: "duration", value: "20 min"}
                           - {kind: "navigate", target: "home.yaml", mode: "replace"}
-                      a11y: {label: "Reset demo session"}
+                      a11y: {label: "Reset demo session", disabled_reason: "Finish or cancel the simulated print first."}
                       asset: "icons/cube-3d-sphere.png"
                       id: "wide-36"
                       extensions:
@@ -502,19 +510,23 @@ variants:
                       kind: "button"
                       style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 14.0}
                       text: "Reset demo session"
+                      enabled_when: "(session.demo_print ?? \"idle\") == \"idle\""
                       layout: {height: 100.8, shrink: 0, basis: {percent: 48}, grow: 1}
                       events:
                         activate:
-                          - {kind: "set_state", scope: "session", key: "status", value: "Simulated printer ready"}
+                          - {kind: "set_state", scope: "session", key: "status", value: "No job"}
+                          - {kind: "set_state", scope: "session", key: "last_reference", value: "No simulated reference yet"}
+                          - {kind: "set_state", scope: "session", key: "chosen_filename", value: "Calibration cube"}
+                          - {kind: "set_state", scope: "session", key: "chosen_duration", value: "20 min"}
                           - {kind: "set_state", scope: "session", key: "progress", value: 0}
                           - {kind: "set_state", scope: "session", key: "nozzle", value: 0}
                           - {kind: "set_state", scope: "session", key: "bed", value: 0}
                           - {kind: "set_state", scope: "session", key: "fan", value: 0}
-                          - {kind: "set_state", scope: "session", key: "filament", value: "Not loaded"}
+                          - {kind: "set_state", scope: "session", key: "filament", value: "Unloaded"}
                           - {kind: "set_state", scope: "session", key: "filename", value: "Calibration cube"}
                           - {kind: "set_state", scope: "session", key: "duration", value: "20 min"}
                           - {kind: "navigate", target: "home.yaml", mode: "replace"}
-                      a11y: {label: "Reset demo session"}
+                      a11y: {label: "Reset demo session", disabled_reason: "Finish or cancel the simulated print first."}
                       asset: "icons/cube-3d-sphere.png"
                       id: "wide-36"
                       extensions:
@@ -729,19 +741,23 @@ variants:
                       kind: "button"
                       style: {background: "raised", foreground: "foreground", text_role: "metric", radius: 18.0}
                       text: "Reset demo session"
+                      enabled_when: "(session.demo_print ?? \"idle\") == \"idle\""
                       layout: {height: 129.6, shrink: 0, basis: {percent: 48}, grow: 1}
                       events:
                         activate:
-                          - {kind: "set_state", scope: "session", key: "status", value: "Simulated printer ready"}
+                          - {kind: "set_state", scope: "session", key: "status", value: "No job"}
+                          - {kind: "set_state", scope: "session", key: "last_reference", value: "No simulated reference yet"}
+                          - {kind: "set_state", scope: "session", key: "chosen_filename", value: "Calibration cube"}
+                          - {kind: "set_state", scope: "session", key: "chosen_duration", value: "20 min"}
                           - {kind: "set_state", scope: "session", key: "progress", value: 0}
                           - {kind: "set_state", scope: "session", key: "nozzle", value: 0}
                           - {kind: "set_state", scope: "session", key: "bed", value: 0}
                           - {kind: "set_state", scope: "session", key: "fan", value: 0}
-                          - {kind: "set_state", scope: "session", key: "filament", value: "Not loaded"}
+                          - {kind: "set_state", scope: "session", key: "filament", value: "Unloaded"}
                           - {kind: "set_state", scope: "session", key: "filename", value: "Calibration cube"}
                           - {kind: "set_state", scope: "session", key: "duration", value: "20 min"}
                           - {kind: "navigate", target: "home.yaml", mode: "replace"}
-                      a11y: {label: "Reset demo session"}
+                      a11y: {label: "Reset demo session", disabled_reason: "Finish or cancel the simulated print first."}
                       asset: "icons/cube-3d-sphere.png"
                       id: "wide-36"
                       extensions:
@@ -881,19 +897,23 @@ variants:
                       kind: "button"
                       style: {background: "raised", foreground: "foreground", text_role: "huge_button", radius: 25.0}
                       text: "Reset demo session"
+                      enabled_when: "(session.demo_print ?? \"idle\") == \"idle\""
                       layout: {height: 180.0, shrink: 0, basis: {percent: 48}, grow: 1}
                       events:
                         activate:
-                          - {kind: "set_state", scope: "session", key: "status", value: "Simulated printer ready"}
+                          - {kind: "set_state", scope: "session", key: "status", value: "No job"}
+                          - {kind: "set_state", scope: "session", key: "last_reference", value: "No simulated reference yet"}
+                          - {kind: "set_state", scope: "session", key: "chosen_filename", value: "Calibration cube"}
+                          - {kind: "set_state", scope: "session", key: "chosen_duration", value: "20 min"}
                           - {kind: "set_state", scope: "session", key: "progress", value: 0}
                           - {kind: "set_state", scope: "session", key: "nozzle", value: 0}
                           - {kind: "set_state", scope: "session", key: "bed", value: 0}
                           - {kind: "set_state", scope: "session", key: "fan", value: 0}
-                          - {kind: "set_state", scope: "session", key: "filament", value: "Not loaded"}
+                          - {kind: "set_state", scope: "session", key: "filament", value: "Unloaded"}
                           - {kind: "set_state", scope: "session", key: "filename", value: "Calibration cube"}
                           - {kind: "set_state", scope: "session", key: "duration", value: "20 min"}
                           - {kind: "navigate", target: "home.yaml", mode: "replace"}
-                      a11y: {label: "Reset demo session"}
+                      a11y: {label: "Reset demo session", disabled_reason: "Finish or cancel the simulated print first."}
                       asset: "icons/cube-3d-sphere.png"
                       id: "wide-36"
                   layout: {direction: "row", wrap: true, gap: 30.0, height: 1230.0, shrink: 0}
@@ -973,19 +993,23 @@ variants:
               kind: "button"
               style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}
               text: "Reset demo"
+              enabled_when: "(session.demo_print ?? \"idle\") == \"idle\""
               layout: {height: 44, shrink: 0}
               events:
                 activate:
-                  - {kind: "set_state", scope: "session", key: "status", value: "Simulated printer ready"}
+                  - {kind: "set_state", scope: "session", key: "status", value: "No job"}
+                  - {kind: "set_state", scope: "session", key: "last_reference", value: "No simulated reference yet"}
+                  - {kind: "set_state", scope: "session", key: "chosen_filename", value: "Calibration cube"}
+                  - {kind: "set_state", scope: "session", key: "chosen_duration", value: "20 min"}
                   - {kind: "set_state", scope: "session", key: "progress", value: 0}
                   - {kind: "set_state", scope: "session", key: "nozzle", value: 0}
                   - {kind: "set_state", scope: "session", key: "bed", value: 0}
                   - {kind: "set_state", scope: "session", key: "fan", value: 0}
-                  - {kind: "set_state", scope: "session", key: "filament", value: "Not loaded"}
+                  - {kind: "set_state", scope: "session", key: "filament", value: "Unloaded"}
                   - {kind: "set_state", scope: "session", key: "filename", value: "Calibration cube"}
                   - {kind: "set_state", scope: "session", key: "duration", value: "20 min"}
                   - {kind: "navigate", target: "home.yaml", mode: "replace"}
-              a11y: {label: "Reset demo session"}
+              a11y: {label: "Reset demo session", disabled_reason: "Finish or cancel the simulated print first."}
               asset: "icons/cube-3d-sphere.png"
               id: "compact-24"
           layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll"}
@@ -1106,19 +1130,23 @@ variants:
               kind: "button"
               style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}
               text: "Reset demo"
+              enabled_when: "(session.demo_print ?? \"idle\") == \"idle\""
               layout: {height: 44, shrink: 0}
               events:
                 activate:
-                  - {kind: "set_state", scope: "session", key: "status", value: "Simulated printer ready"}
+                  - {kind: "set_state", scope: "session", key: "status", value: "No job"}
+                  - {kind: "set_state", scope: "session", key: "last_reference", value: "No simulated reference yet"}
+                  - {kind: "set_state", scope: "session", key: "chosen_filename", value: "Calibration cube"}
+                  - {kind: "set_state", scope: "session", key: "chosen_duration", value: "20 min"}
                   - {kind: "set_state", scope: "session", key: "progress", value: 0}
                   - {kind: "set_state", scope: "session", key: "nozzle", value: 0}
                   - {kind: "set_state", scope: "session", key: "bed", value: 0}
                   - {kind: "set_state", scope: "session", key: "fan", value: 0}
-                  - {kind: "set_state", scope: "session", key: "filament", value: "Not loaded"}
+                  - {kind: "set_state", scope: "session", key: "filament", value: "Unloaded"}
                   - {kind: "set_state", scope: "session", key: "filename", value: "Calibration cube"}
                   - {kind: "set_state", scope: "session", key: "duration", value: "20 min"}
                   - {kind: "navigate", target: "home.yaml", mode: "replace"}
-              a11y: {label: "Reset demo session"}
+              a11y: {label: "Reset demo session", disabled_reason: "Finish or cancel the simulated print first."}
               asset: "icons/cube-3d-sphere.png"
               id: "compact-24"
               wrap: "word"
@@ -1184,19 +1212,23 @@ variants:
               kind: "button"
               style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}
               text: "Reset demo session"
+              enabled_when: "(session.demo_print ?? \"idle\") == \"idle\""
               layout: {height: 44, shrink: 0}
               events:
                 activate:
-                  - {kind: "set_state", scope: "session", key: "status", value: "Simulated printer ready"}
+                  - {kind: "set_state", scope: "session", key: "status", value: "No job"}
+                  - {kind: "set_state", scope: "session", key: "last_reference", value: "No simulated reference yet"}
+                  - {kind: "set_state", scope: "session", key: "chosen_filename", value: "Calibration cube"}
+                  - {kind: "set_state", scope: "session", key: "chosen_duration", value: "20 min"}
                   - {kind: "set_state", scope: "session", key: "progress", value: 0}
                   - {kind: "set_state", scope: "session", key: "nozzle", value: 0}
                   - {kind: "set_state", scope: "session", key: "bed", value: 0}
                   - {kind: "set_state", scope: "session", key: "fan", value: 0}
-                  - {kind: "set_state", scope: "session", key: "filament", value: "Not loaded"}
+                  - {kind: "set_state", scope: "session", key: "filament", value: "Unloaded"}
                   - {kind: "set_state", scope: "session", key: "filename", value: "Calibration cube"}
                   - {kind: "set_state", scope: "session", key: "duration", value: "20 min"}
                   - {kind: "navigate", target: "home.yaml", mode: "replace"}
-              a11y: {label: "Reset demo session"}
+              a11y: {label: "Reset demo session", disabled_reason: "Finish or cancel the simulated print first."}
               asset: "icons/cube-3d-sphere.png"
               id: "compact-24"
           layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll"}
@@ -1358,19 +1390,23 @@ variants:
               kind: "button"
               style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}
               text: "Reset demo session"
+              enabled_when: "(session.demo_print ?? \"idle\") == \"idle\""
               layout: {height: 32, shrink: 0}
               events:
                 activate:
-                  - {kind: "set_state", scope: "session", key: "status", value: "Simulated printer ready"}
+                  - {kind: "set_state", scope: "session", key: "status", value: "No job"}
+                  - {kind: "set_state", scope: "session", key: "last_reference", value: "No simulated reference yet"}
+                  - {kind: "set_state", scope: "session", key: "chosen_filename", value: "Calibration cube"}
+                  - {kind: "set_state", scope: "session", key: "chosen_duration", value: "20 min"}
                   - {kind: "set_state", scope: "session", key: "progress", value: 0}
                   - {kind: "set_state", scope: "session", key: "nozzle", value: 0}
                   - {kind: "set_state", scope: "session", key: "bed", value: 0}
                   - {kind: "set_state", scope: "session", key: "fan", value: 0}
-                  - {kind: "set_state", scope: "session", key: "filament", value: "Not loaded"}
+                  - {kind: "set_state", scope: "session", key: "filament", value: "Unloaded"}
                   - {kind: "set_state", scope: "session", key: "filename", value: "Calibration cube"}
                   - {kind: "set_state", scope: "session", key: "duration", value: "20 min"}
                   - {kind: "navigate", target: "home.yaml", mode: "replace"}
-              a11y: {label: "Reset demo session"}
+              a11y: {label: "Reset demo session", disabled_reason: "Finish or cancel the simulated print first."}
               asset: "icons/cube-3d-sphere.png"
               id: "compact-24"
               extensions:
@@ -1448,19 +1484,23 @@ variants:
               kind: "button"
               style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}
               text: "Reset demo session"
+              enabled_when: "(session.demo_print ?? \"idle\") == \"idle\""
               layout: {height: 44, shrink: 0}
               events:
                 activate:
-                  - {kind: "set_state", scope: "session", key: "status", value: "Simulated printer ready"}
+                  - {kind: "set_state", scope: "session", key: "status", value: "No job"}
+                  - {kind: "set_state", scope: "session", key: "last_reference", value: "No simulated reference yet"}
+                  - {kind: "set_state", scope: "session", key: "chosen_filename", value: "Calibration cube"}
+                  - {kind: "set_state", scope: "session", key: "chosen_duration", value: "20 min"}
                   - {kind: "set_state", scope: "session", key: "progress", value: 0}
                   - {kind: "set_state", scope: "session", key: "nozzle", value: 0}
                   - {kind: "set_state", scope: "session", key: "bed", value: 0}
                   - {kind: "set_state", scope: "session", key: "fan", value: 0}
-                  - {kind: "set_state", scope: "session", key: "filament", value: "Not loaded"}
+                  - {kind: "set_state", scope: "session", key: "filament", value: "Unloaded"}
                   - {kind: "set_state", scope: "session", key: "filename", value: "Calibration cube"}
                   - {kind: "set_state", scope: "session", key: "duration", value: "20 min"}
                   - {kind: "navigate", target: "home.yaml", mode: "replace"}
-              a11y: {label: "Reset demo session"}
+              a11y: {label: "Reset demo session", disabled_reason: "Finish or cancel the simulated print first."}
               id: "compact-24"
               wrap: "word"
           layout: {direction: "column", grow: 1, gap: 4, overflow: "scroll"}

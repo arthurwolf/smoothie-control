@@ -39,16 +39,96 @@ root:
         foreground: "foreground"
         text_role: "section"
     -
-      kind: "container"
+      kind: "scroll_area"
       id: "input_list"
-      layout:
-        direction: "column"
-        height: 0
-        grow: 1
-        min_height: 0
-        gap: 6
-        overflow: "scroll"
+      axis: "vertical"
+      sizing: "fill"
+      gap: "small"
+      fade: false
+      a11y: {label: "Input capabilities"}
       children:
+        -
+          kind: "container"
+          id: "pi_keyboard_layout_choices"
+          visible_when: "capabilities.target_pi ?? false"
+          layout:
+            direction: "row"
+            wrap: true
+            gap: 4
+            shrink: 0
+          children:
+            -
+              kind: "text"
+              id: "pi_keyboard_layout_status"
+              text: "Keyboard layout"
+              bindings:
+                text: 'concat("Keyboard layout · ", (live.pi_keyboard.layout ?? "us") == "fr" ? "French" : "US")'
+              layout:
+                height: "auto"
+                basis:
+                  percent: 100
+                shrink: 0
+            -
+              kind: "button"
+              id: "pi_keyboard_layout_us"
+              text: "US"
+              a11y:
+                label: "Keyboard layout · US"
+              extensions:
+                smoothie-control:focus-context: "pi_keyboard_layout_status"
+              enabled_when: '(live.pi_keyboard.type ?? "ready") != "saving" && (live.pi_keyboard.layout ?? "us") != "us"'
+              layout:
+                height: 40
+                grow: 1
+                basis: 0
+                min_width: 40
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "pi_keyboard.layout"
+                    value: "us"
+            -
+              kind: "button"
+              id: "pi_keyboard_layout_fr"
+              text: "French"
+              a11y:
+                label: "Keyboard layout · French"
+              extensions:
+                smoothie-control:focus-context: "pi_keyboard_layout_status"
+              enabled_when: '(live.pi_keyboard.type ?? "ready") != "saving" && (live.pi_keyboard.layout ?? "us") != "fr"'
+              layout:
+                height: 40
+                grow: 1
+                basis: 0
+                min_width: 40
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "pi_keyboard.layout"
+                    value: "fr"
+            -
+              kind: "text"
+              id: "pi_keyboard_layout_message"
+              text: ""
+              visible_when: '(live.pi_keyboard.message ?? "") != ""'
+              bindings:
+                text: 'live.pi_keyboard.message ?? ""'
+              wrap: "word"
+              layout:
+                height: "auto"
+                basis:
+                  percent: 100
+                shrink: 0
         -
           kind: "container"
           id: "input_keyboard_choices"
@@ -75,6 +155,9 @@ root:
               id: "input_keyboard"
               a11y:
                 label: "Keyboard · Auto"
+                disabled_reason: "Current choice"
+              bindings:
+                text: "(settings.inputs.keyboard ?? \"auto\") == \"auto\" ? \"[Auto]\" : \"Auto\""
               extensions:
                 smoothie-control:focus-context: "input_keyboard_status"
               enabled_when: "(settings.inputs.keyboard ?? \"auto\") != \"auto\""
@@ -99,6 +182,9 @@ root:
               id: "input_keyboard_available"
               a11y:
                 label: "Keyboard · On"
+                disabled_reason: "Current choice"
+              bindings:
+                text: "(settings.inputs.keyboard ?? \"auto\") == \"available\" ? \"[On]\" : \"On\""
               extensions:
                 smoothie-control:focus-context: "input_keyboard_status"
               enabled_when: "(settings.inputs.keyboard ?? \"auto\") != \"available\""
@@ -123,6 +209,9 @@ root:
               id: "input_keyboard_unavailable"
               a11y:
                 label: "Keyboard · Off"
+                disabled_reason: "Current choice"
+              bindings:
+                text: "(settings.inputs.keyboard ?? \"auto\") == \"unavailable\" ? \"[Off]\" : \"Off\""
               extensions:
                 smoothie-control:focus-context: "input_keyboard_status"
               enabled_when: "(settings.inputs.keyboard ?? \"auto\") != \"unavailable\""
@@ -150,6 +239,102 @@ root:
           kind: "container"
           id: "input_touch_choices"
           children:
+            - kind: "stack"
+              id: "pi_touch_discovery"
+              direction: "column"
+              gap: "small"
+              align: "stretch"
+              visible_when: "capabilities.target_pi ?? false"
+              layout: {basis: {percent: 100}, shrink: 0}
+              children:
+                -
+                  kind: "text"
+                  id: "pi_touch_reconnect_message"
+                  text: ""
+                  visible_when: '(capabilities.target_pi ?? false) && (live.pi_touch.message ?? "") != ""'
+                  bindings:
+                    text: 'live.pi_touch.message ?? ""'
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                -
+                  kind: "text"
+                  id: "pi_touch_device"
+                  text: ""
+                  visible_when: '(capabilities.target_pi ?? false) && (live.pi_touch.device ?? "") != ""'
+                  bindings:
+                    text: 'concat("Connected · ", live.pi_touch.device ?? "")'
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                -
+                  kind: "button"
+                  id: "pi_touch_scan"
+                  text: "Find touchscreens"
+                  visible_when: "capabilities.target_pi ?? false"
+                  enabled_when: '!(live.pi_touch.scanning ?? false) && !(live.pi_touch.saving ?? false)'
+                  layout:
+                    height: 40
+                    shrink: 0
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "pi_touch.scan"
+                        value: true
+                -
+                  kind: "button"
+                  id: "pi_touch_select"
+                  text: "Touchscreen"
+                  wrap: "char"
+                  max_lines: 4
+                  bindings:
+                    text: '$item.label'
+                  visible_when: "capabilities.target_pi ?? false"
+                  enabled_when: '($item.available ?? false) && !(live.pi_touch.scanning ?? false) && !(live.pi_touch.saving ?? false)'
+                  repeat:
+                    items: "live.pi_touch.candidates"
+                    max: 32
+                  layout:
+                    height: 80
+                    shrink: 0
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "pi_touch.select"
+                        value: "$number"
+                -
+                  kind: "button"
+                  id: "pi_touch_remember"
+                  text: "Remember touchscreen"
+                  visible_when: "capabilities.target_pi ?? false"
+                  enabled_when: '(live.pi_touch.can_save ?? false) && !(live.pi_touch.saving ?? false)'
+                  a11y:
+                    label: "Remember this touchscreen"
+                  layout:
+                    height: 40
+                    shrink: 0
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "pi_touch.remember"
+                        value: true
             -
               kind: "text"
               id: "input_touch_status"
@@ -172,6 +357,9 @@ root:
               id: "input_touch"
               a11y:
                 label: "Touchscreen · Auto"
+                disabled_reason: "Current choice"
+              bindings:
+                text: "(settings.inputs.touch ?? \"auto\") == \"auto\" ? \"[Auto]\" : \"Auto\""
               extensions:
                 smoothie-control:focus-context: "input_touch_status"
               enabled_when: "(settings.inputs.touch ?? \"auto\") != \"auto\""
@@ -196,6 +384,9 @@ root:
               id: "input_touch_available"
               a11y:
                 label: "Touchscreen · On"
+                disabled_reason: "Current choice"
+              bindings:
+                text: "(settings.inputs.touch ?? \"auto\") == \"available\" ? \"[On]\" : \"On\""
               extensions:
                 smoothie-control:focus-context: "input_touch_status"
               enabled_when: "(settings.inputs.touch ?? \"auto\") != \"available\""
@@ -220,6 +411,9 @@ root:
               id: "input_touch_unavailable"
               a11y:
                 label: "Touchscreen · Off"
+                disabled_reason: "Current choice"
+              bindings:
+                text: "(settings.inputs.touch ?? \"auto\") == \"unavailable\" ? \"[Off]\" : \"Off\""
               extensions:
                 smoothie-control:focus-context: "input_touch_status"
               enabled_when: "(settings.inputs.touch ?? \"auto\") != \"unavailable\""
@@ -270,6 +464,9 @@ root:
               id: "input_pointer"
               a11y:
                 label: "Mouse or trackpad · Auto"
+                disabled_reason: "Current choice"
+              bindings:
+                text: "(settings.inputs.pointer ?? \"auto\") == \"auto\" ? \"[Auto]\" : \"Auto\""
               extensions:
                 smoothie-control:focus-context: "input_pointer_status"
               enabled_when: "(settings.inputs.pointer ?? \"auto\") != \"auto\""
@@ -294,6 +491,9 @@ root:
               id: "input_pointer_available"
               a11y:
                 label: "Mouse or trackpad · On"
+                disabled_reason: "Current choice"
+              bindings:
+                text: "(settings.inputs.pointer ?? \"auto\") == \"available\" ? \"[On]\" : \"On\""
               extensions:
                 smoothie-control:focus-context: "input_pointer_status"
               enabled_when: "(settings.inputs.pointer ?? \"auto\") != \"available\""
@@ -318,6 +518,9 @@ root:
               id: "input_pointer_unavailable"
               a11y:
                 label: "Mouse or trackpad · Off"
+                disabled_reason: "Current choice"
+              bindings:
+                text: "(settings.inputs.pointer ?? \"auto\") == \"unavailable\" ? \"[Off]\" : \"Off\""
               extensions:
                 smoothie-control:focus-context: "input_pointer_status"
               enabled_when: "(settings.inputs.pointer ?? \"auto\") != \"unavailable\""
@@ -368,6 +571,9 @@ root:
               id: "input_buttons"
               a11y:
                 label: "Physical buttons · Auto"
+                disabled_reason: "Current choice"
+              bindings:
+                text: "(settings.inputs.buttons ?? \"auto\") == \"auto\" ? \"[Auto]\" : \"Auto\""
               extensions:
                 smoothie-control:focus-context: "input_buttons_status"
               enabled_when: "(settings.inputs.buttons ?? \"auto\") != \"auto\""
@@ -392,6 +598,9 @@ root:
               id: "input_buttons_available"
               a11y:
                 label: "Physical buttons · On"
+                disabled_reason: "Current choice"
+              bindings:
+                text: "(settings.inputs.buttons ?? \"auto\") == \"available\" ? \"[On]\" : \"On\""
               extensions:
                 smoothie-control:focus-context: "input_buttons_status"
               enabled_when: "(settings.inputs.buttons ?? \"auto\") != \"available\""
@@ -416,6 +625,9 @@ root:
               id: "input_buttons_unavailable"
               a11y:
                 label: "Physical buttons · Off"
+                disabled_reason: "Current choice"
+              bindings:
+                text: "(settings.inputs.buttons ?? \"auto\") == \"unavailable\" ? \"[Off]\" : \"Off\""
               extensions:
                 smoothie-control:focus-context: "input_buttons_status"
               enabled_when: "(settings.inputs.buttons ?? \"auto\") != \"unavailable\""
@@ -466,6 +678,9 @@ root:
               id: "input_encoder"
               a11y:
                 label: "Rotary encoder · Auto"
+                disabled_reason: "Current choice"
+              bindings:
+                text: "(settings.inputs.encoder ?? \"auto\") == \"auto\" ? \"[Auto]\" : \"Auto\""
               extensions:
                 smoothie-control:focus-context: "input_encoder_status"
               enabled_when: "(settings.inputs.encoder ?? \"auto\") != \"auto\""
@@ -490,6 +705,9 @@ root:
               id: "input_encoder_available"
               a11y:
                 label: "Rotary encoder · On"
+                disabled_reason: "Current choice"
+              bindings:
+                text: "(settings.inputs.encoder ?? \"auto\") == \"available\" ? \"[On]\" : \"On\""
               extensions:
                 smoothie-control:focus-context: "input_encoder_status"
               enabled_when: "(settings.inputs.encoder ?? \"auto\") != \"available\""
@@ -514,6 +732,9 @@ root:
               id: "input_encoder_unavailable"
               a11y:
                 label: "Rotary encoder · Off"
+                disabled_reason: "Current choice"
+              bindings:
+                text: "(settings.inputs.encoder ?? \"auto\") == \"unavailable\" ? \"[Off]\" : \"Off\""
               extensions:
                 smoothie-control:focus-context: "input_encoder_status"
               enabled_when: "(settings.inputs.encoder ?? \"auto\") != \"unavailable\""
@@ -563,6 +784,9 @@ root:
               id: "input_joystick"
               a11y:
                 label: "Joystick · Auto"
+                disabled_reason: "Current choice"
+              bindings:
+                text: "(settings.inputs.joystick ?? \"auto\") == \"auto\" ? \"[Auto]\" : \"Auto\""
               extensions:
                 smoothie-control:focus-context: "input_joystick_status"
               enabled_when: "(settings.inputs.joystick ?? \"auto\") != \"auto\""
@@ -587,6 +811,9 @@ root:
               id: "input_joystick_available"
               a11y:
                 label: "Joystick · On"
+                disabled_reason: "Current choice"
+              bindings:
+                text: "(settings.inputs.joystick ?? \"auto\") == \"available\" ? \"[On]\" : \"On\""
               extensions:
                 smoothie-control:focus-context: "input_joystick_status"
               enabled_when: "(settings.inputs.joystick ?? \"auto\") != \"available\""
@@ -611,6 +838,9 @@ root:
               id: "input_joystick_unavailable"
               a11y:
                 label: "Joystick · Off"
+                disabled_reason: "Current choice"
+              bindings:
+                text: "(settings.inputs.joystick ?? \"auto\") == \"unavailable\" ? \"[Off]\" : \"Off\""
               extensions:
                 smoothie-control:focus-context: "input_joystick_status"
               enabled_when: "(settings.inputs.joystick ?? \"auto\") != \"unavailable\""
@@ -660,6 +890,9 @@ root:
               id: "input_gamepad"
               a11y:
                 label: "Gamepad · Auto"
+                disabled_reason: "Current choice"
+              bindings:
+                text: "(settings.inputs.gamepad ?? \"auto\") == \"auto\" ? \"[Auto]\" : \"Auto\""
               extensions:
                 smoothie-control:focus-context: "input_gamepad_status"
               enabled_when: "(settings.inputs.gamepad ?? \"auto\") != \"auto\""
@@ -684,6 +917,9 @@ root:
               id: "input_gamepad_available"
               a11y:
                 label: "Gamepad · On"
+                disabled_reason: "Current choice"
+              bindings:
+                text: "(settings.inputs.gamepad ?? \"auto\") == \"available\" ? \"[On]\" : \"On\""
               extensions:
                 smoothie-control:focus-context: "input_gamepad_status"
               enabled_when: "(settings.inputs.gamepad ?? \"auto\") != \"available\""
@@ -708,6 +944,9 @@ root:
               id: "input_gamepad_unavailable"
               a11y:
                 label: "Gamepad · Off"
+                disabled_reason: "Current choice"
+              bindings:
+                text: "(settings.inputs.gamepad ?? \"auto\") == \"unavailable\" ? \"[Off]\" : \"Off\""
               extensions:
                 smoothie-control:focus-context: "input_gamepad_status"
               enabled_when: "(settings.inputs.gamepad ?? \"auto\") != \"unavailable\""
@@ -795,8 +1034,8 @@ variants:
           percent: 100
         height:
           percent: 100
-        padding: 6
-        gap: 6
+        padding: 3
+        gap: 3
       style:
         background: "background"
       children:
@@ -810,23 +1049,103 @@ variants:
           max_lines: 1
           overflow: "ellipsis"
           layout:
-            height: 28
+            height: 20
             shrink: 0
           style:
             background: "transparent"
             foreground: "foreground"
             text_role: "tiny_title"
         -
-          kind: "container"
+          kind: "scroll_area"
           id: "input_list"
-          layout:
-            direction: "column"
-            height: 0
-            grow: 1
-            min_height: 0
-            gap: 6
-            overflow: "scroll"
+          axis: "vertical"
+          sizing: "fill"
+          gap: "small"
+          fade: false
+          a11y: {label: "Input capabilities"}
           children:
+            -
+              kind: "container"
+              id: "pi_keyboard_layout_choices"
+              visible_when: "capabilities.target_pi ?? false"
+              layout:
+                direction: "row"
+                wrap: true
+                gap: 4
+                shrink: 0
+              children:
+                -
+                  kind: "text"
+                  id: "pi_keyboard_layout_status"
+                  text: "Keyboard layout"
+                  bindings:
+                    text: 'concat("Keyboard layout · ", (live.pi_keyboard.layout ?? "us") == "fr" ? "French" : "US")'
+                  layout:
+                    height: "auto"
+                    basis:
+                      percent: 100
+                    shrink: 0
+                -
+                  kind: "button"
+                  id: "pi_keyboard_layout_us"
+                  text: "US"
+                  a11y:
+                    label: "Keyboard layout · US"
+                  extensions:
+                    smoothie-control:focus-context: "pi_keyboard_layout_status"
+                  enabled_when: '(live.pi_keyboard.type ?? "ready") != "saving" && (live.pi_keyboard.layout ?? "us") != "us"'
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "pi_keyboard.layout"
+                        value: "us"
+                -
+                  kind: "button"
+                  id: "pi_keyboard_layout_fr"
+                  text: "French"
+                  a11y:
+                    label: "Keyboard layout · French"
+                  extensions:
+                    smoothie-control:focus-context: "pi_keyboard_layout_status"
+                  enabled_when: '(live.pi_keyboard.type ?? "ready") != "saving" && (live.pi_keyboard.layout ?? "us") != "fr"'
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "pi_keyboard.layout"
+                        value: "fr"
+                -
+                  kind: "text"
+                  id: "pi_keyboard_layout_message"
+                  text: ""
+                  visible_when: '(live.pi_keyboard.message ?? "") != ""'
+                  bindings:
+                    text: 'live.pi_keyboard.message ?? ""'
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    basis:
+                      percent: 100
+                    shrink: 0
             -
               kind: "container"
               id: "input_keyboard_choices"
@@ -854,6 +1173,9 @@ variants:
                   id: "input_keyboard"
                   a11y:
                     label: "Keyboard · Auto"
+                    disabled_reason: "Current choice"
+                  bindings:
+                    text: "(settings.inputs.keyboard ?? \"auto\") == \"auto\" ? \"[Auto]\" : \"Auto\""
                   extensions:
                     smoothie-control:focus-context: "input_keyboard_status"
                   enabled_when: "(settings.inputs.keyboard ?? \"auto\") != \"auto\""
@@ -878,6 +1200,9 @@ variants:
                   id: "input_keyboard_available"
                   a11y:
                     label: "Keyboard · On"
+                    disabled_reason: "Current choice"
+                  bindings:
+                    text: "(settings.inputs.keyboard ?? \"auto\") == \"available\" ? \"[On]\" : \"On\""
                   extensions:
                     smoothie-control:focus-context: "input_keyboard_status"
                   enabled_when: "(settings.inputs.keyboard ?? \"auto\") != \"available\""
@@ -902,6 +1227,9 @@ variants:
                   id: "input_keyboard_unavailable"
                   a11y:
                     label: "Keyboard · Off"
+                    disabled_reason: "Current choice"
+                  bindings:
+                    text: "(settings.inputs.keyboard ?? \"auto\") == \"unavailable\" ? \"[Off]\" : \"Off\""
                   extensions:
                     smoothie-control:focus-context: "input_keyboard_status"
                   enabled_when: "(settings.inputs.keyboard ?? \"auto\") != \"unavailable\""
@@ -929,6 +1257,102 @@ variants:
               kind: "container"
               id: "input_touch_choices"
               children:
+                - kind: "stack"
+                  id: "pi_touch_discovery"
+                  direction: "column"
+                  gap: "small"
+                  align: "stretch"
+                  visible_when: "capabilities.target_pi ?? false"
+                  layout: {basis: {percent: 100}, shrink: 0}
+                  children:
+                    -
+                      kind: "text"
+                      id: "pi_touch_reconnect_message"
+                      text: ""
+                      visible_when: '(capabilities.target_pi ?? false) && (live.pi_touch.message ?? "") != ""'
+                      bindings:
+                        text: 'live.pi_touch.message ?? ""'
+                      wrap: "word"
+                      layout:
+                        height: "auto"
+                        shrink: 0
+                    -
+                      kind: "text"
+                      id: "pi_touch_device"
+                      text: ""
+                      visible_when: '(capabilities.target_pi ?? false) && (live.pi_touch.device ?? "") != ""'
+                      bindings:
+                        text: 'concat("Connected · ", live.pi_touch.device ?? "")'
+                      wrap: "word"
+                      layout:
+                        height: "auto"
+                        shrink: 0
+                    -
+                      kind: "button"
+                      id: "pi_touch_scan"
+                      text: "Find touchscreens"
+                      visible_when: "capabilities.target_pi ?? false"
+                      enabled_when: '!(live.pi_touch.scanning ?? false) && !(live.pi_touch.saving ?? false)'
+                      layout:
+                        height: 40
+                        shrink: 0
+                      style:
+                        background: "raised"
+                        foreground: "foreground"
+                        text_role: "button"
+                      events:
+                        activate:
+                          -
+                            kind: "set_setting"
+                            key: "pi_touch.scan"
+                            value: true
+                    -
+                      kind: "button"
+                      id: "pi_touch_select"
+                      text: "Touchscreen"
+                      wrap: "char"
+                      max_lines: 4
+                      bindings:
+                        text: '$item.label'
+                      visible_when: "capabilities.target_pi ?? false"
+                      enabled_when: '($item.available ?? false) && !(live.pi_touch.scanning ?? false) && !(live.pi_touch.saving ?? false)'
+                      repeat:
+                        items: "live.pi_touch.candidates"
+                        max: 32
+                      layout:
+                        height: 80
+                        shrink: 0
+                      style:
+                        background: "raised"
+                        foreground: "foreground"
+                        text_role: "button"
+                      events:
+                        activate:
+                          -
+                            kind: "set_setting"
+                            key: "pi_touch.select"
+                            value: "$number"
+                    -
+                      kind: "button"
+                      id: "pi_touch_remember"
+                      text: "Remember touchscreen"
+                      visible_when: "capabilities.target_pi ?? false"
+                      enabled_when: '(live.pi_touch.can_save ?? false) && !(live.pi_touch.saving ?? false)'
+                      a11y:
+                        label: "Remember this touchscreen"
+                      layout:
+                        height: 40
+                        shrink: 0
+                      style:
+                        background: "raised"
+                        foreground: "foreground"
+                        text_role: "button"
+                      events:
+                        activate:
+                          -
+                            kind: "set_setting"
+                            key: "pi_touch.remember"
+                            value: true
                 -
                   kind: "text"
                   id: "input_touch_status"
@@ -952,6 +1376,9 @@ variants:
                   id: "input_touch"
                   a11y:
                     label: "Touchscreen · Auto"
+                    disabled_reason: "Current choice"
+                  bindings:
+                    text: "(settings.inputs.touch ?? \"auto\") == \"auto\" ? \"[Auto]\" : \"Auto\""
                   extensions:
                     smoothie-control:focus-context: "input_touch_status"
                   enabled_when: "(settings.inputs.touch ?? \"auto\") != \"auto\""
@@ -976,6 +1403,9 @@ variants:
                   id: "input_touch_available"
                   a11y:
                     label: "Touchscreen · On"
+                    disabled_reason: "Current choice"
+                  bindings:
+                    text: "(settings.inputs.touch ?? \"auto\") == \"available\" ? \"[On]\" : \"On\""
                   extensions:
                     smoothie-control:focus-context: "input_touch_status"
                   enabled_when: "(settings.inputs.touch ?? \"auto\") != \"available\""
@@ -1000,6 +1430,9 @@ variants:
                   id: "input_touch_unavailable"
                   a11y:
                     label: "Touchscreen · Off"
+                    disabled_reason: "Current choice"
+                  bindings:
+                    text: "(settings.inputs.touch ?? \"auto\") == \"unavailable\" ? \"[Off]\" : \"Off\""
                   extensions:
                     smoothie-control:focus-context: "input_touch_status"
                   enabled_when: "(settings.inputs.touch ?? \"auto\") != \"unavailable\""
@@ -1050,6 +1483,9 @@ variants:
                   id: "input_pointer"
                   a11y:
                     label: "Mouse or trackpad · Auto"
+                    disabled_reason: "Current choice"
+                  bindings:
+                    text: "(settings.inputs.pointer ?? \"auto\") == \"auto\" ? \"[Auto]\" : \"Auto\""
                   extensions:
                     smoothie-control:focus-context: "input_pointer_status"
                   enabled_when: "(settings.inputs.pointer ?? \"auto\") != \"auto\""
@@ -1074,6 +1510,9 @@ variants:
                   id: "input_pointer_available"
                   a11y:
                     label: "Mouse or trackpad · On"
+                    disabled_reason: "Current choice"
+                  bindings:
+                    text: "(settings.inputs.pointer ?? \"auto\") == \"available\" ? \"[On]\" : \"On\""
                   extensions:
                     smoothie-control:focus-context: "input_pointer_status"
                   enabled_when: "(settings.inputs.pointer ?? \"auto\") != \"available\""
@@ -1098,6 +1537,9 @@ variants:
                   id: "input_pointer_unavailable"
                   a11y:
                     label: "Mouse or trackpad · Off"
+                    disabled_reason: "Current choice"
+                  bindings:
+                    text: "(settings.inputs.pointer ?? \"auto\") == \"unavailable\" ? \"[Off]\" : \"Off\""
                   extensions:
                     smoothie-control:focus-context: "input_pointer_status"
                   enabled_when: "(settings.inputs.pointer ?? \"auto\") != \"unavailable\""
@@ -1148,6 +1590,9 @@ variants:
                   id: "input_buttons"
                   a11y:
                     label: "Physical buttons · Auto"
+                    disabled_reason: "Current choice"
+                  bindings:
+                    text: "(settings.inputs.buttons ?? \"auto\") == \"auto\" ? \"[Auto]\" : \"Auto\""
                   extensions:
                     smoothie-control:focus-context: "input_buttons_status"
                   enabled_when: "(settings.inputs.buttons ?? \"auto\") != \"auto\""
@@ -1172,6 +1617,9 @@ variants:
                   id: "input_buttons_available"
                   a11y:
                     label: "Physical buttons · On"
+                    disabled_reason: "Current choice"
+                  bindings:
+                    text: "(settings.inputs.buttons ?? \"auto\") == \"available\" ? \"[On]\" : \"On\""
                   extensions:
                     smoothie-control:focus-context: "input_buttons_status"
                   enabled_when: "(settings.inputs.buttons ?? \"auto\") != \"available\""
@@ -1196,6 +1644,9 @@ variants:
                   id: "input_buttons_unavailable"
                   a11y:
                     label: "Physical buttons · Off"
+                    disabled_reason: "Current choice"
+                  bindings:
+                    text: "(settings.inputs.buttons ?? \"auto\") == \"unavailable\" ? \"[Off]\" : \"Off\""
                   extensions:
                     smoothie-control:focus-context: "input_buttons_status"
                   enabled_when: "(settings.inputs.buttons ?? \"auto\") != \"unavailable\""
@@ -1246,6 +1697,9 @@ variants:
                   id: "input_encoder"
                   a11y:
                     label: "Rotary encoder · Auto"
+                    disabled_reason: "Current choice"
+                  bindings:
+                    text: "(settings.inputs.encoder ?? \"auto\") == \"auto\" ? \"[Auto]\" : \"Auto\""
                   extensions:
                     smoothie-control:focus-context: "input_encoder_status"
                   enabled_when: "(settings.inputs.encoder ?? \"auto\") != \"auto\""
@@ -1270,6 +1724,9 @@ variants:
                   id: "input_encoder_available"
                   a11y:
                     label: "Rotary encoder · On"
+                    disabled_reason: "Current choice"
+                  bindings:
+                    text: "(settings.inputs.encoder ?? \"auto\") == \"available\" ? \"[On]\" : \"On\""
                   extensions:
                     smoothie-control:focus-context: "input_encoder_status"
                   enabled_when: "(settings.inputs.encoder ?? \"auto\") != \"available\""
@@ -1294,6 +1751,9 @@ variants:
                   id: "input_encoder_unavailable"
                   a11y:
                     label: "Rotary encoder · Off"
+                    disabled_reason: "Current choice"
+                  bindings:
+                    text: "(settings.inputs.encoder ?? \"auto\") == \"unavailable\" ? \"[Off]\" : \"Off\""
                   extensions:
                     smoothie-control:focus-context: "input_encoder_status"
                   enabled_when: "(settings.inputs.encoder ?? \"auto\") != \"unavailable\""
@@ -1344,6 +1804,9 @@ variants:
                   id: "input_joystick"
                   a11y:
                     label: "Joystick · Auto"
+                    disabled_reason: "Current choice"
+                  bindings:
+                    text: "(settings.inputs.joystick ?? \"auto\") == \"auto\" ? \"[Auto]\" : \"Auto\""
                   extensions:
                     smoothie-control:focus-context: "input_joystick_status"
                   enabled_when: "(settings.inputs.joystick ?? \"auto\") != \"auto\""
@@ -1368,6 +1831,9 @@ variants:
                   id: "input_joystick_available"
                   a11y:
                     label: "Joystick · On"
+                    disabled_reason: "Current choice"
+                  bindings:
+                    text: "(settings.inputs.joystick ?? \"auto\") == \"available\" ? \"[On]\" : \"On\""
                   extensions:
                     smoothie-control:focus-context: "input_joystick_status"
                   enabled_when: "(settings.inputs.joystick ?? \"auto\") != \"available\""
@@ -1392,6 +1858,9 @@ variants:
                   id: "input_joystick_unavailable"
                   a11y:
                     label: "Joystick · Off"
+                    disabled_reason: "Current choice"
+                  bindings:
+                    text: "(settings.inputs.joystick ?? \"auto\") == \"unavailable\" ? \"[Off]\" : \"Off\""
                   extensions:
                     smoothie-control:focus-context: "input_joystick_status"
                   enabled_when: "(settings.inputs.joystick ?? \"auto\") != \"unavailable\""
@@ -1442,6 +1911,9 @@ variants:
                   id: "input_gamepad"
                   a11y:
                     label: "Gamepad · Auto"
+                    disabled_reason: "Current choice"
+                  bindings:
+                    text: "(settings.inputs.gamepad ?? \"auto\") == \"auto\" ? \"[Auto]\" : \"Auto\""
                   extensions:
                     smoothie-control:focus-context: "input_gamepad_status"
                   enabled_when: "(settings.inputs.gamepad ?? \"auto\") != \"auto\""
@@ -1466,6 +1938,9 @@ variants:
                   id: "input_gamepad_available"
                   a11y:
                     label: "Gamepad · On"
+                    disabled_reason: "Current choice"
+                  bindings:
+                    text: "(settings.inputs.gamepad ?? \"auto\") == \"available\" ? \"[On]\" : \"On\""
                   extensions:
                     smoothie-control:focus-context: "input_gamepad_status"
                   enabled_when: "(settings.inputs.gamepad ?? \"auto\") != \"available\""
@@ -1490,6 +1965,9 @@ variants:
                   id: "input_gamepad_unavailable"
                   a11y:
                     label: "Gamepad · Off"
+                    disabled_reason: "Current choice"
+                  bindings:
+                    text: "(settings.inputs.gamepad ?? \"auto\") == \"unavailable\" ? \"[Off]\" : \"Off\""
                   extensions:
                     smoothie-control:focus-context: "input_gamepad_status"
                   enabled_when: "(settings.inputs.gamepad ?? \"auto\") != \"unavailable\""
@@ -1599,16 +2077,96 @@ variants:
             foreground: "foreground"
             text_role: "section"
         -
-          kind: "container"
+          kind: "scroll_area"
           id: "input_list"
-          layout:
-            direction: "column"
-            height: 0
-            grow: 1
-            min_height: 0
-            gap: 6
-            overflow: "scroll"
+          axis: "vertical"
+          sizing: "fill"
+          gap: "small"
+          fade: false
+          a11y: {label: "Input capabilities"}
           children:
+            -
+              kind: "container"
+              id: "pi_keyboard_layout_choices"
+              visible_when: "capabilities.target_pi ?? false"
+              layout:
+                direction: "row"
+                wrap: true
+                gap: 4
+                shrink: 0
+              children:
+                -
+                  kind: "text"
+                  id: "pi_keyboard_layout_status"
+                  text: "Keyboard layout"
+                  bindings:
+                    text: 'concat("Keyboard layout · ", (live.pi_keyboard.layout ?? "us") == "fr" ? "French" : "US")'
+                  layout:
+                    height: "auto"
+                    basis:
+                      percent: 100
+                    shrink: 0
+                -
+                  kind: "button"
+                  id: "pi_keyboard_layout_us"
+                  text: "US"
+                  a11y:
+                    label: "Keyboard layout · US"
+                  extensions:
+                    smoothie-control:focus-context: "pi_keyboard_layout_status"
+                  enabled_when: '(live.pi_keyboard.type ?? "ready") != "saving" && (live.pi_keyboard.layout ?? "us") != "us"'
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "pi_keyboard.layout"
+                        value: "us"
+                -
+                  kind: "button"
+                  id: "pi_keyboard_layout_fr"
+                  text: "French"
+                  a11y:
+                    label: "Keyboard layout · French"
+                  extensions:
+                    smoothie-control:focus-context: "pi_keyboard_layout_status"
+                  enabled_when: '(live.pi_keyboard.type ?? "ready") != "saving" && (live.pi_keyboard.layout ?? "us") != "fr"'
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "pi_keyboard.layout"
+                        value: "fr"
+                -
+                  kind: "text"
+                  id: "pi_keyboard_layout_message"
+                  text: ""
+                  visible_when: '(live.pi_keyboard.message ?? "") != ""'
+                  bindings:
+                    text: 'live.pi_keyboard.message ?? ""'
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    basis:
+                      percent: 100
+                    shrink: 0
             -
               kind: "container"
               id: "input_keyboard_choices"
@@ -1636,6 +2194,9 @@ variants:
                   id: "input_keyboard"
                   a11y:
                     label: "Keyboard · Auto"
+                    disabled_reason: "Current choice"
+                  bindings:
+                    text: "(settings.inputs.keyboard ?? \"auto\") == \"auto\" ? \"[Auto]\" : \"Auto\""
                   extensions:
                     smoothie-control:focus-context: "input_keyboard_status"
                   enabled_when: "(settings.inputs.keyboard ?? \"auto\") != \"auto\""
@@ -1660,6 +2221,9 @@ variants:
                   id: "input_keyboard_available"
                   a11y:
                     label: "Keyboard · On"
+                    disabled_reason: "Current choice"
+                  bindings:
+                    text: "(settings.inputs.keyboard ?? \"auto\") == \"available\" ? \"[On]\" : \"On\""
                   extensions:
                     smoothie-control:focus-context: "input_keyboard_status"
                   enabled_when: "(settings.inputs.keyboard ?? \"auto\") != \"available\""
@@ -1684,6 +2248,9 @@ variants:
                   id: "input_keyboard_unavailable"
                   a11y:
                     label: "Keyboard · Off"
+                    disabled_reason: "Current choice"
+                  bindings:
+                    text: "(settings.inputs.keyboard ?? \"auto\") == \"unavailable\" ? \"[Off]\" : \"Off\""
                   extensions:
                     smoothie-control:focus-context: "input_keyboard_status"
                   enabled_when: "(settings.inputs.keyboard ?? \"auto\") != \"unavailable\""
@@ -1711,6 +2278,102 @@ variants:
               kind: "container"
               id: "input_touch_choices"
               children:
+                - kind: "stack"
+                  id: "pi_touch_discovery"
+                  direction: "column"
+                  gap: "small"
+                  align: "stretch"
+                  visible_when: "capabilities.target_pi ?? false"
+                  layout: {basis: {percent: 100}, shrink: 0}
+                  children:
+                    -
+                      kind: "text"
+                      id: "pi_touch_reconnect_message"
+                      text: ""
+                      visible_when: '(capabilities.target_pi ?? false) && (live.pi_touch.message ?? "") != ""'
+                      bindings:
+                        text: 'live.pi_touch.message ?? ""'
+                      wrap: "word"
+                      layout:
+                        height: "auto"
+                        shrink: 0
+                    -
+                      kind: "text"
+                      id: "pi_touch_device"
+                      text: ""
+                      visible_when: '(capabilities.target_pi ?? false) && (live.pi_touch.device ?? "") != ""'
+                      bindings:
+                        text: 'concat("Connected · ", live.pi_touch.device ?? "")'
+                      wrap: "word"
+                      layout:
+                        height: "auto"
+                        shrink: 0
+                    -
+                      kind: "button"
+                      id: "pi_touch_scan"
+                      text: "Find touchscreens"
+                      visible_when: "capabilities.target_pi ?? false"
+                      enabled_when: '!(live.pi_touch.scanning ?? false) && !(live.pi_touch.saving ?? false)'
+                      layout:
+                        height: 40
+                        shrink: 0
+                      style:
+                        background: "raised"
+                        foreground: "foreground"
+                        text_role: "button"
+                      events:
+                        activate:
+                          -
+                            kind: "set_setting"
+                            key: "pi_touch.scan"
+                            value: true
+                    -
+                      kind: "button"
+                      id: "pi_touch_select"
+                      text: "Touchscreen"
+                      wrap: "char"
+                      max_lines: 4
+                      bindings:
+                        text: '$item.label'
+                      visible_when: "capabilities.target_pi ?? false"
+                      enabled_when: '($item.available ?? false) && !(live.pi_touch.scanning ?? false) && !(live.pi_touch.saving ?? false)'
+                      repeat:
+                        items: "live.pi_touch.candidates"
+                        max: 32
+                      layout:
+                        height: 80
+                        shrink: 0
+                      style:
+                        background: "raised"
+                        foreground: "foreground"
+                        text_role: "button"
+                      events:
+                        activate:
+                          -
+                            kind: "set_setting"
+                            key: "pi_touch.select"
+                            value: "$number"
+                    -
+                      kind: "button"
+                      id: "pi_touch_remember"
+                      text: "Remember touchscreen"
+                      visible_when: "capabilities.target_pi ?? false"
+                      enabled_when: '(live.pi_touch.can_save ?? false) && !(live.pi_touch.saving ?? false)'
+                      a11y:
+                        label: "Remember this touchscreen"
+                      layout:
+                        height: 40
+                        shrink: 0
+                      style:
+                        background: "raised"
+                        foreground: "foreground"
+                        text_role: "button"
+                      events:
+                        activate:
+                          -
+                            kind: "set_setting"
+                            key: "pi_touch.remember"
+                            value: true
                 -
                   kind: "text"
                   id: "input_touch_status"
@@ -1734,6 +2397,9 @@ variants:
                   id: "input_touch"
                   a11y:
                     label: "Touchscreen · Auto"
+                    disabled_reason: "Current choice"
+                  bindings:
+                    text: "(settings.inputs.touch ?? \"auto\") == \"auto\" ? \"[Auto]\" : \"Auto\""
                   extensions:
                     smoothie-control:focus-context: "input_touch_status"
                   enabled_when: "(settings.inputs.touch ?? \"auto\") != \"auto\""
@@ -1758,6 +2424,9 @@ variants:
                   id: "input_touch_available"
                   a11y:
                     label: "Touchscreen · On"
+                    disabled_reason: "Current choice"
+                  bindings:
+                    text: "(settings.inputs.touch ?? \"auto\") == \"available\" ? \"[On]\" : \"On\""
                   extensions:
                     smoothie-control:focus-context: "input_touch_status"
                   enabled_when: "(settings.inputs.touch ?? \"auto\") != \"available\""
@@ -1782,6 +2451,9 @@ variants:
                   id: "input_touch_unavailable"
                   a11y:
                     label: "Touchscreen · Off"
+                    disabled_reason: "Current choice"
+                  bindings:
+                    text: "(settings.inputs.touch ?? \"auto\") == \"unavailable\" ? \"[Off]\" : \"Off\""
                   extensions:
                     smoothie-control:focus-context: "input_touch_status"
                   enabled_when: "(settings.inputs.touch ?? \"auto\") != \"unavailable\""
@@ -1832,6 +2504,9 @@ variants:
                   id: "input_pointer"
                   a11y:
                     label: "Mouse or trackpad · Auto"
+                    disabled_reason: "Current choice"
+                  bindings:
+                    text: "(settings.inputs.pointer ?? \"auto\") == \"auto\" ? \"[Auto]\" : \"Auto\""
                   extensions:
                     smoothie-control:focus-context: "input_pointer_status"
                   enabled_when: "(settings.inputs.pointer ?? \"auto\") != \"auto\""
@@ -1856,6 +2531,9 @@ variants:
                   id: "input_pointer_available"
                   a11y:
                     label: "Mouse or trackpad · On"
+                    disabled_reason: "Current choice"
+                  bindings:
+                    text: "(settings.inputs.pointer ?? \"auto\") == \"available\" ? \"[On]\" : \"On\""
                   extensions:
                     smoothie-control:focus-context: "input_pointer_status"
                   enabled_when: "(settings.inputs.pointer ?? \"auto\") != \"available\""
@@ -1880,6 +2558,9 @@ variants:
                   id: "input_pointer_unavailable"
                   a11y:
                     label: "Mouse or trackpad · Off"
+                    disabled_reason: "Current choice"
+                  bindings:
+                    text: "(settings.inputs.pointer ?? \"auto\") == \"unavailable\" ? \"[Off]\" : \"Off\""
                   extensions:
                     smoothie-control:focus-context: "input_pointer_status"
                   enabled_when: "(settings.inputs.pointer ?? \"auto\") != \"unavailable\""
@@ -1930,6 +2611,9 @@ variants:
                   id: "input_buttons"
                   a11y:
                     label: "Physical buttons · Auto"
+                    disabled_reason: "Current choice"
+                  bindings:
+                    text: "(settings.inputs.buttons ?? \"auto\") == \"auto\" ? \"[Auto]\" : \"Auto\""
                   extensions:
                     smoothie-control:focus-context: "input_buttons_status"
                   enabled_when: "(settings.inputs.buttons ?? \"auto\") != \"auto\""
@@ -1954,6 +2638,9 @@ variants:
                   id: "input_buttons_available"
                   a11y:
                     label: "Physical buttons · On"
+                    disabled_reason: "Current choice"
+                  bindings:
+                    text: "(settings.inputs.buttons ?? \"auto\") == \"available\" ? \"[On]\" : \"On\""
                   extensions:
                     smoothie-control:focus-context: "input_buttons_status"
                   enabled_when: "(settings.inputs.buttons ?? \"auto\") != \"available\""
@@ -1978,6 +2665,9 @@ variants:
                   id: "input_buttons_unavailable"
                   a11y:
                     label: "Physical buttons · Off"
+                    disabled_reason: "Current choice"
+                  bindings:
+                    text: "(settings.inputs.buttons ?? \"auto\") == \"unavailable\" ? \"[Off]\" : \"Off\""
                   extensions:
                     smoothie-control:focus-context: "input_buttons_status"
                   enabled_when: "(settings.inputs.buttons ?? \"auto\") != \"unavailable\""
@@ -2028,6 +2718,9 @@ variants:
                   id: "input_encoder"
                   a11y:
                     label: "Rotary encoder · Auto"
+                    disabled_reason: "Current choice"
+                  bindings:
+                    text: "(settings.inputs.encoder ?? \"auto\") == \"auto\" ? \"[Auto]\" : \"Auto\""
                   extensions:
                     smoothie-control:focus-context: "input_encoder_status"
                   enabled_when: "(settings.inputs.encoder ?? \"auto\") != \"auto\""
@@ -2052,6 +2745,9 @@ variants:
                   id: "input_encoder_available"
                   a11y:
                     label: "Rotary encoder · On"
+                    disabled_reason: "Current choice"
+                  bindings:
+                    text: "(settings.inputs.encoder ?? \"auto\") == \"available\" ? \"[On]\" : \"On\""
                   extensions:
                     smoothie-control:focus-context: "input_encoder_status"
                   enabled_when: "(settings.inputs.encoder ?? \"auto\") != \"available\""
@@ -2076,6 +2772,9 @@ variants:
                   id: "input_encoder_unavailable"
                   a11y:
                     label: "Rotary encoder · Off"
+                    disabled_reason: "Current choice"
+                  bindings:
+                    text: "(settings.inputs.encoder ?? \"auto\") == \"unavailable\" ? \"[Off]\" : \"Off\""
                   extensions:
                     smoothie-control:focus-context: "input_encoder_status"
                   enabled_when: "(settings.inputs.encoder ?? \"auto\") != \"unavailable\""
@@ -2126,6 +2825,9 @@ variants:
                   id: "input_joystick"
                   a11y:
                     label: "Joystick · Auto"
+                    disabled_reason: "Current choice"
+                  bindings:
+                    text: "(settings.inputs.joystick ?? \"auto\") == \"auto\" ? \"[Auto]\" : \"Auto\""
                   extensions:
                     smoothie-control:focus-context: "input_joystick_status"
                   enabled_when: "(settings.inputs.joystick ?? \"auto\") != \"auto\""
@@ -2150,6 +2852,9 @@ variants:
                   id: "input_joystick_available"
                   a11y:
                     label: "Joystick · On"
+                    disabled_reason: "Current choice"
+                  bindings:
+                    text: "(settings.inputs.joystick ?? \"auto\") == \"available\" ? \"[On]\" : \"On\""
                   extensions:
                     smoothie-control:focus-context: "input_joystick_status"
                   enabled_when: "(settings.inputs.joystick ?? \"auto\") != \"available\""
@@ -2174,6 +2879,9 @@ variants:
                   id: "input_joystick_unavailable"
                   a11y:
                     label: "Joystick · Off"
+                    disabled_reason: "Current choice"
+                  bindings:
+                    text: "(settings.inputs.joystick ?? \"auto\") == \"unavailable\" ? \"[Off]\" : \"Off\""
                   extensions:
                     smoothie-control:focus-context: "input_joystick_status"
                   enabled_when: "(settings.inputs.joystick ?? \"auto\") != \"unavailable\""
@@ -2224,6 +2932,9 @@ variants:
                   id: "input_gamepad"
                   a11y:
                     label: "Gamepad · Auto"
+                    disabled_reason: "Current choice"
+                  bindings:
+                    text: "(settings.inputs.gamepad ?? \"auto\") == \"auto\" ? \"[Auto]\" : \"Auto\""
                   extensions:
                     smoothie-control:focus-context: "input_gamepad_status"
                   enabled_when: "(settings.inputs.gamepad ?? \"auto\") != \"auto\""
@@ -2248,6 +2959,9 @@ variants:
                   id: "input_gamepad_available"
                   a11y:
                     label: "Gamepad · On"
+                    disabled_reason: "Current choice"
+                  bindings:
+                    text: "(settings.inputs.gamepad ?? \"auto\") == \"available\" ? \"[On]\" : \"On\""
                   extensions:
                     smoothie-control:focus-context: "input_gamepad_status"
                   enabled_when: "(settings.inputs.gamepad ?? \"auto\") != \"available\""
@@ -2272,6 +2986,9 @@ variants:
                   id: "input_gamepad_unavailable"
                   a11y:
                     label: "Gamepad · Off"
+                    disabled_reason: "Current choice"
+                  bindings:
+                    text: "(settings.inputs.gamepad ?? \"auto\") == \"unavailable\" ? \"[Off]\" : \"Off\""
                   extensions:
                     smoothie-control:focus-context: "input_gamepad_status"
                   enabled_when: "(settings.inputs.gamepad ?? \"auto\") != \"unavailable\""
@@ -2381,16 +3098,96 @@ variants:
             foreground: "foreground"
             text_role: "tiny_title"
         -
-          kind: "container"
+          kind: "scroll_area"
           id: "input_list"
-          layout:
-            direction: "column"
-            height: 0
-            grow: 1
-            min_height: 0
-            gap: 6
-            overflow: "scroll"
+          axis: "vertical"
+          sizing: "fill"
+          gap: "small"
+          fade: false
+          a11y: {label: "Input capabilities"}
           children:
+            -
+              kind: "container"
+              id: "pi_keyboard_layout_choices"
+              visible_when: "capabilities.target_pi ?? false"
+              layout:
+                direction: "row"
+                wrap: true
+                gap: 4
+                shrink: 0
+              children:
+                -
+                  kind: "text"
+                  id: "pi_keyboard_layout_status"
+                  text: "Keyboard layout"
+                  bindings:
+                    text: 'concat("Keyboard layout · ", (live.pi_keyboard.layout ?? "us") == "fr" ? "French" : "US")'
+                  layout:
+                    height: "auto"
+                    basis:
+                      percent: 100
+                    shrink: 0
+                -
+                  kind: "button"
+                  id: "pi_keyboard_layout_us"
+                  text: "US"
+                  a11y:
+                    label: "Keyboard layout · US"
+                  extensions:
+                    smoothie-control:focus-context: "pi_keyboard_layout_status"
+                  enabled_when: '(live.pi_keyboard.type ?? "ready") != "saving" && (live.pi_keyboard.layout ?? "us") != "us"'
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "pi_keyboard.layout"
+                        value: "us"
+                -
+                  kind: "button"
+                  id: "pi_keyboard_layout_fr"
+                  text: "French"
+                  a11y:
+                    label: "Keyboard layout · French"
+                  extensions:
+                    smoothie-control:focus-context: "pi_keyboard_layout_status"
+                  enabled_when: '(live.pi_keyboard.type ?? "ready") != "saving" && (live.pi_keyboard.layout ?? "us") != "fr"'
+                  layout:
+                    height: 40
+                    grow: 1
+                    basis: 0
+                    min_width: 40
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "pi_keyboard.layout"
+                        value: "fr"
+                -
+                  kind: "text"
+                  id: "pi_keyboard_layout_message"
+                  text: ""
+                  visible_when: '(live.pi_keyboard.message ?? "") != ""'
+                  bindings:
+                    text: 'live.pi_keyboard.message ?? ""'
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    basis:
+                      percent: 100
+                    shrink: 0
             -
               kind: "container"
               id: "input_keyboard_choices"
@@ -2418,6 +3215,9 @@ variants:
                   id: "input_keyboard"
                   a11y:
                     label: "Keyboard · Auto"
+                    disabled_reason: "Current choice"
+                  bindings:
+                    text: "(settings.inputs.keyboard ?? \"auto\") == \"auto\" ? \"[Auto]\" : \"Auto\""
                   extensions:
                     smoothie-control:focus-context: "input_keyboard_status"
                   enabled_when: "(settings.inputs.keyboard ?? \"auto\") != \"auto\""
@@ -2442,6 +3242,9 @@ variants:
                   id: "input_keyboard_available"
                   a11y:
                     label: "Keyboard · On"
+                    disabled_reason: "Current choice"
+                  bindings:
+                    text: "(settings.inputs.keyboard ?? \"auto\") == \"available\" ? \"[On]\" : \"On\""
                   extensions:
                     smoothie-control:focus-context: "input_keyboard_status"
                   enabled_when: "(settings.inputs.keyboard ?? \"auto\") != \"available\""
@@ -2466,6 +3269,9 @@ variants:
                   id: "input_keyboard_unavailable"
                   a11y:
                     label: "Keyboard · Off"
+                    disabled_reason: "Current choice"
+                  bindings:
+                    text: "(settings.inputs.keyboard ?? \"auto\") == \"unavailable\" ? \"[Off]\" : \"Off\""
                   extensions:
                     smoothie-control:focus-context: "input_keyboard_status"
                   enabled_when: "(settings.inputs.keyboard ?? \"auto\") != \"unavailable\""
@@ -2493,6 +3299,102 @@ variants:
               kind: "container"
               id: "input_touch_choices"
               children:
+                - kind: "stack"
+                  id: "pi_touch_discovery"
+                  direction: "column"
+                  gap: "small"
+                  align: "stretch"
+                  visible_when: "capabilities.target_pi ?? false"
+                  layout: {basis: {percent: 100}, shrink: 0}
+                  children:
+                    -
+                      kind: "text"
+                      id: "pi_touch_reconnect_message"
+                      text: ""
+                      visible_when: '(capabilities.target_pi ?? false) && (live.pi_touch.message ?? "") != ""'
+                      bindings:
+                        text: 'live.pi_touch.message ?? ""'
+                      wrap: "word"
+                      layout:
+                        height: "auto"
+                        shrink: 0
+                    -
+                      kind: "text"
+                      id: "pi_touch_device"
+                      text: ""
+                      visible_when: '(capabilities.target_pi ?? false) && (live.pi_touch.device ?? "") != ""'
+                      bindings:
+                        text: 'concat("Connected · ", live.pi_touch.device ?? "")'
+                      wrap: "word"
+                      layout:
+                        height: "auto"
+                        shrink: 0
+                    -
+                      kind: "button"
+                      id: "pi_touch_scan"
+                      text: "Find touchscreens"
+                      visible_when: "capabilities.target_pi ?? false"
+                      enabled_when: '!(live.pi_touch.scanning ?? false) && !(live.pi_touch.saving ?? false)'
+                      layout:
+                        height: 40
+                        shrink: 0
+                      style:
+                        background: "raised"
+                        foreground: "foreground"
+                        text_role: "button"
+                      events:
+                        activate:
+                          -
+                            kind: "set_setting"
+                            key: "pi_touch.scan"
+                            value: true
+                    -
+                      kind: "button"
+                      id: "pi_touch_select"
+                      text: "Touchscreen"
+                      wrap: "char"
+                      max_lines: 4
+                      bindings:
+                        text: '$item.label'
+                      visible_when: "capabilities.target_pi ?? false"
+                      enabled_when: '($item.available ?? false) && !(live.pi_touch.scanning ?? false) && !(live.pi_touch.saving ?? false)'
+                      repeat:
+                        items: "live.pi_touch.candidates"
+                        max: 32
+                      layout:
+                        height: 80
+                        shrink: 0
+                      style:
+                        background: "raised"
+                        foreground: "foreground"
+                        text_role: "button"
+                      events:
+                        activate:
+                          -
+                            kind: "set_setting"
+                            key: "pi_touch.select"
+                            value: "$number"
+                    -
+                      kind: "button"
+                      id: "pi_touch_remember"
+                      text: "Remember touchscreen"
+                      visible_when: "capabilities.target_pi ?? false"
+                      enabled_when: '(live.pi_touch.can_save ?? false) && !(live.pi_touch.saving ?? false)'
+                      a11y:
+                        label: "Remember this touchscreen"
+                      layout:
+                        height: 40
+                        shrink: 0
+                      style:
+                        background: "raised"
+                        foreground: "foreground"
+                        text_role: "button"
+                      events:
+                        activate:
+                          -
+                            kind: "set_setting"
+                            key: "pi_touch.remember"
+                            value: true
                 -
                   kind: "text"
                   id: "input_touch_status"
@@ -2516,6 +3418,9 @@ variants:
                   id: "input_touch"
                   a11y:
                     label: "Touchscreen · Auto"
+                    disabled_reason: "Current choice"
+                  bindings:
+                    text: "(settings.inputs.touch ?? \"auto\") == \"auto\" ? \"[Auto]\" : \"Auto\""
                   extensions:
                     smoothie-control:focus-context: "input_touch_status"
                   enabled_when: "(settings.inputs.touch ?? \"auto\") != \"auto\""
@@ -2540,6 +3445,9 @@ variants:
                   id: "input_touch_available"
                   a11y:
                     label: "Touchscreen · On"
+                    disabled_reason: "Current choice"
+                  bindings:
+                    text: "(settings.inputs.touch ?? \"auto\") == \"available\" ? \"[On]\" : \"On\""
                   extensions:
                     smoothie-control:focus-context: "input_touch_status"
                   enabled_when: "(settings.inputs.touch ?? \"auto\") != \"available\""
@@ -2564,6 +3472,9 @@ variants:
                   id: "input_touch_unavailable"
                   a11y:
                     label: "Touchscreen · Off"
+                    disabled_reason: "Current choice"
+                  bindings:
+                    text: "(settings.inputs.touch ?? \"auto\") == \"unavailable\" ? \"[Off]\" : \"Off\""
                   extensions:
                     smoothie-control:focus-context: "input_touch_status"
                   enabled_when: "(settings.inputs.touch ?? \"auto\") != \"unavailable\""
@@ -2614,6 +3525,9 @@ variants:
                   id: "input_pointer"
                   a11y:
                     label: "Mouse or trackpad · Auto"
+                    disabled_reason: "Current choice"
+                  bindings:
+                    text: "(settings.inputs.pointer ?? \"auto\") == \"auto\" ? \"[Auto]\" : \"Auto\""
                   extensions:
                     smoothie-control:focus-context: "input_pointer_status"
                   enabled_when: "(settings.inputs.pointer ?? \"auto\") != \"auto\""
@@ -2638,6 +3552,9 @@ variants:
                   id: "input_pointer_available"
                   a11y:
                     label: "Mouse or trackpad · On"
+                    disabled_reason: "Current choice"
+                  bindings:
+                    text: "(settings.inputs.pointer ?? \"auto\") == \"available\" ? \"[On]\" : \"On\""
                   extensions:
                     smoothie-control:focus-context: "input_pointer_status"
                   enabled_when: "(settings.inputs.pointer ?? \"auto\") != \"available\""
@@ -2662,6 +3579,9 @@ variants:
                   id: "input_pointer_unavailable"
                   a11y:
                     label: "Mouse or trackpad · Off"
+                    disabled_reason: "Current choice"
+                  bindings:
+                    text: "(settings.inputs.pointer ?? \"auto\") == \"unavailable\" ? \"[Off]\" : \"Off\""
                   extensions:
                     smoothie-control:focus-context: "input_pointer_status"
                   enabled_when: "(settings.inputs.pointer ?? \"auto\") != \"unavailable\""
@@ -2712,6 +3632,9 @@ variants:
                   id: "input_buttons"
                   a11y:
                     label: "Physical buttons · Auto"
+                    disabled_reason: "Current choice"
+                  bindings:
+                    text: "(settings.inputs.buttons ?? \"auto\") == \"auto\" ? \"[Auto]\" : \"Auto\""
                   extensions:
                     smoothie-control:focus-context: "input_buttons_status"
                   enabled_when: "(settings.inputs.buttons ?? \"auto\") != \"auto\""
@@ -2736,6 +3659,9 @@ variants:
                   id: "input_buttons_available"
                   a11y:
                     label: "Physical buttons · On"
+                    disabled_reason: "Current choice"
+                  bindings:
+                    text: "(settings.inputs.buttons ?? \"auto\") == \"available\" ? \"[On]\" : \"On\""
                   extensions:
                     smoothie-control:focus-context: "input_buttons_status"
                   enabled_when: "(settings.inputs.buttons ?? \"auto\") != \"available\""
@@ -2760,6 +3686,9 @@ variants:
                   id: "input_buttons_unavailable"
                   a11y:
                     label: "Physical buttons · Off"
+                    disabled_reason: "Current choice"
+                  bindings:
+                    text: "(settings.inputs.buttons ?? \"auto\") == \"unavailable\" ? \"[Off]\" : \"Off\""
                   extensions:
                     smoothie-control:focus-context: "input_buttons_status"
                   enabled_when: "(settings.inputs.buttons ?? \"auto\") != \"unavailable\""
@@ -2810,6 +3739,9 @@ variants:
                   id: "input_encoder"
                   a11y:
                     label: "Rotary encoder · Auto"
+                    disabled_reason: "Current choice"
+                  bindings:
+                    text: "(settings.inputs.encoder ?? \"auto\") == \"auto\" ? \"[Auto]\" : \"Auto\""
                   extensions:
                     smoothie-control:focus-context: "input_encoder_status"
                   enabled_when: "(settings.inputs.encoder ?? \"auto\") != \"auto\""
@@ -2834,6 +3766,9 @@ variants:
                   id: "input_encoder_available"
                   a11y:
                     label: "Rotary encoder · On"
+                    disabled_reason: "Current choice"
+                  bindings:
+                    text: "(settings.inputs.encoder ?? \"auto\") == \"available\" ? \"[On]\" : \"On\""
                   extensions:
                     smoothie-control:focus-context: "input_encoder_status"
                   enabled_when: "(settings.inputs.encoder ?? \"auto\") != \"available\""
@@ -2858,6 +3793,9 @@ variants:
                   id: "input_encoder_unavailable"
                   a11y:
                     label: "Rotary encoder · Off"
+                    disabled_reason: "Current choice"
+                  bindings:
+                    text: "(settings.inputs.encoder ?? \"auto\") == \"unavailable\" ? \"[Off]\" : \"Off\""
                   extensions:
                     smoothie-control:focus-context: "input_encoder_status"
                   enabled_when: "(settings.inputs.encoder ?? \"auto\") != \"unavailable\""
@@ -2908,6 +3846,9 @@ variants:
                   id: "input_joystick"
                   a11y:
                     label: "Joystick · Auto"
+                    disabled_reason: "Current choice"
+                  bindings:
+                    text: "(settings.inputs.joystick ?? \"auto\") == \"auto\" ? \"[Auto]\" : \"Auto\""
                   extensions:
                     smoothie-control:focus-context: "input_joystick_status"
                   enabled_when: "(settings.inputs.joystick ?? \"auto\") != \"auto\""
@@ -2932,6 +3873,9 @@ variants:
                   id: "input_joystick_available"
                   a11y:
                     label: "Joystick · On"
+                    disabled_reason: "Current choice"
+                  bindings:
+                    text: "(settings.inputs.joystick ?? \"auto\") == \"available\" ? \"[On]\" : \"On\""
                   extensions:
                     smoothie-control:focus-context: "input_joystick_status"
                   enabled_when: "(settings.inputs.joystick ?? \"auto\") != \"available\""
@@ -2956,6 +3900,9 @@ variants:
                   id: "input_joystick_unavailable"
                   a11y:
                     label: "Joystick · Off"
+                    disabled_reason: "Current choice"
+                  bindings:
+                    text: "(settings.inputs.joystick ?? \"auto\") == \"unavailable\" ? \"[Off]\" : \"Off\""
                   extensions:
                     smoothie-control:focus-context: "input_joystick_status"
                   enabled_when: "(settings.inputs.joystick ?? \"auto\") != \"unavailable\""
@@ -3006,6 +3953,9 @@ variants:
                   id: "input_gamepad"
                   a11y:
                     label: "Gamepad · Auto"
+                    disabled_reason: "Current choice"
+                  bindings:
+                    text: "(settings.inputs.gamepad ?? \"auto\") == \"auto\" ? \"[Auto]\" : \"Auto\""
                   extensions:
                     smoothie-control:focus-context: "input_gamepad_status"
                   enabled_when: "(settings.inputs.gamepad ?? \"auto\") != \"auto\""
@@ -3030,6 +3980,9 @@ variants:
                   id: "input_gamepad_available"
                   a11y:
                     label: "Gamepad · On"
+                    disabled_reason: "Current choice"
+                  bindings:
+                    text: "(settings.inputs.gamepad ?? \"auto\") == \"available\" ? \"[On]\" : \"On\""
                   extensions:
                     smoothie-control:focus-context: "input_gamepad_status"
                   enabled_when: "(settings.inputs.gamepad ?? \"auto\") != \"available\""
@@ -3054,6 +4007,9 @@ variants:
                   id: "input_gamepad_unavailable"
                   a11y:
                     label: "Gamepad · Off"
+                    disabled_reason: "Current choice"
+                  bindings:
+                    text: "(settings.inputs.gamepad ?? \"auto\") == \"unavailable\" ? \"[Off]\" : \"Off\""
                   extensions:
                     smoothie-control:focus-context: "input_gamepad_status"
                   enabled_when: "(settings.inputs.gamepad ?? \"auto\") != \"unavailable\""
@@ -3168,16 +4124,96 @@ variants:
                 foreground: "foreground"
                 text_role: "tiny_title"
             -
-              kind: "container"
+              kind: "scroll_area"
               id: "input_list"
-              layout:
-                direction: "column"
-                height: 0
-                grow: 1
-                min_height: 0
-                gap: 6
-                overflow: "scroll"
+              axis: "vertical"
+              sizing: "fill"
+              gap: "small"
+              fade: false
+              a11y: {label: "Input capabilities"}
               children:
+                -
+                  kind: "container"
+                  id: "pi_keyboard_layout_choices"
+                  visible_when: "capabilities.target_pi ?? false"
+                  layout:
+                    direction: "row"
+                    wrap: true
+                    gap: 4
+                    shrink: 0
+                  children:
+                    -
+                      kind: "text"
+                      id: "pi_keyboard_layout_status"
+                      text: "Keyboard layout"
+                      bindings:
+                        text: 'concat("Keyboard layout · ", (live.pi_keyboard.layout ?? "us") == "fr" ? "French" : "US")'
+                      layout:
+                        height: "auto"
+                        basis:
+                          percent: 100
+                        shrink: 0
+                    -
+                      kind: "button"
+                      id: "pi_keyboard_layout_us"
+                      text: "US"
+                      a11y:
+                        label: "Keyboard layout · US"
+                      extensions:
+                        smoothie-control:focus-context: "pi_keyboard_layout_status"
+                      enabled_when: '(live.pi_keyboard.type ?? "ready") != "saving" && (live.pi_keyboard.layout ?? "us") != "us"'
+                      layout:
+                        height: 40
+                        grow: 1
+                        basis: 0
+                        min_width: 40
+                      style:
+                        background: "raised"
+                        foreground: "foreground"
+                        text_role: "button"
+                      events:
+                        activate:
+                          -
+                            kind: "set_setting"
+                            key: "pi_keyboard.layout"
+                            value: "us"
+                    -
+                      kind: "button"
+                      id: "pi_keyboard_layout_fr"
+                      text: "French"
+                      a11y:
+                        label: "Keyboard layout · French"
+                      extensions:
+                        smoothie-control:focus-context: "pi_keyboard_layout_status"
+                      enabled_when: '(live.pi_keyboard.type ?? "ready") != "saving" && (live.pi_keyboard.layout ?? "us") != "fr"'
+                      layout:
+                        height: 40
+                        grow: 1
+                        basis: 0
+                        min_width: 40
+                      style:
+                        background: "raised"
+                        foreground: "foreground"
+                        text_role: "button"
+                      events:
+                        activate:
+                          -
+                            kind: "set_setting"
+                            key: "pi_keyboard.layout"
+                            value: "fr"
+                    -
+                      kind: "text"
+                      id: "pi_keyboard_layout_message"
+                      text: ""
+                      visible_when: '(live.pi_keyboard.message ?? "") != ""'
+                      bindings:
+                        text: 'live.pi_keyboard.message ?? ""'
+                      wrap: "word"
+                      layout:
+                        height: "auto"
+                        basis:
+                          percent: 100
+                        shrink: 0
                 -
                   kind: "container"
                   id: "input_keyboard_choices"
@@ -3205,6 +4241,9 @@ variants:
                       id: "input_keyboard"
                       a11y:
                         label: "Keyboard · Auto"
+                        disabled_reason: "Current choice"
+                      bindings:
+                        text: "(settings.inputs.keyboard ?? \"auto\") == \"auto\" ? \"[Auto]\" : \"Auto\""
                       extensions:
                         smoothie-control:focus-context: "input_keyboard_status"
                       enabled_when: "(settings.inputs.keyboard ?? \"auto\") != \"auto\""
@@ -3229,6 +4268,9 @@ variants:
                       id: "input_keyboard_available"
                       a11y:
                         label: "Keyboard · On"
+                        disabled_reason: "Current choice"
+                      bindings:
+                        text: "(settings.inputs.keyboard ?? \"auto\") == \"available\" ? \"[On]\" : \"On\""
                       extensions:
                         smoothie-control:focus-context: "input_keyboard_status"
                       enabled_when: "(settings.inputs.keyboard ?? \"auto\") != \"available\""
@@ -3253,6 +4295,9 @@ variants:
                       id: "input_keyboard_unavailable"
                       a11y:
                         label: "Keyboard · Off"
+                        disabled_reason: "Current choice"
+                      bindings:
+                        text: "(settings.inputs.keyboard ?? \"auto\") == \"unavailable\" ? \"[Off]\" : \"Off\""
                       extensions:
                         smoothie-control:focus-context: "input_keyboard_status"
                       enabled_when: "(settings.inputs.keyboard ?? \"auto\") != \"unavailable\""
@@ -3280,6 +4325,102 @@ variants:
                   kind: "container"
                   id: "input_touch_choices"
                   children:
+                    - kind: "stack"
+                      id: "pi_touch_discovery"
+                      direction: "column"
+                      gap: "small"
+                      align: "stretch"
+                      visible_when: "capabilities.target_pi ?? false"
+                      layout: {basis: {percent: 100}, shrink: 0}
+                      children:
+                        -
+                          kind: "text"
+                          id: "pi_touch_reconnect_message"
+                          text: ""
+                          visible_when: '(capabilities.target_pi ?? false) && (live.pi_touch.message ?? "") != ""'
+                          bindings:
+                            text: 'live.pi_touch.message ?? ""'
+                          wrap: "word"
+                          layout:
+                            height: "auto"
+                            shrink: 0
+                        -
+                          kind: "text"
+                          id: "pi_touch_device"
+                          text: ""
+                          visible_when: '(capabilities.target_pi ?? false) && (live.pi_touch.device ?? "") != ""'
+                          bindings:
+                            text: 'concat("Connected · ", live.pi_touch.device ?? "")'
+                          wrap: "word"
+                          layout:
+                            height: "auto"
+                            shrink: 0
+                        -
+                          kind: "button"
+                          id: "pi_touch_scan"
+                          text: "Find touchscreens"
+                          visible_when: "capabilities.target_pi ?? false"
+                          enabled_when: '!(live.pi_touch.scanning ?? false) && !(live.pi_touch.saving ?? false)'
+                          layout:
+                            height: 40
+                            shrink: 0
+                          style:
+                            background: "raised"
+                            foreground: "foreground"
+                            text_role: "button"
+                          events:
+                            activate:
+                              -
+                                kind: "set_setting"
+                                key: "pi_touch.scan"
+                                value: true
+                        -
+                          kind: "button"
+                          id: "pi_touch_select"
+                          text: "Touchscreen"
+                          wrap: "char"
+                          max_lines: 4
+                          bindings:
+                            text: '$item.label'
+                          visible_when: "capabilities.target_pi ?? false"
+                          enabled_when: '($item.available ?? false) && !(live.pi_touch.scanning ?? false) && !(live.pi_touch.saving ?? false)'
+                          repeat:
+                            items: "live.pi_touch.candidates"
+                            max: 32
+                          layout:
+                            height: 80
+                            shrink: 0
+                          style:
+                            background: "raised"
+                            foreground: "foreground"
+                            text_role: "button"
+                          events:
+                            activate:
+                              -
+                                kind: "set_setting"
+                                key: "pi_touch.select"
+                                value: "$number"
+                        -
+                          kind: "button"
+                          id: "pi_touch_remember"
+                          text: "Remember touchscreen"
+                          visible_when: "capabilities.target_pi ?? false"
+                          enabled_when: '(live.pi_touch.can_save ?? false) && !(live.pi_touch.saving ?? false)'
+                          a11y:
+                            label: "Remember this touchscreen"
+                          layout:
+                            height: 40
+                            shrink: 0
+                          style:
+                            background: "raised"
+                            foreground: "foreground"
+                            text_role: "button"
+                          events:
+                            activate:
+                              -
+                                kind: "set_setting"
+                                key: "pi_touch.remember"
+                                value: true
                     -
                       kind: "text"
                       id: "input_touch_status"
@@ -3303,6 +4444,9 @@ variants:
                       id: "input_touch"
                       a11y:
                         label: "Touchscreen · Auto"
+                        disabled_reason: "Current choice"
+                      bindings:
+                        text: "(settings.inputs.touch ?? \"auto\") == \"auto\" ? \"[Auto]\" : \"Auto\""
                       extensions:
                         smoothie-control:focus-context: "input_touch_status"
                       enabled_when: "(settings.inputs.touch ?? \"auto\") != \"auto\""
@@ -3327,6 +4471,9 @@ variants:
                       id: "input_touch_available"
                       a11y:
                         label: "Touchscreen · On"
+                        disabled_reason: "Current choice"
+                      bindings:
+                        text: "(settings.inputs.touch ?? \"auto\") == \"available\" ? \"[On]\" : \"On\""
                       extensions:
                         smoothie-control:focus-context: "input_touch_status"
                       enabled_when: "(settings.inputs.touch ?? \"auto\") != \"available\""
@@ -3351,6 +4498,9 @@ variants:
                       id: "input_touch_unavailable"
                       a11y:
                         label: "Touchscreen · Off"
+                        disabled_reason: "Current choice"
+                      bindings:
+                        text: "(settings.inputs.touch ?? \"auto\") == \"unavailable\" ? \"[Off]\" : \"Off\""
                       extensions:
                         smoothie-control:focus-context: "input_touch_status"
                       enabled_when: "(settings.inputs.touch ?? \"auto\") != \"unavailable\""
@@ -3402,6 +4552,9 @@ variants:
                       id: "input_pointer"
                       a11y:
                         label: "Mouse or trackpad · Auto"
+                        disabled_reason: "Current choice"
+                      bindings:
+                        text: "(settings.inputs.pointer ?? \"auto\") == \"auto\" ? \"[Auto]\" : \"Auto\""
                       extensions:
                         smoothie-control:focus-context: "input_pointer_status"
                       enabled_when: "(settings.inputs.pointer ?? \"auto\") != \"auto\""
@@ -3426,6 +4579,9 @@ variants:
                       id: "input_pointer_available"
                       a11y:
                         label: "Mouse or trackpad · On"
+                        disabled_reason: "Current choice"
+                      bindings:
+                        text: "(settings.inputs.pointer ?? \"auto\") == \"available\" ? \"[On]\" : \"On\""
                       extensions:
                         smoothie-control:focus-context: "input_pointer_status"
                       enabled_when: "(settings.inputs.pointer ?? \"auto\") != \"available\""
@@ -3450,6 +4606,9 @@ variants:
                       id: "input_pointer_unavailable"
                       a11y:
                         label: "Mouse or trackpad · Off"
+                        disabled_reason: "Current choice"
+                      bindings:
+                        text: "(settings.inputs.pointer ?? \"auto\") == \"unavailable\" ? \"[Off]\" : \"Off\""
                       extensions:
                         smoothie-control:focus-context: "input_pointer_status"
                       enabled_when: "(settings.inputs.pointer ?? \"auto\") != \"unavailable\""
@@ -3500,6 +4659,9 @@ variants:
                       id: "input_buttons"
                       a11y:
                         label: "Physical buttons · Auto"
+                        disabled_reason: "Current choice"
+                      bindings:
+                        text: "(settings.inputs.buttons ?? \"auto\") == \"auto\" ? \"[Auto]\" : \"Auto\""
                       extensions:
                         smoothie-control:focus-context: "input_buttons_status"
                       enabled_when: "(settings.inputs.buttons ?? \"auto\") != \"auto\""
@@ -3524,6 +4686,9 @@ variants:
                       id: "input_buttons_available"
                       a11y:
                         label: "Physical buttons · On"
+                        disabled_reason: "Current choice"
+                      bindings:
+                        text: "(settings.inputs.buttons ?? \"auto\") == \"available\" ? \"[On]\" : \"On\""
                       extensions:
                         smoothie-control:focus-context: "input_buttons_status"
                       enabled_when: "(settings.inputs.buttons ?? \"auto\") != \"available\""
@@ -3548,6 +4713,9 @@ variants:
                       id: "input_buttons_unavailable"
                       a11y:
                         label: "Physical buttons · Off"
+                        disabled_reason: "Current choice"
+                      bindings:
+                        text: "(settings.inputs.buttons ?? \"auto\") == \"unavailable\" ? \"[Off]\" : \"Off\""
                       extensions:
                         smoothie-control:focus-context: "input_buttons_status"
                       enabled_when: "(settings.inputs.buttons ?? \"auto\") != \"unavailable\""
@@ -3598,6 +4766,9 @@ variants:
                       id: "input_encoder"
                       a11y:
                         label: "Rotary encoder · Auto"
+                        disabled_reason: "Current choice"
+                      bindings:
+                        text: "(settings.inputs.encoder ?? \"auto\") == \"auto\" ? \"[Auto]\" : \"Auto\""
                       extensions:
                         smoothie-control:focus-context: "input_encoder_status"
                       enabled_when: "(settings.inputs.encoder ?? \"auto\") != \"auto\""
@@ -3622,6 +4793,9 @@ variants:
                       id: "input_encoder_available"
                       a11y:
                         label: "Rotary encoder · On"
+                        disabled_reason: "Current choice"
+                      bindings:
+                        text: "(settings.inputs.encoder ?? \"auto\") == \"available\" ? \"[On]\" : \"On\""
                       extensions:
                         smoothie-control:focus-context: "input_encoder_status"
                       enabled_when: "(settings.inputs.encoder ?? \"auto\") != \"available\""
@@ -3646,6 +4820,9 @@ variants:
                       id: "input_encoder_unavailable"
                       a11y:
                         label: "Rotary encoder · Off"
+                        disabled_reason: "Current choice"
+                      bindings:
+                        text: "(settings.inputs.encoder ?? \"auto\") == \"unavailable\" ? \"[Off]\" : \"Off\""
                       extensions:
                         smoothie-control:focus-context: "input_encoder_status"
                       enabled_when: "(settings.inputs.encoder ?? \"auto\") != \"unavailable\""
@@ -3696,6 +4873,9 @@ variants:
                       id: "input_joystick"
                       a11y:
                         label: "Joystick · Auto"
+                        disabled_reason: "Current choice"
+                      bindings:
+                        text: "(settings.inputs.joystick ?? \"auto\") == \"auto\" ? \"[Auto]\" : \"Auto\""
                       extensions:
                         smoothie-control:focus-context: "input_joystick_status"
                       enabled_when: "(settings.inputs.joystick ?? \"auto\") != \"auto\""
@@ -3720,6 +4900,9 @@ variants:
                       id: "input_joystick_available"
                       a11y:
                         label: "Joystick · On"
+                        disabled_reason: "Current choice"
+                      bindings:
+                        text: "(settings.inputs.joystick ?? \"auto\") == \"available\" ? \"[On]\" : \"On\""
                       extensions:
                         smoothie-control:focus-context: "input_joystick_status"
                       enabled_when: "(settings.inputs.joystick ?? \"auto\") != \"available\""
@@ -3744,6 +4927,9 @@ variants:
                       id: "input_joystick_unavailable"
                       a11y:
                         label: "Joystick · Off"
+                        disabled_reason: "Current choice"
+                      bindings:
+                        text: "(settings.inputs.joystick ?? \"auto\") == \"unavailable\" ? \"[Off]\" : \"Off\""
                       extensions:
                         smoothie-control:focus-context: "input_joystick_status"
                       enabled_when: "(settings.inputs.joystick ?? \"auto\") != \"unavailable\""
@@ -3794,6 +4980,9 @@ variants:
                       id: "input_gamepad"
                       a11y:
                         label: "Gamepad · Auto"
+                        disabled_reason: "Current choice"
+                      bindings:
+                        text: "(settings.inputs.gamepad ?? \"auto\") == \"auto\" ? \"[Auto]\" : \"Auto\""
                       extensions:
                         smoothie-control:focus-context: "input_gamepad_status"
                       enabled_when: "(settings.inputs.gamepad ?? \"auto\") != \"auto\""
@@ -3818,6 +5007,9 @@ variants:
                       id: "input_gamepad_available"
                       a11y:
                         label: "Gamepad · On"
+                        disabled_reason: "Current choice"
+                      bindings:
+                        text: "(settings.inputs.gamepad ?? \"auto\") == \"available\" ? \"[On]\" : \"On\""
                       extensions:
                         smoothie-control:focus-context: "input_gamepad_status"
                       enabled_when: "(settings.inputs.gamepad ?? \"auto\") != \"available\""
@@ -3842,6 +5034,9 @@ variants:
                       id: "input_gamepad_unavailable"
                       a11y:
                         label: "Gamepad · Off"
+                        disabled_reason: "Current choice"
+                      bindings:
+                        text: "(settings.inputs.gamepad ?? \"auto\") == \"unavailable\" ? \"[Off]\" : \"Off\""
                       extensions:
                         smoothie-control:focus-context: "input_gamepad_status"
                       enabled_when: "(settings.inputs.gamepad ?? \"auto\") != \"unavailable\""

@@ -35,3 +35,42 @@ describe('package network confinement', () => {
   expect((await pending).ok).toBe(false); expect(cancelled).toBe(true); expect(stream.locked).toBe(false);
  });
 });
+
+it('should return independent bytes for one chunk and multiple fragments', async () => {
+ for (const size of [0, 1, 2]) {
+  const input = new Uint8Array([99, 1, 2, 88]);
+  const stream = new ReadableStream<Uint8Array>({ start(controller) {
+   controller.enqueue(new Uint8Array());
+   for (let i=1;i<=size;i++) controller.enqueue(input.subarray(i,i+1));
+   controller.close();
+  }});
+  const result = await bounded_stream(stream, size, new AbortController().signal);
+  input.fill(0);
+  expect(result).toEqual({ok:true,value:new Uint8Array([1,2].slice(0,size))});
+  expect(stream.locked).toBe(false);
+ }
+});
+
+describe('rejected HTTP file bodies', () => {
+ it.each([200, 404])('should stop a rejected response before draining it for status %d', async status => {
+  let cancelled = 0;
+  let requests = 0;
+  const fetcher = (async () => {
+   ++requests;
+   return new Response(new ReadableStream<Uint8Array>({ cancel() { ++cancelled; } }), {
+    status, headers: { 'Content-Length': '1048576' },
+   });
+  }) as unknown as typeof fetch;
+  const source = http_package_source({ base: new URL('https://files.invalid/'), origin: 'https://app.invalid', max_ms: 1000, fetch: fetcher });
+  if (!source.ok) throw new Error(source.error.message);
+  const signal = new AbortController().signal;
+  expect((await source.value.read('file.bin', -1, signal)).ok).toBe(false);
+  expect(requests).toBe(0);
+  expect(await source.value.read('file.bin', 16, signal)).toMatchObject({
+   ok: false, error: { code: status === 200 ? 'byte_limit' : 'package_http' },
+  });
+  expect(requests).toBe(1);
+  expect(cancelled).toBe(1);
+  source.value.dispose();
+ });
+});

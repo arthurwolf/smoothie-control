@@ -8,6 +8,12 @@ mkdir "$work_root"
 cp -R "$source_root/." "$work_root/"
 cd "$work_root"
 mkdir "$source_root/interface-corpus-output"
+python3 - <<'PYTHON'
+import json
+from pathlib import Path
+roots = json.loads(Path('examples/shared-screens/source/library.json').read_text())['common']
+Path('native/core/qualification/common_roots.inc').write_text(','.join(map(json.dumps, roots)))
+PYTHON
 g++ -std=c++17 -O1 -Wall -Wextra -Wpedantic -ffp-contract=off -Icontracts/native/include -Inative/core/include -Inative/core/src native/core/src/*.cpp native/core/qualification/interface_corpus.cpp -o interface-corpus
 set +e
 arguments=("$work_root" "${SC_CORPUS_MODE:---full}")

@@ -3,10 +3,11 @@
         <header class="masthead">
             <div class="identity"><IconDeviceDesktopCheck :size="22" /><h1>Screen review</h1></div>
             <nav class="tabs" aria-label="Screen review views" role="tablist">
-                <Button unstyled role="tab" :aria-selected="tab === 'review'" @click="tab = 'review'"><IconArrowsShuffle :size="17" /> Random review</Button>
-                <Button unstyled role="tab" :aria-selected="tab === 'grid'" @click="tab = 'grid'"><IconTable :size="17" /> Screen grid</Button>
+                <Button unstyled role="tab" :aria-selected="tab === 'review'" @click="switchTab('review')"><IconArrowsShuffle :size="17" /> Random review</Button>
+                <Button unstyled role="tab" :aria-selected="tab === 'grid'" @click="switchTab('grid')"><IconTable :size="17" /> Screen grid</Button>
+                <Button unstyled role="tab" :aria-selected="tab === 'city'" :disabled="busy || listening" @click="switchTab('city')">City improvements</Button>
             </nav>
-            <section class="progress-panel" aria-label="Review progress">
+            <section v-if="tab !== 'city'" class="progress-panel" aria-label="Review progress">
                 <div class="progress-heading"><strong>{{ formatter.format(reviewed) }} / {{ formatter.format(total) }} reviewed</strong>
                     <span>{{ formatter.format(total - reviewed) }} remaining</span></div>
                 <div class="progress-track" role="progressbar" :aria-valuenow="reviewed" :aria-valuemin="0"
@@ -20,9 +21,10 @@
                     <span><i class="later" />{{ formatter.format(tally.later) }} review later</span>
                     <span><i />{{ formatter.format(total - reviewed - tally.later) }} pending</span></div>
             </section>
-            <a class="export" href="./api/export" aria-label="Export feedback" title="Export feedback"><IconDownload :size="17" /> <span>Export</span></a>
+            <a class="export" :href="tab === 'city' ? './api/city/export' : './api/export'" aria-label="Export feedback" title="Export feedback"><IconDownload :size="17" /> <span>Export</span></a>
         </header>
-        <p v-if="error" class="error" role="alert">{{ error }} <button class="text-button" @click="load">Reload catalogue</button></p>
+        <CityReview v-if="tab === 'city'" />
+        <p v-if="error && tab !== 'city'" class="error" role="alert">{{ error }} <button class="text-button" @click="load">Reload catalogue</button></p>
         <section v-show="tab === 'grid'" role="tabpanel" aria-label="Screen grid">
             <ScreenGrid :screens="screens" :status="status" @open="select" />
         </section>
@@ -119,6 +121,7 @@ import Textarea from 'primevue/textarea';
 import { reviewDisplay, validDimensions, verdictLayout, type PreviewDimensions } from './review_displays';
 import { startDictation } from './dictation';
 import ReviewCarousel from './ReviewCarousel.vue';
+import CityReview from './CityReview.vue';
 import ScreenGrid from './ScreenGrid.vue';
 import ReviewDialogs from './ReviewDialogs.vue';
 import { previewModeLabels, verdictLabels, type PreviewMode, type ReviewEvent, type ReviewInput, type ReviewStatus, type Screen, type Verdict } from './model';
@@ -127,7 +130,23 @@ type Selection = { screen: Screen; preset: string; dimensions?: PreviewDimension
 const key = (screen: Pick<Screen, 'path'>, preset: string): string => screen.path + '\n' + preset;
 const formatter = new Intl.NumberFormat();
 const dateFormatter = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
-const tab = ref<'review' | 'grid'>('review');
+type ReviewTab = 'review' | 'grid' | 'city';
+const tab = ref<ReviewTab>(location.hash.startsWith('#city') ? 'city' : 'review');
+
+/** Preserve the live screen selection while reviewing City snapshots. */
+function switchTab(next: ReviewTab): void {
+    if (tab.value === next) return;
+    tab.value = next;
+    if (next === 'city') {
+        shortcutsOpen.value = false;
+        window.history.pushState(null, '', '#city');
+        return;
+    }
+    if (!active.value && next === 'review') random(false, true);
+    if (location.hash.startsWith('#city')) {
+        syncScreenLink(active.value, true);
+    }
+}
 const laterOnly = ref(false);
 const previewMode = ref<PreviewMode>('connected');
 const screens = ref<Screen[]>([]);
@@ -242,6 +261,8 @@ function linkedSelection(): Selection | undefined {
 
 /** Restore an edited hash or a browser Back/Forward selection. */
 function restoreScreenLink(): void {
+    if (location.hash.startsWith('#city')) { tab.value = 'city'; return; }
+    if (tab.value === 'city') tab.value = 'review';
     if (loading.value) return;
     const selection = linkedSelection();
     if (selection) openSelection(selection, true);
@@ -312,6 +333,7 @@ async function load(): Promise<void> {
         const result = await response.json() as { screens: Screen[]; events: ReviewEvent[] };
         screens.value = result.screens;
         events.value = result.events;
+        if (tab.value === 'city') return;
         const prior = active.value;
         const updated = prior && screens.value.find(screen => screen.path === prior.screen.path);
         if (prior && updated && (note.value.trim() || hasDrawing.value)) {

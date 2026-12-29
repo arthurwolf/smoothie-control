@@ -26,6 +26,310 @@ a11y: {label: Bed leveling mesh}
 
 This is a node fragment. Put it in a screen's `root` or in the `children` of a container or another library component. Library props are written directly on the node next to `kind`.
 
+## Screenshots
+
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `leveling_heatmap` component with different settings, themes, panel shapes and neighbours.
+
+{% endraw %}
+<div class="shot-list">
+<section class="shot" id="shot-default_mesh_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/leveling_heatmap/default_mesh_light.png' | relative_url }}" alt="The default five by five mesh: Each square is one probe point. Zero takes the success color, the lowest points take the accent color and the highest take the error color, reaching full color at plus or minus 0.3 mm; the legend on the right gives that range." loading="lazy" width="508" height="388"><figcaption>light theme, 420 x 300 panel</figcaption></figure>
+<div class="shot-code"><h3>The default five by five mesh</h3><p>Each square is one probe point. Zero takes the success color, the lowest points take the accent color and the highest take the error color, reaching full color at plus or minus 0.3 mm; the legend on the right gives that range.</p><pre><code class="language-yaml">state_defaults:
+  bed_mesh:
+    - 0.12
+    - 0.08
+    - 0.02
+    - -0.03
+    - -0.07
+    - 0.1
+    - 0.05
+    - 0
+    - -0.04
+    - -0.09
+    - 0.07
+    - 0.03
+    - -0.01
+    - -0.06
+    - -0.11
+    - 0.04
+    - 0.01
+    - -0.02
+    - -0.08
+    - -0.13
+    - 0.02
+    - -0.01
+    - -0.05
+    - -0.1
+    - -0.15
+content:
+  - id: bed_default
+    kind: leveling_heatmap
+    mesh_key: bed_mesh
+    a11y: {label: "Bed leveling mesh, five by five"}</code></pre></div>
+</section>
+<section class="shot" id="shot-wide_outlined_cyberpunk">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/leveling_heatmap/wide_outlined_cyberpunk.png' | relative_url }}" alt="Seven by five with values and a selected point: The narrow 0.15 range makes small errors stand out, the first row is drawn at the top, and the selected point has a frame with its height printed in the readout." loading="lazy" width="508" height="418"><figcaption>cyberpunk-dark theme, 420 x 330 panel</figcaption></figure>
+<div class="shot-code"><h3>Seven by five with values and a selected point</h3><p>The narrow 0.15 range makes small errors stand out, the first row is drawn at the top, and the selected point has a frame with its height printed in the readout.</p><pre><code class="language-yaml">state_defaults:
+  wide_mesh:
+    - 0.06
+    - 0.04
+    - 0.01
+    - -0.02
+    - -0.05
+    - -0.08
+    - -0.1
+    - 0.05
+    - 0.03
+    - 0
+    - -0.03
+    - -0.06
+    - -0.09
+    - -0.11
+    - 0.07
+    - 0.04
+    - 0.02
+    - -0.01
+    - -0.04
+    - -0.07
+    - -0.09
+    - 0.09
+    - 0.06
+    - 0.02
+    - -0.02
+    - -0.05
+    - -0.08
+    - -0.12
+    - 0.08
+    - 0.05
+    - 0.02
+    - 0
+    - -0.03
+    - -0.06
+    - -0.1
+  wide_selected: 17
+content:
+  - id: bed_wide
+    kind: leveling_heatmap
+    mesh_key: wide_mesh
+    selected_key: wide_selected
+    columns: 7
+    rows: 5
+    range: 0.15
+    row_order: top_down
+    decimals: 3
+    show_values: true
+    variant: outlined
+    a11y: {label: "Bed leveling mesh, seven by five"}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_grid_blueprint">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/leveling_heatmap/small_grid_blueprint.png' | relative_url }}" alt="Four by four on the small size without a legend: The small size fits beside a jog pad on a compact panel, and turning the legend off gives the grid the whole width." loading="lazy" width="388" height="348"><figcaption>blueprint-dark theme, 300 x 260 panel</figcaption></figure>
+<div class="shot-code"><h3>Four by four on the small size without a legend</h3><p>The small size fits beside a jog pad on a compact panel, and turning the legend off gives the grid the whole width.</p><pre><code class="language-yaml">state_defaults:
+  small_mesh:
+    - 0.05
+    - 0.02
+    - -0.02
+    - -0.05
+    - 0.03
+    - 0
+    - -0.03
+    - -0.06
+    - 0.04
+    - 0.01
+    - -0.01
+    - -0.04
+    - 0.06
+    - 0.03
+    - 0
+    - -0.02
+content:
+  - id: bed_small
+    kind: leveling_heatmap
+    mesh_key: small_mesh
+    columns: 4
+    rows: 4
+    size: small
+    show_legend: false
+    unit: mm
+    variant: filled
+    a11y: {label: "Bed leveling mesh, four by four"}
+  - id: mesh_label
+    kind: label
+    text: "Probe points, millimetres"
+    role: caption
+    tone: muted</code></pre></div>
+</section>
+<section class="shot" id="shot-round_large_material">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/leveling_heatmap/round_large_material.png' | relative_url }}" alt="Large mesh on a round panel: On a round panel the large size gives the grid room, and the legend is off so the squares stay inside the circle." loading="lazy" width="448" height="448"><figcaption>material-dark theme, 360 x 360 round panel</figcaption></figure>
+<div class="shot-code"><h3>Large mesh on a round panel</h3><p>On a round panel the large size gives the grid room, and the legend is off so the squares stay inside the circle.</p><pre><code class="language-yaml">state_defaults:
+  round_mesh:
+    - 0.09
+    - 0.05
+    - 0.01
+    - -0.03
+    - -0.08
+    - 0.06
+    - 0.02
+    - -0.01
+    - -0.05
+    - -0.1
+    - 0.04
+    - 0
+    - -0.02
+    - -0.06
+    - -0.12
+    - 0.03
+    - -0.01
+    - -0.04
+    - -0.08
+    - -0.14
+    - 0.01
+    - -0.02
+    - -0.07
+    - -0.11
+    - -0.16
+container: {padding: 40, gap: 10, direction: column}
+content:
+  - id: bed_round
+    kind: leveling_heatmap
+    mesh_key: round_mesh
+    size: large
+    show_legend: false
+    decimals: 2
+    variant: text
+    a11y: {label: Bed leveling mesh on the round panel}</code></pre></div>
+</section>
+<section class="shot" id="shot-panel_context_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/leveling_heatmap/panel_context_light.png' | relative_url }}" alt="Beside the probing status: In a tonal panel the mesh sits under a probe status light, so the operator sees that probing finished and the bed map together." loading="lazy" width="478" height="558"><figcaption>light theme, 390 x 470 panel</figcaption></figure>
+<div class="shot-code"><h3>Beside the probing status</h3><p>In a tonal panel the mesh sits under a probe status light, so the operator sees that probing finished and the bed map together.</p><pre><code class="language-yaml">state_defaults:
+  panel_mesh:
+    - 0.1
+    - 0.06
+    - 0.01
+    - -0.04
+    - -0.09
+    - 0.08
+    - 0.03
+    - -0.01
+    - -0.06
+    - -0.1
+    - 0.05
+    - 0.01
+    - -0.03
+    - -0.07
+    - -0.12
+    - 0.02
+    - -0.02
+    - -0.05
+    - -0.09
+    - -0.13
+    - 0
+    - -0.03
+    - -0.08
+    - -0.11
+    - -0.15
+content:
+  - id: leveling_panel
+    kind: panel
+    variant: tonal
+    padding: medium
+    gap: small
+    children:
+      - id: leveling_heading
+        kind: heading
+        text: Bed leveling
+        a11y: {label: Bed leveling heading}
+      - id: leveling_led
+        kind: status_led
+        on: true
+        label: Probing finished
+        tone: success
+        a11y: {label: Probing finished}
+      - id: panel_mesh
+        kind: leveling_heatmap
+        mesh_key: panel_mesh
+        size: medium
+        unit: mm
+        a11y: {label: Bed leveling mesh}</code></pre></div>
+</section>
+<section class="shot" id="shot-no_mesh_filled">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/leveling_heatmap/no_mesh_filled.png' | relative_url }}" alt="Before any probing run: With no mesh in state the grid on the filled variant says No mesh, while the legend and the tap hint still show, so the empty state is clear before the first probe." loading="lazy" width="388" height="348"><figcaption>material-dark theme, 300 x 260 panel</figcaption></figure>
+<div class="shot-code"><h3>Before any probing run</h3><p>With no mesh in state the grid on the filled variant says No mesh, while the legend and the tap hint still show, so the empty state is clear before the first probe.</p><pre><code class="language-yaml">content:
+  - id: bed_empty
+    kind: leveling_heatmap
+    mesh_key: empty_mesh
+    variant: filled
+    a11y: {label: "Bed leveling mesh, no probing run yet"}</code></pre></div>
+</section>
+<section class="shot" id="shot-selected_inch_locked">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/leveling_heatmap/selected_inch_locked.png' | relative_url }}" alt="Selected point in inches, locked: With disabled on, the grid ignores touch and the encoder, so the point selected in state stays framed and its height is read out in inches with three decimals." loading="lazy" width="508" height="388"><figcaption>cyberpunk-dark theme, 420 x 300 panel</figcaption></figure>
+<div class="shot-code"><h3>Selected point in inches, locked</h3><p>With disabled on, the grid ignores touch and the encoder, so the point selected in state stays framed and its height is read out in inches with three decimals.</p><pre><code class="language-yaml">state_defaults:
+  inch_mesh:
+    - 0.004
+    - 0.002
+    - -0.001
+    - -0.003
+    - -0.006
+    - 0.005
+    - 0.003
+    - 0
+    - -0.002
+    - -0.005
+    - 0.006
+    - 0.002
+    - -0.001
+    - -0.004
+    - -0.008
+    - 0.003
+    - 0.001
+    - -0.002
+    - -0.004
+    - -0.009
+    - 0.001
+    - -0.002
+    - -0.005
+    - -0.007
+    - -0.01
+  inch_sel: 12
+content:
+  - id: bed_inch
+    kind: leveling_heatmap
+    mesh_key: inch_mesh
+    selected_key: inch_sel
+    range: 0.01
+    unit: inch
+    decimals: 3
+    disabled: true
+    variant: text
+    a11y: {label: "Bed leveling mesh in inches, locked"}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_partial_tonal">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/leveling_heatmap/small_partial_tonal.png' | relative_url }}" alt="Partly probed mesh on a small panel: On a small viewport the small size fits beside other controls, and a run that stopped after twelve of twenty-five points leaves the remaining squares empty." loading="lazy" width="328" height="268"><figcaption>blueprint-dark theme, 240 x 180 panel</figcaption></figure>
+<div class="shot-code"><h3>Partly probed mesh on a small panel</h3><p>On a small viewport the small size fits beside other controls, and a run that stopped after twelve of twenty-five points leaves the remaining squares empty.</p><pre><code class="language-yaml">state_defaults:
+  partial_mesh:
+    - 0.03
+    - 0.01
+    - -0.02
+    - -0.04
+    - 0.02
+    - 0
+    - -0.03
+    - -0.05
+    - 0.04
+    - 0.01
+    - -0.01
+    - -0.02
+content:
+  - id: partial_mesh_view
+    kind: leveling_heatmap
+    mesh_key: partial_mesh
+    size: small
+    show_legend: false
+    variant: tonal
+    a11y: {label: "Bed leveling mesh, partly probed"}</code></pre></div>
+</section>
+</div>
+{% raw %}
+
 ## Props
 
 | Prop | Type | Default | Bindable | Description |

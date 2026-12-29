@@ -1,0 +1,1675 @@
+# --- screen notes ---
+# description: "Reads the controller's configuration and shows which machine types and peripherals were detected. The rest of the interface adapts to this."
+# paths:
+#   - "Machine dashboard > [Tasks] Print preparation > [Detect machine] Detected hardware"
+#   - "Machine dashboard > [Tasks] Milling preparation > [Detect machine] Detected hardware"
+#   - "Machine dashboard > [Tasks] Laser preparation > [Detect machine] Detected hardware"
+# --- end screen notes ---
+# Edit this YAML directly, including individual size variants.
+schema_version: "0.1"
+id: "universal-small-discovery"
+title: "Detected hardware"
+session_defaults:
+  jog_step: 0.1
+  job_path: ""
+root:
+  kind: "container"
+  children:
+    -
+      kind: "container"
+      children:
+        -
+          kind: "icon"
+          asset: "shared/icons/search.png"
+          layout:
+            width: 20
+            height: 20
+            shrink: 0
+          style:
+            foreground: "accent"
+            background: "transparent"
+          a11y:
+            label: "Detected hardware"
+          id: "n3"
+        -
+          kind: "text"
+          text: "Detected hardware"
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 1
+            min_width: 0
+          style:
+            text_role: "section"
+            foreground: "foreground"
+            background: "transparent"
+          max_lines: 2
+          overflow: "ellipsis"
+          id: "n4"
+      layout:
+        direction: "row"
+        align: "center"
+        justify: "center"
+        gap: 6
+        height: "auto"
+        shrink: 0
+        min_height: 20
+        padding:
+          top: 0
+          right: 8
+          bottom: 0
+          left: 8
+      style:
+        background: "transparent"
+      id: "n2"
+    -
+      kind: "container"
+      children:
+        -
+          kind: "text"
+          text: "Reading machine profile"
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            text_role: "caption"
+            foreground: "foreground"
+            background: "transparent"
+          bindings:
+            text: '(at(machine.capabilities, "query.machine_config") ?? null) == null ? "Configuration support not reported" : (at(machine.capabilities, "query.machine_config") ?? null) == false ? "Configuration read unsupported" : (machine.interface_profile.status ?? "unknown") == "loading" ? "Reading configuration…" : (machine.interface_profile.status ?? "unknown") == "error" ? "Read failed · retry" : (machine.interface_profile.status ?? "unknown") == "ready" ? "Profile available" : "Ready to read configuration"'
+          id: "n6"
+          text_align: "center"
+        -
+          kind: "button"
+          text: "Read machine configuration"
+          layout:
+            shrink: 0
+            basis: 28
+            min_height: 28
+            max_height: 96
+            grow: 1
+          style:
+            text_role: "label"
+            background: "raised"
+            foreground: "foreground"
+            radius: 8
+          a11y:
+            disabled_reason: "Requires controller configuration read support and no read in progress."
+          events:
+            activate:
+              -
+                kind: "machine_request"
+                intent:
+                  kind: "query"
+                  query_kind: "machine_config"
+          enabled_when: >-
+            at(machine.capabilities, "query.machine_config") == true &&
+            (machine.interface_profile.status ?? "unknown") != "loading"
+          id: "n7"
+          asset: "shared/icons/refresh.png"
+        - {"kind": "section", "id": "detected_group", "title": "Detected", "layout": {"shrink": 0, "height": "auto"}, "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (( (machine.interface_profile.printer ?? false)) || ( (machine.interface_profile.cnc ?? false)) || ( (machine.interface_profile.laser ?? false)) || ( (machine.interface_profile.plotter ?? false)) || ( (machine.interface_profile.lathe ?? false)) || ( (machine.interface_profile.extruder ?? false)) || ( (machine.interface_profile.heated_bed ?? false)) || ( (machine.interface_profile.spindle ?? false)) || ( (machine.interface_profile.probe ?? false)) || ( (machine.interface_profile.fan ?? false)))", "children": [{"kind": "container", "id": "detected_items", "style": {"background": "transparent"}, "layout": {"direction": "row", "wrap": true, "gap": 5, "height": "auto", "shrink": 0}, "children": [{"kind": "chip", "id": "n8", "text": "Printer", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.printer ?? false)"}, {"kind": "chip", "id": "n9", "text": "CNC", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.cnc ?? false)"}, {"kind": "chip", "id": "n10", "text": "Laser", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.laser ?? false)"}, {"kind": "chip", "id": "n11", "text": "Plotter", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.plotter ?? false)"}, {"kind": "chip", "id": "n12", "text": "Lathe", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.lathe ?? false)"}, {"kind": "chip", "id": "n13", "text": "Extruder", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.extruder ?? false)"}, {"kind": "chip", "id": "n14", "text": "Heated bed", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.heated_bed ?? false)"}, {"kind": "chip", "id": "n15", "text": "Spindle", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.spindle ?? false)"}, {"kind": "chip", "id": "n16", "text": "Probe", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.probe ?? false)"}, {"kind": "chip", "id": "n17", "text": "Fan", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.fan ?? false)"}]}]}
+        -
+          kind: "text"
+          text: 'Not confirmed'
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            text_role: "caption"
+            foreground: "foreground"
+            background: "transparent"
+          bindings:
+            text: 'concat("Not confirmed", (machine.interface_profile.printer ?? false) ? "" : " · Printer", (machine.interface_profile.cnc ?? false) ? "" : " · CNC", (machine.interface_profile.laser ?? false) ? "" : " · Laser", (machine.interface_profile.plotter ?? false) ? "" : " · Plotter", (machine.interface_profile.lathe ?? false) ? "" : " · Lathe", (machine.interface_profile.extruder ?? false) ? "" : " · Extruder", (machine.interface_profile.heated_bed ?? false) ? "" : " · Heated bed", (machine.interface_profile.spindle ?? false) ? "" : " · Spindle", (machine.interface_profile.probe ?? false) ? "" : " · Probe", (machine.interface_profile.fan ?? false) ? "" : " · Fan")'
+          visible_when: >-
+            (machine.interface_profile.status ?? "unknown") == "ready" &&
+            !((machine.interface_profile.printer ?? false) &&
+            (machine.interface_profile.cnc ?? false) &&
+            (machine.interface_profile.laser ?? false) &&
+            (machine.interface_profile.plotter ?? false) &&
+            (machine.interface_profile.lathe ?? false) &&
+            (machine.interface_profile.extruder ?? false) &&
+            (machine.interface_profile.heated_bed ?? false) &&
+            (machine.interface_profile.spindle ?? false) &&
+            (machine.interface_profile.probe ?? false) &&
+            (machine.interface_profile.fan ?? false))
+          id: "n18"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "text"
+              text: "Configuration source"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "muted"
+                background: "transparent"
+              id: "n20"
+            -
+              kind: "text"
+              text: "—"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+                background: "transparent"
+              bindings:
+                text: '(machine.interface_profile.source ?? "") == "" ? "No reading" : text(machine.interface_profile.source)'
+              id: "n21"
+          layout:
+            gap: 3
+            padding:
+              top: 4
+              bottom: 4
+              left: 8
+              right: 8
+            shrink: 0
+          style:
+            background: "surface"
+            radius: 10
+          id: "n19"
+      layout:
+        gap: 7
+        grow: 1
+        basis: 0
+        overflow: "scroll"
+      style:
+        background: "transparent"
+      id: "n5"
+    -
+      kind: "container"
+      children:
+        -
+          kind: "button"
+          text: "Back"
+          layout:
+            height: 28
+            shrink: 0
+            grow: 1
+            basis: 0
+          style:
+            text_role: "label"
+            background: "raised"
+            foreground: "foreground"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "back"
+          id: "n23"
+          asset: "shared/icons/arrow-left.png"
+        -
+          kind: "button"
+          text: "Stop"
+          layout:
+            height: 28
+            shrink: 0
+            grow: 1
+            basis: 0
+          style:
+            text_role: "label"
+            background: "danger_surface"
+            foreground: "error"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "navigate"
+                target: "stop.yaml"
+                mode: "push"
+          id: "n24"
+          asset: "shared/icons/player-stop.png"
+      layout:
+        direction: "row"
+        gap: 6
+        shrink: 0
+        height: 28
+      style:
+        background: "transparent"
+      id: "n22"
+  layout:
+    width:
+      percent: 100
+    height:
+      percent: 100
+    gap: 3
+    padding: 3
+  style:
+    background: "background"
+  id: "n1"
+variants:
+  -
+    shape: "rect"
+    min_width: 400
+    min_height: 180
+    max_height: 240
+    priority: 8
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/search.png"
+              layout:
+                width: 20
+                height: 20
+                shrink: 0
+              style:
+                foreground: "accent"
+                background: "transparent"
+              a11y:
+                label: "Detected hardware"
+              id: "n3"
+            -
+              kind: "text"
+              text: "Detected hardware"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 1
+                min_width: 0
+              style:
+                text_role: "tiny_title"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 2
+              overflow: "ellipsis"
+              id: "n4"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 4
+            height: "auto"
+            shrink: 0
+            min_height: 20
+            padding:
+              top: 0
+              right: 8
+              bottom: 0
+              left: 8
+          style:
+            background: "transparent"
+          id: "n2"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "text"
+              text: "Reading machine profile"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+                background: "transparent"
+              bindings:
+                text: '(at(machine.capabilities, "query.machine_config") ?? null) == null ? "Configuration support not reported" : (at(machine.capabilities, "query.machine_config") ?? null) == false ? "Configuration read unsupported" : (machine.interface_profile.status ?? "unknown") == "loading" ? "Reading configuration…" : (machine.interface_profile.status ?? "unknown") == "error" ? "Read failed · retry" : (machine.interface_profile.status ?? "unknown") == "ready" ? "Profile available" : "Ready to read configuration"'
+              id: "n6"
+              text_align: "center"
+            -
+              kind: "button"
+              text: "Read machine configuration"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 52
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                disabled_reason: "Requires controller configuration read support and no read in progress."
+              events:
+                activate:
+                  -
+                    kind: "machine_request"
+                    intent:
+                      kind: "query"
+                      query_kind: "machine_config"
+              enabled_when: >-
+                at(machine.capabilities, "query.machine_config") == true &&
+                (machine.interface_profile.status ?? "unknown") != "loading"
+              id: "n7"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/refresh.png"
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
+            - {"kind": "section", "id": "detected_group", "title": "Detected", "layout": {"shrink": 0, "height": "auto"}, "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (( (machine.interface_profile.printer ?? false)) || ( (machine.interface_profile.cnc ?? false)) || ( (machine.interface_profile.laser ?? false)) || ( (machine.interface_profile.plotter ?? false)) || ( (machine.interface_profile.lathe ?? false)) || ( (machine.interface_profile.extruder ?? false)) || ( (machine.interface_profile.heated_bed ?? false)) || ( (machine.interface_profile.spindle ?? false)) || ( (machine.interface_profile.probe ?? false)) || ( (machine.interface_profile.fan ?? false)))", "children": [{"kind": "container", "id": "detected_items", "style": {"background": "transparent"}, "layout": {"direction": "row", "wrap": true, "gap": 5, "height": "auto", "shrink": 0}, "children": [{"kind": "chip", "id": "n8", "text": "Printer", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.printer ?? false)"}, {"kind": "chip", "id": "n9", "text": "CNC", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.cnc ?? false)"}, {"kind": "chip", "id": "n10", "text": "Laser", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.laser ?? false)"}, {"kind": "chip", "id": "n11", "text": "Plotter", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.plotter ?? false)"}, {"kind": "chip", "id": "n12", "text": "Lathe", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.lathe ?? false)"}, {"kind": "chip", "id": "n13", "text": "Extruder", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.extruder ?? false)"}, {"kind": "chip", "id": "n14", "text": "Heated bed", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.heated_bed ?? false)"}, {"kind": "chip", "id": "n15", "text": "Spindle", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.spindle ?? false)"}, {"kind": "chip", "id": "n16", "text": "Probe", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.probe ?? false)"}, {"kind": "chip", "id": "n17", "text": "Fan", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.fan ?? false)"}]}]}
+            -
+              kind: "text"
+              text: 'Not confirmed'
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+                background: "transparent"
+              bindings:
+                text: 'concat("Not confirmed", (machine.interface_profile.printer ?? false) ? "" : " · Printer", (machine.interface_profile.cnc ?? false) ? "" : " · CNC", (machine.interface_profile.laser ?? false) ? "" : " · Laser", (machine.interface_profile.plotter ?? false) ? "" : " · Plotter", (machine.interface_profile.lathe ?? false) ? "" : " · Lathe", (machine.interface_profile.extruder ?? false) ? "" : " · Extruder", (machine.interface_profile.heated_bed ?? false) ? "" : " · Heated bed", (machine.interface_profile.spindle ?? false) ? "" : " · Spindle", (machine.interface_profile.probe ?? false) ? "" : " · Probe", (machine.interface_profile.fan ?? false) ? "" : " · Fan")'
+              visible_when: >-
+                (machine.interface_profile.status ?? "unknown") == "ready" &&
+                !((machine.interface_profile.printer ?? false) &&
+                (machine.interface_profile.cnc ?? false) &&
+                (machine.interface_profile.laser ?? false) &&
+                (machine.interface_profile.plotter ?? false) &&
+                (machine.interface_profile.lathe ?? false) &&
+                (machine.interface_profile.extruder ?? false) &&
+                (machine.interface_profile.heated_bed ?? false) &&
+                (machine.interface_profile.spindle ?? false) &&
+                (machine.interface_profile.probe ?? false) &&
+                (machine.interface_profile.fan ?? false))
+              id: "n18"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  text: "Configuration source"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "caption"
+                    foreground: "muted"
+                    background: "transparent"
+                  id: "n20"
+                -
+                  kind: "text"
+                  text: "—"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "caption"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: '(machine.interface_profile.source ?? "") == "" ? "No reading" : text(machine.interface_profile.source)'
+                  id: "n21"
+              layout:
+                gap: 3
+                padding: 4
+                shrink: 0
+              style:
+                background: "surface"
+                radius: 10
+              id: "n19"
+          layout:
+            gap: 4
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n5"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n23"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/arrow-left.png"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "stop.yaml"
+                    mode: "push"
+              id: "n24"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/player-stop.png"
+          layout:
+            direction: "row"
+            gap: 4
+            shrink: 0
+            height: 28
+          style:
+            background: "transparent"
+          id: "n22"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 3
+        padding: 3
+      style:
+        background: "background"
+      id: "n1"
+  -
+    priority: 10
+    shape: "round"
+    min_width: 320
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/search.png"
+              layout:
+                width: 20
+                height: 20
+                shrink: 0
+              style:
+                foreground: "accent"
+                background: "transparent"
+              a11y:
+                label: "Detected hardware"
+              id: "n3"
+            -
+              kind: "text"
+              text: "Detected hardware"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 1
+                min_width: 0
+              style:
+                text_role: "tiny_title"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 2
+              overflow: "ellipsis"
+              id: "n4"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 6
+            height: "auto"
+            shrink: 0
+            min_height: 20
+          style:
+            background: "transparent"
+          id: "n2"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "text"
+              text: "Reading machine profile"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+                background: "transparent"
+              bindings:
+                text: '(at(machine.capabilities, "query.machine_config") ?? null) == null ? "Configuration support not reported" : (at(machine.capabilities, "query.machine_config") ?? null) == false ? "Configuration read unsupported" : (machine.interface_profile.status ?? "unknown") == "loading" ? "Reading configuration…" : (machine.interface_profile.status ?? "unknown") == "error" ? "Read failed · retry" : (machine.interface_profile.status ?? "unknown") == "ready" ? "Profile available" : "Ready to read configuration"'
+              id: "n6"
+              text_align: "center"
+            -
+              kind: "button"
+              text: "Read machine configuration"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 46
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                disabled_reason: "Requires controller configuration read support and no read in progress."
+              events:
+                activate:
+                  -
+                    kind: "machine_request"
+                    intent:
+                      kind: "query"
+                      query_kind: "machine_config"
+              enabled_when: >-
+                at(machine.capabilities, "query.machine_config") == true &&
+                (machine.interface_profile.status ?? "unknown") != "loading"
+              id: "n7"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/refresh.png"
+            - {"kind": "section", "id": "detected_group", "title": "Detected", "layout": {"shrink": 0, "height": "auto"}, "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (( (machine.interface_profile.printer ?? false)) || ( (machine.interface_profile.cnc ?? false)) || ( (machine.interface_profile.laser ?? false)) || ( (machine.interface_profile.plotter ?? false)) || ( (machine.interface_profile.lathe ?? false)) || ( (machine.interface_profile.extruder ?? false)) || ( (machine.interface_profile.heated_bed ?? false)) || ( (machine.interface_profile.spindle ?? false)) || ( (machine.interface_profile.probe ?? false)) || ( (machine.interface_profile.fan ?? false)))", "children": [{"kind": "container", "id": "detected_items", "style": {"background": "transparent"}, "layout": {"direction": "row", "wrap": true, "gap": 5, "height": "auto", "shrink": 0}, "children": [{"kind": "chip", "id": "n8", "text": "Printer", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.printer ?? false)"}, {"kind": "chip", "id": "n9", "text": "CNC", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.cnc ?? false)"}, {"kind": "chip", "id": "n10", "text": "Laser", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.laser ?? false)"}, {"kind": "chip", "id": "n11", "text": "Plotter", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.plotter ?? false)"}, {"kind": "chip", "id": "n12", "text": "Lathe", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.lathe ?? false)"}, {"kind": "chip", "id": "n13", "text": "Extruder", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.extruder ?? false)"}, {"kind": "chip", "id": "n14", "text": "Heated bed", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.heated_bed ?? false)"}, {"kind": "chip", "id": "n15", "text": "Spindle", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.spindle ?? false)"}, {"kind": "chip", "id": "n16", "text": "Probe", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.probe ?? false)"}, {"kind": "chip", "id": "n17", "text": "Fan", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.fan ?? false)"}]}]}
+            -
+              kind: "text"
+              text: 'Not confirmed'
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+                background: "transparent"
+              bindings:
+                text: 'concat("Not confirmed", (machine.interface_profile.printer ?? false) ? "" : " · Printer", (machine.interface_profile.cnc ?? false) ? "" : " · CNC", (machine.interface_profile.laser ?? false) ? "" : " · Laser", (machine.interface_profile.plotter ?? false) ? "" : " · Plotter", (machine.interface_profile.lathe ?? false) ? "" : " · Lathe", (machine.interface_profile.extruder ?? false) ? "" : " · Extruder", (machine.interface_profile.heated_bed ?? false) ? "" : " · Heated bed", (machine.interface_profile.spindle ?? false) ? "" : " · Spindle", (machine.interface_profile.probe ?? false) ? "" : " · Probe", (machine.interface_profile.fan ?? false) ? "" : " · Fan")'
+              visible_when: >-
+                (machine.interface_profile.status ?? "unknown") == "ready" &&
+                !((machine.interface_profile.printer ?? false) &&
+                (machine.interface_profile.cnc ?? false) &&
+                (machine.interface_profile.laser ?? false) &&
+                (machine.interface_profile.plotter ?? false) &&
+                (machine.interface_profile.lathe ?? false) &&
+                (machine.interface_profile.extruder ?? false) &&
+                (machine.interface_profile.heated_bed ?? false) &&
+                (machine.interface_profile.spindle ?? false) &&
+                (machine.interface_profile.probe ?? false) &&
+                (machine.interface_profile.fan ?? false))
+              id: "n18"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  text: "Configuration source"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "caption"
+                    foreground: "muted"
+                    background: "transparent"
+                  id: "n20"
+                -
+                  kind: "text"
+                  text: "—"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "caption"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: '(machine.interface_profile.source ?? "") == "" ? "No reading" : text(machine.interface_profile.source)'
+                  id: "n21"
+              layout:
+                gap: 3
+                padding: 10
+                shrink: 0
+              style:
+                background: "surface"
+                radius: 10
+              id: "n19"
+          layout:
+            gap: 4
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n5"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n23"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/arrow-left.png"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "stop.yaml"
+                    mode: "push"
+              id: "n24"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/player-stop.png"
+          layout:
+            direction: "row"
+            gap: 6
+            shrink: 0
+            height: 28
+          style:
+            background: "transparent"
+          id: "n22"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 3
+        padding: 3
+      style:
+        background: "background"
+      id: "n1"
+  -
+    max_width: 319
+    priority: 10
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "text"
+              text: "Detected hardware"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 1
+                min_width: 0
+              style:
+                text_role: "tiny_title"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 2
+              overflow: "ellipsis"
+              id: "n4"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 6
+            height: "auto"
+            shrink: 0
+            min_height: 20
+            padding:
+              top: 0
+              right: 8
+              bottom: 0
+              left: 8
+          style:
+            background: "transparent"
+          id: "n2"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "text"
+              text: "Reading machine profile"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+                background: "transparent"
+              bindings:
+                text: '(at(machine.capabilities, "query.machine_config") ?? null) == null ? "Configuration support not reported" : (at(machine.capabilities, "query.machine_config") ?? null) == false ? "Configuration read unsupported" : (machine.interface_profile.status ?? "unknown") == "loading" ? "Reading configuration…" : (machine.interface_profile.status ?? "unknown") == "error" ? "Read failed · retry" : (machine.interface_profile.status ?? "unknown") == "ready" ? "Profile available" : "Ready to read configuration"'
+              id: "n6"
+              text_align: "center"
+            -
+              kind: "button"
+              text: "Read config"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 60
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                label: "Read machine configuration"
+                disabled_reason: "Requires controller configuration read support and no read in progress."
+              events:
+                activate:
+                  -
+                    kind: "machine_request"
+                    intent:
+                      kind: "query"
+                      query_kind: "machine_config"
+              enabled_when: >-
+                at(machine.capabilities, "query.machine_config") == true &&
+                (machine.interface_profile.status ?? "unknown") != "loading"
+              id: "n7"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/refresh.png"
+            - {"kind": "section", "id": "detected_group", "title": "Detected", "layout": {"shrink": 0, "height": "auto"}, "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (( (machine.interface_profile.printer ?? false)) || ( (machine.interface_profile.cnc ?? false)) || ( (machine.interface_profile.laser ?? false)) || ( (machine.interface_profile.plotter ?? false)) || ( (machine.interface_profile.lathe ?? false)) || ( (machine.interface_profile.extruder ?? false)) || ( (machine.interface_profile.heated_bed ?? false)) || ( (machine.interface_profile.spindle ?? false)) || ( (machine.interface_profile.probe ?? false)) || ( (machine.interface_profile.fan ?? false)))", "children": [{"kind": "container", "id": "detected_items", "style": {"background": "transparent"}, "layout": {"direction": "row", "wrap": true, "gap": 5, "height": "auto", "shrink": 0}, "children": [{"kind": "chip", "id": "n8", "text": "Printer", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.printer ?? false)"}, {"kind": "chip", "id": "n9", "text": "CNC", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.cnc ?? false)"}, {"kind": "chip", "id": "n10", "text": "Laser", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.laser ?? false)"}, {"kind": "chip", "id": "n11", "text": "Plotter", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.plotter ?? false)"}, {"kind": "chip", "id": "n12", "text": "Lathe", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.lathe ?? false)"}, {"kind": "chip", "id": "n13", "text": "Extruder", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.extruder ?? false)"}, {"kind": "chip", "id": "n14", "text": "Heated bed", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.heated_bed ?? false)"}, {"kind": "chip", "id": "n15", "text": "Spindle", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.spindle ?? false)"}, {"kind": "chip", "id": "n16", "text": "Probe", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.probe ?? false)"}, {"kind": "chip", "id": "n17", "text": "Fan", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.fan ?? false)"}]}]}
+            -
+              kind: "text"
+              text: 'Not confirmed'
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+                background: "transparent"
+              bindings:
+                text: 'concat("Not confirmed", (machine.interface_profile.printer ?? false) ? "" : " · Printer", (machine.interface_profile.cnc ?? false) ? "" : " · CNC", (machine.interface_profile.laser ?? false) ? "" : " · Laser", (machine.interface_profile.plotter ?? false) ? "" : " · Plotter", (machine.interface_profile.lathe ?? false) ? "" : " · Lathe", (machine.interface_profile.extruder ?? false) ? "" : " · Extruder", (machine.interface_profile.heated_bed ?? false) ? "" : " · Heated bed", (machine.interface_profile.spindle ?? false) ? "" : " · Spindle", (machine.interface_profile.probe ?? false) ? "" : " · Probe", (machine.interface_profile.fan ?? false) ? "" : " · Fan")'
+              visible_when: >-
+                (machine.interface_profile.status ?? "unknown") == "ready" &&
+                !((machine.interface_profile.printer ?? false) &&
+                (machine.interface_profile.cnc ?? false) &&
+                (machine.interface_profile.laser ?? false) &&
+                (machine.interface_profile.plotter ?? false) &&
+                (machine.interface_profile.lathe ?? false) &&
+                (machine.interface_profile.extruder ?? false) &&
+                (machine.interface_profile.heated_bed ?? false) &&
+                (machine.interface_profile.spindle ?? false) &&
+                (machine.interface_profile.probe ?? false) &&
+                (machine.interface_profile.fan ?? false))
+              id: "n18"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  text: "Configuration source"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "caption"
+                    foreground: "muted"
+                    background: "transparent"
+                  id: "n20"
+                -
+                  kind: "text"
+                  text: "—"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "caption"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: '(machine.interface_profile.source ?? "") == "" ? "No reading" : text(machine.interface_profile.source)'
+                  id: "n21"
+              layout:
+                gap: 3
+                padding: 10
+                shrink: 0
+              style:
+                background: "surface"
+                radius: 10
+              id: "n19"
+          layout:
+            gap: 4
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n5"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n23"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/arrow-left.png"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "stop.yaml"
+                    mode: "push"
+              id: "n24"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/player-stop.png"
+          layout:
+            direction: "row"
+            gap: 6
+            shrink: 0
+            height: 28
+          style:
+            background: "transparent"
+          id: "n22"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 3
+        padding: 3
+      style:
+        background: "background"
+      id: "n1"
+  -
+    max_height: 159
+    priority: 20
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/search.png"
+              layout:
+                width: 12
+                height: 12
+                shrink: 0
+              style:
+                foreground: "accent"
+                background: "transparent"
+              id: "n2-title-icon"
+            -
+              kind: "text"
+              text: "Detected hardware"
+              wrap: "word"
+              layout:
+                height: 12
+                shrink: 1
+                min_width: 0
+              style:
+                text_role: "tiny_button"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 1
+              overflow: "ellipsis"
+              id: "n3"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 6
+            height: 12
+            shrink: 0
+            padding:
+              top: 0
+              right: 3
+              bottom: 0
+              left: 3
+          style:
+            background: "transparent"
+          id: "n2"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "text"
+              text: "Reading machine profile"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "tiny_button"
+                foreground: "foreground"
+                background: "transparent"
+              bindings:
+                text: '(at(machine.capabilities, "query.machine_config") ?? null) == null ? "Configuration support not reported" : (at(machine.capabilities, "query.machine_config") ?? null) == false ? "Configuration read unsupported" : (machine.interface_profile.status ?? "unknown") == "loading" ? "Reading configuration…" : (machine.interface_profile.status ?? "unknown") == "error" ? "Read failed · retry" : (machine.interface_profile.status ?? "unknown") == "ready" ? "Profile available" : "Ready to read configuration"'
+              id: "n5"
+              text_align: "center"
+            -
+              kind: "button"
+              text: "Read machine configuration"
+              layout:
+                shrink: 0
+                basis: 18
+                min_height: 18
+                max_height: 30
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                disabled_reason: "Requires controller configuration read support and no read in progress."
+              events:
+                activate:
+                  -
+                    kind: "machine_request"
+                    intent:
+                      kind: "query"
+                      query_kind: "machine_config"
+              enabled_when: >-
+                at(machine.capabilities, "query.machine_config") == true &&
+                (machine.interface_profile.status ?? "unknown") != "loading"
+              id: "n6"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+            - {"kind": "section", "id": "detected_group", "title": "Detected", "layout": {"shrink": 0, "height": "auto"}, "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (( (machine.interface_profile.printer ?? false)) || ( (machine.interface_profile.cnc ?? false)) || ( (machine.interface_profile.laser ?? false)) || ( (machine.interface_profile.plotter ?? false)) || ( (machine.interface_profile.lathe ?? false)) || ( (machine.interface_profile.extruder ?? false)) || ( (machine.interface_profile.heated_bed ?? false)) || ( (machine.interface_profile.spindle ?? false)) || ( (machine.interface_profile.probe ?? false)) || ( (machine.interface_profile.fan ?? false)))", "children": [{"kind": "container", "id": "detected_items", "style": {"background": "transparent"}, "layout": {"direction": "row", "wrap": true, "gap": 5, "height": "auto", "shrink": 0}, "children": [{"kind": "chip", "id": "n7", "text": "Printer", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.printer ?? false)"}, {"kind": "chip", "id": "n8", "text": "CNC", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.cnc ?? false)"}, {"kind": "chip", "id": "n9", "text": "Laser", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.laser ?? false)"}, {"kind": "chip", "id": "n10", "text": "Plotter", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.plotter ?? false)"}, {"kind": "chip", "id": "n11", "text": "Lathe", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.lathe ?? false)"}, {"kind": "chip", "id": "n12", "text": "Extruder", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.extruder ?? false)"}, {"kind": "chip", "id": "n13", "text": "Heated bed", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.heated_bed ?? false)"}, {"kind": "chip", "id": "n14", "text": "Spindle", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.spindle ?? false)"}, {"kind": "chip", "id": "n15", "text": "Probe", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.probe ?? false)"}, {"kind": "chip", "id": "n16", "text": "Fan", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.fan ?? false)"}]}]}
+            -
+              kind: "text"
+              text: 'Not confirmed'
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "tiny_button"
+                foreground: "foreground"
+                background: "transparent"
+              bindings:
+                text: 'concat("Not confirmed", (machine.interface_profile.printer ?? false) ? "" : " · Printer", (machine.interface_profile.cnc ?? false) ? "" : " · CNC", (machine.interface_profile.laser ?? false) ? "" : " · Laser", (machine.interface_profile.plotter ?? false) ? "" : " · Plotter", (machine.interface_profile.lathe ?? false) ? "" : " · Lathe", (machine.interface_profile.extruder ?? false) ? "" : " · Extruder", (machine.interface_profile.heated_bed ?? false) ? "" : " · Heated bed", (machine.interface_profile.spindle ?? false) ? "" : " · Spindle", (machine.interface_profile.probe ?? false) ? "" : " · Probe", (machine.interface_profile.fan ?? false) ? "" : " · Fan")'
+              visible_when: >-
+                (machine.interface_profile.status ?? "unknown") == "ready" &&
+                !((machine.interface_profile.printer ?? false) &&
+                (machine.interface_profile.cnc ?? false) &&
+                (machine.interface_profile.laser ?? false) &&
+                (machine.interface_profile.plotter ?? false) &&
+                (machine.interface_profile.lathe ?? false) &&
+                (machine.interface_profile.extruder ?? false) &&
+                (machine.interface_profile.heated_bed ?? false) &&
+                (machine.interface_profile.spindle ?? false) &&
+                (machine.interface_profile.probe ?? false) &&
+                (machine.interface_profile.fan ?? false))
+              id: "n17"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  text: "Configuration source"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "tiny_button"
+                    foreground: "muted"
+                    background: "transparent"
+                  id: "n19"
+                -
+                  kind: "text"
+                  text: "—"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "tiny_button"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: '(machine.interface_profile.source ?? "") == "" ? "No reading" : text(machine.interface_profile.source)'
+                  id: "n20"
+              layout:
+                gap: 3
+                padding: 10
+                shrink: 0
+              style:
+                background: "surface"
+                radius: 10
+              id: "n18"
+          layout:
+            gap: 4
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n4"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 18
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n22"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 18
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "stop.yaml"
+                    mode: "push"
+              id: "n23"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+          layout:
+            direction: "row"
+            gap: 6
+            shrink: 0
+            height: 18
+          style:
+            background: "transparent"
+          id: "n21"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 1
+        padding: 1
+      style:
+        background: "background"
+      id: "n1"
+  -
+    max_width: 319
+    priority: 40
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/search.png"
+              layout:
+                width: 12
+                height: 12
+                shrink: 0
+              style:
+                foreground: "accent"
+                background: "transparent"
+              id: "n2-title-icon"
+            -
+              kind: "text"
+              text: "Hardware"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 1
+                min_width: 0
+              style:
+                text_role: "tiny_title"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 2
+              overflow: "ellipsis"
+              id: "n4"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 6
+            height: "auto"
+            shrink: 0
+            min_height: 20
+          style:
+            background: "transparent"
+          id: "n2"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "text"
+              text: "Reading machine profile"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+                background: "transparent"
+              bindings:
+                text: '(at(machine.capabilities, "query.machine_config") ?? null) == null ? "Configuration support not reported" : (at(machine.capabilities, "query.machine_config") ?? null) == false ? "Configuration read unsupported" : (machine.interface_profile.status ?? "unknown") == "loading" ? "Reading configuration…" : (machine.interface_profile.status ?? "unknown") == "error" ? "Read failed · retry" : (machine.interface_profile.status ?? "unknown") == "ready" ? "Profile available" : "Ready to read configuration"'
+              id: "n6"
+              text_align: "center"
+            -
+              kind: "button"
+              text: "Read config"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 40
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                label: "Read machine configuration"
+                disabled_reason: "Requires controller configuration read support and no read in progress."
+              events:
+                activate:
+                  -
+                    kind: "machine_request"
+                    intent:
+                      kind: "query"
+                      query_kind: "machine_config"
+              enabled_when: >-
+                at(machine.capabilities, "query.machine_config") == true &&
+                (machine.interface_profile.status ?? "unknown") != "loading"
+              id: "n7"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/refresh.png"
+            - {"kind": "section", "id": "detected_group", "title": "Detected", "layout": {"shrink": 0, "height": "auto"}, "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (( (machine.interface_profile.printer ?? false)) || ( (machine.interface_profile.cnc ?? false)) || ( (machine.interface_profile.laser ?? false)) || ( (machine.interface_profile.plotter ?? false)) || ( (machine.interface_profile.lathe ?? false)) || ( (machine.interface_profile.extruder ?? false)) || ( (machine.interface_profile.heated_bed ?? false)) || ( (machine.interface_profile.spindle ?? false)) || ( (machine.interface_profile.probe ?? false)) || ( (machine.interface_profile.fan ?? false)))", "children": [{"kind": "container", "id": "detected_items", "style": {"background": "transparent"}, "layout": {"direction": "row", "wrap": true, "gap": 5, "height": "auto", "shrink": 0}, "children": [{"kind": "chip", "id": "n8", "text": "Printer", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.printer ?? false)"}, {"kind": "chip", "id": "n9", "text": "CNC", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.cnc ?? false)"}, {"kind": "chip", "id": "n10", "text": "Laser", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.laser ?? false)"}, {"kind": "chip", "id": "n11", "text": "Plotter", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.plotter ?? false)"}, {"kind": "chip", "id": "n12", "text": "Lathe", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.lathe ?? false)"}, {"kind": "chip", "id": "n13", "text": "Extruder", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.extruder ?? false)"}, {"kind": "chip", "id": "n14", "text": "Heated bed", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.heated_bed ?? false)"}, {"kind": "chip", "id": "n15", "text": "Spindle", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.spindle ?? false)"}, {"kind": "chip", "id": "n16", "text": "Probe", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.probe ?? false)"}, {"kind": "chip", "id": "n17", "text": "Fan", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.fan ?? false)"}]}]}
+            -
+              kind: "text"
+              text: 'Not confirmed'
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+                background: "transparent"
+              bindings:
+                text: 'concat("Not confirmed", (machine.interface_profile.printer ?? false) ? "" : " · Printer", (machine.interface_profile.cnc ?? false) ? "" : " · CNC", (machine.interface_profile.laser ?? false) ? "" : " · Laser", (machine.interface_profile.plotter ?? false) ? "" : " · Plotter", (machine.interface_profile.lathe ?? false) ? "" : " · Lathe", (machine.interface_profile.extruder ?? false) ? "" : " · Extruder", (machine.interface_profile.heated_bed ?? false) ? "" : " · Heated bed", (machine.interface_profile.spindle ?? false) ? "" : " · Spindle", (machine.interface_profile.probe ?? false) ? "" : " · Probe", (machine.interface_profile.fan ?? false) ? "" : " · Fan")'
+              visible_when: >-
+                (machine.interface_profile.status ?? "unknown") == "ready" &&
+                !((machine.interface_profile.printer ?? false) &&
+                (machine.interface_profile.cnc ?? false) &&
+                (machine.interface_profile.laser ?? false) &&
+                (machine.interface_profile.plotter ?? false) &&
+                (machine.interface_profile.lathe ?? false) &&
+                (machine.interface_profile.extruder ?? false) &&
+                (machine.interface_profile.heated_bed ?? false) &&
+                (machine.interface_profile.spindle ?? false) &&
+                (machine.interface_profile.probe ?? false) &&
+                (machine.interface_profile.fan ?? false))
+              id: "n18"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  text: "Configuration source"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "caption"
+                    foreground: "muted"
+                    background: "transparent"
+                  id: "n20"
+                -
+                  kind: "text"
+                  text: "—"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "caption"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: '(machine.interface_profile.source ?? "") == "" ? "No reading" : text(machine.interface_profile.source)'
+                  id: "n21"
+              layout:
+                gap: 3
+                padding: 10
+                shrink: 0
+              style:
+                background: "surface"
+                radius: 10
+              id: "n19"
+          layout:
+            gap: 4
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n5"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n23"
+              wrap: "none"
+              max_lines: 1
+              text_align: "center"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "stop.yaml"
+                    mode: "push"
+              id: "n24"
+              wrap: "none"
+              max_lines: 1
+              text_align: "center"
+          layout:
+            direction: "row"
+            gap: 6
+            shrink: 0
+            height: 28
+          style:
+            background: "transparent"
+          id: "n22"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 3
+        padding:
+          top: 5
+          right: 3
+          bottom: 5
+          left: 3
+      style:
+        background: "background"
+      id: "n1"
+    shape: "round"
+    min_height: 160
+    max_height: 240
+  -
+    shape: "rect"
+    min_width: 640
+    max_width: 640
+    min_height: 172
+    max_height: 172
+    priority: 41
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/search.png"
+              layout:
+                width: 18
+                height: 18
+                shrink: 0
+              style:
+                foreground: "accent"
+                background: "transparent"
+              a11y:
+                label: "Detected hardware"
+              id: "n3"
+            -
+              kind: "text"
+              text: "Detected hardware"
+              wrap: "none"
+              layout:
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 1
+              overflow: "ellipsis"
+              id: "n4"
+              text_rotation: -90
+          layout:
+            align: "center"
+            justify: "center"
+            gap: 6
+            padding: 6
+            shrink: 0
+          style:
+            background: "surface"
+            radius: 8
+          id: "n2"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "text"
+              text: "Reading machine profile"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+                background: "transparent"
+              bindings:
+                text: '(at(machine.capabilities, "query.machine_config") ?? null) == null ? "Configuration support not reported" : (at(machine.capabilities, "query.machine_config") ?? null) == false ? "Configuration read unsupported" : (machine.interface_profile.status ?? "unknown") == "loading" ? "Reading configuration…" : (machine.interface_profile.status ?? "unknown") == "error" ? "Read failed · retry" : (machine.interface_profile.status ?? "unknown") == "ready" ? "Profile available" : "Ready to read configuration"'
+              id: "n6"
+              text_align: "center"
+            -
+              kind: "button"
+              text: "Read machine configuration"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 44
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                disabled_reason: "Requires controller configuration read support and no read in progress."
+              events:
+                activate:
+                  -
+                    kind: "machine_request"
+                    intent:
+                      kind: "query"
+                      query_kind: "machine_config"
+              enabled_when: >-
+                at(machine.capabilities, "query.machine_config") == true &&
+                (machine.interface_profile.status ?? "unknown") != "loading"
+              id: "n7"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/refresh.png"
+            - {"kind": "section", "id": "detected_group", "title": "Detected", "layout": {"shrink": 0, "height": "auto"}, "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (( (machine.interface_profile.printer ?? false)) || ( (machine.interface_profile.cnc ?? false)) || ( (machine.interface_profile.laser ?? false)) || ( (machine.interface_profile.plotter ?? false)) || ( (machine.interface_profile.lathe ?? false)) || ( (machine.interface_profile.extruder ?? false)) || ( (machine.interface_profile.heated_bed ?? false)) || ( (machine.interface_profile.spindle ?? false)) || ( (machine.interface_profile.probe ?? false)) || ( (machine.interface_profile.fan ?? false)))", "children": [{"kind": "container", "id": "detected_items", "style": {"background": "transparent"}, "layout": {"direction": "row", "wrap": true, "gap": 5, "height": "auto", "shrink": 0}, "children": [{"kind": "chip", "id": "n8", "text": "Printer", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.printer ?? false)"}, {"kind": "chip", "id": "n9", "text": "CNC", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.cnc ?? false)"}, {"kind": "chip", "id": "n10", "text": "Laser", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.laser ?? false)"}, {"kind": "chip", "id": "n11", "text": "Plotter", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.plotter ?? false)"}, {"kind": "chip", "id": "n12", "text": "Lathe", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.lathe ?? false)"}, {"kind": "chip", "id": "n13", "text": "Extruder", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.extruder ?? false)"}, {"kind": "chip", "id": "n14", "text": "Heated bed", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.heated_bed ?? false)"}, {"kind": "chip", "id": "n15", "text": "Spindle", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.spindle ?? false)"}, {"kind": "chip", "id": "n16", "text": "Probe", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.probe ?? false)"}, {"kind": "chip", "id": "n17", "text": "Fan", "size": "small", "tone": "accent", "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"ready\" && (machine.interface_profile.fan ?? false)"}]}]}
+            -
+              kind: "text"
+              text: 'Not confirmed'
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+                background: "transparent"
+              bindings:
+                text: 'concat("Not confirmed", (machine.interface_profile.printer ?? false) ? "" : " · Printer", (machine.interface_profile.cnc ?? false) ? "" : " · CNC", (machine.interface_profile.laser ?? false) ? "" : " · Laser", (machine.interface_profile.plotter ?? false) ? "" : " · Plotter", (machine.interface_profile.lathe ?? false) ? "" : " · Lathe", (machine.interface_profile.extruder ?? false) ? "" : " · Extruder", (machine.interface_profile.heated_bed ?? false) ? "" : " · Heated bed", (machine.interface_profile.spindle ?? false) ? "" : " · Spindle", (machine.interface_profile.probe ?? false) ? "" : " · Probe", (machine.interface_profile.fan ?? false) ? "" : " · Fan")'
+              visible_when: >-
+                (machine.interface_profile.status ?? "unknown") == "ready" &&
+                !((machine.interface_profile.printer ?? false) &&
+                (machine.interface_profile.cnc ?? false) &&
+                (machine.interface_profile.laser ?? false) &&
+                (machine.interface_profile.plotter ?? false) &&
+                (machine.interface_profile.lathe ?? false) &&
+                (machine.interface_profile.extruder ?? false) &&
+                (machine.interface_profile.heated_bed ?? false) &&
+                (machine.interface_profile.spindle ?? false) &&
+                (machine.interface_profile.probe ?? false) &&
+                (machine.interface_profile.fan ?? false))
+              id: "n18"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  text: "Configuration source"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "caption"
+                    foreground: "muted"
+                    background: "transparent"
+                  id: "n20"
+                -
+                  kind: "text"
+                  text: "—"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "caption"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: '(machine.interface_profile.source ?? "") == "" ? "No reading" : text(machine.interface_profile.source)'
+                  id: "n21"
+              layout:
+                gap: 3
+                padding: 10
+                shrink: 0
+              style:
+                background: "surface"
+                radius: 10
+              id: "n19"
+          layout:
+            gap: 4
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n5"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                basis: 0
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n23"
+              asset: "shared/icons/arrow-left.png"
+              icon_stack: true
+              wrap: "none"
+              max_lines: 1
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                basis: 0
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "stop.yaml"
+                    mode: "push"
+              id: "n24"
+              asset: "shared/icons/player-stop.png"
+              icon_stack: true
+              wrap: "none"
+              max_lines: 1
+          layout:
+            shrink: 0
+            gap: 6
+          style:
+            background: "transparent"
+          id: "n22"
+      layout:
+        direction: "row"
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 8
+        padding: 8
+      style:
+        background: "background"
+      id: "n1"
+extensions:
+  smoothie:button-fit: "page"
+  smoothie-control:short-display-rail:
+    home: "home.yaml"
+    icons: "shared/icons/"
+    machine_status: true

@@ -1,0 +1,58 @@
+{
+  "status": "Exact source-only causal diagnosis; proposed design unimplemented/unexecuted; no gate changes",
+  "scope": "Private F01 simulated attempt, no physical action, no source owner mutation or actual runtime rerun",
+  "firmware_commit": "e9eef522aa4bae253027f2ac36e247e20b4e362c",
+  "firmware_exact_public_source": {
+    "Player.cpp": "c3e2e8aeb16dffd4e6482082f4324dfae3cd6687b5131275b4b6b23dfe9339f5",
+    "Consoles.cpp": "d16be0a461d60f599433ab1e66f467855a4b9b41f38178879fe05ad56e819c4b",
+    "CommandShell.cpp": "b9504495c662f2dc73d8dd51ca92c972b281f7f3f1ac0d03d40c6b3a5d78a1de",
+    "Robot.cpp": "7452d0dedb12ff29934591f074d68cea9cb651798d065996a49181c472a72090",
+    "web_socket.cpp": "4c96913282abdbf0df2a36180460bf7c26156e1614d37cbdf0caab4ac13b20db"
+  },
+  "package_source": {
+    "native/machine/src/telemetry_store.cpp": "53b92291536e2ae08aca0194738a45d8564cec848af33123890fb23387baa81a",
+    "native/machine/src/machine_service.cpp": "21233cc1d3861574a5876eddc4c38f72e8a54314cb7c7b6d37ffa590615f108d",
+    "native/machine/src/polling_scheduler.cpp": "9f5b16a2ea5b4f36e458e69c13d24b1823344bec3b9363ceb9f7479c3e2d6911",
+    "native/machine/src/protocol/gcode_serializer.cpp": "605151fc8590bb4b4d8eafcf94c492d5bd8a9f6ab58837971d100ea258d979ec",
+    "native/machine/src/protocol/response_assembler.cpp": "350f3d0ce17f9712ee77f5795bfc0e433edb105752d28c553ce85eb5a2b9a326",
+    "native/machine/src/internal/service.hpp": "dba694b0d6ebaedb7e24eab8954dddb093915bff4b758db909900da13fca7a4e",
+    "panel/machine.hpp": "4cbe0bbe87edffddff961fce1cd00ad6e72d7d9841133551ffa9bfc0c9180052"
+  },
+  "actual_wire_sha256": "0588f646ba46c0f98dc06910a88d79343966445a9605bcf066c2994c479d0e61",
+  "actual_operator_sha256": "ce33644f8be2c3d1d0b695edff98963c35bf89ed50d439d39a19474f48e6c4e6",
+  "actual_boundary": {
+    "M24_ack_us": 59000,
+    "named_progress_send_us": 66924,
+    "named_timing_shape_us": 126464,
+    "named_timing_ack_us": 132516,
+    "M27_send_us": 201841,
+    "file_done_us": 30043000,
+    "M27_not_playing_us": 37652000,
+    "first_get_status_us": 37714668,
+    "typed_running_frames": "770\u2013816, fresh false and machine unknown",
+    "strict_gate": "same connected session, fresh typed status, typed job running; no change"
+  },
+  "source_facts": {
+    "Consoles.cpp": [
+      "bare ? in separate ring at line318",
+      "handle_query writes Robot status string directly at lines562\u2013582, no ok",
+      "safe_sleep handles query at 669\u2013679; not guaranteed under non-yielding command"
+    ],
+    "web_socket.cpp": "line328 passes raw decoded bytes to process_command_buffer",
+    "Robot.cpp": "lines2414\u20132560 reports actual conveyor state and closes >\\n",
+    "CommandShell.cpp": "line886 textual status strips <...> and shares dispatch",
+    "Control": "named timing parser typed Running, freshness independent; serializer status prepends $G; V2 assembler ordinary ack requires ok; coordinate unit proof must not be manufactured"
+  },
+  "design_recommendation": {
+    "minimal_order_only": "Prioritize job_time, then status, then job_progress. No source wire semantics change; status still $G then get status ordinary queue, so may block before motion observation; diagnostic only, not guaranteed.",
+    "preferred_exact_opt_in": "Single outstanding bare ? automatic only in supported V2 WebSocket unresolved playback with explicitly qualified protocol opt-in. Distinct internal wire kind, no user-facing query or concurrent send. First named time then realtime state before M27. Validate exact bounded angle-bracket status state, terminal on frame not ok. Publish genuine machine state/status timestamp only; clear status-coordinate frame authority, retain no synthetic known pose. Separate positive Alarm path, no clearing alarms on invalid reply. Unexpected non-async reply or timeout retires/faults channel, no retry; no speculative fallback. Preserve normal queries, explicit Refresh/status, Stop/abort, job state and film gate. Opt-in not default and exact private simulated package only after independent review.",
+    "tests": [
+      "actual named timing job Running but status unknown => gate false",
+      "then valid independently observed Run => new typed status freshness, gate true only with same session/job evidence; no coordinate certification",
+      "M27 starts only after realtime terminal; stale state becomes unknown if delayed",
+      "malformed/bare/duplicate status, unexpected ok, missing reply, disconnect, alarm and async file_done cannot fabricate or leak into next typed request",
+      "V1 or non-opt-in or other transport and explicit status/refresh unchanged; no physical transport"
+    ]
+  },
+  "created_utc": "2026-12-29T12:54:08.986405+00:00"
+}

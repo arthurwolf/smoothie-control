@@ -113,11 +113,12 @@ void root_file_read_falls_back_to_tmp() {
     CHECK(volume.mount().ok());
     std::ofstream(directory / "settings.yaml.tmp") << "pending";
     std::vector<uint8_t> out;
-    CHECK(volume.read_root_file("settings.yaml", 100, out).ok());
-    CHECK(std::string(out.begin(), out.end()) == "pending");
+    bool fallback = false;
+    CHECK(volume.read_root_file("settings.yaml", 100, out, &fallback).ok());
+    CHECK(fallback && std::string(out.begin(), out.end()) == "pending");
     std::ofstream(directory / "settings.yaml") << "main";
-    CHECK(volume.read_root_file("settings.yaml", 100, out).ok());
-    CHECK(std::string(out.begin(), out.end()) == "main");
+    CHECK(volume.read_root_file("settings.yaml", 100, out, &fallback).ok());
+    CHECK(!fallback && std::string(out.begin(), out.end()) == "main");
     CHECK(volume.read_root_file("../x", 100, out).code == "storage_path_invalid");
     CHECK(volume.unmount().ok());
     fs::remove_all(directory);

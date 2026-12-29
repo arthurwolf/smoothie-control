@@ -1,0 +1,62 @@
+--- a/native/machine/src/internal/service.hpp
++++ b/native/machine/src/internal/service.hpp
+@@ -62,9 +62,12 @@
+ };
+ class PollingScheduler {
+  std::uint64_t last_poll_=0;std::size_t cursor_=0;
++ bool unresolved_playback_=false,prioritized_playback_=false;
+ public:
+  std::optional<std::string> due(std::uint64_t now,std::uint64_t interval,const std::vector<std::string>& queries);
+- void reset(std::uint64_t now){last_poll_=now;cursor_=0;}
++ // Automatic scheduling only: preserve explicit query/refresh eligibility.
++ std::vector<std::string> automatic_queries(const std::vector<std::string>& eligible,bool supported,bool playback_pending,bool fresh_idle,bool halted);
++ void reset(std::uint64_t now){last_poll_=now;cursor_=0;unresolved_playback_=false;prioritized_playback_=false;}
+ };
+ class TelemetryStore {
+  std::optional<std::string> reported_firmware_version_;
+--- a/native/machine/src/polling_scheduler.cpp
++++ b/native/machine/src/polling_scheduler.cpp
+@@ -1,5 +1,26 @@
+ #include "internal/service.hpp"
++#include <algorithm>
+ namespace smoothie_control::machine_detail {
++std::vector<std::string> PollingScheduler::automatic_queries(const std::vector<std::string>& eligible,bool supported,bool playback_pending,bool fresh_idle,bool halted){
++ // A delayed or missing report cannot settle an already requested playback.
++ unresolved_playback_=supported&&(playback_pending||(unresolved_playback_&&!fresh_idle));
++ const bool prioritize=unresolved_playback_&&!halted;
++ // First opportunity after entering playback goes to named timing, not an
++ // old rotation cursor. Never bypass the ordinary due() cadence.
++ if(prioritize!=prioritized_playback_)cursor_=0;
++ prioritized_playback_=prioritize;
++ if(!prioritize)return eligible;
++ std::vector<std::string> ordered;
++ for(const std::string query:{"job_time","job_progress","status"}){
++  if(std::find(eligible.begin(),eligible.end(),query)!=eligible.end())ordered.push_back(query);
++ }
++ for(const auto& query:eligible){
++  // G28.6 is read-only but shares the queued firmware dispatcher. No
++  // automatic homing poll until fresh typed observations settle playback.
++  if(query!="homing"&&std::find(ordered.begin(),ordered.end(),query)==ordered.end())ordered.push_back(query);
++ }
++ return ordered;
++}
+ std::optional<std::string> PollingScheduler::due(std::uint64_t now,std::uint64_t interval,const std::vector<std::string>& queries){
+  if(interval==0||queries.empty()||now-last_poll_<interval)return {};
+  last_poll_=now;
+--- a/native/machine/src/machine_service.cpp
++++ b/native/machine/src/machine_service.cpp
+@@ -593,7 +593,13 @@
+  }
+  for(auto it=arbiter_.queue.begin();it!=arbiter_.queue.end();){if(now_-it->enqueued_at>=config_.limits.read_timeout_ms){if(it->parent)complete(*it->parent,failed("deadline_expired","Queued request expired before delivery"),DeliveryState::not_sent);it=arbiter_.queue.erase(it);}else ++it;}
+  if(telemetry_.snapshot.connection_state!=Connection::connected||!arbiter_.queue.empty()||arbiter_.active)return;
+- const auto& state=telemetry_.snapshot.machine_state;const bool running=telemetry_.snapshot.job.state=="running"||state=="Run"||state=="Home"||state=="Jog"||state=="Hold"||starts(state,"Run:")||starts(state,"Home:")||starts(state,"Jog:")||starts(state,"Hold:");auto interval=running?config_.telemetry_policy.running_poll_interval_ms:config_.telemetry_policy.idle_poll_interval_ms;const auto kinds=query_kinds();auto poll_interval=interval.value_or(config_.telemetry_policy.poll_interval_ms);
++ const auto& state=telemetry_.snapshot.machine_state;const bool running=telemetry_.snapshot.job.state=="running"||state=="Run"||state=="Home"||state=="Jog"||state=="Hold"||starts(state,"Run:")||starts(state,"Home:")||starts(state,"Jog:")||starts(state,"Hold:");auto interval=running?config_.telemetry_policy.running_poll_interval_ms:config_.telemetry_policy.idle_poll_interval_ms;const auto& playback=telemetry_.snapshot.job.state;
++ const bool supported=config_.profile.firmware_generation==MachineProfile::Generation::v2&&capability(config_.profile,"query.job_time")&&capability(config_.profile,"query.job_progress");
++ const bool playback_pending=telemetry_.playback_disputed||playback=="starting"||playback=="running"||playback=="pause_requested"||playback=="paused"||playback=="resume_requested"||playback=="suspended"||playback=="cancelling";
++ // stale(now_) above retires expired status and idle observations. Requiring
++ // both positive fresh observations avoids inferring idle from Not playing.
++ const auto kinds=polling_.automatic_queries(query_kinds(),supported,playback_pending,telemetry_.configuration_read_idle(),telemetry_.alarm_active());
++ auto poll_interval=interval.value_or(config_.telemetry_policy.poll_interval_ms);
+  // One slot per poll: a full rotation through every query kind must fit inside the stale window, or the oldest readings (status included) expire between polls.
+  if(poll_interval!=0){poll_interval=std::min<std::uint64_t>(poll_interval,std::max<std::uint64_t>(100,config_.telemetry_policy.stale_after_ms/(kinds.size()+1)));}
+  auto query=polling_.due(now_,poll_interval,kinds);if(!query||arbiter_.has_query(*query))return;MachineIntent intent;intent.kind=MachineIntent::Kind::query;intent.query_kind=*query;auto command=serialize(config_,intent,telemetry_.export_snapshot(),reported_firmware_version_);if(command.ok)arbiter_.enqueue(operation({},std::move(command.value)));

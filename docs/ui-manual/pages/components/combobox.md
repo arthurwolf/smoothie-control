@@ -29,6 +29,160 @@ items:
 
 This is a node fragment. Put it in a screen's `root` or in the `children` of a container or another library component. Library props are written directly on the node next to `kind`.
 
+## Screenshots
+
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `combobox` component with different settings, themes, panel shapes and neighbours.
+
+{% endraw %}
+<div class="shot-list">
+<section class="shot" id="shot-panel_closed">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/combobox/panel_closed.png' | relative_url }}" alt="Closed inside a print setup panel: The field shows the chosen preset, with its label above it, beside a heading and a switch in the same panel." loading="lazy" width="508" height="408"><figcaption>light theme, 420 x 320 panel</figcaption></figure>
+<div class="shot-code"><h3>Closed inside a print setup panel</h3><p>The field shows the chosen preset, with its label above it, beside a heading and a switch in the same panel.</p><pre><code class="language-yaml">content:
+  - id: setup_panel
+    kind: panel
+    children:
+      - {id: setup_heading, kind: heading, text: Print setup}
+      - id: preset
+        kind: combobox
+        label: Preset
+        initial: Fine
+        items:
+          - {key: draft, text: Draft}
+          - {key: fine, text: Fine}
+          - {key: strong, text: Strong}
+          - {key: eco, text: Eco}
+      - {id: auto_level, kind: switch, label: Auto level}</code></pre></div>
+</section>
+<section class="shot" id="shot-open_bottom_cyberpunk">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/combobox/open_bottom_cyberpunk.png' | relative_url }}" alt="Open list pinned to the bottom: Bottom placement puts the list under the thumb like a sheet. The tap on the field opens it, and the entry at the top takes typed text." loading="lazy" width="508" height="648"><figcaption>cyberpunk-dark theme, 420 x 560 panel</figcaption></figure>
+<div class="shot-code"><h3>Open list pinned to the bottom</h3><p>Bottom placement puts the list under the thumb like a sheet. The tap on the field opens it, and the entry at the top takes typed text.</p><pre><code class="language-yaml">content:
+  - id: material_pick
+    kind: combobox
+    label: Material
+    placeholder: Choose
+    entry_hint: Type a material
+    placement: bottom
+    variant: outlined
+    items:
+      - {key: pla, text: PLA}
+      - {key: petg, text: PETG}
+      - {key: abs, text: ABS}
+      - {key: nylon, text: Nylon, enabled: false}
+after: [{tap: material_pick}]</code></pre></div>
+</section>
+<section class="shot" id="shot-large_portrait_blueprint">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/combobox/large_portrait_blueprint.png' | relative_url }}" alt="Large plain fields on a portrait screen: Large rows fit a tall narrow screen. The plain axis field is open with its list showing, and the read-only homing field below keeps its text without opening." loading="lazy" width="388" height="488"><figcaption>blueprint-dark theme, 300 x 400 panel</figcaption></figure>
+<div class="shot-code"><h3>Large plain fields on a portrait screen</h3><p>Large rows fit a tall narrow screen. The plain axis field is open with its list showing, and the read-only homing field below keeps its text without opening.</p><pre><code class="language-yaml">content:
+  - {id: jog_heading, kind: heading, text: Jog setup}
+  - id: axis_pick
+    kind: combobox
+    label: Axis
+    size: large
+    variant: plain
+    initial: X
+    items:
+      - {key: x, text: X}
+      - {key: y, text: Y}
+      - {key: z, text: Z}
+  - id: homing_pick
+    kind: combobox
+    label: Homing
+    size: large
+    readonly: true
+    initial: "Off"
+    items:
+      - {key: "off", text: "Off"}
+      - {key: all, text: All axes}
+  - {id: jog_invert, kind: switch, label: Invert jog}
+after: [{tap: axis_pick}]</code></pre></div>
+</section>
+<section class="shot" id="shot-round_material">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/combobox/round_material.png' | relative_url }}" alt="Round panel with a success tone: On a round panel the list stays centered and the success tone colors the caret and the underline for a confirming choice." loading="lazy" width="388" height="388"><figcaption>material-dark theme, 300 x 300 round panel</figcaption></figure>
+<div class="shot-code"><h3>Round panel with a success tone</h3><p>On a round panel the list stays centered and the success tone colors the caret and the underline for a confirming choice.</p><pre><code class="language-yaml">content:
+  - id: units_pick
+    kind: combobox
+    label: Units
+    tone: success
+    initial: mm
+    items: [{key: mm, text: mm}, {key: inch, text: inch}]</code></pre></div>
+</section>
+<section class="shot" id="shot-small_dense_cyberpunk">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/combobox/small_dense_cyberpunk.png' | relative_url }}" alt="Small size on a compact screen: The small size gives 32 px rows for a dense panel. The field keeps its label and caret on a narrow, short viewport." loading="lazy" width="328" height="268"><figcaption>cyberpunk-dark theme, 240 x 180 panel</figcaption></figure>
+<div class="shot-code"><h3>Small size on a compact screen</h3><p>The small size gives 32 px rows for a dense panel. The field keeps its label and caret on a narrow, short viewport.</p><pre><code class="language-yaml">content:
+  - {id: dense_heading, kind: heading, text: Filter}
+  - id: host_pick
+    kind: combobox
+    label: Host
+    size: small
+    placeholder: Pick a host
+    initial: printer-1
+    items:
+      - {key: printer_1, text: printer-1}
+      - {key: printer_2, text: printer-2}
+      - {key: laser, text: laser-main}</code></pre></div>
+</section>
+<section class="shot" id="shot-top_open_outlined_warning">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/combobox/top_open_outlined_warning.png' | relative_url }}" alt="Open outlined list pinned to the top: Top placement opens the list under the status area, and the warning tone colors the outline choice that needs care. The list starts open for this shot." loading="lazy" width="448" height="528"><figcaption>light theme, 360 x 440 panel</figcaption></figure>
+<div class="shot-code"><h3>Open outlined list pinned to the top</h3><p>Top placement opens the list under the status area, and the warning tone colors the outline choice that needs care. The list starts open for this shot.</p><pre><code class="language-yaml">content:
+  - id: nozzle_pick
+    kind: combobox
+    label: Nozzle
+    tone: warning
+    variant: outlined
+    placement: top
+    open: true
+    entry_hint: Type a nozzle size
+    items:
+      - {key: n04, text: "0.4 mm"}
+      - {key: n06, text: "0.6 mm"}
+      - {key: n08, text: "0.8 mm"}
+      - {key: n10, text: "1.0 mm"}</code></pre></div>
+</section>
+<section class="shot" id="shot-disabled_and_readonly_plain">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/combobox/disabled_and_readonly_plain.png' | relative_url }}" alt="Disabled and read-only fields: A disabled field is greyed out and ignores taps, while a read-only field keeps its text in full color but does not open. Compare the two rows." loading="lazy" width="448" height="348"><figcaption>material-dark theme, 360 x 260 panel</figcaption></figure>
+<div class="shot-code"><h3>Disabled and read-only fields</h3><p>A disabled field is greyed out and ignores taps, while a read-only field keeps its text in full color but does not open. Compare the two rows.</p><pre><code class="language-yaml">content:
+  - {id: locked_heading, kind: heading, text: Locked settings}
+  - id: bed_pick
+    kind: combobox
+    label: Bed type
+    variant: plain
+    disabled: true
+    initial: Textured PEI
+    items:
+      - {key: pei, text: Textured PEI}
+      - {key: glass, text: Glass}
+  - id: firmware_pick
+    kind: combobox
+    label: Firmware
+    variant: plain
+    readonly: true
+    initial: "2.1.0"
+    items:
+      - {key: fw210, text: "2.1.0"}
+      - {key: fw200, text: "2.0.0"}</code></pre></div>
+</section>
+<section class="shot" id="shot-settings_panel_neighbours">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/combobox/settings_panel_neighbours.png' | relative_url }}" alt="Field bound to state beside a switch: In a settings panel the field holds its text in a state key that the heading and the switch can read. Picking a suggestion updates the stored value." loading="lazy" width="508" height="448"><figcaption>blueprint-dark theme, 420 x 360 panel</figcaption></figure>
+<div class="shot-code"><h3>Field bound to state beside a switch</h3><p>In a settings panel the field holds its text in a state key that the heading and the switch can read. Picking a suggestion updates the stored value.</p><pre><code class="language-yaml">content:
+  - id: profile_panel
+    kind: panel
+    children:
+      - {id: profile_heading, kind: heading, text: Filament profile}
+      - id: material_profile
+        kind: combobox
+        label: Profile
+        bind: profile_name
+        initial: PLA Basic
+        tone: neutral
+        items:
+          - {key: pla, text: PLA Basic}
+          - {key: petg, text: PETG Standard}
+          - {key: abs, text: ABS Enclosed}
+      - {id: dry_box, kind: switch, label: Dry box in use}</code></pre></div>
+</section>
+</div>
+{% raw %}
+
 ## Props
 
 | Prop | Type | Default | Bindable | Description |

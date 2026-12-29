@@ -27,6 +27,244 @@ initials: AW
 
 This is a node fragment. Put it in a screen's `root` or in the `children` of a container or another library component. Library props are written directly on the node next to `kind`.
 
+## Screenshots
+
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `avatar` component with different settings, themes, panel shapes and neighbours.
+
+{% endraw %}
+<div class="shot-list">
+<section class="shot" id="shot-sizes">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/avatar/sizes.png' | relative_url }}" alt="The three sizes: Small fits beside a line of text, medium is the default, and large marks the primary identity of a wide or round panel." loading="lazy" width="508" height="288"><figcaption>light theme, 420 x 200 panel</figcaption></figure>
+<div class="shot-code"><h3>The three sizes</h3><p>Small fits beside a line of text, medium is the default, and large marks the primary identity of a wide or round panel.</p><pre><code class="language-yaml">content:
+  - id: av_small
+    kind: avatar
+    name: Arthur Wolf
+    initials: AW
+    size: small
+    a11y: {label: Small avatar}
+  - id: av_medium
+    kind: avatar
+    name: Mia Roth
+    initials: MR
+    size: medium
+    tone: success
+    a11y: {label: Medium avatar}
+  - id: av_large
+    kind: avatar
+    name: Lee Chen
+    initials: LC
+    size: large
+    tone: warning
+    a11y: {label: Large avatar}</code></pre></div>
+</section>
+<section class="shot" id="shot-presence_dark">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/avatar/presence_dark.png' | relative_url }}" alt="Presence dots on the cyberpunk theme: The dot at the lower end shows online, busy, away or offline; it has no dot when presence is none." loading="lazy" width="508" height="288"><figcaption>cyberpunk-dark theme, 420 x 200 panel</figcaption></figure>
+<div class="shot-code"><h3>Presence dots on the cyberpunk theme</h3><p>The dot at the lower end shows online, busy, away or offline; it has no dot when presence is none.</p><pre><code class="language-yaml">content:
+  - id: p_online
+    kind: avatar
+    name: Spindle controller
+    initials: SC
+    presence: online
+    a11y: {label: Online}
+  - id: p_busy
+    kind: avatar
+    name: Tool changer
+    initials: TC
+    presence: busy
+    a11y: {label: Busy}
+  - id: p_away
+    kind: avatar
+    name: Coolant pump
+    initials: CP
+    presence: away
+    a11y: {label: Away}
+  - id: p_offline
+    kind: avatar
+    name: Probe
+    initials: PR
+    presence: offline
+    a11y: {label: Offline}</code></pre></div>
+</section>
+<section class="shot" id="shot-round_rounded">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/avatar/round_rounded.png' | relative_url }}" alt="Round and rounded shapes on a round panel: The circle is the default; the rounded square keeps its corners, so it suits a picture, and on a round panel it should stay in the inner safe square." loading="lazy" width="348" height="348"><figcaption>blueprint-dark theme, 260 x 260 round panel</figcaption></figure>
+<div class="shot-code"><h3>Round and rounded shapes on a round panel</h3><p>The circle is the default; the rounded square keeps its corners, so it suits a picture, and on a round panel it should stay in the inner safe square.</p><pre><code class="language-yaml">container: {align: center, justify: center}
+content:
+  - id: r_circle
+    kind: avatar
+    name: Operator
+    initials: OP
+    size: large
+    presence: online
+    a11y: {label: Operator circle}
+  - id: r_rounded
+    kind: avatar
+    name: Machine
+    initials: MC
+    size: large
+    shape: rounded
+    a11y: {label: Machine rounded}</code></pre></div>
+</section>
+<section class="shot" id="shot-tones_material">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/avatar/tones_material.png' | relative_url }}" alt="Tones on the Material theme: The tone colours the disc behind the initials; the four tones are accent, success, warning and error." loading="lazy" width="508" height="248"><figcaption>material-dark theme, 420 x 160 panel</figcaption></figure>
+<div class="shot-code"><h3>Tones on the Material theme</h3><p>The tone colours the disc behind the initials; the four tones are accent, success, warning and error.</p><pre><code class="language-yaml">content:
+  - id: t_accent
+    kind: avatar
+    name: Accent
+    initials: AC
+    size: medium
+    tone: accent
+    a11y: {label: Accent tone}
+  - id: t_success
+    kind: avatar
+    name: Success
+    initials: SU
+    size: medium
+    tone: success
+    a11y: {label: Success tone}
+  - id: t_warning
+    kind: avatar
+    name: Warning
+    initials: WA
+    size: medium
+    tone: warning
+    a11y: {label: Warning tone}
+  - id: t_error
+    kind: avatar
+    name: Error
+    initials: ER
+    size: medium
+    tone: error
+    a11y: {label: Error tone}</code></pre></div>
+</section>
+<section class="shot" id="shot-panel_context">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/avatar/panel_context.png' | relative_url }}" alt="Connected operators in a panel: Avatars with presence dots sit in a panel header beside a label, as they would list the controllers connected to the panel." loading="lazy" width="328" height="288"><figcaption>light theme, 240 x 200 panel</figcaption></figure>
+<div class="shot-code"><h3>Connected operators in a panel</h3><p>Avatars with presence dots sit in a panel header beside a label, as they would list the controllers connected to the panel.</p><pre><code class="language-yaml">content:
+  - kind: panel
+    id: operators_panel
+    layout: {direction: column, gap: 8, padding: 10}
+    children:
+      - id: ctx_label
+        kind: label
+        text: Connected operators
+        a11y: {label: Section}
+      - id: ctx_op_1
+        kind: avatar
+        name: Arthur Wolf
+        initials: AW
+        presence: online
+        a11y: {label: Arthur Wolf online}
+      - id: ctx_op_2
+        kind: avatar
+        name: Mia Roth
+        initials: MR
+        presence: away
+        a11y: {label: Mia Roth away}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_panel">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/avatar/small_panel.png' | relative_url }}" alt="Small avatars beside a status line: At size small the initials sit in the label role, so the mark fits beside a line of text in a narrow panel strip." loading="lazy" width="268" height="208"><figcaption>cyberpunk-dark theme, 180 x 120 panel</figcaption></figure>
+<div class="shot-code"><h3>Small avatars beside a status line</h3><p>At size small the initials sit in the label role, so the mark fits beside a line of text in a narrow panel strip.</p><pre><code class="language-yaml">container: {align: center, justify: center}
+content:
+  - kind: panel
+    id: small_strip
+    layout: {direction: row, gap: 8, padding: 8, align: center}
+    children:
+      - id: sm_op
+        kind: avatar
+        name: Arthur Wolf
+        initials: AW
+        size: small
+        presence: online
+        a11y: {label: Operator online}
+      - id: sm_tool
+        kind: avatar
+        name: Tool changer
+        initials: TC
+        size: small
+        tone: warning
+        presence: busy
+        a11y: {label: Tool changer busy}
+      - id: sm_label
+        kind: label
+        text: Ready
+        a11y: {label: Status}</code></pre></div>
+</section>
+<section class="shot" id="shot-round_small_row">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/avatar/round_small_row.png' | relative_url }}" alt="Small avatars in a centered row on a round panel: On a round panel, avatars at the rim are clipped, so a small row is centred in the inner square of the display." loading="lazy" width="308" height="308"><figcaption>material-dark theme, 220 x 220 round panel</figcaption></figure>
+<div class="shot-code"><h3>Small avatars in a centered row on a round panel</h3><p>On a round panel, avatars at the rim are clipped, so a small row is centred in the inner square of the display.</p><pre><code class="language-yaml">container: {align: center, justify: center}
+content:
+  - kind: panel
+    id: round_row
+    layout: {direction: row, gap: 6, align: center, justify: center}
+    children:
+      - id: rr_one
+        kind: avatar
+        name: Operator
+        initials: OP
+        size: small
+        presence: online
+        a11y: {label: Operator}
+      - id: rr_two
+        kind: avatar
+        name: Spindle
+        initials: SP
+        size: small
+        tone: success
+        presence: away
+        a11y: {label: Spindle}
+      - id: rr_three
+        kind: avatar
+        name: Probe
+        initials: PR
+        size: small
+        tone: error
+        presence: offline
+        a11y: {label: Probe}</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_roster">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/avatar/portrait_roster.png' | relative_url }}" alt="Operator roster on a portrait screen: On a tall portrait screen the roster stacks one avatar per row, each with its name and a presence label, so the list scrolls down rather than across." loading="lazy" width="328" height="448"><figcaption>light theme, 240 x 360 panel</figcaption></figure>
+<div class="shot-code"><h3>Operator roster on a portrait screen</h3><p>On a tall portrait screen the roster stacks one avatar per row, each with its name and a presence label, so the list scrolls down rather than across.</p><pre><code class="language-yaml">content:
+  - kind: panel
+    id: roster_panel
+    layout: {direction: column, gap: 10, padding: 12}
+    children:
+      - id: pr_title
+        kind: label
+        text: Operators
+        a11y: {label: Roster title}
+      - id: pr_row_1
+        kind: avatar
+        name: Arthur Wolf
+        initials: AW
+        size: medium
+        presence: online
+        a11y: {label: Arthur Wolf online}
+      - id: pr_row_2
+        kind: avatar
+        name: Mia Roth
+        initials: MR
+        size: medium
+        tone: success
+        presence: busy
+        a11y: {label: Mia Roth busy}
+      - id: pr_row_3
+        kind: avatar
+        name: Lee Chen
+        initials: LC
+        size: medium
+        tone: warning
+        presence: away
+        a11y: {label: Lee Chen away}
+      - id: pr_row_4
+        kind: avatar
+        name: Guest
+        initials: GU
+        size: medium
+        presence: offline
+        a11y: {label: Guest offline}</code></pre></div>
+</section>
+</div>
+{% raw %}
+
 ## Props
 
 | Prop | Type | Default | Bindable | Description |

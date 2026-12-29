@@ -39,8 +39,15 @@ export function validate_config(config: MachineConfig): Result<void> {
   for (const [key,ceiling] of Object.entries(ceilings)) { const requested = limits[key as keyof typeof ceilings]; if (requested !== undefined && (!Number.isSafeInteger(requested) || requested <= 0 || requested > ceiling)) return failure('invalid_profile','Machine resource ceiling is invalid'); }
   for (const interval of [config.telemetry_policy.idle_poll_interval_ms,config.telemetry_policy.running_poll_interval_ms]) if (interval !== undefined && (!Number.isSafeInteger(interval) || interval < 0)) return failure('invalid_profile','Polling cadence requires bounded monotonic milliseconds');
   if (Object.keys(profile.units).length > 128 || Object.entries(profile.units).some(([id,unit]) => id.length > 64 || unit.length > 32)) return failure('invalid_profile','Units map exceeds bounds');
+  if (profile.capabilities['query.firmware_identity.require_match'] === true &&
+      (!profile.firmware_version || profile.capabilities['query.firmware_identity'] !== true))
+    return failure('invalid_profile','Firmware pin requires a version and identity query');
   if (profile.firmware_version !== undefined && profile.firmware_version.length > 128) return failure('invalid_profile','Firmware version exceeds bound');
-  const transport = profile.transport;
+  return validate_transport(profile.transport);
+}
+
+/** Apply the same endpoint restrictions before a host opens a connection and at service creation. */
+export function validate_transport(transport:TransportConfig):Result<void> {
   if (!transport || !['serial','http','websocket'].includes(transport.kind)) return failure('invalid_profile','Unknown transport kind');
   if (transport.kind === 'serial') {
     if (transport.port_id !== undefined && (transport.port_id.length > 256 || /[\x00-\x1f]/.test(transport.port_id))) return failure('invalid_profile','Serial port identity exceeds bound');

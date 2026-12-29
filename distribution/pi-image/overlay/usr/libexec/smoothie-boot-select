@@ -1,0 +1,16 @@
+#!/bin/sh
+# Choose exactly one display owner, including when data.mount failed.
+set -eu
+sd=${SC_SD_ROOT:-/data/sd}
+state=${SC_STATE_DIR:-/data/state}
+if ! /usr/bin/findmnt --noheadings --mountpoint /data >/dev/null ||
+   [ -L "$sd" ] || [ -L "$sd/data" ] || [ -L "$sd/data/screens" ] ||
+   [ -L "$sd/data/screens/src" ] || [ -L "$state" ] ||
+   [ ! -d "$sd/data/screens/src" ] || [ ! -d "$state" ]; then
+    service=smoothie-storage-recovery
+elif /usr/libexec/smoothie-boot-gate desktop --boot-default; then
+    service=desktop
+else
+    service=smoothie-control
+fi
+exec /usr/bin/systemctl --no-block start "$service.service"

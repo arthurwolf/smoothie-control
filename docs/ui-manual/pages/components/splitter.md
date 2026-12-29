@@ -26,6 +26,244 @@ a11y: {label: Split position}
 
 This is a node fragment. Put it in a screen's `root` or in the `children` of a container or another library component. Library props are written directly on the node next to `kind`.
 
+## Screenshots
+
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `splitter` component with different settings, themes, panel shapes and neighbours.
+
+{% endraw %}
+<div class="shot-list">
+<section class="shot" id="shot-horizontal_sizes">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/splitter/horizontal_sizes.png' | relative_url }}" alt="Small and medium horizontal splitters: The medium splitter has a thicker track and grip that a finger can drag, and the small one fits a dense panel; both start where their initial value puts them." loading="lazy" width="508" height="288"><figcaption>light theme, 420 x 200 panel</figcaption></figure>
+<div class="shot-code"><h3>Small and medium horizontal splitters</h3><p>The medium splitter has a thicker track and grip that a finger can drag, and the small one fits a dense panel; both start where their initial value puts them.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 16}
+content:
+  - id: split_small
+    kind: splitter
+    size: small
+    initial: 0.3
+    step: 0.05
+    a11y: {label: Small horizontal split}
+  - id: split_medium
+    kind: splitter
+    size: medium
+    initial: 0.5
+    step: 0.1
+    a11y: {label: Medium horizontal split}</code></pre></div>
+</section>
+<section class="shot" id="shot-bound_pane">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/splitter/bound_pane.png' | relative_url }}" alt="Splitter that resizes the panes it sits between: Turn the encoder once to move the grip four steps to the right; the stored position is named pane_split_position so a neighbouring pane could bind to it." loading="lazy" width="508" height="288"><figcaption>cyberpunk-dark theme, 420 x 200 panel</figcaption></figure>
+<div class="shot-code"><h3>Splitter that resizes the panes it sits between</h3><p>Turn the encoder once to move the grip four steps to the right; the stored position is named pane_split_position so a neighbouring pane could bind to it.</p><pre><code class="language-yaml">state_defaults: {pane_split_position: 0.3}
+container: {direction: column, padding: 12, gap: 12}
+content:
+  - id: pane_caption
+    kind: label
+    text: "Pane split: drag the grip or turn the encoder"
+    layout: {shrink: 0}
+  - id: pane_split
+    kind: splitter
+    initial: 0.3
+    step: 0.05
+    split_key: pane_split_position
+    tone: accent
+    a11y: {label: Pane size}
+after: [{focus: pane_split}, {adjust: 4}]</code></pre></div>
+</section>
+<section class="shot" id="shot-vertical_between_panes">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/splitter/vertical_between_panes.png' | relative_url }}" alt="Vertical splitter between two panes: A vertical splitter divides a row into a Jog pane and a Macros pane, with its track running top to bottom and the grip moving left and right with the encoder." loading="lazy" width="508" height="268"><figcaption>material-dark theme, 420 x 180 panel</figcaption></figure>
+<div class="shot-code"><h3>Vertical splitter between two panes</h3><p>A vertical splitter divides a row into a Jog pane and a Macros pane, with its track running top to bottom and the grip moving left and right with the encoder.</p><pre><code class="language-yaml">container: {direction: row, padding: 12, gap: 8}
+content:
+  - id: left_pane
+    kind: panel
+    direction: column
+    gap: medium
+    padding: medium
+    layout: {grow: 1}
+    children:
+      - id: left_title
+        kind: heading
+        text: Jog pane
+        layout: {shrink: 0}
+      - id: left_axis
+        kind: label
+        text: X 120.0  Y 45.5
+        layout: {shrink: 0}
+      - id: left_step
+        kind: label
+        text: Step 1 mm
+        layout: {shrink: 0}
+  - id: vsplit
+    kind: splitter
+    orientation: vertical
+    size: medium
+    initial: 0.5
+    step: 0.05
+    tone: success
+    layout: {height: 140, shrink: 0}
+    a11y: {label: Pane divider}
+  - id: right_pane
+    kind: panel
+    direction: column
+    gap: medium
+    padding: medium
+    layout: {grow: 1}
+    children:
+      - id: right_title
+        kind: heading
+        text: Macros pane
+        layout: {shrink: 0}
+      - id: right_m1
+        kind: label
+        text: Probe Z
+        layout: {shrink: 0}
+      - id: right_m2
+        kind: label
+        text: Park head
+        layout: {shrink: 0}</code></pre></div>
+</section>
+<section class="shot" id="shot-round_middle">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/splitter/round_middle.png' | relative_url }}" alt="Horizontal splitter near the middle of a round panel: On a round panel the splitter sits near the middle of the circle, where the chord is longest, and keeps the medium thick size." loading="lazy" width="408" height="408"><figcaption>blueprint-dark theme, 320 x 320 round panel</figcaption></figure>
+<div class="shot-code"><h3>Horizontal splitter near the middle of a round panel</h3><p>On a round panel the splitter sits near the middle of the circle, where the chord is longest, and keeps the medium thick size.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 14, justify: center}
+content:
+  - id: round_split
+    kind: splitter
+    size: medium
+    initial: 0.4
+    step: 0.1
+    tone: accent
+    a11y: {label: Round panel split}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_portrait">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/splitter/small_portrait.png' | relative_url }}" alt="Small splitter with coarse steps on a portrait panel: On a narrow portrait panel the small splitter uses a step of 0.1, so the encoder reaches both ends in ten detents." loading="lazy" width="268" height="388"><figcaption>cyberpunk-dark theme, 180 x 300 panel</figcaption></figure>
+<div class="shot-code"><h3>Small splitter with coarse steps on a portrait panel</h3><p>On a narrow portrait panel the small splitter uses a step of 0.1, so the encoder reaches both ends in ten detents.</p><pre><code class="language-yaml">container: {direction: column, padding: 10, gap: 12}
+content:
+  - id: portrait_heading
+    kind: heading
+    text: Feed
+    a11y: {label: Feed heading}
+  - id: feed_split
+    kind: splitter
+    size: small
+    initial: 0.7
+    step: 0.1
+    tone: success
+    a11y: {label: Feed override split}
+  - id: feed_note
+    kind: label
+    text: "70 percent"
+    layout: {shrink: 0}</code></pre></div>
+</section>
+<section class="shot" id="shot-tone_states">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/splitter/tone_states.png' | relative_url }}" alt="Splitter tones for accent, success, warning and error: The tone colours the filled track and the grip, so a splitter can signal state; the four tones use the same geometry and differ only in colour." loading="lazy" width="508" height="308"><figcaption>material-dark theme, 420 x 220 panel</figcaption></figure>
+<div class="shot-code"><h3>Splitter tones for accent, success, warning and error</h3><p>The tone colours the filled track and the grip, so a splitter can signal state; the four tones use the same geometry and differ only in colour.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 14}
+content:
+  - id: tone_accent
+    kind: splitter
+    size: medium
+    initial: 0.25
+    step: 0.05
+    tone: accent
+    a11y: {label: Accent split}
+  - id: tone_success
+    kind: splitter
+    size: medium
+    initial: 0.5
+    step: 0.05
+    tone: success
+    a11y: {label: Success split}
+  - id: tone_warning
+    kind: splitter
+    size: medium
+    initial: 0.7
+    step: 0.05
+    tone: warning
+    a11y: {label: Warning split}
+  - id: tone_error
+    kind: splitter
+    size: medium
+    initial: 0.9
+    step: 0.05
+    tone: error
+    a11y: {label: Error split}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/splitter/small_viewport.png' | relative_url }}" alt="Small splitter on a tiny display: On a 200 by 110 pixel display the small splitter keeps its 24 pixel track and 14 pixel grip, leaving room for a label above it." loading="lazy" width="288" height="198"><figcaption>blueprint-dark theme, 200 x 110 panel</figcaption></figure>
+<div class="shot-code"><h3>Small splitter on a tiny display</h3><p>On a 200 by 110 pixel display the small splitter keeps its 24 pixel track and 14 pixel grip, leaving room for a label above it.</p><pre><code class="language-yaml">container: {direction: column, padding: 8, gap: 8}
+content:
+  - id: tiny_caption
+    kind: label
+    text: Split 40 percent
+    layout: {shrink: 0}
+  - id: tiny_split
+    kind: splitter
+    size: small
+    initial: 0.4
+    step: 0.1
+    tone: accent
+    a11y: {label: Tiny split}</code></pre></div>
+</section>
+<section class="shot" id="shot-feed_panel_context">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/splitter/feed_panel_context.png' | relative_url }}" alt="Splitter between a status readout and a control pane: In a realistic panel the splitter sits between a heading, a readout that shows the stored position as a percentage, and a flag pane; the readout reads the same key the grip writes." loading="lazy" width="508" height="348"><figcaption>cyberpunk-dark theme, 420 x 260 panel</figcaption></figure>
+<div class="shot-code"><h3>Splitter between a status readout and a control pane</h3><p>In a realistic panel the splitter sits between a heading, a readout that shows the stored position as a percentage, and a flag pane; the readout reads the same key the grip writes.</p><pre><code class="language-yaml">state_defaults: {feed_split_position: 0.6}
+container: {direction: column, padding: 12, gap: 10}
+content:
+  - id: feed_title
+    kind: heading
+    text: Feed override
+    layout: {shrink: 0}
+  - id: feed_row
+    kind: panel
+    direction: row
+    gap: medium
+    padding: medium
+    layout: {grow: 1}
+    children:
+      - id: feed_left
+        kind: panel
+        direction: column
+        gap: small
+        padding: small
+        layout: {grow: 0.6}
+        children:
+          - id: feed_left_label
+            kind: label
+            text: Feed
+            layout: {shrink: 0}
+          - id: feed_left_value
+            kind: label
+            text: "60 percent"
+            layout: {shrink: 0}
+      - id: feed_split
+        kind: splitter
+        orientation: vertical
+        size: medium
+        initial: 0.6
+        step: 0.05
+        split_key: feed_split_position
+        tone: success
+        layout: {height: 120, shrink: 0}
+        a11y: {label: Feed pane split}
+      - id: feed_right
+        kind: panel
+        direction: column
+        gap: small
+        padding: small
+        layout: {grow: 0.4}
+        children:
+          - id: feed_right_label
+            kind: label
+            text: Flow
+            layout: {shrink: 0}
+          - id: feed_right_value
+            kind: label
+            text: Nominal
+            layout: {shrink: 0}
+  - id: feed_hint
+    kind: label
+    text: Drag the grip to resize the two panes
+    layout: {shrink: 0}</code></pre></div>
+</section>
+</div>
+{% raw %}
+
 ## Props
 
 | Prop | Type | Default | Bindable | Description |

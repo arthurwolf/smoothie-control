@@ -113,7 +113,7 @@ int run_runtime_cases(const std::string& root){std::size_t passed=0,failed=0;
   check(find_node(require_effect<Render>(effects).frame(),"~alarm.reason").text->find("Limit switch")!=std::string::npos,"Initial alarm reason missing");
   machine.machine_state="Idle";driver.send(CoreMachineSnapshot{machine});
   machine.machine_state="Alarm";machine.alarms.clear();effects=driver.send(CoreMachineSnapshot{machine});
-  auto verify=[&](const std::vector<CoreEffect>& rendered){const auto& text=find_node(require_effect<Render>(rendered).frame(),"~alarm.reason").text;check(text&&text->find("machine is halted")!=std::string::npos&&text->find("Limit switch")==std::string::npos,"New alarm reused a cleared reason");};
+  auto verify=[&](const std::vector<CoreEffect>& rendered){const auto& text=find_node(require_effect<Render>(rendered).frame(),"~alarm.reason").text;check(text&&text->find("Alarm · cause unknown")!=std::string::npos&&text->find("Limit switch")==std::string::npos,"New alarm reused a cleared reason");};
   verify(effects);
   machine.machine_state="unknown";verify(driver.send(CoreMachineSnapshot{machine}));
   machine.connection_state=MachineSnapshot::ConnectionState::disconnected;verify(driver.send(CoreMachineSnapshot{machine}));
@@ -122,14 +122,54 @@ int run_runtime_cases(const std::string& root){std::size_t passed=0,failed=0;
   Driver driver(root);driver.load(counter);MachineSnapshot machine;machine.connection_state=MachineSnapshot::ConnectionState::connected;machine.machine_state="Alarm:1";machine.alarms={{"a","first"},{"b","last"}};
   auto effects=driver.send(CoreMachineSnapshot{machine});const auto& alarm_frame=require_effect<Render>(effects).frame();
   for(const auto& node:alarm_frame.nodes)check(node.id.rfind("~alarm.",0)==0,"Alarm frame leaked underlying nodes");
+  auto viewport=alarm_frame.viewport;
   auto button=find_node(alarm_frame,"~alarm.unlock").bounds;
   auto pointer=[&](InputEvent::Kind kind,int id){InputEvent event;event.kind=kind;event.id=id;event.x=button.x+button.width/2;event.y=button.y+button.height/2;event.timestamp=driver.now+1;return driver.send(CoreInput{event});};
   pointer(InputEvent::Kind::pointer_down,1);effects=pointer(InputEvent::Kind::pointer_up,2);check(!find_effect<Render>(effects),"Different pointer released alarm press");
   machine.alarms.front().code="changed";driver.send(CoreMachineSnapshot{machine});effects=pointer(InputEvent::Kind::pointer_up,1);check(!find_effect<MachineRequestEffect>(effects),"Alarm change retained pointer press");
+  pointer(InputEvent::Kind::pointer_down,3);
+  viewport.width+=2;
+  driver.send(ViewportChanged{viewport});
+  effects=pointer(InputEvent::Kind::pointer_up,3);
+  check(!find_effect<Render>(effects)&&!find_effect<MachineRequestEffect>(effects),"Viewport change retained alarm press");
   driver.input(InputEvent::Kind::activate);machine.alarms.front().message="changed";driver.send(CoreMachineSnapshot{machine});effects=driver.input(InputEvent::Kind::activate);check(!find_effect<MachineRequestEffect>(effects),"Alarm list change retained confirmation");
   effects=driver.input(InputEvent::Kind::activate);check(find_effect<MachineRequestEffect>(effects),"Fresh confirmation did not submit unlock");
+  const auto& pending_frame=require_effect<Render>(effects).frame();
+  check(!find_node(pending_frame,"~alarm.unlock").interaction.enabled&&!find_node(pending_frame,"~alarm.home").interaction.enabled,"Pending unlock still offered motion recovery");
+  check(find_node(pending_frame,"~alarm.reason").text->find("waiting for controller")!=std::string::npos,"Unlock missing pending feedback");
   driver.input(InputEvent::Kind::activate);effects=driver.input(InputEvent::Kind::activate);check(!find_effect<MachineRequestEffect>(effects),"Duplicate unlock submitted while pending");
   machine.machine_state="Idle";effects=driver.send(CoreMachineSnapshot{machine});find_node(require_effect<Render>(effects).frame(),"readout");
+ });
+ test("alarm confirmation cannot cross a repeat, session replacement or pending unlock",[&]{
+  Driver driver(root);driver.load(counter);
+  MachineSnapshot machine;machine.connection_state=MachineSnapshot::ConnectionState::connected;
+  machine.session_id=1;machine.machine_state="Alarm";driver.send(CoreMachineSnapshot{machine});
+  driver.input(InputEvent::Kind::activate);
+  InputEvent repeat;repeat.kind=InputEvent::Kind::activate;repeat.repeat=true;repeat.timestamp=driver.now+1;
+  check(!find_effect<MachineRequestEffect>(driver.send(CoreInput{repeat})),"Held activation confirmed unlock");
+  machine.session_id=2;driver.send(CoreMachineSnapshot{machine});
+  check(!find_effect<MachineRequestEffect>(driver.input(InputEvent::Kind::activate)),"New controller inherited confirmation");
+  check(find_effect<MachineRequestEffect>(driver.input(InputEvent::Kind::activate)),"Fresh unlock missing");
+  driver.input(InputEvent::Kind::focus_next);
+  for(int press=0;press<2;++press)check(!find_effect<MachineRequestEffect>(driver.input(InputEvent::Kind::activate)),"Home duplicated pending unlock");
+  machine.connection_state=MachineSnapshot::ConnectionState::disconnected;
+  auto lost=driver.send(CoreMachineSnapshot{machine});
+  check(find_node(require_effect<Render>(lost).frame(),"~alarm.reason").text->find("motion unknown")!=std::string::npos,"Lost connection implied a confirmed halt");
+ });
+ test("a delayed unlock reply cannot refresh a replacement controller",[&]{
+  Driver driver(root);driver.load(counter);
+  MachineSnapshot machine;machine.connection_state=MachineSnapshot::ConnectionState::connected;
+  machine.machine_state="Alarm";machine.session_id=1;
+  driver.send(CoreMachineSnapshot{machine});
+  driver.input(InputEvent::Kind::activate);
+  const auto key=require_effect<MachineRequestEffect>(driver.input(InputEvent::Kind::activate)).key;
+  machine.session_id=2;
+  driver.send(CoreMachineSnapshot{machine});
+  const auto late=driver.send(CoreMachineCompleted{key,Result<JsonValue>::success({}),DeliveryState::acknowledged});
+  check(!find_effect<MachineRequestEffect>(late),"old unlock refreshed a new controller");
+  check(!find_effect<MachineRequestEffect>(driver.input(InputEvent::Kind::activate)),"new unlock skipped confirmation");
+  const auto fresh=driver.input(InputEvent::Kind::activate);
+  check(require_effect<MachineRequestEffect>(fresh).intent.kind==MachineIntent::Kind::unlock,"new unlock remained blocked");
  });
  test("confirmed alarm home offers system axis selection after acknowledged unlock and Idle",[&]{
   Driver driver(root);driver.load(counter);MachineSnapshot machine;machine.connection_state=MachineSnapshot::ConnectionState::connected;machine.machine_state="Alarm";machine.alarms={{"limit","Limit"}};
@@ -221,6 +261,211 @@ int run_runtime_cases(const std::string& root){std::size_t passed=0,failed=0;
   const auto activated=driver.input(InputEvent::Kind::activate);
   check(require_effect<MachineRequestEffect>(activated).direct_activation,"Button activation did not reach the machine effect");
  });
+ test("a committed numeric field follows subsequent changes to its bound session value",[&]{
+  Driver driver(root);
+  driver.load(R"({
+   "schema_version":"0.1","id":"numeric-editor","initial_focus":"amount",
+   "session_defaults":{"amount":100},
+   "root":{"kind":"container","id":"body","children":[
+    {"kind":"number_input","id":"amount","min":0,"max":200,"step":1,
+     "bindings":{"value":"session.amount ?? 100"},
+     "events":{"change":[{"kind":"set_state","scope":"session","key":"amount","value":{"expr":"screen.draft_amount"}}]}},
+    {"kind":"button","id":"preset","text":"Preset",
+     "events":{"activate":[{"kind":"set_state","scope":"session","key":"amount","value":75}]}}
+   ]}
+  })");
+  InputEvent edit;
+  edit.kind=InputEvent::Kind::text;
+  edit.edit_mode=InputEvent::EditMode::replace;
+  edit.text="125";
+  edit.timestamp=driver.now+1;
+  driver.send(CoreInput{edit});
+  InputEvent enter;
+  enter.kind=InputEvent::Kind::key;
+  enter.key="Enter";
+  enter.pressed=true;
+  enter.timestamp=driver.now+1;
+  const auto committed=driver.send(CoreInput{enter});
+  check(find_node(require_effect<Render>(committed).frame(),"amount").value==std::optional<JsonValue>(125.0),"Numeric commit was lost");
+  driver.input(InputEvent::Kind::focus_next);
+  const auto preset=driver.input(InputEvent::Kind::activate);
+  check(find_node(require_effect<Render>(preset).frame(),"amount").value==std::optional<JsonValue>(75.0),"Old edit masks new preset");
+  check(!find_effect<MachineRequestEffect>(preset)&&!find_effect<SettingWrite>(preset),"Preset escaped the session");
+ });
+ test("setting writes preserve direct control provenance",[&]{
+  const std::string screen=R"({"schema_version":"0.1","id":"setting-origin","initial_focus":"approve","on_enter":[{"kind":"set_setting","key":"fixture.enter","value":true}],"root":{"id":"root","kind":"container","children":[{"id":"approve","kind":"button","text":"Approve","events":{"activate":[{"kind":"set_setting","key":"fixture.activate","value":true}]}}]}})";
+  Driver driver(root);
+  const auto entered=driver.load(screen);
+  const auto& automatic=require_effect<SettingWrite>(entered);
+  check(automatic.origin && !automatic.origin->node_id && !automatic.direct_activation,"Screen entry acquired control authority");
+  const auto active=driver.runtime->get_snapshot();
+  const auto activated=driver.input(InputEvent::Kind::activate);
+  const auto& direct=require_effect<SettingWrite>(activated);
+  check(direct.origin && direct.origin->service==Origin::Service::core && direct.origin->session_id==active.session_id &&
+        direct.origin->screen_instance_id==active.screen_instance_id && direct.origin->node_id=="approve" && direct.direct_activation,
+        "Button setting write lost its screen or control provenance");
+ });
+ test("toggle setting changes preserve their control origin",[&]{
+  const std::string screen=R"({"schema_version":"0.1","id":"toggle-origin","initial_focus":"wifi_enabled","root":{"id":"root","kind":"container","children":[{"id":"wifi_enabled","kind":"toggle","value":true,"events":{"change":[{"kind":"set_setting","key":"wifi.enabled","value":false}]}}]}})";
+  Driver driver(root);
+  driver.load(screen);
+  const auto active=driver.runtime->get_snapshot();
+  const auto effects=driver.input(InputEvent::Kind::activate);
+  const auto& changed=require_effect<SettingWrite>(effects);
+  check(changed.origin && changed.origin->service==Origin::Service::core && changed.origin->session_id==active.session_id &&
+        changed.origin->screen_instance_id==active.screen_instance_id && changed.origin->node_id=="wifi_enabled" && !changed.direct_activation,
+        "Toggle setting change lost its origin or gained button-activation authority");
+ });
+ test("switch component setting changes preserve button activation",[&]{
+  const std::string screen=R"({"schema_version":"0.1","id":"switch-origin","root":{"id":"root","kind":"container","children":[{"id":"wifi_enabled","kind":"switch","label":"Wi-Fi","bindings":{"value":"settings.wifi.enabled ?? true"},"events":{"change":[{"kind":"set_setting","key":"wifi.enabled","value":false}]}}]}})";
+  Driver driver(root);
+  const auto opened=driver.load(screen);
+  const auto box=find_node(require_effect<Render>(opened).frame(),"wifi_enabled.hit").bounds;
+  const auto active=driver.runtime->get_snapshot();
+  InputEvent touch;touch.id=1;touch.source=InputEvent::Source::touch;
+  touch.x=box.x+box.width/2;touch.y=box.y+box.height/2;
+  touch.kind=InputEvent::Kind::pointer_down;touch.timestamp=driver.now+1;driver.send(CoreInput{touch});
+  touch.kind=InputEvent::Kind::pointer_up;touch.timestamp=driver.now+1;
+  const auto effects=driver.send(CoreInput{touch});
+  const auto& changed=require_effect<SettingWrite>(effects);
+  check(changed.key=="wifi.enabled" && changed.origin && changed.origin->service==Origin::Service::core &&
+        changed.origin->session_id==active.session_id && changed.origin->screen_instance_id==active.screen_instance_id &&
+        changed.origin->node_id=="wifi_enabled.hit" && changed.direct_activation,
+        "Switch change lost its expanded button activation origin");
+ });
+ test("probe request delivery stays separate from observed motion",[&]{
+  for(const std::string page:{"fit_probe","review"}){
+   for(const auto& size:{std::pair<int,int>{240,240},{360,360},{640,172},{172,640},{256,144},{320,240},
+                         {480,320},{600,450},{800,480},{480,800},{1024,600},{1280,720}}){
+    Driver driver(root,30000,size.first,size.second);
+    driver.load(R"({"schema_version":"0.1","id":"entry","session_defaults":{"probe_routine":"z_plate"},"root":{"kind":"container","id":"root"}})");
+    MachineSnapshot machine;
+    machine.session_id=1;
+    machine.connection_state=MachineSnapshot::ConnectionState::connected;
+    machine.machine_state="Idle";
+    machine.job.state="idle";
+    machine.interface_profile.status="ready";
+    machine.interface_profile.probe=true;
+    for(const auto* capability:{"probe_cycle","probe_fit","probe_search","probe_search.Z","probe_qualified_only","probe_supported.z_plate"})
+     machine.capabilities[capability]=true;
+    driver.send(CoreMachineSnapshot{machine});
+    const auto path="machine-v1/probing/"+page+".yaml";
+    driver.load(file_text(root+"/examples/shared-screens/"+path),"shared/"+path);
+    const auto message=[](const auto& events){
+     return find_node(require_effect<Render>(events).frame(),"probe_request_result").text;
+    };
+    for(auto delivery:{DeliveryState::not_sent,DeliveryState::sent_unacknowledged,DeliveryState::acknowledged}){
+     InputEvent focus;focus.kind=InputEvent::Kind::focus;focus.node_id="probe_review";focus.timestamp=driver.now+1;
+     driver.send(CoreInput{focus});
+     const auto activated=driver.input(InputEvent::Kind::activate);
+     const auto& request=require_effect<MachineRequestEffect>(activated);
+     check(request.intent.kind==MachineIntent::Kind::probe_cycle&&request.intent.target=="review","Unexpected probe command");
+     check(message(activated)=="Sending request…","Missing pending probe request");
+     check(!find_effect<MachineRequestEffect>(driver.input(InputEvent::Kind::activate)),"Duplicate probe command");
+     const bool accepted=delivery==DeliveryState::acknowledged;
+     auto outcome=accepted?Result<JsonValue>::success({}):Result<JsonValue>::failure(sc_error("fixture","Simulated refusal"));
+     const auto effects=driver.send(CoreMachineCompleted{request.key,std::move(outcome),delivery});
+     check(message(effects)==(accepted?"Request accepted":delivery==DeliveryState::not_sent?"Request not sent":"Unconfirmed · check probe"),
+           "Probe result did not match delivery");
+    }
+    machine.probing.emplace();
+    machine.probing->routine=page=="fit_probe"?"fit_probe":"z_plate";
+    machine.probing->run=7;
+    machine.probing->session=1;
+    machine.probing->stage="Search";
+    machine.capabilities={{"stop",true},{"probe_stop",true}};
+    driver.send(CoreMachineSnapshot{machine});
+    InputEvent stop;stop.kind=InputEvent::Kind::focus;stop.node_id="probe_stop";stop.timestamp=driver.now+1;
+    driver.send(CoreInput{stop});
+    const auto stopped=driver.input(InputEvent::Kind::activate);
+    const auto& stop_request=require_effect<MachineRequestEffect>(stopped);
+    check(stop_request.intent.kind==MachineIntent::Kind::stop,"Probe feedback blocked Stop");
+    const auto lost=driver.send(CoreMachineCompleted{stop_request.key,Result<JsonValue>::failure(sc_error("timeout","Lost reply")),DeliveryState::sent_unacknowledged});
+    const auto& frame=require_effect<Render>(lost).frame();
+    const auto& button=find_node(frame,"probe_stop");
+    check(button.clip.height>0&&button.clip.width>0&&button.interaction.enabled,"Stop hidden after lost reply at "+std::to_string(size.first));
+    check(find_node(frame,"probe_stop_result").text=="Stop unconfirmed · check motion","Stop warning lost");
+    check(message(lost)=="Request accepted","Stop replaced the probe outcome");
+   }
+  }
+ });
+ test("authored Wi-Fi switch keeps the direct control origin",[&]{
+  Driver driver(root,30000,800,600);
+  driver.send(HostRootChanged{"settings",Object{{"wifi",Object{{"enabled",true}}}}, {}});
+  driver.load(file_text(root+"/examples/shared-screens/device-v1/responsive/wifi.yaml"),"wifi.yaml");
+  const auto active=driver.runtime->get_snapshot();
+  InputEvent focus;focus.kind=InputEvent::Kind::focus;focus.node_id="wifi_enabled.hit";focus.timestamp=driver.now+1;
+  driver.send(CoreInput{focus});
+  const auto effects=driver.input(InputEvent::Kind::activate);
+  const auto& changed=require_effect<SettingWrite>(effects);
+  check(changed.key=="wifi.enabled" && changed.value==JsonValue(false) && changed.origin &&
+        changed.origin->service==Origin::Service::core && changed.origin->session_id==active.session_id &&
+        changed.origin->screen_instance_id==active.screen_instance_id && changed.origin->node_id=="wifi_enabled.hit" &&
+        changed.direct_activation,"Authored Wi-Fi switch lost its setting or direct control origin");
+ });
+ test("touch press callbacks do not inherit direct activation",[&]{
+  const std::string screen=R"({"schema_version":"0.1","id":"touch-origin","root":{"id":"root","kind":"container","layout":{"direction":"column"},"children":[{"id":"surface","kind":"canvas","view_box":[0,0,100,100],"layout":{"width":100,"height":64},"events":{"press":[{"kind":"machine_request","intent":{"kind":"refresh_status"}},{"kind":"set_setting","key":"fixture.press","value":true}]},"draw":[{"kind":"rect","x":0,"y":0,"width":100,"height":100,"fill":"raised"}]},{"id":"check","kind":"button","text":"Check","layout":{"height":64},"events":{"activate":[{"kind":"machine_request","intent":{"kind":"refresh_status"}},{"kind":"set_setting","key":"fixture.touch","value":true}]}}]}})";
+  Driver driver(root);
+  const auto opened=driver.load(screen);
+  const auto& frame=require_effect<Render>(opened).frame();
+  const auto box=find_node(frame,"surface").bounds;
+  const auto button=find_node(frame,"check").bounds;
+  InputEvent touch;touch.kind=InputEvent::Kind::pointer_down;touch.id=1;touch.source=InputEvent::Source::touch;
+  touch.x=box.x+box.width/2;touch.y=box.y+box.height/2;touch.timestamp=driver.now+1;
+  const auto press=driver.send(CoreInput{touch});
+  check(!require_effect<MachineRequestEffect>(press).direct_activation,"Press callback gained activation authority");
+  const auto& press_setting=require_effect<SettingWrite>(press);
+  check(press_setting.origin && press_setting.origin->node_id=="surface" && !press_setting.direct_activation,
+        "Press callback gained setting activation authority");
+  touch.kind=InputEvent::Kind::pointer_up;touch.timestamp=driver.now+1;driver.send(CoreInput{touch});
+  touch.x=button.x+button.width/2;touch.y=button.y+button.height/2;
+  touch.kind=InputEvent::Kind::pointer_down;touch.timestamp=driver.now+1;driver.send(CoreInput{touch});
+  touch.kind=InputEvent::Kind::pointer_up;touch.timestamp=driver.now+1;
+  const auto release=driver.send(CoreInput{touch});
+  check(require_effect<MachineRequestEffect>(release).direct_activation,"Touch activation lost its origin");
+  const auto& touch_setting=require_effect<SettingWrite>(release);
+  check(touch_setting.origin && touch_setting.origin->node_id=="check" && touch_setting.direct_activation,
+        "Touch setting activation lost its origin");
+ });
+ test("a held control must survive every frame unchanged",[&]{
+  const auto screen=R"({"schema_version":"0.1","id":"press","root":{"kind":"container","id":"root","layout":{"direction":"column"},"children":[{"kind":"text","id":"note","text":"Checking","visible_when":"machine.machine_state == 'Run'","layout":{"height":12}},{"kind":"button","id":"check","text":"Refresh","layout":{"height":64},"enabled_when":"machine.machine_state != 'Sleep'","events":{"activate":[{"kind":"machine_request","intent":{"kind":"refresh_status"}}]}}]}})";
+  using K=InputEvent::Kind;
+  for(const std::string mode:{"stationary","drag","scroll","move","disable","replace"}){
+   Driver driver(root);
+   MachineSnapshot machine;machine.connection_state=MachineSnapshot::ConnectionState::connected;
+   machine.machine_state="Idle";machine.session_id=1;machine.timestamp=1;
+   driver.send(CoreMachineSnapshot{machine});
+   const auto opened=driver.load(screen);
+   const auto box=find_node(require_effect<Render>(opened).frame(),"check").bounds;
+   const auto touch=[&](K kind,double dx=0){
+    InputEvent event;event.kind=kind;event.id=3;event.source=InputEvent::Source::touch;
+    event.timestamp=driver.now+1;event.x=box.x+box.width/2+dx;event.y=box.y+box.height/2;
+    event.node_id="check";return driver.send(CoreInput{event});
+   };
+   touch(K::pointer_down);
+   if(mode=="drag")touch(K::pointer_move,12);
+   if(mode=="scroll")touch(K::scroll);
+   if(mode=="move")machine.machine_state="Run";
+   if(mode=="disable")machine.machine_state="Sleep";
+   if(mode=="replace")machine.session_id=2;
+   machine.timestamp=2;driver.send(CoreMachineSnapshot{machine});
+   machine.timestamp=3;machine.machine_state="Idle";driver.send(CoreMachineSnapshot{machine});
+   const auto up=touch(K::pointer_up);
+   check(bool(find_effect<MachineRequestEffect>(up))==(mode=="stationary"),"Wrong activation after "+mode);
+  }
+ });
+ test("file list reply belongs to the covered browser",[&]{
+  const auto screen=R"({"schema_version":"0.1","id":"browser","initial_focus":"list","root":{"id":"root","kind":"container","children":[{"id":"label","kind":"text","bindings":{"text":"screen.job_list_delivery ?? 'ready'"}},{"id":"list","kind":"button","text":"Refresh","events":{"activate":[{"kind":"machine_request","intent":{"kind":"job_list","path":"/sd"}}]}}]}})";
+  Driver driver(root);driver.load(screen);
+  const auto asked=driver.input(InputEvent::Kind::activate);
+  const auto key=require_effect<MachineRequestEffect>(asked).key;
+  const auto covered=driver.load(other,"other.yaml");
+  check(!find_effect<Cancel>(covered),"Covering the browser canceled its list request");
+  driver.send(CoreMachineCompleted{key,Result<JsonValue>::success({}),DeliveryState::acknowledged});
+  const auto back=driver.input(InputEvent::Kind::back);
+  check(!find_effect<MachineRequestEffect>(back),"Back replayed the file request");
+  check(find_node(require_effect<Render>(back).frame(),"label").text=="acknowledged","Covered file browser stayed pending");
+ });
  test("an axis reference query reports its progress like a status refresh",[&]{
   const std::string screen=R"({"schema_version":"0.1","id":"reference","state_defaults":{"status_refresh_delivery":""},"initial_focus":"refresh","root":{"id":"root","kind":"container","children":[{"id":"label","kind":"text","bindings":{"text":"screen.status_refresh_delivery ?? \"\""}},{"id":"refresh","kind":"button","text":"Refresh","events":{"activate":[{"kind":"machine_request","intent":{"kind":"query","query_kind":"homing"}}]}}]}})";
   Driver driver(root);
@@ -231,6 +476,152 @@ int run_runtime_cases(const std::string& root){std::size_t passed=0,failed=0;
   check(label(asked)=="pending","The reference query did not show that it is running");
   const auto answered=driver.send(CoreMachineCompleted{key,Result<JsonValue>::success({}),DeliveryState::acknowledged});
   check(label(answered)=="acknowledged","The reference query kept showing that it is running");
+ });
+ test("fan and switch delivery follows each mapped device while Off remains available",[&]{
+  for(const std::string family:{"cnc","printer","laser"})for(const std::string kind:{"fan","switch"}){
+   const auto path=kind=="fan"?"fans.yaml":"switches.yaml";
+   const auto source=file_text(root+"/examples/interface-sets/"+family+"/"+path);
+   for(const auto& size:{std::pair<int,int>{320,240},{800,480},{480,480}}){
+    Driver driver(root,30000,size.first,size.second);
+    if(size.first==size.second){
+     Viewport vp;vp.shape=Viewport::Shape::round;vp.width=size.first;vp.height=size.second;
+     driver.send(ViewportChanged{vp});
+    }
+    MachineSnapshot machine;
+    machine.session_id=1;machine.timestamp=1000;
+    machine.connection_state=MachineSnapshot::ConnectionState::connected;
+    machine.machine_state="Idle";
+    machine.job.state="idle";
+    machine.interface_profile.status="ready";
+    machine.interface_profile.fan=true;
+    machine.interface_profile.devices.emplace();
+    machine.capabilities["set_output"]=true;
+    const auto unit=kind=="fan"?"pwm":"switch";
+    for(const std::string id:{"a","b"}){
+     machine.interface_profile.devices->push_back({kind,id,id,unit,"",{},true});
+     machine.outputs[id]={1,unit,1000,Measurement::Validity::stale};
+    }
+    driver.send(CoreMachineSnapshot{machine});
+    driver.load(source,path);
+    const auto label=[](const auto& events,int index){
+     return find_node(require_effect<Render>(events).frame(),"output_result_"+std::to_string(index)).text;
+    };
+    auto off=[&](int index){
+     InputEvent focus;focus.kind=InputEvent::Kind::focus;focus.timestamp=driver.now+1;
+     focus.node_id=kind+"_off_"+std::to_string(index);
+     driver.send(CoreInput{focus});
+     auto sent=driver.input(InputEvent::Kind::activate);
+     const auto& request=require_effect<MachineRequestEffect>(sent);
+     check(request.intent.kind==MachineIntent::Kind::set_output&&request.intent.output_id==(index?"b":"a")&&
+           request.intent.value==0,"Off targeted the wrong output");
+     check(label(sent,index)=="Sending…","Pending row missing");
+     const auto& view=require_effect<Render>(sent).frame();
+     const auto& receipt=find_node(view,"output_result_"+std::to_string(index));
+     const auto& button=find_node(view,focus.node_id);
+     check(receipt.clip.width>=80&&receipt.clip.height>=16&&button.clip.height>0,
+           "Clipped result "+family+" "+kind+" "+std::to_string(size.first)+" row "+std::to_string(index)+
+           " ("+std::to_string(receipt.clip.width)+" x "+std::to_string(receipt.clip.height)+")");
+     return request.key;
+    };
+    const auto first=off(0),second=off(1);
+    const auto repeated=off(1);
+    const auto denied=driver.send(CoreMachineCompleted{repeated,Result<JsonValue>::failure(sc_error("permission_denied","Fixture")),DeliveryState::not_sent});
+    check(label(denied,1)=="Not sent"&&label(denied,0)=="Sending…","Refusal applied to the wrong row");
+    auto& devices=*machine.interface_profile.devices;
+    std::swap(devices[0],devices[1]);
+    ++machine.timestamp;
+    driver.send(CoreMachineSnapshot{machine});
+    const auto accepted=driver.send(CoreMachineCompleted{second,Result<JsonValue>::success({}),DeliveryState::acknowledged});
+    check(label(accepted,0)=="Not sent"&&label(accepted,1)=="Sending…","Feedback followed row index or masked a refused step");
+    const auto lost=driver.send(CoreMachineCompleted{first,Result<JsonValue>::failure(sc_error("timeout","Lost")),DeliveryState::sent_unacknowledged});
+    check(label(lost,1)=="Unconfirmed"&&label(lost,0)=="Not sent","Reply changed another device");
+    std::swap(devices[0],devices[1]);
+    ++machine.timestamp;
+    driver.send(CoreMachineSnapshot{machine});
+    const auto fresh=off(0);
+    const auto acknowledged=driver.send(CoreMachineCompleted{fresh,Result<JsonValue>::success({}),DeliveryState::acknowledged});
+    check(label(acknowledged,0)=="Accepted","New request did not receive its own result");
+    ++machine.session_id;
+    check(label(driver.send(CoreMachineSnapshot{machine}),0)=="Unconfirmed","Previous session receipt survived replacement");
+   }
+  }
+ });
+ test("authored jog results stay visible without displacing step controls",[&]{
+  for(const std::string page:{"motion/move-axis","motion/jog-axis","common/filament"}){
+   const auto path="machine-v1/"+page+".yaml";
+   const auto source=file_text(root+"/examples/shared-screens/"+path);
+   for(const auto& size:{std::pair<int,int>{256,144},{240,240},{320,240},{640,172},{800,480},{1024,600}}){
+    Driver driver(root,30000,size.first,size.second);
+    MachineSnapshot machine;
+    machine.session_id=1;machine.timestamp=1000;
+    machine.connection_state=MachineSnapshot::ConnectionState::connected;
+    machine.machine_state="Idle";
+    machine.job.state="idle";
+    machine.interface_profile.status="ready";
+    machine.interface_profile.extruder=true;
+    if(page=="common/filament"){
+     machine.interface_profile.tool_count=1;
+     machine.interface_profile.hotend_output="hotend";
+     machine.interface_profile.hotend_unit="celsius";
+     machine.temperatures["hotend"]={205,"celsius",1000,Measurement::Validity::known};
+     machine.targets["hotend"]={205,"celsius",1000,Measurement::Validity::known};
+    }
+    machine.axes["x"]={10,"mm",1000,Measurement::Validity::known};
+    for(const auto* capability:{"jog","jog.extruder","jog.extruder.verified","jog.extruder.ready"})
+     machine.capabilities[capability]=true;
+    driver.send(CoreMachineSnapshot{machine});
+    const auto loaded=driver.load(source,"shared/"+path);
+    const auto& frame=require_effect<Render>(loaded).frame();
+    const auto& initial=find_node(frame,"jog_result");
+    const auto context=page+" "+std::to_string(size.first);
+    check(initial.text=="No step sent"&&initial.clip.height>0&&initial.clip.width>0,"No jog status on "+context);
+    InputEvent focus;focus.kind=InputEvent::Kind::focus;focus.source=InputEvent::Source::keyboard;
+    if(page=="motion/jog-axis"){
+     focus.timestamp=driver.now+1;focus.node_id="jog_distance_mode";
+     driver.send(CoreInput{focus});
+     driver.input(InputEvent::Kind::activate);
+     focus.timestamp=driver.now+1;focus.node_id="precise_delta_x";
+     driver.send(CoreInput{focus});
+     InputEvent edit;edit.source=focus.source;edit.timestamp=driver.now+1;
+     edit.kind=InputEvent::Kind::text;edit.text="-1.25";edit.edit_mode=InputEvent::EditMode::replace;
+     driver.send(CoreInput{edit});
+     InputEvent enter;enter.source=focus.source;enter.timestamp=driver.now+1;
+     enter.kind=InputEvent::Kind::key;enter.key="Enter";enter.pressed=true;
+     check(!find_effect<MachineRequestEffect>(driver.send(CoreInput{enter})),"Draft entry moved an axis");
+     focus.node_id=size.second<160?"n22":"n23";
+    }else focus.node_id=page=="common/filament"?"filament_load_1":size.second<160?"n8":"n9";
+    focus.timestamp=driver.now+1;
+    const auto focused=driver.send(CoreInput{focus});
+    const auto& before=find_node(require_effect<Render>(focused).frame(),focus.node_id);
+    const auto activated=driver.input(InputEvent::Kind::activate);
+    const auto* request=find_effect<MachineRequestEffect>(activated);
+    check(request&&request->intent.kind==MachineIntent::Kind::jog,"No jog from "+focus.node_id+" on "+context);
+    if(page=="motion/jog-axis")check(request->intent.delta==-1.25,"Lost signed jog draft");
+    const auto denied=driver.send(CoreMachineCompleted{request->key,Result<JsonValue>::failure(sc_error("permission_denied","Fixture")),DeliveryState::not_sent});
+    const auto& result=require_effect<Render>(denied).frame();
+    const auto& after=find_node(result,focus.node_id);
+    check(after.bounds.x==before.bounds.x&&after.bounds.y==before.bounds.y,"Step moved on "+context);
+    check(find_node(result,"jog_result").text=="Step not sent","No refusal on "+context);
+   }
+  }
+ });
+ test("overlapping jog feedback preserves a missed step and allows repeat input",[&]{
+  Driver driver(root);
+  driver.load(R"({"schema_version":"0.1","id":"repeat","state_defaults":{"jog_delivery":""},"initial_focus":"step","root":{"kind":"container","id":"root","children":[{"kind":"text","id":"outcome","bindings":{"text":"screen.jog_delivery"}},{"id":"step","kind":"button","text":"Step","events":{"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":"x","delta":0.1,"feed_rate":300}}]}}]}})");
+  const auto status=[](const auto& events){return find_node(require_effect<Render>(events).frame(),"outcome").text;};
+  for(auto reply:{DeliveryState::sent_unacknowledged,DeliveryState::not_sent,DeliveryState::acknowledged}){
+   const auto first=driver.input(InputEvent::Kind::activate);
+   const auto earlier=require_effect<MachineRequestEffect>(first).key;
+   check(status(first)=="pending","New steps retained an old result");
+   const auto later=require_effect<MachineRequestEffect>(driver.input(InputEvent::Kind::activate)).key;
+   check(!(earlier==later),"Repeated jog reused the request key");
+   auto outcome=reply==DeliveryState::acknowledged?Result<JsonValue>::success({}):Result<JsonValue>::failure(sc_error("fixture","Simulated loss"));
+   const auto second_reply=driver.send(CoreMachineCompleted{later,std::move(outcome),reply});
+   const auto expected=reply==DeliveryState::sent_unacknowledged?"uncertain":reply==DeliveryState::not_sent?"not_sent":"pending";
+   check(status(second_reply)==expected,"Incorrect result while a jog remains pending");
+   const auto last=driver.send(CoreMachineCompleted{earlier,Result<JsonValue>::success({}),DeliveryState::acknowledged});
+   check(status(last)==(reply==DeliveryState::acknowledged?"acknowledged":expected),"Earlier reply masked a failed jog");
+  }
  });
  test("jog resolves its configured axis identifier on activation",[&]{
   const auto screen=R"({"schema_version":"0.1","id":"mapped_jog","initial_focus":"jog","root":{"id":"root","kind":"container","children":[{"id":"jog","kind":"button","text":"Jog X","events":{"activate":[{"kind":"machine_request","intent":{"kind":"jog","axis":{"expr":"machine.configured_axes.X"},"delta":0.1,"feed_rate":300}}]}}]}})";
@@ -359,7 +750,8 @@ int run_runtime_cases(const std::string& root){std::size_t passed=0,failed=0;
   machine.configured_axes=std::map<std::string,std::string>{{"X",x_id},{"Y","cross"}};
   machine.configured_axis_limits={{"linear",{0,100,150}},{"cross",{0,100,90}}};
   const auto observe=[&](double x,double y,std::uint64_t sample){
-   machine.timestamp=sample;
+   machine.timestamp=sample+1;
+   machine.status_observed_at=sample;
    machine.work_offset=Measurement{1,"index",sample,Measurement::Validity::known};
    machine.status_work_axes={{x_id,{x,"mm",sample,Measurement::Validity::known}},
                              {"cross",{y,"mm",sample,Measurement::Validity::known}}};
@@ -596,6 +988,18 @@ int run_runtime_cases(const std::string& root){std::size_t passed=0,failed=0;
   check(require_effect<Render>(effects).frame().focus_id==std::optional<std::string>("reorder_move_up"),"Move up was not reachable by focus");
   effects=driver.input(InputEvent::Kind::activate);
   check(find_node(require_effect<Render>(effects).frame(),"reorder_entries").list_items.front().text.find("from 2")!=std::string::npos,"Reordering lost the original item position");
+  const auto draft=driver.runtime->get_snapshot();
+  MachineSnapshot alarm;
+  alarm.connection_state=MachineSnapshot::ConnectionState::connected;
+  alarm.machine_state="Alarm";
+  driver.send(CoreMachineSnapshot{alarm});
+  driver.input(InputEvent::Kind::activate);
+  const auto dismissed=driver.input(InputEvent::Kind::back);
+  check(!find_effect<MachineRequestEffect>(dismissed)&&!find_effect<ScreenEdit>(dismissed),"Alarm Back sent an operation");
+  check(driver.runtime->get_snapshot().screen_instance_id==draft.screen_instance_id,"Alarm Back closed the reorder draft");
+  alarm.machine_state="Idle";
+  effects=driver.send(CoreMachineSnapshot{alarm});
+  check(require_effect<Render>(effects).frame().focus_id==std::optional<std::string>("reorder_move_up"),"Alarm lost reorder focus");
   action.reorder_operation=GestureAction::ReorderOperation::save;effects=driver.send(CoreGesture{action,GestureConfiguration{}});
   const auto& edit=require_effect<ScreenEdit>(effects);
   check(edit.path=="menu.yaml"&&edit.customization.node_id=="entries"&&edit.customization.change.ids==std::vector<std::string>({"second","first"}),"Reorder saved the wrong sibling collection");
@@ -941,6 +1345,10 @@ int run_runtime_cases(const std::string& root){std::size_t passed=0,failed=0;
  test("progress missing data stays unknown",[&]{Driver driver(root);auto effects=driver.load(R"({"schema_version":"0.1","id":"unknown","root":{"id":"root","kind":"container","children":[{"id":"progress","kind":"progress","bindings":{"value":"machine.missing"}}]}})");const auto& node=find_node(require_effect<Render>(effects).frame(),"progress");check(node.value&&std::holds_alternative<std::nullptr_t>(node.value->data)&&node.interaction.unknown,"Unknown progress fabricated value");});
  test("round safe geometry and half-open hit bounds",[&]{Viewport viewport;viewport.width=100;viewport.height=100;viewport.shape=Viewport::Shape::round;auto safe=safe_rect(viewport);check(safe.x==14.640625&&safe.y==14.640625&&safe.width==70.703125&&safe.height==70.703125,"Wrong round safe rectangle");check(!contains(Rect{0,0,10,10},10,5)&&contains(Rect{0,0,10,10},9.99,5),"Hit edge not half-open");});
  test("invalid theme diagnoses and preserves committed frame",[&]{Driver driver(root);driver.load(counter);auto before=driver.runtime->get_snapshot();auto invalid=require(decode_theme(encode(file_text(root+"/themes/light.yaml")),Limits{}));invalid.colors.clear();auto effects=driver.send(ThemeChanged{invalid});const auto* diagnostic=find_effect<Diagnostic>(effects);auto after=driver.runtime->get_snapshot();check(diagnostic&&diagnostic->error.code=="invalid_theme"&&!find_effect<Render>(effects)&&before.revision==after.revision&&before.screen_instance_id==after.screen_instance_id,"Theme fallback changed committed frame");});
+ test("input availability requires declared capabilities",[&]{Driver driver(root);driver.load(counter);auto before=driver.runtime->get_snapshot();
+  auto result=driver.runtime->dispatch(CoreEvent{driver.now+1,InputAvailabilityChanged{false,true}});
+  check(!result.ok&&result.error.code=="invalid_config","Missing capabilities must reject availability change");
+  check(driver.runtime->get_snapshot().revision==before.revision,"Rejected availability changed runtime");});
  test("controls: unknown scheme and direction are rejected without changing the runtime",[&]{Driver driver(root);driver.load(counter);auto before=driver.runtime->get_snapshot();
   auto scheme=driver.runtime->dispatch(CoreEvent{driver.now+1,ControlsChanged{ControlScheme(9)}});check(!scheme.ok&&scheme.error.code=="invalid_config","Unknown control scheme must fail with invalid_config");
   InputEvent event;event.kind=InputEvent::Kind::focus_move;event.direction=InputEvent::Direction(9);event.timestamp=driver.now+1;

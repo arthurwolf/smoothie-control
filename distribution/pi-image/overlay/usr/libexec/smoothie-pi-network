@@ -1,16 +1,23 @@
 #!/usr/bin/python3 -I
 """Bounded, stdin-only NetworkManager operations for the Pi settings host."""
 import json
+import configparser
+import datetime
 import fcntl
 import os
+import stat
 import subprocess
 import sys
 import tempfile
 import uuid
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 PROFILES = Path("/data/network-connections")
 LOGIN_SHADOW = Path("/data/login/shadow")
+ZONE_ROOT = Path("/usr/share/zoneinfo")
+ZONE_DIRECTORY = Path("/data/time-zone")
+LOCALTIME = Path("/etc/localtime")
 PROFILE_NAMESPACE = uuid.UUID("f9c17e38-8f78-42a0-a438-f36af5442a3f")
 
 
@@ -90,6 +97,14 @@ def write_profile(path, content):
             output.flush()
             os.fsync(output.fileno())
             temporary.replace(path)
+            try:
+                directory = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+                try:
+                    os.fsync(directory)
+                finally:
+                    os.close(directory)
+            except OSError as error:
+                raise NetworkError("The change was written, but persistence after power loss is uncertain") from error
         finally:
             temporary.unlink(missing_ok=True)
 
@@ -105,7 +120,35 @@ def login_record():
 
 
 def login_enabled():
-    return login_record()[2][1].startswith("$6$")
+    password = login_record()[2][1]
+    if password.startswith(("!", "*")):
+        return False
+    if password.startswith("$6$"):
+        return True
+    raise NetworkError("The Smoothie login state cannot be determined")
+
+
+def login_status():
+    result = {"ssh_state": "unknown"}
+    try:
+        result["enabled"] = login_enabled()
+    except (NetworkError, OSError, UnicodeError):
+        result["account_error"] = "The Smoothie login state cannot be determined"
+    try:
+        service = subprocess.run(
+            ["/usr/bin/systemctl", "show", "smoothie-login-ssh.service",
+             "--property=LoadState", "--property=ActiveState"],
+            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, encoding="utf-8", timeout=5, check=False,
+        )
+        if service.returncode:
+            return result
+        fields = dict(line.split("=", 1) for line in service.stdout.splitlines() if "=" in line)
+        state = fields.get("ActiveState")
+        if fields.get("LoadState") == "loaded" and state in ("active", "inactive", "failed", "activating", "deactivating"):
+            result["ssh_state"] = state
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        pass
+    return result
 
 
 def configure_login(password):
@@ -169,10 +212,12 @@ def activate(interface, identity, content, *, wait_for_carrier=False):
 def connect(wifi, request):
     ssid, password = request.get("ssid"), request.get("password")
     if (not isinstance(ssid, str) or not 1 <= len(ssid.encode()) <= 32 or "\0" in ssid or
-            not isinstance(password, str) or "\0" in password or len(password.encode()) > 63):
+            not isinstance(password, str) or "\0" in password or len(password.encode()) > 64):
         raise NetworkError("Invalid Wi-Fi network name or password")
     if password and len(password.encode()) < 8:
         raise NetworkError("A Wi-Fi password must be at least eight characters")
+    if len(password.encode()) == 64 and any(char not in "0123456789abcdefABCDEF" for char in password):
+        raise NetworkError("A 64-character Wi-Fi key must contain only hexadecimal digits")
     identity = profile_id(f"wifi:{ssid}")
     content = (f"[connection]\nid=Smoothie Wi-Fi {keyfile_string(ssid)}\nuuid={identity}\n"
                "type=wifi\nautoconnect=true\n\n[wifi]\nmode=infrastructure\n"
@@ -181,6 +226,60 @@ def connect(wifi, request):
         content += f"\n[wifi-security]\nkey-mgmt=wpa-psk\npsk={keyfile_string(password)}\n"
     content += "\n[ipv4]\nmethod=auto\n\n[ipv6]\nmethod=auto\n"
     activate(wifi, identity, content)
+
+
+def forget_wifi(request):
+    """Remove only the matching panel-owned Wi-Fi profile, or fail closed."""
+    ssid = request.get("ssid")
+    if not isinstance(ssid, str) or not 1 <= len(ssid.encode()) <= 32 or "\0" in ssid:
+        raise NetworkError("Invalid Wi-Fi network name")
+    identity = profile_id(f"wifi:{ssid}")
+    path = PROFILES / f"{identity}.nmconnection"
+    parser = configparser.ConfigParser(interpolation=None, strict=True)
+    try:
+        fd = os.open(path, os.O_RDONLY | os.O_CLOEXEC | os.O_NOFOLLOW | os.O_NONBLOCK)
+        with os.fdopen(fd, "rb") as profile:
+            info = os.fstat(profile.fileno())
+            if (not stat.S_ISREG(info.st_mode) or info.st_uid != os.geteuid() or
+                    info.st_nlink != 1 or info.st_size > 16384):
+                raise NetworkError("The panel's saved Wi-Fi profile is not a trusted file")
+            content = profile.read(16385)
+        if len(content) > 16384:
+            raise NetworkError("The panel's saved Wi-Fi profile is too large")
+        parser.read_string(content.decode("utf-8"))
+        encoded_ssid = "".join(f"{byte};" for byte in ssid.encode())
+        if (parser.get("connection", "uuid") != identity or
+                parser.get("connection", "type") != "wifi" or
+                parser.get("wifi", "ssid") != encoded_ssid):
+            raise NetworkError("The saved Wi-Fi profile does not match the requested network")
+    except (configparser.Error, OSError, UnicodeError) as error:
+        raise NetworkError("The saved Wi-Fi profile cannot be verified") from error
+    profiles = list(rows("-f", "UUID,TYPE,FILENAME", "connection", "show"))
+    if any(len(row) != 3 for row in profiles):
+        raise NetworkError("NetworkManager profile listing is incomplete")
+    matches = [row for row in profiles if row[0] == identity]
+    if matches != [[identity, "wifi", str(path)]]:
+        raise NetworkError("NetworkManager does not identify the panel's saved profile")
+    current = path.stat(follow_symlinks=False)
+    if ((current.st_dev, current.st_ino, current.st_size, current.st_mtime_ns, current.st_ctime_ns) !=
+            (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)):
+        raise NetworkError("The saved Wi-Fi profile changed before removal")
+    try:
+        nmcli("connection", "delete", "uuid", identity)
+        remaining = list(rows("-f", "UUID,TYPE,FILENAME", "connection", "show"))
+    except (NetworkError, OSError, subprocess.TimeoutExpired) as error:
+        raise NetworkError("Wi-Fi removal outcome unknown. Check the saved connection before retrying") from error
+    if (path.exists() or path.is_symlink() or any(len(row) != 3 for row in remaining) or
+            any(row[0] == identity for row in remaining)):
+        raise NetworkError("Wi-Fi removal could not be verified")
+    try:
+        directory = os.open(PROFILES, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+        try:
+            os.fsync(directory)
+        finally:
+            os.close(directory)
+    except OSError as error:
+        raise NetworkError("Wi-Fi profile removed, but persistence after power loss is uncertain") from error
 
 
 def configure_ethernet(interface, mode):
@@ -192,6 +291,46 @@ def configure_ethernet(interface, mode):
                f"interface-name={keyfile_string(interface)}\nautoconnect=true\nautoconnect-priority=100\n"
                f"\n[ethernet]\n\n[ipv4]\nmethod={ipv4}\n\n[ipv6]\nmethod={ipv6}\n")
     activate(interface, identity, content, wait_for_carrier=True)
+
+
+def applied_ethernet_mode(interface, identity):
+    """Return a mode only when the applied connection still matches the observed UUID."""
+    if not identity or identity == "--":
+        return "unknown"
+
+    def call(path, interface_name, method, signature, argument):
+        result = subprocess.run(
+            ["/usr/bin/busctl", "--system", "--json=short", "call", "org.freedesktop.NetworkManager",
+             path, interface_name, method, signature, argument],
+            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, encoding="utf-8",
+            timeout=6, check=False,
+        )
+        if result.returncode or len(result.stdout) > 262144:
+            raise NetworkError("Could not read the applied Ethernet connection")
+        return json.loads(result.stdout)
+
+    try:
+        device_reply = call("/org/freedesktop/NetworkManager", "org.freedesktop.NetworkManager",
+                            "GetDeviceByIpIface", "s", interface)
+        if device_reply.get("type") != "o":
+            return "unknown"
+        path = device_reply["data"][0]
+        prefix = "/org/freedesktop/NetworkManager/Devices/"
+        if not isinstance(path, str) or not path.startswith(prefix) or not path[len(prefix):].isdigit():
+            return "unknown"
+        reply = call(path, "org.freedesktop.NetworkManager.Device", "GetAppliedConnection", "u", "0")
+        if reply.get("type") != "a{sa{sv}}t":
+            return "unknown"
+        applied = reply["data"][0]
+        uuid_value = applied["connection"]["uuid"]
+        method = applied["ipv4"]["method"]
+        if (uuid_value.get("type") != "s" or uuid_value.get("data") != identity or
+                method.get("type") != "s" or
+                nmcli("-g", "GENERAL.CON-UUID", "device", "show", interface) != identity):
+            return "unknown"
+        return {"auto": "client", "shared": "router"}.get(method.get("data"), "unknown")
+    except (NetworkError, OSError, ValueError, KeyError, IndexError, TypeError, AttributeError, subprocess.TimeoutExpired):
+        return "unknown"
 
 
 def link_status(kind):
@@ -206,7 +345,15 @@ def link_status(kind):
     result = {"state": "connected" if connected else "disconnected", "ip": address}
     if kind == "ethernet":
         path = PROFILES / f"{profile_id('ethernet')}.nmconnection"
-        result["mode"] = "router" if path.exists() and "\nmethod=shared\n" in path.read_text() else "client"
+        parser = configparser.ConfigParser(interpolation=None)
+        try:
+            content = path.read_text() if path.exists() else ""
+            parser.read_string(content)
+            mode = parser.get("ipv4", "method", fallback="")
+        except (configparser.Error, OSError, UnicodeError):
+            mode = ""
+        result["mode"] = {"shared": "router", "auto": "client"}.get(mode, "unknown")
+        result["applied_mode"] = applied_ethernet_mode(interface, identity) if connected else "unknown"
         result["carrier"] = carrier(interface)
     elif connected and identity:
         try:
@@ -218,6 +365,11 @@ def link_status(kind):
 
 def status():
     wifi = link_status("wifi")
+    radio = nmcli("radio", "wifi")
+    if radio not in ("enabled", "disabled"):
+        raise NetworkError("Could not determine the Wi-Fi radio state")
+    if radio == "disabled" and wifi["state"] != "unavailable":
+        wifi["state"] = "off"
     wifi["ethernet"] = link_status("ethernet")
     try:
         connectivity = nmcli("networking", "connectivity")
@@ -226,14 +378,122 @@ def status():
     wifi["internet"] = {"full": "online", "none": "offline", "limited": "offline",
                         "portal": "offline"}.get(connectivity, "unknown")
     try:
-        wifi["login"] = {"enabled": login_enabled()}
+        wifi["login"] = login_status()
     except (NetworkError, OSError):
-        wifi["login"] = {"enabled": False, "error": "The Smoothie login record is unavailable"}
+        wifi["login"] = {"account_error": "The Smoothie login state cannot be determined", "ssh_state": "unknown"}
     return wifi
+
+
+def hostname_operation(operation, request):
+    payload = {"operation": "status" if operation == "hostname-status" else "apply"}
+    if operation == "hostname-apply":
+        value = request.get("hostname")
+        if not isinstance(value, str):
+            raise NetworkError("Enter a hostname")
+        payload["hostname"] = value
+    try:
+        result = subprocess.run(
+            ["/usr/libexec/smoothie-pi-hostname"], input=json.dumps(payload),
+            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, encoding="utf-8",
+            errors="replace", timeout=10, check=False,
+        )
+        if len(result.stdout) > 4096:
+            raise ValueError("hostname reply too large")
+        response = json.loads(result.stdout)
+        if not isinstance(response, dict) or not isinstance(response.get("ok"), bool):
+            raise ValueError("invalid hostname reply")
+        if not response["ok"]:
+            error = response.get("error")
+            if not isinstance(error, str) or not error:
+                raise ValueError("invalid hostname error")
+            raise NetworkError(error)
+        if result.returncode != 0 or "saved" not in response or not isinstance(response.get("active"), str) or not (
+            response.get("saved") is None or isinstance(response.get("saved"), str)
+        ):
+            raise ValueError("invalid hostname observation")
+        return {"active": response["active"], "saved": response["saved"]}
+    except (OSError, ValueError, subprocess.TimeoutExpired) as error:
+        message = "Hostname outcome is uncertain; check again" if operation == "hostname-apply" else "Hostname status could not be checked"
+        raise NetworkError(message) from error
+
+
+def installed_zone(name):
+    if not isinstance(name, str) or not name or len(name) > 80:
+        raise NetworkError("Enter a time zone such as Europe/Paris")
+    if name not in ("UTC", "Etc/UTC"):
+        with (ZONE_ROOT / "zone.tab").open(encoding="utf-8") as zones:
+            if not any(len(row) >= 3 and row[2] == name for row in
+                       (line.rstrip("\n").split("\t") for line in zones if not line.startswith("#"))):
+                raise NetworkError("Unknown time zone. Use a city such as Europe/Paris or UTC.")
+    target = ZONE_ROOT / ("Etc/UTC" if name == "UTC" else name)
+    with target.open("rb") as source:
+        return ZoneInfo.from_file(source, key=name)
+
+
+def zone_operation(request):
+    link = ZONE_DIRECTORY / "localtime"
+    change = request["operation"] == "zone-apply"
+    try:
+        if not ZONE_DIRECTORY.parent.is_mount() or LOCALTIME.readlink() != link:
+            raise NetworkError("Time zone storage is unavailable")
+        fd = os.open(ZONE_DIRECTORY, os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+        try:
+            info = os.fstat(fd)
+            if info.st_uid != 0 or info.st_mode & 0o022:
+                raise NetworkError("Time zone storage permissions are invalid")
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            current = os.readlink("localtime", dir_fd=fd)
+            if not current.startswith(str(ZONE_ROOT) + "/"):
+                raise NetworkError("Saved time zone is invalid")
+            name = current[len(str(ZONE_ROOT)) + 1:]
+            zone = installed_zone(name)
+            if change:
+                name = request.get("zone")
+                if name == "UTC":
+                    name = "Etc/UTC"
+                zone = installed_zone(name)
+                temporary = ".zone-" + uuid.uuid4().hex
+                os.symlink(str(ZONE_ROOT / name), temporary, dir_fd=fd)
+                try:
+                    os.replace(temporary, "localtime", src_dir_fd=fd, dst_dir_fd=fd)
+                except OSError:
+                    os.unlink(temporary, dir_fd=fd)
+                    raise
+                os.fsync(fd)
+            if link.readlink() != ZONE_ROOT / name or not LOCALTIME.samefile(ZONE_ROOT / name):
+                raise NetworkError("Time zone readback failed. Check again.")
+            local = datetime.datetime.now(zone).strftime("%Y-%m-%d %H:%M:%S %z")
+            return {"active": local, "saved": name}
+        finally:
+            os.close(fd)
+    except (OSError, ValueError) as error:
+        raise NetworkError("Time zone change uncertain. Check again." if change else
+                           "Cannot read the system time zone") from error
+
+
+def clock_synchronized():
+    """A missing system bus or time service does not invalidate zone readback."""
+    try:
+        result = subprocess.run(
+            ["/usr/bin/timedatectl", "show", "--property=NTPSynchronized", "--value"],
+            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+            timeout=2, check=False,
+        )
+        if result.returncode == 0:
+            return {b"yes": True, b"no": False}.get(result.stdout.strip())
+    except (OSError, subprocess.TimeoutExpired):
+        pass
+    return None
 
 
 def dispatch(request):
     operation = request.get("operation")
+    if operation in ("zone-status", "zone-apply"):
+        zone = zone_operation(request)
+        zone["synchronized"] = clock_synchronized()
+        return {"zone": zone}
+    if operation in ("hostname-status", "hostname-apply"):
+        return {"hostname": hostname_operation(operation, request)}
     if operation == "status":
         return {"status": status()}
     if operation == "test":
@@ -250,6 +510,12 @@ def dispatch(request):
     if operation == "disconnect":
         nmcli("device", "disconnect", device("wifi"))
         return {"status": status()}
+    if operation == "forget":
+        forget_wifi(request)
+        try:
+            return {"status": status()}
+        except (NetworkError, OSError, subprocess.TimeoutExpired) as error:
+            raise NetworkError("Saved Wi-Fi connection removed, but network status could not be verified") from error
     if operation == "ethernet":
         configure_ethernet(device("ethernet"), request.get("mode"))
         return {"status": status()}
@@ -257,6 +523,8 @@ def dispatch(request):
         if not isinstance(request.get("password"), str):
             raise NetworkError("Enter a login password")
         return {"login": configure_login(request["password"])}
+    if operation == "login-status":
+        return {"login": login_status()}
     if operation == "login-disable":
         return {"login": configure_login(None)}
     raise NetworkError("Unknown network operation")
@@ -267,9 +535,14 @@ def main():
         request = json.loads(sys.stdin.buffer.read(4097))
         if not isinstance(request, dict):
             raise NetworkError("Invalid network request")
-        with (PROFILES / ".smoothie-lock").open("a") as lock:
-            fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        # Hostname storage has its own lock; it does not operate on Wi-Fi profiles.
+        # Keep a slow network observation from preventing an independent name check.
+        if request.get("operation") in ("hostname-status", "hostname-apply", "zone-status", "zone-apply"):
             response = {"ok": True, **dispatch(request)}
+        else:
+            with (PROFILES / ".smoothie-lock").open("a") as lock:
+                fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                response = {"ok": True, **dispatch(request)}
     except NetworkError as error:
         response = {"ok": False, "error": str(error)}
     except (OSError, ValueError, subprocess.TimeoutExpired):

@@ -1,4 +1,5 @@
 #include "sc_platform/executor.hpp"
+#include "sc_platform/executor_backlog.hpp"
 #include <freertos/idf_additions.h>
 #include <chrono>
 #include <string_view>
@@ -46,6 +47,9 @@ void bounded_drain_and_no_restart(){
     {std::unique_lock<std::mutex> lock(mutex);changed.wait(lock,[&]{return started;});}
     for(unsigned i=1;i<32;++i)CHECK(executor.submit(operations[i],[&]{++calls;}));
     CHECK(!executor.submit(std::make_shared<Operation>(OperationId{1,33},UINT64_MAX),[]{}));
+    Executor::Work waiting{std::make_shared<Operation>(OperationId{1,34}, UINT64_MAX), [] {}, [] {}};
+    CHECK(!executor.try_submit(waiting));
+    CHECK(waiting.operation && waiting.call && waiting.allocation_failure);
     executor.request_stop();CHECK(!executor.available());
     CHECK(!executor.submit(operations[0],[]{}));
     for(const auto& op:operations)CHECK(op->cancelled());
@@ -133,8 +137,85 @@ void synchronous_handoff_reports_allocation_failure(){
     executor.shutdown();executor_double::join();
     CHECK(!success);CHECK(operation->cancelled());CHECK(AllocationBoundary::is_failed());
 }
-// Race admission and cancellation across the worker's 100 ms idle wakeup.
-// This exercises the real timeout, so keep the long run opt-in.
+void deferred_storage_owns_captures_until_admitted() {
+    Executor executor;
+    CHECK(executor.start("backlog").ok());
+    ExecutorBacklog backlog(2);
+    auto first = std::make_shared<Operation>(OperationId{30, 1}, UINT64_MAX);
+    auto second = std::make_shared<Operation>(OperationId{30, 2}, UINT64_MAX);
+    auto payload = std::make_shared<int>(17);
+    std::atomic<unsigned> calls{0};
+    std::atomic<bool> observed{false};
+    CHECK(backlog.push({first, [payload, &calls, &observed] {
+        observed = payload.use_count() == 2 && *payload == 17;
+        ++calls;
+    }, {}}));
+    CHECK(backlog.push({second, [&] { ++calls; }, {}}));
+    CHECK(!backlog.push({second, [] {}, {}}));
+    CHECK(backlog.size() == 2);
+    backlog.admit(executor, 1);
+    CHECK(backlog.size() == 1);
+    backlog.cancel(second->id);
+    CHECK(second->cancelled());
+    CHECK(!first->cancelled());
+    backlog.close();
+    CHECK(!backlog.push({first, [] {}, {}}));
+    backlog.admit(executor, 8);
+    CHECK(backlog.empty());
+    executor.shutdown();
+    executor_double::join();
+    CHECK(calls == 2 && observed);
+    CHECK(payload.use_count() == 1);
+}
+
+void deferred_storage_handles_parallel_publishers() {
+    Executor executor;
+    CHECK(executor.start("producers").ok());
+    ExecutorBacklog backlog(256);
+    std::atomic<unsigned> calls{0}, accepted{0};
+    auto publish = [&](unsigned session) {
+        for (unsigned i = 0; i < 128; ++i) {
+            auto operation = std::make_shared<Operation>(OperationId{session, i}, UINT64_MAX);
+            if (backlog.push({operation, [&] { ++calls; }, {}})) ++accepted;
+        }
+    };
+    std::thread compiler(publish, 31);
+    publish(32);
+    backlog.admit(executor, 8);
+    compiler.join();
+    CHECK(accepted == 256);
+    while (!backlog.empty()) {
+        backlog.admit(executor, 8);
+        std::this_thread::yield();
+    }
+    executor.shutdown();
+    executor_double::join();
+    CHECK(calls == accepted);
+}
+
+void completed_handles_do_not_consume_slots() {
+    Executor executor;
+    CHECK(executor.start("retire").ok());
+    unsigned calls = 0;
+    std::vector<std::shared_ptr<Operation>> retained;
+    for (unsigned i = 1; i <= 96; ++i) {
+        retained.push_back(std::make_shared<Operation>(OperationId{22, i}, UINT64_MAX));
+        CHECK(executor.run_sync(retained.back(), [&] { ++calls; }));
+    }
+    // A further job ensures the 96th callback has retired before cancellation.
+    auto next = std::make_shared<Operation>(OperationId{22, 97}, UINT64_MAX);
+    Executor::Work pending{next, [&] { ++calls; }, [] {}};
+    CHECK(executor.try_submit(pending));
+    CHECK(!pending.operation);
+    CHECK(executor.run_sync(next, [&] { ++calls; }));
+    executor.cancel_all();
+    executor.shutdown();
+    executor_double::join();
+    CHECK(calls == 98);
+    for (const auto& operation : retained) CHECK(!operation->cancelled());
+}
+// Keep the previous 100 ms idle window as a regression case for workers
+// parked until submission or stop. The long run remains opt-in.
 void idle_shutdown_stress(unsigned rounds) {
     using namespace std::chrono;
     for (unsigned round = 0; round < rounds; ++round) {
@@ -171,6 +252,9 @@ int main(int argc, char** argv) {
     stop_notifies_the_worker_only_once();
     CHECK(executor_double::capability_deletions == 1);
     synchronous_handoff_completes_or_rejects_without_stranding_caller();
+    deferred_storage_owns_captures_until_admitted();
+    deferred_storage_handles_parallel_publishers();
+    completed_handles_do_not_consume_slots();
     startup_failures_can_retry();
     bounded_drain_and_no_restart();
     admission_races_stop_without_losing_work();

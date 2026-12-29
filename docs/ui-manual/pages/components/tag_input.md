@@ -26,6 +26,171 @@ label: Keywords
 
 This is a node fragment. Put it in a screen's `root` or in the `children` of a container or another library component. Library props are written directly on the node next to `kind`.
 
+## Screenshots
+
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `tag_input` component with different settings, themes, panel shapes and neighbours.
+
+{% endraw %}
+<div class="shot-list">
+<section class="shot" id="shot-filled_with_tags">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/tag_input/filled_with_tags.png' | relative_url }}" alt="Three material tags and an entry field: Each pill has a small x key that removes it, and the entry field below adds the typed text when Enter is pressed." loading="lazy" width="508" height="288"><figcaption>light theme, 420 x 200 panel</figcaption></figure>
+<div class="shot-code"><h3>Three material tags and an entry field</h3><p>Each pill has a small x key that removes it, and the entry field below adds the typed text when Enter is pressed.</p><pre><code class="language-yaml">content:
+  - id: materials
+    kind: tag_input
+    label: Materials
+    placeholder: Add a material
+    bind: materials
+    max_tags: 4
+    tag1: PLA
+    tag2: PETG
+    tag3: ASA
+    a11y: {label: Materials}</code></pre></div>
+</section>
+<section class="shot" id="shot-outlined_empty">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/tag_input/outlined_empty.png' | relative_url }}" alt="Empty outlined field: With no tags yet only the label and the outlined entry field show, which is where the operator starts typing the first keyword." loading="lazy" width="508" height="248"><figcaption>material-dark theme, 420 x 160 panel</figcaption></figure>
+<div class="shot-code"><h3>Empty outlined field</h3><p>With no tags yet only the label and the outlined entry field show, which is where the operator starts typing the first keyword.</p><pre><code class="language-yaml">content:
+  - id: keywords_empty
+    kind: tag_input
+    label: Job keywords
+    placeholder: Type a keyword
+    variant: outlined
+    size: medium
+    bind: keywords_empty
+    max_tags: 6
+    a11y: {label: Job keywords}</code></pre></div>
+</section>
+<section class="shot" id="shot-readonly_panel">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/tag_input/readonly_panel.png' | relative_url }}" alt="Read-only tags beside a status line on a small panel: Read-only hides the x keys and the entry field, so the list shows what the job uses without inviting any change." loading="lazy" width="408" height="288"><figcaption>blueprint-dark theme, 320 x 200 panel</figcaption></figure>
+<div class="shot-code"><h3>Read-only tags beside a status line on a small panel</h3><p>Read-only hides the x keys and the entry field, so the list shows what the job uses without inviting any change.</p><pre><code class="language-yaml">content:
+  - id: ro_heading
+    kind: text
+    text: Job tags
+    a11y: {label: Job tags}
+  - id: ro_tags
+    kind: tag_input
+    label: Filters
+    variant: plain
+    size: small
+    readonly: true
+    bind: ro_tags
+    max_tags: 4
+    tag1: Outer
+    tag2: Pocket
+    tag3: Drill
+    a11y: {label: Job filters}
+  - id: ro_note
+    kind: text
+    text: Set by the last job
+    a11y: {label: Note}</code></pre></div>
+</section>
+<section class="shot" id="shot-disabled_cyberpunk">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/tag_input/disabled_cyberpunk.png' | relative_url }}" alt="Disabled field on the cyberpunk theme: Disabled greys the pills and the entry field and ignores every tap, so the list can show a value that the operator must not change right now." loading="lazy" width="508" height="268"><figcaption>cyberpunk-dark theme, 420 x 180 panel</figcaption></figure>
+<div class="shot-code"><h3>Disabled field on the cyberpunk theme</h3><p>Disabled greys the pills and the entry field and ignores every tap, so the list can show a value that the operator must not change right now.</p><pre><code class="language-yaml">content:
+  - id: locked_tags
+    kind: tag_input
+    label: Locked profiles
+    variant: filled
+    size: large
+    bind: locked_tags
+    disabled: true
+    max_tags: 3
+    tag1: Factory
+    tag2: Safe
+    a11y: {label: Locked profiles}</code></pre></div>
+</section>
+<section class="shot" id="shot-round_panel">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/tag_input/round_panel.png' | relative_url }}" alt="Tags inside a round panel: Keep at most four tags on a round panel so the pills wrap into short lines that stay inside the safe circle." loading="lazy" width="448" height="448"><figcaption>light theme, 360 x 360 round panel</figcaption></figure>
+<div class="shot-code"><h3>Tags inside a round panel</h3><p>Keep at most four tags on a round panel so the pills wrap into short lines that stay inside the safe circle.</p><pre><code class="language-yaml">container: {justify: center}
+content:
+  - id: round_tags
+    kind: tag_input
+    label: Keywords
+    variant: outlined
+    size: medium
+    bind: round_tags
+    max_tags: 4
+    tag1: Test
+    tag2: Fine
+    a11y: {label: Round keywords}</code></pre></div>
+</section>
+<section class="shot" id="shot-card_remove_tag">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/tag_input/card_remove_tag.png' | relative_url }}" alt="Material tags in a card, after removing one: The tags sit in a card with a heading, a value and a start button. After the x key of the second pill is tapped, PETG disappears and the remaining pills close up." loading="lazy" width="508" height="528"><figcaption>cyberpunk-dark theme, 420 x 440 panel</figcaption></figure>
+<div class="shot-code"><h3>Material tags in a card, after removing one</h3><p>The tags sit in a card with a heading, a value and a start button. After the x key of the second pill is tapped, PETG disappears and the remaining pills close up.</p><pre><code class="language-yaml">content:
+  - id: card_job
+    kind: card
+    title: Print job
+    subtitle: Choose the filament
+    variant: tonal
+    padding: medium
+    children:
+      - id: card_value
+        kind: label
+        text: Estimated 2 h 40 min
+        tone: success
+      - id: card_tags
+        kind: tag_input
+        label: Materials
+        variant: outlined
+        size: medium
+        bind: card_tags
+        max_tags: 4
+        tag1: PLA
+        tag2: PETG
+        tag3: ASA
+        a11y: {label: Card materials}
+      - id: card_toggle
+        kind: switch
+        label: Dry the filament first
+        initial: true
+        bind: card_dry
+        a11y: {label: Dry the filament first}
+    actions:
+      - id: card_start
+        kind: button
+        text: Start
+        a11y: {label: Start}
+after: [{tap: card_tags.remove_key2}]</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_full_tags">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/tag_input/portrait_full_tags.png' | relative_url }}" alt="Six filament tags on a portrait panel: With all six places full, further entries are ignored, and the small pills wrap into short rows on a tall narrow panel." loading="lazy" width="328" height="508"><figcaption>light theme, 240 x 420 panel</figcaption></figure>
+<div class="shot-code"><h3>Six filament tags on a portrait panel</h3><p>With all six places full, further entries are ignored, and the small pills wrap into short rows on a tall narrow panel.</p><pre><code class="language-yaml">container: {justify: start}
+content:
+  - id: full_filaments
+    kind: tag_input
+    label: Filaments
+    placeholder: Add a filament
+    variant: plain
+    size: small
+    bind: full_filaments
+    max_tags: 6
+    tag1: PLA
+    tag2: PETG
+    tag3: ASA
+    tag4: Nylon
+    tag5: TPU
+    tag6: PC
+    a11y: {label: Filaments}</code></pre></div>
+</section>
+<section class="shot" id="shot-unlabelled_large">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/tag_input/unlabelled_large.png' | relative_url }}" alt="Large outlined field with the label hidden: With show_label off the name is not drawn above the pills, so the field relies on its accessible label and the placeholder to say what it holds." loading="lazy" width="448" height="268"><figcaption>material-dark theme, 360 x 180 panel</figcaption></figure>
+<div class="shot-code"><h3>Large outlined field with the label hidden</h3><p>With show_label off the name is not drawn above the pills, so the field relies on its accessible label and the placeholder to say what it holds.</p><pre><code class="language-yaml">content:
+  - id: unlabelled_tags
+    kind: tag_input
+    label: Search tags
+    show_label: false
+    placeholder: Type a search tag
+    variant: outlined
+    size: large
+    bind: unlabelled_tags
+    max_tags: 3
+    max_length: 12
+    tag1: Warp
+    tag2: Bed
+    a11y: {label: Search tags}</code></pre></div>
+</section>
+</div>
+{% raw %}
+
 ## Props
 
 | Prop | Type | Default | Bindable | Description |

@@ -13,7 +13,20 @@ if [ -r "$identity" ]; then
         *) if [ "${#candidate}" -eq 64 ]; then binary_digest=$candidate; fi ;;
     esac
 fi
-printf 'panel_binary_sha256=%s\n' "$binary_digest"
+installed=unknown
+if candidate=$(sha256sum /usr/bin/smoothie-control 2>/dev/null); then
+    candidate=${candidate%% *}
+    case "$candidate" in
+        ''|*[!0-9a-f]*) ;;
+        *) if [ "${#candidate}" -eq 64 ]; then installed=$candidate; fi ;;
+    esac
+fi
+matches=unknown
+if [ "$binary_digest" != unknown ] && [ "$installed" != unknown ]; then
+    matches=no
+    if [ "$installed" = "$binary_digest" ]; then matches=yes; fi
+fi
+printf 'panel_binary_sha256=%s\npanel_binary_matches_image=%s\n' "$installed" "$matches"
 
 service_state() {
     state=$(systemctl show --property=ActiveState --value "$1" 2>/dev/null) || state=unknown
@@ -27,7 +40,16 @@ service_state() {
 service_state smoothie-control.service panel_service
 service_state desktop.service desktop_service
 service_state smoothie-return.service desktop_return_service
+service_state smoothie-desktop.service panel_to_desktop_service
 service_state NetworkManager.service network_service
+service_state smoothie-hostname.service hostname_restore_service
+service_state smoothie-boot.service boot_service
+mode=$(/usr/bin/smoothie-boot-default --boot-mode 2>/dev/null) || mode=unknown
+case "$mode" in
+    smoothie-control|desktop) ;;
+    *) mode=unknown ;;
+esac
+printf 'effective_startup=%s\n' "$mode"
 
 if findmnt --noheadings --mountpoint /data >/dev/null 2>&1; then
     printf 'data_mounted=yes\n'
@@ -60,15 +82,26 @@ done
 
 # The raw service journal can contain installation details. Export only exact
 # diagnostic messages with known codes from the most recent service entries.
-journalctl --boot --unit=smoothie-control.service --lines=100 --output=cat --quiet --no-pager 2>/dev/null |
+if filtered=$({
+    journalctl --boot --unit=smoothie-control.service --lines=100 --output=cat --quiet --no-pager 2>/dev/null ||
+        printf '\nSC_JOURNAL_UNAVAILABLE\n'
+} |
     awk '
-        /^machine (configuration|connection|controller identity|session): (machine_profile_unreadable|invalid_machine_profile|transport_unavailable|transport_busy|controller_identity_mismatch|firmware_identity_mismatch)$/ {
+        /^SC_JOURNAL_UNAVAILABLE$/ { failed = 1 }
+        NF { seen = 1 }
+        /^machine (configuration|connection|controller identity|session): (machine_profile_unreadable|invalid_machine_profile|transport_unavailable|transport_busy|controller_identity_mismatch|installation_identity_mismatch|firmware_identity_mismatch)$/ {
             codes[count % 8] = $NF
             count++
         }
         END {
+            if (failed || !seen) exit 1
             start = count > 8 ? count - 8 : 0
             for (index_number = start; index_number < count; index_number++)
                 print "recent_controller_error=" codes[index_number % 8]
         }
-    '
+    '); then
+    printf 'controller_history=readable\n'
+    if [ -n "$filtered" ]; then printf '%s\n' "$filtered"; fi
+else
+    printf 'controller_history=unavailable\n'
+fi

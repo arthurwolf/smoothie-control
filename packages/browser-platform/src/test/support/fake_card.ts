@@ -6,6 +6,7 @@ export class FakeCard {
     readonly files = new Map<string, Uint8Array>();
     readonly directories = new Set<string>(['']);
     readonly log: string[] = [];
+    readonly reads: string[] = [];
     add(path: string, bytes: Uint8Array): void {
         const parts = path.split('/');
         for (let depth = 1; depth < parts.length; ++depth) this.directories.add(parts.slice(0, depth).join('/'));
@@ -36,7 +37,10 @@ export class FakeCard {
     file(path: string): FileHandle {
         return {
             kind: 'file',
-            getFile: async () => new File([Uint8Array.from(this.files.get(path)!)], path, { lastModified: 1_700_000_000_500 }),
+            getFile: async () => {
+                this.reads.push(path);
+                return new File([Uint8Array.from(this.files.get(path)!)], path, { lastModified: 1_700_000_000_500 });
+            },
             createWritable: async () => {
                 let staged = new Uint8Array();
                 return {

@@ -81,11 +81,11 @@ std::optional<RenderNode> more_node(const RenderNode& owner,const HiddenSides& s
  return decoration(std::string("~more.")+owner.id+"."+side_name(side),owner,bounds,sides.marker_clip,std::move(draw));}
 
 /** Glyph for each reachable target; the first direction in scheme order claims a target, the focused node is never hinted. */
-std::map<std::string,Glyph> hint_targets(const std::vector<RenderNode>& nodes,const std::vector<std::string>& order,const std::optional<std::string>& focus,ControlScheme scheme){
+std::map<std::string,Glyph> hint_targets(const std::vector<RenderNode>& nodes,const std::vector<std::string>& order,const std::optional<std::string>& focus,ControlScheme scheme,const NodeDefinitions& definitions){
  std::map<std::string,Glyph> out;
  auto claim=[&](const std::optional<std::string>& target,Glyph glyph){if(target&&(!focus||*target!=*focus)&&!out.count(*target))out.emplace(*target,glyph);};
  using D=InputEvent::Direction;
- if(scheme==ControlScheme::cross){claim(spatial_target(nodes,order,focus,D::up),Glyph::up);claim(spatial_target(nodes,order,focus,D::down),Glyph::down);claim(spatial_target(nodes,order,focus,D::left),Glyph::left);claim(spatial_target(nodes,order,focus,D::right),Glyph::right);}
+ if(scheme==ControlScheme::cross){claim(spatial_target(nodes,order,focus,D::up,definitions),Glyph::up);claim(spatial_target(nodes,order,focus,D::down,definitions),Glyph::down);claim(spatial_target(nodes,order,focus,D::left,definitions),Glyph::left);claim(spatial_target(nodes,order,focus,D::right,definitions),Glyph::right);}
  else if(scheme==ControlScheme::encoder&&order.size()>1){claim(move_focus(order,focus,1),Glyph::cw);claim(move_focus(order,focus,-1),Glyph::ccw);}
  else if(scheme==ControlScheme::two_button)claim(move_focus(order,focus,1),Glyph::next);
  return out;}
@@ -145,7 +145,7 @@ void apply_content_boxes(RenderNode& n,const ThemeTokens& theme,const std::funct
  }
  // A short round-display chord may only have room for the navigation
  // symbol. Keep the accessible caption and the entire touch target.
- if((text=="Back"||text=="Home"||text=="Stop") &&
+ if((text=="Back"||text=="Home"||text=="Stop"||text=="Stop…") &&
     (text_width>box.width||(!stacked&&side+gap+text_width>box.width))){
   if(text_width<=box.width){
    n.icon_box=Rect{box.x,box.y,0,0};
@@ -185,7 +185,7 @@ std::vector<RenderNode> build_decorations(const std::vector<RenderNode>& nodes,c
  if(controls!=ControlScheme::none){
   // A retained scene passes the order it already computed: it depends only on geometry, which has not changed.
   std::vector<std::string> computed_order;if(!precomputed_order)computed_order=focus_order(nodes,definitions);const std::vector<std::string>& order=precomputed_order?*precomputed_order:computed_order;std::optional<std::string> focus;if(focus_id&&std::find(order.begin(),order.end(),*focus_id)!=order.end())focus=focus_id;
-  const auto targets=hint_targets(nodes,order,focus,controls);
+  const auto targets=hint_targets(nodes,order,focus,controls,definitions);
   if(!targets.empty())for(const auto& owner:nodes){
    const auto target=targets.find(owner.id);
    if(target==targets.end())continue;

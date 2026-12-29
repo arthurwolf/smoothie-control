@@ -1,0 +1,163 @@
+--- examples/interface-sets/universal-large/jobs.yaml
++++ examples/interface-sets/universal-large/jobs.yaml
+@@ -691,7 +691,7 @@
+                           children:
+                             -
+                               kind: "text"
+-                              text: "Exact path"
++                              text: "Path · Enter/Done"
+                               wrap: "word"
+                               layout:
+                                 height: "auto"
+@@ -711,6 +711,7 @@
+                                 shrink: 0
+                               a11y:
+                                 label: "Controller file path"
++                                description: "Confirm the path with Enter or Done before selecting it."
+                               bindings:
+                                 value: "screen.manual_path ?? \"\""
+                               events:
+@@ -1718,7 +1719,7 @@
+                           children:
+                             -
+                               kind: "text"
+-                              text: "Exact path"
++                              text: "Path · Enter/Done"
+                               wrap: "word"
+                               layout:
+                                 height: "auto"
+@@ -1738,6 +1739,7 @@
+                                 shrink: 0
+                               a11y:
+                                 label: "Controller file path"
++                                description: "Confirm the path with Enter or Done before selecting it."
+                               bindings:
+                                 value: "screen.manual_path ?? \"\""
+                               events:
+@@ -3031,7 +3033,7 @@
+                                   children:
+                                     -
+                                       kind: "text"
+-                                      text: "Exact path"
++                                      text: "Path · Enter/Done"
+                                       wrap: "word"
+                                       layout:
+                                         height: "auto"
+@@ -3051,6 +3053,7 @@
+                                         shrink: 0
+                                       a11y:
+                                         label: "Controller file path"
++                                        description: "Confirm the path with Enter or Done before selecting it."
+                                       bindings:
+                                         value: "screen.manual_path ?? \"\""
+                                       events:
+--- examples/interface-sets/universal-small/jobs.yaml
++++ examples/interface-sets/universal-small/jobs.yaml
+@@ -194,7 +194,7 @@
+            children:
+             -
+              kind: "text"
+-             text: "Exact path"
++             text: "Path · Enter/Done"
+              wrap: "word"
+              layout: {"height":"auto","shrink":0}
+              style: {"text_role":"caption","foreground":"foreground","background":"transparent"}
+@@ -204,7 +204,7 @@
+              id: "job_path"
+              value: ""
+              layout: {"height":42,"shrink":0}
+-             a11y: {"label":"Controller file path"}
++             a11y: {"label":"Controller file path","description":"Confirm the path with Enter or Done before selecting it."}
+              bindings:
+               value: "screen.manual_path ?? \"\""
+              events: {"change":[{"kind":"set_state","scope":"screen","key":"manual_path","value":{"expr":"screen.draft_job_path == \"\" ? \"\" : substr(screen.draft_job_path, 0, 4) == \"/sd/\" ? screen.draft_job_path : concat(\"/sd/\", screen.draft_job_path)"}},{"kind":"set_state","scope":"screen","key":"path_connection","value":{"expr":"concat(text(machine.session_id ?? -1), \":\", text(machine.connection_epoch ?? 0))"}}]}
+@@ -738,7 +738,7 @@
+              children:
+               -
+                kind: "text"
+-               text: "Exact path"
++               text: "Path · Enter/Done"
+                wrap: "word"
+                layout: {"height":"auto","shrink":0}
+                style: {"text_role":"caption","foreground":"foreground","background":"transparent"}
+@@ -748,7 +748,7 @@
+                id: "job_path"
+                value: ""
+                layout: {"height":42,"shrink":0}
+-               a11y: {"label":"Controller file path"}
++               a11y: {"label":"Controller file path","description":"Confirm the path with Enter or Done before selecting it."}
+                bindings:
+                 value: "screen.manual_path ?? \"\""
+                events: {"change":[{"kind":"set_state","scope":"screen","key":"manual_path","value":{"expr":"screen.draft_job_path == \"\" ? \"\" : substr(screen.draft_job_path, 0, 4) == \"/sd/\" ? screen.draft_job_path : concat(\"/sd/\", screen.draft_job_path)"}},{"kind":"set_state","scope":"screen","key":"path_connection","value":{"expr":"concat(text(machine.session_id ?? -1), \":\", text(machine.connection_epoch ?? 0))"}}]}
+@@ -1264,7 +1264,7 @@
+              children:
+               -
+                kind: "text"
+-               text: "Exact path"
++               text: "Path · Enter/Done"
+                wrap: "word"
+                layout: {"height":"auto","shrink":0}
+                style: {"text_role":"tiny_button","foreground":"foreground","background":"transparent"}
+@@ -1274,7 +1274,7 @@
+                id: "job_path"
+                value: ""
+                layout: {"height":26,"shrink":0}
+-               a11y: {"label":"Controller file path"}
++               a11y: {"label":"Controller file path","description":"Confirm the path with Enter or Done before selecting it."}
+                bindings:
+                 value: "screen.manual_path ?? \"\""
+                events: {"change":[{"kind":"set_state","scope":"screen","key":"manual_path","value":{"expr":"screen.draft_job_path == \"\" ? \"\" : substr(screen.draft_job_path, 0, 4) == \"/sd/\" ? screen.draft_job_path : concat(\"/sd/\", screen.draft_job_path)"}},{"kind":"set_state","scope":"screen","key":"path_connection","value":{"expr":"concat(text(machine.session_id ?? -1), \":\", text(machine.connection_epoch ?? 0))"}}]}
+@@ -1786,7 +1786,7 @@
+              children:
+               -
+                kind: "text"
+-               text: "Exact path"
++               text: "Path · Enter/Done"
+                wrap: "word"
+                layout: {"height":"auto","shrink":0}
+                style: {"text_role":"caption","foreground":"foreground","background":"transparent"}
+@@ -1796,7 +1796,7 @@
+                id: "job_path"
+                value: ""
+                layout: {"height":28,"shrink":0}
+-               a11y: {"label":"Controller file path"}
++               a11y: {"label":"Controller file path","description":"Confirm the path with Enter or Done before selecting it."}
+                bindings:
+                 value: "screen.manual_path ?? \"\""
+                events: {"change":[{"kind":"set_state","scope":"screen","key":"manual_path","value":{"expr":"screen.draft_job_path == \"\" ? \"\" : substr(screen.draft_job_path, 0, 4) == \"/sd/\" ? screen.draft_job_path : concat(\"/sd/\", screen.draft_job_path)"}},{"kind":"set_state","scope":"screen","key":"path_connection","value":{"expr":"concat(text(machine.session_id ?? -1), \":\", text(machine.connection_epoch ?? 0))"}}]}
+@@ -2315,7 +2315,7 @@
+              children:
+               -
+                kind: "text"
+-               text: "Exact path"
++               text: "Path · Enter/Done"
+                wrap: "word"
+                layout: {"height":"auto","shrink":0}
+                style: {"text_role":"caption","foreground":"foreground","background":"transparent"}
+@@ -2325,7 +2325,7 @@
+                id: "job_path"
+                value: ""
+                layout: {"height":28,"shrink":0}
+-               a11y: {"label":"Controller file path"}
++               a11y: {"label":"Controller file path","description":"Confirm the path with Enter or Done before selecting it."}
+                bindings:
+                 value: "screen.manual_path ?? \"\""
+                events: {"change":[{"kind":"set_state","scope":"screen","key":"manual_path","value":{"expr":"screen.draft_job_path == \"\" ? \"\" : substr(screen.draft_job_path, 0, 4) == \"/sd/\" ? screen.draft_job_path : concat(\"/sd/\", screen.draft_job_path)"}},{"kind":"set_state","scope":"screen","key":"path_connection","value":{"expr":"concat(text(machine.session_id ?? -1), \":\", text(machine.connection_epoch ?? 0))"}}]}
+@@ -2843,7 +2843,7 @@
+              children:
+               -
+                kind: "text"
+-               text: "Exact path"
++               text: "Path · Enter/Done"
+                wrap: "word"
+                layout: {"height":"auto","shrink":0}
+                style: {"text_role":"caption","foreground":"foreground","background":"transparent"}
+@@ -2853,7 +2853,7 @@
+                id: "job_path"
+                value: ""
+                layout: {"height":28,"shrink":0}
+-               a11y: {"label":"Controller file path"}
++               a11y: {"label":"Controller file path","description":"Confirm the path with Enter or Done before selecting it."}
+                bindings:
+                 value: "screen.manual_path ?? \"\""
+                events: {"change":[{"kind":"set_state","scope":"screen","key":"manual_path","value":{"expr":"screen.draft_job_path == \"\" ? \"\" : substr(screen.draft_job_path, 0, 4) == \"/sd/\" ? screen.draft_job_path : concat(\"/sd/\", screen.draft_job_path)"}},{"kind":"set_state","scope":"screen","key":"path_connection","value":{"expr":"concat(text(machine.session_id ?? -1), \":\", text(machine.connection_epoch ?? 0))"}}]}

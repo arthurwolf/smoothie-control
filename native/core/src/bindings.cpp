@@ -8,7 +8,7 @@ struct Token {enum class Kind{number,string,name,symbol,end};Kind kind=Kind::end
 int precedence(const std::string& op){if(op=="??")return 1;if(op=="||")return 2;if(op=="&&")return 3;if(op=="=="||op=="!=")return 4;if(op=="<"||op=="<="||op==">"||op==">=")return 5;if(op=="+"||op=="-")return 6;if(op=="*"||op=="/"||op=="%")return 7;return -1;}
 bool in_list(const std::string& n,std::initializer_list<const char*> names){for(auto x:names)if(n==x)return true;return false;}
 bool root_allowed(BindingScope scope,const std::string& n){if(in_list(n,{"screen","session","parameters","page","machine","settings","network","live","capabilities","time"}))return true;if(scope==BindingScope::draw)return in_list(n,{"theme","pointer","component"});if(scope==BindingScope::event)return n=="pointer";return false;}
-bool ident_allowed(BindingScope scope,const std::string& n){if(scope==BindingScope::draw)return in_list(n,{"w","h","i","j","k","n"});if(scope==BindingScope::event)return in_list(n,{"w","h","delta"});return false;}
+bool ident_allowed(BindingScope scope,const std::string& n){if(scope==BindingScope::draw)return in_list(n,{"w","h","canvas_width","canvas_height","i","j","k","n"});if(scope==BindingScope::event)return in_list(n,{"w","h","delta"});return false;}
 class Parser {
  const Limits& limits_;BindingScope scope_;std::vector<Token> tokens_;std::size_t cursor_=0;std::optional<ScError> error_;
  const Token& peek()const{return tokens_[std::min(cursor_,tokens_.size()-1)];}
@@ -53,6 +53,25 @@ const JsonValue* step(const JsonValue* value,const std::string& part){
  if(auto o=object(*value))return field(*o,part);
  return nullptr;}
 const JsonValue* flat_lookup(const Object& root,const std::vector<std::string>& path){for(std::size_t n=path.size();n>=2;n--){std::string key;for(std::size_t i=1;i<n;i++){if(i>1)key+='.';key+=path[i];}auto it=root.find(key);if(it==root.end())continue;const JsonValue* value=&it->second;for(std::size_t i=n;i<path.size();i++){value=step(value,path[i]);if(!value)return nullptr;}return value;}return nullptr;}
+// Canvas tuples use at(list, i * stride + field). For small integral
+// operands the arithmetic is exact. Preserve the five nested visits in
+// the budget and let the normal interpreter diagnose every other case.
+const JsonValue* tuple_element(const BindingExpression& index,const Array& values,const EvalContext& context){
+ using K=BindingExpression::Kind;
+ if(!context.locals||index.kind!=K::binary||index.operation!="+"||!index.left||!index.right||
+    index.right->kind!=K::literal)return nullptr;
+ const auto& mul=*index.left;
+ if(mul.kind!=K::binary||mul.operation!="*"||!mul.left||!mul.right||
+    mul.left->kind!=K::ident||mul.right->kind!=K::literal)return nullptr;
+ const auto stride=std::get_if<double>(&mul.right->value.data);
+ const auto offset=std::get_if<double>(&index.right->value.data);
+ const auto found=context.locals->find(mul.left->operation);
+ const auto small=[](double n){return n>=0&&n<=65535&&n==std::floor(n);};
+ if(!stride||!offset||found==context.locals->end()||
+    !small(*stride)||!small(*offset)||!small(found->second))return nullptr;
+ const double pos=found->second*(*stride)+*offset;
+ return pos<values.size()?&values[std::size_t(pos)]:nullptr;
+}
 class Evaluator {
  const BindingSnapshot& snapshot_;const Limits& limits_;const EvalContext& context_;std::size_t work_=0;
  const JsonValue* theme_value(){if(!context_.theme)return nullptr;if(!context_.theme_cache)context_.theme_cache=std::make_shared<JsonValue>(theme_json(*context_.theme));return context_.theme_cache.get();}
@@ -61,7 +80,34 @@ public:
  BoundValue visit(const BindingExpression& e,std::size_t depth){if(++work_>limits_.max_binding_operations||depth>limits_.max_binding_depth)return unknown("Binding evaluation budget exceeded","limit_exceeded");if(e.kind==BindingExpression::Kind::literal)return known(e.value);
  if(e.kind==BindingExpression::Kind::ident){if(context_.locals){auto i=context_.locals->find(e.operation);if(i!=context_.locals->end())return known(JsonValue(i->second));}return unknown("Identifier "+e.operation+" has no value here");}
  if(e.kind==BindingExpression::Kind::ternary){if(!e.left||!e.right||!e.third)return unknown("Malformed expression");auto c=visit(*e.left,depth+1);if(!c.known)return c;auto flag=std::get_if<bool>(&c.value.data);if(!flag)return unknown("Conditional needs a boolean condition");return visit(*(*flag?e.right:e.third),depth+1);}
- if(e.kind==BindingExpression::Kind::call){std::vector<JsonValue> args;for(const auto& a:e.args){auto v=visit(*a,depth+1);if(!v.known)return v;args.push_back(std::move(v.value));}FunctionContext fc;fc.limits=&limits_;fc.theme=context_.theme;auto r=call_function(e.operation,args,fc);return r.ok?known(std::move(r.value)):unknown(r.message,r.code);}
+ if(e.kind==BindingExpression::Kind::call){
+  // Repeated canvas coordinates read the same immutable list hundreds
+  // of times. Borrow it for the duration of this call. The selected
+  // element still has value semantics, including nested objects.
+  if(((e.operation=="at"&&e.args.size()==2)||(e.operation=="len"&&e.args.size()==1))&&
+     e.args[0]&&e.args[0]->kind==BindingExpression::Kind::lookup){
+   const auto& path=e.args[0]->path;
+   if(path.size()>=2&&(path[0]=="screen"||path[0]=="session")){
+    const auto* source=flat_lookup(path[0]=="screen"?snapshot_.screen:snapshot_.session,path);
+    if(source&&array(*source)){
+     if(++work_>limits_.max_binding_operations||depth+1>limits_.max_binding_depth)
+      return unknown("Binding evaluation budget exceeded","limit_exceeded");
+     if(e.operation=="len")return known(JsonValue(double(array(*source)->size())));
+     if(depth+3<=limits_.max_binding_depth&&limits_.max_binding_operations-work_>=5){
+      if(const auto* item=tuple_element(*e.args[1],*array(*source),context_)){
+       work_+=5;
+       return known(*item);
+      }
+     }
+     auto index=visit(*e.args[1],depth+1);
+     if(!index.known)return index;
+     FunctionContext fc;fc.limits=&limits_;fc.theme=context_.theme;
+     auto r=binding_at(*source,index.value,fc);
+     return r.ok?known(std::move(r.value)):unknown(r.message,r.code);
+    }
+   }
+  }
+  std::vector<JsonValue> args;for(const auto& a:e.args){auto v=visit(*a,depth+1);if(!v.known)return v;args.push_back(std::move(v.value));}FunctionContext fc;fc.limits=&limits_;fc.theme=context_.theme;auto r=call_function(e.operation,args,fc);return r.ok?known(std::move(r.value)):unknown(r.message,r.code);}
  if(e.kind==BindingExpression::Kind::lookup){auto missing=[&e]{std::string joined;for(const auto& part:e.path){if(!joined.empty())joined+='.';joined+=part;}return "Missing "+joined;};if(e.path.size()<2)return unknown(missing());const std::string& root=e.path[0];
   if(root=="page"){
    // `title_bind` / `icon_bind` make page.title / page.icon live expressions (they cannot read `page`, checked when the screen is decoded).

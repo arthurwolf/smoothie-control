@@ -21,22 +21,12 @@ root:
     background: "background"
   children:
     -
-      kind: "text"
+      kind: heading
       id: "shared_title"
-      text: "Panel · Screen storage"
-      short_text: "Storage"
-      text_align: "center"
-      a11y:
-        label: "Panel settings · Screen storage"
-      max_lines: 1
-      overflow: "ellipsis"
-      layout:
-        height: 44
-        shrink: 0
-      style:
-        background: "transparent"
-        foreground: "foreground"
-        text_role: "section"
+      text: Screen files
+      align: center
+      level: h2
+      layout: {height: 44, shrink: 0}
     -
       kind: "container"
       id: "shared_storage"
@@ -46,23 +36,39 @@ root:
         overflow: "scroll"
         gap: 8
       children:
+        - kind: "button"
+          id: "pi_data_storage"
+          text: "Data storage"
+          visible_when: "capabilities.target_pi ?? false"
+          layout: {height: 44, shrink: 0}
+          style: {background: "raised", foreground: "foreground", text_role: "button"}
+          events: {activate: [{kind: "navigate", target: "shared/device-v1/responsive/pi-data-storage.yaml", mode: "push"}]}
         -
-          kind: "text"
+          kind: "alert"
           id: "shared_storage_unavailable"
-          wrap: "word"
+          size: "small"
+          tone: "neutral"
           text: "Screen recheck is unavailable on this device."
-          visible_when: "!(settings.storage_recheck_available ?? false)"
+          bindings:
+            visible: '!(capabilities.target_pi ?? false) && !(settings.storage_recheck_available ?? false)'
+          layout: {shrink: 0}
+        - kind: label
+          id: pi_screen_check_pending
+          text: Checking screen files…
+          visible_when: '(capabilities.target_pi ?? false) && (live.screen_check_busy ?? false) && (live.screen_check_status ?? "") == ""'
+          layout: {shrink: 0}
+        - kind: text
+          id: pi_screen_check_status
+          wrap: word
+          visible_when: '(capabilities.target_pi ?? false) && (live.screen_check_status ?? "") != ""'
+          bindings: {text: 'live.screen_check_status ?? ""'}
           layout:
-            height: "auto"
             shrink: 0
-          style:
-            foreground: "muted"
-            text_role: "caption"
         -
           kind: "button"
           id: "shared_storage_recheck"
           text: "Recheck all screens"
-          enabled_when: "settings.storage_recheck_available ?? false"
+          enabled_when: '(capabilities.target_pi ?? false) ? (!(live.screen_check_busy ?? false) && !(live.pi_pack.busy ?? false)) : (settings.storage_recheck_available ?? false)'
           layout:
             height: 44
             shrink: 0
@@ -80,6 +86,56 @@ root:
                 value: true
           extensions:
             smoothie:font-size: 18
+        - kind: divider
+          id: pi_pack_separator
+          size: small
+          visible_when: 'capabilities.target_pi ?? false'
+          layout: {shrink: 0}
+        - kind: button
+          id: pi_pack_review
+          text: "Review incoming interface"
+          visible_when: '(capabilities.target_pi ?? false) && !(live.pi_pack.ready ?? false)'
+          enabled_when: '!(live.pi_pack.busy ?? false) && !(live.screen_check_busy ?? false)'
+          layout: {min_height: 44, shrink: 0}
+          events: {activate: [{kind: set_setting, key: pi_pack.review, value: true}]}
+        - kind: text
+          id: pi_pack_status
+          wrap: word
+          visible_when: >-
+            (capabilities.target_pi ?? false) &&
+            ((live.pi_pack.ready ?? false) ? ((live.pi_pack.id ?? "") != "" && (live.pi_pack.version ?? "") != "" && (live.pi_pack.files ?? 0) > 0 && (live.pi_pack.bytes ?? 0) > 0 && (live.pi_pack.digest ?? "") != "") : (live.pi_pack.message ?? "") != "")
+          bindings:
+            text: >-
+              (live.pi_pack.ready ?? false) ?
+              concat(live.pi_pack.id, " ", live.pi_pack.version, " · ", live.pi_pack.files,
+              " files · ", live.pi_pack.bytes, " bytes · SHA-256 ", live.pi_pack.digest)
+              : (live.pi_pack.message ?? "")
+          layout: {shrink: 0}
+        - kind: alert
+          id: pi_pack_incomplete
+          size: small
+          tone: warning
+          closable: false
+          text: "Incomplete interface details. Cancel and review again."
+          visible_when: >-
+            (capabilities.target_pi ?? false) && (live.pi_pack.ready ?? false) &&
+            !((live.pi_pack.id ?? "") != "" && (live.pi_pack.version ?? "") != "" && (live.pi_pack.files ?? 0) > 0 && (live.pi_pack.bytes ?? 0) > 0 && (live.pi_pack.digest ?? "") != "")
+          layout: {shrink: 0}
+        - kind: button
+          id: pi_pack_cancel
+          text: Cancel
+          visible_when: '(capabilities.target_pi ?? false) && (live.pi_pack.ready ?? false)'
+          layout: {min_height: 44, shrink: 0}
+          events: {activate: [{kind: set_setting, key: pi_pack.cancel, value: true}]}
+        - kind: button
+          id: pi_pack_install
+          text: Install interface
+          visible_when: >-
+            (capabilities.target_pi ?? false) && (live.pi_pack.ready ?? false) &&
+            (live.pi_pack.id ?? "") != "" && (live.pi_pack.version ?? "") != "" && (live.pi_pack.files ?? 0) > 0 && (live.pi_pack.bytes ?? 0) > 0 && (live.pi_pack.digest ?? "") != ""
+          enabled_when: '!(live.pi_pack.busy ?? false) && !(live.screen_check_busy ?? false)'
+          layout: {min_height: 44, shrink: 0}
+          events: {activate: [{kind: set_setting, key: pi_pack.install, value: true}]}
     -
       kind: "container"
       id: "shared_footer"
@@ -150,21 +206,12 @@ variants:
         background: "background"
       children:
         -
-          kind: "text"
+          kind: heading
           id: "shared_title"
-          text: "Storage"
-          text_align: "center"
-          a11y:
-            label: "Panel settings · Screen storage"
-          max_lines: 1
-          overflow: "ellipsis"
-          layout:
-            height: 28
-            shrink: 0
-          style:
-            background: "transparent"
-            foreground: "foreground"
-            text_role: "tiny_title"
+          text: Screen files
+          align: center
+          level: h3
+          layout: {height: 28, shrink: 0}
         -
           kind: "container"
           id: "shared_storage"
@@ -174,23 +221,39 @@ variants:
             overflow: "scroll"
             gap: 8
           children:
+            - kind: "button"
+              id: "pi_data_storage"
+              text: "Data storage"
+              visible_when: "capabilities.target_pi ?? false"
+              layout: {height: 44, shrink: 0}
+              style: {background: "raised", foreground: "foreground", text_role: "button"}
+              events: {activate: [{kind: "navigate", target: "shared/device-v1/responsive/pi-data-storage.yaml", mode: "push"}]}
             -
-              kind: "text"
+              kind: "alert"
               id: "shared_storage_unavailable"
-              wrap: "word"
+              size: "small"
+              tone: "neutral"
               text: "Screen recheck is unavailable on this device."
-              visible_when: "!(settings.storage_recheck_available ?? false)"
+              bindings:
+                visible: '!(capabilities.target_pi ?? false) && !(settings.storage_recheck_available ?? false)'
+              layout: {shrink: 0}
+            - kind: label
+              id: pi_screen_check_pending
+              text: Checking screen files…
+              visible_when: '(capabilities.target_pi ?? false) && (live.screen_check_busy ?? false) && (live.screen_check_status ?? "") == ""'
+              layout: {shrink: 0}
+            - kind: text
+              id: pi_screen_check_status
+              wrap: word
+              visible_when: '(capabilities.target_pi ?? false) && (live.screen_check_status ?? "") != ""'
+              bindings: {text: 'live.screen_check_status ?? ""'}
               layout:
-                height: "auto"
                 shrink: 0
-              style:
-                foreground: "muted"
-                text_role: "caption"
             -
               kind: "button"
               id: "shared_storage_recheck"
               text: "Recheck all screens"
-              enabled_when: "settings.storage_recheck_available ?? false"
+              enabled_when: '(capabilities.target_pi ?? false) ? (!(live.screen_check_busy ?? false) && !(live.pi_pack.busy ?? false)) : (settings.storage_recheck_available ?? false)'
               layout:
                 height: 44
                 shrink: 0
@@ -206,6 +269,56 @@ variants:
                     kind: "set_setting"
                     key: "storage.recheck"
                     value: true
+            - kind: divider
+              id: pi_pack_separator
+              size: small
+              visible_when: 'capabilities.target_pi ?? false'
+              layout: {shrink: 0}
+            - kind: button
+              id: pi_pack_review
+              text: "Review incoming interface"
+              visible_when: '(capabilities.target_pi ?? false) && !(live.pi_pack.ready ?? false)'
+              enabled_when: '!(live.pi_pack.busy ?? false) && !(live.screen_check_busy ?? false)'
+              layout: {min_height: 44, shrink: 0}
+              events: {activate: [{kind: set_setting, key: pi_pack.review, value: true}]}
+            - kind: text
+              id: pi_pack_status
+              wrap: word
+              visible_when: >-
+                (capabilities.target_pi ?? false) &&
+                ((live.pi_pack.ready ?? false) ? ((live.pi_pack.id ?? "") != "" && (live.pi_pack.version ?? "") != "" && (live.pi_pack.files ?? 0) > 0 && (live.pi_pack.bytes ?? 0) > 0 && (live.pi_pack.digest ?? "") != "") : (live.pi_pack.message ?? "") != "")
+              bindings:
+                text: >-
+                  (live.pi_pack.ready ?? false) ?
+                  concat(live.pi_pack.id, " ", live.pi_pack.version, " · ", live.pi_pack.files,
+                  " files · ", live.pi_pack.bytes, " bytes · SHA-256 ", live.pi_pack.digest)
+                  : (live.pi_pack.message ?? "")
+              layout: {shrink: 0}
+            - kind: alert
+              id: pi_pack_incomplete
+              size: small
+              tone: warning
+              closable: false
+              text: "Incomplete interface details. Cancel and review again."
+              visible_when: >-
+                (capabilities.target_pi ?? false) && (live.pi_pack.ready ?? false) &&
+                !((live.pi_pack.id ?? "") != "" && (live.pi_pack.version ?? "") != "" && (live.pi_pack.files ?? 0) > 0 && (live.pi_pack.bytes ?? 0) > 0 && (live.pi_pack.digest ?? "") != "")
+              layout: {shrink: 0}
+            - kind: button
+              id: pi_pack_cancel
+              text: Cancel
+              visible_when: '(capabilities.target_pi ?? false) && (live.pi_pack.ready ?? false)'
+              layout: {min_height: 44, shrink: 0}
+              events: {activate: [{kind: set_setting, key: pi_pack.cancel, value: true}]}
+            - kind: button
+              id: pi_pack_install
+              text: Install interface
+              visible_when: >-
+                (capabilities.target_pi ?? false) && (live.pi_pack.ready ?? false) &&
+                (live.pi_pack.id ?? "") != "" && (live.pi_pack.version ?? "") != "" && (live.pi_pack.files ?? 0) > 0 && (live.pi_pack.bytes ?? 0) > 0 && (live.pi_pack.digest ?? "") != ""
+              enabled_when: '!(live.pi_pack.busy ?? false) && !(live.screen_check_busy ?? false)'
+              layout: {min_height: 44, shrink: 0}
+              events: {activate: [{kind: set_setting, key: pi_pack.install, value: true}]}
         -
           kind: "container"
           id: "shared_footer"
@@ -275,21 +388,12 @@ variants:
         background: "background"
       children:
         -
-          kind: "text"
+          kind: heading
           id: "shared_title"
-          text: "Storage"
-          text_align: "center"
-          a11y:
-            label: "Panel settings · Screen storage"
-          max_lines: 1
-          overflow: "ellipsis"
-          layout:
-            height: 28
-            shrink: 0
-          style:
-            background: "transparent"
-            foreground: "foreground"
-            text_role: "tiny_title"
+          text: Screen files
+          align: center
+          level: h3
+          layout: {height: 28, shrink: 0}
         -
           kind: "container"
           id: "shared_storage"
@@ -299,23 +403,39 @@ variants:
             overflow: "scroll"
             gap: 8
           children:
+            - kind: "button"
+              id: "pi_data_storage"
+              text: "Data storage"
+              visible_when: "capabilities.target_pi ?? false"
+              layout: {height: 44, shrink: 0}
+              style: {background: "raised", foreground: "foreground", text_role: "button"}
+              events: {activate: [{kind: "navigate", target: "shared/device-v1/responsive/pi-data-storage.yaml", mode: "push"}]}
             -
-              kind: "text"
+              kind: "alert"
               id: "shared_storage_unavailable"
-              wrap: "word"
+              size: "small"
+              tone: "neutral"
               text: "Screen recheck is unavailable on this device."
-              visible_when: "!(settings.storage_recheck_available ?? false)"
+              bindings:
+                visible: '!(capabilities.target_pi ?? false) && !(settings.storage_recheck_available ?? false)'
+              layout: {shrink: 0}
+            - kind: label
+              id: pi_screen_check_pending
+              text: Checking screen files…
+              visible_when: '(capabilities.target_pi ?? false) && (live.screen_check_busy ?? false) && (live.screen_check_status ?? "") == ""'
+              layout: {shrink: 0}
+            - kind: text
+              id: pi_screen_check_status
+              wrap: word
+              visible_when: '(capabilities.target_pi ?? false) && (live.screen_check_status ?? "") != ""'
+              bindings: {text: 'live.screen_check_status ?? ""'}
               layout:
-                height: "auto"
                 shrink: 0
-              style:
-                foreground: "muted"
-                text_role: "caption"
             -
               kind: "button"
               id: "shared_storage_recheck"
               text: "Recheck all screens"
-              enabled_when: "settings.storage_recheck_available ?? false"
+              enabled_when: '(capabilities.target_pi ?? false) ? (!(live.screen_check_busy ?? false) && !(live.pi_pack.busy ?? false)) : (settings.storage_recheck_available ?? false)'
               layout:
                 height: 44
                 shrink: 0
@@ -331,6 +451,56 @@ variants:
                     kind: "set_setting"
                     key: "storage.recheck"
                     value: true
+            - kind: divider
+              id: pi_pack_separator
+              size: small
+              visible_when: 'capabilities.target_pi ?? false'
+              layout: {shrink: 0}
+            - kind: button
+              id: pi_pack_review
+              text: "Review incoming interface"
+              visible_when: '(capabilities.target_pi ?? false) && !(live.pi_pack.ready ?? false)'
+              enabled_when: '!(live.pi_pack.busy ?? false) && !(live.screen_check_busy ?? false)'
+              layout: {min_height: 44, shrink: 0}
+              events: {activate: [{kind: set_setting, key: pi_pack.review, value: true}]}
+            - kind: text
+              id: pi_pack_status
+              wrap: word
+              visible_when: >-
+                (capabilities.target_pi ?? false) &&
+                ((live.pi_pack.ready ?? false) ? ((live.pi_pack.id ?? "") != "" && (live.pi_pack.version ?? "") != "" && (live.pi_pack.files ?? 0) > 0 && (live.pi_pack.bytes ?? 0) > 0 && (live.pi_pack.digest ?? "") != "") : (live.pi_pack.message ?? "") != "")
+              bindings:
+                text: >-
+                  (live.pi_pack.ready ?? false) ?
+                  concat(live.pi_pack.id, " ", live.pi_pack.version, " · ", live.pi_pack.files,
+                  " files · ", live.pi_pack.bytes, " bytes · SHA-256 ", live.pi_pack.digest)
+                  : (live.pi_pack.message ?? "")
+              layout: {shrink: 0}
+            - kind: alert
+              id: pi_pack_incomplete
+              size: small
+              tone: warning
+              closable: false
+              text: "Incomplete interface details. Cancel and review again."
+              visible_when: >-
+                (capabilities.target_pi ?? false) && (live.pi_pack.ready ?? false) &&
+                !((live.pi_pack.id ?? "") != "" && (live.pi_pack.version ?? "") != "" && (live.pi_pack.files ?? 0) > 0 && (live.pi_pack.bytes ?? 0) > 0 && (live.pi_pack.digest ?? "") != "")
+              layout: {shrink: 0}
+            - kind: button
+              id: pi_pack_cancel
+              text: Cancel
+              visible_when: '(capabilities.target_pi ?? false) && (live.pi_pack.ready ?? false)'
+              layout: {min_height: 44, shrink: 0}
+              events: {activate: [{kind: set_setting, key: pi_pack.cancel, value: true}]}
+            - kind: button
+              id: pi_pack_install
+              text: Install interface
+              visible_when: >-
+                (capabilities.target_pi ?? false) && (live.pi_pack.ready ?? false) &&
+                (live.pi_pack.id ?? "") != "" && (live.pi_pack.version ?? "") != "" && (live.pi_pack.files ?? 0) > 0 && (live.pi_pack.bytes ?? 0) > 0 && (live.pi_pack.digest ?? "") != ""
+              enabled_when: '!(live.pi_pack.busy ?? false) && !(live.screen_check_busy ?? false)'
+              layout: {min_height: 44, shrink: 0}
+              events: {activate: [{kind: set_setting, key: pi_pack.install, value: true}]}
         -
           kind: "container"
           id: "shared_footer"
@@ -401,21 +571,12 @@ variants:
         background: "background"
       children:
         -
-          kind: "text"
+          kind: heading
           id: "shared_title"
-          text: "Storage"
-          text_align: "center"
-          a11y:
-            label: "Panel settings · Screen storage"
-          max_lines: 1
-          overflow: "ellipsis"
-          layout:
-            height: 28
-            shrink: 0
-          style:
-            background: "transparent"
-            foreground: "foreground"
-            text_role: "tiny_title"
+          text: Screen files
+          align: center
+          level: h3
+          layout: {height: 28, shrink: 0}
         -
           kind: "container"
           id: "shared_storage"
@@ -425,23 +586,39 @@ variants:
             overflow: "scroll"
             gap: 8
           children:
+            - kind: "button"
+              id: "pi_data_storage"
+              text: "Data storage"
+              visible_when: "capabilities.target_pi ?? false"
+              layout: {height: 44, shrink: 0}
+              style: {background: "raised", foreground: "foreground", text_role: "button"}
+              events: {activate: [{kind: "navigate", target: "shared/device-v1/responsive/pi-data-storage.yaml", mode: "push"}]}
             -
-              kind: "text"
+              kind: "alert"
               id: "shared_storage_unavailable"
-              wrap: "word"
+              size: "small"
+              tone: "neutral"
               text: "Screen recheck is unavailable on this device."
-              visible_when: "!(settings.storage_recheck_available ?? false)"
+              bindings:
+                visible: '!(capabilities.target_pi ?? false) && !(settings.storage_recheck_available ?? false)'
+              layout: {shrink: 0}
+            - kind: label
+              id: pi_screen_check_pending
+              text: Checking screen files…
+              visible_when: '(capabilities.target_pi ?? false) && (live.screen_check_busy ?? false) && (live.screen_check_status ?? "") == ""'
+              layout: {shrink: 0}
+            - kind: text
+              id: pi_screen_check_status
+              wrap: word
+              visible_when: '(capabilities.target_pi ?? false) && (live.screen_check_status ?? "") != ""'
+              bindings: {text: 'live.screen_check_status ?? ""'}
               layout:
-                height: "auto"
                 shrink: 0
-              style:
-                foreground: "muted"
-                text_role: "caption"
             -
               kind: "button"
               id: "shared_storage_recheck"
               text: "Recheck all screens"
-              enabled_when: "settings.storage_recheck_available ?? false"
+              enabled_when: '(capabilities.target_pi ?? false) ? (!(live.screen_check_busy ?? false) && !(live.pi_pack.busy ?? false)) : (settings.storage_recheck_available ?? false)'
               layout:
                 height: 44
                 shrink: 0
@@ -457,6 +634,56 @@ variants:
                     kind: "set_setting"
                     key: "storage.recheck"
                     value: true
+            - kind: divider
+              id: pi_pack_separator
+              size: small
+              visible_when: 'capabilities.target_pi ?? false'
+              layout: {shrink: 0}
+            - kind: button
+              id: pi_pack_review
+              text: "Review incoming interface"
+              visible_when: '(capabilities.target_pi ?? false) && !(live.pi_pack.ready ?? false)'
+              enabled_when: '!(live.pi_pack.busy ?? false) && !(live.screen_check_busy ?? false)'
+              layout: {min_height: 44, shrink: 0}
+              events: {activate: [{kind: set_setting, key: pi_pack.review, value: true}]}
+            - kind: text
+              id: pi_pack_status
+              wrap: word
+              visible_when: >-
+                (capabilities.target_pi ?? false) &&
+                ((live.pi_pack.ready ?? false) ? ((live.pi_pack.id ?? "") != "" && (live.pi_pack.version ?? "") != "" && (live.pi_pack.files ?? 0) > 0 && (live.pi_pack.bytes ?? 0) > 0 && (live.pi_pack.digest ?? "") != "") : (live.pi_pack.message ?? "") != "")
+              bindings:
+                text: >-
+                  (live.pi_pack.ready ?? false) ?
+                  concat(live.pi_pack.id, " ", live.pi_pack.version, " · ", live.pi_pack.files,
+                  " files · ", live.pi_pack.bytes, " bytes · SHA-256 ", live.pi_pack.digest)
+                  : (live.pi_pack.message ?? "")
+              layout: {shrink: 0}
+            - kind: alert
+              id: pi_pack_incomplete
+              size: small
+              tone: warning
+              closable: false
+              text: "Incomplete interface details. Cancel and review again."
+              visible_when: >-
+                (capabilities.target_pi ?? false) && (live.pi_pack.ready ?? false) &&
+                !((live.pi_pack.id ?? "") != "" && (live.pi_pack.version ?? "") != "" && (live.pi_pack.files ?? 0) > 0 && (live.pi_pack.bytes ?? 0) > 0 && (live.pi_pack.digest ?? "") != "")
+              layout: {shrink: 0}
+            - kind: button
+              id: pi_pack_cancel
+              text: Cancel
+              visible_when: '(capabilities.target_pi ?? false) && (live.pi_pack.ready ?? false)'
+              layout: {min_height: 44, shrink: 0}
+              events: {activate: [{kind: set_setting, key: pi_pack.cancel, value: true}]}
+            - kind: button
+              id: pi_pack_install
+              text: Install interface
+              visible_when: >-
+                (capabilities.target_pi ?? false) && (live.pi_pack.ready ?? false) &&
+                (live.pi_pack.id ?? "") != "" && (live.pi_pack.version ?? "") != "" && (live.pi_pack.files ?? 0) > 0 && (live.pi_pack.bytes ?? 0) > 0 && (live.pi_pack.digest ?? "") != ""
+              enabled_when: '!(live.pi_pack.busy ?? false) && !(live.screen_check_busy ?? false)'
+              layout: {min_height: 44, shrink: 0}
+              events: {activate: [{kind: set_setting, key: pi_pack.install, value: true}]}
         -
           kind: "container"
           id: "shared_footer"
@@ -532,21 +759,12 @@ variants:
           id: "shared_main"
           children:
             -
-              kind: "text"
+              kind: heading
               id: "shared_title"
-              text: "Storage"
-              text_align: "center"
-              a11y:
-                label: "Panel settings · Screen storage"
-              max_lines: 1
-              overflow: "ellipsis"
-              layout:
-                height: 20
-                shrink: 0
-              style:
-                background: "transparent"
-                foreground: "foreground"
-                text_role: "tiny_title"
+              text: Screen files
+              align: center
+              level: h3
+              layout: {height: 20, shrink: 0}
             -
               kind: "container"
               id: "shared_storage"
@@ -556,23 +774,39 @@ variants:
                 overflow: "scroll"
                 gap: 8
               children:
+                - kind: "button"
+                  id: "pi_data_storage"
+                  text: "Data storage"
+                  visible_when: "capabilities.target_pi ?? false"
+                  layout: {height: 44, shrink: 0}
+                  style: {background: "raised", foreground: "foreground", text_role: "button"}
+                  events: {activate: [{kind: "navigate", target: "shared/device-v1/responsive/pi-data-storage.yaml", mode: "push"}]}
                 -
-                  kind: "text"
+                  kind: "alert"
                   id: "shared_storage_unavailable"
-                  wrap: "word"
+                  size: "small"
+                  tone: "neutral"
                   text: "Screen recheck is unavailable on this device."
-                  visible_when: "!(settings.storage_recheck_available ?? false)"
+                  bindings:
+                    visible: '!(capabilities.target_pi ?? false) && !(settings.storage_recheck_available ?? false)'
+                  layout: {shrink: 0}
+                - kind: label
+                  id: pi_screen_check_pending
+                  text: Checking screen files…
+                  visible_when: '(capabilities.target_pi ?? false) && (live.screen_check_busy ?? false) && (live.screen_check_status ?? "") == ""'
+                  layout: {shrink: 0}
+                - kind: text
+                  id: pi_screen_check_status
+                  wrap: word
+                  visible_when: '(capabilities.target_pi ?? false) && (live.screen_check_status ?? "") != ""'
+                  bindings: {text: 'live.screen_check_status ?? ""'}
                   layout:
-                    height: "auto"
                     shrink: 0
-                  style:
-                    foreground: "muted"
-                    text_role: "caption"
                 -
                   kind: "button"
                   id: "shared_storage_recheck"
                   text: "Recheck all screens"
-                  enabled_when: "settings.storage_recheck_available ?? false"
+                  enabled_when: '(capabilities.target_pi ?? false) ? (!(live.screen_check_busy ?? false) && !(live.pi_pack.busy ?? false)) : (settings.storage_recheck_available ?? false)'
                   layout:
                     height: 44
                     shrink: 0
@@ -588,6 +822,56 @@ variants:
                         kind: "set_setting"
                         key: "storage.recheck"
                         value: true
+                - kind: divider
+                  id: pi_pack_separator
+                  size: small
+                  visible_when: 'capabilities.target_pi ?? false'
+                  layout: {shrink: 0}
+                - kind: button
+                  id: pi_pack_review
+                  text: "Review incoming interface"
+                  visible_when: '(capabilities.target_pi ?? false) && !(live.pi_pack.ready ?? false)'
+                  enabled_when: '!(live.pi_pack.busy ?? false) && !(live.screen_check_busy ?? false)'
+                  layout: {min_height: 44, shrink: 0}
+                  events: {activate: [{kind: set_setting, key: pi_pack.review, value: true}]}
+                - kind: text
+                  id: pi_pack_status
+                  wrap: word
+                  visible_when: >-
+                    (capabilities.target_pi ?? false) &&
+                    ((live.pi_pack.ready ?? false) ? ((live.pi_pack.id ?? "") != "" && (live.pi_pack.version ?? "") != "" && (live.pi_pack.files ?? 0) > 0 && (live.pi_pack.bytes ?? 0) > 0 && (live.pi_pack.digest ?? "") != "") : (live.pi_pack.message ?? "") != "")
+                  bindings:
+                    text: >-
+                      (live.pi_pack.ready ?? false) ?
+                      concat(live.pi_pack.id, " ", live.pi_pack.version, " · ", live.pi_pack.files,
+                      " files · ", live.pi_pack.bytes, " bytes · SHA-256 ", live.pi_pack.digest)
+                      : (live.pi_pack.message ?? "")
+                  layout: {shrink: 0}
+                - kind: alert
+                  id: pi_pack_incomplete
+                  size: small
+                  tone: warning
+                  closable: false
+                  text: "Incomplete interface details. Cancel and review again."
+                  visible_when: >-
+                    (capabilities.target_pi ?? false) && (live.pi_pack.ready ?? false) &&
+                    !((live.pi_pack.id ?? "") != "" && (live.pi_pack.version ?? "") != "" && (live.pi_pack.files ?? 0) > 0 && (live.pi_pack.bytes ?? 0) > 0 && (live.pi_pack.digest ?? "") != "")
+                  layout: {shrink: 0}
+                - kind: button
+                  id: pi_pack_cancel
+                  text: Cancel
+                  visible_when: '(capabilities.target_pi ?? false) && (live.pi_pack.ready ?? false)'
+                  layout: {min_height: 44, shrink: 0}
+                  events: {activate: [{kind: set_setting, key: pi_pack.cancel, value: true}]}
+                - kind: button
+                  id: pi_pack_install
+                  text: Install interface
+                  visible_when: >-
+                    (capabilities.target_pi ?? false) && (live.pi_pack.ready ?? false) &&
+                    (live.pi_pack.id ?? "") != "" && (live.pi_pack.version ?? "") != "" && (live.pi_pack.files ?? 0) > 0 && (live.pi_pack.bytes ?? 0) > 0 && (live.pi_pack.digest ?? "") != ""
+                  enabled_when: '!(live.pi_pack.busy ?? false) && !(live.screen_check_busy ?? false)'
+                  layout: {min_height: 44, shrink: 0}
+                  events: {activate: [{kind: set_setting, key: pi_pack.install, value: true}]}
           layout:
             direction: "column"
             grow: 1

@@ -222,3 +222,8 @@ export function resolve_color(theme: ThemeTokens, text: string): string {
 export function part_style(origin: ComponentOrigin, theme: ThemeTokens): Pick<ThemePartStyle, "background" | "foreground" | "border_color" | "text_role" | "opacity"> {
     return required("part_style", invoke_engine<Result<Pick<ThemePartStyle, "background" | "foreground" | "border_color" | "text_role" | "opacity">>>("part_style", { theme, origin }));
 }
+
+/** Send a value snapshot to the panel editor. Calls never retain a live editor handle. */
+export function entry_operation<T>(args: Readonly<Record<string, string | boolean | number>>): T {
+    return required<T>('entry', invoke_engine<Result<T>>('entry', args));
+}

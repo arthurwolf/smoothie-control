@@ -1,0 +1,128 @@
+--- a/examples/interface-sets/universal-small/diagnostics.yaml
++++ b/examples/interface-sets/universal-small/diagnostics.yaml
+@@ -256,7 +256,7 @@
+               label: Network address
+               layout_mode: stacked
+               bindings:
+-                value: text(machine.network.ip ?? "No reading")
++                value: '((machine.network.ip ?? "") != "" ? text(machine.network.ip) : "No reading")'
+           layout:
+             gap: 3
+             padding:
+@@ -297,7 +297,7 @@
+               label: Voltage (V)
+               layout_mode: inline
+               bindings:
+-                value: '(machine.power.voltage.validity ?? "") == "known" && (machine.power.voltage.unit ?? "") == "volt" && (machine.power.voltage.value ?? null) != null ? concat(text(machine.power.voltage.value), " V") : (machine.power.voltage.validity ?? "") == "stale" ? ((machine.power.voltage.observed_at ?? 0) > 0 && (time.ms ?? 0) >= (machine.power.voltage.observed_at ?? 0) ? concat("Stale · ", text(floor((time.ms - (machine.power.voltage.observed_at ?? 0)) / 1000)), " s") : "Stale") : "No reading"'
++                value: '(machine.power.voltage.validity ?? "") == "known" && (machine.power.voltage.unit ?? "") == "volt" && (machine.power.voltage.value ?? null) != null && machine.power.voltage.value >= 0 && machine.power.voltage.value <= 1000 ? concat(text(machine.power.voltage.value), " V") : (machine.power.voltage.validity ?? "") == "stale" ? ((machine.power.voltage.observed_at ?? 0) > 0 && (time.ms ?? 0) >= (machine.power.voltage.observed_at ?? 0) ? concat("Stale · ", text(floor((time.ms - (machine.power.voltage.observed_at ?? 0)) / 1000)), " s") : "Stale") : "No reading"'
+           layout:
+             gap: 3
+             padding:
+@@ -698,7 +698,7 @@
+                     foreground: foreground
+                     background: transparent
+                   bindings:
+-                    text: text(machine.network.ip ?? "No reading")
++                    text: '((machine.network.ip ?? "") != "" ? text(machine.network.ip) : "No reading")'
+                   id: n19
+               layout:
+                 gap: 2
+@@ -767,7 +767,7 @@
+                     foreground: foreground
+                     background: transparent
+                   bindings:
+-                    text: '(machine.power.voltage.validity ?? "") == "known" && (machine.power.voltage.unit ?? "") == "volt" && (machine.power.voltage.value ?? null) != null ? concat(text(machine.power.voltage.value), " V") : (machine.power.voltage.validity ?? "") == "stale" ? ((machine.power.voltage.observed_at ?? 0) > 0 && (time.ms ?? 0) >= (machine.power.voltage.observed_at ?? 0) ? concat("Stale · ", text(floor((time.ms - (machine.power.voltage.observed_at ?? 0)) / 1000)), " s") : "Stale") : "No reading"'
++                    text: '(machine.power.voltage.validity ?? "") == "known" && (machine.power.voltage.unit ?? "") == "volt" && (machine.power.voltage.value ?? null) != null && machine.power.voltage.value >= 0 && machine.power.voltage.value <= 1000 ? concat(text(machine.power.voltage.value), " V") : (machine.power.voltage.validity ?? "") == "stale" ? ((machine.power.voltage.observed_at ?? 0) > 0 && (time.ms ?? 0) >= (machine.power.voltage.observed_at ?? 0) ? concat("Stale · ", text(floor((time.ms - (machine.power.voltage.observed_at ?? 0)) / 1000)), " s") : "Stale") : "No reading"'
+                   id: n25
+               layout:
+                 gap: 2
+@@ -1187,7 +1187,7 @@
+                     foreground: foreground
+                     background: transparent
+                   bindings:
+-                    text: text(machine.network.ip ?? "No reading")
++                    text: '((machine.network.ip ?? "") != "" ? text(machine.network.ip) : "No reading")'
+                   id: n18
+               layout:
+                 direction: row
+@@ -1272,7 +1272,7 @@
+                     foreground: foreground
+                     background: transparent
+                   bindings:
+-                    text: '(machine.power.voltage.validity ?? "") == "known" && (machine.power.voltage.unit ?? "") == "volt" && (machine.power.voltage.value ?? null) != null ? concat(text(machine.power.voltage.value), " V") : (machine.power.voltage.validity ?? "") == "stale" ? ((machine.power.voltage.observed_at ?? 0) > 0 && (time.ms ?? 0) >= (machine.power.voltage.observed_at ?? 0) ? concat("Stale · ", text(floor((time.ms - (machine.power.voltage.observed_at ?? 0)) / 1000)), " s") : "Stale") : "No reading"'
++                    text: '(machine.power.voltage.validity ?? "") == "known" && (machine.power.voltage.unit ?? "") == "volt" && (machine.power.voltage.value ?? null) != null && machine.power.voltage.value >= 0 && machine.power.voltage.value <= 1000 ? concat(text(machine.power.voltage.value), " V") : (machine.power.voltage.validity ?? "") == "stale" ? ((machine.power.voltage.observed_at ?? 0) > 0 && (time.ms ?? 0) >= (machine.power.voltage.observed_at ?? 0) ? concat("Stale · ", text(floor((time.ms - (machine.power.voltage.observed_at ?? 0)) / 1000)), " s") : "Stale") : "No reading"'
+                   id: n24
+               layout:
+                 direction: row
+@@ -1690,7 +1690,7 @@
+                     foreground: foreground
+                     background: transparent
+                   bindings:
+-                    text: text(machine.network.ip ?? "No reading")
++                    text: '((machine.network.ip ?? "") != "" ? text(machine.network.ip) : "No reading")'
+                   id: n19
+               layout:
+                 direction: row
+@@ -1775,7 +1775,7 @@
+                     foreground: foreground
+                     background: transparent
+                   bindings:
+-                    text: '(machine.power.voltage.validity ?? "") == "known" && (machine.power.voltage.unit ?? "") == "volt" && (machine.power.voltage.value ?? null) != null ? concat(text(machine.power.voltage.value), " V") : (machine.power.voltage.validity ?? "") == "stale" ? ((machine.power.voltage.observed_at ?? 0) > 0 && (time.ms ?? 0) >= (machine.power.voltage.observed_at ?? 0) ? concat("Stale · ", text(floor((time.ms - (machine.power.voltage.observed_at ?? 0)) / 1000)), " s") : "Stale") : "No reading"'
++                    text: '(machine.power.voltage.validity ?? "") == "known" && (machine.power.voltage.unit ?? "") == "volt" && (machine.power.voltage.value ?? null) != null && machine.power.voltage.value >= 0 && machine.power.voltage.value <= 1000 ? concat(text(machine.power.voltage.value), " V") : (machine.power.voltage.validity ?? "") == "stale" ? ((machine.power.voltage.observed_at ?? 0) > 0 && (time.ms ?? 0) >= (machine.power.voltage.observed_at ?? 0) ? concat("Stale · ", text(floor((time.ms - (machine.power.voltage.observed_at ?? 0)) / 1000)), " s") : "Stale") : "No reading"'
+                   id: n25
+               layout:
+                 direction: row
+@@ -2155,7 +2155,7 @@
+                     foreground: foreground
+                     background: transparent
+                   bindings:
+-                    text: text(machine.network.ip ?? "No reading")
++                    text: '((machine.network.ip ?? "") != "" ? text(machine.network.ip) : "No reading")'
+                   id: n19
+               layout:
+                 gap: 2
+@@ -2224,7 +2224,7 @@
+                     foreground: foreground
+                     background: transparent
+                   bindings:
+-                    text: '(machine.power.voltage.validity ?? "") == "known" && (machine.power.voltage.unit ?? "") == "volt" && (machine.power.voltage.value ?? null) != null ? concat(text(machine.power.voltage.value), " V") : (machine.power.voltage.validity ?? "") == "stale" ? ((machine.power.voltage.observed_at ?? 0) > 0 && (time.ms ?? 0) >= (machine.power.voltage.observed_at ?? 0) ? concat("Stale · ", text(floor((time.ms - (machine.power.voltage.observed_at ?? 0)) / 1000)), " s") : "Stale") : "No reading"'
++                    text: '(machine.power.voltage.validity ?? "") == "known" && (machine.power.voltage.unit ?? "") == "volt" && (machine.power.voltage.value ?? null) != null && machine.power.voltage.value >= 0 && machine.power.voltage.value <= 1000 ? concat(text(machine.power.voltage.value), " V") : (machine.power.voltage.validity ?? "") == "stale" ? ((machine.power.voltage.observed_at ?? 0) > 0 && (time.ms ?? 0) >= (machine.power.voltage.observed_at ?? 0) ? concat("Stale · ", text(floor((time.ms - (machine.power.voltage.observed_at ?? 0)) / 1000)), " s") : "Stale") : "No reading"'
+                   id: n25
+               layout:
+                 gap: 2
+@@ -2619,7 +2619,7 @@
+                   label: Network address
+                   layout_mode: stacked
+                   bindings:
+-                    value: text(machine.network.ip ?? "No reading")
++                    value: '((machine.network.ip ?? "") != "" ? text(machine.network.ip) : "No reading")'
+               layout:
+                 gap: 2
+                 padding: 5
+@@ -2652,7 +2652,7 @@
+                   label: Voltage (V)
+                   layout_mode: inline
+                   bindings:
+-                    value: '(machine.power.voltage.validity ?? "") == "known" && (machine.power.voltage.unit ?? "") == "volt" && (machine.power.voltage.value ?? null) != null ? concat(text(machine.power.voltage.value), " V") : (machine.power.voltage.validity ?? "") == "stale" ? ((machine.power.voltage.observed_at ?? 0) > 0 && (time.ms ?? 0) >= (machine.power.voltage.observed_at ?? 0) ? concat("Stale · ", text(floor((time.ms - (machine.power.voltage.observed_at ?? 0)) / 1000)), " s") : "Stale") : "No reading"'
++                    value: '(machine.power.voltage.validity ?? "") == "known" && (machine.power.voltage.unit ?? "") == "volt" && (machine.power.voltage.value ?? null) != null && machine.power.voltage.value >= 0 && machine.power.voltage.value <= 1000 ? concat(text(machine.power.voltage.value), " V") : (machine.power.voltage.validity ?? "") == "stale" ? ((machine.power.voltage.observed_at ?? 0) > 0 && (time.ms ?? 0) >= (machine.power.voltage.observed_at ?? 0) ? concat("Stale · ", text(floor((time.ms - (machine.power.voltage.observed_at ?? 0)) / 1000)), " s") : "Stale") : "No reading"'
+               layout:
+                 gap: 2
+                 padding: 5
+@@ -3070,7 +3070,7 @@
+                         foreground: foreground
+                         background: transparent
+                       bindings:
+-                        text: text(machine.network.ip ?? "No reading")
++                        text: '((machine.network.ip ?? "") != "" ? text(machine.network.ip) : "No reading")'
+                       id: n19
+                   layout:
+                     direction: row
+@@ -3165,7 +3165,7 @@
+                         foreground: foreground
+                         background: transparent
+                       bindings:
+-                        text: '(machine.power.voltage.validity ?? "") == "known" && (machine.power.voltage.unit ?? "") == "volt" && (machine.power.voltage.value ?? null) != null ? concat(text(machine.power.voltage.value), " V") : (machine.power.voltage.validity ?? "") == "stale" ? ((machine.power.voltage.observed_at ?? 0) > 0 && (time.ms ?? 0) >= (machine.power.voltage.observed_at ?? 0) ? concat("Stale · ", text(floor((time.ms - (machine.power.voltage.observed_at ?? 0)) / 1000)), " s") : "Stale") : "No reading"'
++                        text: '(machine.power.voltage.validity ?? "") == "known" && (machine.power.voltage.unit ?? "") == "volt" && (machine.power.voltage.value ?? null) != null && machine.power.voltage.value >= 0 && machine.power.voltage.value <= 1000 ? concat(text(machine.power.voltage.value), " V") : (machine.power.voltage.validity ?? "") == "stale" ? ((machine.power.voltage.observed_at ?? 0) > 0 && (time.ms ?? 0) >= (machine.power.voltage.observed_at ?? 0) ? concat("Stale · ", text(floor((time.ms - (machine.power.voltage.observed_at ?? 0)) / 1000)), " s") : "Stale") : "No reading"'
+                       id: n25
+                   layout:
+                     direction: row

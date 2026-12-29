@@ -1,3 +1,4 @@
+# Historical screen authoring only. Do not run or import. Edit the saved YAML and its size variants directly.
 """Repairs that belong to one page or one kind of reading, applied to the finished screen.
 
 Like final_structure, this runs after refinements and button sizing, so it may rename, move or add nodes.
@@ -6,7 +7,8 @@ Every reading names what is missing instead of failing to "Unknown", and a page 
 from copy import deepcopy
 import re
 
-from final_text import ACTIVE_JOB, JOB_STATE
+from controller_files import bind_file_rows
+from final_text import ACTIVE_JOB, JOB_STATE, reported_filename
 
 _OBSERVED = '(machine.timestamp ?? 0) > 0'
 _NO_STATUS = ('((machine.machine_state ?? "") == "" || machine.machine_state == "unknown" || '
@@ -145,6 +147,28 @@ def _mark_active_system(root):
                                 'text': f'{_ACTIVE_SYSTEM} == {index} ? "{node["text"]} · active" : "{node["text"]}"'}
 
 
+def _playback_slot(root):
+    """Keep the request in its slot until playback, independently of feed hold, changes."""
+    for node in _walk(root):
+        actions = node.get('events', {}).get('activate', [])
+        for action in actions:
+            kind = action.get('intent', {}).get('kind')
+            if kind not in ('job_pause', 'job_resume'):
+                continue
+            states = ('running', 'pause_requested') if kind == 'job_pause' else ('paused', 'resume_requested')
+            visible = ' || '.join(f'machine.job.state == "{state}"' for state in states)
+            previous = node.get('visible_when')
+            node['visible_when'] = f'({previous}) && ({visible})' if previous else visible
+            # A transition can change the label but must not move nearby controls.
+            node['style']['text_role'] = 'button'
+            node['layout'].update(grow=1, basis=0, min_width=0)
+        children = node.get('children', [])
+        cancel = next((child for child in children if child.get('text') == 'Cancel job…'), None)
+        if cancel and any(child.get('text') == 'Tune' for child in children):
+            children.remove(cancel)
+            children.append(cancel)
+
+
 def _job_page(root):
     """One panel for a job in progress, with or without a reported file; an idle machine says so."""
     for node in _walk(root):
@@ -184,7 +208,8 @@ def _job_page(root):
                 card['layout'].update(basis=0, grow=1, justify='center')
         for item in body['children']:
             if _bound(item['children'][0] if item.get('children') else {}) == 'text(machine.job.path ?? "No selected job")':
-                item['children'][0]['bindings']['text'] = f'{_HAS_FILE} ? text(machine.job.path) : (machine.job.state ?? "") == "paused" ? "File name not reported · resume unavailable" : "File name not reported"'
+                item['children'][0]['bindings']['text'] = reported_filename(
+                    '(machine.job.state ?? "") == "paused" ? "File name not reported · resume unavailable" : "File name not reported"')
         controls['text'] = 'Tune'
 
 
@@ -341,9 +366,9 @@ def _cancel_reason(root):
     for node in _walk(root):
         text = _bound(node)
         if 'screen.cancel_changed' in text and 'concat("Reported job: "' in text:
-            node['bindings']['text'] = (f'{idle} ? "No active job to cancel" : {unnamed} ? "Cancel needs the job file name · not reported" : {text}')
+            node['bindings']['text'] = (f'{idle} ? "No active job to cancel" : {unnamed} && (machine.job.reported_name ?? "") != "" ? "Cancel unavailable · file identity unverified" : {unnamed} ? "Cancel needs the job file name · not reported" : {text}')
         elif node.get('text') == 'Job path unavailable':
-            node['visible_when'] = _both(node.get('visible_when'), f'{_HAS_FILE} || (screen.cancel_path ?? "") != "" || (session.job_path ?? "") != ""')
+            node['visible_when'] = _both(node.get('visible_when'), f'{_HAS_FILE} || (screen.cancel_path ?? "") != "" || (machine.job.reported_name ?? "") != "" || (session.job_path ?? "") != ""')
         elif node.get('text') == 'Ends the job.':
             node['visible_when'] = _both(node.get('visible_when'), f'{ACTIVE_JOB} && {_HAS_FILE}')
 
@@ -470,8 +495,9 @@ def _heater_readings(root):
         if node.get('id') in ('hotend_open', 'heater_open') and _bound(node) == '$item.label':
             reading = 'at(machine.temperatures, $item.id)'
             node['bindings']['text'] = (
-                f'concat($item.label, " · ", (({reading}.validity ?? "") == "known" && ({reading}.value ?? null) != null ? '
-                f'concat(text(round({reading}.value)), " °C") : "no reading"))')
+                f'concat($item.label, " · ", ({reading}.validity ?? "") == "stale" ? "stale" : '
+                f'({reading}.validity ?? "") != "known" || ({reading}.value ?? null) == null ? "no reading" : '
+                f'({reading}.unit ?? "") != "celsius" ? "wrong unit" : concat(text(round({reading}.value)), " °C"))')
 
 
 def _fan_words(root):
@@ -663,47 +689,91 @@ def _step_buttons(root):
             child['layout'] = {'grow': 1, 'basis': 0, 'min_width': 0, 'height': tallest or 44, 'shrink': 0}
 
 
-def _file_table(root, variant):
-    """Short displays spend their height on rows; narrow ones give the file names the whole width."""
+def _file_browser(root, variant):
+    """Keep tools outside the scrolling entries. Wide roots retain the list during review."""
+    browser = next((item for item in _walk(root) if item.get('id') == 'file_browser'), None)
+    if not browser:
+        return
     short = variant.get('max_height', 9999) <= 240
-    narrow = variant.get('max_width', 9999) < 480
-    table = next((node for node in _walk(root) if node.get('id') == 'file_table'), None)
-    if table is None:
-        return
-    headings = next(node for node in _walk(root) if [child.get('text') for child in node.get('children', [])] == ['File', 'Size', 'Play', 'More'])
-    if short:
-        headings['visible_when'] = 'false'
-        for column in table['children']:
-            column['bindings']['height'] = column['bindings']['height'].replace('* 56', '* 40')
-    if not narrow or short:
-        return
-    # Two icon columns would leave three letters of each name: the actions move above the list and use the tapped file.
-    names, size, play, more = table['children']
-    columns = [more, play]
-    table['children'] = [names]
-    inspected = '(at(machine.job_listing.selectable, screen.inspected_path ?? "") ?? false)'
-    buttons = []
-    for column, label, icon in zip(columns, ('More', 'Play'), ('dots', 'player-play')):
-        chosen = deepcopy(column['events']['submit'])
-        chosen = _replaced(chosen, 'screen.draft_' + column['id'], 'screen.inspected_path')
-        buttons.append({'kind': 'button', 'id': column['id'] + '_button', 'text': label, 'text_align': 'center',
-                        'a11y': deepcopy(column['a11y']), 'enabled_when': f'{inspected} && ({column.get("enabled_when","true")})',
-                        'layout': {'grow': 1, 'basis': 0, 'min_width': 0, 'height': 40, 'shrink': 0},
-                        'style': {'text_role': 'button', 'background': 'raised', 'foreground': 'foreground', 'radius': 8},
-                        'events': {'activate': chosen}})
-    parent = _parent(root, headings)
-    place = next(index for index, child in enumerate(parent['children']) if child is headings)
-    parent['children'][place] = {'kind': 'container', 'id': 'file_actions', 'visible_when': table['visible_when'],
-                                 'layout': {'direction': 'row', 'gap': 4, 'shrink': 0}, 'children': buttons}
-
-
-def _replaced(value, old, new):
-    if isinstance(value, dict):
-        return {key: _replaced(item, old, new) for key, item in value.items()}
-    if isinstance(value, list):
-        return [_replaced(item, old, new) for item in value]
-    return value.replace(old, new) if isinstance(value, str) else value
-
+    narrow = variant.get('max_width', 9999) < 480 or variant.get('shape') == 'round'
+    split = variant.get('min_width', 0) >= 760
+    parts = {item['id']:item for item in browser['children']}
+    tools, status = parts['job-list-actions'], parts['file_path_line']
+    review, region, candidate = parts['file_review'], parts['file_rows'], parts['file_candidate']
+    entries = next(item for item in region['children'] if item.get('id') == 'controller_files')
+    recent = next(item for item in region['children'] if item.get('id') == 'file_recent_empty')
+    width = 13 if narrow or (short and variant.get('min_width',0)<320) else 38 if short else 36
+    height = 40 if short else 48 if narrow else 56
+    bind_file_rows(entries, recent, width, height)
+    if short or narrow:
+        for action in tools['children']:
+            action['layout'].update(height=32 if short else 38, min_width=0, padding=1)
+            action['style']['text_role']='caption'
+            action.pop('asset', None)
+        tools['children'][0]['text']='Reload'
+    viewing = candidate['visible_when']
+    searching = '(screen.enter_path ?? false)'
+    entries['visible_when'] = f'({entries["visible_when"]}) && !{searching}'
+    if not split:
+        entries['visible_when'] += f' && !({viewing})'
+    candidate['visible_when'] = f'({viewing}) && !{searching}'
+    if split:
+        candidate['layout'].update(width={'percent':35},overflow='scroll')
+        hint = _text('file_hint','Choose a file to review')
+        has_rows = f"(len({entries['bindings']['items']}) ?? 0) > 0"
+        hint.update(visible_when=f"({entries['visible_when']}) && !({viewing}) && {has_rows}",
+                    layout={'width':{'percent':35},'height':'auto'})
+        workspace = {'kind':'container','id':'file_workspace','layout':{'direction':'row','grow':1,'basis':0,'min_height':0,'gap':8},
+                     'children':[region,candidate,hint]}
+    else:
+        candidate['layout'].update(grow=1,basis=0,min_height=0,overflow='scroll')
+        region['visible_when']=f'!({viewing}) || {searching}'
+        workspace = region
+    if short or narrow:
+        review['layout'].update(height=34)
+        review['style']['text_role']='caption'
+        # Keep selection reachable even when a wrapped path fills the viewport.
+        choose = next(item for item in candidate['children'] if item.get('id') == 'file_choose')
+        candidate['children'].remove(choose)
+        choose['visible_when'] = f'({candidate["visible_when"]}) && ({choose["visible_when"]})'
+        choose['layout'].update(grow=1,basis=0,min_width=0,height=32 if short else 38,padding=1)
+        choose['style']['text_role']='caption'
+        choose.pop('asset', None)
+        choose['a11y']={'label':'Select file'}
+        choose['text']='Select'
+        for action in tools['children']:
+            if action.get('id') != 'file_find':
+                action['visible_when'] = f'({action.get("visible_when","true")}) && !({viewing})'
+        tools['children'].append(choose)
+    tools['children'].append(review)
+    if 'local-programs-link' in parts:
+        link = parts['local-programs-link']
+        link['layout'].update(shrink=0)
+        region['children'].insert(1,link)
+    status.update(max_lines=1,overflow='ellipsis')
+    browser['children']=[tools,status,workspace]
+    if not split:
+        browser['children'].append(candidate)
+    # Share the title line with the path. The short rail rotates its own title.
+    header=root['children'][0]
+    if not (short and variant.get('min_width',0)>=480) and any(n.get('text')=='Files' for n in header.get('children',[])):
+        header['children'].append(status)
+        status['layout'].update(min_width=0,shrink=1)
+        browser['children'].remove(status)
+    region['layout'].update(padding=0)
+    for action in candidate['children']:
+        if action['kind']=='button':
+            action['layout'].update(height=36 if short or narrow else max(40, action['layout']['height']))
+            if short or narrow:
+                action['style']['text_role']='caption'
+    if short or narrow:
+        candidate['layout'].update(gap=3)
+    browser['layout'].update(grow=1,basis=0,min_height=0)
+    # The outer content area must have a definite extent for the independent list.
+    parent=_parent(root,browser)
+    if parent:
+        parent['layout'].pop('overflow',None)
+        parent['layout'].update(min_height=0,grow=1,basis=0)
 
 def _one_settings_link(root):
     """A home page that already has a Settings tile needs no second Settings button beside Stop."""
@@ -762,6 +832,7 @@ def finish_pages(screen, key, no_y):
             _mark_active_system(root)
         if key in _JOB_PAGES:
             _job_page(root)
+            _playback_slot(root)
             # The unrestricted root also serves the 360 pixel round display.
             if variant is screen or variant.get('max_width', 9999) < 480 or variant.get('shape') == 'round':
                 _reported_times(root)
@@ -793,7 +864,7 @@ def finish_pages(screen, key, no_y):
             _moving_positions(root)
         if key == 'preferences':
             _step_buttons(root)
-        _file_table(root, variant)
+        _file_browser(root, variant)
         if key == 'home':
             _one_settings_link(root)
             _short_heater_names(root)

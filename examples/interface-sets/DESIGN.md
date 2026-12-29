@@ -1,10 +1,14 @@
 # Interface authoring design
 
-`design_system.py` supplies shared visual primitives and operating-task screens to
-`generate.py`. Shared construction keeps spacing, hierarchy, observations and
-navigation consistent while manufacturing workflows retain their own language.
+## Edit screen YAML directly
 
-Every generated machine interface requires a controller at its entry screen.
+The YAML in `examples/interface-sets/`, `examples/shared-screens/` and `demos/3d-printer/` is the source of truth. Edit the actual screen and the applicable size variants. Families and sizes can diverge independently. Follow route aliases first. For a family-only change, give that family a local body instead of changing every caller of a shared page. Preserve existing links, arguments, state and Back behavior.
+
+Never run or import the historical screen generators or their rewriting passes, including during tests, builds or documentation updates. They overwrite independent edits. Never select controls by English captions. Use stable IDs and typed actions. Read and test the saved YAML. Compiling it into runtime packs and generating contract bindings remain supported.
+
+## Historical decisions
+
+Every built-in machine interface requires a controller at its entry screen.
 The runtime owns controller recovery and resumes the same task after reconnecting.
 Operating screens show machine observations and readiness. Authoring details are in the
 [screen design rules](../../docs/screen-design-rules.md#recover-controller-connections-at-the-system-level).

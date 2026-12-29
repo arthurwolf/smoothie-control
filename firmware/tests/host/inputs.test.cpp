@@ -19,8 +19,31 @@ void axs_idle_filler_arms_and_releases_touch(){
     input_double::axs_report.fill(0xdb);CHECK(input.initialize_touch().ok());input.set_session(1);poll(input,10);CHECK(events.empty());
     input_double::axs_report.fill(0);input_double::axs_report[1]=1;input_double::axs_report[3]=80;input_double::axs_report[5]=100;
     poll(input,20);CHECK(events.size()==1);CHECK(events.back().kind==InputEvent::Kind::pointer_down);CHECK(events.back().x==100);CHECK(events.back().y==559);
-    input_double::axs_report.fill(0xdb);poll(input,30);CHECK(events.size()==2);CHECK(events.back().kind==InputEvent::Kind::pointer_up);
-    input_double::axs_report.fill(0);input_double::axs_report[1]=1;input_double::axs_report[3]=80;input_double::axs_report[5]=100;poll(input,40);CHECK(events.size()==3);CHECK(events.back().kind==InputEvent::Kind::pointer_down);CHECK(input.shutdown().ok());
+    input_double::axs_report[2]=0xc0;input_double::axs_report[3]=0;poll(input,30);
+    CHECK(events.size()==1);
+    input_double::axs_report.fill(0xdb);poll(input,40);CHECK(events.size()==2);CHECK(events.back().kind==InputEvent::Kind::pointer_up);
+    CHECK(events.back().x==100 && events.back().y==559);
+    input_double::axs_report.fill(0);input_double::axs_report[1]=1;input_double::axs_report[3]=80;input_double::axs_report[5]=100;poll(input,50);CHECK(events.size()==3);CHECK(events.back().kind==InputEvent::Kind::pointer_down);
+    input_double::axs_report[1]=2;input_double::axs_report[2]=0x40;poll(input,60);
+    CHECK(events.size()==4 && events.back().kind==InputEvent::Kind::pointer_cancel);
+    const auto report = input.button_diagnostics();
+    CHECK(report.find(",20,t,-1,1,0") != std::string::npos);
+    CHECK(report.find(",30,r,-1,0,7") != std::string::npos);
+    CHECK(report.find(",40,t,-1,0,0") != std::string::npos);
+    CHECK(report.find(",60,c,-1,0,0") != std::string::npos);
+    input_double::axs_report.fill(0xdb);
+    poll(input,70);
+    input_double::axs_report = {0,1,0,214,0,86,0,0};
+    poll(input,80);
+    CHECK(events.size()==5 && events.back().kind==InputEvent::Kind::pointer_down);
+    input_double::axs_report = {0xdb,0xdb,0xdb,0xdb,0xdb,0xdb,0,0};
+    poll(input,155);
+    CHECK(events.size()==5);
+    input_double::axs_report.fill(0xdb);
+    poll(input,165);
+    CHECK(events.size()==6 && events.back().kind==InputEvent::Kind::pointer_up);
+    CHECK(events.back().x==86 && events.back().y==425);
+    CHECK(input.shutdown().ok());
 }
 void touch_release_session_cancel_and_backpressure(){
     Board board(fixture());CHECK(board.initialize(true).ok());std::vector<InputEvent> events;bool accepting=true;Inputs input(board,[&](auto e){events.push_back(e);return accepting;});CHECK(input.initialize_touch().ok());input.set_session(1);

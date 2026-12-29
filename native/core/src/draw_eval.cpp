@@ -1,6 +1,6 @@
 #include "draw.hpp"
-// Draw vocabulary evaluation (components-v0.1 sections 3 and 4). Mirrors packages/core/src/render/draw_eval.ts statement by
-// statement so the output vocabulary is bit-identical. Authored items stay JSON; nothing here keeps a tree beyond the call.
+// Draw vocabulary evaluation (components-v0.1 sections 3 and 4).
+// Authored items stay JSON; nothing here keeps a tree beyond the call.
 namespace smoothie_control::detail {
 FitMode parse_fit(const std::string& text){return text=="slice"?FitMode::slice:text=="stretch"?FitMode::stretch:text=="none"?FitMode::none:FitMode::meet;}
 Affine view_transform(double width,double height,const std::optional<std::array<double,4>>& view_box,FitMode fit){
@@ -28,14 +28,26 @@ public:
  explicit Evaluator(const DrawEnv& e):env(e),limits(*e.limits){
   max_out=limits.max_draw_primitives;max_ops=limits.max_draw_operations;max_depth=limits.max_group_depth;max_repeat=limits.max_repeat_count;max_points=limits.max_flattened_points;max_segments=limits.max_path_segments;triangulation_left=double(max_ops);
   view=view_transform(env.width,env.height,env.view_box,env.fit);
+  // Text uses the host font in pixels, even with a logical view box.
+  base_locals["canvas_width"]=env.width;
+  base_locals["canvas_height"]=env.height;
   base_locals["w"]=env.view_box?(*env.view_box)[2]:env.width;base_locals["h"]=env.view_box?(*env.view_box)[3]:env.height;if(env.locals)for(const auto& kv:*env.locals)base_locals[kv.first]=kv.second;}
  void diag(const std::string& code,const std::string& message,const std::string& path){if(out.diagnostics.size()<16){ScError e=sc_error(code,message);e.path=env.node_id+"."+path;out.diagnostics.push_back(std::move(e));}}
  void stop(const std::string& message,const std::string& path){if(!stopped)diag("limit_exceeded",message,path);stopped=true;}
  bool charge(double n,const std::string& path){ops+=n;if(ops>double(max_ops)){stop("Draw operation budget exceeded",path);return false;}return true;}
+ // Repeated coordinates share the same immutable authored strings for
+ // this evaluation. Cache only the parse, never the loop-dependent value.
+ struct ParsedField {const std::string* source=nullptr;std::shared_ptr<const BindingExpression> expression;};
+ std::array<ParsedField,8> recent{};
+ unsigned cursor=0;
  BoundValue run(const std::string& text,const Locals& locals,const std::string& path){
   if(!charge(1,path)){BoundValue b;b.reason=sc_error("limit_exceeded","Draw operation budget exceeded");return b;}
+  EvalContext ctx;ctx.theme=env.theme;ctx.locals=&locals;ctx.component=env.component_state;
+  for(const auto& item:recent)if(item.source==&text)
+   return evaluate_binding(*item.expression,*env.snapshot,limits,ctx);
   auto parsed=env.parse(text.substr(1));if(!parsed.ok){BoundValue b;b.reason=parsed.error;return b;}
-  EvalContext ctx;ctx.theme=env.theme;ctx.locals=&locals;ctx.component=env.component_state;return evaluate_binding(*parsed.value,*env.snapshot,limits,ctx);}
+  recent[cursor++%recent.size()]={&text,parsed.value};
+  return evaluate_binding(*parsed.value,*env.snapshot,limits,ctx);}
  void emit(DrawPrimitive p,const std::string& path){if(stopped)return;if(out.primitives.size()>=max_out){stop("Draw primitive budget exceeded",path);return;}out.primitives.push_back(std::move(p));}
  static Pt sp(const Pt& p){return Pt{snap(p.x),snap(p.y)};}
  static bool inside_all(const Clips& clips,const std::vector<Pt>& points){for(const auto& c:clips)for(const auto& p:points)if(!inside_convex(p,c))return false;return true;}
@@ -47,7 +59,7 @@ public:
    for(std::size_t i=1;i+1<pieces.size();i++){Pt a=sp(pieces[0]),b=sp(pieces[i]),c=sp(pieces[i+1]);if((b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x)==0)continue;DrawPrimitive p;p.kind=DrawPrimitive::Kind::triangle;p.points={a,b,c};p.color=color;emit(std::move(p),path);}}}
  void fill_circle(const Frame& frame,const Pt& c,double r,const std::string& color,const std::string& path){
   if(r<=0)return;
-  if(inside_all(frame.clips,box_corners(c.x-r,c.y-r,c.x+r,c.y+r))){DrawPrimitive p;p.kind=DrawPrimitive::Kind::circle;p.x=snap(c.x);p.y=snap(c.y);p.radius=snap(r);p.color=color;emit(std::move(p),path);}
+  if(frame.clips.empty()||inside_all(frame.clips,box_corners(c.x-r,c.y-r,c.x+r,c.y+r))){DrawPrimitive p;p.kind=DrawPrimitive::Kind::circle;p.x=snap(c.x);p.y=snap(c.y);p.radius=snap(r);p.color=color;emit(std::move(p),path);}
   else fill_poly(frame,drop_last(arc_points(c.x,c.y,r,r,0,360,circle_segments(r))),color,path);}
  std::vector<std::vector<Pt>> clip_polyline(const Frame& frame,const std::vector<Pt>& points){
   std::vector<std::vector<Pt>> runs{points};
@@ -61,6 +73,13 @@ public:
  void stroke_line(const Frame& frame,const std::vector<Pt>& points,bool closed,const std::string& color,double width,const std::optional<std::array<double,2>>& dash,const std::string& cap,const std::string& join,const std::string& path){
   if(width<=0||points.size()<2||stopped)return;
   double wd=snap(width);
+  // A plain map edge needs no dash expansion, caps or clipping. Avoid
+  // allocating intermediate polylines for every pair of grid neighbours.
+  if(!closed&&!dash&&cap=="butt"&&frame.clips.empty()&&points.size()==2){
+   DrawPrimitive p;p.kind=DrawPrimitive::Kind::line;p.color=color;p.width=wd;
+   p.points={sp(points[0]),sp(points[1])};
+   emit(std::move(p),path);return;
+  }
   std::vector<Pt> base=points;if(closed)base.push_back(points[0]);std::vector<std::vector<Pt>> pieces;
   if(dash){double room=double(max_out)-double(out.primitives.size());auto d=dash_polyline(base,(*dash)[0],(*dash)[1],std::size_t(room<0?0:room));if(!d){stop("Dash pattern produces too many pieces",path);return;}pieces=std::move(*d);}else pieces.push_back(base);
   for(const auto& piece:pieces){if(piece.size()<2)continue;std::vector<Pt> pts=piece;
@@ -99,7 +118,7 @@ public:
    return resolve_color(*ev.env.theme,t);}
   std::optional<std::vector<Pt>> point_list(std::size_t minimum){
    auto raw=field(item,"points");auto list=raw?array(*raw):nullptr;if(!list||list->size()<minimum){fail("points are missing");return std::nullopt;}
-   std::vector<Pt> pts;for(const auto& p:*list){auto po=object(p);const JsonValue* rx=po?field(*po,"x"):nullptr;const JsonValue* ry=po?field(*po,"y"):nullptr;
+   std::vector<Pt> pts;pts.reserve(std::min(list->size(),ev.max_points));for(const auto& p:*list){auto po=object(p);const JsonValue* rx=po?field(*po,"x"):nullptr;const JsonValue* ry=po?field(*po,"y"):nullptr;
     if(!rx||!ry){fail("point coordinates must be numbers");return std::nullopt;}
     JsonValue h1,h2;const JsonValue *px=nullptr,*py=nullptr;if(!value_of("points.x",rx,h1,px))return std::nullopt;if(!value_of("points.y",ry,h2,py))return std::nullopt;
     auto nx=std::get_if<double>(&px->data);auto ny=std::get_if<double>(&py->data);if(!nx||!ny||!std::isfinite(*nx)||!std::isfinite(*ny)){fail("point coordinates must be numbers");return std::nullopt;}pts.push_back(Pt{*nx,*ny});}
@@ -206,7 +225,15 @@ public:
     if(!count||!(std::isfinite(*count)&&std::floor(*count)==*count)||*count<0||*count>double(max_repeat)){diag(count&&*count>double(max_repeat)?"limit_exceeded":"invalid_content","repeat count must be an integer within the repeat budget",here);continue;}
     std::string variable="i";if(auto v=field(item,"var"))if(auto s=std::get_if<std::string>(&v->data))variable=*s;
     auto items=field(item,"items");const Array* body=items?array(*items):nullptr;if(!body)continue;
-    for(double i=0;i<*count&&!stopped;i++){Locals next=locals;next[variable]=i;next["n"]=*count;walk(*body,frame,next,here+".items");}
+    if(*count==0)continue;
+    Locals next=locals;
+    auto& counter=next[variable];
+    auto& total=next["n"];
+    const auto body_path=here+".items";
+    for(double i=0;i<*count&&!stopped;i++){
+     counter=i;total=*count;
+     walk(*body,frame,next,body_path);
+    }
     continue;}
    if(kind=="group"){
     if(frame.depth+1>int(max_depth)){diag("limit_exceeded","Group nesting budget exceeded",here);continue;}

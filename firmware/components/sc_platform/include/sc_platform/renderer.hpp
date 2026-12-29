@@ -27,7 +27,6 @@ namespace smoothie_control::platform {
 class AssetCache {
   public:
     struct Entry {
-        AssetReference reference;
         std::string digest;
         Bytes encoded;
         lv_image_decoder_dsc_t decoded{};
@@ -53,13 +52,31 @@ class AssetCache {
     Volume &store_;
     size_t limit_, bytes_ = 0;
     uint64_t sequence_ = 0;
-    std::map<std::string, std::shared_ptr<Entry>> entries_;
+    // Own each name only once, in the map. A repaint can look up an
+    // image using the frame's strings without allocating a composite key.
+    using Name = std::pair<std::string, std::string>;
+    using Lookup = std::pair<std::string_view, std::string_view>;
+    struct Less {
+        using is_transparent = void;
+        bool operator()(Lookup a, Lookup b) const { return a < b; }
+    };
+    std::map<Name, std::shared_ptr<Entry>, Less> entries_;
+    bool evict_oldest();
 
   public:
     AssetCache(Volume &store, size_t limit) : store_(store), limit_(limit) {}
     Status ingest(const AssetReference &, const std::string &digest, Bytes, std::shared_ptr<Entry> &);
-    std::shared_ptr<Entry> find(const AssetReference &);
+    std::shared_ptr<Entry> find(std::string_view interface_id, std::string_view path);
+    std::shared_ptr<Entry> find(const AssetReference& ref) { return find(ref.interface_id, ref.path); }
     void trim();
+    bool empty() const { return entries_.empty(); }
+    // Transfer decoded images without replacing the cache bound to the renderer.
+    void swap_contents(AssetCache& other) {
+        entries_.swap(other.entries_);
+        std::swap(bytes_, other.bytes_);
+        std::swap(sequence_, other.sequence_);
+        std::swap(limit_, other.limit_);
+    }
     void clear() {
         entries_.clear();
         bytes_ = 0;
@@ -143,7 +160,6 @@ class Renderer final : public MeasurementPort {
     bool refresh_requested_ = false;
 #if CONFIG_SC_BOARD_WS_349_BAR
     int unchanged_rows_ = 0;
-    int entry_header_rows_ = 0;
     lv_image_dsc_t previous_pixels_{};
 #endif
     std::string interface_id_;
@@ -199,7 +215,7 @@ class Renderer final : public MeasurementPort {
     // Both touch and paint use the engine's full list bounds, even after clipping.
     static double list_row_height(const RenderNode &node, double fallback) {
         const bool table = node.id == "controller_files" || node.id == "file_select" ||
-                           node.id == "file_play" || node.id == "local_programs_entries";
+                           node.id == "file_play" || node.id == "local_programs_entries" || node.id == "mounted_programs_entries";
         return table && node.bounds.height > 0 && !node.list_items.empty()
             ? node.bounds.height / node.list_items.size() : fallback;
     }
@@ -325,6 +341,7 @@ class Renderer final : public MeasurementPort {
     bool screen_ai_dialog_visible() const;
     std::string_view screen_ai_dialog_id() const;
     bool dialog_entry_active() const { return dialog_ && entry_; }
+    bool text_entry_active() const { return entry_.has_value(); }
     bool dialog_input(const InputEvent &);
     bool alarm_overlay_visible() const;
     // Converts native editor gestures into canonical draft/commit input; the core

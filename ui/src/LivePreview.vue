@@ -23,7 +23,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, onBeforeUnmount, ref } from 'vue';
-import type { DisplayPreset } from '../../web/src/display_presets';
+import type { DisplayPreset } from '@smoothie-control/browser-platform/displays';
 import { captureScene } from './evidence';
 import type { PreviewMode, Screen } from './model';
 import { mountRuntime } from './runtime';

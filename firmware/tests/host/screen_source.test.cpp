@@ -212,6 +212,63 @@ void first_open_shows_placeholder_then_screen() {
     CHECK(f.diagnostics.empty());
 }
 
+void missing_placeholder_delivers_the_original_request() {
+    Fixture f;
+    f.builtin.erase(platform::PackLoader::kCompilingScreen);
+    f.start();
+    CHECK(f.screen() == std::optional<std::string>("home"));
+    CHECK(f.source.counters().placeholders == 0 && f.source.counters().kept_results_used == 0);
+    CHECK(!f.source.any_due(f.now));
+}
+
+void no_placeholder_and_theme_misses_skip_builtin_reads() {
+    Fixture f;
+    unsigned reads = 0;
+    platform::PackLoader loader(f.store, f.checked, f.service, round360(), Limits{}, generated_registry_sha256_bytes(),
+                               [&](std::string_view) -> std::optional<Bytes> { ++reads; return std::nullopt; });
+    ScreenSource source(f.store, loader);
+    source.set_interface(f.interface_id, src("cnc/theme.yaml"));
+    ScreenSource::Read request{};
+    request.interface_id = f.interface_id;
+    request.core_path = "home.yaml";
+    request.source = src("cnc/home.yaml");
+    request.no_placeholder = true;
+    unsigned ready = 0, legacy = 0;
+    auto emit = [&](ScreenSource::CoreEventData event) {
+        CHECK(std::holds_alternative<ScreenReady>(event));
+        ++ready;
+    };
+    source.load(request, emit, [&] { ++legacy; });
+    CHECK(ready == 0 && reads == 0);
+    f.worker.run_all();
+    CHECK(ready == 1 && reads == 0 && legacy == 0);
+    request.theme = true;
+    request.core_path = "theme.yaml";
+    request.source = src("cnc/theme.yaml");
+    source.load(request, emit, [&] { ++legacy; });
+    CHECK(!f.service.foreground_active() && f.service.queued() == 1);
+    f.worker.run_all();
+    CHECK(legacy == 1 && ready == 1 && reads == 0);
+}
+
+void edit_between_compile_and_reload_discards_kept_result() {
+    Fixture f;
+    f.dispatch(CoreStart{f.interface_id, "home.yaml", std::nullopt});
+    while (!f.queue.empty()) {
+        auto event = std::move(f.queue.front());
+        f.queue.pop_front();
+        f.dispatch(std::move(event));
+    }
+    CHECK(f.screen() == std::optional<std::string>("system_compiling"));
+    f.worker.run_all();
+    CHECK(f.source.any_due(f.now));
+    CHECK(f.files.write_atomic(src("cnc/home.yaml"), bytes_of(screen_yaml("home", "Latest")),
+                               platform::ChangeOrigin::web).ok());
+    f.settle();
+    CHECK(f.screen() == std::optional<std::string>("home"));
+    CHECK(f.text_of("go") == std::optional<std::string>("Latest"));
+}
+
 void second_open_after_mount_reads_no_source() {
     Fixture f;
     f.start();
@@ -346,6 +403,9 @@ void missing_screen_and_overrides_take_the_yaml_route() {
 
 int main() {
     first_open_shows_placeholder_then_screen();
+    missing_placeholder_delivers_the_original_request();
+    no_placeholder_and_theme_misses_skip_builtin_reads();
+    edit_between_compile_and_reload_discards_kept_result();
     second_open_after_mount_reads_no_source();
     edit_of_displayed_screen_reloads_within_debounce();
     background_change_restarts_pending_reload_only_for_matching_source();

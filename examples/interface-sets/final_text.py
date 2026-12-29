@@ -1,3 +1,4 @@
+# Historical screen authoring only. Do not run or import. Edit the saved YAML and its size variants directly.
 """Last pass over a finished screen: one wording for reported states and missing readings.
 
 It runs after the layout refinements, which address controls by their generated id and
@@ -5,6 +6,14 @@ original label, so changing a label or adding a node here cannot detach a refine
 """
 from copy import deepcopy
 import re
+
+def reported_filename(missing='"Not reported"'):
+    """The timing report supplies a name for display, never a command target."""
+    return ('(machine.job.path ?? "") != "" ? text(machine.job.path) : '
+            '(machine.job.reported_name ?? "") != "" ? '
+            'concat((machine.job.elapsed_s.validity ?? "") == "known" ? "Reported · " : "Last report · ", machine.job.reported_name) : '
+            f'machine.job.state == "idle" ? "None selected" : {missing}')
+
 
 NO_VALUE = 'No reading'
 
@@ -189,6 +198,9 @@ def _mapping_when_useful(node):
         output = value.replace('(text((', '(((').replace('"No reading")', '"")')
         children[1]['bindings']['text'] = value.replace('"No reading"', '"Not configured"')
         node['visible_when'] = f'({output}) == ""'
+        return
+    if 'machine.devices.spindle_slot' in value:
+        node['visible_when'] = '(len(machine.devices.spindle) ?? 0) > 1'
         return
     mapped = re.fullmatch(r'text\((.*) \?\? "No reading"\)', value)
     if not mapped:

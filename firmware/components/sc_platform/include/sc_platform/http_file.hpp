@@ -37,6 +37,66 @@ inline bool percent_decode(const std::string& in, std::string& out) {
 // [A-Za-z0-9/._+~-], at most 120 characters. Anything else is a 400, so this endpoint reaches exactly the files "fs cat" can.
 inline bool valid_path(const std::string& p) { return SdShell::valid_path(p); }
 
+// One download owns one reusable block. Only the scheduler accesses storage,
+// and only the HTTP task sends bytes. Neither holds a mount guard across a send.
+class Download {
+public:
+    static constexpr size_t block_size = 4096;
+    explicit Download(const std::string& path) {
+        if (!valid_path(path) || path == "/") return;
+        source_.relative = path.substr(1);
+        if (source_.relative.back() == '/') source_.relative.pop_back();
+    }
+    uint64_t size() const { return stamp_.size; }
+    // Pair range replies with the volume and modification time that supplied them.
+    std::string stamp() const { return std::to_string(generation_) + "-" + std::to_string(stamp_.mtime); }
+    bool missing() const { return missing_; }
+    const std::vector<uint8_t>& data() const { return data_; }
+
+    // Before sending headers, submit once without a range to get the file stamp.
+    // Later submissions must each specify an exact, bounded range.
+    bool range(uint64_t offset, size_t count) {
+        count_ = 0;
+        if (!opened_ || !count || count > block_size || offset >= size() || count > size() - offset)
+            return false;
+        offset_ = offset;
+        count_ = count;
+        return true;
+    }
+
+    bool service(ContentFiles& files) {
+        if (source_.relative.empty()) { missing_ = true; return false; }
+        const auto generation = files.generation(source_.root);
+        if (!opened_) {
+            bool directory = false;
+            const auto status = files.inspect(source_, stamp_, directory);
+            missing_ = directory || status.code == "content_not_found";
+            generation_ = generation;
+            opened_ = status.ok() && !directory && generation == files.generation(source_.root);
+            return opened_;
+        }
+        const auto count = count_;
+        count_ = 0;
+        // Leave the previous buffer sized until read_range_if overwrites it.
+        // Clearing first would zero-fill each full block before reading it.
+        if (!count || generation != generation_ ||
+            !files.read_range_if(source_, offset_, count, data_, &stamp_).ok() ||
+            data_.size() != count || generation_ != files.generation(source_.root)) {
+            data_.clear();
+            return false;
+        }
+        return true;
+    }
+
+private:
+    ContentPath source_;
+    FileStamp stamp_;
+    uint64_t generation_ = 0, offset_ = 0;
+    size_t count_ = 0;
+    bool opened_ = false, missing_ = false;
+    std::vector<uint8_t> data_;
+};
+
 enum class RangeKind { none, partial, unsatisfiable };
 struct Range { RangeKind kind = RangeKind::none; uint64_t first = 0; uint64_t last = 0; };  // inclusive offsets when partial
 
@@ -45,21 +105,21 @@ struct Range { RangeKind kind = RangeKind::none; uint64_t first = 0; uint64_t la
 //    header it does not support; the caller answers 200 with the whole file).
 //  - "a-b", "a-", "-n": partial, with last clamped to size-1 and "-n" larger than the file meaning the whole file.
 //  - first >= size, "-0", or any range on an empty file: unsatisfiable (416).
-inline Range parse_range(const std::string& header, uint64_t size) {
+inline Range parse_range(std::string_view header, uint64_t size) {
     Range r;
-    static const std::string prefix = "bytes=";
+    constexpr std::string_view prefix = "bytes=";
     if (header.compare(0, prefix.size(), prefix) != 0) return r;
-    const std::string spec = header.substr(prefix.size());
+    const auto spec = header.substr(prefix.size());
     if (spec.empty() || spec.find(',') != std::string::npos) return r;
     const auto dash = spec.find('-');
     if (dash == std::string::npos || spec.find('-', dash + 1) != std::string::npos) return r;
-    auto number = [](const std::string& s, uint64_t& v) {
+    auto number = [](std::string_view s, uint64_t& v) {
         if (s.empty() || s.size() > 15) return false;
         v = 0;
         for (char c : s) { if (c < '0' || c > '9') return false; v = v * 10 + uint64_t(c - '0'); }
         return true;
     };
-    const std::string a = spec.substr(0, dash), b = spec.substr(dash + 1);
+    const auto a = spec.substr(0, dash), b = spec.substr(dash + 1);
     uint64_t first = 0, last = 0;
     if (a.empty()) {  // suffix range: last n bytes
         uint64_t n;

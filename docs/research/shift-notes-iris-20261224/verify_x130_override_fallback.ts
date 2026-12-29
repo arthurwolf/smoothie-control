@@ -1,0 +1,29 @@
+import {createHash} from 'node:crypto';
+import {COMPONENT_REGISTRY} from '../../../packages/contracts/src/index.ts';
+import {config,Driver,frame} from '../../../packages/core/src/test/runtime_helpers.ts';
+const root=new URL('../../../',import.meta.url),src='examples/interface-sets/laser/override-overview.yaml',candidate='docs/research/shift-notes-iris-20261224/X130-override-fallback-candidate.yaml';
+const paths=[src,candidate,'packages/core/generated/engine.mjs','packages/core/generated/screen_compiler.wasm'];
+async function hashes(){return Object.fromEntries(await Promise.all(paths.map(async p=>[p,createHash('sha256').update(await Bun.file(new URL(p,root)).bytes()).digest('hex')])));}
+const before=await hashes(),records=[],errors=[];
+for(const [width,height,shape] of [[800,480,'rect'],[320,240,'rect'],[256,144,'rect'],[640,172,'rect'],[240,240,'round']] as const)for(const version of ['before','candidate'])for(const mode of ['unknown','error','ready']){
+let d:Driver|undefined;try{
+d=new Driver({registry:COMPONENT_REGISTRY,controls:'cross',viewport:{...config().viewport,width,height,shape,orientation:'landscape'}});
+const safe=(es:any[])=>{if(es.some(e=>['machine_request','plugin_request','setting_write','diagnostic'].includes(e.kind)))throw Error('Unexpected effect '+JSON.stringify(es.map(e=>e.kind)));return es};
+safe(d.send({kind:'machine_snapshot',snapshot:{session_id:1,connection_state:'connected',machine_state:'Idle',timestamp:1000,capabilities:{},axes:{},outputs:{},temperatures:{},alarms:[],job:{state:'idle'},interface_profile:{status:mode,laser:mode==='ready'}} as any}));
+const caller={schema_version:'0.1',id:'x130-entry',root:{id:'root',kind:'container',children:[{id:'open',kind:'button',text:'Open fallback',events:{activate:[{kind:'navigate',target:'override-overview.yaml',mode:'push',arguments:{override:'flow'}}]}}]}};
+const start=safe(d.send({kind:'start',interface_id:'laser',entry_screen:'x130-entry.yaml'})).find(e=>e.kind==='read_content');if(!start)throw Error('No caller source');
+let f=frame(safe(d.send({kind:'content_loaded',key:start.key,path:start.path,bytes:new TextEncoder().encode(JSON.stringify(caller))})));
+function activate(n:any){const ff=frame(safe(d!.send({kind:'input',event:{kind:'focus',node_id:n.id,source:'button',repeat:false,timestamp:d!.now+1}})));if(ff.focus_id!==n.id)throw Error('Focus mismatch');return safe(d!.send({kind:'input',event:{kind:'activate',source:'button',repeat:false,timestamp:d!.now+1}}));}
+const open=f.nodes.find(n=>n.id==='open');if(!open)throw Error('No open');
+const q=activate(open).find(e=>e.kind==='read_content');if(!q||q.path!=='override-overview.yaml')throw Error('No override route');
+f=frame(safe(d.send({kind:'content_loaded',key:q.key,path:q.path,bytes:await Bun.file(new URL(version==='before'?src:candidate,root)).bytes()})));
+const reason=f.nodes.find(n=>n.id==='unavailable-reason');
+if(!reason?.text)throw Error('Fallback reason missing');
+const targets=f.nodes.filter(n=>n.kind==='button'&&['n10','n11'].includes(n.id));
+if(targets.length!==1||targets[0].id!==(mode==='error'?'n11':'n10'))throw Error('Fallback action gate');
+const target=mode==='error'?'shared/machine-v1/connection/discovery.yaml':'shared/machine-v1/extensions.yaml';
+const e=activate(targets[0]).find(e=>e.kind==='read_content');if(!e||e.path!==target)throw Error('destination '+e?.path);
+records.push({width,height,shape,version,mode,reason:reason.text,button:targets[0].text,path:e.path,external:0});
+}catch(e){errors.push({width,height,shape,version,mode,error:String(e)})}finally{d?.runtime.dispose()}}
+const stable=JSON.stringify(before)===JSON.stringify(await hashes());
+console.log(JSON.stringify({scope:'Native unsupported laser flow override profile fallback, explicit local route only for reason. No override action, transport or machine request.',before,stable,records,errors},null,2));if(!stable||errors.length||records.length!==30)process.exitCode=1;

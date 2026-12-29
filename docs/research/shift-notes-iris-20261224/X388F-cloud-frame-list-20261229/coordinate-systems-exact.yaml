@@ -1,0 +1,2963 @@
+# --- screen notes ---
+# description: "Pick which of the work coordinate systems G54 to G59 to look at or use."
+# paths:
+#   - "Machine dashboard > [Tasks] Drawing preparation > [Drawing origin] Inspect work systems"
+#   - "Machine dashboard > [Tasks] Milling preparation > [Select work system] Select work system > [Inspect work systems] Inspect work systems"
+#   - "Machine dashboard > [Files] Files > [Review] Review job > [Work system] Inspect work systems"
+# --- end screen notes ---
+# Edit this YAML directly, including individual size variants.
+schema_version: "0.1"
+id: "universal-small-coordinate-systems"
+title: "Inspect work systems"
+session_defaults:
+  jog_step: 0.1
+  job_path: ""
+root:
+  kind: container
+  children:
+    - kind: container
+      children:
+        - kind: icon
+          asset: shared/icons/grid-3x3.png
+          layout:
+            width: 20
+            height: 20
+            shrink: 0
+          style:
+            foreground: accent
+            background: transparent
+          a11y:
+            label: Inspect work systems
+          id: n3
+        - kind: text
+          text: Inspect work systems
+          wrap: word
+          layout:
+            height: auto
+            shrink: 1
+            min_width: 0
+          style:
+            text_role: compact_title
+            foreground: foreground
+            background: transparent
+          max_lines: 2
+          overflow: ellipsis
+          id: n4
+          short_text: Work systems
+      layout:
+        direction: row
+        align: center
+        justify: center
+        gap: 6
+        height: auto
+        shrink: 0
+        min_height: 24
+        padding:
+          top: 0
+          right: 8
+          bottom: 0
+          left: 8
+      style:
+        background: transparent
+      id: n2
+    - kind: container
+      children:
+        - kind: container
+          id: prow1
+          children:
+            - kind: button
+              text: G54
+              layout:
+                shrink: 0
+                grow: 1
+                basis: 0
+                min_width: 0
+              style:
+                text_role: button
+                background: surface
+                foreground: foreground
+                radius: 8
+              events:
+                activate:
+                  - kind: navigate
+                    target: coordinate-system.yaml
+                    mode: push
+                    arguments:
+                      system: G54
+              id: n6
+              text_align: center
+              bindings:
+                text: '((machine.work_offset.validity ?? "") == "known" ? (machine.work_offset.value ?? 0) : 0) == 1 ? "G54 · active" : "G54"'
+              wrap: word
+              max_lines: 2
+              overflow: ellipsis
+              extensions:
+                smoothie:font-size: 15
+            - kind: button
+              text: G55
+              layout:
+                shrink: 0
+                grow: 1
+                basis: 0
+                min_width: 0
+              style:
+                text_role: button
+                background: surface
+                foreground: foreground
+                radius: 8
+              events:
+                activate:
+                  - kind: navigate
+                    target: coordinate-system.yaml
+                    mode: push
+                    arguments:
+                      system: G55
+              id: n7
+              text_align: center
+              bindings:
+                text: '((machine.work_offset.validity ?? "") == "known" ? (machine.work_offset.value ?? 0) : 0) == 2 ? "G55 · active" : "G55"'
+              wrap: word
+              max_lines: 2
+              overflow: ellipsis
+              extensions:
+                smoothie:font-size: 15
+            - kind: button
+              text: G56
+              layout:
+                shrink: 0
+                grow: 1
+                basis: 0
+                min_width: 0
+              style:
+                text_role: button
+                background: surface
+                foreground: foreground
+                radius: 8
+              events:
+                activate:
+                  - kind: navigate
+                    target: coordinate-system.yaml
+                    mode: push
+                    arguments:
+                      system: G56
+              id: n8
+              text_align: center
+              bindings:
+                text: '((machine.work_offset.validity ?? "") == "known" ? (machine.work_offset.value ?? 0) : 0) == 3 ? "G56 · active" : "G56"'
+              wrap: word
+              max_lines: 2
+              overflow: ellipsis
+              extensions:
+                smoothie:font-size: 15
+          style:
+            background: transparent
+          layout:
+            direction: row
+            gap: 4
+            shrink: 0
+            basis: 46
+            min_height: 46
+            max_height: 2000
+            grow: 1
+        - kind: container
+          id: prow2
+          children:
+            - kind: button
+              text: G57
+              layout:
+                shrink: 0
+                grow: 1
+                basis: 0
+                min_width: 0
+              style:
+                text_role: button
+                background: surface
+                foreground: foreground
+                radius: 8
+              events:
+                activate:
+                  - kind: navigate
+                    target: coordinate-system.yaml
+                    mode: push
+                    arguments:
+                      system: G57
+              id: n9
+              text_align: center
+              bindings:
+                text: '((machine.work_offset.validity ?? "") == "known" ? (machine.work_offset.value ?? 0) : 0) == 4 ? "G57 · active" : "G57"'
+              wrap: word
+              max_lines: 2
+              overflow: ellipsis
+              extensions:
+                smoothie:font-size: 15
+            - kind: button
+              text: G58
+              layout:
+                shrink: 0
+                grow: 1
+                basis: 0
+                min_width: 0
+              style:
+                text_role: button
+                background: surface
+                foreground: foreground
+                radius: 8
+              events:
+                activate:
+                  - kind: navigate
+                    target: coordinate-system.yaml
+                    mode: push
+                    arguments:
+                      system: G58
+              id: n10
+              text_align: center
+              bindings:
+                text: '((machine.work_offset.validity ?? "") == "known" ? (machine.work_offset.value ?? 0) : 0) == 5 ? "G58 · active" : "G58"'
+              wrap: word
+              max_lines: 2
+              overflow: ellipsis
+              extensions:
+                smoothie:font-size: 15
+            - kind: button
+              text: G59
+              layout:
+                shrink: 0
+                grow: 1
+                basis: 0
+                min_width: 0
+              style:
+                text_role: button
+                background: surface
+                foreground: foreground
+                radius: 8
+              events:
+                activate:
+                  - kind: navigate
+                    target: coordinate-system.yaml
+                    mode: push
+                    arguments:
+                      system: G59
+              id: n11
+              text_align: center
+              bindings:
+                text: '((machine.work_offset.validity ?? "") == "known" ? (machine.work_offset.value ?? 0) : 0) == 6 ? "G59 · active" : "G59"'
+              wrap: word
+              max_lines: 2
+              overflow: ellipsis
+              extensions:
+                smoothie:font-size: 15
+          style:
+            background: transparent
+          layout:
+            direction: row
+            gap: 4
+            shrink: 0
+            basis: 46
+            min_height: 46
+            max_height: 2000
+            grow: 1
+        - kind: container
+          id: prow3
+          children:
+            - kind: button
+              text: G59.1
+              layout:
+                shrink: 0
+                grow: 1
+                basis: 0
+                min_width: 0
+              style:
+                text_role: button
+                background: surface
+                foreground: foreground
+                radius: 8
+              events:
+                activate:
+                  - kind: navigate
+                    target: coordinate-g59-1.yaml
+                    mode: push
+              id: n12
+              text_align: center
+              bindings:
+                text: '((machine.work_offset.validity ?? "") == "known" ? (machine.work_offset.value ?? 0) : 0) == 7 ? "G59.1 · active" : "G59.1"'
+              wrap: word
+              max_lines: 2
+              overflow: ellipsis
+              extensions:
+                smoothie:font-size: 15
+            - kind: button
+              text: G59.2
+              layout:
+                shrink: 0
+                grow: 1
+                basis: 0
+                min_width: 0
+              style:
+                text_role: button
+                background: surface
+                foreground: foreground
+                radius: 8
+              events:
+                activate:
+                  - kind: navigate
+                    target: coordinate-g59-2.yaml
+                    mode: push
+              id: n13
+              text_align: center
+              bindings:
+                text: '((machine.work_offset.validity ?? "") == "known" ? (machine.work_offset.value ?? 0) : 0) == 8 ? "G59.2 · active" : "G59.2"'
+              wrap: word
+              max_lines: 2
+              overflow: ellipsis
+              extensions:
+                smoothie:font-size: 15
+            - kind: button
+              text: G59.3
+              layout:
+                shrink: 0
+                grow: 1
+                basis: 0
+                min_width: 0
+              style:
+                text_role: button
+                background: surface
+                foreground: foreground
+                radius: 8
+              events:
+                activate:
+                  - kind: navigate
+                    target: coordinate-g59-3.yaml
+                    mode: push
+              id: n14
+              text_align: center
+              bindings:
+                text: '((machine.work_offset.validity ?? "") == "known" ? (machine.work_offset.value ?? 0) : 0) == 9 ? "G59.3 · active" : "G59.3"'
+              wrap: word
+              max_lines: 2
+              overflow: ellipsis
+              extensions:
+                smoothie:font-size: 15
+          style:
+            background: transparent
+          layout:
+            direction: row
+            gap: 4
+            shrink: 0
+            basis: 46
+            min_height: 46
+            max_height: 2000
+            grow: 1
+      layout:
+        gap: 4
+        grow: 1
+        basis: 0
+        overflow: scroll
+      style:
+        background: transparent
+      id: n5
+    - kind: container
+      children:
+        - kind: button
+          text: Back
+          layout:
+            height: 28
+            shrink: 0
+            grow: 1
+            basis: 0
+          style:
+            text_role: label
+            background: raised
+            foreground: foreground
+            radius: 8
+          events:
+            activate:
+              - kind: back
+          id: n16
+          asset: shared/icons/arrow-left.png
+        - kind: button
+          text: Stop
+          layout:
+            height: 28
+            shrink: 0
+            grow: 1
+            basis: 0
+          style:
+            text_role: label
+            background: danger_surface
+            foreground: error
+            radius: 8
+          events:
+            activate:
+              - kind: navigate
+                target: stop.yaml
+                mode: push
+          id: n17
+          asset: shared/icons/player-stop.png
+      layout:
+        direction: row
+        gap: 6
+        shrink: 0
+        height: 28
+      style:
+        background: transparent
+      id: n15
+  layout:
+    width:
+      percent: 100
+    height:
+      percent: 100
+    gap: 3
+    padding:
+      top: 3
+      bottom: 3
+      left: 6
+      right: 6
+  style:
+    background: background
+  id: n1
+variants:
+  -
+    shape: "rect"
+    min_width: 400
+    min_height: 180
+    max_height: 240
+    priority: 8
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/grid-3x3.png"
+              layout:
+                width: 20
+                height: 20
+                shrink: 0
+              style:
+                foreground: "accent"
+                background: "transparent"
+              a11y:
+                label: "Inspect work systems"
+              id: "n3"
+            -
+              kind: "text"
+              text: "Inspect work systems"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 1
+                min_width: 0
+              style:
+                text_role: "tiny_title"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 2
+              overflow: "ellipsis"
+              id: "n4"
+              short_text: "Work systems"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 4
+            height: "auto"
+            shrink: 0
+            min_height: 20
+            padding:
+              top: 0
+              right: 8
+              bottom: 0
+              left: 8
+          style:
+            background: "transparent"
+          id: "n2"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "container"
+              id: "prow1"
+              children:
+                -
+                  kind: "button"
+                  text: "G54"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    text_role: "caption"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "coordinate-system.yaml"
+                        mode: "push"
+                        arguments:
+                          system: "G54"
+                  id: "n6"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/grid-3x3.png"
+                  extensions:
+                    smoothie:font-size: 13
+                    smoothie:icon-size: 18
+                  bindings:
+                    text: >-
+                      ((machine.work_offset.validity ?? "") == "known" ?
+                      (machine.work_offset.value ?? 0) : 0) == 1 ? "G54 ·
+                      active" : "G54"
+                -
+                  kind: "button"
+                  text: "G55"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    text_role: "caption"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "coordinate-system.yaml"
+                        mode: "push"
+                        arguments:
+                          system: "G55"
+                  id: "n7"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/grid-3x3.png"
+                  extensions:
+                    smoothie:font-size: 13
+                    smoothie:icon-size: 18
+                  bindings:
+                    text: >-
+                      ((machine.work_offset.validity ?? "") == "known" ?
+                      (machine.work_offset.value ?? 0) : 0) == 2 ? "G55 ·
+                      active" : "G55"
+                -
+                  kind: "button"
+                  text: "G56"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    text_role: "caption"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "coordinate-system.yaml"
+                        mode: "push"
+                        arguments:
+                          system: "G56"
+                  id: "n8"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/grid-3x3.png"
+                  extensions:
+                    smoothie:font-size: 13
+                    smoothie:icon-size: 18
+                  bindings:
+                    text: >-
+                      ((machine.work_offset.validity ?? "") == "known" ?
+                      (machine.work_offset.value ?? 0) : 0) == 3 ? "G56 ·
+                      active" : "G56"
+                -
+                  kind: "button"
+                  text: "G57"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    text_role: "caption"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "coordinate-system.yaml"
+                        mode: "push"
+                        arguments:
+                          system: "G57"
+                  id: "n9"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/grid-3x3.png"
+                  extensions:
+                    smoothie:font-size: 13
+                    smoothie:icon-size: 18
+                  bindings:
+                    text: >-
+                      ((machine.work_offset.validity ?? "") == "known" ?
+                      (machine.work_offset.value ?? 0) : 0) == 4 ? "G57 ·
+                      active" : "G57"
+                -
+                  kind: "button"
+                  text: "G58"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    text_role: "caption"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "coordinate-system.yaml"
+                        mode: "push"
+                        arguments:
+                          system: "G58"
+                  id: "n10"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/grid-3x3.png"
+                  extensions:
+                    smoothie:font-size: 13
+                    smoothie:icon-size: 18
+                  bindings:
+                    text: >-
+                      ((machine.work_offset.validity ?? "") == "known" ?
+                      (machine.work_offset.value ?? 0) : 0) == 5 ? "G58 ·
+                      active" : "G58"
+              style:
+                background: "transparent"
+              layout:
+                direction: "row"
+                gap: 4
+                shrink: 0
+                basis: 34
+                min_height: 34
+                max_height: 2000
+                grow: 1
+            -
+              kind: "container"
+              id: "prow2"
+              children:
+                -
+                  kind: "button"
+                  text: "G59"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    text_role: "caption"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "coordinate-system.yaml"
+                        mode: "push"
+                        arguments:
+                          system: "G59"
+                  id: "n11"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/grid-3x3.png"
+                  extensions:
+                    smoothie:font-size: 13
+                    smoothie:icon-size: 18
+                  bindings:
+                    text: >-
+                      ((machine.work_offset.validity ?? "") == "known" ?
+                      (machine.work_offset.value ?? 0) : 0) == 6 ? "G59 ·
+                      active" : "G59"
+                -
+                  kind: "button"
+                  text: "G59.1"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    text_role: "caption"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "coordinate-g59-1.yaml"
+                        mode: "push"
+                  id: "n12"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/grid-3x3.png"
+                  extensions:
+                    smoothie:font-size: 13
+                    smoothie:icon-size: 18
+                  bindings:
+                    text: >-
+                      ((machine.work_offset.validity ?? "") == "known" ?
+                      (machine.work_offset.value ?? 0) : 0) == 7 ? "G59.1 ·
+                      active" : "G59.1"
+                -
+                  kind: "button"
+                  text: "G59.2"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    text_role: "caption"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "coordinate-g59-2.yaml"
+                        mode: "push"
+                  id: "n13"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/grid-3x3.png"
+                  extensions:
+                    smoothie:font-size: 13
+                    smoothie:icon-size: 18
+                  bindings:
+                    text: >-
+                      ((machine.work_offset.validity ?? "") == "known" ?
+                      (machine.work_offset.value ?? 0) : 0) == 8 ? "G59.2 ·
+                      active" : "G59.2"
+                -
+                  kind: "button"
+                  text: "G59.3"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    text_role: "caption"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "coordinate-g59-3.yaml"
+                        mode: "push"
+                  id: "n14"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/grid-3x3.png"
+                  extensions:
+                    smoothie:font-size: 13
+                    smoothie:icon-size: 18
+                  bindings:
+                    text: >-
+                      ((machine.work_offset.validity ?? "") == "known" ?
+                      (machine.work_offset.value ?? 0) : 0) == 9 ? "G59.3 ·
+                      active" : "G59.3"
+              style:
+                background: "transparent"
+              layout:
+                direction: "row"
+                gap: 4
+                shrink: 0
+                basis: 34
+                min_height: 34
+                max_height: 2000
+                grow: 1
+          layout:
+            gap: 4
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n5"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n16"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/arrow-left.png"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "stop.yaml"
+                    mode: "push"
+              id: "n17"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/player-stop.png"
+          layout:
+            direction: "row"
+            gap: 4
+            shrink: 0
+            height: 28
+          style:
+            background: "transparent"
+          id: "n15"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 3
+        padding: 3
+      style:
+        background: "background"
+      id: "n1"
+  -
+    max_width: 319
+    priority: 10
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "text"
+              text: "Inspect work systems"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 1
+                min_width: 0
+              style:
+                text_role: "tiny_title"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 2
+              overflow: "ellipsis"
+              id: "n4"
+              short_text: "Work systems"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 6
+            height: "auto"
+            shrink: 0
+            min_height: 20
+            padding:
+              top: 0
+              right: 8
+              bottom: 0
+              left: 8
+          style:
+            background: "transparent"
+          id: "n2"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "G54"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 60
+                grow: 1
+              style:
+                text_role: "caption"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "coordinate-system.yaml"
+                    mode: "push"
+                    arguments:
+                      system: "G54"
+              id: "n6"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/grid-3x3.png"
+              bindings:
+                text: >-
+                  ((machine.work_offset.validity ?? "") == "known" ?
+                  (machine.work_offset.value ?? 0) : 0) == 1 ? "G54 · active" :
+                  "G54"
+            -
+              kind: "button"
+              text: "G55"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 60
+                grow: 1
+              style:
+                text_role: "caption"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "coordinate-system.yaml"
+                    mode: "push"
+                    arguments:
+                      system: "G55"
+              id: "n7"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/grid-3x3.png"
+              bindings:
+                text: >-
+                  ((machine.work_offset.validity ?? "") == "known" ?
+                  (machine.work_offset.value ?? 0) : 0) == 2 ? "G55 · active" :
+                  "G55"
+            -
+              kind: "button"
+              text: "G56"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 60
+                grow: 1
+              style:
+                text_role: "caption"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "coordinate-system.yaml"
+                    mode: "push"
+                    arguments:
+                      system: "G56"
+              id: "n8"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/grid-3x3.png"
+              bindings:
+                text: >-
+                  ((machine.work_offset.validity ?? "") == "known" ?
+                  (machine.work_offset.value ?? 0) : 0) == 3 ? "G56 · active" :
+                  "G56"
+            -
+              kind: "button"
+              text: "G57"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 60
+                grow: 1
+              style:
+                text_role: "caption"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "coordinate-system.yaml"
+                    mode: "push"
+                    arguments:
+                      system: "G57"
+              id: "n9"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/grid-3x3.png"
+              bindings:
+                text: >-
+                  ((machine.work_offset.validity ?? "") == "known" ?
+                  (machine.work_offset.value ?? 0) : 0) == 4 ? "G57 · active" :
+                  "G57"
+            -
+              kind: "button"
+              text: "G58"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 60
+                grow: 1
+              style:
+                text_role: "caption"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "coordinate-system.yaml"
+                    mode: "push"
+                    arguments:
+                      system: "G58"
+              id: "n10"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/grid-3x3.png"
+              bindings:
+                text: >-
+                  ((machine.work_offset.validity ?? "") == "known" ?
+                  (machine.work_offset.value ?? 0) : 0) == 5 ? "G58 · active" :
+                  "G58"
+            -
+              kind: "button"
+              text: "G59"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 60
+                grow: 1
+              style:
+                text_role: "caption"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "coordinate-system.yaml"
+                    mode: "push"
+                    arguments:
+                      system: "G59"
+              id: "n11"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/grid-3x3.png"
+              bindings:
+                text: >-
+                  ((machine.work_offset.validity ?? "") == "known" ?
+                  (machine.work_offset.value ?? 0) : 0) == 6 ? "G59 · active" :
+                  "G59"
+            -
+              kind: "button"
+              text: "G59.1"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 60
+                grow: 1
+              style:
+                text_role: "caption"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "coordinate-g59-1.yaml"
+                    mode: "push"
+              id: "n12"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/grid-3x3.png"
+              bindings:
+                text: >-
+                  ((machine.work_offset.validity ?? "") == "known" ?
+                  (machine.work_offset.value ?? 0) : 0) == 7 ? "G59.1 · active"
+                  : "G59.1"
+            -
+              kind: "button"
+              text: "G59.2"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 60
+                grow: 1
+              style:
+                text_role: "caption"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "coordinate-g59-2.yaml"
+                    mode: "push"
+              id: "n13"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/grid-3x3.png"
+              bindings:
+                text: >-
+                  ((machine.work_offset.validity ?? "") == "known" ?
+                  (machine.work_offset.value ?? 0) : 0) == 8 ? "G59.2 · active"
+                  : "G59.2"
+            -
+              kind: "button"
+              text: "G59.3"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 60
+                grow: 1
+              style:
+                text_role: "caption"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "coordinate-g59-3.yaml"
+                    mode: "push"
+              id: "n14"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/grid-3x3.png"
+              bindings:
+                text: >-
+                  ((machine.work_offset.validity ?? "") == "known" ?
+                  (machine.work_offset.value ?? 0) : 0) == 9 ? "G59.3 · active"
+                  : "G59.3"
+          layout:
+            gap: 4
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n5"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n16"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/arrow-left.png"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "stop.yaml"
+                    mode: "push"
+              id: "n17"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/player-stop.png"
+          layout:
+            direction: "row"
+            gap: 6
+            shrink: 0
+            height: 28
+          style:
+            background: "transparent"
+          id: "n15"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 3
+        padding: 3
+      style:
+        background: "background"
+      id: "n1"
+  -
+    max_height: 159
+    priority: 20
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/grid-3x3.png"
+              layout:
+                width: 12
+                height: 12
+                shrink: 0
+              style:
+                foreground: "accent"
+                background: "transparent"
+              id: "n2-title-icon"
+            -
+              kind: "text"
+              text: "Inspect work systems"
+              wrap: "word"
+              layout:
+                height: 12
+                shrink: 1
+                min_width: 0
+              style:
+                text_role: "tiny_button"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 1
+              overflow: "ellipsis"
+              id: "n3"
+              short_text: "Work systems"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 6
+            height: 12
+            shrink: 0
+            padding:
+              top: 0
+              right: 3
+              bottom: 0
+              left: 3
+          style:
+            background: "transparent"
+          id: "n2"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "G54"
+              layout:
+                shrink: 0
+                basis: 18
+                min_height: 18
+                max_height: 30
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "coordinate-system.yaml"
+                    mode: "push"
+                    arguments:
+                      system: "G54"
+              id: "n5"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/grid-3x3.png"
+              bindings:
+                text: >-
+                  ((machine.work_offset.validity ?? "") == "known" ?
+                  (machine.work_offset.value ?? 0) : 0) == 1 ? "G54 · active" :
+                  "G54"
+            -
+              kind: "button"
+              text: "G55"
+              layout:
+                shrink: 0
+                basis: 18
+                min_height: 18
+                max_height: 30
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "coordinate-system.yaml"
+                    mode: "push"
+                    arguments:
+                      system: "G55"
+              id: "n6"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/grid-3x3.png"
+              bindings:
+                text: >-
+                  ((machine.work_offset.validity ?? "") == "known" ?
+                  (machine.work_offset.value ?? 0) : 0) == 2 ? "G55 · active" :
+                  "G55"
+            -
+              kind: "button"
+              text: "G56"
+              layout:
+                shrink: 0
+                basis: 18
+                min_height: 18
+                max_height: 30
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "coordinate-system.yaml"
+                    mode: "push"
+                    arguments:
+                      system: "G56"
+              id: "n7"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/grid-3x3.png"
+              bindings:
+                text: >-
+                  ((machine.work_offset.validity ?? "") == "known" ?
+                  (machine.work_offset.value ?? 0) : 0) == 3 ? "G56 · active" :
+                  "G56"
+            -
+              kind: "button"
+              text: "G57"
+              layout:
+                shrink: 0
+                basis: 18
+                min_height: 18
+                max_height: 30
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "coordinate-system.yaml"
+                    mode: "push"
+                    arguments:
+                      system: "G57"
+              id: "n8"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/grid-3x3.png"
+              bindings:
+                text: >-
+                  ((machine.work_offset.validity ?? "") == "known" ?
+                  (machine.work_offset.value ?? 0) : 0) == 4 ? "G57 · active" :
+                  "G57"
+            -
+              kind: "button"
+              text: "G58"
+              layout:
+                shrink: 0
+                basis: 18
+                min_height: 18
+                max_height: 30
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "coordinate-system.yaml"
+                    mode: "push"
+                    arguments:
+                      system: "G58"
+              id: "n9"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/grid-3x3.png"
+              bindings:
+                text: >-
+                  ((machine.work_offset.validity ?? "") == "known" ?
+                  (machine.work_offset.value ?? 0) : 0) == 5 ? "G58 · active" :
+                  "G58"
+            -
+              kind: "button"
+              text: "G59"
+              layout:
+                shrink: 0
+                basis: 18
+                min_height: 18
+                max_height: 30
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "coordinate-system.yaml"
+                    mode: "push"
+                    arguments:
+                      system: "G59"
+              id: "n10"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/grid-3x3.png"
+              bindings:
+                text: >-
+                  ((machine.work_offset.validity ?? "") == "known" ?
+                  (machine.work_offset.value ?? 0) : 0) == 6 ? "G59 · active" :
+                  "G59"
+            -
+              kind: "button"
+              text: "G59.1"
+              layout:
+                shrink: 0
+                basis: 18
+                min_height: 18
+                max_height: 30
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "coordinate-g59-1.yaml"
+                    mode: "push"
+              id: "n11"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/grid-3x3.png"
+              bindings:
+                text: >-
+                  ((machine.work_offset.validity ?? "") == "known" ?
+                  (machine.work_offset.value ?? 0) : 0) == 7 ? "G59.1 · active"
+                  : "G59.1"
+            -
+              kind: "button"
+              text: "G59.2"
+              layout:
+                shrink: 0
+                basis: 18
+                min_height: 18
+                max_height: 30
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "coordinate-g59-2.yaml"
+                    mode: "push"
+              id: "n12"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/grid-3x3.png"
+              bindings:
+                text: >-
+                  ((machine.work_offset.validity ?? "") == "known" ?
+                  (machine.work_offset.value ?? 0) : 0) == 8 ? "G59.2 · active"
+                  : "G59.2"
+            -
+              kind: "button"
+              text: "G59.3"
+              layout:
+                shrink: 0
+                basis: 18
+                min_height: 18
+                max_height: 30
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "coordinate-g59-3.yaml"
+                    mode: "push"
+              id: "n13"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/grid-3x3.png"
+              bindings:
+                text: >-
+                  ((machine.work_offset.validity ?? "") == "known" ?
+                  (machine.work_offset.value ?? 0) : 0) == 9 ? "G59.3 · active"
+                  : "G59.3"
+          layout:
+            gap: 2
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n4"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 18
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n15"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 18
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "stop.yaml"
+                    mode: "push"
+              id: "n16"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+          layout:
+            direction: "row"
+            gap: 6
+            shrink: 0
+            height: 18
+          style:
+            background: "transparent"
+          id: "n14"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 1
+        padding: 1
+      style:
+        background: "background"
+      id: "n1"
+  -
+    max_width: 319
+    priority: 40
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/grid-3x3.png"
+              layout:
+                width: 12
+                height: 12
+                shrink: 0
+              style:
+                foreground: "accent"
+                background: "transparent"
+              id: "n2-title-icon"
+            -
+              kind: "text"
+              text: "Inspect"
+              wrap: "none"
+              layout:
+                height: "auto"
+                shrink: 1
+                min_width: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 1
+              overflow: "ellipsis"
+              id: "n4"
+              a11y:
+                label: "Inspect work systems"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 6
+            height: "auto"
+            shrink: 0
+            min_height: 14
+          style:
+            background: "transparent"
+          id: "n2"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "G54"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 40
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "coordinate-system.yaml"
+                    mode: "push"
+                    arguments:
+                      system: "G54"
+              id: "n6"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/grid-3x3.png"
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
+              bindings:
+                text: >-
+                  ((machine.work_offset.validity ?? "") == "known" ?
+                  (machine.work_offset.value ?? 0) : 0) == 1 ? "G54 · active" :
+                  "G54"
+            -
+              kind: "button"
+              text: "G55"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 40
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "coordinate-system.yaml"
+                    mode: "push"
+                    arguments:
+                      system: "G55"
+              id: "n7"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/grid-3x3.png"
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
+              bindings:
+                text: >-
+                  ((machine.work_offset.validity ?? "") == "known" ?
+                  (machine.work_offset.value ?? 0) : 0) == 2 ? "G55 · active" :
+                  "G55"
+            -
+              kind: "button"
+              text: "G56"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 40
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "coordinate-system.yaml"
+                    mode: "push"
+                    arguments:
+                      system: "G56"
+              id: "n8"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/grid-3x3.png"
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
+              bindings:
+                text: >-
+                  ((machine.work_offset.validity ?? "") == "known" ?
+                  (machine.work_offset.value ?? 0) : 0) == 3 ? "G56 · active" :
+                  "G56"
+            -
+              kind: "button"
+              text: "G57"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 40
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "coordinate-system.yaml"
+                    mode: "push"
+                    arguments:
+                      system: "G57"
+              id: "n9"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/grid-3x3.png"
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
+              bindings:
+                text: >-
+                  ((machine.work_offset.validity ?? "") == "known" ?
+                  (machine.work_offset.value ?? 0) : 0) == 4 ? "G57 · active" :
+                  "G57"
+            -
+              kind: "button"
+              text: "G58"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 40
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "coordinate-system.yaml"
+                    mode: "push"
+                    arguments:
+                      system: "G58"
+              id: "n10"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/grid-3x3.png"
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
+              bindings:
+                text: >-
+                  ((machine.work_offset.validity ?? "") == "known" ?
+                  (machine.work_offset.value ?? 0) : 0) == 5 ? "G58 · active" :
+                  "G58"
+            -
+              kind: "button"
+              text: "G59"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 40
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "coordinate-system.yaml"
+                    mode: "push"
+                    arguments:
+                      system: "G59"
+              id: "n11"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/grid-3x3.png"
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
+              bindings:
+                text: >-
+                  ((machine.work_offset.validity ?? "") == "known" ?
+                  (machine.work_offset.value ?? 0) : 0) == 6 ? "G59 · active" :
+                  "G59"
+            -
+              kind: "button"
+              text: "G59.1"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 40
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "coordinate-g59-1.yaml"
+                    mode: "push"
+              id: "n12"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/grid-3x3.png"
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
+              bindings:
+                text: >-
+                  ((machine.work_offset.validity ?? "") == "known" ?
+                  (machine.work_offset.value ?? 0) : 0) == 7 ? "G59.1 · active"
+                  : "G59.1"
+            -
+              kind: "button"
+              text: "G59.2"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 40
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "coordinate-g59-2.yaml"
+                    mode: "push"
+              id: "n13"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/grid-3x3.png"
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
+              bindings:
+                text: >-
+                  ((machine.work_offset.validity ?? "") == "known" ?
+                  (machine.work_offset.value ?? 0) : 0) == 8 ? "G59.2 · active"
+                  : "G59.2"
+            -
+              kind: "button"
+              text: "G59.3"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 40
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "coordinate-g59-3.yaml"
+                    mode: "push"
+              id: "n14"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/grid-3x3.png"
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
+              bindings:
+                text: >-
+                  ((machine.work_offset.validity ?? "") == "known" ?
+                  (machine.work_offset.value ?? 0) : 0) == 9 ? "G59.3 · active"
+                  : "G59.3"
+          layout:
+            gap: 4
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n5"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 22
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "caption"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n16"
+              wrap: "none"
+              max_lines: 1
+              text_align: "center"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 22
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "caption"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "stop.yaml"
+                    mode: "push"
+              id: "n17"
+              wrap: "none"
+              max_lines: 1
+              text_align: "center"
+          layout:
+            direction: "row"
+            gap: 2
+            shrink: 0
+            height: 22
+          style:
+            background: "transparent"
+          id: "n15"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 0
+        padding:
+          top: 3
+          right: 0
+          bottom: 4
+          left: 0
+      style:
+        background: "background"
+      id: "n1"
+    shape: "round"
+    min_height: 160
+    max_height: 319
+  -
+    shape: "round"
+    min_height: 320
+    max_width: 479
+    max_height: 479
+    priority: 41
+    root:
+      kind: container
+      children:
+        - kind: container
+          children:
+            - kind: text
+              text: Inspect systems
+              wrap: none
+              layout:
+                height: auto
+                shrink: 1
+                min_width: 0
+              style:
+                text_role: tiny_title
+                foreground: foreground
+                background: transparent
+              max_lines: 1
+              overflow: ellipsis
+              id: n4
+              a11y:
+                label: Inspect work systems
+          layout:
+            direction: row
+            align: center
+            justify: center
+            gap: 6
+            height: auto
+            shrink: 0
+            min_height: 14
+          style:
+            background: transparent
+          id: n2
+        - kind: container
+          children:
+            - kind: container
+              id: system_row_1
+              layout:
+                direction: row
+                gap: 6
+                shrink: 0
+                basis: 42
+                min_height: 42
+                grow: 1
+              children:
+                - kind: button
+                  text: G54
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    text_role: tiny_button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: coordinate-system.yaml
+                        mode: push
+                        arguments:
+                          system: G54
+                  id: n6
+                  wrap: word
+                  max_lines: 2
+                  overflow: ellipsis
+                  text_align: center
+                  extensions:
+                    smoothie:font-size: 11
+                  bindings:
+                    text: '((machine.work_offset.validity ?? "") == "known" ? (machine.work_offset.value ?? 0) : 0) == 1 ? "G54 · active" : "G54"'
+                - kind: button
+                  text: G55
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    text_role: tiny_button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: coordinate-system.yaml
+                        mode: push
+                        arguments:
+                          system: G55
+                  id: n7
+                  wrap: word
+                  max_lines: 2
+                  overflow: ellipsis
+                  text_align: center
+                  extensions:
+                    smoothie:font-size: 11
+                  bindings:
+                    text: '((machine.work_offset.validity ?? "") == "known" ? (machine.work_offset.value ?? 0) : 0) == 2 ? "G55 · active" : "G55"'
+                - kind: button
+                  text: G56
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    text_role: tiny_button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: coordinate-system.yaml
+                        mode: push
+                        arguments:
+                          system: G56
+                  id: n8
+                  wrap: word
+                  max_lines: 2
+                  overflow: ellipsis
+                  text_align: center
+                  extensions:
+                    smoothie:font-size: 11
+                  bindings:
+                    text: '((machine.work_offset.validity ?? "") == "known" ? (machine.work_offset.value ?? 0) : 0) == 3 ? "G56 · active" : "G56"'
+              style:
+                background: transparent
+            - kind: container
+              id: system_row_2
+              layout:
+                direction: row
+                gap: 6
+                shrink: 0
+                basis: 42
+                min_height: 42
+                grow: 1
+              children:
+                - kind: button
+                  text: G57
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    text_role: tiny_button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: coordinate-system.yaml
+                        mode: push
+                        arguments:
+                          system: G57
+                  id: n9
+                  wrap: word
+                  max_lines: 2
+                  overflow: ellipsis
+                  text_align: center
+                  extensions:
+                    smoothie:font-size: 11
+                  bindings:
+                    text: '((machine.work_offset.validity ?? "") == "known" ? (machine.work_offset.value ?? 0) : 0) == 4 ? "G57 · active" : "G57"'
+                - kind: button
+                  text: G58
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    text_role: tiny_button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: coordinate-system.yaml
+                        mode: push
+                        arguments:
+                          system: G58
+                  id: n10
+                  wrap: word
+                  max_lines: 2
+                  overflow: ellipsis
+                  text_align: center
+                  extensions:
+                    smoothie:font-size: 11
+                  bindings:
+                    text: '((machine.work_offset.validity ?? "") == "known" ? (machine.work_offset.value ?? 0) : 0) == 5 ? "G58 · active" : "G58"'
+                - kind: button
+                  text: G59
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    text_role: tiny_button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: coordinate-system.yaml
+                        mode: push
+                        arguments:
+                          system: G59
+                  id: n11
+                  wrap: word
+                  max_lines: 2
+                  overflow: ellipsis
+                  text_align: center
+                  extensions:
+                    smoothie:font-size: 11
+                  bindings:
+                    text: '((machine.work_offset.validity ?? "") == "known" ? (machine.work_offset.value ?? 0) : 0) == 6 ? "G59 · active" : "G59"'
+              style:
+                background: transparent
+            - kind: container
+              id: system_row_3
+              layout:
+                direction: row
+                gap: 6
+                shrink: 0
+                basis: 42
+                min_height: 42
+                grow: 1
+              children:
+                - kind: button
+                  text: G59.1
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    text_role: tiny_button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: coordinate-g59-1.yaml
+                        mode: push
+                  id: n12
+                  wrap: word
+                  max_lines: 2
+                  overflow: ellipsis
+                  text_align: center
+                  extensions:
+                    smoothie:font-size: 11
+                  bindings:
+                    text: '((machine.work_offset.validity ?? "") == "known" ? (machine.work_offset.value ?? 0) : 0) == 7 ? "G59.1 · active" : "G59.1"'
+                - kind: button
+                  text: G59.2
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    text_role: tiny_button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: coordinate-g59-2.yaml
+                        mode: push
+                  id: n13
+                  wrap: word
+                  max_lines: 2
+                  overflow: ellipsis
+                  text_align: center
+                  extensions:
+                    smoothie:font-size: 11
+                  bindings:
+                    text: '((machine.work_offset.validity ?? "") == "known" ? (machine.work_offset.value ?? 0) : 0) == 8 ? "G59.2 · active" : "G59.2"'
+                - kind: button
+                  text: G59.3
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    text_role: tiny_button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: coordinate-g59-3.yaml
+                        mode: push
+                  id: n14
+                  wrap: word
+                  max_lines: 2
+                  overflow: ellipsis
+                  text_align: center
+                  extensions:
+                    smoothie:font-size: 11
+                  bindings:
+                    text: '((machine.work_offset.validity ?? "") == "known" ? (machine.work_offset.value ?? 0) : 0) == 9 ? "G59.3 · active" : "G59.3"'
+              style:
+                background: transparent
+          layout:
+            gap: 6
+            grow: 1
+            basis: 0
+            overflow: scroll
+          style:
+            background: transparent
+          id: n5
+        - kind: container
+          children:
+            - kind: button
+              text: Back
+              layout:
+                height: 32
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: caption
+                background: raised
+                foreground: foreground
+                radius: 8
+              events:
+                activate:
+                  - kind: back
+              id: n16
+              wrap: none
+              max_lines: 1
+              text_align: center
+            - kind: button
+              text: Stop
+              layout:
+                height: 32
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: caption
+                background: danger_surface
+                foreground: error
+                radius: 8
+              events:
+                activate:
+                  - kind: navigate
+                    target: stop.yaml
+                    mode: push
+              id: n17
+              wrap: none
+              max_lines: 1
+              text_align: center
+          layout:
+            direction: row
+            gap: 2
+            shrink: 0
+            height: 32
+          style:
+            background: transparent
+          id: n15
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 0
+        padding:
+          top: 6
+          right: 0
+          bottom: 18
+          left: 0
+      style:
+        background: background
+      id: n1
+  -
+    shape: "rect"
+    min_width: 640
+    max_width: 640
+    min_height: 172
+    max_height: 172
+    priority: 42
+    root:
+      kind: container
+      children:
+        - kind: container
+          children:
+            - kind: icon
+              asset: shared/icons/grid-3x3.png
+              layout:
+                width: 18
+                height: 18
+                shrink: 0
+              style:
+                foreground: accent
+                background: transparent
+              a11y:
+                label: Inspect work systems
+              id: n3
+            - kind: text
+              text: Work systems
+              wrap: none
+              layout:
+                shrink: 0
+              style:
+                text_role: caption
+                foreground: foreground
+                background: transparent
+              max_lines: 1
+              overflow: ellipsis
+              id: n4
+              text_rotation: -90
+          layout:
+            align: center
+            justify: center
+            gap: 2
+            padding: 2
+            shrink: 0
+          style:
+            background: surface
+            radius: 8
+          id: n2
+        - kind: container
+          children:
+            - kind: container
+              id: system_row_1
+              layout:
+                direction: row
+                gap: 6
+                shrink: 0
+                basis: 34
+                min_height: 34
+                grow: 1
+              children:
+                - kind: button
+                  text: G54
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    text_role: button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: coordinate-system.yaml
+                        mode: push
+                        arguments:
+                          system: G54
+                  id: n6
+                  wrap: word
+                  max_lines: 2
+                  overflow: ellipsis
+                  text_align: center
+                  bindings:
+                    text: '((machine.work_offset.validity ?? "") == "known" ? (machine.work_offset.value ?? 0) : 0) == 1 ? "G54 · active" : "G54"'
+                  extensions:
+                    smoothie:font-size: 14
+                - kind: button
+                  text: G55
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    text_role: button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: coordinate-system.yaml
+                        mode: push
+                        arguments:
+                          system: G55
+                  id: n7
+                  wrap: word
+                  max_lines: 2
+                  overflow: ellipsis
+                  text_align: center
+                  bindings:
+                    text: '((machine.work_offset.validity ?? "") == "known" ? (machine.work_offset.value ?? 0) : 0) == 2 ? "G55 · active" : "G55"'
+                  extensions:
+                    smoothie:font-size: 14
+                - kind: button
+                  text: G56
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    text_role: button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: coordinate-system.yaml
+                        mode: push
+                        arguments:
+                          system: G56
+                  id: n8
+                  wrap: word
+                  max_lines: 2
+                  overflow: ellipsis
+                  text_align: center
+                  bindings:
+                    text: '((machine.work_offset.validity ?? "") == "known" ? (machine.work_offset.value ?? 0) : 0) == 3 ? "G56 · active" : "G56"'
+                  extensions:
+                    smoothie:font-size: 14
+              style:
+                background: transparent
+            - kind: container
+              id: system_row_2
+              layout:
+                direction: row
+                gap: 6
+                shrink: 0
+                basis: 34
+                min_height: 34
+                grow: 1
+              children:
+                - kind: button
+                  text: G57
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    text_role: button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: coordinate-system.yaml
+                        mode: push
+                        arguments:
+                          system: G57
+                  id: n9
+                  wrap: word
+                  max_lines: 2
+                  overflow: ellipsis
+                  text_align: center
+                  bindings:
+                    text: '((machine.work_offset.validity ?? "") == "known" ? (machine.work_offset.value ?? 0) : 0) == 4 ? "G57 · active" : "G57"'
+                  extensions:
+                    smoothie:font-size: 14
+                - kind: button
+                  text: G58
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    text_role: button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: coordinate-system.yaml
+                        mode: push
+                        arguments:
+                          system: G58
+                  id: n10
+                  wrap: word
+                  max_lines: 2
+                  overflow: ellipsis
+                  text_align: center
+                  bindings:
+                    text: '((machine.work_offset.validity ?? "") == "known" ? (machine.work_offset.value ?? 0) : 0) == 5 ? "G58 · active" : "G58"'
+                  extensions:
+                    smoothie:font-size: 14
+                - kind: button
+                  text: G59
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    text_role: button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: coordinate-system.yaml
+                        mode: push
+                        arguments:
+                          system: G59
+                  id: n11
+                  wrap: word
+                  max_lines: 2
+                  overflow: ellipsis
+                  text_align: center
+                  bindings:
+                    text: '((machine.work_offset.validity ?? "") == "known" ? (machine.work_offset.value ?? 0) : 0) == 6 ? "G59 · active" : "G59"'
+                  extensions:
+                    smoothie:font-size: 14
+              style:
+                background: transparent
+            - kind: container
+              id: system_row_3
+              layout:
+                direction: row
+                gap: 6
+                shrink: 0
+                basis: 34
+                min_height: 34
+                grow: 1
+              children:
+                - kind: button
+                  text: G59.1
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    text_role: button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: coordinate-g59-1.yaml
+                        mode: push
+                  id: n12
+                  wrap: word
+                  max_lines: 2
+                  overflow: ellipsis
+                  text_align: center
+                  bindings:
+                    text: '((machine.work_offset.validity ?? "") == "known" ? (machine.work_offset.value ?? 0) : 0) == 7 ? "G59.1 · active" : "G59.1"'
+                  extensions:
+                    smoothie:font-size: 14
+                - kind: button
+                  text: G59.2
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    text_role: button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: coordinate-g59-2.yaml
+                        mode: push
+                  id: n13
+                  wrap: word
+                  max_lines: 2
+                  overflow: ellipsis
+                  text_align: center
+                  bindings:
+                    text: '((machine.work_offset.validity ?? "") == "known" ? (machine.work_offset.value ?? 0) : 0) == 8 ? "G59.2 · active" : "G59.2"'
+                  extensions:
+                    smoothie:font-size: 14
+                - kind: button
+                  text: G59.3
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    text_role: button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: coordinate-g59-3.yaml
+                        mode: push
+                  id: n14
+                  wrap: word
+                  max_lines: 2
+                  overflow: ellipsis
+                  text_align: center
+                  bindings:
+                    text: '((machine.work_offset.validity ?? "") == "known" ? (machine.work_offset.value ?? 0) : 0) == 9 ? "G59.3 · active" : "G59.3"'
+                  extensions:
+                    smoothie:font-size: 14
+              style:
+                background: transparent
+          layout:
+            gap: 6
+            grow: 1
+            basis: 0
+            overflow: scroll
+          style:
+            background: transparent
+          id: n5
+        - kind: container
+          children:
+            - kind: button
+              text: Back
+              layout:
+                basis: 0
+                grow: 1
+              style:
+                text_role: tiny_button
+                background: raised
+                foreground: foreground
+                radius: 8
+              events:
+                activate:
+                  - kind: back
+              id: n16
+              asset: shared/icons/arrow-left.png
+              icon_stack: true
+              wrap: none
+              max_lines: 1
+            - kind: button
+              text: Stop
+              layout:
+                basis: 0
+                grow: 1
+              style:
+                text_role: tiny_button
+                background: danger_surface
+                foreground: error
+                radius: 8
+              events:
+                activate:
+                  - kind: navigate
+                    target: stop.yaml
+                    mode: push
+              id: n17
+              asset: shared/icons/player-stop.png
+              icon_stack: true
+              wrap: none
+              max_lines: 1
+          layout:
+            shrink: 0
+            gap: 6
+          style:
+            background: transparent
+          id: n15
+      layout:
+        direction: row
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 8
+        padding: 8
+      style:
+        background: background
+      id: n1
+extensions:
+  smoothie:button-fit: "page"
+  smoothie-control:short-display-rail:
+    home: "home.yaml"
+    icons: "shared/icons/"
+    machine_status: true

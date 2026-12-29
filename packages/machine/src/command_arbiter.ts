@@ -2,7 +2,10 @@ import type { MachineRequest, RequestKey, DeliveryState, JsonValue } from '@smoo
 import type { WireCommand } from './protocol/profile_types';
 import { ResponseAssembler } from './protocol/response_assembler';
 export interface PendingOperation {
+  origin_context?: string;
   readonly parent: MachineRequest | undefined;
+  playback_path?: string;
+  playback_revision?: number;
   readonly commands: readonly WireCommand[];
   readonly enqueued_at: number;
   index: number;
@@ -13,6 +16,8 @@ export interface PendingOperation {
   accepted_commands: number;
   cancelled: boolean;
   preempted: boolean;
+  pending_homing?: Record<string,import('@smoothie-control/contracts').Measurement>;
+  pending_probe?: import('./telemetry_store').ProbeInputReply;
   response: ResponseAssembler;
   outcomes: Record<string,JsonValue>;
 }

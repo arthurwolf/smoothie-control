@@ -1,0 +1,1044 @@
+--- a/examples/interface-sets/laser/override-adjust.yaml
++++ b/examples/interface-sets/laser/override-adjust.yaml
+@@ -6005,553 +6005,494 @@
+                 : parameters.override == "flow" ? session.override_flow_delivery
+                 : session.override_speed_delivery) ?? "") != ""
+               id: "n7"
+-            -
+-              kind: "container"
+-              children:
+-                -
+-                  kind: key_value
+-                  id: "override-now-next"
+-                  label: Reported
+-                  layout_mode: inline
+-                  layout: {shrink: 0}
+-                  bindings:
+-                    value: >-
+-                      (at(machine.overrides, parameters.override).validity ?? "") == "stale" ? "Stale" :
+-                      (at(machine.overrides, parameters.override).validity ?? "") == "known" &&
+-                      (at(machine.overrides, parameters.override).value ?? null) != null ?
+-                      concat(text(at(machine.overrides, parameters.override).value), "%") : "No reading"
+-                -
+-                  kind: label
+-                  id: override-draft-label
+-                  role: caption
+-                  layout: {shrink: 0}
+-                  bindings:
+-                    text: >-
+-                      (parameters.override == "feed" ? (session.operator_feed_percent ?? -1) :
+-                      parameters.override == "flow" ? (session.operator_flow_percent ?? -1) :
+-                      (session.operator_speed_percent ?? -1)) < 0 ? "Start at 100%" : "Draft %"
+-                -
+-                  kind: "container"
+-                  children:
+-                    -
+-                      kind: "button"
+-                      text: "5%"
+-                      layout:
+-                        shrink: 0
+-                        grow: 1
+-                        basis: 0
+-                        min_width: 0
+-                      style:
+-                        text_role: "tiny_button"
+-                        background: "raised"
+-                        foreground: "foreground"
+-                        radius: 8
+-                      events:
+-                        activate:
+-                          -
+-                            kind: "set_state"
+-                            scope: "session"
+-                            key: "operator_feed_percent"
+-                            value:
+-                              expr: "max(0, (session.operator_feed_percent ?? 100) - 5)"
+-                      visible_when: "(parameters.override == \"feed\")"
+-                      id: "n10"
+-                      wrap: "none"
+-                      max_lines: 1
+-                      overflow: "ellipsis"
+-                      asset: "shared/icons/square-rounded-minus.png"
+-                      extensions:
+-                        smoothie:step-sign: "−"
+-                    -
+-                      kind: "button"
+-                      text: "5%"
+-                      layout:
+-                        shrink: 0
+-                        grow: 1
+-                        basis: 0
+-                        min_width: 0
+-                      style:
+-                        text_role: "tiny_button"
+-                        background: "raised"
+-                        foreground: "foreground"
+-                        radius: 8
+-                      events:
+-                        activate:
+-                          -
+-                            kind: "set_state"
+-                            scope: "session"
+-                            key: "operator_flow_percent"
+-                            value:
+-                              expr: "max(0, (session.operator_flow_percent ?? 100) - 5)"
+-                      visible_when: "(parameters.override == \"flow\")"
+-                      id: "n11"
+-                      wrap: "none"
+-                      max_lines: 1
+-                      overflow: "ellipsis"
+-                      asset: "shared/icons/square-rounded-minus.png"
+-                      extensions:
+-                        smoothie:step-sign: "−"
+-                    -
+-                      kind: "button"
+-                      text: "5%"
+-                      layout:
+-                        shrink: 0
+-                        grow: 1
+-                        basis: 0
+-                        min_width: 0
+-                      style:
+-                        text_role: "tiny_button"
+-                        background: "raised"
+-                        foreground: "foreground"
+-                        radius: 8
+-                      events:
+-                        activate:
+-                          -
+-                            kind: "set_state"
+-                            scope: "session"
+-                            key: "operator_speed_percent"
+-                            value:
+-                              expr: "max(0, (session.operator_speed_percent ?? 100) - 5)"
+-                      visible_when: "(parameters.override == \"speed\")"
+-                      id: "n12"
+-                      wrap: "none"
+-                      max_lines: 1
+-                      overflow: "ellipsis"
+-                      asset: "shared/icons/square-rounded-minus.png"
+-                      extensions:
+-                        smoothie:step-sign: "−"
+-                    -
+-                      kind: "number_input"
+-                      id: "operator_feed_percent"
+-                      value: 100
+-                      layout:
+-                        shrink: 0
+-                        grow: 2
+-                        basis: 0
+-                        min_width: 0
+-                      a11y:
+-                        label: "Requested percentage"
+-                      bindings:
+-                        value: "session.operator_feed_percent ?? 100"
+-                      events:
+-                        change:
+-                          -
+-                            kind: "set_state"
+-                            scope: "session"
+-                            key: "operator_feed_percent"
+-                            value:
+-                              expr: "screen.draft_operator_feed_percent"
+-                      min: 0
+-                      max: 200
+-                      step: 1
+-                      style:
+-                        text_role: "tiny_button"
+-                      visible_when: "(parameters.override == \"feed\")"
+-                    -
+-                      kind: "number_input"
+-                      id: "operator_flow_percent"
+-                      value: 100
+-                      layout:
+-                        shrink: 0
+-                        grow: 2
+-                        basis: 0
+-                        min_width: 0
+-                      a11y:
+-                        label: "Requested percentage"
+-                      bindings:
+-                        value: "session.operator_flow_percent ?? 100"
+-                      events:
+-                        change:
+-                          -
+-                            kind: "set_state"
+-                            scope: "session"
+-                            key: "operator_flow_percent"
+-                            value:
+-                              expr: "screen.draft_operator_flow_percent"
+-                      min: 0
+-                      max: 200
+-                      step: 1
+-                      style:
+-                        text_role: "tiny_button"
+-                      visible_when: "(parameters.override == \"flow\")"
+-                    -
+-                      kind: "number_input"
+-                      id: "operator_speed_percent"
+-                      value: 100
+-                      layout:
+-                        shrink: 0
+-                        grow: 2
+-                        basis: 0
+-                        min_width: 0
+-                      a11y:
+-                        label: "Requested percentage"
+-                      bindings:
+-                        value: "session.operator_speed_percent ?? 100"
+-                      events:
+-                        change:
+-                          -
+-                            kind: "set_state"
+-                            scope: "session"
+-                            key: "operator_speed_percent"
+-                            value:
+-                              expr: "screen.draft_operator_speed_percent"
+-                      min: 0
+-                      max: 200
+-                      step: 1
+-                      style:
+-                        text_role: "tiny_button"
+-                      visible_when: "(parameters.override == \"speed\")"
+-                    -
+-                      kind: "button"
+-                      text: "5%"
+-                      layout:
+-                        shrink: 0
+-                        grow: 1
+-                        basis: 0
+-                        min_width: 0
+-                      style:
+-                        text_role: "tiny_button"
+-                        background: "raised"
+-                        foreground: "foreground"
+-                        radius: 8
+-                      events:
+-                        activate:
+-                          -
+-                            kind: "set_state"
+-                            scope: "session"
+-                            key: "operator_feed_percent"
+-                            value:
+-                              expr: "min(200, (session.operator_feed_percent ?? 100) + 5)"
+-                      visible_when: "(parameters.override == \"feed\")"
+-                      id: "n16"
+-                      wrap: "none"
+-                      max_lines: 1
+-                      overflow: "ellipsis"
+-                      asset: "shared/icons/square-rounded-plus.png"
+-                      extensions:
+-                        smoothie:step-sign: "+"
+-                    -
+-                      kind: "button"
+-                      text: "5%"
+-                      layout:
+-                        shrink: 0
+-                        grow: 1
+-                        basis: 0
+-                        min_width: 0
+-                      style:
+-                        text_role: "tiny_button"
+-                        background: "raised"
+-                        foreground: "foreground"
+-                        radius: 8
+-                      events:
+-                        activate:
+-                          -
+-                            kind: "set_state"
+-                            scope: "session"
+-                            key: "operator_flow_percent"
+-                            value:
+-                              expr: "min(200, (session.operator_flow_percent ?? 100) + 5)"
+-                      visible_when: "(parameters.override == \"flow\")"
+-                      id: "n17"
+-                      wrap: "none"
+-                      max_lines: 1
+-                      overflow: "ellipsis"
+-                      asset: "shared/icons/square-rounded-plus.png"
+-                      extensions:
+-                        smoothie:step-sign: "+"
+-                    -
+-                      kind: "button"
+-                      text: "5%"
+-                      layout:
+-                        shrink: 0
+-                        grow: 1
+-                        basis: 0
+-                        min_width: 0
+-                      style:
+-                        text_role: "tiny_button"
+-                        background: "raised"
+-                        foreground: "foreground"
+-                        radius: 8
+-                      events:
+-                        activate:
+-                          -
+-                            kind: "set_state"
+-                            scope: "session"
+-                            key: "operator_speed_percent"
+-                            value:
+-                              expr: "min(200, (session.operator_speed_percent ?? 100) + 5)"
+-                      visible_when: "(parameters.override == \"speed\")"
+-                      id: "n18"
+-                      wrap: "none"
+-                      max_lines: 1
+-                      overflow: "ellipsis"
+-                      asset: "shared/icons/square-rounded-plus.png"
+-                      extensions:
+-                        smoothie:step-sign: "+"
+-                  layout:
+-                    direction: "row"
+-                    gap: 8
+-                    shrink: 0
+-                    basis: 28
+-                    min_height: 28
+-                    max_height: 2000
+-                    grow: 1
+-                  style:
+-                    background: "transparent"
+-                  id: "n9"
+-                -
+-                  min: 0
+-                  max: 200
+-                  step: 1
+-                  bindings:
+-                    value: "session.operator_feed_percent ?? 100"
+-                  visible_when: "(parameters.override == \"feed\")"
+-                  kind: "slider"
+-                  id: "range_operator_feed_percent"
+-                  bind: "range_operator_feed_percent"
+-                  label: "Feed %"
+-                  variant: "tonal"
+-                  size: "small"
+-                  show_label: false
+-                  show_value: false
+-                  layout:
+-                    height: 28
+-                    shrink: 0
+-                  events:
+-                    change:
+-                      -
+-                        kind: "set_state"
+-                        scope: "session"
+-                        key: "operator_feed_percent"
+-                        value:
+-                          expr: "screen.range_operator_feed_percent"
+-                -
+-                  min: 0
+-                  max: 200
+-                  step: 1
+-                  bindings:
+-                    value: "session.operator_flow_percent ?? 100"
+-                  visible_when: "(parameters.override == \"flow\")"
+-                  kind: "slider"
+-                  id: "range_operator_flow_percent"
+-                  bind: "range_operator_flow_percent"
+-                  label: "Flow %"
+-                  variant: "tonal"
+-                  size: "small"
+-                  show_label: false
+-                  show_value: false
+-                  layout:
+-                    height: 28
+-                    shrink: 0
+-                  events:
+-                    change:
+-                      -
+-                        kind: "set_state"
+-                        scope: "session"
+-                        key: "operator_flow_percent"
+-                        value:
+-                          expr: "screen.range_operator_flow_percent"
+-                -
+-                  min: 0
+-                  max: 200
+-                  step: 1
+-                  bindings:
+-                    value: "session.operator_speed_percent ?? 100"
+-                  visible_when: "(parameters.override == \"speed\")"
+-                  kind: "slider"
+-                  id: "range_operator_speed_percent"
+-                  bind: "range_operator_speed_percent"
+-                  label: "Speed %"
+-                  variant: "tonal"
+-                  size: "small"
+-                  show_label: false
+-                  show_value: false
+-                  layout:
+-                    height: 28
+-                    shrink: 0
+-                  events:
+-                    change:
+-                      -
+-                        kind: "set_state"
+-                        scope: "session"
+-                        key: "operator_speed_percent"
+-                        value:
+-                          expr: "screen.range_operator_speed_percent"
+-                -
+-                  kind: "container"
+-                  children:
+-                    -
+-                      kind: "button"
+-                      text: "Presets"
+-                      layout:
+-                        shrink: 0
+-                        grow: 2
+-                        basis: 0
+-                        min_width: 0
+-                      style:
+-                        text_role: "tiny_button"
+-                        background: "surface"
+-                        foreground: "foreground"
+-                        radius: 8
+-                      a11y:
+-                        label: "Set request from preset"
+-                      events:
+-                        activate:
+-                          -
+-                            kind: "navigate"
+-                            target: "override-presets.yaml"
+-                            mode: "push"
+-                            arguments:
+-                              override:
+-                                expr: "parameters.override"
+-                      text_align: "center"
+-                      visible_when: "(parameters.override == \"feed\") || (parameters.override == \"speed\")"
+-                      id: "n23"
+-                      wrap: "none"
+-                      max_lines: 1
+-                      overflow: "ellipsis"
+-                      asset: "shared/icons/percentage.png"
+-                    -
+-                      kind: "button"
+-                      text: "Apply"
+-                      layout:
+-                        shrink: 0
+-                        grow: 2
+-                        basis: 0
+-                        min_width: 0
+-                      style:
+-                        text_role: "tiny_button"
+-                        background: "accent"
+-                        foreground: "on_accent"
+-                        radius: 8
+-                      a11y:
+-                        label: "Apply percentage"
+-                        disabled_reason: >-
+-                          Requires the appropriate observed state, connection,
+-                          capability and host authorization.
+-                      events:
+-                        activate:
+-                          -
+-                            kind: "machine_request"
+-                            intent:
+-                              kind: "set_override"
+-                              target: "feed"
+-                              percent:
+-                                expr: "session.operator_feed_percent"
+-                      enabled_when: >-
+-                        machine.capabilities.override == true &&
+-                        at(machine.capabilities, "override.feed") == true &&
+-                        session.override_feed_delivery != "pending" &&
+-                        session.operator_feed_percent != null &&
+-                        session.operator_feed_percent >= 0 &&
+-                        session.operator_feed_percent <= 200
+-                      visible_when: "(parameters.override == \"feed\")"
+-                      id: "n25"
+-                      wrap: "none"
+-                      max_lines: 1
+-                      overflow: "ellipsis"
+-                      asset: "shared/icons/check.png"
+-                    -
+-                      kind: "button"
+-                      text: "Apply"
+-                      layout:
+-                        shrink: 0
+-                        grow: 2
+-                        basis: 0
+-                        min_width: 0
+-                      style:
+-                        text_role: "tiny_button"
+-                        background: "accent"
+-                        foreground: "on_accent"
+-                        radius: 8
+-                      a11y:
+-                        label: "Apply percentage"
+-                        disabled_reason: >-
+-                          Requires the appropriate observed state, connection,
+-                          capability and host authorization.
+-                      events:
+-                        activate:
+-                          -
+-                            kind: "machine_request"
+-                            intent:
+-                              kind: "set_override"
+-                              target: "flow"
+-                              percent:
+-                                expr: "session.operator_flow_percent"
+-                      enabled_when: >-
+-                        machine.capabilities.override == true &&
+-                        at(machine.capabilities, "override.flow") == true &&
+-                        (at(machine.capabilities, "override.speed") ?? false) ==
+-                        false && session.override_flow_delivery != "pending" &&
+-                        session.operator_flow_percent != null &&
+-                        session.operator_flow_percent >= 0 &&
+-                        session.operator_flow_percent <= 200
+-                      visible_when: "(parameters.override == \"flow\")"
+-                      id: "n26"
+-                      wrap: "none"
+-                      max_lines: 1
+-                      overflow: "ellipsis"
+-                      asset: "shared/icons/check.png"
+-                    -
+-                      kind: "button"
+-                      text: "Apply"
+-                      layout:
+-                        shrink: 0
+-                        grow: 2
+-                        basis: 0
+-                        min_width: 0
+-                      style:
+-                        text_role: "tiny_button"
+-                        background: "accent"
+-                        foreground: "on_accent"
+-                        radius: 8
+-                      a11y:
+-                        label: "Apply percentage"
+-                        disabled_reason: >-
+-                          Requires the appropriate observed state, connection,
+-                          capability and host authorization.
+-                      events:
+-                        activate:
+-                          -
+-                            kind: "machine_request"
+-                            intent:
+-                              kind: "set_override"
+-                              target: "speed"
+-                              percent:
+-                                expr: "session.operator_speed_percent"
+-                      enabled_when: >-
+-                        machine.capabilities.override == true &&
+-                        at(machine.capabilities, "override.speed") == true &&
+-                        (at(machine.capabilities, "override.flow") ?? false) ==
+-                        false && session.override_speed_delivery != "pending" &&
+-                        session.operator_speed_percent != null &&
+-                        session.operator_speed_percent >= 0 &&
+-                        session.operator_speed_percent <= 200
+-                      visible_when: "(parameters.override == \"speed\")"
+-                      id: "n27"
+-                      wrap: "none"
+-                      max_lines: 1
+-                      overflow: "ellipsis"
+-                      asset: "shared/icons/check.png"
+-                  layout:
+-                    direction: "row"
+-                    gap: 8
+-                    shrink: 0
+-                    basis: 28
+-                    min_height: 28
+-                    max_height: 2000
+-                    grow: 1
+-                  style:
+-                    background: "transparent"
+-                  id: "n19"
+-              layout:
+-                gap: 4
+-                grow: 1
+-                basis: 0
+-                overflow: "scroll"
+-              style:
+-                background: "transparent"
+-              id: "n8"
++            - "kind": "container"
++              "children":
++                - "kind": "key_value"
++                  "id": "override-now-next"
++                  "label": "Reported"
++                  "layout_mode": "inline"
++                  "layout":
++                    "shrink": 0
++                  "bindings":
++                    "value": "(at(machine.overrides, parameters.override).validity ?? \"\") == \"stale\" ? \"Stale\" : (at(machine.overrides, parameters.override).validity ?? \"\") == \"known\" && (at(machine.overrides, parameters.override).value ?? null) != null ? concat(text(at(machine.overrides, parameters.override).value), \"%\") : \"No reading\""
++                - "kind": "label"
++                  "id": "override-draft-label"
++                  "role": "caption"
++                  "layout":
++                    "shrink": 0
++                  "bindings":
++                    "text": "(parameters.override == \"feed\" ? (session.operator_feed_percent ?? -1) : parameters.override == \"flow\" ? (session.operator_flow_percent ?? -1) : (session.operator_speed_percent ?? -1)) < 0 ? \"Start at 100%\" : \"Draft %\""
++                - "kind": "container"
++                  "children":
++                    - "min": 0
++                      "max": 200
++                      "step": 1
++                      "bindings":
++                        "value": "session.operator_feed_percent ?? 100"
++                      "visible_when": "(parameters.override == \"feed\")"
++                      "kind": "slider"
++                      "id": "range_operator_feed_percent"
++                      "bind": "range_operator_feed_percent"
++                      "label": "Feed %"
++                      "variant": "tonal"
++                      "size": "small"
++                      "show_label": false
++                      "show_value": false
++                      "layout":
++                        "height": 28
++                        "shrink": 1
++                        "grow": 3.2
++                        "basis": 0
++                        "min_width": 0
++                      "events":
++                        "change":
++                          - "kind": "set_state"
++                            "scope": "session"
++                            "key": "operator_feed_percent"
++                            "value":
++                              "expr": "screen.range_operator_feed_percent"
++                    - "min": 0
++                      "max": 200
++                      "step": 1
++                      "bindings":
++                        "value": "session.operator_flow_percent ?? 100"
++                      "visible_when": "(parameters.override == \"flow\")"
++                      "kind": "slider"
++                      "id": "range_operator_flow_percent"
++                      "bind": "range_operator_flow_percent"
++                      "label": "Flow %"
++                      "variant": "tonal"
++                      "size": "small"
++                      "show_label": false
++                      "show_value": false
++                      "layout":
++                        "height": 28
++                        "shrink": 1
++                        "grow": 3.2
++                        "basis": 0
++                        "min_width": 0
++                      "events":
++                        "change":
++                          - "kind": "set_state"
++                            "scope": "session"
++                            "key": "operator_flow_percent"
++                            "value":
++                              "expr": "screen.range_operator_flow_percent"
++                    - "min": 0
++                      "max": 200
++                      "step": 1
++                      "bindings":
++                        "value": "session.operator_speed_percent ?? 100"
++                      "visible_when": "(parameters.override == \"speed\")"
++                      "kind": "slider"
++                      "id": "range_operator_speed_percent"
++                      "bind": "range_operator_speed_percent"
++                      "label": "Speed %"
++                      "variant": "tonal"
++                      "size": "small"
++                      "show_label": false
++                      "show_value": false
++                      "layout":
++                        "height": 28
++                        "shrink": 1
++                        "grow": 3.2
++                        "basis": 0
++                        "min_width": 0
++                      "events":
++                        "change":
++                          - "kind": "set_state"
++                            "scope": "session"
++                            "key": "operator_speed_percent"
++                            "value":
++                              "expr": "screen.range_operator_speed_percent"
++                    - "kind": "button"
++                      "text": "5%"
++                      "layout":
++                        "shrink": 0
++                        "grow": 0.9
++                        "basis": 0
++                        "min_width": 0
++                      "style":
++                        "text_role": "tiny_button"
++                        "background": "raised"
++                        "foreground": "foreground"
++                        "radius": 8
++                      "events":
++                        "activate":
++                          - "kind": "set_state"
++                            "scope": "session"
++                            "key": "operator_feed_percent"
++                            "value":
++                              "expr": "max(0, (session.operator_feed_percent ?? 100) - 5)"
++                      "visible_when": "(parameters.override == \"feed\")"
++                      "id": "n10"
++                      "wrap": "none"
++                      "max_lines": 1
++                      "overflow": "ellipsis"
++                      "asset": "shared/icons/square-rounded-minus.png"
++                      "extensions":
++                        "smoothie:step-sign": "−"
++                    - "kind": "button"
++                      "text": "5%"
++                      "layout":
++                        "shrink": 0
++                        "grow": 0.9
++                        "basis": 0
++                        "min_width": 0
++                      "style":
++                        "text_role": "tiny_button"
++                        "background": "raised"
++                        "foreground": "foreground"
++                        "radius": 8
++                      "events":
++                        "activate":
++                          - "kind": "set_state"
++                            "scope": "session"
++                            "key": "operator_flow_percent"
++                            "value":
++                              "expr": "max(0, (session.operator_flow_percent ?? 100) - 5)"
++                      "visible_when": "(parameters.override == \"flow\")"
++                      "id": "n11"
++                      "wrap": "none"
++                      "max_lines": 1
++                      "overflow": "ellipsis"
++                      "asset": "shared/icons/square-rounded-minus.png"
++                      "extensions":
++                        "smoothie:step-sign": "−"
++                    - "kind": "button"
++                      "text": "5%"
++                      "layout":
++                        "shrink": 0
++                        "grow": 0.9
++                        "basis": 0
++                        "min_width": 0
++                      "style":
++                        "text_role": "tiny_button"
++                        "background": "raised"
++                        "foreground": "foreground"
++                        "radius": 8
++                      "events":
++                        "activate":
++                          - "kind": "set_state"
++                            "scope": "session"
++                            "key": "operator_speed_percent"
++                            "value":
++                              "expr": "max(0, (session.operator_speed_percent ?? 100) - 5)"
++                      "visible_when": "(parameters.override == \"speed\")"
++                      "id": "n12"
++                      "wrap": "none"
++                      "max_lines": 1
++                      "overflow": "ellipsis"
++                      "asset": "shared/icons/square-rounded-minus.png"
++                      "extensions":
++                        "smoothie:step-sign": "−"
++                    - "kind": "number_input"
++                      "id": "operator_feed_percent"
++                      "value": 100
++                      "layout":
++                        "shrink": 0
++                        "grow": 1.7
++                        "basis": 0
++                        "min_width": 0
++                      "a11y":
++                        "label": "Requested percentage"
++                      "bindings":
++                        "value": "session.operator_feed_percent ?? 100"
++                      "events":
++                        "change":
++                          - "kind": "set_state"
++                            "scope": "session"
++                            "key": "operator_feed_percent"
++                            "value":
++                              "expr": "screen.draft_operator_feed_percent"
++                      "min": 0
++                      "max": 200
++                      "step": 1
++                      "style":
++                        "text_role": "tiny_button"
++                      "visible_when": "(parameters.override == \"feed\")"
++                    - "kind": "number_input"
++                      "id": "operator_flow_percent"
++                      "value": 100
++                      "layout":
++                        "shrink": 0
++                        "grow": 1.7
++                        "basis": 0
++                        "min_width": 0
++                      "a11y":
++                        "label": "Requested percentage"
++                      "bindings":
++                        "value": "session.operator_flow_percent ?? 100"
++                      "events":
++                        "change":
++                          - "kind": "set_state"
++                            "scope": "session"
++                            "key": "operator_flow_percent"
++                            "value":
++                              "expr": "screen.draft_operator_flow_percent"
++                      "min": 0
++                      "max": 200
++                      "step": 1
++                      "style":
++                        "text_role": "tiny_button"
++                      "visible_when": "(parameters.override == \"flow\")"
++                    - "kind": "number_input"
++                      "id": "operator_speed_percent"
++                      "value": 100
++                      "layout":
++                        "shrink": 0
++                        "grow": 1.7
++                        "basis": 0
++                        "min_width": 0
++                      "a11y":
++                        "label": "Requested percentage"
++                      "bindings":
++                        "value": "session.operator_speed_percent ?? 100"
++                      "events":
++                        "change":
++                          - "kind": "set_state"
++                            "scope": "session"
++                            "key": "operator_speed_percent"
++                            "value":
++                              "expr": "screen.draft_operator_speed_percent"
++                      "min": 0
++                      "max": 200
++                      "step": 1
++                      "style":
++                        "text_role": "tiny_button"
++                      "visible_when": "(parameters.override == \"speed\")"
++                    - "kind": "button"
++                      "text": "5%"
++                      "layout":
++                        "shrink": 0
++                        "grow": 0.9
++                        "basis": 0
++                        "min_width": 0
++                      "style":
++                        "text_role": "tiny_button"
++                        "background": "raised"
++                        "foreground": "foreground"
++                        "radius": 8
++                      "events":
++                        "activate":
++                          - "kind": "set_state"
++                            "scope": "session"
++                            "key": "operator_feed_percent"
++                            "value":
++                              "expr": "min(200, (session.operator_feed_percent ?? 100) + 5)"
++                      "visible_when": "(parameters.override == \"feed\")"
++                      "id": "n16"
++                      "wrap": "none"
++                      "max_lines": 1
++                      "overflow": "ellipsis"
++                      "asset": "shared/icons/square-rounded-plus.png"
++                      "extensions":
++                        "smoothie:step-sign": "+"
++                    - "kind": "button"
++                      "text": "5%"
++                      "layout":
++                        "shrink": 0
++                        "grow": 0.9
++                        "basis": 0
++                        "min_width": 0
++                      "style":
++                        "text_role": "tiny_button"
++                        "background": "raised"
++                        "foreground": "foreground"
++                        "radius": 8
++                      "events":
++                        "activate":
++                          - "kind": "set_state"
++                            "scope": "session"
++                            "key": "operator_flow_percent"
++                            "value":
++                              "expr": "min(200, (session.operator_flow_percent ?? 100) + 5)"
++                      "visible_when": "(parameters.override == \"flow\")"
++                      "id": "n17"
++                      "wrap": "none"
++                      "max_lines": 1
++                      "overflow": "ellipsis"
++                      "asset": "shared/icons/square-rounded-plus.png"
++                      "extensions":
++                        "smoothie:step-sign": "+"
++                    - "kind": "button"
++                      "text": "5%"
++                      "layout":
++                        "shrink": 0
++                        "grow": 0.9
++                        "basis": 0
++                        "min_width": 0
++                      "style":
++                        "text_role": "tiny_button"
++                        "background": "raised"
++                        "foreground": "foreground"
++                        "radius": 8
++                      "events":
++                        "activate":
++                          - "kind": "set_state"
++                            "scope": "session"
++                            "key": "operator_speed_percent"
++                            "value":
++                              "expr": "min(200, (session.operator_speed_percent ?? 100) + 5)"
++                      "visible_when": "(parameters.override == \"speed\")"
++                      "id": "n18"
++                      "wrap": "none"
++                      "max_lines": 1
++                      "overflow": "ellipsis"
++                      "asset": "shared/icons/square-rounded-plus.png"
++                      "extensions":
++                        "smoothie:step-sign": "+"
++                  "layout":
++                    "direction": "row"
++                    "gap": 6
++                    "shrink": 0
++                    "basis": 28
++                    "min_height": 28
++                    "max_height": 28
++                    "grow": 0
++                  "style":
++                    "background": "transparent"
++                  "id": "n9"
++                - "kind": "container"
++                  "children":
++                    - "kind": "button"
++                      "text": "Presets"
++                      "layout":
++                        "shrink": 0
++                        "grow": 2
++                        "basis": 0
++                        "min_width": 0
++                      "style":
++                        "text_role": "tiny_button"
++                        "background": "surface"
++                        "foreground": "foreground"
++                        "radius": 8
++                      "a11y":
++                        "label": "Set request from preset"
++                      "events":
++                        "activate":
++                          - "kind": "navigate"
++                            "target": "override-presets.yaml"
++                            "mode": "push"
++                            "arguments":
++                              "override":
++                                "expr": "parameters.override"
++                      "text_align": "center"
++                      "visible_when": "(parameters.override == \"feed\") || (parameters.override == \"speed\")"
++                      "id": "n23"
++                      "wrap": "none"
++                      "max_lines": 1
++                      "overflow": "ellipsis"
++                      "asset": "shared/icons/percentage.png"
++                    - "kind": "button"
++                      "text": "Apply"
++                      "layout":
++                        "shrink": 0
++                        "grow": 2
++                        "basis": 0
++                        "min_width": 0
++                      "style":
++                        "text_role": "tiny_button"
++                        "background": "accent"
++                        "foreground": "on_accent"
++                        "radius": 8
++                      "a11y":
++                        "label": "Apply percentage"
++                        "disabled_reason": "Requires the appropriate observed state, connection, capability and host authorization."
++                      "events":
++                        "activate":
++                          - "kind": "machine_request"
++                            "intent":
++                              "kind": "set_override"
++                              "target": "feed"
++                              "percent":
++                                "expr": "session.operator_feed_percent"
++                      "enabled_when": "machine.capabilities.override == true && at(machine.capabilities, \"override.feed\") == true && session.override_feed_delivery != \"pending\" && session.operator_feed_percent != null && session.operator_feed_percent >= 0 && session.operator_feed_percent <= 200"
++                      "visible_when": "(parameters.override == \"feed\")"
++                      "id": "n25"
++                      "wrap": "none"
++                      "max_lines": 1
++                      "overflow": "ellipsis"
++                      "asset": "shared/icons/check.png"
++                    - "kind": "button"
++                      "text": "Apply"
++                      "layout":
++                        "shrink": 0
++                        "grow": 2
++                        "basis": 0
++                        "min_width": 0
++                      "style":
++                        "text_role": "tiny_button"
++                        "background": "accent"
++                        "foreground": "on_accent"
++                        "radius": 8
++                      "a11y":
++                        "label": "Apply percentage"
++                        "disabled_reason": "Requires the appropriate observed state, connection, capability and host authorization."
++                      "events":
++                        "activate":
++                          - "kind": "machine_request"
++                            "intent":
++                              "kind": "set_override"
++                              "target": "flow"
++                              "percent":
++                                "expr": "session.operator_flow_percent"
++                      "enabled_when": "machine.capabilities.override == true && at(machine.capabilities, \"override.flow\") == true && (at(machine.capabilities, \"override.speed\") ?? false) == false && session.override_flow_delivery != \"pending\" && session.operator_flow_percent != null && session.operator_flow_percent >= 0 && session.operator_flow_percent <= 200"
++                      "visible_when": "(parameters.override == \"flow\")"
++                      "id": "n26"
++                      "wrap": "none"
++                      "max_lines": 1
++                      "overflow": "ellipsis"
++                      "asset": "shared/icons/check.png"
++                    - "kind": "button"
++                      "text": "Apply"
++                      "layout":
++                        "shrink": 0
++                        "grow": 2
++                        "basis": 0
++                        "min_width": 0
++                      "style":
++                        "text_role": "tiny_button"
++                        "background": "accent"
++                        "foreground": "on_accent"
++                        "radius": 8
++                      "a11y":
++                        "label": "Apply percentage"
++                        "disabled_reason": "Requires the appropriate observed state, connection, capability and host authorization."
++                      "events":
++                        "activate":
++                          - "kind": "machine_request"
++                            "intent":
++                              "kind": "set_override"
++                              "target": "speed"
++                              "percent":
++                                "expr": "session.operator_speed_percent"
++                      "enabled_when": "machine.capabilities.override == true && at(machine.capabilities, \"override.speed\") == true && (at(machine.capabilities, \"override.flow\") ?? false) == false && session.override_speed_delivery != \"pending\" && session.operator_speed_percent != null && session.operator_speed_percent >= 0 && session.operator_speed_percent <= 200"
++                      "visible_when": "(parameters.override == \"speed\")"
++                      "id": "n27"
++                      "wrap": "none"
++                      "max_lines": 1
++                      "overflow": "ellipsis"
++                      "asset": "shared/icons/check.png"
++                  "layout":
++                    "direction": "row"
++                    "gap": 8
++                    "shrink": 0
++                    "basis": 28
++                    "min_height": 28
++                    "max_height": 28
++                    "grow": 0
++                  "style":
++                    "background": "transparent"
++                  "id": "n19"
++              "layout":
++                "gap": 2
++                "grow": 1
++                "basis": 0
++                "overflow": "scroll"
++              "style":
++                "background": "transparent"
++              "id": "n8"
+           layout:
+             grow: 1
+             basis: 0

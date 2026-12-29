@@ -130,3 +130,101 @@ Request: "there should be a roobot-dark that is a dark version of roobot, also c
   - The 837 machine entries resolve to 388 local and 72 shared definitions through 449 aliases. All 460 definitions rendered at a representative size. The shared device and gesture set rendered 22 definitions at two sizes. The printer and plugin demos rendered 32 distinct definitions. These are browser smoke checks with synthetic data. Only the comparison sample received paired visual review.
   - Isolated generator comparison covered 2,973 roots including shared library pages, with matching variant selectors, action order, enable conditions and resolved image paths. Empty output controls showed a message and exits at eight geometries. No physical panel, machine actuation, complete navigation, native build or exhaustive profile and theme matrix was tested.
 
+
+## Archived 2026-10-16
+
+## Private repository setup (2026-10-14)
+- [x] Inventory source, research data and local configuration; define exclusions without deleting local files.
+- [x] Initialize the repository and review staged source/documentation: 468 files, 2.7 MB, no credential-signature matches or research data; preserve existing whitespace diagnostics without unrelated edits.
+- [x] Create `arthurwolf/smoothie-control`, push the initial import to `main`, and verify GitHub visibility is PRIVATE, owner is `arthurwolf`, and local/remote commit hashes match. Research data remains local and ignored.
+
+
+## Archived 2026-12-23
+- [x] City hover highlights verified in Chromium across all 400 comparisons, including both sizes. Zoom and pin checked.
+- [x] City tab • 400 cases live, notes and keys verified.
+
+## Archived 2026-12-28
+## Shared keyboard
+- [x] Inventory panel entry routes.
+- [x] Share adaptive editor across hosts.
+- [x] Verify layouts, consumers and builds.
+
+## Keyboard films
+- [x] Test screens and verify films.
+
+- [x] Audit smoothie-control-architecture-audit.md, 27 findings.
+
+- [x] Direct YAML, runtime and host refactors, qualification and illustrated report.
+
+- [x] Controller proposal. Trace sources, draft protocol and verify offline.
+- [x] File typography and comparisons.
+
+- [x] Audit follow-up.
+
+- [x] Visuals
+- [x] Pass 2
+
+## Operator screens 2026-12-27
+- [x] Console layout and simulated replies in 11 families
+- [x] Network, inputs, power and job timing
+- [x] Status and machine axes
+- [x] Job and monitor screens
+- [x] Machine health and Diagnostics
+- [x] Files, work systems, presets, movement, setup and compact printer layouts
+- [x] Browser survey of 848 routes across 11 families
+- [x] Offline comparisons in operator-improvements.html (270 pairs, 390 and 1440 px, 564 images, no missing assets)
+- [x] Final regression run (2,053 tests in 24 files, receipt 7326847694b543a99b2f78f4b7ae13a8)
+- [x] Focused TypeScript checks and numeric controls (148 sources, zero numeric audit errors)
+- [x] Cooling fan · shared and Universal layouts · demo slider unchanged · CF1-1 to CF1-7
+
+## Archived 2026-12-29
+
+## Component adoption (plan/2026-12-21-complete-component-adoption.md)
+- [x] Inventory and capture initial baseline (528 routes, 374 distinct images)
+- [x] Astra review saved in plan/component-adoption/astra (73,946 of 73,986 pairs)
+- [x] 72 decisions in component-opportunities.html
+- [x] Numeric QA
+
+## Component-set gaps (2026-12-11)
+- [x] 7. Right-to-left mirroring and SD translation catalogues; glyph coverage report.
+- [x] 8. Gates (hardware unverified, see report): tests, qualification, parity, S3 build, size report, before/after screen renders, `docs/theme-styles.html`, HTML report.
+
+## Screen simplification (docs/plan/2026-12-09-screen-simplification.md), status 2026-12-11
+- [x] Tasks 12, 16, 17; engine part of Task 15; Task 21 first part (`machine.axis_slots.<L>.axis`)
+
+## Theme styles: Material 3 roobot, deeper botify, verre, vector-defense (2026-12-11)
+- [x] Engine, contracts, browser painter and themes for the new theme features
+- [x] Centring regression (2026-12-12): icon-over-caption buttons centred as one group, caption box hugs text, tall centred buttons always stack; regression tests in 231-control-insets-unit.test.ts; 2,289 screen renders / 9,358 buttons compared before/after, 10 flagged (one wrapped "Connection" caption); review at docs/component-set-gaps-review.html. Unverified: dark themes, firmware painter output, physical boards; S3 firmware not rebuilt after this engine change.
+
+## Files and filament
+- [x] Controller file rows and inline start confirmation, shared engine and screen compiler built (receipt 168b08ce454149f7ba528c964e6aaa6a).
+- [x] Filament controls, service guards and opt-in profiles in source.
+- [x] Integrated generated screens across 11 families.
+
+## Six-hour ESP32 review 2026-12-19
+- [x] Bound pack prediction memory and check navigation.
+- [x] Apply six hourly studies. Storage, settings and worker host checks passed.
+- [x] Flashed bar, verified 167 YAML updates and card Home.
+- [x] Bar visible after V2 cold boot.
+- [x] Bar taps verified.
+
+## Archived 2026-12-29
+
+### Shift notes, 19 December
+- [x] Test five hours of panel navigation.
+- [x] Append and verify the offline chapter.
+
+## File navigation
+- [x] Picker and manager verified across 11 families. Six stories in file-navigation.html.
+
+
+## Archived 2026-12-29
+
+### Component adoption
+  - 2026-12-29 02:54 · Source snapshot before plugin Stop · 659 destinations × 114 kinds · 43,264 reviewed pairs, 31,862 unresolved, 1,230 proposed improvements pending. Direct usage changed on 462 destinations.
+  - Inventory rerun required after twelve axis binding repairs, six demo Stop links, two mid-scan edits and subsequent screen changes. Keep frozen render results separate from current evidence. The interrupted matrix recorded 2,360 of 74,660 views before a changed fan source stopped dispatch.
+  - Pending simulation groups · 200 draft, 204, 206, 218, 226, 229, 234, 235 storage, 236, 243, 245, 249, 256, 257, 260, 282, 293, 295–298, 300–302, 304–306, 308–312. Include the native filament fixture, packaged startup replay, numeric checks and audit regressions.
+  - 2026-12-29 · Job review and network simulations (210 and 290) returned 395 passes and 11 failures. Keep all eleven open until rerun on matching sources.
+  - Five timeouts at 5 seconds each covered sample emptiness, bed mesh, exact entry, grouped inputs and Wi-Fi alerts. Recheck with the longer simulation budget.
+  - Six other failures covered two missing stack identifiers on one file-detail case, one Archive selection, three Wi-Fi Cancel cases and one laser file picker. Recheck Cancel after changing the saved network at 800 × 600, 360 round and 256 × 144. Check the laser picker with machine Idle and job unknown.
+  - Rerun both files numbered 292 by full path (sample deletion and time zone), screen preferences 299, device lists 096/247, probing 252, origin 212 and demo 241/291. Check 290 again after the orientation edit. Verify touch and physical focus in simulation before crediting any comparison.

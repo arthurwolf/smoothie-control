@@ -23,13 +23,84 @@ root:
           layout: {direction: "row", align: "center", gap: 8, height: 38, shrink: 0}
           style: {background: "transparent"}
           id: "standard-12"
-        - {kind: "text", text: "DEMO · No machine commands", layout: {height: 18, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+        - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 18, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "small"}, {kind: "text", id: "demo_notice", text: "No machine commands", bindings: {text: '(session.demo_print ?? "idle") == "paused" ? "Paused · No commands" : "No machine commands"'}, style: {text_role: "caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
       layout: {direction: "column", gap: 3, shrink: 0}
       style: {background: "transparent"}
       id: "standard-11"
     -
       kind: "container"
       children:
+        - kind: alert
+          id: filament_unload_blocked
+          size: small
+          tone: warning
+          dismiss_key: filament_unload_blocked_dismissed
+          layout: {height: auto, shrink: 0}
+          visible_when: 'parameters.operation == "unload" && !(screen.confirmed ?? false) && (session.filament ?? "Unknown") != "Loaded"'
+          bindings:
+            text: '(session.filament ?? "Unknown") == "Unloaded" ? "Filament empty · load first" : "Filament unknown · load first"'
+        - kind: label
+          id: binding-4cb53fe25f91c060
+          role: section
+          tone: foreground
+          layout: {height: auto, shrink: 0}
+          visible_when: '!(parameters.operation == "unload" && !(screen.confirmed ?? false) && (session.filament ?? "Unknown") != "Loaded")'
+          bindings:
+            text: '(session.filament ?? "Unknown") == "Unloaded" ? "Filament · empty" : (session.filament ?? "Unknown") == "Loaded" ? "Filament · Loaded" : "Filament · Unknown"'
+        -
+          kind: stack
+          direction: row
+          align: stretch
+          children:
+            -
+              kind: "button"
+              style: {background: "accent", foreground: "on_accent", text_role: "button", radius: 10}
+              text: "Simulate load complete"
+              layout: {height: 60, shrink: 0, basis: 0, grow: 1}
+              events:
+                activate:
+                  - {kind: "set_state", scope: "session", key: "filament", value: "Loaded"}
+                  -
+                    kind: "set_state"
+                    scope: "session"
+                    key: "status"
+                    value:
+                      expr: >-
+                        (session.demo_print ?? "idle") == "paused" ?
+                        session.status : "Simulated filament loaded"
+                  - {kind: "set_state", scope: "screen", key: "confirmed", value: true}
+              a11y: {}
+              asset: "icons/adjustments-horizontal.png"
+              id: "filament_load_confirmation"
+              bindings: {text: "screen.confirmed ? \"Demo filament loaded\" : \"Simulate load complete\""}
+              enabled_when: "!(screen.confirmed ?? false)"
+              visible_when: "(parameters.operation == \"load\")"
+            -
+              kind: "button"
+              style: {background: "accent", foreground: "on_accent", text_role: "button", radius: 10}
+              text: "Simulate unload complete"
+              layout: {height: 60, shrink: 0, basis: 0, grow: 1}
+              events:
+                activate:
+                  - {kind: "set_state", scope: "session", key: "filament", value: "Unloaded"}
+                  -
+                    kind: "set_state"
+                    scope: "session"
+                    key: "status"
+                    value:
+                      expr: >-
+                        (session.demo_print ?? "idle") == "paused" ?
+                        session.status : "Simulated filament unloaded"
+                  - {kind: "set_state", scope: "screen", key: "confirmed", value: true}
+              a11y: {disabled_reason: "Load simulated filament first."}
+              asset: "icons/adjustments-horizontal.png"
+              id: "filament_unload_confirmation"
+              bindings: {text: "screen.confirmed ? \"Demo filament unloaded\" : \"Simulate unload complete\""}
+              enabled_when: "!(screen.confirmed ?? false) && (session.filament ?? \"Unknown\") == \"Loaded\""
+              visible_when: "(parameters.operation == \"unload\")"
+          layout: {height: 60, shrink: 0}
+          style: {background: "transparent"}
+          id: "standard-15"
         -
           kind: "text"
           text: "1. Preheat for the selected material."
@@ -60,74 +131,13 @@ root:
               (parameters.operation == "load") ? ("3. Purge until flow is
               consistent.") : ("Keep fingers clear of hot components.")
           id: "binding-fffba639344ecb51"
-        - {kind: "text", text: "Filament", layout: {height: "auto", min_height: 32, shrink: 0}, bindings: {text: "session.filament ?? \"Not loaded\""}, style: {background: "transparent", foreground: "foreground", text_role: "section"}, id: "binding-8a707417248aa624"}
-        -
-          kind: "container"
-          children:
-            -
-              kind: "button"
-              style: {background: "accent", foreground: "on_accent", text_role: "button", radius: 10}
-              text: "Simulate load complete"
-              layout: {height: 60, shrink: 0, basis: {percent: 48}}
-              events:
-                activate:
-                  - {kind: "set_state", scope: "session", key: "filament", value: "Loaded"}
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "status"
-                    value:
-                      expr: >-
-                        (session.status ?? "") == "Simulated print paused" ?
-                        session.status : "Simulated filament loaded"
-                  - {kind: "set_state", scope: "screen", key: "confirmed", value: true}
-              a11y: {}
-              asset: "icons/adjustments-horizontal.png"
-              id: "filament_load_confirmation"
-              bindings: {text: "screen.confirmed ? \"Demo filament loaded\" : \"Simulate load complete\""}
-              visible_when: "(parameters.operation == \"load\")"
-            -
-              kind: "button"
-              style: {background: "accent", foreground: "on_accent", text_role: "button", radius: 10}
-              text: "Simulate unload complete"
-              layout: {height: 60, shrink: 0, basis: {percent: 48}}
-              events:
-                activate:
-                  - {kind: "set_state", scope: "session", key: "filament", value: "Unloaded"}
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "status"
-                    value:
-                      expr: >-
-                        (session.status ?? "") == "Simulated print paused" ?
-                        session.status : "Simulated filament unloaded"
-                  - {kind: "set_state", scope: "screen", key: "confirmed", value: true}
-              a11y: {}
-              asset: "icons/adjustments-horizontal.png"
-              id: "filament_unload_confirmation"
-              bindings: {text: "screen.confirmed ? \"Demo filament unloaded\" : \"Simulate unload complete\""}
-              visible_when: "(parameters.operation == \"unload\")"
-            -
-              kind: "button"
-              style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}
-              text: "Filament menu"
-              layout: {height: 60, shrink: 0, basis: {percent: 48}}
-              events: {activate: [{kind: "navigate", target: "filament.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
-              a11y: {}
-              asset: "icons/stack-2.png"
-              bindings: {text: "parameters.return_path == \"menu\" ? \"Filament menu\" : \"Previous screen\""}
-              id: "binding-941bddc843dd4275"
-          layout: {direction: "row", wrap: true, gap: 12, height: 60, shrink: 0}
-          style: {background: "transparent"}
-          id: "standard-15"
-      layout: {direction: "column", grow: 1, gap: 16, overflow: "scroll", padding: 20}
+      layout: {direction: "column", grow: 1, gap: 8, overflow: "scroll", padding: 10}
       style: {background: "surface", radius: 14}
       id: "n4"
     -
       kind: "container"
       children:
-        - {kind: "text", text: "Printer controls", layout: {height: 36, shrink: 0, grow: 3, basis: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "standard-17"}
+        - {kind: "text", bindings: {text: '(session.nozzle ?? null) == null ? "No target" : concat("Nozzle target ", unit(session.nozzle, "°C", 0))'}, layout: {height: 36, shrink: 0, grow: 3, basis: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "standard-17"}
         -
           kind: "button"
           asset: "icons/arrow-left.png"
@@ -184,13 +194,84 @@ variants:
                   layout: {direction: "row", align: "center", gap: 8, height: 38, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-23"
-                - {kind: "text", text: "DEMO · No machine commands", layout: {height: 18, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+                - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 18, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "small"}, {kind: "text", id: "demo_notice", text: "No machine commands", bindings: {text: '(session.demo_print ?? "idle") == "paused" ? "Paused · No commands" : "No machine commands"'}, style: {text_role: "caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
               layout: {direction: "column", gap: 3, shrink: 0}
               style: {background: "transparent"}
               id: "wide-22"
             -
               kind: "container"
               children:
+                - kind: alert
+                  id: filament_unload_blocked
+                  size: small
+                  tone: warning
+                  dismiss_key: filament_unload_blocked_dismissed
+                  layout: {height: auto, shrink: 0}
+                  visible_when: 'parameters.operation == "unload" && !(screen.confirmed ?? false) && (session.filament ?? "Unknown") != "Loaded"'
+                  bindings:
+                    text: '(session.filament ?? "Unknown") == "Unloaded" ? "Filament empty · load first" : "Filament unknown · load first"'
+                - kind: label
+                  id: binding-4cb53fe25f91c060
+                  role: section
+                  tone: foreground
+                  layout: {height: auto, shrink: 0}
+                  visible_when: '!(parameters.operation == "unload" && !(screen.confirmed ?? false) && (session.filament ?? "Unknown") != "Loaded")'
+                  bindings:
+                    text: '(session.filament ?? "Unknown") == "Unloaded" ? "Filament · empty" : (session.filament ?? "Unknown") == "Loaded" ? "Filament · Loaded" : "Filament · Unknown"'
+                -
+                  kind: stack
+                  direction: row
+                  align: stretch
+                  children:
+                    -
+                      kind: "button"
+                      style: {background: "accent", foreground: "on_accent", text_role: "button", radius: 10}
+                      text: "Simulate load complete"
+                      layout: {height: 60, shrink: 0, basis: 0, grow: 1}
+                      events:
+                        activate:
+                          - {kind: "set_state", scope: "session", key: "filament", value: "Loaded"}
+                          -
+                            kind: "set_state"
+                            scope: "session"
+                            key: "status"
+                            value:
+                              expr: >-
+                                (session.demo_print ?? "idle") == "paused" ?
+                                session.status : "Simulated filament loaded"
+                          - {kind: "set_state", scope: "screen", key: "confirmed", value: true}
+                      a11y: {}
+                      asset: "icons/adjustments-horizontal.png"
+                      id: "filament_load_confirmation"
+                      bindings: {text: "screen.confirmed ? \"Demo filament loaded\" : \"Simulate load complete\""}
+                      enabled_when: "!(screen.confirmed ?? false)"
+                      visible_when: "(parameters.operation == \"load\")"
+                    -
+                      kind: "button"
+                      style: {background: "accent", foreground: "on_accent", text_role: "button", radius: 10}
+                      text: "Simulate unload complete"
+                      layout: {height: 60, shrink: 0, basis: 0, grow: 1}
+                      events:
+                        activate:
+                          - {kind: "set_state", scope: "session", key: "filament", value: "Unloaded"}
+                          -
+                            kind: "set_state"
+                            scope: "session"
+                            key: "status"
+                            value:
+                              expr: >-
+                                (session.demo_print ?? "idle") == "paused" ?
+                                session.status : "Simulated filament unloaded"
+                          - {kind: "set_state", scope: "screen", key: "confirmed", value: true}
+                      a11y: {disabled_reason: "Load simulated filament first."}
+                      asset: "icons/adjustments-horizontal.png"
+                      id: "filament_unload_confirmation"
+                      bindings: {text: "screen.confirmed ? \"Demo filament unloaded\" : \"Simulate unload complete\""}
+                      enabled_when: "!(screen.confirmed ?? false) && (session.filament ?? \"Unknown\") == \"Loaded\""
+                      visible_when: "(parameters.operation == \"unload\")"
+                  layout: {height: 60, shrink: 0}
+                  style: {background: "transparent"}
+                  id: "wide-26"
                 -
                   kind: "text"
                   text: "1. Preheat for the selected material."
@@ -224,89 +305,8 @@ variants:
                       is consistent.") : ("Keep fingers clear of hot
                       components.")
                   id: "binding-fffba639344ecb51"
-                - {kind: "text", text: "Filament", layout: {height: "auto", min_height: 32, shrink: 0}, bindings: {text: "session.filament ?? \"Not loaded\""}, style: {background: "transparent", foreground: "foreground", text_role: "section"}, id: "binding-8a707417248aa624"}
-                -
-                  kind: "container"
-                  children:
-                    -
-                      kind: "button"
-                      style: {background: "accent", foreground: "on_accent", text_role: "button", radius: 10}
-                      text: "Simulate load complete"
-                      layout: {height: 60, shrink: 0, basis: {percent: 48}}
-                      events:
-                        activate:
-                          - {kind: "set_state", scope: "session", key: "filament", value: "Loaded"}
-                          -
-                            kind: "set_state"
-                            scope: "session"
-                            key: "status"
-                            value:
-                              expr: >-
-                                (session.status ?? "") == "Simulated print
-                                paused" ? session.status : "Simulated filament
-                                loaded"
-                          - {kind: "set_state", scope: "screen", key: "confirmed", value: true}
-                      a11y: {}
-                      asset: "icons/adjustments-horizontal.png"
-                      id: "filament_load_confirmation"
-                      bindings: {text: "screen.confirmed ? \"Demo filament loaded\" : \"Simulate load complete\""}
-                      visible_when: "(parameters.operation == \"load\")"
-                    -
-                      kind: "button"
-                      style: {background: "accent", foreground: "on_accent", text_role: "button", radius: 10}
-                      text: "Simulate unload complete"
-                      layout: {height: 60, shrink: 0, basis: {percent: 48}}
-                      events:
-                        activate:
-                          - {kind: "set_state", scope: "session", key: "filament", value: "Unloaded"}
-                          -
-                            kind: "set_state"
-                            scope: "session"
-                            key: "status"
-                            value:
-                              expr: >-
-                                (session.status ?? "") == "Simulated print
-                                paused" ? session.status : "Simulated filament
-                                unloaded"
-                          - {kind: "set_state", scope: "screen", key: "confirmed", value: true}
-                      a11y: {}
-                      asset: "icons/adjustments-horizontal.png"
-                      id: "filament_unload_confirmation"
-                      bindings: {text: "screen.confirmed ? \"Demo filament unloaded\" : \"Simulate unload complete\""}
-                      visible_when: "(parameters.operation == \"unload\")"
-                    -
-                      kind: "button"
-                      style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}
-                      text: "Filament menu"
-                      layout: {height: 60, shrink: 0, basis: {percent: 48}}
-                      events: {activate: [{kind: "navigate", target: "filament.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
-                      a11y: {}
-                      asset: "icons/stack-2.png"
-                      bindings: {text: "parameters.return_path == \"menu\" ? \"Filament menu\" : \"Previous screen\""}
-                      id: "binding-941bddc843dd4275"
-                  layout: {direction: "row", wrap: true, gap: 12, height: 60, shrink: 0}
-                  style: {background: "transparent"}
-                  id: "wide-26"
-              layout: {direction: "column", grow: 1, gap: 16, overflow: "scroll", padding: 20}
-              style: {background: "surface", radius: 14}
+              layout: {direction: column, grow: 1, gap: 8, overflow: scroll, padding: 10}
               id: "n4"
-            -
-              kind: "container"
-              children:
-                - {kind: "text", text: "Printer controls", layout: {height: 36, shrink: 0, grow: 3, basis: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "wide-28"}
-                -
-                  kind: "button"
-                  asset: "icons/arrow-left.png"
-                  text: "Back"
-                  layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}
-                  style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}
-                  a11y: {label: "Back"}
-                  events: {activate: [{kind: "navigate", target: "filament.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
-                  id: "wide-29"
-                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-30"}
-              layout: {direction: "row", height: 44, gap: 8, shrink: 0}
-              style: {background: "transparent"}
-              id: "wide-27"
           layout: {direction: "column", grow: 1, gap: 18, padding: 24}
           style: {background: "background"}
           id: "wide-21"
@@ -352,13 +352,84 @@ variants:
                   layout: {direction: "row", align: "center", gap: 11.2, height: 53.2, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-23"
-                - {kind: "text", text: "DEMO · No machine commands", layout: {height: 25.2, shrink: 0}, style: {text_role: "medium_caption", foreground: "muted", background: "transparent"}, id: "n3"}
+                - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 25.2, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "medium"}, {kind: "text", id: "demo_notice", text: "No machine commands", bindings: {text: '(session.demo_print ?? "idle") == "paused" ? "Paused · No commands" : "No machine commands"'}, style: {text_role: "medium_caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
               layout: {direction: "column", gap: 4.2, shrink: 0}
               style: {background: "transparent"}
               id: "wide-22"
             -
               kind: "container"
               children:
+                - kind: alert
+                  id: filament_unload_blocked
+                  size: small
+                  tone: warning
+                  dismiss_key: filament_unload_blocked_dismissed
+                  layout: {height: auto, shrink: 0}
+                  visible_when: 'parameters.operation == "unload" && !(screen.confirmed ?? false) && (session.filament ?? "Unknown") != "Loaded"'
+                  bindings:
+                    text: '(session.filament ?? "Unknown") == "Unloaded" ? "Filament empty · load first" : "Filament unknown · load first"'
+                - kind: label
+                  id: binding-4cb53fe25f91c060
+                  role: section
+                  tone: foreground
+                  layout: {height: auto, shrink: 0}
+                  visible_when: '!(parameters.operation == "unload" && !(screen.confirmed ?? false) && (session.filament ?? "Unknown") != "Loaded")'
+                  bindings:
+                    text: '(session.filament ?? "Unknown") == "Unloaded" ? "Filament · empty" : (session.filament ?? "Unknown") == "Loaded" ? "Filament · Loaded" : "Filament · Unknown"'
+                -
+                  kind: stack
+                  direction: row
+                  align: stretch
+                  children:
+                    -
+                      kind: "button"
+                      style: {background: "accent", foreground: "on_accent", text_role: "medium_button", radius: 14.0}
+                      text: "Simulate load complete"
+                      layout: {height: 84.0, shrink: 0, basis: 0, grow: 1}
+                      events:
+                        activate:
+                          - {kind: "set_state", scope: "session", key: "filament", value: "Loaded"}
+                          -
+                            kind: "set_state"
+                            scope: "session"
+                            key: "status"
+                            value:
+                              expr: >-
+                                (session.demo_print ?? "idle") == "paused" ?
+                                session.status : "Simulated filament loaded"
+                          - {kind: "set_state", scope: "screen", key: "confirmed", value: true}
+                      a11y: {}
+                      asset: "icons/adjustments-horizontal.png"
+                      id: "filament_load_confirmation"
+                      bindings: {text: "screen.confirmed ? \"Demo filament loaded\" : \"Simulate load complete\""}
+                      enabled_when: "!(screen.confirmed ?? false)"
+                      visible_when: "(parameters.operation == \"load\")"
+                    -
+                      kind: "button"
+                      style: {background: "accent", foreground: "on_accent", text_role: "medium_button", radius: 14.0}
+                      text: "Simulate unload complete"
+                      layout: {height: 84.0, shrink: 0, basis: 0, grow: 1}
+                      events:
+                        activate:
+                          - {kind: "set_state", scope: "session", key: "filament", value: "Unloaded"}
+                          -
+                            kind: "set_state"
+                            scope: "session"
+                            key: "status"
+                            value:
+                              expr: >-
+                                (session.demo_print ?? "idle") == "paused" ?
+                                session.status : "Simulated filament unloaded"
+                          - {kind: "set_state", scope: "screen", key: "confirmed", value: true}
+                      a11y: {disabled_reason: "Load simulated filament first."}
+                      asset: "icons/adjustments-horizontal.png"
+                      id: "filament_unload_confirmation"
+                      bindings: {text: "screen.confirmed ? \"Demo filament unloaded\" : \"Simulate unload complete\""}
+                      enabled_when: "!(screen.confirmed ?? false) && (session.filament ?? \"Unknown\") == \"Loaded\""
+                      visible_when: "(parameters.operation == \"unload\")"
+                  layout: {height: 84.0, shrink: 0}
+                  style: {background: "transparent"}
+                  id: "wide-26"
                 -
                   kind: "text"
                   text: "1. Preheat for the selected material."
@@ -392,76 +463,13 @@ variants:
                       is consistent.") : ("Keep fingers clear of hot
                       components.")
                   id: "binding-fffba639344ecb51"
-                - {kind: "text", text: "Filament", layout: {height: "auto", min_height: 44.8, shrink: 0}, bindings: {text: "session.filament ?? \"Not loaded\""}, style: {background: "transparent", foreground: "foreground", text_role: "medium_section"}, id: "binding-8a707417248aa624"}
-                -
-                  kind: "container"
-                  children:
-                    -
-                      kind: "button"
-                      style: {background: "accent", foreground: "on_accent", text_role: "medium_button", radius: 14.0}
-                      text: "Simulate load complete"
-                      layout: {height: 84.0, shrink: 0, basis: {percent: 48}}
-                      events:
-                        activate:
-                          - {kind: "set_state", scope: "session", key: "filament", value: "Loaded"}
-                          -
-                            kind: "set_state"
-                            scope: "session"
-                            key: "status"
-                            value:
-                              expr: >-
-                                (session.status ?? "") == "Simulated print
-                                paused" ? session.status : "Simulated filament
-                                loaded"
-                          - {kind: "set_state", scope: "screen", key: "confirmed", value: true}
-                      a11y: {}
-                      asset: "icons/adjustments-horizontal.png"
-                      id: "filament_load_confirmation"
-                      bindings: {text: "screen.confirmed ? \"Demo filament loaded\" : \"Simulate load complete\""}
-                      visible_when: "(parameters.operation == \"load\")"
-                    -
-                      kind: "button"
-                      style: {background: "accent", foreground: "on_accent", text_role: "medium_button", radius: 14.0}
-                      text: "Simulate unload complete"
-                      layout: {height: 84.0, shrink: 0, basis: {percent: 48}}
-                      events:
-                        activate:
-                          - {kind: "set_state", scope: "session", key: "filament", value: "Unloaded"}
-                          -
-                            kind: "set_state"
-                            scope: "session"
-                            key: "status"
-                            value:
-                              expr: >-
-                                (session.status ?? "") == "Simulated print
-                                paused" ? session.status : "Simulated filament
-                                unloaded"
-                          - {kind: "set_state", scope: "screen", key: "confirmed", value: true}
-                      a11y: {}
-                      asset: "icons/adjustments-horizontal.png"
-                      id: "filament_unload_confirmation"
-                      bindings: {text: "screen.confirmed ? \"Demo filament unloaded\" : \"Simulate unload complete\""}
-                      visible_when: "(parameters.operation == \"unload\")"
-                    -
-                      kind: "button"
-                      style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 14.0}
-                      text: "Filament menu"
-                      layout: {height: 84.0, shrink: 0, basis: {percent: 48}}
-                      events: {activate: [{kind: "navigate", target: "filament.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
-                      a11y: {}
-                      asset: "icons/stack-2.png"
-                      bindings: {text: "parameters.return_path == \"menu\" ? \"Filament menu\" : \"Previous screen\""}
-                      id: "binding-941bddc843dd4275"
-                  layout: {direction: "row", wrap: true, gap: 16.8, height: 84.0, shrink: 0}
-                  style: {background: "transparent"}
-                  id: "wide-26"
-              layout: {direction: "column", grow: 1, gap: 22.4, overflow: "scroll", padding: 28.0}
+              layout: {direction: "column", grow: 1, gap: 10, overflow: "scroll", padding: 14}
               style: {background: "surface", radius: 19.6}
               id: "n4"
             -
               kind: "container"
               children:
-                - {kind: "text", text: "Printer controls", layout: {height: 50.4, shrink: 0, grow: 3, basis: 0.0}, style: {text_role: "medium_caption", foreground: "muted", background: "transparent"}, id: "wide-28"}
+                - {kind: "text", bindings: {text: '(session.nozzle ?? null) == null ? "No target" : concat("Nozzle target ", unit(session.nozzle, "°C", 0))'}, layout: {height: 50.4, shrink: 0, grow: 3, basis: 0.0}, style: {text_role: "medium_caption", foreground: "muted", background: "transparent"}, id: "wide-28"}
                 -
                   kind: "button"
                   asset: "icons/arrow-left.png"
@@ -520,13 +528,84 @@ variants:
                   layout: {direction: "row", align: "center", gap: 14.4, height: 68.4, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-23"
-                - {kind: "text", text: "DEMO · No machine commands", layout: {height: 32.4, shrink: 0}, style: {text_role: "large_caption", foreground: "muted", background: "transparent"}, id: "n3"}
+                - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 32.4, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "medium"}, {kind: "text", id: "demo_notice", text: "No machine commands", bindings: {text: '(session.demo_print ?? "idle") == "paused" ? "Paused · No commands" : "No machine commands"'}, style: {text_role: "large_caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
               layout: {direction: "column", gap: 5.4, shrink: 0}
               style: {background: "transparent"}
               id: "wide-22"
             -
               kind: "container"
               children:
+                - kind: alert
+                  id: filament_unload_blocked
+                  size: small
+                  tone: warning
+                  dismiss_key: filament_unload_blocked_dismissed
+                  layout: {height: auto, shrink: 0}
+                  visible_when: 'parameters.operation == "unload" && !(screen.confirmed ?? false) && (session.filament ?? "Unknown") != "Loaded"'
+                  bindings:
+                    text: '(session.filament ?? "Unknown") == "Unloaded" ? "Filament empty · load first" : "Filament unknown · load first"'
+                - kind: label
+                  id: binding-4cb53fe25f91c060
+                  role: section
+                  tone: foreground
+                  layout: {height: auto, shrink: 0}
+                  visible_when: '!(parameters.operation == "unload" && !(screen.confirmed ?? false) && (session.filament ?? "Unknown") != "Loaded")'
+                  bindings:
+                    text: '(session.filament ?? "Unknown") == "Unloaded" ? "Filament · empty" : (session.filament ?? "Unknown") == "Loaded" ? "Filament · Loaded" : "Filament · Unknown"'
+                -
+                  kind: stack
+                  direction: row
+                  align: stretch
+                  children:
+                    -
+                      kind: "button"
+                      style: {background: "accent", foreground: "on_accent", text_role: "large_button", radius: 18.0}
+                      text: "Simulate load complete"
+                      layout: {height: 108.0, shrink: 0, basis: 0, grow: 1}
+                      events:
+                        activate:
+                          - {kind: "set_state", scope: "session", key: "filament", value: "Loaded"}
+                          -
+                            kind: "set_state"
+                            scope: "session"
+                            key: "status"
+                            value:
+                              expr: >-
+                                (session.demo_print ?? "idle") == "paused" ?
+                                session.status : "Simulated filament loaded"
+                          - {kind: "set_state", scope: "screen", key: "confirmed", value: true}
+                      a11y: {}
+                      asset: "icons/adjustments-horizontal.png"
+                      id: "filament_load_confirmation"
+                      bindings: {text: "screen.confirmed ? \"Demo filament loaded\" : \"Simulate load complete\""}
+                      enabled_when: "!(screen.confirmed ?? false)"
+                      visible_when: "(parameters.operation == \"load\")"
+                    -
+                      kind: "button"
+                      style: {background: "accent", foreground: "on_accent", text_role: "large_button", radius: 18.0}
+                      text: "Simulate unload complete"
+                      layout: {height: 108.0, shrink: 0, basis: 0, grow: 1}
+                      events:
+                        activate:
+                          - {kind: "set_state", scope: "session", key: "filament", value: "Unloaded"}
+                          -
+                            kind: "set_state"
+                            scope: "session"
+                            key: "status"
+                            value:
+                              expr: >-
+                                (session.demo_print ?? "idle") == "paused" ?
+                                session.status : "Simulated filament unloaded"
+                          - {kind: "set_state", scope: "screen", key: "confirmed", value: true}
+                      a11y: {disabled_reason: "Load simulated filament first."}
+                      asset: "icons/adjustments-horizontal.png"
+                      id: "filament_unload_confirmation"
+                      bindings: {text: "screen.confirmed ? \"Demo filament unloaded\" : \"Simulate unload complete\""}
+                      enabled_when: "!(screen.confirmed ?? false) && (session.filament ?? \"Unknown\") == \"Loaded\""
+                      visible_when: "(parameters.operation == \"unload\")"
+                  layout: {height: 108.0, shrink: 0}
+                  style: {background: "transparent"}
+                  id: "wide-26"
                 -
                   kind: "text"
                   text: "1. Preheat for the selected material."
@@ -560,76 +639,13 @@ variants:
                       is consistent.") : ("Keep fingers clear of hot
                       components.")
                   id: "binding-fffba639344ecb51"
-                - {kind: "text", text: "Filament", layout: {height: "auto", min_height: 57.6, shrink: 0}, bindings: {text: "session.filament ?? \"Not loaded\""}, style: {background: "transparent", foreground: "foreground", text_role: "large_section"}, id: "binding-8a707417248aa624"}
-                -
-                  kind: "container"
-                  children:
-                    -
-                      kind: "button"
-                      style: {background: "accent", foreground: "on_accent", text_role: "large_button", radius: 18.0}
-                      text: "Simulate load complete"
-                      layout: {height: 108.0, shrink: 0, basis: {percent: 48}}
-                      events:
-                        activate:
-                          - {kind: "set_state", scope: "session", key: "filament", value: "Loaded"}
-                          -
-                            kind: "set_state"
-                            scope: "session"
-                            key: "status"
-                            value:
-                              expr: >-
-                                (session.status ?? "") == "Simulated print
-                                paused" ? session.status : "Simulated filament
-                                loaded"
-                          - {kind: "set_state", scope: "screen", key: "confirmed", value: true}
-                      a11y: {}
-                      asset: "icons/adjustments-horizontal.png"
-                      id: "filament_load_confirmation"
-                      bindings: {text: "screen.confirmed ? \"Demo filament loaded\" : \"Simulate load complete\""}
-                      visible_when: "(parameters.operation == \"load\")"
-                    -
-                      kind: "button"
-                      style: {background: "accent", foreground: "on_accent", text_role: "large_button", radius: 18.0}
-                      text: "Simulate unload complete"
-                      layout: {height: 108.0, shrink: 0, basis: {percent: 48}}
-                      events:
-                        activate:
-                          - {kind: "set_state", scope: "session", key: "filament", value: "Unloaded"}
-                          -
-                            kind: "set_state"
-                            scope: "session"
-                            key: "status"
-                            value:
-                              expr: >-
-                                (session.status ?? "") == "Simulated print
-                                paused" ? session.status : "Simulated filament
-                                unloaded"
-                          - {kind: "set_state", scope: "screen", key: "confirmed", value: true}
-                      a11y: {}
-                      asset: "icons/adjustments-horizontal.png"
-                      id: "filament_unload_confirmation"
-                      bindings: {text: "screen.confirmed ? \"Demo filament unloaded\" : \"Simulate unload complete\""}
-                      visible_when: "(parameters.operation == \"unload\")"
-                    -
-                      kind: "button"
-                      style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 18.0}
-                      text: "Filament menu"
-                      layout: {height: 108.0, shrink: 0, basis: {percent: 48}}
-                      events: {activate: [{kind: "navigate", target: "filament.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
-                      a11y: {}
-                      asset: "icons/stack-2.png"
-                      bindings: {text: "parameters.return_path == \"menu\" ? \"Filament menu\" : \"Previous screen\""}
-                      id: "binding-941bddc843dd4275"
-                  layout: {direction: "row", wrap: true, gap: 21.6, height: 108.0, shrink: 0}
-                  style: {background: "transparent"}
-                  id: "wide-26"
               layout: {direction: "column", grow: 1, gap: 28.8, overflow: "scroll", padding: 36.0}
               style: {background: "surface", radius: 25.2}
               id: "n4"
             -
               kind: "container"
               children:
-                - {kind: "text", text: "Printer controls", layout: {height: 64.8, shrink: 0, grow: 3, basis: 0.0}, style: {text_role: "large_caption", foreground: "muted", background: "transparent"}, id: "wide-28"}
+                - {kind: "text", bindings: {text: '(session.nozzle ?? null) == null ? "No target" : concat("Nozzle target ", unit(session.nozzle, "°C", 0))'}, layout: {height: 64.8, shrink: 0, grow: 3, basis: 0.0}, style: {text_role: "large_caption", foreground: "muted", background: "transparent"}, id: "wide-28"}
                 -
                   kind: "button"
                   asset: "icons/arrow-left.png"
@@ -688,13 +704,84 @@ variants:
                   layout: {direction: "row", align: "center", gap: 20.0, height: 95.0, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-23"
-                - {kind: "text", text: "DEMO · No machine commands", layout: {height: 45.0, shrink: 0}, style: {text_role: "huge_caption", foreground: "muted", background: "transparent"}, id: "n3"}
+                - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 45.0, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "medium"}, {kind: "text", id: "demo_notice", text: "No machine commands", bindings: {text: '(session.demo_print ?? "idle") == "paused" ? "Paused · No commands" : "No machine commands"'}, style: {text_role: "huge_caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
               layout: {direction: "column", gap: 7.5, shrink: 0}
               style: {background: "transparent"}
               id: "wide-22"
             -
               kind: "container"
               children:
+                - kind: alert
+                  id: filament_unload_blocked
+                  size: small
+                  tone: warning
+                  dismiss_key: filament_unload_blocked_dismissed
+                  layout: {height: auto, shrink: 0}
+                  visible_when: 'parameters.operation == "unload" && !(screen.confirmed ?? false) && (session.filament ?? "Unknown") != "Loaded"'
+                  bindings:
+                    text: '(session.filament ?? "Unknown") == "Unloaded" ? "Filament empty · load first" : "Filament unknown · load first"'
+                - kind: label
+                  id: binding-4cb53fe25f91c060
+                  role: section
+                  tone: foreground
+                  layout: {height: auto, shrink: 0}
+                  visible_when: '!(parameters.operation == "unload" && !(screen.confirmed ?? false) && (session.filament ?? "Unknown") != "Loaded")'
+                  bindings:
+                    text: '(session.filament ?? "Unknown") == "Unloaded" ? "Filament · empty" : (session.filament ?? "Unknown") == "Loaded" ? "Filament · Loaded" : "Filament · Unknown"'
+                -
+                  kind: stack
+                  direction: row
+                  align: stretch
+                  children:
+                    -
+                      kind: "button"
+                      style: {background: "accent", foreground: "on_accent", text_role: "huge_button", radius: 25.0}
+                      text: "Simulate load complete"
+                      layout: {height: 150.0, shrink: 0, basis: 0, grow: 1}
+                      events:
+                        activate:
+                          - {kind: "set_state", scope: "session", key: "filament", value: "Loaded"}
+                          -
+                            kind: "set_state"
+                            scope: "session"
+                            key: "status"
+                            value:
+                              expr: >-
+                                (session.demo_print ?? "idle") == "paused" ?
+                                session.status : "Simulated filament loaded"
+                          - {kind: "set_state", scope: "screen", key: "confirmed", value: true}
+                      a11y: {}
+                      asset: "icons/adjustments-horizontal.png"
+                      id: "filament_load_confirmation"
+                      bindings: {text: "screen.confirmed ? \"Demo filament loaded\" : \"Simulate load complete\""}
+                      enabled_when: "!(screen.confirmed ?? false)"
+                      visible_when: "(parameters.operation == \"load\")"
+                    -
+                      kind: "button"
+                      style: {background: "accent", foreground: "on_accent", text_role: "huge_button", radius: 25.0}
+                      text: "Simulate unload complete"
+                      layout: {height: 150.0, shrink: 0, basis: 0, grow: 1}
+                      events:
+                        activate:
+                          - {kind: "set_state", scope: "session", key: "filament", value: "Unloaded"}
+                          -
+                            kind: "set_state"
+                            scope: "session"
+                            key: "status"
+                            value:
+                              expr: >-
+                                (session.demo_print ?? "idle") == "paused" ?
+                                session.status : "Simulated filament unloaded"
+                          - {kind: "set_state", scope: "screen", key: "confirmed", value: true}
+                      a11y: {disabled_reason: "Load simulated filament first."}
+                      asset: "icons/adjustments-horizontal.png"
+                      id: "filament_unload_confirmation"
+                      bindings: {text: "screen.confirmed ? \"Demo filament unloaded\" : \"Simulate unload complete\""}
+                      enabled_when: "!(screen.confirmed ?? false) && (session.filament ?? \"Unknown\") == \"Loaded\""
+                      visible_when: "(parameters.operation == \"unload\")"
+                  layout: {height: 150.0, shrink: 0}
+                  style: {background: "transparent"}
+                  id: "wide-26"
                 -
                   kind: "text"
                   text: "1. Preheat for the selected material."
@@ -728,76 +815,13 @@ variants:
                       is consistent.") : ("Keep fingers clear of hot
                       components.")
                   id: "binding-fffba639344ecb51"
-                - {kind: "text", text: "Filament", layout: {height: "auto", min_height: 80.0, shrink: 0}, bindings: {text: "session.filament ?? \"Not loaded\""}, style: {background: "transparent", foreground: "foreground", text_role: "huge_section"}, id: "binding-8a707417248aa624"}
-                -
-                  kind: "container"
-                  children:
-                    -
-                      kind: "button"
-                      style: {background: "accent", foreground: "on_accent", text_role: "huge_button", radius: 25.0}
-                      text: "Simulate load complete"
-                      layout: {height: 150.0, shrink: 0, basis: {percent: 48}}
-                      events:
-                        activate:
-                          - {kind: "set_state", scope: "session", key: "filament", value: "Loaded"}
-                          -
-                            kind: "set_state"
-                            scope: "session"
-                            key: "status"
-                            value:
-                              expr: >-
-                                (session.status ?? "") == "Simulated print
-                                paused" ? session.status : "Simulated filament
-                                loaded"
-                          - {kind: "set_state", scope: "screen", key: "confirmed", value: true}
-                      a11y: {}
-                      asset: "icons/adjustments-horizontal.png"
-                      id: "filament_load_confirmation"
-                      bindings: {text: "screen.confirmed ? \"Demo filament loaded\" : \"Simulate load complete\""}
-                      visible_when: "(parameters.operation == \"load\")"
-                    -
-                      kind: "button"
-                      style: {background: "accent", foreground: "on_accent", text_role: "huge_button", radius: 25.0}
-                      text: "Simulate unload complete"
-                      layout: {height: 150.0, shrink: 0, basis: {percent: 48}}
-                      events:
-                        activate:
-                          - {kind: "set_state", scope: "session", key: "filament", value: "Unloaded"}
-                          -
-                            kind: "set_state"
-                            scope: "session"
-                            key: "status"
-                            value:
-                              expr: >-
-                                (session.status ?? "") == "Simulated print
-                                paused" ? session.status : "Simulated filament
-                                unloaded"
-                          - {kind: "set_state", scope: "screen", key: "confirmed", value: true}
-                      a11y: {}
-                      asset: "icons/adjustments-horizontal.png"
-                      id: "filament_unload_confirmation"
-                      bindings: {text: "screen.confirmed ? \"Demo filament unloaded\" : \"Simulate unload complete\""}
-                      visible_when: "(parameters.operation == \"unload\")"
-                    -
-                      kind: "button"
-                      style: {background: "raised", foreground: "foreground", text_role: "huge_button", radius: 25.0}
-                      text: "Filament menu"
-                      layout: {height: 150.0, shrink: 0, basis: {percent: 48}}
-                      events: {activate: [{kind: "navigate", target: "filament.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
-                      a11y: {}
-                      asset: "icons/stack-2.png"
-                      bindings: {text: "parameters.return_path == \"menu\" ? \"Filament menu\" : \"Previous screen\""}
-                      id: "binding-941bddc843dd4275"
-                  layout: {direction: "row", wrap: true, gap: 30.0, height: 150.0, shrink: 0}
-                  style: {background: "transparent"}
-                  id: "wide-26"
               layout: {direction: "column", grow: 1, gap: 40.0, overflow: "scroll", padding: 50.0}
               style: {background: "surface", radius: 35.0}
               id: "n4"
             -
               kind: "container"
               children:
-                - {kind: "text", text: "Printer controls", layout: {height: 90.0, shrink: 0, grow: 3, basis: 0.0}, style: {text_role: "huge_caption", foreground: "muted", background: "transparent"}, id: "wide-28"}
+                - {kind: "text", bindings: {text: '(session.nozzle ?? null) == null ? "No target" : concat("Nozzle target ", unit(session.nozzle, "°C", 0))'}, layout: {height: 90.0, shrink: 0, grow: 3, basis: 0.0}, style: {text_role: "huge_caption", foreground: "muted", background: "transparent"}, id: "wide-28"}
                 -
                   kind: "button"
                   asset: "icons/arrow-left.png"
@@ -835,13 +859,76 @@ variants:
               layout: {direction: "row", align: "center", gap: 8, height: 26, shrink: 0}
               style: {background: "transparent"}
               id: "compact-12"
-            - {kind: "text", text: "Demo: no commands", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+            - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 16, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "small"}, {kind: "text", id: "demo_notice", text: "No commands", bindings: {text: '(session.demo_print ?? "idle") == "paused" ? "Paused · No commands" : "No commands"'}, style: {text_role: "caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
           id: "compact-11"
         -
           kind: "container"
           children:
+            - kind: alert
+              id: filament_unload_blocked
+              size: small
+              tone: warning
+              dismiss_key: filament_unload_blocked_dismissed
+              layout: {height: auto, shrink: 0}
+              visible_when: 'parameters.operation == "unload" && !(screen.confirmed ?? false) && (session.filament ?? "Unknown") != "Loaded"'
+              bindings:
+                text: '(session.filament ?? "Unknown") == "Unloaded" ? "Filament empty · load first" : "Filament unknown · load first"'
+            - kind: label
+              id: binding-4cb53fe25f91c060
+              role: label
+              tone: foreground
+              layout: {height: auto, shrink: 0}
+              visible_when: '!(parameters.operation == "unload" && !(screen.confirmed ?? false) && (session.filament ?? "Unknown") != "Loaded")'
+              bindings:
+                text: '(session.filament ?? "Unknown") == "Unloaded" ? "Filament · empty" : (session.filament ?? "Unknown") == "Loaded" ? "Filament · Loaded" : "Filament · Unknown"'
+            -
+              kind: "button"
+              style: {background: "accent", foreground: "on_accent", text_role: "label", radius: 6}
+              text: "Simulate load complete"
+              layout: {height: 44, shrink: 0}
+              events:
+                activate:
+                  - {kind: "set_state", scope: "session", key: "filament", value: "Loaded"}
+                  -
+                    kind: "set_state"
+                    scope: "session"
+                    key: "status"
+                    value:
+                      expr: >-
+                        (session.demo_print ?? "idle") == "paused" ?
+                        session.status : "Simulated filament loaded"
+                  - {kind: "set_state", scope: "screen", key: "confirmed", value: true}
+              a11y: {}
+              asset: "icons/adjustments-horizontal.png"
+              id: "filament_load_confirmation"
+              bindings: {text: "screen.confirmed ? \"Demo filament loaded\" : \"Simulate load complete\""}
+              enabled_when: "!(screen.confirmed ?? false)"
+              visible_when: "(parameters.operation == \"load\")"
+            -
+              kind: "button"
+              style: {background: "accent", foreground: "on_accent", text_role: "label", radius: 6}
+              text: "Simulate unload complete"
+              layout: {height: 44, shrink: 0}
+              events:
+                activate:
+                  - {kind: "set_state", scope: "session", key: "filament", value: "Unloaded"}
+                  -
+                    kind: "set_state"
+                    scope: "session"
+                    key: "status"
+                    value:
+                      expr: >-
+                        (session.demo_print ?? "idle") == "paused" ?
+                        session.status : "Simulated filament unloaded"
+                  - {kind: "set_state", scope: "screen", key: "confirmed", value: true}
+              a11y: {disabled_reason: "Load simulated filament first."}
+              asset: "icons/adjustments-horizontal.png"
+              id: "filament_unload_confirmation"
+              bindings: {text: "screen.confirmed ? \"Demo filament unloaded\" : \"Simulate unload complete\""}
+              enabled_when: "!(screen.confirmed ?? false) && (session.filament ?? \"Unknown\") == \"Loaded\""
+              visible_when: "(parameters.operation == \"unload\")"
             -
               kind: "text"
               text: "1. Preheat for the selected material."
@@ -873,61 +960,6 @@ variants:
                   (parameters.operation == "load") ? ("3. Purge until flow is
                   consistent.") : ("Keep fingers clear of hot components.")
               id: "binding-fffba639344ecb51"
-            -
-              kind: "button"
-              style: {background: "accent", foreground: "on_accent", text_role: "label", radius: 6}
-              text: "Simulate load complete"
-              layout: {height: 44, shrink: 0}
-              events:
-                activate:
-                  - {kind: "set_state", scope: "session", key: "filament", value: "Loaded"}
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "status"
-                    value:
-                      expr: >-
-                        (session.status ?? "") == "Simulated print paused" ?
-                        session.status : "Simulated filament loaded"
-                  - {kind: "set_state", scope: "screen", key: "confirmed", value: true}
-              a11y: {}
-              asset: "icons/adjustments-horizontal.png"
-              id: "filament_load_confirmation"
-              bindings: {text: "screen.confirmed ? \"Demo filament loaded\" : \"Simulate load complete\""}
-              visible_when: "(parameters.operation == \"load\")"
-            -
-              kind: "button"
-              style: {background: "accent", foreground: "on_accent", text_role: "label", radius: 6}
-              text: "Simulate unload complete"
-              layout: {height: 44, shrink: 0}
-              events:
-                activate:
-                  - {kind: "set_state", scope: "session", key: "filament", value: "Unloaded"}
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "status"
-                    value:
-                      expr: >-
-                        (session.status ?? "") == "Simulated print paused" ?
-                        session.status : "Simulated filament unloaded"
-                  - {kind: "set_state", scope: "screen", key: "confirmed", value: true}
-              a11y: {}
-              asset: "icons/adjustments-horizontal.png"
-              id: "filament_unload_confirmation"
-              bindings: {text: "screen.confirmed ? \"Demo filament unloaded\" : \"Simulate unload complete\""}
-              visible_when: "(parameters.operation == \"unload\")"
-            - {kind: "text", text: "Filament", layout: {height: "auto", min_height: 24, shrink: 0}, bindings: {text: "session.filament ?? \"Not loaded\""}, style: {background: "transparent", foreground: "foreground", text_role: "compact_title"}, id: "binding-8a707417248aa624"}
-            -
-              kind: "button"
-              style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}
-              text: "Filament menu"
-              layout: {height: 44, shrink: 0}
-              events: {activate: [{kind: "navigate", target: "filament.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
-              a11y: {}
-              asset: "icons/stack-2.png"
-              bindings: {text: "parameters.return_path == \"menu\" ? \"Filament menu\" : \"Previous screen\""}
-              id: "binding-941bddc843dd4275"
           layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll"}
           style: {background: "transparent"}
           id: "n4"
@@ -968,13 +1000,80 @@ variants:
               layout: {direction: "row", align: "center", gap: 8, height: 26, shrink: 0}
               style: {background: "transparent"}
               id: "compact-12"
-            - {kind: "text", text: "Demo: no commands", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+            - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 16, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "small"}, {kind: "text", id: "demo_notice", text: "No commands", bindings: {text: '(session.demo_print ?? "idle") == "paused" ? "Paused · No commands" : "No commands"'}, style: {text_role: "caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
           id: "compact-11"
         -
           kind: "container"
           children:
+            - kind: alert
+              id: filament_unload_blocked
+              size: small
+              tone: warning
+              dismiss_key: filament_unload_blocked_dismissed
+              layout: {height: auto, shrink: 0}
+              visible_when: 'parameters.operation == "unload" && !(screen.confirmed ?? false) && (session.filament ?? "Unknown") != "Loaded"'
+              bindings:
+                text: '(session.filament ?? "Unknown") == "Unloaded" ? "Filament empty · load first" : "Filament unknown · load first"'
+            - kind: label
+              id: binding-4cb53fe25f91c060
+              role: label
+              tone: foreground
+              layout: {height: auto, shrink: 0}
+              visible_when: '!(parameters.operation == "unload" && !(screen.confirmed ?? false) && (session.filament ?? "Unknown") != "Loaded")'
+              bindings:
+                text: '(session.filament ?? "Unknown") == "Unloaded" ? "Filament · empty" : (session.filament ?? "Unknown") == "Loaded" ? "Filament · Loaded" : "Filament · Unknown"'
+            -
+              kind: "button"
+              style: {background: "accent", foreground: "on_accent", text_role: "label", radius: 6}
+              text: "Simulate load complete"
+              layout: {height: 44, shrink: 0}
+              events:
+                activate:
+                  - {kind: "set_state", scope: "session", key: "filament", value: "Loaded"}
+                  -
+                    kind: "set_state"
+                    scope: "session"
+                    key: "status"
+                    value:
+                      expr: >-
+                        (session.demo_print ?? "idle") == "paused" ?
+                        session.status : "Simulated filament loaded"
+                  - {kind: "set_state", scope: "screen", key: "confirmed", value: true}
+              a11y: {}
+              id: "filament_load_confirmation"
+              bindings: {text: "screen.confirmed ? \"Demo filament loaded\" : \"Simulate load complete\""}
+              enabled_when: "!(screen.confirmed ?? false)"
+              visible_when: "(parameters.operation == \"load\")"
+              wrap: "word"
+              max_lines: 2
+              overflow: "ellipsis"
+            -
+              kind: "button"
+              style: {background: "accent", foreground: "on_accent", text_role: "label", radius: 6}
+              text: "Simulate unload complete"
+              layout: {height: 44, shrink: 0}
+              events:
+                activate:
+                  - {kind: "set_state", scope: "session", key: "filament", value: "Unloaded"}
+                  -
+                    kind: "set_state"
+                    scope: "session"
+                    key: "status"
+                    value:
+                      expr: >-
+                        (session.demo_print ?? "idle") == "paused" ?
+                        session.status : "Simulated filament unloaded"
+                  - {kind: "set_state", scope: "screen", key: "confirmed", value: true}
+              a11y: {disabled_reason: "Load simulated filament first."}
+              id: "filament_unload_confirmation"
+              bindings: {text: "screen.confirmed ? \"Demo filament unloaded\" : \"Simulate unload complete\""}
+              enabled_when: "!(screen.confirmed ?? false) && (session.filament ?? \"Unknown\") == \"Loaded\""
+              visible_when: "(parameters.operation == \"unload\")"
+              wrap: "word"
+              max_lines: 2
+              overflow: "ellipsis"
             -
               kind: "text"
               text: "1. Preheat for the selected material."
@@ -1006,68 +1105,6 @@ variants:
                   (parameters.operation == "load") ? ("3. Purge until flow is
                   consistent.") : ("Keep fingers clear of hot components.")
               id: "binding-fffba639344ecb51"
-            -
-              kind: "button"
-              style: {background: "accent", foreground: "on_accent", text_role: "label", radius: 6}
-              text: "Simulate load complete"
-              layout: {height: 44, shrink: 0}
-              events:
-                activate:
-                  - {kind: "set_state", scope: "session", key: "filament", value: "Loaded"}
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "status"
-                    value:
-                      expr: >-
-                        (session.status ?? "") == "Simulated print paused" ?
-                        session.status : "Simulated filament loaded"
-                  - {kind: "set_state", scope: "screen", key: "confirmed", value: true}
-              a11y: {}
-              id: "filament_load_confirmation"
-              bindings: {text: "screen.confirmed ? \"Demo filament loaded\" : \"Simulate load complete\""}
-              visible_when: "(parameters.operation == \"load\")"
-              wrap: "word"
-              max_lines: 2
-              overflow: "ellipsis"
-            -
-              kind: "button"
-              style: {background: "accent", foreground: "on_accent", text_role: "label", radius: 6}
-              text: "Simulate unload complete"
-              layout: {height: 44, shrink: 0}
-              events:
-                activate:
-                  - {kind: "set_state", scope: "session", key: "filament", value: "Unloaded"}
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "status"
-                    value:
-                      expr: >-
-                        (session.status ?? "") == "Simulated print paused" ?
-                        session.status : "Simulated filament unloaded"
-                  - {kind: "set_state", scope: "screen", key: "confirmed", value: true}
-              a11y: {}
-              id: "filament_unload_confirmation"
-              bindings: {text: "screen.confirmed ? \"Demo filament unloaded\" : \"Simulate unload complete\""}
-              visible_when: "(parameters.operation == \"unload\")"
-              wrap: "word"
-              max_lines: 2
-              overflow: "ellipsis"
-            - {kind: "text", text: "Filament", layout: {height: "auto", min_height: 24, shrink: 0}, bindings: {text: "session.filament ?? \"Not loaded\""}, style: {background: "transparent", foreground: "foreground", text_role: "compact_title"}, id: "binding-8a707417248aa624"}
-            -
-              kind: "button"
-              style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}
-              text: "Filament menu"
-              layout: {height: 44, shrink: 0}
-              events: {activate: [{kind: "navigate", target: "filament.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
-              a11y: {}
-              asset: "icons/stack-2.png"
-              bindings: {text: "parameters.return_path == \"menu\" ? \"Filament menu\" : \"Previous screen\""}
-              id: "binding-941bddc843dd4275"
-              wrap: "word"
-              max_lines: 2
-              overflow: "ellipsis"
           layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll"}
           style: {background: "transparent"}
           id: "n4"
@@ -1111,13 +1148,76 @@ variants:
               layout: {direction: "row", align: "center", gap: 8, height: 26, shrink: 0}
               style: {background: "transparent"}
               id: "compact-12"
-            - {kind: "text", text: "Demo: no commands", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+            - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 16, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "small"}, {kind: "text", id: "demo_notice", text: "No commands", bindings: {text: '(session.demo_print ?? "idle") == "paused" ? "Paused · No commands" : "No commands"'}, style: {text_role: "caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
           id: "compact-11"
         -
           kind: "container"
           children:
+            - kind: alert
+              id: filament_unload_blocked
+              size: small
+              tone: warning
+              dismiss_key: filament_unload_blocked_dismissed
+              layout: {height: auto, shrink: 0}
+              visible_when: 'parameters.operation == "unload" && !(screen.confirmed ?? false) && (session.filament ?? "Unknown") != "Loaded"'
+              bindings:
+                text: '(session.filament ?? "Unknown") == "Unloaded" ? "Filament empty · load first" : "Filament unknown · load first"'
+            - kind: label
+              id: binding-4cb53fe25f91c060
+              role: label
+              tone: foreground
+              layout: {height: auto, shrink: 0}
+              visible_when: '!(parameters.operation == "unload" && !(screen.confirmed ?? false) && (session.filament ?? "Unknown") != "Loaded")'
+              bindings:
+                text: '(session.filament ?? "Unknown") == "Unloaded" ? "Filament · empty" : (session.filament ?? "Unknown") == "Loaded" ? "Filament · Loaded" : "Filament · Unknown"'
+            -
+              kind: "button"
+              style: {background: "accent", foreground: "on_accent", text_role: "label", radius: 6}
+              text: "Simulate load complete"
+              layout: {height: 44, shrink: 0}
+              events:
+                activate:
+                  - {kind: "set_state", scope: "session", key: "filament", value: "Loaded"}
+                  -
+                    kind: "set_state"
+                    scope: "session"
+                    key: "status"
+                    value:
+                      expr: >-
+                        (session.demo_print ?? "idle") == "paused" ?
+                        session.status : "Simulated filament loaded"
+                  - {kind: "set_state", scope: "screen", key: "confirmed", value: true}
+              a11y: {}
+              asset: "icons/adjustments-horizontal.png"
+              id: "filament_load_confirmation"
+              bindings: {text: "screen.confirmed ? \"Demo filament loaded\" : \"Simulate load complete\""}
+              enabled_when: "!(screen.confirmed ?? false)"
+              visible_when: "(parameters.operation == \"load\")"
+            -
+              kind: "button"
+              style: {background: "accent", foreground: "on_accent", text_role: "label", radius: 6}
+              text: "Simulate unload complete"
+              layout: {height: 44, shrink: 0}
+              events:
+                activate:
+                  - {kind: "set_state", scope: "session", key: "filament", value: "Unloaded"}
+                  -
+                    kind: "set_state"
+                    scope: "session"
+                    key: "status"
+                    value:
+                      expr: >-
+                        (session.demo_print ?? "idle") == "paused" ?
+                        session.status : "Simulated filament unloaded"
+                  - {kind: "set_state", scope: "screen", key: "confirmed", value: true}
+              a11y: {disabled_reason: "Load simulated filament first."}
+              asset: "icons/adjustments-horizontal.png"
+              id: "filament_unload_confirmation"
+              bindings: {text: "screen.confirmed ? \"Demo filament unloaded\" : \"Simulate unload complete\""}
+              enabled_when: "!(screen.confirmed ?? false) && (session.filament ?? \"Unknown\") == \"Loaded\""
+              visible_when: "(parameters.operation == \"unload\")"
             -
               kind: "text"
               text: "1. Preheat for the selected material."
@@ -1149,61 +1249,6 @@ variants:
                   (parameters.operation == "load") ? ("3. Purge until flow is
                   consistent.") : ("Keep fingers clear of hot components.")
               id: "binding-fffba639344ecb51"
-            -
-              kind: "button"
-              style: {background: "accent", foreground: "on_accent", text_role: "label", radius: 6}
-              text: "Simulate load complete"
-              layout: {height: 44, shrink: 0}
-              events:
-                activate:
-                  - {kind: "set_state", scope: "session", key: "filament", value: "Loaded"}
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "status"
-                    value:
-                      expr: >-
-                        (session.status ?? "") == "Simulated print paused" ?
-                        session.status : "Simulated filament loaded"
-                  - {kind: "set_state", scope: "screen", key: "confirmed", value: true}
-              a11y: {}
-              asset: "icons/adjustments-horizontal.png"
-              id: "filament_load_confirmation"
-              bindings: {text: "screen.confirmed ? \"Demo filament loaded\" : \"Simulate load complete\""}
-              visible_when: "(parameters.operation == \"load\")"
-            -
-              kind: "button"
-              style: {background: "accent", foreground: "on_accent", text_role: "label", radius: 6}
-              text: "Simulate unload complete"
-              layout: {height: 44, shrink: 0}
-              events:
-                activate:
-                  - {kind: "set_state", scope: "session", key: "filament", value: "Unloaded"}
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "status"
-                    value:
-                      expr: >-
-                        (session.status ?? "") == "Simulated print paused" ?
-                        session.status : "Simulated filament unloaded"
-                  - {kind: "set_state", scope: "screen", key: "confirmed", value: true}
-              a11y: {}
-              asset: "icons/adjustments-horizontal.png"
-              id: "filament_unload_confirmation"
-              bindings: {text: "screen.confirmed ? \"Demo filament unloaded\" : \"Simulate unload complete\""}
-              visible_when: "(parameters.operation == \"unload\")"
-            - {kind: "text", text: "Filament", layout: {height: "auto", min_height: 24, shrink: 0}, bindings: {text: "session.filament ?? \"Not loaded\""}, style: {background: "transparent", foreground: "foreground", text_role: "compact_title"}, id: "binding-8a707417248aa624"}
-            -
-              kind: "button"
-              style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}
-              text: "Filament menu"
-              layout: {height: 44, shrink: 0}
-              events: {activate: [{kind: "navigate", target: "filament.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
-              a11y: {}
-              asset: "icons/stack-2.png"
-              bindings: {text: "parameters.return_path == \"menu\" ? \"Filament menu\" : \"Previous screen\""}
-              id: "binding-941bddc843dd4275"
           layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll"}
           style: {background: "transparent"}
           id: "n4"
@@ -1244,18 +1289,25 @@ variants:
               layout: {direction: "row", align: "center", gap: 4, height: 20, shrink: 0}
               style: {background: "transparent"}
               id: "compact-12"
-            - {kind: "text", text: "DEMO · No machine commands", layout: {height: 14, shrink: 0}, style: {text_role: "micro", foreground: "muted", background: "transparent"}, id: "n3"}
+            - {kind: "text", bindings: {text: '(session.demo_print ?? "idle") == "paused" ? "Demo · Paused · No commands" : "DEMO · No machine commands"'}, layout: {height: 14, shrink: 0}, style: {text_role: "micro", foreground: "muted", background: "transparent"}, id: "n3"}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
           id: "compact-11"
         -
           kind: "container"
           children:
-            - {kind: "text", text: "Filament", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, bindings: {text: "parameters.operation == \"load\" ? \"Filament\" : \"Heat first.\""}, id: "filament_guide_summary"}
+            - kind: label
+              id: filament_guide_summary
+              role: caption
+              tone: foreground
+              layout: {height: auto, min_height: 16, shrink: 0}
+              bindings:
+                text: >-
+                  (parameters.operation == "unload" && !(screen.confirmed ?? false) && (session.filament ?? "Unknown") != "Loaded") ? ((session.filament ?? "Unknown") == "Unloaded" ? "Filament empty · load first" : "Filament unknown · load first") : ((session.filament ?? "Unknown") == "Unloaded" ? "Filament · empty" : (session.filament ?? "Unknown") == "Loaded" ? "Filament · Loaded" : "Filament · Unknown")
             -
               kind: "button"
               style: {background: "accent", foreground: "on_accent", text_role: "tiny_button", radius: 6}
-              text: "Simulate load complete"
+              text: "Simulate load"
               layout: {height: 32, shrink: 0}
               events:
                 activate:
@@ -1266,18 +1318,18 @@ variants:
                     key: "status"
                     value:
                       expr: >-
-                        (session.status ?? "") == "Simulated print paused" ?
+                        (session.demo_print ?? "idle") == "paused" ?
                         session.status : "Simulated filament loaded"
                   - {kind: "set_state", scope: "screen", key: "confirmed", value: true}
               a11y: {}
-              asset: "icons/adjustments-horizontal.png"
               id: "filament_load_confirmation"
-              bindings: {text: "screen.confirmed ? \"Demo filament loaded\" : \"Simulate load complete\""}
+              bindings: {text: "screen.confirmed ? \"Demo filament loaded\" : \"Simulate load\""}
+              enabled_when: "!(screen.confirmed ?? false)"
               visible_when: "(parameters.operation == \"load\")"
             -
               kind: "button"
               style: {background: "accent", foreground: "on_accent", text_role: "tiny_button", radius: 6}
-              text: "Simulate unload complete"
+              text: "Simulate unload"
               layout: {height: 32, shrink: 0}
               events:
                 activate:
@@ -1288,56 +1340,14 @@ variants:
                     key: "status"
                     value:
                       expr: >-
-                        (session.status ?? "") == "Simulated print paused" ?
+                        (session.demo_print ?? "idle") == "paused" ?
                         session.status : "Simulated filament unloaded"
                   - {kind: "set_state", scope: "screen", key: "confirmed", value: true}
-              a11y: {}
-              asset: "icons/adjustments-horizontal.png"
+              a11y: {disabled_reason: "Load simulated filament first."}
               id: "filament_unload_confirmation"
-              bindings: {text: "screen.confirmed ? \"Demo filament unloaded\" : \"Simulate unload complete\""}
+              bindings: {text: "screen.confirmed ? \"Demo filament unloaded\" : \"Simulate unload\""}
+              enabled_when: "!(screen.confirmed ?? false) && (session.filament ?? \"Unknown\") == \"Loaded\""
               visible_when: "(parameters.operation == \"unload\")"
-            - {kind: "text", text: "Filament", layout: {height: "auto", min_height: 24, shrink: 0}, bindings: {text: "session.filament ?? \"Not loaded\""}, style: {background: "transparent", foreground: "foreground", text_role: "compact_title"}, id: "binding-8a707417248aa624"}
-            -
-              kind: "button"
-              style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}
-              text: "Filament menu"
-              layout: {height: 32, shrink: 0}
-              events: {activate: [{kind: "navigate", target: "filament.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
-              a11y: {}
-              asset: "icons/stack-2.png"
-              bindings: {text: "parameters.return_path == \"menu\" ? \"Filament menu\" : \"Previous screen\""}
-              id: "binding-941bddc843dd4275"
-            -
-              kind: "text"
-              text: "1. Preheat for the selected material."
-              layout: {height: "auto", min_height: 16, shrink: 0}
-              style: {background: "transparent", foreground: "muted", text_role: "caption"}
-              bindings:
-                text: >-
-                  (parameters.operation == "load") ? ("1. Preheat for the
-                  selected material.") : ("1. Heat to the material
-                  temperature.")
-              id: "binding-919fdba41e8f7504"
-            -
-              kind: "text"
-              text: "2. Insert filament into the extruder."
-              layout: {height: "auto", min_height: 16, shrink: 0}
-              style: {background: "transparent", foreground: "muted", text_role: "caption"}
-              bindings:
-                text: >-
-                  (parameters.operation == "load") ? ("2. Insert filament into
-                  the extruder.") : ("2. Release and withdraw filament.")
-              id: "binding-b8899efa8e88a0a8"
-            -
-              kind: "text"
-              text: "3. Purge until flow is consistent."
-              layout: {height: "auto", min_height: 16, shrink: 0}
-              style: {background: "transparent", foreground: "muted", text_role: "caption"}
-              bindings:
-                text: >-
-                  (parameters.operation == "load") ? ("3. Purge until flow is
-                  consistent.") : ("Keep fingers clear of hot components.")
-              id: "binding-fffba639344ecb51"
           layout: {direction: "column", grow: 1, gap: 4, overflow: "scroll"}
           style: {background: "transparent"}
           id: "n4"
@@ -1376,18 +1386,25 @@ variants:
               layout: {direction: "row", align: "center", gap: 4, height: 16, shrink: 0, justify: "center"}
               style: {background: "transparent"}
               id: "compact-12"
-            - {kind: "text", text: "No commands", layout: {height: 14, shrink: 0}, style: {text_role: "micro", foreground: "muted", background: "transparent"}, id: "n3"}
+            - {kind: "text", bindings: {text: '(session.demo_print ?? "idle") == "paused" ? "Demo · Paused" : "Demo only"'}, layout: {height: 14, shrink: 0}, style: {text_role: "micro", foreground: "muted", background: "transparent"}, id: "n3"}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
           id: "compact-11"
         -
           kind: "container"
           children:
-            - {kind: "text", text: "Filament", layout: {height: "auto", shrink: 0, min_height: 16}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, bindings: {text: "parameters.operation == \"load\" ? \"Filament\" : \"Heat first.\""}, id: "filament_guide_summary", wrap: "word"}
+            - kind: label
+              id: filament_guide_summary
+              role: caption
+              tone: foreground
+              layout: {height: auto, min_height: 16, shrink: 0}
+              bindings:
+                text: >-
+                  (parameters.operation == "unload" && !(screen.confirmed ?? false) && (session.filament ?? "Unknown") != "Loaded") ? ((session.filament ?? "Unknown") == "Unloaded" ? "Filament empty · load first" : "Filament unknown · load first") : ((session.filament ?? "Unknown") == "Unloaded" ? "Filament · empty" : (session.filament ?? "Unknown") == "Loaded" ? "Filament · Loaded" : "Filament · Unknown")
             -
               kind: "button"
               style: {background: "accent", foreground: "on_accent", text_role: "tiny_button", radius: 6}
-              text: "Simulate load complete"
+              text: "Simulate load"
               layout: {height: 32, shrink: 0}
               events:
                 activate:
@@ -1398,18 +1415,18 @@ variants:
                     key: "status"
                     value:
                       expr: >-
-                        (session.status ?? "") == "Simulated print paused" ?
+                        (session.demo_print ?? "idle") == "paused" ?
                         session.status : "Simulated filament loaded"
                   - {kind: "set_state", scope: "screen", key: "confirmed", value: true}
               a11y: {}
               id: "filament_load_confirmation"
-              bindings: {text: "screen.confirmed ? \"Loaded (demo)\" : \"Simulate load\""}
+              bindings: {text: "screen.confirmed ? \"Demo filament loaded\" : \"Simulate load\""}
+              enabled_when: "!(screen.confirmed ?? false)"
               visible_when: "(parameters.operation == \"load\")"
-              wrap: "word"
             -
               kind: "button"
               style: {background: "accent", foreground: "on_accent", text_role: "tiny_button", radius: 6}
-              text: "Simulate unload complete"
+              text: "Simulate unload"
               layout: {height: 32, shrink: 0}
               events:
                 activate:
@@ -1420,68 +1437,14 @@ variants:
                     key: "status"
                     value:
                       expr: >-
-                        (session.status ?? "") == "Simulated print paused" ?
+                        (session.demo_print ?? "idle") == "paused" ?
                         session.status : "Simulated filament unloaded"
                   - {kind: "set_state", scope: "screen", key: "confirmed", value: true}
-              a11y: {}
+              a11y: {disabled_reason: "Load simulated filament first."}
               id: "filament_unload_confirmation"
-              bindings: {text: "screen.confirmed ? \"Unloaded (demo)\" : \"Simulate unload\""}
+              bindings: {text: "screen.confirmed ? \"Demo filament unloaded\" : \"Simulate unload\""}
+              enabled_when: "!(screen.confirmed ?? false) && (session.filament ?? \"Unknown\") == \"Loaded\""
               visible_when: "(parameters.operation == \"unload\")"
-              wrap: "word"
-            -
-              kind: "button"
-              style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}
-              text: "Filament menu"
-              layout: {height: 32, shrink: 0}
-              events: {activate: [{kind: "navigate", target: "filament.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
-              a11y: {}
-              bindings: {text: "parameters.return_path == \"menu\" ? \"Filament menu\" : \"Previous screen\""}
-              id: "binding-941bddc843dd4275"
-              wrap: "word"
-            -
-              kind: "container"
-              children:
-                - {kind: "text", text: "Filament", layout: {height: "auto", min_height: 16, shrink: 0}, bindings: {text: "session.filament ?? \"Not loaded\""}, style: {background: "transparent", foreground: "foreground", text_role: "caption"}, id: "binding-8a707417248aa624", wrap: "word"}
-                -
-                  kind: "text"
-                  text: "1. Preheat for the selected material."
-                  layout: {height: "auto", min_height: 16, shrink: 0}
-                  style: {background: "transparent", foreground: "muted", text_role: "caption"}
-                  bindings:
-                    text: >-
-                      (parameters.operation == "load") ? ("1. Preheat for the
-                      selected material.") : ("1. Heat to the material
-                      temperature.")
-                  id: "binding-919fdba41e8f7504"
-                  wrap: "word"
-                -
-                  kind: "text"
-                  text: "2. Insert filament into the extruder."
-                  layout: {height: "auto", min_height: 16, shrink: 0}
-                  style: {background: "transparent", foreground: "muted", text_role: "caption"}
-                  bindings:
-                    text: >-
-                      (parameters.operation == "load") ? ("2. Insert filament
-                      into the extruder.") : ("2. Release and withdraw
-                      filament.")
-                  id: "binding-b8899efa8e88a0a8"
-                  wrap: "word"
-                -
-                  kind: "text"
-                  text: "3. Purge until flow is consistent."
-                  layout: {height: "auto", min_height: 16, shrink: 0}
-                  style: {background: "transparent", foreground: "muted", text_role: "caption"}
-                  bindings:
-                    text: >-
-                      (parameters.operation == "load") ? ("3. Purge until flow
-                      is consistent.") : ("Keep fingers clear of hot
-                      components.")
-                  id: "binding-fffba639344ecb51"
-                  wrap: "word"
-              layout: {direction: "column", height: 32, shrink: 0, overflow: "scroll"}
-              style: {background: "transparent"}
-              id: "demo_filament_guide_information"
-              a11y: {label: "Filament guide details", role: "region"}
           layout: {direction: "column", grow: 1, gap: 4, overflow: "scroll"}
           style: {background: "transparent"}
           id: "n4"

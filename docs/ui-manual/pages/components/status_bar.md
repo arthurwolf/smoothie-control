@@ -27,6 +27,198 @@ a11y: {label: Machine status}
 
 This is a node fragment. Put it in a screen's `root` or in the `children` of a container or another library component. Library props are written directly on the node next to `kind`.
 
+## Screenshots
+
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `status_bar` component with different settings, themes, panel shapes and neighbours.
+
+{% endraw %}
+<div class="shot-list">
+<section class="shot" id="shot-variants">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/status_bar/variants.png' | relative_url }}" alt="Filled, tonal and text variants: The filled strip has a solid surface, the tonal strip a raised one, and the text variant lets the indicators float over the background." loading="lazy" width="508" height="268"><figcaption>light theme, 420 x 180 panel</figcaption></figure>
+<div class="shot-code"><h3>Filled, tonal and text variants</h3><p>The filled strip has a solid surface, the tonal strip a raised one, and the text variant lets the indicators float over the background.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 10}
+content:
+  - id: bar_filled
+    kind: status_bar
+    variant: filled
+    text: Idle
+    start: [{id: f_start, kind: label, text: USB}]
+    end: [{id: f_end, kind: label, text: SD}]
+    a11y: {label: Filled status bar}
+  - id: bar_tonal
+    kind: status_bar
+    variant: tonal
+    text: Idle
+    start: [{id: t_start, kind: label, text: USB}]
+    end: [{id: t_end, kind: label, text: SD}]
+    a11y: {label: Tonal status bar}
+  - id: bar_text
+    kind: status_bar
+    variant: text
+    text: Idle
+    start: [{id: x_start, kind: label, text: USB}]
+    end: [{id: x_end, kind: label, text: SD}]
+    a11y: {label: Text status bar}</code></pre></div>
+</section>
+<section class="shot" id="shot-tones_desktop">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/status_bar/tones_desktop.png' | relative_url }}" alt="Medium strip on a desktop panel with a warning tone: The medium size is 30 pixels high with larger text for desktop sizes, and the warning tone colors the middle text when the door is open." loading="lazy" width="788" height="208"><figcaption>blueprint-dark theme, 700 x 120 panel</figcaption></figure>
+<div class="shot-code"><h3>Medium strip on a desktop panel with a warning tone</h3><p>The medium size is 30 pixels high with larger text for desktop sizes, and the warning tone colors the middle text when the door is open.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 12}
+content:
+  - id: desk_bar
+    kind: status_bar
+    size: medium
+    text: "Door open: spindle held"
+    tone: warning
+    start: [{id: d_conn, kind: label, text: Connected}]
+    end:
+      - {id: d_sd, kind: label, text: SD ready}
+      - {id: d_wifi, kind: label, text: Wi-Fi}
+    a11y: {label: Desktop status bar}
+  - id: desk_note
+    kind: label
+    text: "Warning tone: check the door before resuming the job."
+    layout: {shrink: 0}</code></pre></div>
+</section>
+<section class="shot" id="shot-round_top">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/status_bar/round_top.png' | relative_url }}" alt="Status strip on a round panel: On a round panel the strip uses the small size and stays inside the safe circle, with the middle text centered." loading="lazy" width="408" height="408"><figcaption>cyberpunk-dark theme, 320 x 320 round panel</figcaption></figure>
+<div class="shot-code"><h3>Status strip on a round panel</h3><p>On a round panel the strip uses the small size and stays inside the safe circle, with the middle text centered.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 14, justify: center}
+content:
+  - id: round_bar
+    kind: status_bar
+    size: small
+    variant: tonal
+    text: Ready
+    start: [{id: r_link, kind: label, text: Link}]
+    end: [{id: r_batt, kind: label, text: "100"}]
+    a11y: {label: Round status bar}</code></pre></div>
+</section>
+<section class="shot" id="shot-panel_context">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/status_bar/panel_context.png' | relative_url }}" alt="Status strip above a spindle panel: The strip sits at the top of a machine panel, with the connection on the start and the card and network state on the end, above a small spindle readout." loading="lazy" width="508" height="348"><figcaption>material-dark theme, 420 x 260 panel</figcaption></figure>
+<div class="shot-code"><h3>Status strip above a spindle panel</h3><p>The strip sits at the top of a machine panel, with the connection on the start and the card and network state on the end, above a small spindle readout.</p><pre><code class="language-yaml">container: {direction: column, padding: 8, gap: 10}
+content:
+  - id: panel_bar
+    kind: status_bar
+    size: small
+    text: Running
+    tone: success
+    start: [{id: p_conn, kind: label, text: Connected}]
+    end:
+      - {id: p_sd, kind: label, text: SD}
+      - {id: p_net, kind: label, text: Wi-Fi}
+    a11y: {label: Panel status bar}
+  - id: panel_tach
+    kind: spindle_gauge
+    size: small
+    label: Spindle
+    rpm: 18000
+    max_rpm: 24000
+    load: 52
+    direction: CW
+    a11y: {label: Spindle speed beside status}</code></pre></div>
+</section>
+<section class="shot" id="shot-live_state_card">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/status_bar/live_state_card.png' | relative_url }}" alt="Live text driven by a card button: The strip text is bound to a screen value, so pressing Start inside the card below changes the strip from Idle to Running while the progress bar fills." loading="lazy" width="528" height="388"><figcaption>light theme, 440 x 300 panel</figcaption></figure>
+<div class="shot-code"><h3>Live text driven by a card button</h3><p>The strip text is bound to a screen value, so pressing Start inside the card below changes the strip from Idle to Running while the progress bar fills.</p><pre><code class="language-yaml">state_defaults: {machine_text: Idle}
+content:
+  - id: live_bar
+    kind: status_bar
+    variant: tonal
+    bindings: {text: "screen.machine_text ?? \"Idle\""}
+    start: [{id: live_link, kind: label, text: USB}]
+    end: [{id: live_sd, kind: label, text: SD}]
+    a11y: {label: Live machine status}
+  - id: live_card
+    kind: card
+    title: Job
+    subtitle: engrave_logo.gcode
+    variant: outlined
+    padding: medium
+    children:
+      - {id: live_head, kind: heading, text: Engraving}
+      - id: live_prog
+        kind: progress
+        value: 0.6
+        a11y: {label: Job progress}
+    actions:
+      - id: live_start
+        kind: button
+        text: Start
+        events:
+          activate:
+            - kind: set_state
+              scope: screen
+              key: machine_text
+              value: Running
+after: [{tap: live_start}]</code></pre></div>
+</section>
+<section class="shot" id="shot-toolbar_toggles">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/status_bar/toolbar_toggles.png' | relative_url }}" alt="Status strip over a toolbar with toggles: An error-toned strip leads a panel of toggles and a button toolbar, showing how the strip stays a thin summary while the controls below do the work." loading="lazy" width="548" height="368"><figcaption>cyberpunk-dark theme, 460 x 280 panel</figcaption></figure>
+<div class="shot-code"><h3>Status strip over a toolbar with toggles</h3><p>An error-toned strip leads a panel of toggles and a button toolbar, showing how the strip stays a thin summary while the controls below do the work.</p><pre><code class="language-yaml">content:
+  - id: tb_bar
+    kind: status_bar
+    size: medium
+    variant: filled
+    text: "Alarm: limit hit"
+    tone: error
+    start: [{id: tb_conn, kind: label, text: Connected}]
+    end:
+      - {id: tb_sd, kind: label, text: SD}
+      - {id: tb_bat, kind: label, text: "87 %"}
+    a11y: {label: Alarm status bar}
+  - {id: tb_head, kind: heading, text: Machine setup}
+  - {id: tb_coolant, kind: switch, label: Coolant}
+  - {id: tb_light, kind: switch, label: Work light}
+  - id: tb_group
+    kind: button_group
+    label: Actions
+    variant: filled
+    size: small
+    items:
+      - {key: home, text: Home}
+      - {key: unlock, text: Unlock}
+      - {key: reset, text: Reset}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport_icon">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/status_bar/small_viewport_icon.png' | relative_url }}" alt="Small strip with an icon and accent tone on a small panel: On a small landscape panel the small strip shows the optional icon before the text, here tinted with the accent tone, with one indicator on each side." loading="lazy" width="288" height="208"><figcaption>material-dark theme, 200 x 120 panel</figcaption></figure>
+<div class="shot-code"><h3>Small strip with an icon and accent tone on a small panel</h3><p>On a small landscape panel the small strip shows the optional icon before the text, here tinted with the accent tone, with one indicator on each side.</p><pre><code class="language-yaml">container: {direction: column, padding: 6, gap: 8}
+content:
+  - id: small_bar
+    kind: status_bar
+    size: small
+    variant: tonal
+    icon: icons/plug-connected.png
+    text: Ready
+    tone: accent
+    start: [{id: s_link, kind: label, text: USB}]
+    end: [{id: s_sd, kind: label, text: SD}]
+    a11y: {label: Small panel status bar}
+  - {id: small_note, kind: label, text: Accent tone, role: caption}</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_panel_muted">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/status_bar/portrait_panel_muted.png' | relative_url }}" alt="Muted strip above a portrait panel: On a tall portrait panel the strip spans the full width at the top, with a muted tone for an idle machine and the text variant letting the panel background show through." loading="lazy" width="328" height="468"><figcaption>light theme, 240 x 380 panel</figcaption></figure>
+<div class="shot-code"><h3>Muted strip above a portrait panel</h3><p>On a tall portrait panel the strip spans the full width at the top, with a muted tone for an idle machine and the text variant letting the panel background show through.</p><pre><code class="language-yaml">container: {direction: column, padding: 8, gap: 10}
+content:
+  - id: portrait_bar
+    kind: status_bar
+    size: small
+    variant: text
+    text: Idle
+    tone: muted
+    start: [{id: pt_conn, kind: label, text: USB}]
+    end: [{id: pt_sd, kind: label, text: SD}]
+    a11y: {label: Portrait status bar}
+  - id: portrait_tach
+    kind: spindle_gauge
+    size: small
+    label: Spindle
+    rpm: 0
+    max_rpm: 24000
+    load: 0
+    direction: CW
+    a11y: {label: Spindle speed on portrait panel}</code></pre></div>
+</section>
+</div>
+{% raw %}
+
 ## Props
 
 | Prop | Type | Default | Bindable | Description |

@@ -140,9 +140,32 @@ struct ScreenCustomization {enum class Kind{increment,reorder};struct Change{Kin
 struct ScreenCustomizationResult {Bytes bytes;bool changed=false;std::string target_pointer;};
 /** XY work target in millimetres and the controller context in which it was selected. */
 struct AbsoluteMoveTarget {double x=0;double y=0;double origin_x=0;double origin_y=0;U32 session_id=0;U32 work_offset=0;};
+/** Operator choices. The service supplies machine limits, calibration, observed start and clearance. */
+struct ProbeSelection {std::string routine;U32 session=0;U32 run=0;std::map<std::string,double> values;std::map<std::string,bool> options;};
 struct MachineIntent {
- enum class Kind{connect,disconnect,refresh_status,query,home,jog,set_output,job_list,job_select,job_start,job_pause,job_resume,job_cancel,stop,console_command,set_override,set_babystep,set_z_offset,set_tool,set_work_offset,move_absolute_xy,unlock};
- Kind kind=Kind::refresh_status;std::string query_kind,axis,output_id,unit,path,text;std::vector<std::string> axes,zero_axes;double delta=0,feed_rate=0,value=0,percent=0,tool=0,index=1;std::string target;bool zero_axes_present=false;std::optional<AbsoluteMoveTarget> absolute_target;
+ enum class Kind{connect,disconnect,refresh_status,query,home,jog,set_output,job_list,job_select,job_start,job_pause,job_resume,job_cancel,stop,console_command,set_override,set_babystep,set_z_offset,set_tool,set_work_offset,move_absolute_xy,unlock,probe_search,job_move,job_delete,probe_cycle};
+ inline static constexpr const char* names[] = {"connect","disconnect","refresh_status","query","home","jog","set_output","job_list","job_select","job_start","job_pause","job_resume","job_cancel","stop","console_command","set_override","set_babystep","set_z_offset","set_tool","set_work_offset","move_absolute_xy","unlock","probe_search","job_move","job_delete","probe_cycle"};
+ Kind kind=Kind::refresh_status;
+ std::string query_kind;
+ std::string axis;
+ std::string output_id;
+ std::string unit;
+ std::string path;
+ std::string text;
+ std::vector<std::string> axes;
+ std::vector<std::string> zero_axes;
+ double delta=0;
+ double feed_rate=0;
+ double value=0;
+ double percent=0;
+ double tool=0;
+ double index=1;
+ std::string target;
+ bool zero_axes_present=false;
+ std::optional<AbsoluteMoveTarget> absolute_target;
+ std::string prefix;
+ bool probe_sample=false;
+ std::optional<ProbeSelection> selection;
 };
 struct Action {
  enum class Kind{navigate,back,set_state,run_plugin,machine_request,play_sound,show_dialog,close_dialog,start_timer,cancel_timer,set_setting,gesture,invoke_entry};Kind kind=Kind::back;
@@ -185,8 +208,12 @@ inline JsonValue interface_profile_json(const MachineInterfaceProfile& p){
  return profile;
 }
 struct AxisLimits {std::optional<double> min;std::optional<double> max;std::optional<double> max_feed_rate;};
+/** Bounded report for the panel. Coordinates are machine millimetres. Point-only entries outlive a report when non-position measurements fill the report list. */
+struct ProbeRecord {std::string routine;std::string machine;U32 session=0;U32 run=0;U32 epoch=0;U32 configuration=0;U32 tool=0;U32 calibration=0;U32 system=0;std::uint64_t timestamp=0;std::string report;std::optional<double> x;std::optional<double> y;};
+/** Machine-frame millimetres. Each accepted contact has XYZ followed by its approach unit vector. Position is empty when stale. */
+struct ProbeProgress {std::string routine;U32 run=0;U32 session=0;std::string stage;std::string review;std::vector<double> position;/** Last confirmed machine XYZ at the start of this leg. Never a live position. */std::vector<double> leg_start;std::vector<double> destination;std::vector<double> contacts;/** Last top hit and first clear endpoint per side in scan order, each XYZ followed by 1 for contact or 0 for clear. Excluded from the fit. */std::vector<double> scan_samples;bool verified=false;};
 /** Optional job extras are present only once observed; `percent` derives from bytes when both counters are fresh. */
-struct MachineJob {std::string state="unknown";std::optional<std::string> path;std::optional<Measurement> progress;std::optional<Measurement> total;std::optional<Measurement> percent;std::optional<Measurement> elapsed_s;std::optional<Measurement> remaining_s;std::optional<Measurement> layer;std::optional<Measurement> layer_count;};
+struct MachineJob {std::string state="unknown";std::optional<std::string> path;std::optional<Measurement> progress;std::optional<Measurement> total;std::optional<Measurement> percent;std::optional<Measurement> elapsed_s;std::optional<Measurement> remaining_s;std::optional<Measurement> layer;std::optional<Measurement> layer_count;std::optional<std::string> reported_name;};
 struct MachineAlarm {std::string code,message;};
 struct MachineOverrides {std::optional<Measurement> feed;std::optional<Measurement> speed;std::optional<Measurement> flow;};
 struct MachineSpindle {std::optional<Measurement> speed;};
@@ -196,9 +223,9 @@ struct MachineNetwork {std::optional<bool> connected;std::optional<std::string> 
 struct MachineFan {std::string id;Measurement percent;std::optional<Measurement> rpm;};
 struct MachineJobFile {std::string path,kind="unknown";bool selectable=false;std::string bytes;};
 /** Bounded SD listing; false completeness means entries may be omitted. */
-struct MachineJobListing {std::vector<MachineJobFile> entries;bool complete=false;};
-inline JsonValue job_listing_json(const MachineJobListing& listing){JsonValue::Array entries;for(const auto& entry:listing.entries)entries.emplace_back(JsonValue::Object{{"path",entry.path},{"kind",entry.kind},{"selectable",entry.selectable},{"bytes",entry.bytes}});return JsonValue::Object{{"entries",std::move(entries)},{"complete",listing.complete}};}
-struct MachineSnapshot {U32 session_id=0;enum class ConnectionState{disconnected,connecting,connected,closing,error};ConnectionState connection_state=ConnectionState::disconnected;std::string machine_state="unknown";std::uint64_t timestamp=0;std::map<std::string,bool> capabilities;std::map<std::string,Measurement> axes;std::map<std::string,Measurement> outputs;std::map<std::string,Measurement> temperatures;std::map<std::string,Measurement> machine_axes;std::map<std::string,Measurement> work_axes;std::map<std::string,Measurement> status_work_axes;std::map<std::string,Measurement> status_machine_axes;std::map<std::string,AxisLimits> configured_axis_limits;/** Controller wire letters mapped to stable profile axis identifiers. */std::optional<std::map<std::string,std::string>> configured_axes;std::map<std::string,std::string> homed;std::map<std::string,std::string> endstops;MachineJob job;std::vector<MachineAlarm> alarms;MachineInterfaceProfile interface_profile;std::optional<MachineJobListing> job_listing=MachineJobListing{};std::map<std::string,Measurement> targets;std::optional<MachineOverrides> overrides;std::optional<MachineSpindle> spindle;std::optional<MachineLaser> laser;std::optional<Measurement> tool;std::optional<Measurement> work_offset;std::optional<std::string> probe;std::optional<std::string> door;std::optional<std::string> coolant;std::optional<std::string> light;std::optional<std::optional<bool>> sd_present;std::optional<MachinePower> power;std::optional<MachineNetwork> network;std::optional<std::vector<MachineFan>> fans;};
+struct MachineJobListing {std::vector<MachineJobFile> entries;bool complete=false;std::optional<std::string> prefix;};
+inline JsonValue job_listing_json(const MachineJobListing& listing){JsonValue::Array entries;for(const auto& entry:listing.entries)entries.emplace_back(JsonValue::Object{{"path",entry.path},{"kind",entry.kind},{"selectable",entry.selectable},{"bytes",entry.bytes}});JsonValue::Object result{{"entries",std::move(entries)},{"complete",listing.complete}};if(listing.prefix)result["prefix"]=*listing.prefix;return result;}
+struct MachineSnapshot {U32 session_id=0;enum class ConnectionState{disconnected,connecting,connected,closing,error};ConnectionState connection_state=ConnectionState::disconnected;std::string machine_state="unknown";std::uint64_t timestamp=0;std::optional<std::uint64_t> status_observed_at;std::map<std::string,bool> capabilities;std::map<std::string,Measurement> axes;std::map<std::string,Measurement> outputs;std::map<std::string,Measurement> temperatures;std::map<std::string,Measurement> machine_axes;std::map<std::string,Measurement> work_axes;std::map<std::string,Measurement> status_work_axes;std::map<std::string,Measurement> status_machine_axes;std::map<std::string,AxisLimits> configured_axis_limits;/** Controller wire letters mapped to stable profile axis identifiers. */std::optional<std::map<std::string,std::string>> configured_axes;std::map<std::string,std::string> homed;std::map<std::string,std::string> endstops;MachineJob job;std::vector<MachineAlarm> alarms;MachineInterfaceProfile interface_profile;std::optional<MachineJobListing> job_listing=MachineJobListing{};std::map<std::string,Measurement> targets;std::optional<MachineOverrides> overrides;std::optional<MachineSpindle> spindle;std::optional<MachineLaser> laser;std::optional<Measurement> tool;std::optional<Measurement> work_offset;std::optional<ProbeProgress> probing;std::optional<std::vector<ProbeRecord>> probe_history;std::optional<std::string> probe;std::optional<std::string> door;std::optional<std::string> coolant;std::optional<std::string> light;std::optional<std::optional<bool>> sd_present;std::optional<MachinePower> power;std::optional<MachineNetwork> network;std::optional<std::vector<MachineFan>> fans;};
 /** Host-side facts that no evidenced Smoothie wire reply carries (ESP32 wifi, SD slot, door switch, power rail). Each key is optional; present keys replace the previous observation, stamped with the event time. */
 struct HostObservation {JsonValue observation;};
 struct OutputWrite {std::string on_code;std::optional<std::string> off_code;std::string parameter="S";};
@@ -302,6 +329,7 @@ struct CoreInput {InputEvent event;};
 struct ViewportChanged {Viewport viewport;};
 struct ThemeChanged {ThemeTokens tokens;};
 struct ControlsChanged {ControlScheme scheme=ControlScheme::none;};
+struct InputAvailabilityChanged {bool touch=false;bool keyboard=false;};
 struct CoreMachineSnapshot {MachineSnapshot snapshot;};
 struct CoreMachineCompleted {RequestKey key;Result<JsonValue> result;DeliveryState delivery_state=DeliveryState::outcome_unknown;};
 struct PluginScene {U32 session_id=0;ScreenDefinition screen;std::optional<RequestKey> key;std::optional<std::uint64_t> scene_revision;};
@@ -319,7 +347,7 @@ struct HostRootChanged {std::string root;JsonValue value;std::vector<SettingReje
 /** interface_id: the interface now holding the edited screen (the same folder on a device; a new working revision in the browser until it stores folders). */
 struct ScreenEditCommit {std::string interface_id;ContentPath path;Bytes bytes;bool changed=false;};
 struct CoreScreenEditCompleted {RequestKey key;Result<ScreenEditCommit> result;};
-struct CoreEvent {std::uint64_t now_ms=0;std::variant<CoreStart,CoreNavigate,CoreReloadEditedScreen,CoreReloadScreen,ContentLoaded,ContentFailed,ScreenReady,ThemeReady,CoreInput,ViewportChanged,ThemeChanged,ControlsChanged,CoreMachineSnapshot,CoreMachineCompleted,CoreScreenEditCompleted,PluginScene,PluginFinished,CorePluginAction,CorePluginStateRequest,PluginScopeRetired,SoundCompleted,MeasurementsChanged,DialogResult,DialogFailed,Tick,Shutdown,HostRootChanged,CoreGesture> data;};
+struct CoreEvent {std::uint64_t now_ms=0;std::variant<CoreStart,CoreNavigate,CoreReloadEditedScreen,CoreReloadScreen,ContentLoaded,ContentFailed,ScreenReady,ThemeReady,CoreInput,ViewportChanged,ThemeChanged,ControlsChanged,InputAvailabilityChanged,CoreMachineSnapshot,CoreMachineCompleted,CoreScreenEditCompleted,PluginScene,PluginFinished,CorePluginAction,CorePluginStateRequest,PluginScopeRetired,SoundCompleted,MeasurementsChanged,DialogResult,DialogFailed,Tick,Shutdown,HostRootChanged,CoreGesture> data;};
 struct ReadContent {RequestKey key;ContentPath path;std::size_t max_bytes=0;std::string interface_id;std::optional<std::map<std::string,std::string>> screen_arguments=std::nullopt;std::optional<std::string> cached_screen_source_sha256=std::nullopt;/** The read is a theme document (a screen theme or a theme parent), not a screen. */bool theme=false;};
 struct Render {std::shared_ptr<const RenderFrame> shared; explicit Render(std::shared_ptr<const RenderFrame> f):shared(std::move(f)){} explicit Render(RenderFrame f={}):shared(std::make_shared<const RenderFrame>(std::move(f))){} const RenderFrame& frame()const{return *shared;}};
 struct CorePluginRequest {RequestKey key;PluginRequest request;};
@@ -328,7 +356,7 @@ struct PlatformDialog {RequestKey key;DialogDefinition dialog;};
 struct Cancel {RequestKey key;};
 struct CorePluginInput {U32 plugin_session_id=0;std::uint64_t scene_revision=0;InputEvent event;};
 /** Host effect of a `set_setting` action: persist `key` (dotted path) = `value`; the host replies with an authoritative `HostRootChanged`. */
-struct SettingWrite {std::string key;JsonValue value;};
+struct SettingWrite {std::string key;JsonValue value;std::optional<Origin> origin=std::nullopt;bool direct_activation=false;};
 struct ScreenEdit {RequestKey key;std::string base_interface_id;ContentPath path;ScreenCustomization customization;};
 struct OpenScreenAiEditor {U32 session_id;U32 screen_instance_id;std::string interface_id;ContentPath path;std::string content_sha256;JsonValue::Object parameters;};
 using CoreEffect=std::variant<ReadContent,ScreenEdit,Render,MachineRequestEffect,CorePluginRequest,SoundRequest,PlatformDialog,Cancel,RequestCompleted,CorePluginInput,Diagnostic,SettingWrite,OpenScreenAiEditor>;

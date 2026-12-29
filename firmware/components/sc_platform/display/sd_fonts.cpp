@@ -1,11 +1,12 @@
 #include "sc_platform/bulk_memory.hpp"
 #include "sc_platform/sd_fonts.hpp"
+#include "sc_platform/sd_font_descriptor.hpp"
 #include "sc_platform/sd_font_validation.hpp"
 #include "sc_platform/debug.hpp"
 #include "symbol_fonts.generated.hpp"
 #include "sd_font_decoder.hpp"
 #include <atomic>
-#include <cmath>
+#include <sys/stat.h>
 #include <cstdio>
 #include <cstdlib>
 #include <memory>
@@ -17,19 +18,36 @@
 
 namespace smoothie_control::platform::sd_fonts {
 namespace {
-constexpr int kSizes[] = {12, 14, 16, 18, 20, 22, 24, 28, 32};
 constexpr size_t kMaximumFontBytes = 256 * 1024;
 std::mutex guard;
 std::atomic<bool> ready{false};
 // Written once before the release of ready; never changed while faces exist.
 uint64_t loaded_generation = 0;
-const lv_font_t *faces[sizeof(kSizes) / sizeof(kSizes[0])]{};
+const lv_font_t *faces[kSizes.size()]{};
+
+// Both font sources use LVGL's bitmap descriptors. Reuse the bitmap and
+// disable pair kerning so the same column always starts at the same pixel.
+bool fixed_glyph(const lv_font_t *font, lv_font_glyph_dsc_t *glyph, uint32_t code, uint32_t) {
+    if (!lv_font_get_glyph_dsc_fmt_txt(font, glyph, code, 0)) return false;
+    if (glyph->adv_w) {
+        const int pitch = (font->line_height * 3 + 2) / 5;
+        glyph->ofs_x = (pitch - int(glyph->box_w)) / 2;
+        glyph->adv_w = pitch;
+    }
+    return true;
+}
+lv_font_t fixed_face(const lv_font_t &base) {
+    auto copy = base;
+    copy.get_glyph_dsc = fixed_glyph;
+    return copy;
+}
+lv_font_t fixed_faces[kSizes.size()]{};
 
 struct CompiledFace {
     int size;
     lv_font_fmt_txt_cmap_t cmap{};
     lv_font_fmt_txt_dsc_t descriptor{};
-    lv_font_t symbols{}, font{};
+    lv_font_t symbols{}, font{}, fixed_symbols{}, fixed{};
 
     CompiledFace(int pixels, const lv_font_t *base, const uint8_t *bitmap,
                  const lv_font_fmt_txt_glyph_dsc_t *glyphs) : size(pixels) {
@@ -52,6 +70,9 @@ struct CompiledFace {
         symbols.fallback = nullptr;
         font = *base;
         font.fallback = &symbols;
+        fixed_symbols = fixed_face(symbols);
+        fixed = fixed_face(font);
+        fixed.fallback = &fixed_symbols;
     }
     CompiledFace(const CompiledFace &) = delete;
     CompiledFace &operator=(const CompiledFace &) = delete;
@@ -60,10 +81,10 @@ struct CompiledFace {
 const CompiledFace *compiled_face(double size) {
 #define SC_COMPILED_FACE(size) {size, &lv_font_montserrat_##size, symbol_fonts::bitmap_##size, symbol_fonts::glyphs_##size}
     static const CompiledFace builtin[] = {
-        SC_COMPILED_FACE(14),
 #if LV_FONT_MONTSERRAT_12
         SC_COMPILED_FACE(12),
 #endif
+        SC_COMPILED_FACE(14),
 #if LV_FONT_MONTSERRAT_16
         SC_COMPILED_FACE(16),
 #endif
@@ -87,10 +108,9 @@ const CompiledFace *compiled_face(double size) {
 #endif
     };
 #undef SC_COMPILED_FACE
-    const CompiledFace *best = &builtin[0];
-    for (const auto &candidate : builtin)
-        if (std::abs(candidate.size - size) < std::abs(best->size - size)) best = &candidate;
-    return best;
+    constexpr size_t count = sizeof(builtin) / sizeof(builtin[0]);
+    const size_t preferred = builtin[0].size == 14 ? 0 : 1;
+    return &builtin[closest_face(size, count, [](size_t i) { return builtin[i].size; }, preferred)];
 }
 
 struct Buffer {
@@ -108,44 +128,56 @@ Status load(const char *root, uint64_t generation) {
     if (ready.load(std::memory_order_relaxed))
         return loaded_generation == generation ? Status{} : Status::failure(
             "font_restart_required", "SD mount changed after fonts were loaded; restart the application");
-    DecodedFace *staged[sizeof(kSizes) / sizeof(kSizes[0])]{};
-    auto discard = [&] { for (auto *font : staged) destroy_decoded_font(font); };
-    for (size_t index = 0; index < sizeof(kSizes) / sizeof(kSizes[0]); ++index) {
-        const std::string path = std::string(root) + "/data/fonts/montserrat-" + std::to_string(kSizes[index]) + ".bin";
+    DecodedFace *staged[kSizes.size()]{};
+    // Keep ownership through path allocation and decoder failure. Only
+    // publish after the whole family is usable.
+    ScopeExit release([&] { for (auto *font : staged) destroy_decoded_font(font); });
+    const auto prefix = std::string(root) + "/data/fonts/montserrat-";
+    for (size_t i = 0; i < kSizes.size(); ++i) {
+        const auto path = prefix + std::to_string(kSizes[i]) + ".bin";
+        const auto failure = [&](const char* reason) {
+            return Status::failure("data_missing", reason + path.substr(std::char_traits<char>::length(root) + 1));
+        };
         std::unique_ptr<FILE, int (*)(FILE *)> file(fopen(path.c_str(), "rb"), fclose);
-        if (!file) { discard(); return Status::failure("data_missing", "Missing " + path.substr(std::string(root).size() + 1)); }
-        fseek(file.get(), 0, SEEK_END);
-        const long size = ftell(file.get());
-        fseek(file.get(), 0, SEEK_SET);
-        if (size <= 0 || size_t(size) > kMaximumFontBytes) { discard(); return Status::failure("data_missing", "Invalid font " + path.substr(std::string(root).size() + 1)); }
+        if (!file) return failure("Missing ");
+        struct stat st{};
+        if (::fstat(fileno(file.get()), &st) != 0 || !S_ISREG(st.st_mode) ||
+            st.st_size <= 0 || uint64_t(st.st_size) > kMaximumFontBytes)
+            return failure("Invalid font ");
+        const auto size = size_t(st.st_size);
         Buffer buffer;
 #if defined(ESP_PLATFORM)
-        buffer.data = heap_caps_malloc(size_t(size), kBulkCaps);
+        buffer.data = heap_caps_malloc(size, kBulkCaps);
 #else
-        buffer.data = std::malloc(size_t(size));
+        buffer.data = std::malloc(size);
 #endif
-        if (!buffer.data || fread(buffer.data, 1, size_t(size), file.get()) != size_t(size)) { discard(); return Status::failure("data_missing", "Unreadable font " + path.substr(std::string(root).size() + 1)); }
-        if (!valid_generated_font(static_cast<const uint8_t*>(buffer.data), size_t(size), unsigned(kSizes[index]))) {
-            discard(); return Status::failure("data_missing", "Invalid font " + path.substr(std::string(root).size() + 1));
-        }
+        if (!buffer.data || fread(buffer.data, 1, size, file.get()) != size ||
+            fgetc(file.get()) != EOF || ferror(file.get())) return failure("Unreadable font ");
+        file.reset();
+        const auto* bytes = static_cast<const uint8_t*>(buffer.data);
+        if (!valid_generated_font(bytes, size, kSizes[i])) return failure("Invalid font ");
         debug_stage("font_decode_begin");
-        staged[index] = decode_generated_font(static_cast<const uint8_t *>(buffer.data));
+        staged[i] = decode_generated_font(bytes);
         debug_stage("font_decode_end");
-        if (!staged[index]) { discard(); return Status::failure("data_missing", "Invalid font " + path.substr(std::string(root).size() + 1)); }
-        // Older SD fonts can still use the built-in UI symbols.
-        staged[index]->font.fallback = &compiled_face(kSizes[index])->symbols;
+        if (!staged[i]) return failure("Invalid font ");
     }
-    for (size_t index = 0; index < sizeof(kSizes) / sizeof(kSizes[0]); ++index) faces[index] = &staged[index]->font;
+    for (size_t i = 0; i < kSizes.size(); ++i) {
+        // Older SD fonts can still use the built-in UI symbols.
+        const auto* compiled = compiled_face(kSizes[i]);
+        staged[i]->font.fallback = &compiled->symbols;
+        faces[i] = &staged[i]->font;
+        fixed_faces[i] = fixed_face(*faces[i]);
+        fixed_faces[i].fallback = &compiled->fixed_symbols;
+        staged[i] = nullptr;
+    }
     loaded_generation = generation;
     ready.store(true, std::memory_order_release);
     return {};
 }
 
-const lv_font_t *face(double size) {
-    if (!loaded()) return &compiled_face(size)->font;
-    size_t best = 0;
-    for (size_t index = 1; index < sizeof(kSizes) / sizeof(kSizes[0]); ++index)
-        if (std::abs(kSizes[index] - size) < std::abs(kSizes[best] - size)) best = index;
-    return faces[best];
+const lv_font_t *face(double size, bool mono) {
+    if (!loaded()) return mono ? &compiled_face(size)->fixed : &compiled_face(size)->font;
+    const auto best = closest_face(size, kSizes.size(), [](size_t i) { return kSizes[i]; });
+    return mono ? &fixed_faces[best] : faces[best];
 }
 } // namespace smoothie_control::platform::sd_fonts

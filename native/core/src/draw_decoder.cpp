@@ -1,6 +1,6 @@
 #include "draw.hpp"
-// Authored draw vocabulary validation (components-v0.1 section 3). Mirrors packages/core/src/content/draw_decoder.ts:
-// the list is only checked; the authored JSON stays the single source for evaluation.
+// Authored draw vocabulary validation (components-v0.1 section 3).
+// The list is only checked; the authored JSON stays the single source for evaluation.
 namespace smoothie_control::detail {
 namespace {
 struct DrawKindFields {const char* kind;const char* fields[15];}; // nullptr-terminated

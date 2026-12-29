@@ -1,0 +1,71 @@
+### Changed
+- The serial card client downloads larger chunks and streams checked uploads to updated firmware.
+- The panel web console reads selected files in blocks, releases closed previews and checks uploads before publishing them.
+- Screenshot conversion reuses pixel data. Card checksums reuse an open file across groups of reads.
+- USB file browsing uses less temporary storage for folder listings and renames.
+- Serial folder imports use 108-byte chunks when the panel advertises support. Older panels and font uploads keep 72-byte chunks.
+- The folder importer checks size limits before reading files and shares identical data between packages.
+- Card comparison checks one folder at a time. The emulator keeps compact directory listings.
+- The serial console reads blocks of input and starts sending replies in the same scheduler turn.
+- The web server receives binary file blocks directly from the scheduler.
+- Card copies reuse a file handle across each slice. Folder pages read metadata only up to the page boundary.
+- Background screen checks ignore unrelated job writes and preserve prefetched files when another screen compiles.
+- The panel checks groups of required files in one directory scan and releases their names after validation.
+- Screen edits reuse the original document, and undo reads both versions from one record.
+- Background theme loads skip the temporary loading screen. Visible screens take priority in the compile queue.
+- Idle workers wake for work or shutdown. The panel hands off queued card operations without copying captured documents.
+- The gesture and favorite editors add new choices without copying every earlier destination.
+- Repainting the same icons reuses the current image references. Plug-ins can receive whole file buffers directly.
+- Font uploads keep two blocks available while checking glyphs. Font selection searches available sizes by midpoint.
+- The storage test suite shares compiled engine files across the screen, interface and folder import checks.
+- The scheduler counts each queued event once. Connection checks skip the list of nearby networks.
+- The panel skips unchanged card writes and reuses a buffer to verify settings stored internally.
+- The emulator reuses the card index and directory listings. Card image generation writes in blocks.
+- Browser card saves share file reads across panel sizes. Folder imports reuse file handles and skip unused machine tasks.
+- Both command-line screen compilers leave identical files in place.
+- The panel firmware build can reuse unchanged parts of the screen compiler.
+- The browser stores each interface’s file count and byte total alongside its files. Existing interfaces are counted when first changed.
+- Editing a screen preserves unrelated image measurements. The browser reuses short text widths when a label changes size.
+- Repeated browser status reads can reuse the current engine snapshot until another event arrives.
+
+- Browser focus updates reuse unchanged controls, catalogue entries and diagnostic history.
+- The panel checks compiled screen inputs in blocks and retains only their digests for the final save.
+- The web console can send its page compressed and download files in binary ranges. Sorting uses the loaded rows, and arrow keys skip closed folders.- The web console verifies large uploads in steps so the panel can process input during the check.
+- Folder operations keep their place without nesting calls on the web server stack.
+
+### Fixed
+- Interrupted serial downloads leave the previous local file intact.
+- Checked uploads reject incomplete or corrupted replacements. Empty files have an explicit transfer format.
+- Multi-part card copies reject a changed source path, size or modification time.
+- USB file downloads stop after a card swap. The panel discards stale file handles when it loses track of storage changes.
+- Imports reject files replaced between the inventory and the read. Card comparisons report folders that disappear during the walk.
+- The emulated card host closes open files on disconnect and rejects malformed request lengths.
+- Serial downloads check for file changes across chunks. A reconnect drops queued input from the old USB session.
+- The screenshot client rejects a bitmap whose header disagrees with the panel dimensions.
+- Failed file replacements keep the old bytes for recovery. Card cleanup leaves similarly named user files alone.
+- The panel checks the requested screen path against the compiled file and refreshes the format check after a card edit.
+- Saving or undoing a screen checks that another writer has not changed the source. A failed compile cannot roll back a newer edit.
+- The interface chooser rejects directories with the same names as required files or the entry screen.
+- Keeping a reference to a completed operation no longer consumes a worker slot.
+- A refused compiler request reports an error to waiting screens and lets the next request start.
+- The scheduler and compiler coordinate queued saves and cancellation during shutdown.
+- Replacing icons or destination files refreshes the active interface. Older reads cannot overwrite the new results.
+- A failed font load releases all staged faces. The panel rejects a font whose size changes while it loads.
+- Saving a display preference preserves the card’s wireless settings. Temporary card errors prompt a retry, and a competing edit stops the save.
+- Network changes invalidate pending connection results.
+- The panel rejects settings records that shrink during a read. The emulator rejects a damaged restart copy in full.
+- Debug input in the emulator can proceed while the card reader waits for a reply.
+- A failed card image or embedded header build preserves the previous output.
+- The screen compilers reject source names that would overwrite the same compiled file.
+- A short browser file read stops the import, and rescanning a folder retires handles from the previous listing.
+- A late download cannot overwrite a newer local edit. Rapidly muting and unmuting sound cancels pending alerts.
+- Browser edits and undo respect the size limit for the entire interface.
+- The engine wrapper recognizes binary file buffers from Bun.
+- Browser animation requests can catch the next refresh without delivering a timer early. Cancelled requests cannot trigger another tick.
+- A competing edit stops the panel from opening a stale compiled screen after a failed timestamp update.
+- The web console rejects inconsistent folder pages and downloads that change size, volume or modification time between requests.
+- The panel retries a failed web console route registration before reporting the console ready.
+- The console rejects a recursive delete of the card root before touching its contents.
+- The console stops a copy if the source size changes or the destination cannot be checked.
+- The manual viewer resumes at the right byte on pages with Windows line endings.
+- A failed allocation during a remote command releases the waiting sender.

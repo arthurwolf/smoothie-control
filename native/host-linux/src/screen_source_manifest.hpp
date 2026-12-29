@@ -35,6 +35,8 @@ public:
         return parse(text);
     }
 
+    const auto& entries() const { return entries_; }
+
     bool matches(const std::string& path, std::string_view digest) const {
         const auto found = entries_.find(path);
         return found != entries_.end() && found->second == digest;

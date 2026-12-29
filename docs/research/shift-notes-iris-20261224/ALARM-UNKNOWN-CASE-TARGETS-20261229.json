@@ -1,0 +1,324 @@
+{
+  "case": "N/A3-related alarm status false all-clear on unknown casing",
+  "runtime_receipt_sha256": "462ca5a602ef4a46459ce022b0b2b0f61c00e4d1df13d8ba04a2c874eac92f84",
+  "runtime_evidence": "100 synthetic runtime assertions, 64 passed/36 failed; all direct Universal alarm/health routes failed on UNKNOWN and UnKnOwN. Shared CNC equivalent passes. No machine request. Artifacts existing, not rebuilt; exact hashes stable.",
+  "targets": [
+    {
+      "path": "examples/interface-sets/universal-large/alarms.yaml",
+      "source_sha256": "5bc3a37783ddb2c307fab6a5ce40eb5060a3cc014789dbed7d8fb93ccb8bf702",
+      "binding_count": 3,
+      "nodes": [
+        {
+          "root_variant": "default",
+          "node_id": "n23",
+          "binding": "(len(machine.alarm_messages) ?? -1) > 0 ? join(machine.alarm_messages, \"\\n\") : substr(lower(machine.machine_state ?? \"\"), 0, 5) == \"alarm\" ? \"Alarm · cause unknown\" : (len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? \"\") == \"\" || machine.machine_state == \"Unknown\" || machine.machine_state == \"unknown\" ? \"Alarm status unavailable\" : \"No alarms reported\"",
+          "binding_after_minimal_replacement": "(len(machine.alarm_messages) ?? -1) > 0 ? join(machine.alarm_messages, \"\\n\") : substr(lower(machine.machine_state ?? \"\"), 0, 5) == \"alarm\" ? \"Alarm · cause unknown\" : (len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? \"\") == \"\" || lower(machine.machine_state ?? \"\") == \"unknown\" ? \"Alarm status unavailable\" : \"No alarms reported\""
+        },
+        {
+          "root_variant": {
+            "shape": "rect",
+            "min_width": 700,
+            "min_height": 400,
+            "priority": 4
+          },
+          "node_id": "n23",
+          "binding": "(len(machine.alarm_messages) ?? -1) > 0 ? join(machine.alarm_messages, \"\\n\") : substr(lower(machine.machine_state ?? \"\"), 0, 5) == \"alarm\" ? \"Alarm · cause unknown\" : (len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? \"\") == \"\" || machine.machine_state == \"Unknown\" || machine.machine_state == \"unknown\" ? \"Alarm status unavailable\" : \"No alarms reported\"",
+          "binding_after_minimal_replacement": "(len(machine.alarm_messages) ?? -1) > 0 ? join(machine.alarm_messages, \"\\n\") : substr(lower(machine.machine_state ?? \"\"), 0, 5) == \"alarm\" ? \"Alarm · cause unknown\" : (len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? \"\") == \"\" || lower(machine.machine_state ?? \"\") == \"unknown\" ? \"Alarm status unavailable\" : \"No alarms reported\""
+        },
+        {
+          "root_variant": {
+            "max_width": 699,
+            "min_width": 320,
+            "priority": 5
+          },
+          "node_id": "n7",
+          "binding": "(len(machine.alarm_messages) ?? -1) > 0 ? join(machine.alarm_messages, \"\\n\") : substr(lower(machine.machine_state ?? \"\"), 0, 5) == \"alarm\" ? \"Alarm · cause unknown\" : (len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? \"\") == \"\" || machine.machine_state == \"Unknown\" || machine.machine_state == \"unknown\" ? \"Alarm status unavailable\" : \"No alarms reported\"",
+          "binding_after_minimal_replacement": "(len(machine.alarm_messages) ?? -1) > 0 ? join(machine.alarm_messages, \"\\n\") : substr(lower(machine.machine_state ?? \"\"), 0, 5) == \"alarm\" ? \"Alarm · cause unknown\" : (len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? \"\") == \"\" || lower(machine.machine_state ?? \"\") == \"unknown\" ? \"Alarm status unavailable\" : \"No alarms reported\""
+        }
+      ]
+    },
+    {
+      "path": "examples/interface-sets/universal-large/health-center.yaml",
+      "source_sha256": "8cc542062bd3145652552c1ab05c8d5615d339f5544e00912736aeb1156947dd",
+      "binding_count": 4,
+      "nodes": [
+        {
+          "root_variant": "default",
+          "node_id": "alarm_notice",
+          "binding": "(len(machine.alarm_messages) ?? -1) > 0 ? concat(\"Reported alarms: \", text((len(machine.alarm_messages) ?? -1))) : substr(lower(machine.machine_state ?? \"\"), 0, 5) == \"alarm\" ? \"Alarm · cause unknown\" : (len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? \"\") == \"\" || machine.machine_state == \"Unknown\" || machine.machine_state == \"unknown\" ? \"Alarm status unavailable\" : \"No alarms reported\"",
+          "binding_after_minimal_replacement": "(len(machine.alarm_messages) ?? -1) > 0 ? concat(\"Reported alarms: \", text((len(machine.alarm_messages) ?? -1))) : substr(lower(machine.machine_state ?? \"\"), 0, 5) == \"alarm\" ? \"Alarm · cause unknown\" : (len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? \"\") == \"\" || lower(machine.machine_state ?? \"\") == \"unknown\" ? \"Alarm status unavailable\" : \"No alarms reported\""
+        },
+        {
+          "root_variant": "default",
+          "node_id": "n8",
+          "binding": "(len(machine.alarm_messages) ?? -1) > 0 ? concat(\"Reported alarms: \", text((len(machine.alarm_messages) ?? -1))) : substr(lower(machine.machine_state ?? \"\"), 0, 5) == \"alarm\" ? \"Alarm · cause unknown\" : (len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? \"\") == \"\" || machine.machine_state == \"Unknown\" || machine.machine_state == \"unknown\" ? \"Alarm status unavailable\" : \"No alarms reported\"",
+          "binding_after_minimal_replacement": "(len(machine.alarm_messages) ?? -1) > 0 ? concat(\"Reported alarms: \", text((len(machine.alarm_messages) ?? -1))) : substr(lower(machine.machine_state ?? \"\"), 0, 5) == \"alarm\" ? \"Alarm · cause unknown\" : (len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? \"\") == \"\" || lower(machine.machine_state ?? \"\") == \"unknown\" ? \"Alarm status unavailable\" : \"No alarms reported\""
+        },
+        {
+          "root_variant": {
+            "max_width": 699,
+            "min_width": 320,
+            "priority": 5
+          },
+          "node_id": "alarm_notice",
+          "binding": "(len(machine.alarm_messages) ?? -1) > 0 ? concat(\"Reported alarms: \", text((len(machine.alarm_messages) ?? -1))) : substr(lower(machine.machine_state ?? \"\"), 0, 5) == \"alarm\" ? \"Alarm · cause unknown\" : (len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? \"\") == \"\" || machine.machine_state == \"Unknown\" || machine.machine_state == \"unknown\" ? \"Alarm status unavailable\" : \"No alarms reported\"",
+          "binding_after_minimal_replacement": "(len(machine.alarm_messages) ?? -1) > 0 ? concat(\"Reported alarms: \", text((len(machine.alarm_messages) ?? -1))) : substr(lower(machine.machine_state ?? \"\"), 0, 5) == \"alarm\" ? \"Alarm · cause unknown\" : (len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? \"\") == \"\" || lower(machine.machine_state ?? \"\") == \"unknown\" ? \"Alarm status unavailable\" : \"No alarms reported\""
+        },
+        {
+          "root_variant": {
+            "max_width": 699,
+            "min_width": 320,
+            "priority": 5
+          },
+          "node_id": "n8",
+          "binding": "(len(machine.alarm_messages) ?? -1) > 0 ? concat(\"Reported alarms: \", text((len(machine.alarm_messages) ?? -1))) : substr(lower(machine.machine_state ?? \"\"), 0, 5) == \"alarm\" ? \"Alarm · cause unknown\" : (len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? \"\") == \"\" || machine.machine_state == \"Unknown\" || machine.machine_state == \"unknown\" ? \"Alarm status unavailable\" : \"No alarms reported\"",
+          "binding_after_minimal_replacement": "(len(machine.alarm_messages) ?? -1) > 0 ? concat(\"Reported alarms: \", text((len(machine.alarm_messages) ?? -1))) : substr(lower(machine.machine_state ?? \"\"), 0, 5) == \"alarm\" ? \"Alarm · cause unknown\" : (len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? \"\") == \"\" || lower(machine.machine_state ?? \"\") == \"unknown\" ? \"Alarm status unavailable\" : \"No alarms reported\""
+        }
+      ]
+    },
+    {
+      "path": "examples/interface-sets/universal-small/alarms.yaml",
+      "source_sha256": "378703a2daab656ec5418361864806e13a9616afd78630e7c79d2f1007afb9fc",
+      "binding_count": 6,
+      "nodes": [
+        {
+          "root_variant": "default",
+          "node_id": "n7",
+          "binding": "(len(machine.alarm_messages) ?? -1) > 0 ? join(machine.alarm_messages, \"\\n\") : substr(lower(machine.machine_state ?? \"\"), 0, 5) == \"alarm\" ? \"Alarm · cause unknown\" : (len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? \"\") == \"\" || machine.machine_state == \"Unknown\" || machine.machine_state == \"unknown\" ? \"Alarm status unavailable\" : \"No alarms reported\"",
+          "binding_after_minimal_replacement": "(len(machine.alarm_messages) ?? -1) > 0 ? join(machine.alarm_messages, \"\\n\") : substr(lower(machine.machine_state ?? \"\"), 0, 5) == \"alarm\" ? \"Alarm · cause unknown\" : (len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? \"\") == \"\" || lower(machine.machine_state ?? \"\") == \"unknown\" ? \"Alarm status unavailable\" : \"No alarms reported\""
+        },
+        {
+          "root_variant": {
+            "priority": 10,
+            "shape": "round",
+            "min_width": 320
+          },
+          "node_id": "n7",
+          "binding": "(len(machine.alarm_messages) ?? -1) > 0 ? join(machine.alarm_messages, \"\\n\") : substr(lower(machine.machine_state ?? \"\"), 0, 5) == \"alarm\" ? \"Alarm · cause unknown\" : (len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? \"\") == \"\" || machine.machine_state == \"Unknown\" || machine.machine_state == \"unknown\" ? \"Alarm status unavailable\" : \"No alarms reported\"",
+          "binding_after_minimal_replacement": "(len(machine.alarm_messages) ?? -1) > 0 ? join(machine.alarm_messages, \"\\n\") : substr(lower(machine.machine_state ?? \"\"), 0, 5) == \"alarm\" ? \"Alarm · cause unknown\" : (len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? \"\") == \"\" || lower(machine.machine_state ?? \"\") == \"unknown\" ? \"Alarm status unavailable\" : \"No alarms reported\""
+        },
+        {
+          "root_variant": {
+            "max_width": 319,
+            "priority": 10
+          },
+          "node_id": "n7",
+          "binding": "(len(machine.alarm_messages) ?? -1) > 0 ? join(machine.alarm_messages, \"\\n\\n\") : substr(lower(machine.machine_state ?? \"\"), 0, 5) == \"alarm\" ? \"Alarm · cause unknown\" : (len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? \"\") == \"\" || machine.machine_state == \"Unknown\" || machine.machine_state == \"unknown\" ? \"Alarm status unavailable\" : \"No alarms reported\"",
+          "binding_after_minimal_replacement": "(len(machine.alarm_messages) ?? -1) > 0 ? join(machine.alarm_messages, \"\\n\\n\") : substr(lower(machine.machine_state ?? \"\"), 0, 5) == \"alarm\" ? \"Alarm · cause unknown\" : (len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? \"\") == \"\" || lower(machine.machine_state ?? \"\") == \"unknown\" ? \"Alarm status unavailable\" : \"No alarms reported\""
+        },
+        {
+          "root_variant": {
+            "max_height": 159,
+            "priority": 20
+          },
+          "node_id": "n6",
+          "binding": "(len(machine.alarm_messages) ?? -1) > 0 ? join(machine.alarm_messages, \"\\n\\n\") : substr(lower(machine.machine_state ?? \"\"), 0, 5) == \"alarm\" ? \"Alarm · cause unknown\" : (len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? \"\") == \"\" || machine.machine_state == \"Unknown\" || machine.machine_state == \"unknown\" ? \"Alarm status unavailable\" : \"No alarms reported\"",
+          "binding_after_minimal_replacement": "(len(machine.alarm_messages) ?? -1) > 0 ? join(machine.alarm_messages, \"\\n\\n\") : substr(lower(machine.machine_state ?? \"\"), 0, 5) == \"alarm\" ? \"Alarm · cause unknown\" : (len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? \"\") == \"\" || lower(machine.machine_state ?? \"\") == \"unknown\" ? \"Alarm status unavailable\" : \"No alarms reported\""
+        },
+        {
+          "root_variant": {
+            "min_height": 160,
+            "max_height": 240,
+            "priority": 25
+          },
+          "node_id": "n7",
+          "binding": "(len(machine.alarm_messages) ?? -1) > 0 ? join(machine.alarm_messages, \"\\n\\n\") : substr(lower(machine.machine_state ?? \"\"), 0, 5) == \"alarm\" ? \"Alarm · cause unknown\" : (len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? \"\") == \"\" || machine.machine_state == \"Unknown\" || machine.machine_state == \"unknown\" ? \"Alarm status unavailable\" : \"No alarms reported\"",
+          "binding_after_minimal_replacement": "(len(machine.alarm_messages) ?? -1) > 0 ? join(machine.alarm_messages, \"\\n\\n\") : substr(lower(machine.machine_state ?? \"\"), 0, 5) == \"alarm\" ? \"Alarm · cause unknown\" : (len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? \"\") == \"\" || lower(machine.machine_state ?? \"\") == \"unknown\" ? \"Alarm status unavailable\" : \"No alarms reported\""
+        },
+        {
+          "root_variant": {
+            "shape": "rect",
+            "min_width": 640,
+            "max_width": 640,
+            "min_height": 172,
+            "max_height": 172,
+            "priority": 27
+          },
+          "node_id": "n7",
+          "binding": "(len(machine.alarm_messages) ?? -1) > 0 ? join(machine.alarm_messages, \"\\n\\n\") : substr(lower(machine.machine_state ?? \"\"), 0, 5) == \"alarm\" ? \"Alarm · cause unknown\" : (len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? \"\") == \"\" || machine.machine_state == \"Unknown\" || machine.machine_state == \"unknown\" ? \"Alarm status unavailable\" : \"No alarms reported\"",
+          "binding_after_minimal_replacement": "(len(machine.alarm_messages) ?? -1) > 0 ? join(machine.alarm_messages, \"\\n\\n\") : substr(lower(machine.machine_state ?? \"\"), 0, 5) == \"alarm\" ? \"Alarm · cause unknown\" : (len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? \"\") == \"\" || lower(machine.machine_state ?? \"\") == \"unknown\" ? \"Alarm status unavailable\" : \"No alarms reported\""
+        }
+      ]
+    },
+    {
+      "path": "examples/interface-sets/universal-small/health-center.yaml",
+      "source_sha256": "71f45a1fa3e4ef5e8cfbc191253f6d4d870d9e25c4c978c0b53a8cd94780fce2",
+      "binding_count": 16,
+      "nodes": [
+        {
+          "root_variant": "default",
+          "node_id": "alarm_notice",
+          "binding": "(len(machine.alarm_messages) ?? -1) > 0 ? concat(\"Reported alarms: \", text((len(machine.alarm_messages) ?? -1))) : substr(lower(machine.machine_state ?? \"\"), 0, 5) == \"alarm\" ? \"Alarm · cause unknown\" : (len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? \"\") == \"\" || machine.machine_state == \"Unknown\" || machine.machine_state == \"unknown\" ? \"Alarm status unavailable\" : \"No alarms reported\"",
+          "binding_after_minimal_replacement": "(len(machine.alarm_messages) ?? -1) > 0 ? concat(\"Reported alarms: \", text((len(machine.alarm_messages) ?? -1))) : substr(lower(machine.machine_state ?? \"\"), 0, 5) == \"alarm\" ? \"Alarm · cause unknown\" : (len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? \"\") == \"\" || lower(machine.machine_state ?? \"\") == \"unknown\" ? \"Alarm status unavailable\" : \"No alarms reported\""
+        },
+        {
+          "root_variant": "default",
+          "node_id": "n8",
+          "binding": "(len(machine.alarm_messages) ?? -1) > 0 ? concat(\"Reported alarms: \", text((len(machine.alarm_messages) ?? -1))) : substr(lower(machine.machine_state ?? \"\"), 0, 5) == \"alarm\" ? \"Alarm · cause unknown\" : (len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? \"\") == \"\" || machine.machine_state == \"Unknown\" || machine.machine_state == \"unknown\" ? \"Alarm status unavailable\" : \"No alarms reported\"",
+          "binding_after_minimal_replacement": "(len(machine.alarm_messages) ?? -1) > 0 ? concat(\"Reported alarms: \", text((len(machine.alarm_messages) ?? -1))) : substr(lower(machine.machine_state ?? \"\"), 0, 5) == \"alarm\" ? \"Alarm · cause unknown\" : (len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? \"\") == \"\" || lower(machine.machine_state ?? \"\") == \"unknown\" ? \"Alarm status unavailable\" : \"No alarms reported\""
+        },
+        {
+          "root_variant": {
+            "max_width": 319,
+            "priority": 10
+          },
+          "node_id": "alarm_notice",
+          "binding": "(len(machine.alarm_messages) ?? -1) > 0 ? concat(\"Reported alarms: \", text((len(machine.alarm_messages) ?? -1))) : substr(lower(machine.machine_state ?? \"\"), 0, 5) == \"alarm\" ? \"Alarm · cause unknown\" : (len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? \"\") == \"\" || machine.machine_state == \"Unknown\" || machine.machine_state == \"unknown\" ? \"Alarm status unavailable\" : \"No alarms reported\"",
+          "binding_after_minimal_replacement": "(len(machine.alarm_messages) ?? -1) > 0 ? concat(\"Reported alarms: \", text((len(machine.alarm_messages) ?? -1))) : substr(lower(machine.machine_state ?? \"\"), 0, 5) == \"alarm\" ? \"Alarm · cause unknown\" : (len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? \"\") == \"\" || lower(machine.machine_state ?? \"\") == \"unknown\" ? \"Alarm status unavailable\" : \"No alarms reported\""
+        },
+        {
+          "root_variant": {
+            "max_width": 319,
+            "priority": 10
+          },
+          "node_id": "n8",
+          "binding": "(len(machine.alarm_messages) ?? -1) > 0 ? concat(\"Reported alarms: \", text((len(machine.alarm_messages) ?? -1))) : substr(lower(machine.machine_state ?? \"\"), 0, 5) == \"alarm\" ? \"Alarm · cause unknown\" : (len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? \"\") == \"\" || machine.machine_state == \"Unknown\" || machine.machine_state == \"unknown\" ? \"Alarm status unavailable\" : \"No alarms reported\"",
+          "binding_after_minimal_replacement": "(len(machine.alarm_messages) ?? -1) > 0 ? concat(\"Reported alarms: \", text((len(machine.alarm_messages) ?? -1))) : substr(lower(machine.machine_state ?? \"\"), 0, 5) == \"alarm\" ? \"Alarm · cause unknown\" : (len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? \"\") == \"\" || lower(machine.machine_state ?? \"\") == \"unknown\" ? \"Alarm status unavailable\" : \"No alarms reported\""
+        },
+        {
+          "root_variant": {
+            "max_height": 159,
+            "priority": 20
+          },
+          "node_id": "alarm_notice",
+          "binding": "(len(machine.alarm_messages) ?? -1) > 0 ? concat(\"Reported alarms: \", text((len(machine.alarm_messages) ?? -1))) : substr(lower(machine.machine_state ?? \"\"), 0, 5) == \"alarm\" ? \"Alarm · cause unknown\" : (len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? \"\") == \"\" || machine.machine_state == \"Unknown\" || machine.machine_state == \"unknown\" ? \"Alarm status unavailable\" : \"No alarms reported\"",
+          "binding_after_minimal_replacement": "(len(machine.alarm_messages) ?? -1) > 0 ? concat(\"Reported alarms: \", text((len(machine.alarm_messages) ?? -1))) : substr(lower(machine.machine_state ?? \"\"), 0, 5) == \"alarm\" ? \"Alarm · cause unknown\" : (len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? \"\") == \"\" || lower(machine.machine_state ?? \"\") == \"unknown\" ? \"Alarm status unavailable\" : \"No alarms reported\""
+        },
+        {
+          "root_variant": {
+            "max_height": 159,
+            "priority": 20
+          },
+          "node_id": "n7",
+          "binding": "(len(machine.alarm_messages) ?? -1) > 0 ? concat(\"Reported alarms: \", text((len(machine.alarm_messages) ?? -1))) : substr(lower(machine.machine_state ?? \"\"), 0, 5) == \"alarm\" ? \"Alarm · cause unknown\" : (len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? \"\") == \"\" || machine.machine_state == \"Unknown\" || machine.machine_state == \"unknown\" ? \"Alarm status unavailable\" : \"No alarms reported\"",
+          "binding_after_minimal_replacement": "(len(machine.alarm_messages) ?? -1) > 0 ? concat(\"Reported alarms: \", text((len(machine.alarm_messages) ?? -1))) : substr(lower(machine.machine_state ?? \"\"), 0, 5) == \"alarm\" ? \"Alarm · cause unknown\" : (len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? \"\") == \"\" || lower(machine.machine_state ?? \"\") == \"unknown\" ? \"Alarm status unavailable\" : \"No alarms reported\""
+        },
+        {
+          "root_variant": {
+            "min_height": 160,
+            "max_height": 240,
+            "priority": 25
+          },
+          "node_id": "alarm_notice",
+          "binding": "(len(machine.alarm_messages) ?? -1) > 0 ? concat(\"Reported alarms: \", text((len(machine.alarm_messages) ?? -1))) : substr(lower(machine.machine_state ?? \"\"), 0, 5) == \"alarm\" ? \"Alarm · cause unknown\" : (len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? \"\") == \"\" || machine.machine_state == \"Unknown\" || machine.machine_state == \"unknown\" ? \"Alarm status unavailable\" : \"No alarms reported\"",
+          "binding_after_minimal_replacement": "(len(machine.alarm_messages) ?? -1) > 0 ? concat(\"Reported alarms: \", text((len(machine.alarm_messages) ?? -1))) : substr(lower(machine.machine_state ?? \"\"), 0, 5) == \"alarm\" ? \"Alarm · cause unknown\" : (len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? \"\") == \"\" || lower(machine.machine_state ?? \"\") == \"unknown\" ? \"Alarm status unavailable\" : \"No alarms reported\""
+        },
+        {
+          "root_variant": {
+            "min_height": 160,
+            "max_height": 240,
+            "priority": 25
+          },
+          "node_id": "n8",
+          "binding": "(len(machine.alarm_messages) ?? -1) > 0 ? concat(\"Reported alarms: \", text((len(machine.alarm_messages) ?? -1))) : substr(lower(machine.machine_state ?? \"\"), 0, 5) == \"alarm\" ? \"Alarm · cause unknown\" : (len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? \"\") == \"\" || machine.machine_state == \"Unknown\" || machine.machine_state == \"unknown\" ? \"Alarm status unavailable\" : \"No alarms reported\"",
+          "binding_after_minimal_replacement": "(len(machine.alarm_messages) ?? -1) > 0 ? concat(\"Reported alarms: \", text((len(machine.alarm_messages) ?? -1))) : substr(lower(machine.machine_state ?? \"\"), 0, 5) == \"alarm\" ? \"Alarm · cause unknown\" : (len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? \"\") == \"\" || lower(machine.machine_state ?? \"\") == \"unknown\" ? \"Alarm status unavailable\" : \"No alarms reported\""
+        },
+        {
+          "root_variant": {
+            "max_width": 319,
+            "priority": 40,
+            "shape": "round",
+            "min_height": 160,
+            "max_height": 319
+          },
+          "node_id": "alarm_notice",
+          "binding": "(len(machine.alarm_messages) ?? -1) > 0 ? concat(\"Reported alarms: \", text((len(machine.alarm_messages) ?? -1))) : substr(lower(machine.machine_state ?? \"\"), 0, 5) == \"alarm\" ? \"Alarm · cause unknown\" : (len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? \"\") == \"\" || machine.machine_state == \"Unknown\" || machine.machine_state == \"unknown\" ? \"Alarm status unavailable\" : \"No alarms reported\"",
+          "binding_after_minimal_replacement": "(len(machine.alarm_messages) ?? -1) > 0 ? concat(\"Reported alarms: \", text((len(machine.alarm_messages) ?? -1))) : substr(lower(machine.machine_state ?? \"\"), 0, 5) == \"alarm\" ? \"Alarm · cause unknown\" : (len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? \"\") == \"\" || lower(machine.machine_state ?? \"\") == \"unknown\" ? \"Alarm status unavailable\" : \"No alarms reported\""
+        },
+        {
+          "root_variant": {
+            "max_width": 319,
+            "priority": 40,
+            "shape": "round",
+            "min_height": 160,
+            "max_height": 319
+          },
+          "node_id": "n8",
+          "binding": "(len(machine.alarm_messages) ?? -1) > 0 ? concat(\"Reported alarms: \", text((len(machine.alarm_messages) ?? -1))) : substr(lower(machine.machine_state ?? \"\"), 0, 5) == \"alarm\" ? \"Alarm · cause unknown\" : (len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? \"\") == \"\" || machine.machine_state == \"Unknown\" || machine.machine_state == \"unknown\" ? \"Alarm status unavailable\" : \"No alarms reported\"",
+          "binding_after_minimal_replacement": "(len(machine.alarm_messages) ?? -1) > 0 ? concat(\"Reported alarms: \", text((len(machine.alarm_messages) ?? -1))) : substr(lower(machine.machine_state ?? \"\"), 0, 5) == \"alarm\" ? \"Alarm · cause unknown\" : (len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? \"\") == \"\" || lower(machine.machine_state ?? \"\") == \"unknown\" ? \"Alarm status unavailable\" : \"No alarms reported\""
+        },
+        {
+          "root_variant": {
+            "shape": "round",
+            "min_width": 320,
+            "min_height": 320,
+            "priority": 40
+          },
+          "node_id": "alarm_notice",
+          "binding": "(len(machine.alarm_messages) ?? -1) > 0 ? concat(\"Reported alarms: \", text((len(machine.alarm_messages) ?? -1))) : substr(lower(machine.machine_state ?? \"\"), 0, 5) == \"alarm\" ? \"Alarm · cause unknown\" : (len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? \"\") == \"\" || machine.machine_state == \"Unknown\" || machine.machine_state == \"unknown\" ? \"Alarm status unavailable\" : \"No alarms reported\"",
+          "binding_after_minimal_replacement": "(len(machine.alarm_messages) ?? -1) > 0 ? concat(\"Reported alarms: \", text((len(machine.alarm_messages) ?? -1))) : substr(lower(machine.machine_state ?? \"\"), 0, 5) == \"alarm\" ? \"Alarm · cause unknown\" : (len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? \"\") == \"\" || lower(machine.machine_state ?? \"\") == \"unknown\" ? \"Alarm status unavailable\" : \"No alarms reported\""
+        },
+        {
+          "root_variant": {
+            "shape": "round",
+            "min_width": 320,
+            "min_height": 320,
+            "priority": 40
+          },
+          "node_id": "n8",
+          "binding": "(len(machine.alarm_messages) ?? -1) > 0 ? concat(\"Reported alarms: \", text((len(machine.alarm_messages) ?? -1))) : substr(lower(machine.machine_state ?? \"\"), 0, 5) == \"alarm\" ? \"Alarm · cause unknown\" : (len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? \"\") == \"\" || machine.machine_state == \"Unknown\" || machine.machine_state == \"unknown\" ? \"Alarm status unavailable\" : \"No alarms reported\"",
+          "binding_after_minimal_replacement": "(len(machine.alarm_messages) ?? -1) > 0 ? concat(\"Reported alarms: \", text((len(machine.alarm_messages) ?? -1))) : substr(lower(machine.machine_state ?? \"\"), 0, 5) == \"alarm\" ? \"Alarm · cause unknown\" : (len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? \"\") == \"\" || lower(machine.machine_state ?? \"\") == \"unknown\" ? \"Alarm status unavailable\" : \"No alarms reported\""
+        },
+        {
+          "root_variant": {
+            "shape": "round",
+            "min_width": 320,
+            "min_height": 320,
+            "max_width": 479,
+            "max_height": 479,
+            "priority": 42
+          },
+          "node_id": "alarm_notice",
+          "binding": "(len(machine.alarm_messages) ?? -1) > 0 ? concat(\"Reported alarms: \", text((len(machine.alarm_messages) ?? -1))) : substr(lower(machine.machine_state ?? \"\"), 0, 5) == \"alarm\" ? \"Alarm · cause unknown\" : (len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? \"\") == \"\" || machine.machine_state == \"Unknown\" || machine.machine_state == \"unknown\" ? \"Alarm status unavailable\" : \"No alarms reported\"",
+          "binding_after_minimal_replacement": "(len(machine.alarm_messages) ?? -1) > 0 ? concat(\"Reported alarms: \", text((len(machine.alarm_messages) ?? -1))) : substr(lower(machine.machine_state ?? \"\"), 0, 5) == \"alarm\" ? \"Alarm · cause unknown\" : (len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? \"\") == \"\" || lower(machine.machine_state ?? \"\") == \"unknown\" ? \"Alarm status unavailable\" : \"No alarms reported\""
+        },
+        {
+          "root_variant": {
+            "shape": "round",
+            "min_width": 320,
+            "min_height": 320,
+            "max_width": 479,
+            "max_height": 479,
+            "priority": 42
+          },
+          "node_id": "n8",
+          "binding": "(len(machine.alarm_messages) ?? -1) > 0 ? concat(\"Reported alarms: \", text((len(machine.alarm_messages) ?? -1))) : substr(lower(machine.machine_state ?? \"\"), 0, 5) == \"alarm\" ? \"Alarm · cause unknown\" : (len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? \"\") == \"\" || machine.machine_state == \"Unknown\" || machine.machine_state == \"unknown\" ? \"Alarm status unavailable\" : \"No alarms reported\"",
+          "binding_after_minimal_replacement": "(len(machine.alarm_messages) ?? -1) > 0 ? concat(\"Reported alarms: \", text((len(machine.alarm_messages) ?? -1))) : substr(lower(machine.machine_state ?? \"\"), 0, 5) == \"alarm\" ? \"Alarm · cause unknown\" : (len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? \"\") == \"\" || lower(machine.machine_state ?? \"\") == \"unknown\" ? \"Alarm status unavailable\" : \"No alarms reported\""
+        },
+        {
+          "root_variant": {
+            "shape": "rect",
+            "min_width": 640,
+            "max_width": 640,
+            "min_height": 172,
+            "max_height": 172,
+            "priority": 44
+          },
+          "node_id": "alarm_notice",
+          "binding": "(len(machine.alarm_messages) ?? -1) > 0 ? concat(\"Reported alarms: \", text((len(machine.alarm_messages) ?? -1))) : substr(lower(machine.machine_state ?? \"\"), 0, 5) == \"alarm\" ? \"Alarm · cause unknown\" : (len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? \"\") == \"\" || machine.machine_state == \"Unknown\" || machine.machine_state == \"unknown\" ? \"Alarm status unavailable\" : \"No alarms reported\"",
+          "binding_after_minimal_replacement": "(len(machine.alarm_messages) ?? -1) > 0 ? concat(\"Reported alarms: \", text((len(machine.alarm_messages) ?? -1))) : substr(lower(machine.machine_state ?? \"\"), 0, 5) == \"alarm\" ? \"Alarm · cause unknown\" : (len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? \"\") == \"\" || lower(machine.machine_state ?? \"\") == \"unknown\" ? \"Alarm status unavailable\" : \"No alarms reported\""
+        },
+        {
+          "root_variant": {
+            "shape": "rect",
+            "min_width": 640,
+            "max_width": 640,
+            "min_height": 172,
+            "max_height": 172,
+            "priority": 44
+          },
+          "node_id": "n8",
+          "binding": "(len(machine.alarm_messages) ?? -1) > 0 ? concat(\"Reported alarms: \", text((len(machine.alarm_messages) ?? -1))) : substr(lower(machine.machine_state ?? \"\"), 0, 5) == \"alarm\" ? \"Alarm · cause unknown\" : (len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? \"\") == \"\" || machine.machine_state == \"Unknown\" || machine.machine_state == \"unknown\" ? \"Alarm status unavailable\" : \"No alarms reported\"",
+          "binding_after_minimal_replacement": "(len(machine.alarm_messages) ?? -1) > 0 ? concat(\"Reported alarms: \", text((len(machine.alarm_messages) ?? -1))) : substr(lower(machine.machine_state ?? \"\"), 0, 5) == \"alarm\" ? \"Alarm · cause unknown\" : (len(machine.alarm_messages) ?? -1) < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? \"\") == \"\" || lower(machine.machine_state ?? \"\") == \"unknown\" ? \"Alarm status unavailable\" : \"No alarms reported\""
+        }
+      ]
+    }
+  ],
+  "minimum_guard_replacement": {
+    "from": "machine.machine_state == \"Unknown\" || machine.machine_state == \"unknown\"",
+    "to": "lower(machine.machine_state ?? \"\") == \"unknown\""
+  },
+  "existing_shared_reference": "examples/shared-screens/machine-v1/diagnostics/alarms.yaml uses case-insensitive check",
+  "owner_boundary": "Four target YAML files contain unrelated active changes. No canonical edit applied; provide exact variant/node binding to owner and rerun durable harness against updated bytes. This is not an isolated implementation or staged source candidate.",
+  "acceptance": "All 100 synthetic cases return expected labels, no route errors or machine requests. Existing shared/native 206 test must also pass; actual visual and physical acceptance remains separate."
+}

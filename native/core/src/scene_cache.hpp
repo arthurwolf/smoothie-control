@@ -61,7 +61,7 @@ struct SceneEnvironment {
  * The value a retained scene is valid for: every input of the layout pass that is not interaction
  * (focus, pressed, busy). Compared by value so that no mutation site has to remember to invalidate.
  *
- * RuntimeConfig::capabilities and limits are fixed when the runtime is created and are not listed.
+ * Limits are fixed at creation. Input capability updates increment the host revision.
  * The host state roots (machine, settings, network, live, session) are tracked by revision counters
  * that the runtime bumps where it replaces them.
  */

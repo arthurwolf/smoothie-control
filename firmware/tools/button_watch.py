@@ -38,6 +38,17 @@ def describe(entry):
     if source == 'e':
         what = 'released' if level else 'pressed'
         return f'{name} {what} consumed by UI, latency {value} ms'
+    if source == 't':
+        return 'Touch down' if level else 'Touch released'
+    if source == 'm':
+        return f'Touch moved {value} px since previous point'
+    if source == 'c':
+        return f'Touch cancelled, consecutive read errors {value}'
+    if source == 'f':
+        return 'Ignored stale touch point'
+    if source == 'r':
+        status = 'accepted' if level else 'ignored'
+        return f'Touch report {status}, gesture={value >> 10:#04x} count={(value >> 2) & 255} event={value & 3}'
     return f'UI action kind {value}'
 
 

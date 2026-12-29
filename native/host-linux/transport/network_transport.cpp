@@ -1,4 +1,6 @@
 #include "network_transport.hpp"
+#include "network_resolution.hpp"
+#include <climits>
 #include <algorithm>
 #include <array>
 #include <functional>
@@ -53,24 +55,35 @@ std::string base64(const std::uint8_t* p, std::size_t n) {
 }
 std::string lower(std::string s) { for (char& c : s) if (c >= 'A' && c <= 'Z') c = char(c + 32); return s; }
 // Connects with a deadline: resolver, non-blocking connect and poll. Returns -1 and sets error.
-int connect_tcp(const ParsedUrl& url, std::uint64_t timeout_ms, std::string& error) {
-    addrinfo hints{}; hints.ai_family = AF_UNSPEC; hints.ai_socktype = SOCK_STREAM; addrinfo* list = nullptr;
-    if (getaddrinfo(url.host.c_str(), std::to_string(url.port).c_str(), &hints, &list) != 0 || !list) { error = "Cannot resolve " + url.host; return -1; }
+int connect_tcp(const std::function<bool()>& stopping, const ParsedUrl& url, std::uint64_t timeout_ms, std::string& error) {
+    using resolution::Clock;
+    const auto deadline = Clock::now() + std::chrono::milliseconds(std::min<std::uint64_t>(INT_MAX, timeout_ms));
+    auto list = resolution::resolve(url.host, url.port, deadline, resolution::lookup, stopping);
+    if (!list) { error = "Cannot resolve " + url.host; return -1; }
     int fd = -1; error = "Cannot connect to " + url.host;
-    for (auto* a = list; a && fd < 0; a = a->ai_next) {
+    for (auto* a = list.get(); a && fd < 0 && !(stopping && stopping()) && Clock::now() < deadline; a = a->ai_next) {
         const int s = ::socket(a->ai_family, a->ai_socktype | SOCK_CLOEXEC | SOCK_NONBLOCK, a->ai_protocol); if (s < 0) continue;
         int rc = ::connect(s, a->ai_addr, a->ai_addrlen);
         if (rc != 0 && errno == EINPROGRESS) {
-            pollfd p{s, POLLOUT, 0}; rc = ::poll(&p, 1, int(timeout_ms)) == 1 ? 0 : -1; int err = 0; socklen_t len = sizeof err;
+            pollfd p{s, POLLOUT, 0};
+            while (!(stopping && stopping())) {
+                const auto left = std::chrono::duration_cast<std::chrono::milliseconds>(deadline - Clock::now());
+                if (left.count() <= 0) break;
+                const int ready = ::poll(&p, 1, std::min(100, int(left.count())));
+                if (ready > 0) { rc = 0; break; }
+                if (ready < 0 && errno != EINTR) break;
+            }
+            int err = 0; socklen_t len = sizeof err;
             if (rc == 0 && (getsockopt(s, SOL_SOCKET, SO_ERROR, &err, &len) != 0 || err)) rc = -1;
         }
-        if (rc == 0) { int one = 1; setsockopt(s, IPPROTO_TCP, TCP_NODELAY, &one, sizeof one); fd = s; } else ::close(s);
+        if (rc == 0 && !(stopping && stopping()) && Clock::now() < deadline) { int one = 1; setsockopt(s, IPPROTO_TCP, TCP_NODELAY, &one, sizeof one); fd = s; } else ::close(s);
     }
-    freeaddrinfo(list); return fd;
+    return fd;
 }
-bool send_all(int fd, const std::uint8_t* d, std::size_t n, std::uint64_t timeout_ms) {
+bool send_all(const std::function<bool()>& stopping, int fd, const std::uint8_t* d, std::size_t n, std::uint64_t timeout_ms) {
     const auto deadline = now_ms() + timeout_ms; std::size_t done = 0;
     while (done < n) {
+        if ((stopping && stopping()) || now_ms() >= deadline) return false;
         const ssize_t w = ::send(fd, d + done, n - done, MSG_NOSIGNAL);
         if (w > 0) { done += std::size_t(w); continue; }
         if (w < 0 && (errno == EAGAIN || errno == EINTR)) { const auto now = now_ms(); if (now >= deadline) return false; pollfd p{fd, POLLOUT, 0}; ::poll(&p, 1, int(std::min<std::uint64_t>(deadline - now, 100))); continue; }
@@ -79,10 +92,10 @@ bool send_all(int fd, const std::uint8_t* d, std::size_t n, std::uint64_t timeou
     return true;
 }
 // Reads until `done(buffer)` is true, EOF (returns true with eof set) or the deadline. False on error/timeout/limit.
-bool read_until(int fd, Bytes& buf, std::size_t limit, std::uint64_t timeout_ms, bool& eof, const std::function<bool(const Bytes&)>& done) {
-    const auto deadline = now_ms() + timeout_ms; eof = false;
+bool read_until(const std::function<bool()>& stopping, int fd, Bytes& buf, std::size_t limit, std::uint64_t deadline, bool& eof, const std::function<bool(const Bytes&)>& done) {
+    eof = false;
     while (!done(buf)) {
-        if (buf.size() > limit) return false;
+        if ((stopping && stopping()) || buf.size() > limit || now_ms() >= deadline) return false;
         std::uint8_t tmp[4096]; const ssize_t r = ::recv(fd, tmp, sizeof tmp, 0);
         if (r > 0) { buf.insert(buf.end(), tmp, tmp + r); continue; }
         if (r == 0) { eof = true; return true; }
@@ -176,12 +189,12 @@ void NetworkTransport::open(const OpenTransport& request) {
     }
     if (config_.kind != TransportConfig::Kind::websocket) { fail(key_, "invalid_transport", "Network transport handles http and websocket only", DeliveryState::not_sent); return; }
     if (!parse_url(config_.url, "ws", url, error)) { fail(key_, error.compare(0, 11, "transport_u") == 0 ? "transport_unsupported" : "invalid_transport", error, DeliveryState::not_sent); return; }
-    const int fd = connect_tcp(url, limits_.connect_timeout_ms, error); if (fd < 0) { fail(key_, "transport_unavailable", error, DeliveryState::not_sent); return; }
+    const int fd = connect_tcp(stopping_, url, limits_.connect_timeout_ms, error); if (fd < 0) { fail(key_, "transport_unavailable", error, DeliveryState::not_sent); return; }
     std::random_device rd; std::uint8_t raw[16]; for (auto& b : raw) b = std::uint8_t(rd()); const std::string wskey = base64(raw, sizeof raw);
     const std::string req = "GET " + url.path + " HTTP/1.1\r\nHost: " + url.host + ":" + std::to_string(url.port) + "\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: " + wskey + "\r\nSec-WebSocket-Version: 13\r\n\r\n";
     Bytes buf; bool eof = false;
-    if (!send_all(fd, reinterpret_cast<const std::uint8_t*>(req.data()), req.size(), limits_.write_timeout_ms) ||
-        !read_until(fd, buf, 16384, limits_.read_timeout_ms, eof, [](const Bytes& b) { return find(b, "\r\n\r\n") != std::string::npos; }) || find(buf, "\r\n\r\n") == std::string::npos) {
+    if (!send_all(stopping_, fd, reinterpret_cast<const std::uint8_t*>(req.data()), req.size(), limits_.write_timeout_ms) ||
+        !read_until(stopping_, fd, buf, 16384, now_ms() + limits_.read_timeout_ms, eof, [](const Bytes& b) { return find(b, "\r\n\r\n") != std::string::npos; }) || find(buf, "\r\n\r\n") == std::string::npos) {
         ::close(fd); fail(key_, "transport_unavailable", "WebSocket handshake failed", DeliveryState::not_sent); return; }
     const std::size_t head_end = find(buf, "\r\n\r\n"); Head head;
     if (!parse_head(std::string(buf.begin(), buf.begin() + long(head_end + 2)), head, error) || head.status != 101 || lower(head.headers["upgrade"]) != "websocket" || head.headers["sec-websocket-accept"] != websocket_accept(wskey)) {
@@ -203,12 +216,14 @@ void NetworkTransport::http(const HttpRequest& r) {
     }
     parse_url(config_.base_url, "http", url, error); std::string base = url.path; while (base.size() > 1 && base.back() == '/') base.pop_back(); if (base == "/") base.clear();
     const std::string target = base + r.path;
-    const int fd = connect_tcp(url, limits_.connect_timeout_ms, error); if (fd < 0) { fail(r.key, "transport_unavailable", error, DeliveryState::not_sent); return; }
+    const int fd = connect_tcp(stopping_, url, limits_.connect_timeout_ms, error); if (fd < 0) { fail(r.key, "transport_unavailable", error, DeliveryState::not_sent); return; }
     std::string req = r.method + " " + target + " HTTP/1.1\r\nHost: " + url.host + ":" + std::to_string(url.port) + "\r\nConnection: close\r\nContent-Length: " + std::to_string(r.body.size()) + "\r\n" + headers + "\r\n";
     Bytes wire(req.begin(), req.end()); wire.insert(wire.end(), r.body.begin(), r.body.end());
-    if (!send_all(fd, wire.data(), wire.size(), limits_.write_timeout_ms)) { ::close(fd); fail(r.key, "transport_write_failed", "HTTP send incomplete", DeliveryState::outcome_unknown); return; }
+    if (!send_all(stopping_, fd, wire.data(), wire.size(), limits_.write_timeout_ms)) { ::close(fd); fail(r.key, "transport_write_failed", "HTTP send incomplete", DeliveryState::outcome_unknown); return; }
+    // A trickle of partial chunks must not renew the response budget.
+    const auto response_deadline = now_ms() + limits_.read_timeout_ms;
     const std::size_t limit = limits_.max_response_bytes.value_or(1u << 20); Bytes buf; bool eof = false;
-    if (!read_until(fd, buf, limit + 16384, limits_.read_timeout_ms, eof, [](const Bytes& b) { return find(b, "\r\n\r\n") != std::string::npos; }) || find(buf, "\r\n\r\n") == std::string::npos) {
+    if (!read_until(stopping_, fd, buf, limit + 16384, response_deadline, eof, [](const Bytes& b) { return find(b, "\r\n\r\n") != std::string::npos; }) || find(buf, "\r\n\r\n") == std::string::npos) {
         ::close(fd); fail(r.key, "timeout", "HTTP response headers incomplete", DeliveryState::outcome_unknown); return; }
     const std::size_t head_end = find(buf, "\r\n\r\n"); Head head;
     if (!parse_head(std::string(buf.begin(), buf.begin() + long(head_end + 2)), head, error)) { ::close(fd); fail(r.key, "http_response_invalid", error, DeliveryState::outcome_unknown); return; }
@@ -220,16 +235,17 @@ void NetworkTransport::http(const HttpRequest& r) {
         for (;;) {
             body.clear(); if (!dechunk(buf, body_start, limit, body, complete)) { ::close(fd); fail(r.key, "resource_limit", "HTTP chunked body invalid or over limit", DeliveryState::outcome_unknown); return; }
             if (complete) break;
-            if (eof || !read_until(fd, buf, limit * 2 + 16384, limits_.read_timeout_ms, eof, [&](const Bytes& b) { return b.size() > buf.size(); })) { ::close(fd); fail(r.key, "timeout", "HTTP chunked body incomplete", DeliveryState::outcome_unknown); return; }
+            const auto previous_size = buf.size();
+            if (eof || !read_until(stopping_, fd, buf, limit * 2 + 16384, response_deadline, eof, [previous_size](const Bytes& b) { return b.size() > previous_size; })) { ::close(fd); fail(r.key, "timeout", "HTTP chunked body incomplete", DeliveryState::outcome_unknown); return; }
         }
         response.body = std::move(body);
     } else if (cl != head.headers.end()) {
         const unsigned long expected = std::strtoul(cl->second.c_str(), nullptr, 10);
         if (expected > limit) { ::close(fd); fail(r.key, "resource_limit", "HTTP response over limit", DeliveryState::outcome_unknown); return; }
-        if (!read_until(fd, buf, limit + head_end + 4 + 16384, limits_.read_timeout_ms, eof, [&](const Bytes& b) { return b.size() >= body_start + expected; }) || buf.size() < body_start + expected) { ::close(fd); fail(r.key, "timeout", "HTTP body shorter than Content-Length", DeliveryState::outcome_unknown); return; }
+        if (!read_until(stopping_, fd, buf, limit + head_end + 4 + 16384, response_deadline, eof, [&](const Bytes& b) { return b.size() >= body_start + expected; }) || buf.size() < body_start + expected) { ::close(fd); fail(r.key, "timeout", "HTTP body shorter than Content-Length", DeliveryState::outcome_unknown); return; }
         response.body.assign(buf.begin() + long(body_start), buf.begin() + long(body_start + expected));
     } else {
-        if (!read_until(fd, buf, limit + body_start, limits_.read_timeout_ms, eof, [](const Bytes&) { return false; }) && !eof) { ::close(fd); fail(r.key, buf.size() > limit + body_start ? "resource_limit" : "timeout", "HTTP body unbounded or timed out", DeliveryState::outcome_unknown); return; }
+        if (!read_until(stopping_, fd, buf, limit + body_start, response_deadline, eof, [](const Bytes&) { return false; }) && !eof) { ::close(fd); fail(r.key, buf.size() > limit + body_start ? "resource_limit" : "timeout", "HTTP body unbounded or timed out", DeliveryState::outcome_unknown); return; }
         response.body.assign(buf.begin() + long(std::min(body_start, buf.size())), buf.end());
     }
     ::close(fd); emit(TransportResponseEvent{r.key, std::move(response)});
@@ -241,7 +257,7 @@ bool NetworkTransport::ws_send_frame(unsigned opcode, const std::uint8_t* data, 
     else { f.push_back(0x80 | 127); for (int i = 7; i >= 0; --i) f.push_back(std::uint8_t(std::uint64_t(size) >> (8 * i))); }
     std::random_device rd; std::uint8_t mask[4]; for (auto& m : mask) m = std::uint8_t(rd()); f.insert(f.end(), mask, mask + 4);
     for (std::size_t i = 0; i < size; ++i) f.push_back(std::uint8_t(data[i] ^ mask[i % 4]));
-    return send_all(ws_fd_, f.data(), f.size(), limits_.write_timeout_ms);
+    return send_all(stopping_, ws_fd_, f.data(), f.size(), limits_.write_timeout_ms);
 }
 void NetworkTransport::websocket_send(const WebsocketSend& r, WebsocketFrameType type) {
     if (r.bytes.size() > limits_.max_write_bytes) { fail(r.key, "resource_limit", "WebSocket message bound", DeliveryState::not_sent); return; }

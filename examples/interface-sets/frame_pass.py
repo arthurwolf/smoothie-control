@@ -1,3 +1,4 @@
+# Historical screen authoring only. Do not run or import. Edit the saved YAML and its size variants directly.
 """Move each interface set's repeated page header and footer into one shared frame file.
 
 Run by generate.py after every screen of a set is built and before any is written. A screen takes part when every

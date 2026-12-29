@@ -13,13 +13,13 @@ extensions:
 root:
   id: gesture_settings_root
   kind: container
-  layout: {direction: column, gap: 8, padding: 10, height: {percent: 100}}
+  layout: {direction: column, gap: 4, padding: {top: 4, bottom: 4, left: 4, right: 4}, height: {percent: 100}}
   children:
     - id: gesture_settings_body
       kind: container
-      layout: {direction: column, gap: 8, grow: 1, min_height: 0, overflow: scroll}
+      layout: {direction: column, gap: 4, grow: 1, min_height: 0, overflow: scroll}
       children:
-        - {id: gesture_settings_title, kind: text, text: Special presses, layout: {shrink: 0}}
+        - {id: gesture_settings_title, kind: heading, text: Special presses, visible_when: 'settings.gestures.available ?? false', layout: {shrink: 0}}
         - id: gesture_settings_profile
           visible_when: 'settings.gestures.available ?? false'
           kind: text
@@ -28,42 +28,50 @@ root:
           layout: {shrink: 0}
         - id: gesture_settings_status
           kind: text
-          bindings: {text: 'settings.gestures.status ?? "Gesture preferences unavailable"'}
+          bindings: {text: 'settings.gestures.status ?? ((settings.gestures.available ?? false) ? "Special presses" : "Gestures unavailable")'}
           wrap: word
           layout: {shrink: 0}
         - id: gesture_settings_inputs
-          kind: button
-          style: {background: raised, foreground: foreground, text_role: button}
-          text: Input capabilities
+          kind: menu_link
+          text: Inputs
           visible_when: '!(settings.gestures.available ?? false)'
           layout: {height: 44, shrink: 0}
           events: {activate: [{kind: navigate, target: shared/device-v1/responsive/input-capabilities.yaml, mode: push}]}
-        - id: gesture_settings_reduced_motion
-          kind: switch
-          label: Reduced motion
-          layout: {min_height: 48, shrink: 0}
-          bindings:
-            value: settings.display.reduced_motion ?? false
-            disabled: '!(settings.available ?? false)'
-          events:
-            change: [{kind: set_setting, key: display.reduced_motion, value_expr: '!(settings.display.reduced_motion ?? false)'}]
+        - id: gesture_settings_motion_row
+          kind: container
+          layout: {direction: row, gap: 4, align: center, shrink: 0}
+          children:
+            - id: gesture_settings_reduced_motion
+              kind: switch
+              label: Less motion
+              size: small
+              spacing: compact
+              layout: {min_height: 48, grow: 1, basis: 0, min_width: 0}
+              bindings:
+                value: settings.display.reduced_motion ?? false
+                disabled: '!(settings.available ?? false)'
+              events:
+                change: [{kind: set_setting, key: display.reduced_motion, value_expr: '!(settings.display.reduced_motion ?? false)'}]
+            - id: gesture_settings_motion_state
+              kind: text
+              layout: {width: 36, shrink: 0}
+              style: {text_role: caption, foreground: foreground, background: transparent}
+              bindings:
+                text: '!(settings.available ?? false) ? "N/A" : (settings.display.reduced_motion ?? false) ? "On" : "Off"'
         - id: gesture_settings_favorites
-          kind: button
-          style: {background: raised, foreground: foreground, text_role: button}
+          kind: menu_link
           text: Favorites
           layout: {height: 48, shrink: 0}
           events: {activate: [{kind: gesture, action: {kind: favorites}}]}
         - id: gesture_settings_edit_favorites
-          kind: button
-          style: {background: raised, foreground: foreground, text_role: button}
+          kind: menu_link
           text: Edit favorites
           layout: {height: 48, shrink: 0}
           visible_when: 'settings.favorites.available ?? false'
           events: {activate: [{kind: navigate, target: shared/gestures-v1/favorite-settings.yaml, mode: push}]}
         - id: gesture_settings_help
-          kind: button
-          style: {background: raised, foreground: foreground, text_role: button}
-          text: Special-press help
+          kind: menu_link
+          text: Help
           layout: {height: 48, shrink: 0}
           events: {activate: [{kind: gesture, action: {kind: gesture_help}}]}
         - {id: gesture_settings_slots_label, visible_when: 'settings.gestures.available ?? false', kind: text, text: Button and press, layout: {shrink: 0}}
@@ -270,7 +278,7 @@ root:
           events: {activate: [{kind: set_setting, key: gestures.defaults, value: true}]}
     - id: gesture_settings_footer
       kind: container
-      layout: {direction: row, gap: 6, height: 44, shrink: 0}
+      layout: {direction: row, gap: 4, height: 44, shrink: 0}
       style: {background: transparent}
       children:
         - id: gesture_settings_close
@@ -319,6 +327,7 @@ variants:
             - id: gesture_settings_title
               kind: text
               text: Special presses
+              visible_when: 'settings.gestures.available ?? false'
               layout:
                 shrink: 0
               style:
@@ -337,7 +346,7 @@ variants:
             - id: gesture_settings_status
               kind: text
               bindings:
-                text: settings.gestures.status ?? "Settings unavailable"
+                text: 'settings.gestures.status ?? ((settings.gestures.available ?? false) ? "Special presses" : "Gestures unavailable")'
               wrap: word
               layout:
                 shrink: 0
@@ -350,15 +359,27 @@ variants:
               visible_when: '!(settings.gestures.available ?? false)'
               layout: {height: 28, shrink: 0}
               events: {activate: [{kind: navigate, target: shared/device-v1/responsive/input-capabilities.yaml, mode: push}]}
-            - id: gesture_settings_reduced_motion
-              kind: switch
-              label: Reduced motion
-              layout: {min_height: 48, shrink: 0}
-              bindings:
-                value: settings.display.reduced_motion ?? false
-                disabled: '!(settings.available ?? false)'
-              events:
-                change: [{kind: set_setting, key: display.reduced_motion, value_expr: '!(settings.display.reduced_motion ?? false)'}]
+            - id: gesture_settings_motion_row
+              kind: container
+              layout: {direction: row, gap: 4, align: center, shrink: 0}
+              children:
+                - id: gesture_settings_reduced_motion
+                  kind: switch
+                  label: Less motion
+                  size: small
+                  spacing: compact
+                  layout: {min_height: 48, grow: 1, basis: 0, min_width: 0}
+                  bindings:
+                    value: settings.display.reduced_motion ?? false
+                    disabled: '!(settings.available ?? false)'
+                  events:
+                    change: [{kind: set_setting, key: display.reduced_motion, value_expr: '!(settings.display.reduced_motion ?? false)'}]
+                - id: gesture_settings_motion_state
+                  kind: text
+                  layout: {width: 36, shrink: 0}
+                  style: {text_role: caption, foreground: foreground, background: transparent}
+                  bindings:
+                    text: '!(settings.available ?? false) ? "N/A" : (settings.display.reduced_motion ?? false) ? "On" : "Off"'
             - id: gesture_settings_favorites
               kind: button
               text: Favorites

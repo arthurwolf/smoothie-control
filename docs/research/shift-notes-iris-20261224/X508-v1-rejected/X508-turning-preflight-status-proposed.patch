@@ -1,0 +1,354 @@
+--- a/examples/interface-sets/universal/turning-preflight.yaml
++++ b/examples/interface-sets/universal/turning-preflight.yaml
+@@ -66,19 +66,30 @@
+     -
+       kind: "container"
+       children:
+-        -
+-          kind: "text"
+-          id: "prepare-machine-unknown"
+-          text: "Machine type not detected"
+-          wrap: "word"
+-          layout:
+-            height: "auto"
+-            shrink: 0
+-          style:
+-            text_role: "body"
+-            foreground: "foreground"
+-            background: "transparent"
+-          visible_when: "(machine.interface_profile.status ?? \"unknown\") != \"ready\""
++        - "kind": "text"
++          "id": "prepare-machine-unknown"
++          "text": "Machine type not detected"
++          "wrap": "word"
++          "layout":
++            "height": "auto"
++            "shrink": 0
++          "style":
++            "text_role": "body"
++            "foreground": "foreground"
++            "background": "transparent"
++          "visible_when": "(machine.interface_profile.status ?? \"unknown\") != \"ready\" && (machine.interface_profile.status ?? \"unknown\") != \"error\""
++          "bindings":
++            "text": "(machine.interface_profile.status ?? \"unknown\") == \"loading\" ? \"Reading configuration\u2026\" : \"Machine type not detected\""
++        - "kind": "alert"
++          "id": "prepare-machine-error"
++          "size": "small"
++          "tone": "warning"
++          "closable": false
++          "text": "Cannot read configuration"
++          "layout":
++            "height": "auto"
++            "shrink": 0
++          "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"error\""
+         -
+           kind: "button"
+           id: "prepare-detect"
+@@ -333,19 +344,30 @@
+         -
+           kind: "container"
+           children:
+-            -
+-              kind: "text"
+-              id: "prepare-machine-unknown"
+-              text: "Machine type not detected"
+-              wrap: "word"
+-              layout:
+-                height: "auto"
+-                shrink: 0
+-              style:
+-                text_role: "body"
+-                foreground: "foreground"
+-                background: "transparent"
+-              visible_when: "(machine.interface_profile.status ?? \"unknown\") != \"ready\""
++            - "kind": "text"
++              "id": "prepare-machine-unknown"
++              "text": "Machine type not detected"
++              "wrap": "word"
++              "layout":
++                "height": "auto"
++                "shrink": 0
++              "style":
++                "text_role": "body"
++                "foreground": "foreground"
++                "background": "transparent"
++              "visible_when": "(machine.interface_profile.status ?? \"unknown\") != \"ready\" && (machine.interface_profile.status ?? \"unknown\") != \"error\""
++              "bindings":
++                "text": "(machine.interface_profile.status ?? \"unknown\") == \"loading\" ? \"Reading configuration\u2026\" : \"Machine type not detected\""
++            - "kind": "alert"
++              "id": "prepare-machine-error"
++              "size": "small"
++              "tone": "warning"
++              "closable": false
++              "text": "Cannot read configuration"
++              "layout":
++                "height": "auto"
++                "shrink": 0
++              "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"error\""
+             -
+               kind: "button"
+               id: "prepare-detect"
+@@ -617,19 +639,30 @@
+         -
+           kind: "container"
+           children:
+-            -
+-              kind: "text"
+-              id: "prepare-machine-unknown"
+-              text: "Machine type not detected"
+-              wrap: "word"
+-              layout:
+-                height: "auto"
+-                shrink: 0
+-              style:
+-                text_role: "body"
+-                foreground: "foreground"
+-                background: "transparent"
+-              visible_when: "(machine.interface_profile.status ?? \"unknown\") != \"ready\""
++            - "kind": "text"
++              "id": "prepare-machine-unknown"
++              "text": "Machine type not detected"
++              "wrap": "word"
++              "layout":
++                "height": "auto"
++                "shrink": 0
++              "style":
++                "text_role": "body"
++                "foreground": "foreground"
++                "background": "transparent"
++              "visible_when": "(machine.interface_profile.status ?? \"unknown\") != \"ready\" && (machine.interface_profile.status ?? \"unknown\") != \"error\""
++              "bindings":
++                "text": "(machine.interface_profile.status ?? \"unknown\") == \"loading\" ? \"Reading configuration\u2026\" : \"Machine type not detected\""
++            - "kind": "alert"
++              "id": "prepare-machine-error"
++              "size": "small"
++              "tone": "warning"
++              "closable": false
++              "text": "Cannot read configuration"
++              "layout":
++                "height": "auto"
++                "shrink": 0
++              "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"error\""
+             -
+               kind: "button"
+               id: "prepare-detect"
+@@ -882,19 +915,30 @@
+         -
+           kind: "container"
+           children:
+-            -
+-              kind: "text"
+-              id: "prepare-machine-unknown"
+-              text: "Machine type not detected"
+-              wrap: "word"
+-              layout:
+-                height: "auto"
+-                shrink: 0
+-              style:
+-                text_role: "caption"
+-                foreground: "foreground"
+-                background: "transparent"
+-              visible_when: "(machine.interface_profile.status ?? \"unknown\") != \"ready\""
++            - "kind": "text"
++              "id": "prepare-machine-unknown"
++              "text": "Machine type not detected"
++              "wrap": "word"
++              "layout":
++                "height": "auto"
++                "shrink": 0
++              "style":
++                "text_role": "caption"
++                "foreground": "foreground"
++                "background": "transparent"
++              "visible_when": "(machine.interface_profile.status ?? \"unknown\") != \"ready\" && (machine.interface_profile.status ?? \"unknown\") != \"error\""
++              "bindings":
++                "text": "(machine.interface_profile.status ?? \"unknown\") == \"loading\" ? \"Reading configuration\u2026\" : \"Machine type not detected\""
++            - "kind": "alert"
++              "id": "prepare-machine-error"
++              "size": "small"
++              "tone": "warning"
++              "closable": false
++              "text": "Cannot read configuration"
++              "layout":
++                "height": "auto"
++                "shrink": 0
++              "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"error\""
+             -
+               kind: "button"
+               id: "prepare-detect"
+@@ -1157,19 +1201,30 @@
+         -
+           kind: "container"
+           children:
+-            -
+-              kind: "text"
+-              id: "prepare-machine-unknown"
+-              text: "Machine type not detected"
+-              wrap: "word"
+-              layout:
+-                height: "auto"
+-                shrink: 0
+-              style:
+-                text_role: "caption"
+-                foreground: "foreground"
+-                background: "transparent"
+-              visible_when: "(machine.interface_profile.status ?? \"unknown\") != \"ready\""
++            - "kind": "text"
++              "id": "prepare-machine-unknown"
++              "text": "Machine type not detected"
++              "wrap": "word"
++              "layout":
++                "height": "auto"
++                "shrink": 0
++              "style":
++                "text_role": "caption"
++                "foreground": "foreground"
++                "background": "transparent"
++              "visible_when": "(machine.interface_profile.status ?? \"unknown\") != \"ready\" && (machine.interface_profile.status ?? \"unknown\") != \"error\""
++              "bindings":
++                "text": "(machine.interface_profile.status ?? \"unknown\") == \"loading\" ? \"Reading configuration\u2026\" : \"Machine type not detected\""
++            - "kind": "alert"
++              "id": "prepare-machine-error"
++              "size": "small"
++              "tone": "warning"
++              "closable": false
++              "text": "Cannot read configuration"
++              "layout":
++                "height": "auto"
++                "shrink": 0
++              "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"error\""
+             -
+               kind: "button"
+               id: "prepare-detect"
+@@ -1463,19 +1518,30 @@
+         -
+           kind: "container"
+           children:
+-            -
+-              kind: "text"
+-              id: "prepare-machine-unknown"
+-              text: "Machine type not detected"
+-              wrap: "word"
+-              layout:
+-                height: "auto"
+-                shrink: 0
+-              style:
+-                text_role: "caption"
+-                foreground: "foreground"
+-                background: "transparent"
+-              visible_when: "(machine.interface_profile.status ?? \"unknown\") != \"ready\""
++            - "kind": "text"
++              "id": "prepare-machine-unknown"
++              "text": "Machine type not detected"
++              "wrap": "word"
++              "layout":
++                "height": "auto"
++                "shrink": 0
++              "style":
++                "text_role": "caption"
++                "foreground": "foreground"
++                "background": "transparent"
++              "visible_when": "(machine.interface_profile.status ?? \"unknown\") != \"ready\" && (machine.interface_profile.status ?? \"unknown\") != \"error\""
++              "bindings":
++                "text": "(machine.interface_profile.status ?? \"unknown\") == \"loading\" ? \"Reading configuration\u2026\" : \"Machine type not detected\""
++            - "kind": "alert"
++              "id": "prepare-machine-error"
++              "size": "small"
++              "tone": "warning"
++              "closable": false
++              "text": "Cannot read configuration"
++              "layout":
++                "height": "auto"
++                "shrink": 0
++              "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"error\""
+             -
+               kind: "button"
+               id: "prepare-detect"
+@@ -1748,19 +1814,30 @@
+         -
+           kind: "container"
+           children:
+-            -
+-              kind: "text"
+-              id: "prepare-machine-unknown"
+-              text: "Machine type not detected"
+-              wrap: "word"
+-              layout:
+-                height: "auto"
+-                shrink: 0
+-              style:
+-                text_role: "caption"
+-                foreground: "foreground"
+-                background: "transparent"
+-              visible_when: "(machine.interface_profile.status ?? \"unknown\") != \"ready\""
++            - "kind": "text"
++              "id": "prepare-machine-unknown"
++              "text": "Machine type not detected"
++              "wrap": "word"
++              "layout":
++                "height": "auto"
++                "shrink": 0
++              "style":
++                "text_role": "caption"
++                "foreground": "foreground"
++                "background": "transparent"
++              "visible_when": "(machine.interface_profile.status ?? \"unknown\") != \"ready\" && (machine.interface_profile.status ?? \"unknown\") != \"error\""
++              "bindings":
++                "text": "(machine.interface_profile.status ?? \"unknown\") == \"loading\" ? \"Reading configuration\u2026\" : \"Machine type not detected\""
++            - "kind": "alert"
++              "id": "prepare-machine-error"
++              "size": "small"
++              "tone": "warning"
++              "closable": false
++              "text": "Cannot read configuration"
++              "layout":
++                "height": "auto"
++                "shrink": 0
++              "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"error\""
+             -
+               kind: "button"
+               id: "prepare-detect"
+@@ -2027,19 +2104,30 @@
+         -
+           kind: "container"
+           children:
+-            -
+-              kind: "text"
+-              id: "prepare-machine-unknown"
+-              text: "Machine type not detected"
+-              wrap: "word"
+-              layout:
+-                height: "auto"
+-                shrink: 0
+-              style:
+-                text_role: "caption"
+-                foreground: "foreground"
+-                background: "transparent"
+-              visible_when: "(machine.interface_profile.status ?? \"unknown\") != \"ready\""
++            - "kind": "text"
++              "id": "prepare-machine-unknown"
++              "text": "Machine type not detected"
++              "wrap": "word"
++              "layout":
++                "height": "auto"
++                "shrink": 0
++              "style":
++                "text_role": "caption"
++                "foreground": "foreground"
++                "background": "transparent"
++              "visible_when": "(machine.interface_profile.status ?? \"unknown\") != \"ready\" && (machine.interface_profile.status ?? \"unknown\") != \"error\""
++              "bindings":
++                "text": "(machine.interface_profile.status ?? \"unknown\") == \"loading\" ? \"Reading configuration\u2026\" : \"Machine type not detected\""
++            - "kind": "alert"
++              "id": "prepare-machine-error"
++              "size": "small"
++              "tone": "warning"
++              "closable": false
++              "text": "Cannot read configuration"
++              "layout":
++                "height": "auto"
++                "shrink": 0
++              "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"error\""
+             -
+               kind: "button"
+               id: "prepare-detect"

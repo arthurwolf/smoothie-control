@@ -1,0 +1,75 @@
+# Positioning — screen design history
+
+**Source:** [motion-step-menu.yaml](motion-step-menu.yaml) · ID `smoothie-glcd-motion-step-menu` · reconstructed 2026-12-24.
+**Baseline:** Git `054b487b391b`; source SHA256 `0bc97c91223db21a5475936f02adb857d9546cf4192b15e8f1064f32292ca7dd` (working-tree version; may differ from Git).
+This record distinguishes observed implementation, historical proposals and requirements. Historical review verdicts are not proof that the proposal was applied or hardware-tested.
+
+## Purpose and current design
+
+Choose which axis to move in fine or travel steps (mode chosen by parameter).
+
+- Route alias: `examples/shared-screens/machine-v1/motion/motion-step-menu.yaml` · [motion-step-menu.md](../../shared-screens/machine-v1/motion/motion-step-menu.md).
+- Argument overrides: `{}`. The fallback root is not the operator screen layout.
+- Keep family-specific changes on the caller unless the change is deliberately shared. Review the target’s evidence before editing.
+
+Authored navigation examples:
+- Watch > [Menu] Main menu > [Jog] Jog increment > [10 mm] Manual movement > [Fine · 0.01 mm] Positioning
+
+## Dated implementation history
+
+Git touched this exact path at these revisions (oldest first). Diff counts identify the scope of the edit; commit titles may cover other screens as well.
+- 2026-11-26 · `e0ef0c82` · Share parameterized screens across interface sets and demos (+996/−0).
+- 2026-12-09 · `58922997` · Screens: shared machine screens, parameterized pages and design pass (+2823/−408).
+- 2026-12-10 · `0aad6cf1` · Example interfaces: drop redundant content and share identical screens (+7/−3400).
+- 2026-12-15 · `43abadb7` · Example interface sets, shared screens, demos: adaptive layout and button sizing updates (+1/−0).
+- 2026-12-20 · `65ad886e` · Revise operator screens, file selection and printer demo workflows across display sizes (+1/−1).
+
+## Session-sourced decisions and observations
+
+No exact path-matched surfaced session statement was recovered for this file in this pass; do not turn a generic project instruction into an invented historical decision.
+
+## Relevant design requirements (current policy, not proof of application)
+
+- **Authoring from a real operator task:** Follow alias arguments and preserve stack/Back; the actual layout is in the resolved body. See [screen-design-rules.md](../../../docs/screen-design-rules.md).
+- **Keep machine state and command outcomes visible:** Preserve reported readiness, target identity, delivery, confirmation and existing host guards; do not treat a request or fixture result as machine success. See [screen-design-rules.md](../../../docs/screen-design-rules.md).
+- **Recover controller connections at the system level:** Keep system recovery distinct from task screens and preserve valid state on return. See [screen-design-rules.md](../../../docs/screen-design-rules.md).
+- **Lists scroll continuously:** Maintain one continuous scroll/focus path and ensure Back/Apply remain available. See [screen-design-rules.md](../../../docs/screen-design-rules.md).
+- **Fit the task to the panel:** Compare exact same route, parameters, fixture and controls at all applicable sizes; test boundary geometry and actual interactions. See [screen-design-rules.md](../../../docs/screen-design-rules.md).
+- Screen content policy, direct YAML editing, multi-size before/after review and per-screen maintenance: [CLAUDE.md](../../../CLAUDE.md).
+- Shared screen path and navigation contract: [shared-screen-libraries.md](../../../docs/shared-screen-libraries.md).
+
+## Historical proposals and review evidence
+
+
+### Historical comparison or proposal — component-set-gaps-report.html
+Source: [component-set-gaps-report.html](../../../docs/component-set-gaps-report.html). Historic evidence; reconcile actual current revision before acting.
+
+3.49-inch bar, landscape smoothie-glcd/motion-step-menu.yaml 5 34.1 x 4.0
+
+### Historical comparison or proposal — component-set-gaps-report.html
+Source: [component-set-gaps-report.html](../../../docs/component-set-gaps-report.html). Historic evidence; reconcile actual current revision before acting.
+
+2.41-inch smoothie-glcd/motion-step-menu.yaml 7 23.6 x 3.3
+
+### Historical comparison or proposal — component-set-gaps-report.html
+Source: [component-set-gaps-report.html](../../../docs/component-set-gaps-report.html). Historic evidence; reconcile actual current revision before acting.
+
+1.85-inch round smoothie-glcd/motion-step-menu.yaml 7 16.0 x 4.8
+
+### Historical comparison or proposal — component-set-gaps-report.html
+Source: [component-set-gaps-report.html](../../../docs/component-set-gaps-report.html). Historic evidence; reconcile actual current revision before acting.
+
+3.49-inch bar, portrait smoothie-glcd/motion-step-menu.yaml 2 10.7 x 3.7
+
+### Existing Markdown review (recorded at earlier revision) — motion-step-menu.md
+Source: [motion-step-menu.md](../../../docs/research/screen-reviews/smoothie-glcd/motion-step-menu.md). Historic evidence; reconcile actual current revision before acting.
+
+# Fine motion default Historical round browser first frame at 360×360 with the synthetic profile (JPEG `3fe314c875c0e1427e77f3a53ef6229f3a3e22656dfb02691f53eff082ba39a7`). The JPEG exactly matches the [Marlin review](../marlin/motion-step-menu.md). The four axes and fine increment explanation fit. Back and Stop remain visible. No action was invoked. Current runtime, other geometries and interaction remain open. ## Browser initial 1280×720 desktop The Fine positioning guidance and four axis destinations fit in a two-column layout above the fixed footer. No machine action was invoked. [Capture context](../inventory/six-families-browser.md). JPEG SHA-256 `ef822cdb4d1583e8010cef5448027bfca7605f3cc437645c37f1ecf6643ec927`. ## Historical compact browser overview 256×144 engine viewport, 384×216 retained preview, synthetic fixture. The fine-step explanation and X and Y labels are visible. Other axes continue below the cue. No control was activated. JPEG SHA-256 `345d2e1719464230722ad2eb1fde8fb1ef78609a31cf4a953e4be7282ae1b068`.
+
+Related proposals on resolved shared body: [motion-step-menu.md](../../shared-screens/machine-v1/motion/motion-step-menu.md). Caller-specific proposals remain here; do not apply globally without checking other callers.
+
+## Verification and pending decisions
+
+- No new runtime/visual or hardware verification was performed by this reconstruction. Existing dated results above are only valid for their exact fixture, source and geometry.
+- Before editing: reproduce applicable outstanding findings on current source, decide which proposals are accepted/rejected/superseded, retain the decision and link matched before/after at multiple sizes. Preserve actions, bindings, guards, focus and Back behavior.
+- Record the next change with date, rationale, affected variants/callers, source revision, evidence and disposition here; leave superseded decisions in the history.

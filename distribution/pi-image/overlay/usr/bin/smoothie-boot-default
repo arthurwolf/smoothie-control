@@ -1,13 +1,104 @@
-#!/bin/sh
-# Usage: smoothie-boot-default smoothie-control|desktop   (persistent, stored on the writable data partition)
-case "${1:-}" in
-    smoothie-control) ;;
-    desktop)
-        if [ ! -x /usr/bin/labwc ]; then
-            printf 'Desktop unavailable: this image does not contain labwc.\n' >&2
-            exit 69
-        fi
-        ;;
-    *) printf 'usage: %s smoothie-control|desktop\n' "$0" >&2; exit 2 ;;
-esac
-printf '%s\n' "$1" | sudo -n /usr/bin/tee /data/boot-default >/dev/null
+#!/usr/bin/python3 -I
+"""Read or atomically change the Raspberry Pi's next startup mode."""
+import fcntl
+import json
+import os
+from pathlib import Path
+import stat
+import sys
+import uuid
+
+DATA = Path("/data")
+DESKTOP = "/usr/bin/labwc"
+COMMAND = "/usr/bin/smoothie-boot-default"
+MODES = ("smoothie-control", "desktop")
+
+
+def read_mode(directory):
+    fd = os.open("boot-default", os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW, dir_fd=directory)
+    try:
+        info = os.fstat(fd)
+        if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_size > 32
+                or info.st_uid != 0 or info.st_mode & 0o022):
+            raise ValueError("Invalid startup file")
+        data = os.read(fd, 33)
+        for mode in MODES:
+            if data == (mode + "\n").encode():
+                return mode
+        raise ValueError("Invalid startup mode")
+    finally:
+        os.close(fd)
+
+
+def store_mode(directory, mode):
+    if mode not in MODES:
+        raise ValueError("Invalid startup choice")
+    temporary = ".boot-" + uuid.uuid4().hex
+    fd = os.open(temporary, os.O_CREAT | os.O_WRONLY | os.O_EXCL, 0o644, dir_fd=directory)
+    published = False
+    try:
+        with os.fdopen(fd, "wb") as stream:
+            os.fchmod(stream.fileno(), 0o644)
+            stream.write((mode + "\n").encode())
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, "boot-default", src_dir_fd=directory, dst_dir_fd=directory)
+        published = True
+        os.fsync(directory)
+        if read_mode(directory) != mode:
+            raise ValueError("Startup choice could not be verified")
+    finally:
+        if not published:
+            os.unlink(temporary, dir_fd=directory)
+
+
+def startup(choice):
+    desktop = os.access(DESKTOP, os.X_OK)
+    if choice == "desktop" and not desktop:
+        raise ValueError("This image has no desktop")
+    if not DATA.is_mount():
+        raise ValueError("Data partition missing")
+    fd = os.open(DATA, os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+    try:
+        info = os.fstat(fd)
+        if info.st_uid != 0 or info.st_mode & 0o022:
+            raise ValueError("Invalid data directory permissions")
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        current = read_mode(fd)
+        if choice != "--status":
+            store_mode(fd, choice)
+            current = choice
+        return {"mode": current, "desktop": desktop}
+    finally:
+        os.close(fd)
+
+
+def boot_mode():
+    """Use the same validation for service selection and panel readback."""
+    try:
+        state = startup("--status")
+    except (OSError, ValueError):
+        return "smoothie-control"
+    return state["mode"] if state["desktop"] else "smoothie-control"
+
+
+def main():
+    if sys.argv[1:] == ["--boot-mode"]:
+        print(boot_mode())
+        return 0
+    if len(sys.argv) != 2 or sys.argv[1] not in (*MODES, "--status"):
+        print("usage: smoothie-boot-default smoothie-control|desktop|--status", file=sys.stderr)
+        return 64
+    choice = sys.argv[1]
+    if choice in MODES and os.geteuid() != 0:
+        os.execv("/usr/bin/sudo", ["sudo", "-n", COMMAND, choice])
+    try:
+        print(json.dumps(startup(choice)))
+        return 0
+    except (OSError, ValueError) as error:
+        print(f"Check the Pi startup setting: {error}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

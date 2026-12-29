@@ -1,0 +1,1180 @@
+[
+  {
+    "id": "lathe-profile-no-probe",
+    "family": "lathe",
+    "preset": "panel-portrait",
+    "title": "Inspect detected lathe and spindle, no configured probe",
+    "fixture": "read-only-setup-capability-discovery",
+    "profile": {
+      "mode": "idle",
+      "status": "Idle",
+      "modal": "G54",
+      "axes": [
+        "X",
+        "Z"
+      ],
+      "probe": false,
+      "spindle": null
+    },
+    "route": [],
+    "actions": [
+      {
+        "kind": "nav",
+        "path": "settings.yaml",
+        "label": "Settings",
+        "edge": {
+          "from": "home.yaml",
+          "to": "settings.yaml",
+          "action": "settings.yaml",
+          "node_ids": [
+            "n38"
+          ],
+          "source": "examples/interface-sets/lathe/home.yaml",
+          "source_sha256": "4cad06111002e85e6e672bfb0462d75476b0db9a956c8958f6eee1f5dddc1fbe",
+          "target_source": "examples/interface-sets/lathe/settings.yaml",
+          "target_sha256": "7437c248c98009a20c4d31d2f714b9b419ff11723156fcab113fae5bf58df082",
+          "param": null,
+          "label": "Settings"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/connection/discovery.yaml",
+        "label": "Detect machine",
+        "edge": {
+          "from": "settings.yaml",
+          "to": "shared/machine-v1/connection/discovery.yaml",
+          "action": "shared/machine-v1/connection/discovery.yaml",
+          "node_ids": [
+            "n18"
+          ],
+          "source": "examples/interface-sets/lathe/settings.yaml",
+          "source_sha256": "7437c248c98009a20c4d31d2f714b9b419ff11723156fcab113fae5bf58df082",
+          "target_source": "examples/shared-screens/machine-v1/connection/discovery.yaml",
+          "target_sha256": "25cdd38d411f64c3a98cc584269e80958a496a67b678a38d31254777f90106f9",
+          "param": null,
+          "label": "Detect machine"
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "Detected hardware",
+          "Configuration read",
+          "Lathe detected",
+          "Spindle detected"
+        ],
+        "absent": [
+          "Probe detected"
+        ],
+        "profile_flags": {
+          "lathe": true,
+          "spindle": true,
+          "probe": false
+        },
+        "path": "shared/machine-v1/connection/discovery.yaml",
+        "source": "examples/shared-screens/machine-v1/connection/discovery.yaml",
+        "source_sha256": "25cdd38d411f64c3a98cc584269e80958a496a67b678a38d31254777f90106f9"
+      }
+    ],
+    "returns": [
+      {
+        "from": "shared/machine-v1/connection/discovery.yaml",
+        "to": "settings.yaml",
+        "action": "back",
+        "node_ids": [
+          "n23"
+        ],
+        "source": "examples/shared-screens/machine-v1/connection/discovery.yaml",
+        "source_sha256": "25cdd38d411f64c3a98cc584269e80958a496a67b678a38d31254777f90106f9",
+        "target_source": "examples/interface-sets/lathe/settings.yaml",
+        "target_sha256": "7437c248c98009a20c4d31d2f714b9b419ff11723156fcab113fae5bf58df082",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "settings.yaml",
+        "to": "home.yaml",
+        "action": "back",
+        "node_ids": [
+          "n25"
+        ],
+        "source": "examples/interface-sets/lathe/settings.yaml",
+        "source_sha256": "7437c248c98009a20c4d31d2f714b9b419ff11723156fcab113fae5bf58df082",
+        "target_source": "examples/interface-sets/lathe/home.yaml",
+        "target_sha256": "4cad06111002e85e6e672bfb0462d75476b0db9a956c8958f6eee1f5dddc1fbe",
+        "param": null,
+        "label": "Back"
+      }
+    ]
+  },
+  {
+    "id": "plotter-profile-no-spindle",
+    "family": "plotter",
+    "preset": "esp-square",
+    "title": "Inspect detected plotter and lack of spindle or probe",
+    "fixture": "read-only-setup-capability-discovery",
+    "profile": {
+      "mode": "idle",
+      "status": "Idle",
+      "modal": "G54",
+      "axes": [
+        "X",
+        "Y"
+      ],
+      "probe": false,
+      "spindle": null
+    },
+    "route": [],
+    "actions": [
+      {
+        "kind": "nav",
+        "path": "settings.yaml",
+        "label": "Settings",
+        "edge": {
+          "from": "home.yaml",
+          "to": "settings.yaml",
+          "action": "settings.yaml",
+          "node_ids": [
+            "n38"
+          ],
+          "source": "examples/interface-sets/plotter/home.yaml",
+          "source_sha256": "7b17ae84e01af36eaf26f7ce9d4424e48e63d3d929cd7b294bad2fd289ff7e4a",
+          "target_source": "examples/interface-sets/plotter/settings.yaml",
+          "target_sha256": "f71e6f94675349cbd2c664cdb5bb5a887058a519516b3ab1f97ec4f1983737e7",
+          "param": null,
+          "label": "Settings"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/connection/discovery.yaml",
+        "label": "Detect machine",
+        "edge": {
+          "from": "settings.yaml",
+          "to": "shared/machine-v1/connection/discovery.yaml",
+          "action": "shared/machine-v1/connection/discovery.yaml",
+          "node_ids": [
+            "n18"
+          ],
+          "source": "examples/interface-sets/plotter/settings.yaml",
+          "source_sha256": "f71e6f94675349cbd2c664cdb5bb5a887058a519516b3ab1f97ec4f1983737e7",
+          "target_source": "examples/shared-screens/machine-v1/connection/discovery.yaml",
+          "target_sha256": "25cdd38d411f64c3a98cc584269e80958a496a67b678a38d31254777f90106f9",
+          "param": null,
+          "label": "Detect machine"
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "Detected hardware",
+          "Configuration read",
+          "Plotter detected"
+        ],
+        "absent": [
+          "Spindle detected",
+          "Probe detected"
+        ],
+        "profile_flags": {
+          "plotter": true,
+          "spindle": false,
+          "probe": false
+        },
+        "path": "shared/machine-v1/connection/discovery.yaml",
+        "source": "examples/shared-screens/machine-v1/connection/discovery.yaml",
+        "source_sha256": "25cdd38d411f64c3a98cc584269e80958a496a67b678a38d31254777f90106f9"
+      }
+    ],
+    "returns": [
+      {
+        "from": "shared/machine-v1/connection/discovery.yaml",
+        "to": "settings.yaml",
+        "action": "back",
+        "node_ids": [
+          "n23"
+        ],
+        "source": "examples/shared-screens/machine-v1/connection/discovery.yaml",
+        "source_sha256": "25cdd38d411f64c3a98cc584269e80958a496a67b678a38d31254777f90106f9",
+        "target_source": "examples/interface-sets/plotter/settings.yaml",
+        "target_sha256": "f71e6f94675349cbd2c664cdb5bb5a887058a519516b3ab1f97ec4f1983737e7",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "settings.yaml",
+        "to": "home.yaml",
+        "action": "back",
+        "node_ids": [
+          "n25"
+        ],
+        "source": "examples/interface-sets/plotter/settings.yaml",
+        "source_sha256": "f71e6f94675349cbd2c664cdb5bb5a887058a519516b3ab1f97ec4f1983737e7",
+        "target_source": "examples/interface-sets/plotter/home.yaml",
+        "target_sha256": "7b17ae84e01af36eaf26f7ce9d4424e48e63d3d929cd7b294bad2fd289ff7e4a",
+        "param": null,
+        "label": "Back"
+      }
+    ]
+  },
+  {
+    "id": "laser-profile-identity",
+    "family": "laser",
+    "preset": "wide",
+    "title": "Inspect detected laser profile without implying a verified power mapping",
+    "fixture": "read-only-setup-capability-discovery",
+    "profile": {
+      "mode": "idle",
+      "status": "Idle",
+      "modal": "G54",
+      "axes": [
+        "X",
+        "Y",
+        "Z"
+      ],
+      "probe": false,
+      "spindle": null
+    },
+    "route": [],
+    "actions": [
+      {
+        "kind": "nav",
+        "path": "settings.yaml",
+        "label": "Settings",
+        "edge": {
+          "from": "home.yaml",
+          "to": "settings.yaml",
+          "action": "settings.yaml",
+          "node_ids": [
+            "n41"
+          ],
+          "source": "examples/interface-sets/laser/home.yaml",
+          "source_sha256": "c24d302a018a353c000349cb991f2295fa1463530516cfef4a0f50b89a8c2312",
+          "target_source": "examples/interface-sets/laser/settings.yaml",
+          "target_sha256": "3382c5332bff4141bc7346a7be28cfa1ce168aad14561c35bf52d7c1a865babb",
+          "param": null,
+          "label": "Settings"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/connection/discovery.yaml",
+        "label": "Detect machine",
+        "edge": {
+          "from": "settings.yaml",
+          "to": "shared/machine-v1/connection/discovery.yaml",
+          "action": "shared/machine-v1/connection/discovery.yaml",
+          "node_ids": [
+            "n18"
+          ],
+          "source": "examples/interface-sets/laser/settings.yaml",
+          "source_sha256": "3382c5332bff4141bc7346a7be28cfa1ce168aad14561c35bf52d7c1a865babb",
+          "target_source": "examples/shared-screens/machine-v1/connection/discovery.yaml",
+          "target_sha256": "25cdd38d411f64c3a98cc584269e80958a496a67b678a38d31254777f90106f9",
+          "param": null,
+          "label": "Detect machine"
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "Detected hardware",
+          "Configuration read",
+          "Laser detected"
+        ],
+        "profile_flags": {
+          "laser": true,
+          "spindle": false
+        },
+        "path": "shared/machine-v1/connection/discovery.yaml",
+        "source": "examples/shared-screens/machine-v1/connection/discovery.yaml",
+        "source_sha256": "25cdd38d411f64c3a98cc584269e80958a496a67b678a38d31254777f90106f9"
+      }
+    ],
+    "returns": [
+      {
+        "from": "shared/machine-v1/connection/discovery.yaml",
+        "to": "settings.yaml",
+        "action": "back",
+        "node_ids": [
+          "n23"
+        ],
+        "source": "examples/shared-screens/machine-v1/connection/discovery.yaml",
+        "source_sha256": "25cdd38d411f64c3a98cc584269e80958a496a67b678a38d31254777f90106f9",
+        "target_source": "examples/interface-sets/laser/settings.yaml",
+        "target_sha256": "3382c5332bff4141bc7346a7be28cfa1ce168aad14561c35bf52d7c1a865babb",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "settings.yaml",
+        "to": "home.yaml",
+        "action": "back",
+        "node_ids": [
+          "n25"
+        ],
+        "source": "examples/interface-sets/laser/settings.yaml",
+        "source_sha256": "3382c5332bff4141bc7346a7be28cfa1ce168aad14561c35bf52d7c1a865babb",
+        "target_source": "examples/interface-sets/laser/home.yaml",
+        "target_sha256": "c24d302a018a353c000349cb991f2295fa1463530516cfef4a0f50b89a8c2312",
+        "param": null,
+        "label": "Back"
+      }
+    ]
+  },
+  {
+    "id": "plotter-pen-unknown-origin-retry",
+    "family": "plotter",
+    "preset": "panel-portrait",
+    "title": "Inspect pen assignment, lift and ambiguous origin without actuating",
+    "fixture": "read-only-setup-capability-discovery",
+    "profile": {
+      "mode": "idle",
+      "status": "Idle",
+      "modal": "G54 G55",
+      "axes": [
+        "X",
+        "Y"
+      ],
+      "probe": false,
+      "spindle": null
+    },
+    "route": [],
+    "actions": [
+      {
+        "kind": "nav",
+        "path": "drawing-preflight.yaml",
+        "label": "Prepare",
+        "edge": {
+          "from": "home.yaml",
+          "to": "drawing-preflight.yaml",
+          "action": "drawing-preflight.yaml",
+          "node_ids": [
+            "n14"
+          ],
+          "source": "examples/interface-sets/plotter/home.yaml",
+          "source_sha256": "7b17ae84e01af36eaf26f7ce9d4424e48e63d3d929cd7b294bad2fd289ff7e4a",
+          "target_source": "examples/interface-sets/plotter/drawing-preflight.yaml",
+          "target_sha256": "94ad57eb8a08e2ae442129308ef79267ef0b68c716b971c246353a8d1a7ec0bb",
+          "param": null,
+          "label": "Prepare"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "pen.yaml",
+        "label": "Pen",
+        "edge": {
+          "from": "drawing-preflight.yaml",
+          "to": "pen.yaml",
+          "action": "pen.yaml",
+          "node_ids": [
+            "n7"
+          ],
+          "source": "examples/interface-sets/plotter/drawing-preflight.yaml",
+          "source_sha256": "94ad57eb8a08e2ae442129308ef79267ef0b68c716b971c246353a8d1a7ec0bb",
+          "target_source": "examples/interface-sets/plotter/pen.yaml",
+          "target_sha256": "075a70ff330fbaf15030eb84794af56e9aaf8bb9d7523bef02f025ebd8bc1b4b",
+          "param": null,
+          "label": "Pen"
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "Pen assignments not reported",
+          "Pen lift not configured",
+          "Work system unavailable"
+        ],
+        "modal": null,
+        "path": "pen.yaml",
+        "source": "examples/interface-sets/plotter/pen.yaml",
+        "source_sha256": "075a70ff330fbaf15030eb84794af56e9aaf8bb9d7523bef02f025ebd8bc1b4b"
+      }
+    ],
+    "returns": [
+      {
+        "from": "pen.yaml",
+        "to": "drawing-preflight.yaml",
+        "action": "back",
+        "node_ids": [
+          "n16"
+        ],
+        "source": "examples/interface-sets/plotter/pen.yaml",
+        "source_sha256": "075a70ff330fbaf15030eb84794af56e9aaf8bb9d7523bef02f025ebd8bc1b4b",
+        "target_source": "examples/interface-sets/plotter/drawing-preflight.yaml",
+        "target_sha256": "94ad57eb8a08e2ae442129308ef79267ef0b68c716b971c246353a8d1a7ec0bb",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "drawing-preflight.yaml",
+        "to": "home.yaml",
+        "action": "back",
+        "node_ids": [
+          "n12"
+        ],
+        "source": "examples/interface-sets/plotter/drawing-preflight.yaml",
+        "source_sha256": "94ad57eb8a08e2ae442129308ef79267ef0b68c716b971c246353a8d1a7ec0bb",
+        "target_source": "examples/interface-sets/plotter/home.yaml",
+        "target_sha256": "7b17ae84e01af36eaf26f7ce9d4424e48e63d3d929cd7b294bad2fd289ff7e4a",
+        "param": null,
+        "label": "Back"
+      }
+    ]
+  },
+  {
+    "id": "laser-enclosure-unknown",
+    "family": "laser",
+    "preset": "esp-square",
+    "title": "Inspect door observation unavailable, without any test fire",
+    "fixture": "read-only-setup-capability-discovery",
+    "profile": {
+      "mode": "idle",
+      "status": "Idle",
+      "modal": "G54",
+      "axes": [
+        "X",
+        "Y",
+        "Z"
+      ],
+      "probe": false,
+      "spindle": null
+    },
+    "route": [],
+    "actions": [
+      {
+        "kind": "nav",
+        "path": "laser-preflight.yaml",
+        "label": "Prepare",
+        "edge": {
+          "from": "home.yaml",
+          "to": "laser-preflight.yaml",
+          "action": "laser-preflight.yaml",
+          "node_ids": [
+            "n14"
+          ],
+          "source": "examples/interface-sets/laser/home.yaml",
+          "source_sha256": "c24d302a018a353c000349cb991f2295fa1463530516cfef4a0f50b89a8c2312",
+          "target_source": "examples/interface-sets/laser/laser-preflight.yaml",
+          "target_sha256": "802daaab3219e8b9efb25b533907fb03a5d595187c0f242bc14a9ed398d3a7f9",
+          "param": null,
+          "label": "Prepare"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "laser-material.yaml",
+        "label": "Enclosure status",
+        "edge": {
+          "from": "laser-preflight.yaml",
+          "to": "laser-material.yaml",
+          "action": "laser-material.yaml",
+          "node_ids": [
+            "n6"
+          ],
+          "source": "examples/interface-sets/laser/laser-preflight.yaml",
+          "source_sha256": "802daaab3219e8b9efb25b533907fb03a5d595187c0f242bc14a9ed398d3a7f9",
+          "target_source": "examples/interface-sets/laser/laser-material.yaml",
+          "target_sha256": "d3d54dd7abf15ad1f3216e749271628809ae7b04d3eca7447fd62818b9ddb9e2",
+          "param": null,
+          "label": "Enclosure status"
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "Door observation",
+          "No reading",
+          "Test fire unavailable"
+        ],
+        "path": "laser-material.yaml",
+        "source": "examples/interface-sets/laser/laser-material.yaml",
+        "source_sha256": "d3d54dd7abf15ad1f3216e749271628809ae7b04d3eca7447fd62818b9ddb9e2"
+      }
+    ],
+    "returns": [
+      {
+        "from": "laser-material.yaml",
+        "to": "laser-preflight.yaml",
+        "action": "back",
+        "node_ids": [
+          "n15"
+        ],
+        "source": "examples/interface-sets/laser/laser-material.yaml",
+        "source_sha256": "d3d54dd7abf15ad1f3216e749271628809ae7b04d3eca7447fd62818b9ddb9e2",
+        "target_source": "examples/interface-sets/laser/laser-preflight.yaml",
+        "target_sha256": "802daaab3219e8b9efb25b533907fb03a5d595187c0f242bc14a9ed398d3a7f9",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "laser-preflight.yaml",
+        "to": "home.yaml",
+        "action": "back",
+        "node_ids": [
+          "n11"
+        ],
+        "source": "examples/interface-sets/laser/laser-preflight.yaml",
+        "source_sha256": "802daaab3219e8b9efb25b533907fb03a5d595187c0f242bc14a9ed398d3a7f9",
+        "target_source": "examples/interface-sets/laser/home.yaml",
+        "target_sha256": "c24d302a018a353c000349cb991f2295fa1463530516cfef4a0f50b89a8c2312",
+        "param": null,
+        "label": "Back"
+      }
+    ]
+  },
+  {
+    "id": "laser-focus-unavailable",
+    "family": "laser",
+    "preset": "panel-portrait",
+    "title": "Inspect focus setup limits without changing the machine state",
+    "fixture": "read-only-setup-capability-discovery",
+    "profile": {
+      "mode": "idle",
+      "status": "Idle",
+      "modal": "G54",
+      "axes": [
+        "X",
+        "Y",
+        "Z"
+      ],
+      "probe": false,
+      "spindle": null
+    },
+    "route": [],
+    "actions": [
+      {
+        "kind": "nav",
+        "path": "laser-preflight.yaml",
+        "label": "Prepare",
+        "edge": {
+          "from": "home.yaml",
+          "to": "laser-preflight.yaml",
+          "action": "laser-preflight.yaml",
+          "node_ids": [
+            "n14"
+          ],
+          "source": "examples/interface-sets/laser/home.yaml",
+          "source_sha256": "c24d302a018a353c000349cb991f2295fa1463530516cfef4a0f50b89a8c2312",
+          "target_source": "examples/interface-sets/laser/laser-preflight.yaml",
+          "target_sha256": "802daaab3219e8b9efb25b533907fb03a5d595187c0f242bc14a9ed398d3a7f9",
+          "param": null,
+          "label": "Prepare"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "laser-focus.yaml",
+        "label": "Focus",
+        "edge": {
+          "from": "laser-preflight.yaml",
+          "to": "laser-focus.yaml",
+          "action": "laser-focus.yaml",
+          "node_ids": [
+            "n7"
+          ],
+          "source": "examples/interface-sets/laser/laser-preflight.yaml",
+          "source_sha256": "802daaab3219e8b9efb25b533907fb03a5d595187c0f242bc14a9ed398d3a7f9",
+          "target_source": "examples/interface-sets/laser/laser-focus.yaml",
+          "target_sha256": "e0967eb222a38469046608c4d7d52b050dd787b87e90fe3026833713b54b4c6b",
+          "param": null,
+          "label": "Focus"
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "Autofocus and framing unavailable"
+        ],
+        "path": "laser-focus.yaml",
+        "source": "examples/interface-sets/laser/laser-focus.yaml",
+        "source_sha256": "e0967eb222a38469046608c4d7d52b050dd787b87e90fe3026833713b54b4c6b"
+      }
+    ],
+    "returns": [
+      {
+        "from": "laser-focus.yaml",
+        "to": "laser-preflight.yaml",
+        "action": "back",
+        "node_ids": [
+          "n19"
+        ],
+        "source": "examples/interface-sets/laser/laser-focus.yaml",
+        "source_sha256": "e0967eb222a38469046608c4d7d52b050dd787b87e90fe3026833713b54b4c6b",
+        "target_source": "examples/interface-sets/laser/laser-preflight.yaml",
+        "target_sha256": "802daaab3219e8b9efb25b533907fb03a5d595187c0f242bc14a9ed398d3a7f9",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "laser-preflight.yaml",
+        "to": "home.yaml",
+        "action": "back",
+        "node_ids": [
+          "n11"
+        ],
+        "source": "examples/interface-sets/laser/laser-preflight.yaml",
+        "source_sha256": "802daaab3219e8b9efb25b533907fb03a5d595187c0f242bc14a9ed398d3a7f9",
+        "target_source": "examples/interface-sets/laser/home.yaml",
+        "target_sha256": "c24d302a018a353c000349cb991f2295fa1463530516cfef4a0f50b89a8c2312",
+        "param": null,
+        "label": "Back"
+      }
+    ]
+  },
+  {
+    "id": "lathe-turning-spindle-retry",
+    "family": "lathe",
+    "preset": "panel-landscape",
+    "title": "From turning setup inspect spindle with no authorized mapping or output",
+    "fixture": "read-only-setup-capability-discovery",
+    "profile": {
+      "mode": "idle",
+      "status": "Idle",
+      "modal": "G54",
+      "axes": [
+        "X",
+        "Z"
+      ],
+      "probe": false,
+      "spindle": null
+    },
+    "route": [],
+    "actions": [
+      {
+        "kind": "nav",
+        "path": "turning-preflight.yaml",
+        "label": "Prepare",
+        "edge": {
+          "from": "home.yaml",
+          "to": "turning-preflight.yaml",
+          "action": "turning-preflight.yaml",
+          "node_ids": [
+            "n14"
+          ],
+          "source": "examples/interface-sets/lathe/home.yaml",
+          "source_sha256": "4cad06111002e85e6e672bfb0462d75476b0db9a956c8958f6eee1f5dddc1fbe",
+          "target_source": "examples/interface-sets/lathe/turning-preflight.yaml",
+          "target_sha256": "5b954361f08a605ab350bc54b82ac23edbe419bddf2493fe0268203f7d24802d",
+          "param": null,
+          "label": "Prepare"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "turning.yaml",
+        "label": "Turning setup",
+        "edge": {
+          "from": "turning-preflight.yaml",
+          "to": "turning.yaml",
+          "action": "turning.yaml",
+          "node_ids": [
+            "n6"
+          ],
+          "source": "examples/interface-sets/lathe/turning-preflight.yaml",
+          "source_sha256": "5b954361f08a605ab350bc54b82ac23edbe419bddf2493fe0268203f7d24802d",
+          "target_source": "examples/interface-sets/lathe/turning.yaml",
+          "target_sha256": "754b1b63247e38467f623d41624e64f9d1fccc00b5f5aff669303d795168ead9",
+          "param": null,
+          "label": "Turning setup"
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "Turning setup",
+          "X \u00b7 Radial",
+          "Z \u00b7 Longitudinal"
+        ],
+        "path": "turning.yaml",
+        "source": "examples/interface-sets/lathe/turning.yaml",
+        "source_sha256": "754b1b63247e38467f623d41624e64f9d1fccc00b5f5aff669303d795168ead9"
+      },
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/common/spindle.yaml",
+        "label": "Spindle",
+        "edge": {
+          "from": "turning.yaml",
+          "to": "shared/machine-v1/common/spindle.yaml",
+          "action": "shared/machine-v1/common/spindle.yaml",
+          "node_ids": [
+            "n11"
+          ],
+          "source": "examples/interface-sets/lathe/turning.yaml",
+          "source_sha256": "754b1b63247e38467f623d41624e64f9d1fccc00b5f5aff669303d795168ead9",
+          "target_source": "examples/shared-screens/machine-v1/common/spindle.yaml",
+          "target_sha256": "9e8a432a00d3c8e41e70d5f32ec27e8291e6c76618e42f517ff79526b2e6ad82",
+          "param": null,
+          "label": "Spindle"
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "Spindle",
+          "Spindle not configured",
+          "Output control not permitted"
+        ],
+        "path": "shared/machine-v1/common/spindle.yaml",
+        "source": "examples/shared-screens/machine-v1/common/spindle.yaml",
+        "source_sha256": "9e8a432a00d3c8e41e70d5f32ec27e8291e6c76618e42f517ff79526b2e6ad82",
+        "profile_flags": {
+          "lathe": true,
+          "spindle": true
+        }
+      }
+    ],
+    "returns": [
+      {
+        "from": "shared/machine-v1/common/spindle.yaml",
+        "to": "turning.yaml",
+        "action": "back",
+        "node_ids": [
+          "n29"
+        ],
+        "source": "examples/shared-screens/machine-v1/common/spindle.yaml",
+        "source_sha256": "9e8a432a00d3c8e41e70d5f32ec27e8291e6c76618e42f517ff79526b2e6ad82",
+        "target_source": "examples/interface-sets/lathe/turning.yaml",
+        "target_sha256": "754b1b63247e38467f623d41624e64f9d1fccc00b5f5aff669303d795168ead9",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "turning.yaml",
+        "to": "turning-preflight.yaml",
+        "action": "back",
+        "node_ids": [
+          "n14"
+        ],
+        "source": "examples/interface-sets/lathe/turning.yaml",
+        "source_sha256": "754b1b63247e38467f623d41624e64f9d1fccc00b5f5aff669303d795168ead9",
+        "target_source": "examples/interface-sets/lathe/turning-preflight.yaml",
+        "target_sha256": "5b954361f08a605ab350bc54b82ac23edbe419bddf2493fe0268203f7d24802d",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "turning-preflight.yaml",
+        "to": "home.yaml",
+        "action": "back",
+        "node_ids": [
+          "n11"
+        ],
+        "source": "examples/interface-sets/lathe/turning-preflight.yaml",
+        "source_sha256": "5b954361f08a605ab350bc54b82ac23edbe419bddf2493fe0268203f7d24802d",
+        "target_source": "examples/interface-sets/lathe/home.yaml",
+        "target_sha256": "4cad06111002e85e6e672bfb0462d75476b0db9a956c8958f6eee1f5dddc1fbe",
+        "param": null,
+        "label": "Back"
+      }
+    ]
+  },
+  {
+    "id": "cnc-preparation-library",
+    "family": "cnc",
+    "preset": "esp-square",
+    "title": "Navigate global task library into milling preparation, with already detected profile",
+    "fixture": "read-only-setup-capability-discovery",
+    "profile": {
+      "mode": "idle",
+      "status": "Idle",
+      "modal": "G54",
+      "axes": [
+        "X",
+        "Y",
+        "Z"
+      ],
+      "probe": true,
+      "spindle": null
+    },
+    "route": [],
+    "actions": [
+      {
+        "kind": "nav",
+        "path": "settings.yaml",
+        "label": "Settings",
+        "edge": {
+          "from": "home.yaml",
+          "to": "settings.yaml",
+          "action": "settings.yaml",
+          "node_ids": [
+            "n32"
+          ],
+          "source": "examples/interface-sets/cnc/home.yaml",
+          "source_sha256": "23144d0143a8a295fbb718874a282f4086fba226f65c0ea1cbb0e33664461f7b",
+          "target_source": "examples/interface-sets/cnc/settings.yaml",
+          "target_sha256": "7a11e74d1fbb00890624f1fe448a2c67f5b042e3a975f6dcb882121deea9583b",
+          "param": null,
+          "label": "Settings"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "workspace-guide.yaml",
+        "label": "All tasks",
+        "edge": {
+          "from": "settings.yaml",
+          "to": "workspace-guide.yaml",
+          "action": "workspace-guide.yaml",
+          "node_ids": [
+            "n16"
+          ],
+          "source": "examples/interface-sets/cnc/settings.yaml",
+          "source_sha256": "7a11e74d1fbb00890624f1fe448a2c67f5b042e3a975f6dcb882121deea9583b",
+          "target_source": "examples/interface-sets/cnc/workspace-guide.yaml",
+          "target_sha256": "aa92e754a848d448a5af2557f12de11cac86919dc42bb8a47d2f4935b513c2cd",
+          "param": null,
+          "label": "All tasks"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "milling-preflight.yaml",
+        "label": "Preparation library",
+        "edge": {
+          "from": "workspace-guide.yaml",
+          "to": "milling-preflight.yaml",
+          "action": "milling-preflight.yaml",
+          "node_ids": [
+            "n9"
+          ],
+          "source": "examples/interface-sets/cnc/workspace-guide.yaml",
+          "source_sha256": "aa92e754a848d448a5af2557f12de11cac86919dc42bb8a47d2f4935b513c2cd",
+          "target_source": "examples/interface-sets/cnc/milling-preflight.yaml",
+          "target_sha256": "3e381d5b48218e356217bfaf0375cbcf92f034260c0d9d742c48c94a0949e6d9",
+          "param": null,
+          "label": "Preparation library"
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "Milling preparation",
+          "Reference",
+          "Select work system"
+        ],
+        "profile_flags": {
+          "cnc": true,
+          "probe": true
+        },
+        "path": "milling-preflight.yaml",
+        "source": "examples/interface-sets/cnc/milling-preflight.yaml",
+        "source_sha256": "3e381d5b48218e356217bfaf0375cbcf92f034260c0d9d742c48c94a0949e6d9"
+      }
+    ],
+    "returns": [
+      {
+        "from": "milling-preflight.yaml",
+        "to": "workspace-guide.yaml",
+        "action": "back",
+        "node_ids": [
+          "n12"
+        ],
+        "source": "examples/interface-sets/cnc/milling-preflight.yaml",
+        "source_sha256": "3e381d5b48218e356217bfaf0375cbcf92f034260c0d9d742c48c94a0949e6d9",
+        "target_source": "examples/interface-sets/cnc/workspace-guide.yaml",
+        "target_sha256": "aa92e754a848d448a5af2557f12de11cac86919dc42bb8a47d2f4935b513c2cd",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "workspace-guide.yaml",
+        "to": "settings.yaml",
+        "action": "back",
+        "node_ids": [
+          "n15"
+        ],
+        "source": "examples/interface-sets/cnc/workspace-guide.yaml",
+        "source_sha256": "aa92e754a848d448a5af2557f12de11cac86919dc42bb8a47d2f4935b513c2cd",
+        "target_source": "examples/interface-sets/cnc/settings.yaml",
+        "target_sha256": "7a11e74d1fbb00890624f1fe448a2c67f5b042e3a975f6dcb882121deea9583b",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "settings.yaml",
+        "to": "home.yaml",
+        "action": "back",
+        "node_ids": [
+          "n25"
+        ],
+        "source": "examples/interface-sets/cnc/settings.yaml",
+        "source_sha256": "7a11e74d1fbb00890624f1fe448a2c67f5b042e3a975f6dcb882121deea9583b",
+        "target_source": "examples/interface-sets/cnc/home.yaml",
+        "target_sha256": "23144d0143a8a295fbb718874a282f4086fba226f65c0ea1cbb0e33664461f7b",
+        "param": null,
+        "label": "Back"
+      }
+    ]
+  },
+  {
+    "id": "plotter-origin-ambiguous-media",
+    "family": "plotter",
+    "preset": "long-bar-landscape",
+    "title": "Alignment warns on ambiguous drawing frame in very short display",
+    "fixture": "read-only-setup-capability-discovery",
+    "profile": {
+      "mode": "idle",
+      "status": "Idle",
+      "modal": "G54 G55",
+      "axes": [
+        "X",
+        "Y"
+      ],
+      "probe": false,
+      "spindle": null
+    },
+    "route": [],
+    "actions": [
+      {
+        "kind": "nav",
+        "path": "drawing-preflight.yaml",
+        "label": "Prepare",
+        "edge": {
+          "from": "home.yaml",
+          "to": "drawing-preflight.yaml",
+          "action": "drawing-preflight.yaml",
+          "node_ids": [
+            "n8"
+          ],
+          "source": "examples/interface-sets/plotter/home.yaml",
+          "source_sha256": "7b17ae84e01af36eaf26f7ce9d4424e48e63d3d929cd7b294bad2fd289ff7e4a",
+          "target_source": "examples/interface-sets/plotter/drawing-preflight.yaml",
+          "target_sha256": "94ad57eb8a08e2ae442129308ef79267ef0b68c716b971c246353a8d1a7ec0bb",
+          "param": null,
+          "label": "Prepare"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "media-load.yaml",
+        "label": "Media",
+        "edge": {
+          "from": "drawing-preflight.yaml",
+          "to": "media-load.yaml",
+          "action": "media-load.yaml",
+          "node_ids": [
+            "n6"
+          ],
+          "source": "examples/interface-sets/plotter/drawing-preflight.yaml",
+          "source_sha256": "94ad57eb8a08e2ae442129308ef79267ef0b68c716b971c246353a8d1a7ec0bb",
+          "target_source": "examples/interface-sets/plotter/media-load.yaml",
+          "target_sha256": "5d503713f5831d6e50397a1d6e750726e424da41526a20a28608c23c6572747b",
+          "param": null,
+          "label": "Media"
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "Manual alignment",
+          "Work system unavailable",
+          "Registration not configured"
+        ],
+        "modal": null,
+        "path": "media-load.yaml",
+        "source": "examples/interface-sets/plotter/media-load.yaml",
+        "source_sha256": "5d503713f5831d6e50397a1d6e750726e424da41526a20a28608c23c6572747b"
+      }
+    ],
+    "returns": [
+      {
+        "from": "media-load.yaml",
+        "to": "drawing-preflight.yaml",
+        "action": "back",
+        "node_ids": [
+          "n15"
+        ],
+        "source": "examples/interface-sets/plotter/media-load.yaml",
+        "source_sha256": "5d503713f5831d6e50397a1d6e750726e424da41526a20a28608c23c6572747b",
+        "target_source": "examples/interface-sets/plotter/drawing-preflight.yaml",
+        "target_sha256": "94ad57eb8a08e2ae442129308ef79267ef0b68c716b971c246353a8d1a7ec0bb",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "drawing-preflight.yaml",
+        "to": "home.yaml",
+        "action": "back",
+        "node_ids": [
+          "n12"
+        ],
+        "source": "examples/interface-sets/plotter/drawing-preflight.yaml",
+        "source_sha256": "94ad57eb8a08e2ae442129308ef79267ef0b68c716b971c246353a8d1a7ec0bb",
+        "target_source": "examples/interface-sets/plotter/home.yaml",
+        "target_sha256": "7b17ae84e01af36eaf26f7ce9d4424e48e63d3d929cd7b294bad2fd289ff7e4a",
+        "param": null,
+        "label": "Back"
+      }
+    ]
+  },
+  {
+    "id": "lathe-preparation-library",
+    "family": "lathe",
+    "preset": "small-panel",
+    "title": "From task library reach turning preparation and verify its radial/longitudinal task choices",
+    "fixture": "read-only-setup-capability-discovery",
+    "profile": {
+      "mode": "idle",
+      "status": "Idle",
+      "modal": "G54",
+      "axes": [
+        "X",
+        "Z"
+      ],
+      "probe": false,
+      "spindle": null
+    },
+    "route": [],
+    "actions": [
+      {
+        "kind": "nav",
+        "path": "settings.yaml",
+        "label": "Settings",
+        "edge": {
+          "from": "home.yaml",
+          "to": "settings.yaml",
+          "action": "settings.yaml",
+          "node_ids": [
+            "n38"
+          ],
+          "source": "examples/interface-sets/lathe/home.yaml",
+          "source_sha256": "4cad06111002e85e6e672bfb0462d75476b0db9a956c8958f6eee1f5dddc1fbe",
+          "target_source": "examples/interface-sets/lathe/settings.yaml",
+          "target_sha256": "7437c248c98009a20c4d31d2f714b9b419ff11723156fcab113fae5bf58df082",
+          "param": null,
+          "label": "Settings"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "workspace-guide.yaml",
+        "label": "All tasks",
+        "edge": {
+          "from": "settings.yaml",
+          "to": "workspace-guide.yaml",
+          "action": "workspace-guide.yaml",
+          "node_ids": [
+            "n16"
+          ],
+          "source": "examples/interface-sets/lathe/settings.yaml",
+          "source_sha256": "7437c248c98009a20c4d31d2f714b9b419ff11723156fcab113fae5bf58df082",
+          "target_source": "examples/interface-sets/lathe/workspace-guide.yaml",
+          "target_sha256": "fba530a1fdfb8cd05d4acf0145562702742b0052b8a78f9386d165f84518707b",
+          "param": null,
+          "label": "All tasks"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "turning-preflight.yaml",
+        "label": "Preparation library",
+        "edge": {
+          "from": "workspace-guide.yaml",
+          "to": "turning-preflight.yaml",
+          "action": "turning-preflight.yaml",
+          "node_ids": [
+            "n9"
+          ],
+          "source": "examples/interface-sets/lathe/workspace-guide.yaml",
+          "source_sha256": "fba530a1fdfb8cd05d4acf0145562702742b0052b8a78f9386d165f84518707b",
+          "target_source": "examples/interface-sets/lathe/turning-preflight.yaml",
+          "target_sha256": "5b954361f08a605ab350bc54b82ac23edbe419bddf2493fe0268203f7d24802d",
+          "param": null,
+          "label": "Preparation library"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "turning.yaml",
+        "label": "Turning setup",
+        "edge": {
+          "from": "turning-preflight.yaml",
+          "to": "turning.yaml",
+          "action": "turning.yaml",
+          "node_ids": [
+            "n6"
+          ],
+          "source": "examples/interface-sets/lathe/turning-preflight.yaml",
+          "source_sha256": "5b954361f08a605ab350bc54b82ac23edbe419bddf2493fe0268203f7d24802d",
+          "target_source": "examples/interface-sets/lathe/turning.yaml",
+          "target_sha256": "754b1b63247e38467f623d41624e64f9d1fccc00b5f5aff669303d795168ead9",
+          "param": null,
+          "label": "Turning setup"
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "Turning setup",
+          "X \u00b7 Radial",
+          "Z \u00b7 Longitudinal",
+          "Workpiece origin"
+        ],
+        "path": "turning.yaml",
+        "source": "examples/interface-sets/lathe/turning.yaml",
+        "source_sha256": "754b1b63247e38467f623d41624e64f9d1fccc00b5f5aff669303d795168ead9"
+      }
+    ],
+    "returns": [
+      {
+        "from": "turning.yaml",
+        "to": "turning-preflight.yaml",
+        "action": "back",
+        "node_ids": [
+          "n14"
+        ],
+        "source": "examples/interface-sets/lathe/turning.yaml",
+        "source_sha256": "754b1b63247e38467f623d41624e64f9d1fccc00b5f5aff669303d795168ead9",
+        "target_source": "examples/interface-sets/lathe/turning-preflight.yaml",
+        "target_sha256": "5b954361f08a605ab350bc54b82ac23edbe419bddf2493fe0268203f7d24802d",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "turning-preflight.yaml",
+        "to": "workspace-guide.yaml",
+        "action": "back",
+        "node_ids": [
+          "n11"
+        ],
+        "source": "examples/interface-sets/lathe/turning-preflight.yaml",
+        "source_sha256": "5b954361f08a605ab350bc54b82ac23edbe419bddf2493fe0268203f7d24802d",
+        "target_source": "examples/interface-sets/lathe/workspace-guide.yaml",
+        "target_sha256": "fba530a1fdfb8cd05d4acf0145562702742b0052b8a78f9386d165f84518707b",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "workspace-guide.yaml",
+        "to": "settings.yaml",
+        "action": "back",
+        "node_ids": [
+          "n15"
+        ],
+        "source": "examples/interface-sets/lathe/workspace-guide.yaml",
+        "source_sha256": "fba530a1fdfb8cd05d4acf0145562702742b0052b8a78f9386d165f84518707b",
+        "target_source": "examples/interface-sets/lathe/settings.yaml",
+        "target_sha256": "7437c248c98009a20c4d31d2f714b9b419ff11723156fcab113fae5bf58df082",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "settings.yaml",
+        "to": "home.yaml",
+        "action": "back",
+        "node_ids": [
+          "n25"
+        ],
+        "source": "examples/interface-sets/lathe/settings.yaml",
+        "source_sha256": "7437c248c98009a20c4d31d2f714b9b419ff11723156fcab113fae5bf58df082",
+        "target_source": "examples/interface-sets/lathe/home.yaml",
+        "target_sha256": "4cad06111002e85e6e672bfb0462d75476b0db9a956c8958f6eee1f5dddc1fbe",
+        "param": null,
+        "label": "Back"
+      }
+    ]
+  }
+]

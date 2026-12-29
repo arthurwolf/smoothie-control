@@ -1,6 +1,15 @@
 #include <smoothie_control/machine.hpp>
 #include "internal/service.hpp"
 #include "internal/interface_profile.hpp"
+#include "probing.hpp"
+#include "probe_measurement.hpp"
+#include "probe_scan.hpp"
+#include "probe_bore.hpp"
+#include "probe_touch.hpp"
+#include "probe_write.hpp"
+#include "probe_path.hpp"
+#include "probe_run.hpp"
+#include "probe_catalogue.hpp"
 #include <algorithm>
 #include <iostream>
 #include <stdexcept>
@@ -23,7 +32,12 @@ MachineIntent intent(MachineIntent::Kind kind,const std::string& text=""){Machin
 MachineRequest request(U32 id,MachineIntent i){MachineRequest r;r.key={1,id};r.intent=std::move(i);r.origin.service=Origin::Service::platform;r.origin.session_id=1;r.grant_ref={1,"test-only-host-grant"};return r;}
 struct Harness{
  Authority authority;std::unique_ptr<MachineService> service;
- explicit Harness(MachineProfile::Generation generation=MachineProfile::Generation::v2,bool playback_time=false){auto profile=config(authority,generation);if(playback_time)profile.profile.capabilities["query.job_time"]=true;auto result=create_machine_service(profile);check(result.ok,"factory rejected valid config");service=std::move(result.value);}
+ explicit Harness(MachineProfile::Generation generation=MachineProfile::Generation::v2,bool playback_time=false,bool work_offset=false){
+  auto profile=config(authority,generation);
+  if(playback_time)profile.profile.capabilities["query.job_time"]=true;
+  if(work_offset)profile.profile.capabilities["work_offset"]=true;
+  auto result=create_machine_service(profile);check(result.ok,"factory rejected valid config");service=std::move(result.value);
+ }
  template<class E>std::vector<MachineEffect> dispatch(E e,std::uint64_t now=1){MachineEvent event;event.now_ms=now;event.data=std::move(e);auto result=service->dispatch(event);check(result.ok,"dispatch failed");return std::move(result.value);}
  std::vector<MachineEffect> send(U32 id,MachineIntent i,std::uint64_t now=1){return dispatch(MachineRequestEvent{request(id,std::move(i))},now);}
  RequestKey open(){auto effects=send(100,intent(MachineIntent::Kind::connect));for(const auto& effect:effects)if(auto p=std::get_if<OpenTransport>(&effect)){auto key=p->key;dispatch(TransportOpened{key});return key;}throw std::runtime_error("missing open effect");}
@@ -32,6 +46,178 @@ struct Harness{
 std::vector<std::string> writes(const std::vector<MachineEffect>& effects){std::vector<std::string> out;for(const auto& effect:effects){if(auto p=std::get_if<WriteBytes>(&effect))out.emplace_back(p->bytes.begin(),p->bytes.end());if(auto p=std::get_if<WebsocketSend>(&effect))out.emplace_back(p->bytes.begin(),p->bytes.end());}return out;}
 std::vector<MachineRequestCompleted> completions(const std::vector<MachineEffect>& effects){std::vector<MachineRequestCompleted> out;for(const auto& effect:effects)if(auto p=std::get_if<MachineRequestCompleted>(&effect))out.push_back(*p);return out;}
 bool closes(const std::vector<MachineEffect>& effects){for(const auto& effect:effects)if(std::holds_alternative<CloseTransport>(effect))return true;return false;}
+#include "probe_channel.hpp"
+#include "playback_recovery.hpp"
+void broken_tool_hold(){
+ using K=MachineIntent::Kind;
+ probe::Review review;
+ review.routine=probe::Routine::breakage_check;
+ review.before.owner.tool=3;
+ review.before.owner.machine="mill";
+ review.tool_reference=42;
+ review.dimensions.loss_limit=1;
+ review.dimensions.first_tool=3;
+ ProbeToolHold hold;
+ auto measure=[&](double length){
+  auto result=probe::solve(review.routine,review.dimensions,{{{0,0,length},{0,0,-1},3,42}});
+  check(result.ok,"Breakage measurement failed");
+  return result.value;
+ };
+ hold.completed(review,measure(40.5));
+ check(hold.active()&&hold.accepts(review),"Excessive tool loss must require recheck");
+ for(auto kind:{K::job_start,K::job_resume,K::console_command,K::move_absolute_xy,K::probe_search})
+  check(hold.blocks(intent(kind)),"Tool hold bypassed");
+ for(auto kind:{K::job_cancel,K::stop,K::query,K::set_output,K::unlock,K::probe_cycle})
+  check(!hold.blocks(intent(kind)),"Recovery blocked");
+ auto output=intent(K::set_output);output.value=1;
+ check(hold.blocks(output),"Tool hold allowed output on");
+ auto valid=measure(42);
+ for(unsigned change=0;change<6;++change){
+  auto changed=review;
+  switch(change){
+   case 0:changed.before.owner.tool=4;break;
+   case 1:changed.dimensions.loss_limit=2;break;
+   case 2:changed.tool_reference=40;break;
+   case 3:changed.routine=probe::Routine::tool_wear;break;
+   case 4:changed.dimensions.datum[2]=1;break;
+   case 5:changed.before.owner.machine="other";break;
+  }
+  hold.completed(changed,valid);
+  check(hold.active()&&!hold.accepts(changed),"Unrelated check released tool hold");
+ }
+ hold.completed(review,measure(44));
+ check(hold.active(),"Oversize replacement released tool hold");
+ valid.outside_limit=true;
+ hold.completed(review,valid);
+ check(hold.active(),"Failed tolerance released tool hold");
+ review.dimensions.loss_limit=.5;
+ hold.completed(review,measure(41.5));
+ check(!hold.active()&&!hold.blocks(intent(K::job_start)),"Valid replacement did not release hold");
+}
+void halted_probe_polling(){
+ Harness h;
+ auto cfg=config(h.authority);
+ cfg.telemetry_policy.poll_interval_ms=10;
+ cfg.telemetry_policy.stale_after_ms=5000;
+ auto service=create_machine_service(cfg);
+ check(service.ok,"Alarm polling service");
+ h.service=std::move(service.value);
+ const auto channel=h.open();
+ h.data(channel,"ALARM: Probe fail\n",2);
+ for(unsigned slot=0;slot<14;slot++){
+  const auto now=20+slot*20;
+  auto effects=h.dispatch(Tick{},now);
+  const auto expected=std::vector<std::string>{"$G\n","M114\n","M105\n","M119\n","G28.6\n","M27\n"};
+  const auto command=expected[slot<8?slot%4:slot-8];
+  if(command=="M114\n"){
+   check(writes(effects)==std::vector<std::string>{"$G\n"},"Position units query missing");
+   effects=h.data(channel,"[GC:G21]\nok\n",now);
+  }
+  check(writes(effects)==std::vector<std::string>{command},"Unexpected poll during alarm or recovery");
+  if(command=="$G\n"){
+   effects=h.data(channel,"[GC:G21]\nok\n",now);
+   check(writes(effects)==std::vector<std::string>{"get status\n"},"Alarm status query missing");
+   h.data(channel,std::string(slot<8?"Alarm":"Idle")+"|MPos:1,0,0|WPos:1,0,0\nok\n",now);
+  }else h.data(channel,"ok\n",now);
+ }
+}
+void probe_input_replies(){
+ for(const auto generation:{MachineProfile::Generation::v1,MachineProfile::Generation::v2}){
+  Harness h(generation);
+  const auto channel=h.open();
+  const std::string prefix=generation==MachineProfile::Generation::v2?"(Probe)PB10!^:":"Probe: ";
+  const auto query=[&](U32 id){
+   auto effects=h.send(id,intent(MachineIntent::Kind::query,"endstops"),id);
+   check(writes(effects)==std::vector<std::string>{"M119\n"},"probe query missing");
+  };
+  const auto report=[&](const std::string& line,U32 at,std::optional<std::string> expected){
+   const auto effects=h.data(channel,line,at);
+   for(const auto& effect:effects)if(const auto* change=std::get_if<SnapshotChanged>(&effect)){
+    check(change->snapshot.probe==expected,"unconfirmed or ambiguous probe reading");
+    return;
+   }
+   check(false,"probe snapshot missing");
+  };
+  query(2);
+  report(prefix+"1\n",3,{});
+  report("ok\n",4,"triggered");
+  query(5);
+  report(prefix+"0\n",6,{});
+  report("error: rejected\nok\n",7,{});
+  query(8);
+  report(prefix+"1\n"+prefix+"0\nok\n",9,{});
+  query(10);
+  report("ok "+prefix+"0\n",11,"open");
+  query(12);
+  report(prefix+"0X\nok\n",13,{});
+  query(14);
+  report(prefix+"1\n",15,{});
+  report("ok\n",115,"unknown");
+ }
+}
+void homing_replies(){
+ for(const auto generation:{MachineProfile::Generation::v1,MachineProfile::Generation::v2}){
+  Harness h(generation);
+  auto channel=h.open();
+  const auto query=[&](U32 id){
+   auto effects=h.send(id,intent(MachineIntent::Kind::query,"homing"),id);
+   check(writes(effects)==std::vector<std::string>{"G28.6\n"},"homing query missing");
+  };
+  const auto state=[&](const std::string& line,U32 at,const char* x,const char* a){
+   const auto effects=h.data(channel,line,at);
+   for(const auto& effect:effects)if(const auto* change=std::get_if<SnapshotChanged>(&effect)){
+    check(change->snapshot.homed.at("linear")==x&&change->snapshot.homed.at("rotary")==a,"unconfirmed homing state");
+    return;
+   }
+   check(false,"homing snapshot missing");
+  };
+  query(2);
+  state("X:1 A:1\n",3,"unknown","unknown");
+  state("ok\n",4,"known_homed","known_homed");
+  query(5);
+  state("X:0\nok\n",6,"known_unhomed","unknown");
+  query(7);
+  state("X:0\nX:1\nok\n",8,"unknown","unknown");
+  query(9);
+  state("X:1\nerror: rejected\nok\n",10,"unknown","unknown");
+  query(11);
+  state("ok X:1 A:0\n",12,"known_homed","known_unhomed");
+ }
+}
+void jog_reference_deadline(){
+ using K=MachineIntent::Kind;
+ for(const auto at:{102u,103u}){
+  Harness h;
+  auto cfg=config(h.authority);
+  cfg.profile.capabilities["jog.machine_limits"]=true;
+  cfg.profile.axis_limits["linear"]={0,20,120};
+  auto result=create_machine_service(cfg);
+  check(result.ok,"bounded jog configuration failed");
+  h.service=std::move(result.value);
+  const auto channel=h.open();
+  h.send(2,intent(K::query,"homing"),2);
+  h.data(channel,"X:1\n",3);
+  h.data(channel,"ok\n",12);
+  h.send(3,intent(K::query,"status"),80);
+  h.data(channel,"[GC:G21]\nok\n",81);
+  h.data(channel,"Idle|MPos:10,0,0\nok\n",82);
+  h.send(4,intent(K::query,"status"),90);
+  h.data(channel,"[GC:G21]\nok\n",91);
+  auto jog=intent(K::jog);
+  jog.axis="linear";jog.delta=5;jog.feed_rate=120;
+  const auto queued=h.send(5,jog,92);
+  check(writes(queued).empty()&&completions(queued).empty(),"jog did not queue behind status");
+  const auto effects=h.data(channel,"Idle|MPos:10,0,0\nok\n",at);
+  if(at==102)check(writes(effects)==std::vector<std::string>{"$J -r X5 F120\n"},"fresh homing rejected");
+  else{
+   check(writes(effects).empty(),"expired homing permitted jog");
+   const auto replies=completions(effects);
+   check(std::any_of(replies.begin(),replies.end(),[](const auto& reply){
+    return reply.key.request_id==5&&!reply.result.ok&&reply.result.error.code=="busy"&&reply.delivery_state==DeliveryState::not_sent;
+   }),"missing expired homing rejection");
+  }
+ }
+}
 void coordinated_move(){
  Authority authority;
  for(const auto generation:{MachineProfile::Generation::v1,MachineProfile::Generation::v2}){
@@ -46,7 +232,7 @@ void coordinated_move(){
   }
   MachineSnapshot s;
   s.session_id=7;s.connection_state=MachineSnapshot::ConnectionState::connected;
-  s.machine_state="Idle";s.timestamp=100;
+  s.machine_state="Idle";s.timestamp=101;s.status_observed_at=100;
   s.work_offset=Measurement{1,"index",100,Measurement::Validity::known};
   s.status_work_axes={{"x",{13,"mm",100,Measurement::Validity::known}},{"y",{23,"mm",100,Measurement::Validity::known}}};
   s.status_machine_axes={{"x",{23,"mm",100,Measurement::Validity::known}},{"y",{43,"mm",100,Measurement::Validity::known}}};
@@ -56,6 +242,9 @@ void coordinated_move(){
   check(!serialize(c,move,s).ok,"absolute move accepted without live identity");
   auto encoded=serialize(c,move,s,c.profile.firmware_version);
   check(encoded.ok&&encoded.value.size()==1&&encoded.value.front().text=="$J -r X12 Y7 F120\n","coordinated command differs");
+  s.status_observed_at.reset();
+  check(!serialize(c,move,s,c.profile.firmware_version).ok,"absolute move accepted without status observation");
+  s.status_observed_at=100;
   c.profile.axis_limits["y"].max_feed_rate=120.0000008;
   move.feed_rate=120.0000004;
   auto within_limit=serialize(c,move,s,c.profile.firmware_version);
@@ -64,6 +253,29 @@ void coordinated_move(){
   const auto rounded_over_limit=serialize(c,move,s,c.profile.firmware_version);
   check(!rounded_over_limit.ok&&rounded_over_limit.error.code=="out_of_range","absolute move accepted encoded feed above limit");
   move.feed_rate=120;
+  c.profile.capabilities["jog.machine_limits"]=true;
+  c.profile.axis_limits["x"].max_feed_rate=120;
+  check(!serialize(c,move,s,c.profile.firmware_version).ok,"unreferenced machine target accepted");
+  s.homed={{"x","known_homed"},{"y","known_unhomed"}};
+  check(!serialize(c,move,s,c.profile.firmware_version).ok,"unreferenced Y accepted");
+  s.homed["y"]="known_homed";
+  check(serialize(c,move,s,c.profile.firmware_version).ok,"exact machine endpoint rejected");
+  move.absolute_target->y=30.1;
+  check(!serialize(c,move,s,c.profile.firmware_version).ok,"work frame hid upper travel violation");
+  move.absolute_target->y=30;
+  s.status_machine_axes.at("y").value=43.005;
+  check(!serialize(c,move,s,c.profile.firmware_version).ok,"origin tolerance hid physical overtravel");
+  s.status_machine_axes.at("y").value=43.0000002;
+  s.status_work_axes.at("y").value=23.0000002;
+  move.absolute_target->y=29.9999999;
+  check(!serialize(c,move,s,c.profile.firmware_version).ok,"rounded coordinated jog exceeded travel");
+  s.status_work_axes.at("y").value=23;
+  s.status_machine_axes.at("y").value=43;
+  move.absolute_target->y=-20;
+  check(serialize(c,move,s,c.profile.firmware_version).ok,"negative work coordinate inside machine limits rejected");
+  move.absolute_target->y=-20.1;
+  check(!serialize(c,move,s,c.profile.firmware_version).ok,"work frame hid lower travel violation");
+  move.absolute_target->y=30;
   s.status_machine_axes.clear();
   check(!serialize(c,move,s,c.profile.firmware_version).ok,"absolute move accepted without paired position");
  }
@@ -78,12 +290,19 @@ void linear_jog(){
   bounds.min=-5.0000007;bounds.max=5.0000007;bounds.max_feed_rate=60.0000007;
   MachineSnapshot s;
   s.connection_state=MachineSnapshot::ConnectionState::connected;
-  s.machine_state="Idle";s.timestamp=100;
+  s.machine_state="Idle";s.timestamp=100;s.status_observed_at=100;
   s.axes={{"x",{0,"mm",100,Measurement::Validity::known}}};
   auto jog=intent(MachineIntent::Kind::jog);
   jog.axis="x";jog.delta=5.0000004;jog.feed_rate=60.0000004;
   const auto within=serialize(c,jog,s);
   check(within.ok&&within.value.front().text=="$J -r X5 F60\n","in-range encoded linear jog rejected");
+  s.timestamp=101;
+  check(serialize(c,jog,s).ok,"unrelated telemetry invalidated current linear position");
+  s.status_observed_at=101;
+  check(!serialize(c,jog,s).ok,"bounded linear jog accepted position from an earlier status");
+  s.status_observed_at.reset();
+  check(!serialize(c,jog,s).ok,"bounded linear jog accepted without a status observation");
+  s.status_observed_at=100;
   for(const double delta:{5.0000006,-5.0000006}){
    jog.delta=delta;
    const auto outside=serialize(c,jog,s);
@@ -92,6 +311,30 @@ void linear_jog(){
   jog.delta=1;jog.feed_rate=60.0000006;
   const auto outside=serialize(c,jog,s);
   check(!outside.ok&&outside.error.code=="out_of_range","rounded linear jog exceeds feed bound");
+  c.profile.capabilities["jog.machine_limits"]=true;
+  jog.feed_rate=60;
+  check(!serialize(c,jog,s).ok,"machine travel accepted a work-only observation");
+  s.status_machine_axes={{"x",{5,"mm",100,Measurement::Validity::known}}};
+  jog.delta=-1;
+  check(!serialize(c,jog,s).ok,"machine jog accepted without homing");
+  s.homed["x"]="known_unhomed";
+  check(!serialize(c,jog,s).ok,"machine jog accepted unreferenced axis");
+  s.homed["x"]="known_homed";
+  s.status_machine_axes.at("x").value=5.1;
+  check(!serialize(c,jog,s).ok,"machine jog started outside travel");
+  s.status_machine_axes.at("x").value=5;
+  bounds.max_feed_rate.reset();
+  check(!serialize(c,jog,s).ok,"machine jog accepted without feed limit");
+  bounds.max_feed_rate=60;
+  jog.delta=1;
+  const auto beyond=serialize(c,jog,s);
+  check(!beyond.ok&&beyond.error.code=="out_of_range","G54 concealed machine travel violation");
+  s.axes.at("x").observed_at=101;
+  s.axes.at("x").value=-5;
+  jog.delta=-1;
+  check(serialize(c,jog,s).ok,"later work report obscured machine position");
+  s.status_observed_at=102;
+  check(!serialize(c,jog,s).ok,"stale machine position accepted");
  }
 }
 void filament_jog(){
@@ -147,12 +390,15 @@ void rotary_jog(){
   c.profile.capabilities["jog.rotary"]=true;
   MachineSnapshot s;
   s.connection_state=MachineSnapshot::ConnectionState::connected;
-  s.machine_state="Idle";s.timestamp=100;
+  s.machine_state="Idle";s.timestamp=101;s.status_observed_at=100;
   s.status_machine_axes={{"turn",{40,"degree",100,Measurement::Validity::known}}};
   auto jog=intent(MachineIntent::Kind::jog);
   jog.axis="turn";jog.delta=1;jog.feed_rate=30;
   const auto encoded=serialize(c,jog,s,c.profile.firmware_version);
   check(encoded.ok&&encoded.value.size()==1&&encoded.value.front().text=="$J -r A1 F30\n","rotary command differs");
+  s.status_observed_at.reset();
+  check(!serialize(c,jog,s,c.profile.firmware_version).ok,"rotary jog accepted without status observation");
+  s.status_observed_at=100;
   check(!serialize(c,jog,s).ok,"rotary jog accepted without matching identity");
   jog.delta=5.0000006;
   check(!serialize(c,jog,s,c.profile.firmware_version).ok,"rounded rotary target exceeds bound");
@@ -200,11 +446,28 @@ void protocol(){
  }
  ResponseAssembler abort("abort");check(!abort.accept("Suspend cleared",MachineProfile::Generation::v1,false).terminal,"suspend mistaken for abort");check(abort.accept("Not currently playing",MachineProfile::Generation::v1,false).terminal,"abort not recognized");
  ResponseAssembler status("status");check(status.accept("<Idle|MPos:0,0,0>",MachineProfile::Generation::v1,true).terminal,"V1 status requires invented ok");
- for(const auto* event:{"File selected","Suspended","Done printing file","Done printing file."}) {
-  ResponseAssembler pending_status("status");
-  pending_status.accept(event,MachineProfile::Generation::v2,true);
-  const auto reply=pending_status.accept("ok",MachineProfile::Generation::v2,false);
-  check(reply.result&&!reply.result->ok,"unsolicited job event satisfied status query");
+ const std::pair<const char*,const char*> reports[]={
+  {"status","<Idle|WPos:10,0,0>"},
+  {"position","C: X:-5 Y:0 Z:0"},
+  {"temperature","Head:20 /200"},
+  {"endstops","X_min:1"},
+  {"homing","X:1 A:0"},
+  {"job_progress","SD printing byte 25/100"},
+  {"job_time","SD print is paused at 25/100"},
+  {"modal_state","[GC:G54 G21]"},
+ };
+ for(const auto& [kind,report]:reports){
+  for(const auto* event:{"File selected","Suspended","Done printing file","Done printing file."}){
+   ResponseAssembler pending(kind);
+   check(!pending.accept(event,MachineProfile::Generation::v2,true).terminal,"job event ended unrelated query");
+   const auto reply=pending.accept("ok",MachineProfile::Generation::v2,false);
+   check(reply.result&&!reply.result->ok,"unsolicited job event satisfied unrelated query");
+   ResponseAssembler matched(kind);
+   matched.accept(event,MachineProfile::Generation::v2,true);
+   matched.accept(report,MachineProfile::Generation::v2,true);
+   const auto accepted=matched.accept("ok",MachineProfile::Generation::v2,false);
+   check(accepted.result&&accepted.result->ok,"job event suppressed a matched reply");
+  }
  }
  const auto v2=MachineProfile::Generation::v2;
  ResponseAssembler opened("job_select");
@@ -232,7 +495,26 @@ void protocol(){
   const auto reply=invalid_opened.accept("ok",v2,false);
   check(reply.result&&!reply.result->ok,"malformed file-open evidence accepted");
  }
+ ResponseAssembler remove_file("job_delete",1024,8,"rm \"/sd/test.nc\"\n");
+ auto removed=remove_file.accept("deleted /sd/test.nc",v2,false);
+ check(removed.result&&removed.result->ok,"rm confirmation without ok");
+ ResponseAssembler rename_file("job_move");
+ rename_file.accept("Could not rename a to b",v2,false);
+ auto refused=rename_file.accept("ok",v2,false);
+ check(refused.result&&!refused.result->ok,"mv failure followed by ok");
  ResponseAssembler selection("job_select");auto selected=selection.accept("ok",MachineProfile::Generation::v2,false);check(selected.result&&!selected.result->ok,"selection accepted without evidence");
+ for(const std::string prefix:{"","Face","Missing","F"}){
+  ResponseAssembler folder("job_list",1024,1,"ls /sd/Programs",prefix);
+  for(const std::string name:{"Other.nc","Face.nc","Finish.nc"})
+   folder.accept("----A 2026/12/17 02:35      10  "+name,v2,false);
+  folder.accept("3 File(s), 30 bytes total",v2,false);
+  check(folder.accept("0 Dir(s)",v2,false).terminal,"one-row search did not finish");
+  const bool found=prefix=="Face"||prefix=="F";
+  const auto& rows=folder.listing_entries();
+  check(rows.size()==1&&rows.front().path==(found?"/sd/Programs/Face.nc":"/sd/")&&rows.front().selectable==found,
+        "one-row search lost match or parent");
+  check(folder.listing_complete()==(prefix=="Face"||prefix=="Missing"),"one-row search concealed truncation");
+ }
 }
 void machine_roles(){
  const std::string spindle="[switch]\nspindle.enable = true\nspindle.input_on_command = M3\n";
@@ -241,7 +523,79 @@ void machine_roles(){
  check(!roles("[ui]\nmachine_type = lathe\n").cnc,"A declared lathe is not offered milling");
  check(roles("[ui]\nmachine_type = lathe,cnc\n").cnc,"A declared lathe and mill keeps milling");
 }
+void probe_configuration(){
+ for(const std::string action:{"review","start","apply","reconcile","discard"}){
+  auto req=request(1,intent(MachineIntent::Kind::probe_cycle));
+  req.origin.service=Origin::Service::core;
+  req.origin.screen_instance_id=1;
+  req.intent.target=action;
+  auto& choice=req.intent.selection.emplace();
+  choice.routine="z_plate";choice.session=1;choice.run=action=="review"?0:1;
+  req.origin.node_id="probe_stop";
+  check(!validate_request(req).ok,"Unrelated control requested probing");
+  req.origin.node_id="probe_"+action;
+  check(validate_request(req).ok,"Matching panel activation rejected");
+  req.origin.plugin_id="foreign";
+  check(!validate_request(req).ok,"Plugin origin requested probing");
+ }
+ probing_tests(check);
+ measurement_tests(check);
+ scan_tests(check);
+ bore_tests(check);
+ touch_tests(check);
+ write_tests(check);
+ path_tests(check);
+ run_probe_tests(check);
+ probe_catalogue_test(check);
+ Authority authority;
+ for(const auto generation:{MachineProfile::Generation::v1,MachineProfile::Generation::v2}){
+  TelemetryStore store(config(authority,generation));
+  const bool v2=generation==MachineProfile::Generation::v2;
+  check(store.observe(v2?"X_min:1 (Probe)PB10!^:0 ":"X_min:1 Probe: 0","endstops",10),"Open probe missing");
+  check(store.export_snapshot().probe=="open","Wrong probe polarity");
+  check(store.observe(v2?"(Probe)PB10!^:1":" Probe: 1","endstops",20),"Contact missing");
+  check(store.export_snapshot().probe=="triggered","Contact ignored");
+  store.stale(120);
+  check(store.export_snapshot().probe=="unknown","Stale input retained");
+  check(!store.observe(v2?"(Probe)PB10":"Probe: 2","endstops",130),"Missing state inferred");
+ }
+
+ MachineProfile profile{};
+ struct Case { MachineProfile::Generation generation; const char* text; bool expected; };
+ const Case cases[] = {
+  {MachineProfile::Generation::v2,"[zprobe]\nenable=true\n[laser]\nenable=false\n[zprobe]\nprobe_pin=PB10", false},
+  {MachineProfile::Generation::v2,"[ zprobe ]\nenable=true\nprobe_pin=PB10", false},
+  {MachineProfile::Generation::v2,"[zprobe]\nenable=true;disabled\nprobe_pin=PB10", false},
+  {MachineProfile::Generation::v2,"[zprobe]\nenable=true # note; note\nprobe_pin=PB10", true},
+  {MachineProfile::Generation::v2,"[zprobe]\nenable = true\nprobe_pin = PB10",true},
+  {MachineProfile::Generation::v2,"[zprobe]\nenable=t\nprobe_pin=PK_15!^",true},
+  {MachineProfile::Generation::v1,"zprobe.enable true\nzprobe.probe_pin 1.28!",true},
+  {MachineProfile::Generation::v1,"zprobe.enable yes\nzprobe.probe_pin nc",false},
+  {MachineProfile::Generation::v2,"[zprobe]\nenable=true\n",false},
+  {MachineProfile::Generation::v2,"[zprobe]\nenable=true\nprobe_pin=nc",false},
+  {MachineProfile::Generation::v2,"[zprobe]\nenable=true\nprobe_pin=PB16",false},
+  {MachineProfile::Generation::v2,"[zprobe]\nenable=true\nprobe_pin=PL0",false},
+  {MachineProfile::Generation::v2,"[zprobe]\nenable=true\nprobe_pin=PB0bad",false},
+  {MachineProfile::Generation::v2,"[zprobe]\nenable=true\nprobe_pin=PB10\nenable=false",false},
+  {MachineProfile::Generation::v2,"[zprobe]\nenable=true\nprobe_pin=nc\nprobe_pin=PB10",false},
+  {MachineProfile::Generation::v2,"[zprobe]\nenable=true\n#probe_pin=PB10",false},
+  {MachineProfile::Generation::v2,"[zprobe]\nenable=true\nprobe_pin=PB10\nbroken",false},
+  {MachineProfile::Generation::v2,"[probe]\nenable=true\nprobe_pin=PB10",false},
+  {MachineProfile::Generation::v2,"[zprobe]\nenable=false\nprobe_pin=PB10",false},
+  {MachineProfile::Generation::v2,"[zprobe]\nenable=yes\nprobe_pin=PB10",false},
+  {MachineProfile::Generation::v2,"zprobe.enable true\nzprobe.probe_pin PB10",false},
+ };
+ for(const auto& item:cases){
+  profile.firmware_generation=item.generation;
+  check(parse_interface_profile(item.text,profile,"fixture").probe==item.expected,item.text);
+ }
+}
 void machine_devices(){
+ probe_input_replies();
+ probe_configuration();
+ probe_channel_test();
+ broken_tool_hold();
+ halted_probe_polling();
  MachineProfile profile{};
  const auto add=[&](const char* id,OutputMapping::Kind kind,const char* code){OutputMapping o{};o.id=id;o.kind=kind;o.write.on_code=code;o.unit=kind==OutputMapping::Kind::heater?"celsius":"pwm";o.max=255;profile.output_map.push_back(o);};
  profile.capabilities["set_output"]=true;
@@ -270,6 +624,88 @@ void machine_devices(){
  profile.output_map.clear();check(listed_for(module("misc","M3")).second.spindle,"M3 module is a spindle");
  mapped("mist",OutputMapping::Kind::switch_,"M3","M5");check(!listed_for(module("misc","M3")).second.spindle,"Mapped switch on M3 is not a spindle");
 }
+void pinned_build_change(){
+ using K=MachineIntent::Kind;
+ for(const auto generation:{MachineProfile::Generation::v1,MachineProfile::Generation::v2}){
+  for(const bool missing:{false,true}){
+   Harness h(generation);
+   auto cfg=config(h.authority,generation);
+   cfg.profile.capabilities["query.firmware_identity.require_match"]=true;
+   check(!create_machine_service(cfg).ok,"firmware pin accepted without version");
+   cfg.profile.firmware_version="fixture";
+   check(!create_machine_service(cfg).ok,"firmware pin accepted without M115");
+   cfg.profile.capabilities["query.firmware_identity"]=true;
+   auto result=create_machine_service(cfg);
+   check(result.ok,"pinned profile refused");
+   h.service=std::move(result.value);
+   const auto channel=h.open();
+   const std::string prefix=generation==MachineProfile::Generation::v1?
+       "FIRMWARE_NAME:Smoothieware, FIRMWARE_VERSION:":"FIRMWARE_NAME:Smoothieware2, FIRMWARE_VERSION:";
+   h.send(2,intent(K::query,"firmware_identity"),2);
+   const auto initial=completions(h.data(channel,prefix+"fixture\nok\n",3));
+   check(initial.size()==1&&initial.front().result.ok,"pinned firmware refused");
+   h.send(3,intent(K::query,"firmware_identity"),4);
+   const auto queued=h.send(4,intent(K::query,"temperature"),5);
+   check(completions(queued).empty()&&writes(queued).empty(),"follow-up escaped identity check");
+   const auto effects=h.data(channel,missing?"ok\n":prefix+"other\nok\n",6);
+   const auto done=completions(effects);
+   check(closes(effects)&&writes(effects).empty(),"firmware change did not close the channel");
+   check(done.size()==2&&!done[0].result.ok&&done[0].result.error.code==(missing?"malformed_response":"firmware_version_mismatch")&&
+         !done[1].result.ok&&done[1].key.request_id==4&&done[1].delivery_state==DeliveryState::not_sent,"queued request survived changed firmware");
+  }
+ }
+}
+void manual_discovery_interruption(){
+ for(const std::string report:{"Welcome to Smoothie","start","Smoothie v2","ALARM: Abort during cycle","!!","Entering Alarm/Halt state",
+                               "delayed","oversize","lost terminator","cat aborted","File not found: /sd/config.ini"}){
+  Harness h;
+  auto cfg=config(h.authority);
+  for(auto key:{"query.machine_config","query.machine_config.manual_idle","query.firmware_identity"})cfg.profile.capabilities[key]=true;
+  auto service=create_machine_service(cfg);
+  check(service.ok,"Discovery profile rejected");
+  h.service=std::move(service.value);
+  const auto channel=h.open();
+  const auto query=[&](U32 id,const char* name){return h.send(id,intent(MachineIntent::Kind::query,name),id);};
+  check(writes(query(2,"firmware_identity"))==std::vector<std::string>{"M115\n"},"Discovery preceded firmware verification");
+  h.data(channel,"FIRMWARE_NAME:Smoothieware2, FIRMWARE_VERSION:replay, PROTOCOL_VERSION:1.0\nok\n",3);
+  query(4,"status");
+  check(writes(h.data(channel,"[GC:G21 G90 G54]\nok\n",5))==std::vector<std::string>{"get status\n"},"Missing status request");
+  h.data(channel,"Idle|MPos:0,0,0\nok\n",5);
+  query(6,"job_progress");h.data(channel,"Not currently playing\nok\n",7);
+  const auto request=query(8,"machine_config");
+  check(writes(request)==std::vector<std::string>{"cat /sd/config.ini -d\n"},"No manual read");
+  for(const auto& effect:request)if(const auto* wire=std::get_if<WriteBytes>(&effect))
+   h.dispatch(TransportWriteCompleted{wire->key,wire->bytes.size(),DeliveryState::sent_unacknowledged},8);
+  if(report=="delayed"){
+   h.data(channel,"you have 5 seconds to initiate the upload command on the host...\n",9);
+   const auto waiting=h.dispatch(Tick{},5009);
+   check(!closes(waiting)&&writes(waiting).empty(),"Read did not survive the firmware delay");
+   check(completions(h.data(channel,"[extruder]\nhotend.enable = true\n[temperature control]\nbed.enable = true",5010)).empty(),"Premature end of configuration");
+   const auto done=completions(h.data(channel,"\x1a",5011));
+   check(done.size()==1&&done.front().result.ok,"Split configuration terminator failed");
+   const auto& fields=std::get<JsonValue::Object>(done.front().result.value.data);
+   check(std::get<bool>(fields.at("heated_bed").data)&&std::get<bool>(fields.at("extruder").data)&&!fields.count("config_text"),"Incomplete equipment evidence");
+   continue;
+  }
+  if(report=="cat aborted"||report=="File not found: /sd/config.ini"){
+   const auto done=completions(h.data(channel,report+"\n",9));
+   check(done.size()==1&&!done.front().result.ok,"Unavailable configuration accepted");
+   continue;
+  }
+  std::vector<MachineEffect> effects;
+  if(report=="oversize"){
+   const auto chunk=";"+std::string(2047,'x')+"\n";
+   check(completions(h.data(channel,chunk,9)).empty(),"First chunk should fit");
+   effects=h.data(channel,chunk+"\x1a",10);
+  }else if(report=="lost terminator"){
+   h.data(channel,"[laser]\nenable = true\n",9);
+   effects=h.dispatch(Tick{},15009);
+  }else effects=h.data(channel,std::string("[laser]\nenable = true\n")+report+"\n\x1a",9);
+  const auto done=completions(effects);
+  check(done.size()==1&&!done.front().result.ok&&done.front().key.request_id==8,"Partial config accepted");
+  check(closes(effects)&&writes(effects).empty(),"Interrupted config retained its channel");
+ }
+}
 void greeting(){
  {Harness h;auto channel=h.open();h.send(2,intent(MachineIntent::Kind::query,"temperature"));
   check(completions(h.data(channel,"Welcome to Smoothie\n")).empty(),"greeting completed query");
@@ -294,6 +730,27 @@ void lifecycle(){
  }
  {Harness h;h.authority.allowed=false;auto effects=h.send(1,intent(MachineIntent::Kind::connect));auto completed=completions(effects);check(completed.size()==1&&!completed[0].result.ok&&completed[0].delivery_state==DeliveryState::not_sent,"denied connect escaped");check(writes(effects).empty(),"denied command written");}
  {Harness h;auto effects=h.send(1,intent(MachineIntent::Kind::connect));bool found=false;for(const auto& effect:effects)if(auto p=std::get_if<OpenTransport>(&effect)){found=true;check(p->key.request_id!=1||p->key.session_id!=1,"connect key collision");auto done=completions(h.dispatch(TransportOpened{p->key}));check(done.size()==1&&done[0].key.request_id==1,"connect parent lost");}check(found,"connect not opened");}
+ for(auto generation:{MachineProfile::Generation::v1,MachineProfile::Generation::v2}){
+  using K=MachineIntent::Kind;
+  Harness full(generation);
+  const auto channel=full.open();
+  for(U32 id=2;id<=5;++id){
+   const auto accepted=full.send(id,intent(K::query,"temperature"));
+   check(completions(accepted).empty(),"Ordinary queue filled early");
+  }
+  const auto rejected=completions(full.send(6,intent(K::query,"temperature")));
+  check(rejected.size()==1&&!rejected.front().result.ok&&rejected.front().result.error.code=="queue_full","Ordinary queue did not reach capacity");
+  const auto stopped=full.send(7,intent(K::stop));
+  const auto completions_at_stop=completions(stopped);
+  for(U32 id=3;id<=5;++id)
+   check(std::count_if(completions_at_stop.begin(),completions_at_stop.end(),[&](const auto& reply){
+    return reply.key.request_id==id&&reply.delivery_state==DeliveryState::not_sent&&!reply.result.ok;
+   })==1,"Stop did not retire each queued request once");
+  if(generation==MachineProfile::Generation::v1){
+   check(writes(stopped).empty(),"V1 Stop interrupted a reply");
+   check(writes(full.data(channel,"T:20 /0\nok\n"))==std::vector<std::string>{"M112\n"},"Full V1 queue lost Stop");
+  }else check(writes(stopped)==std::vector<std::string>{"\x18"},"Full V2 queue lost immediate Stop");
+ }
  {Harness h;auto channel=h.open();check(writes(h.send(2,intent(MachineIntent::Kind::query,"temperature")))==std::vector<std::string>{"M105\n"},"wrong query");h.send(3,intent(MachineIntent::Kind::query,"endstops"));auto cancelled=completions(h.dispatch(CancelRequest{{1,2}}));check(cancelled.size()==1&&cancelled[0].delivery_state==DeliveryState::outcome_unknown,"active cancellation lied");auto effects=h.data(channel,"T:20 /0\nok\n");check(writes(effects)==std::vector<std::string>{"M119\n"},"cancel did not retain reply owner");check(completions(effects).empty(),"active cancel completed twice");}
  {Harness h;auto channel=h.open();h.send(2,intent(MachineIntent::Kind::query,"temperature"));h.send(3,intent(MachineIntent::Kind::console_command,"version"));auto done=completions(h.dispatch(CancelRequest{{1,3}}));check(done.size()==1&&done[0].delivery_state==DeliveryState::not_sent,"queued cancel lied");check(writes(h.data(channel,"T:20 /0\nok\n")).empty(),"cancelled mutation written");}
  for(auto generation:{MachineProfile::Generation::v1,MachineProfile::Generation::v2}){Harness h(generation);auto channel=h.open();h.send(2,intent(MachineIntent::Kind::console_command,"version"));h.send(3,intent(MachineIntent::Kind::query,"temperature"));auto effects=h.data(channel,generation==MachineProfile::Generation::v1?"error: bad argument\nok\n":"error:Invalid statement\n");check(closes(effects)&&writes(effects).empty()&&completions(effects).size()==2,"console rejection did not retire channel");}
@@ -322,29 +779,322 @@ void disconnect_cancellation(){
  check(disconnected,"cancelled caller prevented channel closure");
 }
 void operations(){
+ playback_recovery_tests();
  Authority authority;auto c=config(authority);TelemetryStore store(c);
+ for(auto generation:{MachineProfile::Generation::v1,MachineProfile::Generation::v2}){
+  auto profile=config(authority,generation);
+  const bool legacy=generation==MachineProfile::Generation::v1;
+  ResponseAssembler files("job_list",65536,1,legacy?"M20":"ls /sd","part 170");
+  if(legacy)files.accept("Begin file list",generation,false);
+  for(int index=1;index<=200;++index){
+   auto name="part "+std::to_string(index)+".nc";
+   files.accept(legacy?name:"----A 2026/12/17 02:35      6299  "+name,generation,false);
+  }
+  if(legacy)files.accept("End file list",generation,false);
+  else files.accept(" 200 File(s),   1259800 bytes total",generation,false);
+  files.accept(legacy?"ok":"   0 Dir(s),   202400 bytes free",generation,false);
+  check(files.listing_complete()&&files.listing_entries().size()==1&&files.listing_entries()[0].path=="/sd/part 170.nc",
+        "file 170 lost to retention before filtering");
+  if(!legacy){
+   ResponseAssembler filtered("job_list",1024,1,"ls /sd","part 170");
+   filtered.accept("----A 2026/12/17 02:35      6299  other.nc",generation,false);
+   for(const auto* summary:{"1 File(s), 6299 bytes total","2 File(s), 12598 bytes total","1 File(s), 6300 bytes total",""}){
+    auto resumed=filtered;
+    if(*summary)resumed.accept(summary,generation,false);
+    auto missing_directory=resumed;
+    check(missing_directory.accept("1 Dir(s)",generation,false).terminal&&!missing_directory.listing_complete(),
+          "absent directory hidden by prefix");
+    check(resumed.accept("0 Dir(s)",generation,false).terminal&&resumed.listing_entries().empty()&&
+          resumed.listing_complete()==(std::string_view(summary)=="1 File(s), 6299 bytes total"),
+          "folder counters lost before filtered search");
+   }
+  }
+  for(const auto* state:{"selected","paused","running"}){
+   for(const auto* alarm:{"!!","ALARM:2","<Alarm:2|MPos:0,0,0>"}){
+    TelemetryStore interrupted(profile);
+    interrupted.snapshot.job.state=state;
+    interrupted.snapshot.job.path="/sd/part.nc";
+    interrupted.paused_by_service=interrupted.snapshot.job.state=="paused";
+    const auto revision=interrupted.playback_revision;
+    check(interrupted.observe(alarm,"status",12)&&interrupted.observe("<Idle|MPos:0,0,0>","status",13)&&
+          interrupted.playback_revision!=revision&&!interrupted.snapshot.job.path&&
+          !interrupted.paused_by_service&&interrupted.playback_disputed,
+          "Alarm recovery reused the prior file identity");
+   }
+  }
+  if(!legacy){
+   for(const auto* kind:{"job_progress","job_time"}){
+    TelemetryStore selected(profile);
+    selected.snapshot.job.state="selected";
+    selected.snapshot.job.path="/sd/part.nc";
+    check(selected.observe("SD printing byte 0/100","job_progress",8)&&
+          selected.observe("SD print is paused at 0/100","job_time",9)&&
+          selected.snapshot.job.state=="selected"&&selected.snapshot.job.path=="/sd/part.nc",
+          "V2 open selection lost on matching zero-byte reports");
+    const auto revision=selected.playback_revision;
+    check(selected.observe("Not currently playing",kind,10)&&
+          selected.snapshot.job.state=="unknown"&&!selected.snapshot.job.path&&!selected.job_total&&
+          selected.playback_revision!=revision&&selected.playback_disputed&&!selected.playback_idle_observed_at,
+          "V2 closed selection retained Start or supplied idle clearance");
+    check(selected.observe("Not currently playing","job_progress",11)&&
+          !selected.playback_disputed&&selected.playback_idle_observed_at==11,
+          "V2 independent idle confirmation did not restore clearance");
+   }
+  }
+  for(bool acknowledged:{false,true}){
+   TelemetryStore playback(profile);
+   playback.snapshot.job.state="pause_requested";
+   playback.snapshot.job.path="/sd/part.nc";
+   playback.paused_by_service=acknowledged;
+   check(playback.observe("SD printing byte 25/100","job_progress",10),"byte progress rejected");
+   const auto& job=playback.snapshot.job;
+   check(job.state=="pause_requested"&&job.path=="/sd/part.nc"&&job.progress&&job.progress->value==25,
+         "byte progress changed pending Pause");
+   for(const auto* kind:{"job_time","job_progress"}){
+    auto stopped=playback;
+    check(stopped.observe("Not currently playing",kind,11),"negative playback report rejected");
+    check(stopped.snapshot.job.state=="unknown"&&!stopped.snapshot.job.path&&
+          !stopped.snapshot.job.progress&&!stopped.paused_by_service&&!stopped.playback_idle_observed_at,
+          "negative playback report confirmed Pause or unlocked idle-only actions");
+    check(stopped.export_snapshot().capabilities.count("job.playback_disputed")==1,"missing disputed playback indicator");
+    stopped.observe("Not currently playing","job_progress",12);
+    check(!stopped.export_snapshot().capabilities.count("job.playback_disputed"),"fresh idle did not release disputed playback");
+   }
+   auto confirmed=playback;
+   check(confirmed.observe("SD print is paused at 26/100","job_time",11)&&
+         confirmed.snapshot.job.state=="paused"&&confirmed.snapshot.job.path.has_value()==acknowledged,
+         "pause report lost the distinction between observation and acknowledged pause");
+   for(const auto* bytes:{"101/100","0/0","-1/100","1/9007199254740992"}){
+    check(!playback.observe(std::string("SD print is paused at ")+bytes,"job_time",11)&&
+          playback.snapshot.job.state=="pause_requested","invalid counters confirmed Pause");
+   }
+   for(const auto* bytes:{"4/100","26/101"}){
+    auto paused=playback;
+    check(paused.observe(std::string("SD print is paused at ")+bytes,"job_time",11)&&
+          !paused.snapshot.job.path&&!serialize(profile,intent(MachineIntent::Kind::job_resume),paused.export_snapshot()).ok,
+          "conflicting paused file enabled Resume");
+    auto conflict=playback;
+    conflict.observe(std::string("SD printing byte ")+bytes,"job_progress",11);
+    const auto observed=conflict.export_snapshot().job;
+    check(observed.state=="unknown"&&!observed.path&&observed.progress&&observed.total&&
+          !conflict.paused_by_service&&conflict.playback_revision==playback.playback_revision+1,
+          "conflicting byte count inherited the prior Pause");
+   }
+   if(generation==MachineProfile::Generation::v2){
+    playback.observe("file: /sd/part.nc, 25 % complete, elapsed time: 00:01:00","job_time",11);
+    check(job.state=="pause_requested"&&playback.paused_by_service==acknowledged,"late timing undid Pause");
+    auto replay=playback;
+    replay.observe("file: /sd/part.nc, 25 % complete, elapsed time: 00:01:00","job_time",12);
+    check(replay.snapshot.job.path=="/sd/part.nc"&&replay.playback_revision==playback.playback_revision,
+          "Duplicate timing invalidated the active file");
+    replay.observe("file: /sd/part.nc, 3 % complete, elapsed time: 00:00:03","job_time",13);
+    const auto reset=replay.export_snapshot().job;
+    check(reset.state=="unknown"&&reset.reported_name=="/sd/part.nc"&&!reset.path&&!reset.progress&&!reset.total&&
+          reset.percent&&reset.percent->value==3&&replay.playback_revision==playback.playback_revision+1,
+          "Reversed clock retained the prior run");
+    replay.observe("File selected","status",14);
+    check(!replay.export_snapshot().job.percent&&!replay.export_snapshot().job.elapsed_s,"selection retained old job metrics");
+    playback.observe("file: /sd/other.nc, 3 % complete, elapsed time: 00:00:03","job_time",12);
+    const auto observed=playback.export_snapshot().job;
+    check(observed.reported_name=="/sd/other.nc"&&!observed.path&&!observed.progress&&!observed.total&&observed.percent&&observed.percent->value==3,
+          "changed file retained old progress or selection");
+   }
+  }
+ }
  check(store.observe("[GC:G20 G90]","modal_state",1),"modal units not observed");check(store.observe("Idle|WPos:1,2,3,4|MPos:2,3,4,90","status",2),"status not observed");
  auto snapshot=store.export_snapshot();check(snapshot.axes.at("linear").value==25.4&&snapshot.axes.at("linear").unit=="mm","modal length conversion lost");check(snapshot.machine_axes.at("rotary").value==90&&snapshot.machine_axes.at("rotary").unit=="degree","rotary actuator dimension lost");
  store.observe("Head:20 /200","temperature",1);store.observe("Bed:30 /60","temperature",50);store.stale(101);snapshot=store.export_snapshot();check(snapshot.temperatures.at("Head").validity==Measurement::Validity::stale&&snapshot.temperatures.at("Bed").validity==Measurement::Validity::known,"per-field freshness lost");
+ {
+  for(const auto* alarm:{"!!","ALARM:1","Alarm:2|MPos:0,0,0,0"}){
+   TelemetryStore interrupted(c);
+   check(interrupted.observe("X:1 A:1","homing",1),"missing initial reference");
+   check(interrupted.observe(alarm,"status",2),"alarm missed");
+   check(interrupted.export_snapshot().homed.at("linear")=="unknown","alarm kept prior reference");
+   interrupted.observe("X:1 A:1","homing",3);
+   interrupted.observe("Idle|MPos:0,0,0,0","status",4);
+   check(interrupted.export_snapshot().homed.at("rotary")=="unknown","alarm-time reference survived recovery");
+   interrupted.observe("X:1 A:0","homing",5);
+   check(interrupted.export_snapshot().homed.at("linear")=="known_homed","fresh reference after recovery lost");
+  }
+  TelemetryStore travel(c);
+  const auto deadline=102+c.telemetry_policy.stale_after_ms;
+  check(travel.observe("X:1 A:0","homing",102),"missing travel reference fixture");
+  travel.stale(deadline-1);
+  check(travel.export_snapshot().homed.at("linear")=="known_homed","homing expired before its deadline");
+  travel.observe("X_min:1","endstops",deadline);
+  travel.observe("Idle|WPos:0,0,0,0|MPos:0,0,0,0","status",deadline);
+  travel.stale(deadline);
+  check(travel.export_snapshot().homed.at("linear")=="unknown","fresh position or switch extended homing");
+  travel.observe("X:0 A:1","homing",deadline+1);
+  check(travel.export_snapshot().homed.at("linear")=="known_unhomed","lost updated homing report");
+  travel.stale(deadline+1,true);
+  check(travel.export_snapshot().homed.at("rotary")=="unknown","forced expiry retained a referenced axis");
+ }
  store.observe("X_min:1","endstops",102);check(store.export_snapshot().homed.at("linear")=="unknown","endstop treated as homing proof");store.observe("X:1 A:0","homing",102);check(store.export_snapshot().homed.at("linear")=="known_homed","homing flags not observed");
  store.observe("[GC:G21]","modal_state",103);store.observe("Idle|WPos:10,0,0","status",103);auto jog=intent(MachineIntent::Kind::jog);jog.axis="linear";jog.delta=-2;jog.feed_rate=120;auto commands=serialize(c,jog,store.export_snapshot());check(commands.ok&&commands.value[0].text=="$J -r X-2 F120\n","relative jog serialization differs");jog.axis="rotary";check(!serialize(c,jog,store.export_snapshot()).ok,"degree axis admitted to mm jog");
  auto home=intent(MachineIntent::Kind::home);home.axes={"linear"};commands=serialize(c,home,store.export_snapshot());check(commands.ok&&commands.value[0].text=="G28 X0\n","non-GRBL home differs");
  c.profile.capabilities["set_output"]=true;c.profile.units["laser"]="normalized";OutputMapping mapping;mapping.id="laser";mapping.unit="normalized";mapping.max=1;mapping.write.on_code="M3";mapping.write.off_code="M5";c.profile.output_map={mapping};auto output=intent(MachineIntent::Kind::set_output);output.output_id="laser";output.unit="normalized";output.value=.25;commands=serialize(c,output,store.export_snapshot());check(commands.ok&&commands.value[0].text=="M3 S25\n","Switch scale differs");output.value=2;check(!serialize(c,output,store.export_snapshot()).ok,"out-of-range output admitted");
  Harness h(MachineProfile::Generation::v2,true);auto channel=h.open();auto selection=intent(MachineIntent::Kind::job_select);selection.path="part one.nc";check(writes(h.send(2,selection))==std::vector<std::string>{"M23 part one.nc\n"},"file identity changed");h.data(channel,"File selected\nok\n");check(writes(h.send(3,intent(MachineIntent::Kind::job_start)))==std::vector<std::string>{"M24\n"},"file not started");h.data(channel,"ok\n");h.send(4,intent(MachineIntent::Kind::query,"job_progress"));h.data(channel,"SD printing byte 20/100\nok\n");h.send(9,intent(MachineIntent::Kind::query,"job_time"));h.data(channel,"file: /sd/part one.nc, 20 % complete, elapsed time: 00:00:01\nok\n");check(writes(h.send(5,intent(MachineIntent::Kind::job_pause)))==std::vector<std::string>{"M25\n"},"file not paused");h.data(channel,"ok\n");h.send(6,intent(MachineIntent::Kind::query,"job_time"));h.data(channel,"SD print is paused at 20/100\nok\n");check(writes(h.send(7,intent(MachineIntent::Kind::job_resume)))==std::vector<std::string>{"M24\n"},"file not resumed");h.data(channel,"ok\n");check(writes(h.send(8,intent(MachineIntent::Kind::job_cancel)))==std::vector<std::string>{"abort\n"},"abort mapping changed");auto effects=h.data(channel,"ok\n");bool cancelling=false;for(const auto& effect:effects)if(auto p=std::get_if<SnapshotChanged>(&effect))cancelling=p->snapshot.job.state=="cancelling";check(cancelling,"V2 abort acceptance mistaken for completion");
 
+ {
+  using K=MachineIntent::Kind;
+  Harness external(MachineProfile::Generation::v2,true);
+  const auto connection=external.open();
+  external.send(1,intent(K::query,"job_time"));
+  external.data(connection,"file: /sd/ext.nc, 20 % complete, elapsed time: 00:00:01\nok\n");
+  auto abort=intent(K::job_cancel);abort.path="/sd/ext.nc";
+  check(writes(external.send(2,abort)).empty(),"Reported name authorized cancellation");
+  external.send(3,intent(K::query,"job_time"));
+  check(writes(external.send(4,intent(K::job_pause))).empty(),"Pause bypassed timing refresh");
+  check(writes(external.data(connection,"file: /sd/other.nc, 2 % complete, elapsed time: 00:00:02\nok\n")).empty(),
+        "Queued Pause reached a different external job");
+ }
+
+ {
+  using K=MachineIntent::Kind;
+  Harness replay(MachineProfile::Generation::v2,true);
+  const auto connection=replay.open();
+  replay.send(1,intent(K::query,"job_time"));
+  replay.data(connection,"file: /sd/replay.nc, 80 % complete, elapsed time: 00:05:00\nok\n");
+  replay.send(2,intent(K::query,"job_time"));
+  check(completions(replay.send(3,intent(K::job_pause))).empty(),"Pause was not queued");
+  const auto result=replay.data(connection,"file: /sd/replay.nc, 1 % complete, elapsed time: 00:00:02\nok\n");
+  const auto replies=completions(result);
+  check(writes(result).empty()&&std::any_of(replies.begin(),replies.end(),[](const auto& reply){
+   return reply.key.request_id==3&&reply.delivery_state==DeliveryState::not_sent&&!reply.result.ok&&reply.result.error.code=="selection_changed";
+  }),"Pause escaped across same-name timer reversal");
+ }
+
+ {
+  using K=MachineIntent::Kind;
+  Harness age(MachineProfile::Generation::v2,true);
+  const auto channel=age.open();
+  age.send(1,intent(K::query,"job_time"));
+  age.data(channel,"file: /sd/test.nc, 40 % complete, elapsed time: 00:01:30\nok\n");
+  age.send(2,intent(K::query,"temperature"),90);
+  check(completions(age.send(3,intent(K::job_pause),100)).empty(),"premature playback expiry");
+  const auto expired=age.data(channel,"T:20 /0\nok\n",101);
+  const auto done=completions(expired);
+  check(writes(expired).empty()&&std::any_of(done.begin(),done.end(),[](const auto& reply){
+   return reply.key.request_id==3&&reply.delivery_state==DeliveryState::not_sent&&!reply.result.ok&&reply.result.error.code=="selection_changed";
+  }),"temperature renewed playback authority");
+  auto next=intent(K::job_select);next.path="/sd/test.nc";
+  check(writes(age.send(4,next,102)).empty(),"expired job permitted replacement");
+  check(writes(age.send(5,intent(K::stop),103))==std::vector<std::string>{"\x18"},"expiry blocked Stop");
+ }
+
+ for(const std::string modal:{"G54 G21","G55 G21","G54 G20","G21","G54 G20 G21","G55 G21]\n[GC:G54 G21","G54 G55 G21","","File selected"}){
+  using K=MachineIntent::Kind;
+  Harness fixture(MachineProfile::Generation::v2,false,true);
+  const auto channel=fixture.open();
+  fixture.send(1,intent(K::query,"status"));
+  fixture.data(channel,"[GC:G54 G21]\nok\n");
+  fixture.data(channel,"<Idle|WPos:10,0,0>\nok\n");
+  check(writes(fixture.send(2,intent(K::query,"modal_state")))==std::vector<std::string>{"$G\n"},"modal check not sent");
+  auto zero=intent(K::set_work_offset);
+  zero.index=1;zero.zero_axes_present=true;zero.zero_axes={"linear"};
+  const auto queued=fixture.send(3,zero);
+  check(writes(queued).empty()&&completions(queued).empty(),"origin review did not queue");
+  const auto result=fixture.data(channel,modal.empty()?"ok\n":modal=="File selected"?"File selected\nok\n":"[GC:"+modal+"]\nok\n");
+  if(modal=="G54 G21")check(writes(result)==std::vector<std::string>{"G10 L20 P1 X0\n"},"valid reviewed origin lost");
+  else {
+   const auto done=completions(result);
+   check(writes(result).empty()&&done.size()==2&&std::any_of(done.begin(),done.end(),[](const auto& reply){
+    return reply.key.request_id==3&&reply.delivery_state==DeliveryState::not_sent&&!reply.result.ok&&reply.result.error.code=="selection_changed";
+   }),"changed origin dispatched or incorrect refusal");
+  }
+ }
+ for(const std::string scenario : {"confirmed","stale","replacement","wrong path","reported only","missing reply"}){
+  using K=MachineIntent::Kind;
+  Harness player(MachineProfile::Generation::v1,true);
+  const auto connection=player.open();
+  auto selected=intent(K::job_select);
+  selected.path="/sd/reviewed.nc";
+  if(scenario!="reported only"){
+   check(writes(player.send(1,selected))==std::vector<std::string>{"M23 reviewed.nc\n"},"V1 selection missing");
+   player.data(connection,"File selected\nok\n");
+  }
+  player.send(2,intent(K::query,"job_time"));
+  player.data(connection,"file: /sd/reviewed.nc, 20 % complete, elapsed time: 00:00:01\nok\n");
+  auto cancel=intent(K::job_cancel);
+  cancel.path=scenario=="wrong path"?"/sd/other.nc":selected.path;
+  if(scenario=="replacement")player.send(3,intent(K::query,"job_time"));
+  const auto sent=player.send(4,cancel,scenario=="stale"?102:1);
+  if(scenario=="replacement"){
+   check(writes(sent).empty(),"Cancel overtook playback observation");
+   check(writes(player.data(connection,"file: /sd/new.nc, 2 % complete, elapsed time: 00:00:02\nok\n")).empty(),
+         "Cancel crossed a changed V1 playback");
+  }else if(scenario=="confirmed"||scenario=="missing reply"){
+   check(writes(sent)==std::vector<std::string>{"abort\n"},"V1 cancellation must send one abort");
+   if(scenario=="missing reply"){
+    const auto expired=player.dispatch(Tick{},200);
+    check(closes(expired)&&writes(expired).empty(),"Cancel timeout replayed the request or kept the channel");
+   }else{
+    const auto replies=completions(player.data(connection,"Aborted playing or paused file.\n"));
+    check(replies.size()==1&&replies.front().result.ok,"V1 abort response missing");
+    check(writes(player.send(5,cancel)).empty(),"Repeat cancel reused retired selection");
+   }
+  }else check(writes(sent).empty(),"Cancel accepted an unverified V1 path");
+ }
+ {
+  using K=MachineIntent::Kind;
+  Harness alarmed(MachineProfile::Generation::v2,true);
+  const auto connection=alarmed.open();
+  auto file=intent(K::job_select);
+  file.path="/sd/reviewed.nc";
+  check(writes(alarmed.send(1,file))==std::vector<std::string>{"M23 reviewed.nc\n"},"missing open before alarm");
+  const auto response=completions(alarmed.data(connection,"File opened:reviewed.nc Size:29\nALARM:2\nFile selected\nok\n"));
+  check(response.size()==1&&!response.front().result.ok&&response.front().result.error.code=="selection_unconfirmed",
+        "alarm during open accepted a late selection");
+  check(writes(alarmed.send(2,file)).empty(),"selection sent while alarm active");
+  check(writes(alarmed.send(3,intent(K::job_start))).empty(),"Start sent while alarm active");
+ }
+ for(const auto* report:{"job_time","job_progress"}){
+  using K=MachineIntent::Kind;
+  Harness closed(MachineProfile::Generation::v2,true);
+  const auto connection=closed.open();
+  auto file=intent(K::job_select);
+  file.path="/sd/reviewed.nc";
+  check(writes(closed.send(1,file))==std::vector<std::string>{"M23 reviewed.nc\n"},"missing file open");
+  const auto opened=completions(closed.data(connection,"File opened:reviewed.nc Size:29\nFile selected\nok\n"));
+  check(opened.size()==1&&opened.front().result.ok,"V2 open failed before closure test");
+  check(!writes(closed.send(2,intent(K::query,report))).empty(),"missing player refresh");
+  const auto queued=closed.send(3,intent(K::job_start));
+  check(writes(queued).empty()&&completions(queued).empty(),"Start did not queue behind player refresh");
+  const auto refreshed=closed.data(connection,"Not currently playing\nok\n");
+  const auto answers=completions(refreshed);
+  check(writes(refreshed).empty()&&answers.size()==2&&answers.front().result.ok&&
+        answers.back().key.request_id==3&&!answers.back().result.ok&&
+        answers.back().delivery_state==DeliveryState::not_sent,"queued Start reached a closed file");
+  check(writes(closed.send(4,intent(K::job_start))).empty(),"retry reused a closed file");
+ }
+ for(const std::string action : {"explicit cancel","implicit cancel","pause","File selected","Done printing file","Done printing file."}) {
  Harness reviewed_cancel(MachineProfile::Generation::v2,true);
  const auto cancel_channel=reviewed_cancel.open();
+ check(writes(reviewed_cancel.send(6,intent(MachineIntent::Kind::job_cancel))).empty(),"cancel sent without active file");
  auto reviewed_file=intent(MachineIntent::Kind::job_select);
  reviewed_file.path="/sd/reviewed.nc";
  check(writes(reviewed_cancel.send(5,reviewed_file))==std::vector<std::string>{"M23 reviewed.nc\n"},"reviewed file selection did not dispatch");
  reviewed_cancel.data(cancel_channel,"File selected\nok\n");
  reviewed_cancel.send(1,intent(MachineIntent::Kind::query,"job_time"));
  reviewed_cancel.data(cancel_channel,"file: /sd/reviewed.nc, 20 % complete, elapsed time: 00:00:01\nok\n");
+ if(action=="File selected"||action=="Done printing file"||action=="Done printing file."){
+  check(writes(reviewed_cancel.send(3,intent(MachineIntent::Kind::job_cancel)))==std::vector<std::string>{"abort\n"},"abort not sent");
+  bool disputed=false;
+  for(const auto& effect:reviewed_cancel.data(cancel_channel,action+"\nok\n")){
+   if(const auto* change=std::get_if<SnapshotChanged>(&effect))
+    disputed=change->snapshot.job.state=="unknown"&&change->snapshot.capabilities.count("job.playback_disputed");
+  }
+  check(disputed,"old abort erased a disputed job report");
+  check(writes(reviewed_cancel.send(4,reviewed_file)).empty(),"disputed selection replaced before refresh");
+  continue;
+ }
  check(!writes(reviewed_cancel.send(2,intent(MachineIntent::Kind::query,"job_time"))).empty(),"playback refresh did not start");
- auto cancel=intent(MachineIntent::Kind::job_cancel);
- cancel.path="/sd/reviewed.nc";
+ auto cancel=intent(action=="pause"?MachineIntent::Kind::job_pause:MachineIntent::Kind::job_cancel);
+ if(action=="explicit cancel")cancel.path="/sd/reviewed.nc";
  check(writes(reviewed_cancel.send(3,cancel)).empty(),"queued cancellation wrote ahead of playback refresh");
  check(writes(reviewed_cancel.data(cancel_channel,"file: /sd/replacement.nc, 1 % complete, elapsed time: 00:00:02\nok\n")).empty(),"queued cancellation targeted replacement playback");
+ }
 
  Harness replacement;
  auto replacement_channel=replacement.open();
@@ -377,6 +1127,26 @@ void operations(){
  check(writes(replacement.send(10,intent(MachineIntent::Kind::job_start))).empty(),"unverified selection left Start available");
  auto correct_size=strict_select(11,"File opened:parts/requested.nc Size:29\nFile selected\nok\n");
  check(correct_size.size()==1&&correct_size[0].result.ok,"verified selection rejected matching evidence");
+ check(writes(replacement.send(12,intent(MachineIntent::Kind::query,"job_progress")))==std::vector<std::string>{"M27\n"},"missing progress query");
+ replacement.data(replacement_channel,"SD printing byte 0/30\nok\n");
+ check(writes(replacement.send(13,intent(MachineIntent::Kind::job_start))).empty(),"changed file size retained Start");
+ Harness pending(MachineProfile::Generation::v2,true);
+ const auto link=pending.open();
+ pending.send(2,selection);
+ pending.data(link,"File selected\nok\n");
+ check(writes(pending.send(3,intent(MachineIntent::Kind::job_start)))==std::vector<std::string>{"M24\n"},"missing Start");
+ pending.data(link,"ok\n",2);
+ pending.send(4,intent(MachineIntent::Kind::query,"job_progress"),90);
+ pending.data(link,"SD printing byte 1/29\nok\n",91);
+ bool expired=false;
+ for(const auto& effect:pending.dispatch(Tick{},101)){
+  if(const auto* change=std::get_if<SnapshotChanged>(&effect)){
+   const auto& state=change->snapshot;
+   expired=state.job.state=="unknown"&&!state.job.path&&state.capabilities.count("job.playback_disputed");
+  }
+ }
+ check(expired,"byte report prolonged an unconfirmed Start");
+ check(writes(pending.send(5,selection,102)).empty(),"unconfirmed Start allowed replacement");
 }
 std::string encode(const JsonValue& value){
  return std::visit([](const auto& item)->std::string{
@@ -426,4 +1196,4 @@ void trace(){
 }
 void intent_parity_tests();
 void telemetry_parity_tests();
-int main(int argc,char** argv){try{if(argc==2&&std::string(argv[1])=="--trace"){trace();return 0;}protocol();machine_roles();machine_devices();greeting();lifecycle();operations();coordinated_move();linear_jog();filament_jog();rotary_jog();disconnect_cancellation();intent_parity_tests();telemetry_parity_tests();std::cout<<"{\"type\":\"summary\",\"suite\":\"machine-cpp17\",\"checks\":"<<checks<<",\"status\":\"passed\"}\n";return 0;}catch(const std::exception& e){std::cerr<<"machine regression failed: "<<e.what()<<"\n";return 1;}}
+int main(int argc,char** argv){try{if(argc==2&&std::string(argv[1])=="--trace"){trace();return 0;}protocol();machine_roles();machine_devices();pinned_build_change();manual_discovery_interruption();greeting();lifecycle();operations();homing_replies();jog_reference_deadline();coordinated_move();linear_jog();filament_jog();rotary_jog();disconnect_cancellation();intent_parity_tests();telemetry_parity_tests();std::cout<<"{\"type\":\"summary\",\"suite\":\"machine-cpp17\",\"checks\":"<<checks<<",\"status\":\"passed\"}\n";return 0;}catch(const std::exception& e){std::cerr<<"machine regression failed: "<<e.what()<<"\n";return 1;}}

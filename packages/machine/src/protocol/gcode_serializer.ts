@@ -9,6 +9,13 @@ import type { WireCommand } from './profile_types';
 const ACTIVE_JOB_STATES = ['running','starting','pause_requested','resume_requested','cancelling','suspended','paused'];
 /** Observed Idle with no file workflow in progress; stale or unknown states fail closed. */
 function idle_without_file(snapshot: MachineSnapshot): boolean { return snapshot.machine_state === 'Idle' && snapshot.timestamp !== 0 && !ACTIVE_JOB_STATES.includes(snapshot.job.state); }
+/** Physical travel requires a closed range and a positive feed ceiling on every requested axis. */
+function complete_travel(profile: MachineConfig['profile'], id: string): boolean {
+  const limits = profile.axis_limits?.[id];
+  return limits?.min !== undefined && limits.max !== undefined && limits.max_feed_rate !== undefined &&
+    Number.isFinite(limits.min) && Number.isFinite(limits.max) && limits.min < limits.max &&
+    Number.isFinite(limits.max_feed_rate) && limits.max_feed_rate > 0;
+}
 /** Defaults 10..200 percent; hosts may widen up to the controller clamp of 1000 via `override_limits`. */
 export function override_bounds(config: MachineConfig, target: 'feed'|'speed'|'flow'): {min:number;max:number} {
   const limit = config.profile.override_limits?.[target];
@@ -26,7 +33,7 @@ export function serialize(config: MachineConfig, intent: MachineIntent, snapshot
   let response_kind: string = query;
   switch (intent.kind) {
     case 'query': {
-      const queries: Readonly<Record<string,string>> = {machine_config:config.profile.firmware_generation === 'v1' ? 'cat /sd/config -d 0' : 'cat /sd/config.ini -d',firmware_identity:'M115',installation_identity:'cat /sd/www/sc-installation-id.txt 1',modal_state:'$G',status:'get status',position:'M114',temperature:'M105',endstops:'M119',homing:'G28.6',job_progress:'M27',job_time:'progress'};
+      const queries: Readonly<Record<string,string>> = {work_systems:'$#',machine_config:config.profile.firmware_generation === 'v1' ? 'cat /sd/config -d 0' : 'cat /sd/config.ini -d',firmware_identity:'M115',installation_identity:'cat /sd/www/sc-installation-id.txt 1',modal_state:'$G',status:'get status',position:'M114',temperature:'M105',endstops:'M119',homing:'G28.6',job_progress:'M27',job_time:'progress'};
       const command = queries[intent.query_kind];
       if (!command) return failure('unsupported_operation', 'Unknown typed query');
       text = command; break;
@@ -66,6 +73,9 @@ export function serialize(config: MachineConfig, intent: MachineIntent, snapshot
         return failure('firmware_identity_mismatch','Rotary jogging requires the configured build on the live transport');
       if (snapshot.machine_state !== 'Idle' && snapshot.machine_state !== 'Jog' || ['running','starting','pause_requested','resume_requested','cancelling','suspended','paused'].includes(snapshot.job.state) || snapshot.timestamp === 0) return failure('busy', 'Jog requires a current observed Idle or Jog state');
       if (!Number.isFinite(intent.delta) || intent.delta === 0 || !Number.isFinite(intent.feed_rate) || intent.feed_rate <= 0) return failure('out_of_range', 'Jog requires finite nonzero delta and positive feed per minute');
+      const physical = config.profile.capabilities['jog.machine_limits'] === true;
+      if (physical && !complete_travel(config.profile, intent.axis)) return failure('invalid_profile','Machine travel requires position and feed bounds');
+      if (physical && snapshot.homed?.[intent.axis] !== 'known_homed') return failure('busy','Machine travel requires a referenced axis');
       const range = config.profile.axis_limits?.[intent.axis];
       if (snapshot.machine_state === 'Jog' && (range?.min !== undefined || range?.max !== undefined)) return failure('busy','A bounded axis accepts the next jog only after the previous motion ended');
       if (rotary && (range?.min === undefined || range.max === undefined || range.max_feed_rate === undefined))
@@ -76,16 +86,57 @@ export function serialize(config: MachineConfig, intent: MachineIntent, snapshot
       if (range?.max_feed_rate !== undefined && Math.max(intent.feed_rate, Number(feed.value)) > range.max_feed_rate)
         return failure('out_of_range','Jog exceeds configured feed bound');
       if (range?.min !== undefined || range?.max !== undefined) {
-        const position = rotary ? snapshot.status_machine_axes?.[intent.axis] :
+        const machine_limits = rotary || physical;
+        const position = machine_limits ? snapshot.status_machine_axes?.[intent.axis] :
           rotary_letter ? snapshot.machine_axes?.[intent.axis] : snapshot.axes[intent.axis];
         if (position?.validity !== 'known' || position.value === null || position.unit !== unit ||
-            rotary && position.observed_at !== snapshot.timestamp) return failure('busy','Bounded jog requires a fresh position in the configured units');
+            snapshot.status_observed_at === undefined || position.observed_at !== snapshot.status_observed_at) return failure('busy','Bounded jog requires a fresh position in the configured units');
+        if (physical && (position.value < range.min! || position.value > range.max!))
+          return failure('out_of_range','Jog starts outside machine travel');
         const target = position.value + intent.delta;
         const encoded_target = position.value + Number(delta.value);
         if (!Number.isFinite(target) || range.min !== undefined && Math.min(target, encoded_target) < range.min ||
             range.max !== undefined && Math.max(target, encoded_target) > range.max) return failure('out_of_range','Jog exceeds configured axis range');
       }
       text = `$J -r ${letter}${delta.value} F${feed.value}`; break;
+    }
+    case 'probe_search': {
+      const p = config.profile;
+      const profile = snapshot.interface_profile;
+      if (!reported_build || reported_build !== p.firmware_version)
+        return failure('firmware_identity_mismatch','Probe search needs a verified build');
+      if (profile?.status !== 'ready' || !profile.probe || snapshot.probe !== 'open' ||
+          !idle_without_file(snapshot) || snapshot.alarms.length || snapshot.door === 'open' || snapshot.connection_state !== 'connected')
+        return failure('busy','Probe search requires an idle machine and an open probe');
+      const speed = snapshot.spindle?.speed, power = snapshot.laser?.power;
+      if ((profile.spindle && (speed?.validity !== 'known' || speed.value !== 0)) ||
+          (profile.laser && (power?.validity !== 'known' || power.value !== 0)))
+        return failure('busy','Confirm spindle and laser are off');
+      const letter = p.axis_map[intent.axis];
+      const limits = p.axis_limits?.[intent.axis];
+      const position = snapshot.status_machine_axes?.[intent.axis];
+      if (!letter || !/^[XYZ]$/.test(letter) || !p.capabilities['probe_search.'+letter] ||
+          limits?.min === undefined || limits.max === undefined || limits.max_feed_rate === undefined)
+        return failure('invalid_axis','Probe axis needs explicit support and travel limits');
+      if (snapshot.homed?.[intent.axis] !== 'known_homed' || position?.validity !== 'known' ||
+          position.unit !== 'mm' || position.value === null || snapshot.status_observed_at === undefined || position.observed_at !== snapshot.status_observed_at)
+        return failure('busy','Probe axis needs a fresh referenced machine position');
+      const delta = format_decimal(intent.delta), feed = format_decimal(intent.feed_rate);
+      const start = position.value;
+      if (!delta.ok || !feed.ok || Math.abs(intent.delta)<0.001 || intent.feed_rate<0.001 ||
+          (letter === 'Z' && intent.delta>0) || Math.max(intent.feed_rate,Number(feed.value))>limits.max_feed_rate ||
+          !Number.isFinite(start) || Math.min(start,start+intent.delta,start+Number(delta.value))<limits.min ||
+          Math.max(start,start+intent.delta,start+Number(delta.value))>limits.max)
+        return failure('out_of_range','Search exceeds travel or feed limits');
+      if (intent.probe_sample !== undefined && typeof intent.probe_sample !== 'boolean')
+        return failure('invalid_request','Invalid probe sample flag');
+      if (intent.probe_sample) {
+        if (letter !== 'Z' || !p.capabilities['probe_sample.Z'])
+          return failure('missing_capability','Only qualified downward samples may miss');
+        response_kind = 'probe_sample';
+      }
+      text = (intent.probe_sample ? 'G38.3 ' : 'G38.2 ')+letter+delta.value+' F'+feed.value;
+      break;
     }
     case 'move_absolute_xy': {
       const {profile} = config;
@@ -104,17 +155,25 @@ export function serialize(config: MachineConfig, intent: MachineIntent, snapshot
         if (!id || profile.units[id] !== 'mm') return failure('invalid_axis','Absolute move requires mapped millimetre XY axes');
         const work = snapshot.status_work_axes?.[id], machine = snapshot.status_machine_axes?.[id];
         if (!work || !machine || work.validity !== 'known' || machine.validity !== 'known' || work.unit !== 'mm' ||
-            machine.unit !== 'mm' || work.observed_at !== snapshot.timestamp || machine.observed_at !== snapshot.timestamp ||
+            machine.unit !== 'mm' || snapshot.status_observed_at === undefined || work.observed_at !== snapshot.status_observed_at || machine.observed_at !== snapshot.status_observed_at ||
             work.value === null || machine.value === null || Math.abs(machine.value - work.value - origin) > 0.01)
           return failure('busy','Absolute move requires a current paired XY position in the selected origin');
         const range = profile.axis_limits?.[id];
-        if (range?.min === undefined || range.max === undefined || value < range.min || value > range.max ||
-            work.value < range.min || work.value > range.max || (range.max_feed_rate !== undefined && Math.max(intent.feed_rate, encoded_feed) > range.max_feed_rate))
+        // A tolerated origin difference must not allow the relative $J endpoint past a machine limit.
+        const physical = profile.capabilities['jog.machine_limits'] === true;
+        if (physical && !complete_travel(profile, id)) return failure('invalid_profile','Machine travel requires position and feed bounds');
+        if (physical && snapshot.homed?.[id] !== 'known_homed') return failure('busy','Machine travel requires a referenced axis');
+        const start = physical ? machine.value : work.value;
+        const points = physical ? [start, value + origin, start + (value - work.value)] : [start, value];
+        const low = range?.min, high = range?.max;
+        if (low === undefined || high === undefined ||
+            points.some(point => !Number.isFinite(point) || point < low || point > high) ||
+            (range?.max_feed_rate !== undefined && Math.max(intent.feed_rate, encoded_feed) > range.max_feed_rate))
           return failure('out_of_range','Absolute move is outside configured travel or feed bounds');
         const delta = format_decimal(value - work.value);
         if (!delta.ok) return delta;
-        const encoded_target = work.value + Number(delta.value);
-        if (encoded_target < range.min || encoded_target > range.max)
+        const encoded_target = start + Number(delta.value);
+        if (!Number.isFinite(encoded_target) || encoded_target < low || encoded_target > high)
           return failure('out_of_range','Encoded absolute move exceeds configured travel bounds');
         if (delta.value !== '0') words.push(wire_axis + delta.value);
       }
@@ -123,6 +182,7 @@ export function serialize(config: MachineConfig, intent: MachineIntent, snapshot
     }
     case 'set_output': return serialize_output(config, snapshot, intent, spec.meaning);
     case 'job_list':
+      if (intent.prefix !== undefined && (typeof intent.prefix !== 'string' || new TextEncoder().encode(intent.prefix).length > 120 || /[\x00-\x1f\x7f/\\]/.test(intent.prefix))) return failure('malformed_request','Invalid filename prefix');
       if (config.profile.firmware_generation === 'v2' && config.profile.capabilities['protocol.grbl_mode'] !== false) return failure('unsupported_operation', 'M20 listing requires an explicitly non-GRBL profile');
       text = 'M20';
       if (intent.path && config.profile.firmware_generation === 'v2') {
@@ -135,6 +195,29 @@ export function serialize(config: MachineConfig, intent: MachineIntent, snapshot
         text = 'ls ' + directory;
       }
       break;
+    case 'job_delete':
+    case 'job_move': {
+      const profile = config.profile;
+      if (profile.firmware_generation !== 'v2' || profile.capabilities['protocol.grbl_mode'] !== false || !profile.capabilities['job.list'])
+        return failure('unsupported_operation','File changes require non-GRBL V2 directory listings');
+      if (!snapshot.timestamp || snapshot.machine_state !== 'Idle' || !(snapshot.job.state === 'complete' || (snapshot.job.state === 'unknown' && !snapshot.job.path)))
+        return failure('busy','Finish the current job before editing files');
+      const valid = (value:string):boolean => {
+        if (typeof value !== 'string') return false;
+        const path = board_path(value,120,'v2');
+        return path.ok && path.value.absolute === value && /^\/sd\/([a-zA-Z0-9_-]([a-zA-Z0-9_. -]*[a-zA-Z0-9_-])?\/)*[a-zA-Z0-9_-][a-zA-Z0-9_. -]*\.(gcode|gco|nc|ngc|tap|g)$/i.test(value);
+      };
+      if (!valid(intent.path) || !snapshot.job_listing) return failure('unrepresentable_path','Expected a listed SD program');
+      const entries = snapshot.job_listing.entries;
+      if (entries.filter(entry => entry.path === intent.path && entry.selectable && entry.kind !== 'directory').length !== 1)
+        return failure('selection_changed','Refresh the folder and review the file again');
+      if (intent.kind === 'job_move') {
+        if (!valid(intent.target) || entries.some(entry => entry.path.toLowerCase() === intent.target.toLowerCase()))
+          return failure('unrepresentable_path','Choose a new absolute SD program path');
+        text = 'mv "' + intent.path + '" "' + intent.target + '"';
+      } else text = 'rm "' + intent.path + '"';
+      break;
+    }
     case 'job_select': {
       const path = board_path(intent.path,120,config.profile.firmware_generation);
       if (!path.ok) return path;
@@ -152,8 +235,8 @@ export function serialize(config: MachineConfig, intent: MachineIntent, snapshot
       if (snapshot.job.state !== 'paused' || !snapshot.job.path) return failure('busy', 'Resume requires observed M25 pause on the selected file');
       text = 'M24'; break;
     case 'job_cancel':
-      if (intent.path !== undefined && intent.path !== snapshot.job.path) return failure('selection_changed', 'Reviewed job no longer matches controller playback');
-      if (intent.path !== undefined && !['running','paused','suspended','pause_requested','resume_requested'].includes(snapshot.job.state)) return failure('busy', 'Reviewed job is no longer active');
+      if (!snapshot.job.path || (intent.path !== undefined && intent.path !== snapshot.job.path)) return failure('selection_changed', 'Reviewed job no longer matches controller playback');
+      if (!['running','paused','suspended','pause_requested','resume_requested'].includes(snapshot.job.state)) return failure('busy', 'Reviewed job is no longer active');
       text = 'abort'; response_kind = 'abort'; break;
     case 'stop':
       if (config.profile.firmware_generation === 'v2') return {ok:true,value:[{text:'\x18',response_kind:'halt_v2',mutating:true,meaning:spec.meaning}]};

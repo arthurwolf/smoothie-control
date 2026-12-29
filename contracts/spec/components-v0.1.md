@@ -72,6 +72,9 @@ unknown. `color functions` are draw scope only.
 | `len(x)` | 1 | Unicode scalar count of text, or list length |
 | `at(x, i)` | 2 | Text scalar/list element at non-negative integer index, or own mapping value at a non-empty string key. Missing entries and invalid indices/keys are unknown; `__proto__`, `prototype`, and `constructor` are forbidden. Keys are bounded by `max_string_bytes`. |
 | `fmt(x)`, `fmt(x, p)` | 1..2 | text of a scalar; with `p` (integer 0..6) fixed decimals of a number using the existing number formatter |
+| `file_rows(entries, order, width, history?)` | 3..4 | Controller or host program records projected to unique key/text rows. Card retains input order. Name and Size keep Up and directories first. Recent intersects the history with the current files. Width is a character budget from 12 to 256. Only the displayed name is shortened. |
+| `file_size(bytes)` | 1 | Format a nonnegative decimal integer in SI units with at most one decimal place (14000 → 14kB). Missing or invalid sizes display —. |
+| `file_history(previous, path)` | 2 | Prepend a reviewed path, omit its old occurrence and retain up to eight paths. An empty string initializes the list. |
 | `concat(a, ...)` | 1..16 | texts of the scalar arguments joined; result over `max_string_bytes` is `limit_exceeded` |
 | `color(name)` | 1 | normalized lowercase hex of a literal hex or theme color token (`transparent` = `#00000000`) |
 | `token(name)` | 1 | like `color` but the name must be a theme color token (or `transparent`) |

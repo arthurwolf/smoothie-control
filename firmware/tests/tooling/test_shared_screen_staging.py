@@ -89,6 +89,18 @@ class SharedScreenStaging(unittest.TestCase):
         with patch.object(stager, 'ROOT', self.root), patch('sys.argv', ['build_sd_content.py', *arguments]):
             stager.main()
 
+    def test_emulator_stages_only_selected_interfaces_and_shared_files(self):
+        fonts = self.tree(['printer', 'cnc'])
+        output = self.root / 'card'
+        with redirect_stdout(io.StringIO()):
+            self.run_main('--out', str(output), '--fonts', str(fonts), '--no-packs', '--emulate-interfaces', 'cnc')
+        screens = output / 'data/screens/src'
+        self.assertEqual(sorted(path.name for path in screens.iterdir()), ['cnc', 'shared'])
+        self.assertEqual((screens / 'shared' / self.relative).read_bytes(), b'shared screen')
+        with self.assertRaisesRegex(SystemExit, 'Unknown emulated interfaces'):
+            self.run_main('--out', str(self.root / 'bad'), '--fonts', str(fonts), '--no-packs',
+                          '--emulate-interfaces', 'unknown')
+
     def test_staging_writes_plain_folders_and_one_shared_library(self):
         fonts = self.tree(['printer', 'cnc'])
         output = self.root / 'card'
@@ -147,6 +159,19 @@ class SharedScreenStaging(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, '[Cc]ase|[Cc]ollision'):
                     stager.stage_package(source, self.root / 'sd/x')
                 self.assertFalse((self.root / 'sd/x').exists())
+
+    def test_batch_rechecks_the_directory_after_a_case_alias_appears(self):
+        source = self.interface(self.root / 'demo', 'demo')
+
+        def names():
+            yield 'package.yaml'
+            (source / 'HOME.yaml').write_bytes(b'collision')
+            info = source.stat()
+            os.utime(source, ns=(info.st_atime_ns, info.st_mtime_ns + 2_000_000_000))
+            yield 'home.yaml'
+
+        with self.assertRaisesRegex(ValueError, 'Case collision'):
+            stager.read_content_members(source, names())
 
     def test_symlinks_inside_an_interface_are_rejected_before_writes(self):
         outside = self.root / 'outside.yaml'
@@ -211,6 +236,49 @@ class SharedScreenStaging(unittest.TestCase):
             with self.subTest(option=removed), redirect_stdout(io.StringIO()), patch('sys.stderr', io.StringIO()):
                 with self.assertRaises(SystemExit):
                     self.run_main('--out', str(staged), removed, 'x')
+
+    def test_card_comparison_reuses_listings_until_directory_changes(self):
+        staged, card = self.root / 'staged', self.root / 'card'
+        for folder in (staged, card):
+            folder.mkdir()
+            for name in ('a', 'b', 'c'):
+                (folder / name).write_bytes(b'test')
+        with patch.object(os, 'listdir', wraps=os.listdir) as listing:
+            rows = stager.iter_card_comparison(staged, card)
+            self.assertEqual(next(rows)['path'], 'a')
+            first = listing.call_count
+            self.assertEqual(next(rows)['path'], 'b')
+            self.assertEqual(listing.call_count, first)
+            (card / 'C').write_bytes(b'collision')
+            stamp = card.stat().st_mtime_ns + 2_000_000_000
+            os.utime(card, ns=(stamp, stamp))
+            with self.assertRaisesRegex(ValueError, 'Case collision'):
+                next(rows)
+
+    def test_card_comparison_rechecks_replaced_ancestor_and_preserves_order(self):
+        staged, card = self.root / 'staged', self.root / 'card'
+        for root in (staged, card):
+            (root / 'a').mkdir(parents=True)
+            for name in ('a.yaml', 'a/z', 'a/b'):
+                (root / name).write_bytes(b'test')
+        rows = stager.iter_card_comparison(staged, card)
+        self.assertEqual(next(rows)['path'], 'a/b')
+        (card / 'a').rename(card / 'old')
+        (card / 'a').symlink_to(card / 'old')
+        with self.assertRaisesRegex(ValueError, 'Symlink'):
+            next(rows)
+
+    def test_card_comparison_does_not_skip_unreadable_subdirectories(self):
+        staged, card = self.root / 'staged', self.root / 'card'
+        (staged / 'nested').mkdir(parents=True)
+        card.mkdir()
+        (staged / 'a').write_bytes(b'test')
+        (staged / 'nested' / 'b').write_bytes(b'test')
+        rows = stager.iter_card_comparison(staged, card)
+        self.assertEqual(next(rows)['path'], 'a')
+        (staged / 'nested').rename(staged / 'moved')
+        with self.assertRaises(FileNotFoundError):
+            next(rows)
 
     def test_card_update_plan_distinguishes_identical_and_conflicting_bytes(self):
         staged = self.root / 'staged'
@@ -309,6 +377,18 @@ class SharedScreenStaging(unittest.TestCase):
         (card / 'folder').symlink_to(card / 'other', target_is_directory=True)
         with self.assertRaisesRegex(ValueError, '[Ss]ymlink'):
             stager.plan_card_update(staged, card)
+
+    def test_card_comparison_distinguishes_missing_and_blocked_ancestors(self):
+        staged, card = self.root / 'staged', self.root / 'card'
+        card.mkdir()
+        (staged / 'folder' / 'nested').mkdir(parents=True)
+        (staged / 'folder' / 'nested' / 'member').write_bytes(b'data')
+        result, = stager.plan_card_update(staged, card)
+        self.assertEqual(result['status'], 'missing')
+        (card / 'folder').write_bytes(b'keep')
+        with self.assertRaisesRegex(ValueError, 'parent is not a directory'):
+            stager.plan_card_update(staged, card)
+        self.assertEqual((card / 'folder').read_bytes(), b'keep')
 
     def test_card_update_command_reports_conflicts_without_writing(self):
         staged, card = self.root / 'staged', self.root / 'card'
@@ -422,6 +502,8 @@ class SharedScreenStaging(unittest.TestCase):
 
     def test_framing_accepts_generated_lvgl_fonts(self):
         caches = sorted(Path('/data').glob('smoothie-control-esp32-validation-deps-*/managed-components-cache/*/lvgl__lvgl_*/src/font'))
+        if os.environ.get('SC_LVGL_FONT_SOURCES'):
+            caches = [Path(os.environ['SC_LVGL_FONT_SOURCES'])]
         symbols = Path('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf')
         if not caches or not symbols.is_file():
             self.skipTest('Pinned LVGL font sources and DejaVu font are unavailable')

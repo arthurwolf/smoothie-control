@@ -1,0 +1,422 @@
+--- a/examples/interface-sets/universal-small/alarms.yaml
++++ b/examples/interface-sets/universal-small/alarms.yaml
+@@ -228,34 +228,41 @@
+                     align: "center"
+                     shrink: 0
+                   children:
+-                    -
+-                      kind: "status_led"
+-                      id: "n17_door_light"
+-                      size: "small"
+-                      tone: "warning"
+-                      a11y:
+-                        label: "Door open"
+-                      bindings:
+-                        on: "(machine.door ?? \"\") == \"open\""
+-                      visible_when: "(machine.door ?? \"\") == \"open\" || (machine.door ?? \"\") == \"closed\""
+-                    -
+-                      kind: "text"
+-                      text: "—"
+-                      wrap: "none"
+-                      layout:
+-                        height: "auto"
+-                        shrink: 0
+-                        grow: 1
+-                        basis: 0
+-                        min_width: 0
+-                      style:
+-                        text_role: "caption"
+-                        foreground: "foreground"
+-                        background: "transparent"
+-                      bindings:
+-                        text: "text(machine.door ?? \"No reading\")"
+-                      max_lines: 1
+-                      id: "n17"
++                    - "kind": "status_led"
++                      "id": "n17_door_light"
++                      "size": "small"
++                      "tone": "warning"
++                      "a11y":
++                        "label": "Door open"
++                      "bindings":
++                        "on": "(machine.door ?? \"\") == \"open\""
++                      "visible_when": "(machine.door ?? \"\") == \"open\""
++                    - "kind": "status_led"
++                      "id": "n17_door_light_closed"
++                      "size": "small"
++                      "tone": "warning"
++                      "a11y":
++                        "label": "Door closed"
++                      "bindings":
++                        "on": "(machine.door ?? \"\") == \"open\""
++                      "visible_when": "(machine.door ?? \"\") == \"closed\""
++                    - "kind": "text"
++                      "text": "—"
++                      "wrap": "none"
++                      "layout":
++                        "height": "auto"
++                        "shrink": 0
++                        "grow": 1
++                        "basis": 0
++                        "min_width": 0
++                      "style":
++                        "text_role": "caption"
++                        "foreground": "foreground"
++                        "background": "transparent"
++                      "bindings":
++                        "text": "(machine.door ?? \"\") == \"open\" ? \"open\" : (machine.door ?? \"\") == \"closed\" ? \"closed\" : \"No reading\""
++                      "max_lines": 1
++                      "id": "n17"
+               layout:
+                 gap: 3
+                 padding:
+@@ -657,34 +664,41 @@
+                         align: "center"
+                         shrink: 0
+                       children:
+-                        -
+-                          kind: "status_led"
+-                          id: "n17_door_light"
+-                          size: "small"
+-                          tone: "warning"
+-                          a11y:
+-                            label: "Door open"
+-                          bindings:
+-                            on: "(machine.door ?? \"\") == \"open\""
+-                          visible_when: "(machine.door ?? \"\") == \"open\" || (machine.door ?? \"\") == \"closed\""
+-                        -
+-                          kind: "text"
+-                          text: "—"
+-                          wrap: "none"
+-                          layout:
+-                            height: "auto"
+-                            shrink: 0
+-                            grow: 1
+-                            basis: 0
+-                            min_width: 0
+-                          style:
+-                            text_role: "caption"
+-                            foreground: "foreground"
+-                            background: "transparent"
+-                          bindings:
+-                            text: "text(machine.door ?? \"No reading\")"
+-                          max_lines: 1
+-                          id: "n17"
++                        - "kind": "status_led"
++                          "id": "n17_door_light"
++                          "size": "small"
++                          "tone": "warning"
++                          "a11y":
++                            "label": "Door open"
++                          "bindings":
++                            "on": "(machine.door ?? \"\") == \"open\""
++                          "visible_when": "(machine.door ?? \"\") == \"open\""
++                        - "kind": "status_led"
++                          "id": "n17_door_light_closed"
++                          "size": "small"
++                          "tone": "warning"
++                          "a11y":
++                            "label": "Door closed"
++                          "bindings":
++                            "on": "(machine.door ?? \"\") == \"open\""
++                          "visible_when": "(machine.door ?? \"\") == \"closed\""
++                        - "kind": "text"
++                          "text": "—"
++                          "wrap": "none"
++                          "layout":
++                            "height": "auto"
++                            "shrink": 0
++                            "grow": 1
++                            "basis": 0
++                            "min_width": 0
++                          "style":
++                            "text_role": "caption"
++                            "foreground": "foreground"
++                            "background": "transparent"
++                          "bindings":
++                            "text": "(machine.door ?? \"\") == \"open\" ? \"open\" : (machine.door ?? \"\") == \"closed\" ? \"closed\" : \"No reading\""
++                          "max_lines": 1
++                          "id": "n17"
+                   layout:
+                     gap: 8
+                     padding: 4
+@@ -1100,34 +1114,41 @@
+                         align: "center"
+                         shrink: 0
+                       children:
+-                        -
+-                          kind: "status_led"
+-                          id: "n17_door_light"
+-                          size: "small"
+-                          tone: "warning"
+-                          a11y:
+-                            label: "Door open"
+-                          bindings:
+-                            on: "(machine.door ?? \"\") == \"open\""
+-                          visible_when: "(machine.door ?? \"\") == \"open\" || (machine.door ?? \"\") == \"closed\""
+-                        -
+-                          kind: "text"
+-                          text: "—"
+-                          wrap: "none"
+-                          layout:
+-                            height: "auto"
+-                            shrink: 0
+-                            grow: 1
+-                            basis: 0
+-                            min_width: 0
+-                          style:
+-                            text_role: "caption"
+-                            foreground: "foreground"
+-                            background: "transparent"
+-                          bindings:
+-                            text: "text(machine.door ?? \"No reading\")"
+-                          max_lines: 1
+-                          id: "n17"
++                        - "kind": "status_led"
++                          "id": "n17_door_light"
++                          "size": "small"
++                          "tone": "warning"
++                          "a11y":
++                            "label": "Door open"
++                          "bindings":
++                            "on": "(machine.door ?? \"\") == \"open\""
++                          "visible_when": "(machine.door ?? \"\") == \"open\""
++                        - "kind": "status_led"
++                          "id": "n17_door_light_closed"
++                          "size": "small"
++                          "tone": "warning"
++                          "a11y":
++                            "label": "Door closed"
++                          "bindings":
++                            "on": "(machine.door ?? \"\") == \"open\""
++                          "visible_when": "(machine.door ?? \"\") == \"closed\""
++                        - "kind": "text"
++                          "text": "—"
++                          "wrap": "none"
++                          "layout":
++                            "height": "auto"
++                            "shrink": 0
++                            "grow": 1
++                            "basis": 0
++                            "min_width": 0
++                          "style":
++                            "text_role": "caption"
++                            "foreground": "foreground"
++                            "background": "transparent"
++                          "bindings":
++                            "text": "(machine.door ?? \"\") == \"open\" ? \"open\" : (machine.door ?? \"\") == \"closed\" ? \"closed\" : \"No reading\""
++                          "max_lines": 1
++                          "id": "n17"
+                   layout:
+                     gap: 8
+                     padding: 4
+@@ -1540,34 +1561,41 @@
+                         align: "center"
+                         shrink: 0
+                       children:
+-                        -
+-                          kind: "status_led"
+-                          id: "n16_door_light"
+-                          size: "small"
+-                          tone: "warning"
+-                          a11y:
+-                            label: "Door open"
+-                          bindings:
+-                            on: "(machine.door ?? \"\") == \"open\""
+-                          visible_when: "(machine.door ?? \"\") == \"open\" || (machine.door ?? \"\") == \"closed\""
+-                        -
+-                          kind: "text"
+-                          text: "—"
+-                          wrap: "none"
+-                          layout:
+-                            height: "auto"
+-                            shrink: 0
+-                            grow: 1
+-                            basis: 0
+-                            min_width: 0
+-                          style:
+-                            text_role: "tiny_button"
+-                            foreground: "foreground"
+-                            background: "transparent"
+-                          bindings:
+-                            text: "text(machine.door ?? \"No reading\")"
+-                          max_lines: 1
+-                          id: "n16"
++                        - "kind": "status_led"
++                          "id": "n16_door_light"
++                          "size": "small"
++                          "tone": "warning"
++                          "a11y":
++                            "label": "Door open"
++                          "bindings":
++                            "on": "(machine.door ?? \"\") == \"open\""
++                          "visible_when": "(machine.door ?? \"\") == \"open\""
++                        - "kind": "status_led"
++                          "id": "n16_door_light_closed"
++                          "size": "small"
++                          "tone": "warning"
++                          "a11y":
++                            "label": "Door closed"
++                          "bindings":
++                            "on": "(machine.door ?? \"\") == \"open\""
++                          "visible_when": "(machine.door ?? \"\") == \"closed\""
++                        - "kind": "text"
++                          "text": "—"
++                          "wrap": "none"
++                          "layout":
++                            "height": "auto"
++                            "shrink": 0
++                            "grow": 1
++                            "basis": 0
++                            "min_width": 0
++                          "style":
++                            "text_role": "tiny_button"
++                            "foreground": "foreground"
++                            "background": "transparent"
++                          "bindings":
++                            "text": "(machine.door ?? \"\") == \"open\" ? \"open\" : (machine.door ?? \"\") == \"closed\" ? \"closed\" : \"No reading\""
++                          "max_lines": 1
++                          "id": "n16"
+                   layout:
+                     gap: 3
+                     padding:
+@@ -1980,34 +2008,41 @@
+                         align: "center"
+                         shrink: 0
+                       children:
+-                        -
+-                          kind: "status_led"
+-                          id: "n17_door_light"
+-                          size: "small"
+-                          tone: "warning"
+-                          a11y:
+-                            label: "Door open"
+-                          bindings:
+-                            on: "(machine.door ?? \"\") == \"open\""
+-                          visible_when: "(machine.door ?? \"\") == \"open\" || (machine.door ?? \"\") == \"closed\""
+-                        -
+-                          kind: "text"
+-                          text: "—"
+-                          wrap: "none"
+-                          layout:
+-                            height: "auto"
+-                            shrink: 0
+-                            grow: 1
+-                            basis: 0
+-                            min_width: 0
+-                          style:
+-                            text_role: "caption"
+-                            foreground: "foreground"
+-                            background: "transparent"
+-                          bindings:
+-                            text: "text(machine.door ?? \"No reading\")"
+-                          max_lines: 1
+-                          id: "n17"
++                        - "kind": "status_led"
++                          "id": "n17_door_light"
++                          "size": "small"
++                          "tone": "warning"
++                          "a11y":
++                            "label": "Door open"
++                          "bindings":
++                            "on": "(machine.door ?? \"\") == \"open\""
++                          "visible_when": "(machine.door ?? \"\") == \"open\""
++                        - "kind": "status_led"
++                          "id": "n17_door_light_closed"
++                          "size": "small"
++                          "tone": "warning"
++                          "a11y":
++                            "label": "Door closed"
++                          "bindings":
++                            "on": "(machine.door ?? \"\") == \"open\""
++                          "visible_when": "(machine.door ?? \"\") == \"closed\""
++                        - "kind": "text"
++                          "text": "—"
++                          "wrap": "none"
++                          "layout":
++                            "height": "auto"
++                            "shrink": 0
++                            "grow": 1
++                            "basis": 0
++                            "min_width": 0
++                          "style":
++                            "text_role": "caption"
++                            "foreground": "foreground"
++                            "background": "transparent"
++                          "bindings":
++                            "text": "(machine.door ?? \"\") == \"open\" ? \"open\" : (machine.door ?? \"\") == \"closed\" ? \"closed\" : \"No reading\""
++                          "max_lines": 1
++                          "id": "n17"
+                   layout:
+                     gap: 3
+                     padding:
+@@ -2420,34 +2455,41 @@
+                         align: "center"
+                         shrink: 0
+                       children:
+-                        -
+-                          kind: "status_led"
+-                          id: "n17_door_light"
+-                          size: "small"
+-                          tone: "warning"
+-                          a11y:
+-                            label: "Door open"
+-                          bindings:
+-                            on: "(machine.door ?? \"\") == \"open\""
+-                          visible_when: "(machine.door ?? \"\") == \"open\" || (machine.door ?? \"\") == \"closed\""
+-                        -
+-                          kind: "text"
+-                          text: "—"
+-                          wrap: "none"
+-                          layout:
+-                            height: "auto"
+-                            shrink: 0
+-                            grow: 1
+-                            basis: 0
+-                            min_width: 0
+-                          style:
+-                            text_role: "caption"
+-                            foreground: "foreground"
+-                            background: "transparent"
+-                          bindings:
+-                            text: "text(machine.door ?? \"No reading\")"
+-                          max_lines: 1
+-                          id: "n17"
++                        - "kind": "status_led"
++                          "id": "n17_door_light"
++                          "size": "small"
++                          "tone": "warning"
++                          "a11y":
++                            "label": "Door open"
++                          "bindings":
++                            "on": "(machine.door ?? \"\") == \"open\""
++                          "visible_when": "(machine.door ?? \"\") == \"open\""
++                        - "kind": "status_led"
++                          "id": "n17_door_light_closed"
++                          "size": "small"
++                          "tone": "warning"
++                          "a11y":
++                            "label": "Door closed"
++                          "bindings":
++                            "on": "(machine.door ?? \"\") == \"open\""
++                          "visible_when": "(machine.door ?? \"\") == \"closed\""
++                        - "kind": "text"
++                          "text": "—"
++                          "wrap": "none"
++                          "layout":
++                            "height": "auto"
++                            "shrink": 0
++                            "grow": 1
++                            "basis": 0
++                            "min_width": 0
++                          "style":
++                            "text_role": "caption"
++                            "foreground": "foreground"
++                            "background": "transparent"
++                          "bindings":
++                            "text": "(machine.door ?? \"\") == \"open\" ? \"open\" : (machine.door ?? \"\") == \"closed\" ? \"closed\" : \"No reading\""
++                          "max_lines": 1
++                          "id": "n17"
+                   layout:
+                     gap: 3
+                     padding:

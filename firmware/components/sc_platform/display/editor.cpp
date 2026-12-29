@@ -46,10 +46,6 @@ void Renderer::arm_reveal_timer(){
 // panel drawn before this call is never visible. Every rectangle comes from entry::Model::layout.
 void Renderer::paint_entry(lv_layer_t* layer){
     const auto view=entry_view();const auto ink=chrome();
-#if CONFIG_SC_BOARD_WS_349_BAR
-    // Include the counter even when it is currently empty. It appears near the length limit.
-    entry_header_rows_=view.counter_box.y+view.counter_box.h;
-#endif
     const bool multiline=entry_->config().charset==entry::Charset::multiline;
     const int width=frame_->viewport.width>0?int(frame_->viewport.width):360,height=frame_->viewport.height>0?int(frame_->viewport.height):360;
     auto bounds_of=[](const entry::Box& b){return lv_area_t{int32_t(b.x),int32_t(b.y),int32_t(b.x+b.w-1),int32_t(b.y+b.h-1)};};
@@ -77,8 +73,11 @@ void Renderer::paint_entry(lv_layer_t* layer){
     write(view.counter_box,view.counter,ink.text,LV_TEXT_ALIGN_CENTER,small_round_number?12:14);
     write(view.hint_box,view.hint,ink.text,LV_TEXT_ALIGN_CENTER);
     for(const auto& cell:view.cells){
-        fill(cell.box,cell.selected?ink.selected_fill:ink.key,cell.selected?&ink.selected_border:nullptr,3);
-        write(cell.box,cell.label,cell.selected?ink.selected_text:ink.key_text,LV_TEXT_ALIGN_CENTER,multiline?12:14);
+        const bool active = cell.active || (cell.selected && view.mode == entry::Mode::scan);
+        fill(cell.box,active?ink.selected_fill:ink.key,cell.selected?&ink.selected_border:nullptr,5);
+        const int size = cell.kind == entry::Kind::character && cell.box.h >= 34 && cell.box.w >= 24 ? 20 :
+                         cell.box.h < 20 || cell.box.w < int(cell.label.size()) * 9 ? 12 : 14;
+        write(cell.box,cell.label,active?ink.selected_text:ink.key_text,LV_TEXT_ALIGN_CENTER,size);
     }
 }
 bool Renderer::paint_editor(lv_layer_t* layer){
@@ -93,24 +92,10 @@ bool Renderer::entry_input(const InputEvent& e,const std::function<void()>& acce
     const auto& viewport=frame_->viewport;
     model.set_viewport(int(viewport.width),int(viewport.height),viewport.shape==Viewport::Shape::round);
     auto step=[&](entry::Op op,const std::string& text={},size_t index=0){entry::Step s;s.op=op;s.text=text;s.index=index;s.now_ms=now;model.apply(s);};
-    auto finish=[&](bool draft_only=false){
+    auto finish=[&](){
         if(model.outcome()==entry::Outcome::committed){drop_reveal_timer();accept();return true;}
         if(model.outcome()==entry::Outcome::cancelled){if(cancel)cancel();else cancel_editor();return true;}
         if(model.reveal_active(now))arm_reveal_timer();else drop_reveal_timer();
-#if CONFIG_SC_BOARD_WS_349_BAR
-        // The sequential controller needs a full-width prefix. Selection, shift,
-        // page and mode changes still invalidate the whole keyboard.
-        if(draft_only && surface_ && !refresh_requested_ && entry_header_rows_>0 &&
-           entry_header_rows_<viewport.height && viewport.width==board_.profile().width){
-            unchanged_rows_=0;
-            const lv_area_t header{0,0,int32_t(viewport.width)-1,entry_header_rows_-1};
-            lv_obj_invalidate_area(surface_,&header);
-            refresh_requested_=true;
-            return true;
-        }
-#else
-        (void)draft_only;
-#endif
         invalidate();return true;
     };
     using Kind=InputEvent::Kind;
@@ -175,7 +160,7 @@ bool Renderer::entry_input(const InputEvent& e,const std::function<void()>& acce
     // Pointer tracking alone changes no visible state. Keep any reveal timer armed.
     if(!op)return true;
     step(*op,text,index);
-    return finish(*op==entry::Op::text || *op==entry::Op::replace || *op==entry::Op::backspace);
+    return finish();
 }
 void Renderer::cancel_editor(){drop_reveal_timer();entry_.reset();composing_=false;composition_text_.clear();editor_.reset();editor_result_={};host_entry_result_={};pressed_node_.reset();pressed_key_.reset();invalidate();}
 

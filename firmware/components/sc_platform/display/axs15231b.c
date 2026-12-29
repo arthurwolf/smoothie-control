@@ -6,6 +6,7 @@
  * copied verbatim from that driver. Touch is not part of this file: the input component reads the controller directly.
  */
 #include <stdlib.h>
+#include "sdkconfig.h"
 #include <stdint.h>
 #include <stddef.h>
 #include "driver/gpio.h"
@@ -55,7 +56,14 @@ typedef struct {
     } flags;
 } axs15231b_panel_t;
 
-/* Init table copied verbatim from the vendor driver (lines 199-232 of esp_lcd_axs15231b.c). */
+#if CONFIG_SC_BAR_REVISION_2
+/* Waveshare V2 ESP-IDF 09_LVGL_V8_Test uses the panel's factory register settings. */
+static const axs15231b_lcd_init_cmd_t vendor_specific_init_default[] = {
+    {LCD_CMD_SLPOUT, NULL, 0, 100},
+    {LCD_CMD_DISPON, NULL, 0, 100},
+};
+#else
+/* V1 register table from the vendor driver. */
 static const axs15231b_lcd_init_cmd_t vendor_specific_init_default[] = {
     {0xBB, (uint8_t[]){0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x5A, 0xA5}, 8, 0},
     {0xA0, (uint8_t[]){0x00, 0x10, 0x00, 0x02, 0x00, 0x00, 0x64, 0x3F, 0x20, 0x05, 0x3F, 0x3F, 0x00, 0x00, 0x00, 0x00, 0x00}, 17, 0},
@@ -87,10 +95,11 @@ static const axs15231b_lcd_init_cmd_t vendor_specific_init_default[] = {
     {0x13, (uint8_t[]){0x00}, 0, 0},
     {0x11, (uint8_t[]){0x00}, 0, 200},
     {0x29, (uint8_t[]){0x00}, 0, 200},
-    {0x2C, (uint8_t[]){0x00, 0x00, 0x00, 0x00}, 4, 0},
-    {0x22, (uint8_t[]){0x00}, 0, 200},//All Pixels off
+    /* Renderer clears the entire display with real quad-mode color transfers
+     * before enabling the backlight. Leave the controller in display-on mode. */
 };
 
+#endif
 static esp_err_t tx_param(axs15231b_panel_t *p, int lcd_cmd, const void *param, size_t param_size)
 {
     lcd_cmd &= 0xff;

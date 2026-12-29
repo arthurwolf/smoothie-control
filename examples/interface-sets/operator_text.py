@@ -1,3 +1,4 @@
+# Historical screen authoring only. Do not run or import. Edit the saved YAML and its size variants directly.
 """Screens are an interface, not documentation (see the project CLAUDE.md).
 
 Last pass over every generated screen: drop procedures, tips and explanations,

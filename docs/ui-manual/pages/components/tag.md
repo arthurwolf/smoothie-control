@@ -26,6 +26,257 @@ text: Beta
 
 This is a node fragment. Put it in a screen's `root` or in the `children` of a container or another library component. Library props are written directly on the node next to `kind`.
 
+## Screenshots
+
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `tag` component with different settings, themes, panel shapes and neighbours.
+
+{% endraw %}
+<div class="shot-list">
+<section class="shot" id="shot-tones_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/tag/tones_light.png' | relative_url }}" alt="Tags in the five tones: The tone picks the color family, so neutral stays quiet while success, warning and error mark a state at a glance." loading="lazy" width="508" height="268"><figcaption>light theme, 420 x 180 panel</figcaption></figure>
+<div class="shot-code"><h3>Tags in the five tones</h3><p>The tone picks the color family, so neutral stays quiet while success, warning and error mark a state at a glance.</p><pre><code class="language-yaml">container: {direction: row, wrap: true, gap: 8, align: center}
+content:
+  - id: tg_neutral
+    kind: tag
+    text: Beta
+    tone: neutral
+    a11y: {label: Beta tag}
+  - id: tg_accent
+    kind: tag
+    text: Tuned
+    tone: accent
+    a11y: {label: Tuned tag}
+  - id: tg_success
+    kind: tag
+    text: Calibrated
+    tone: success
+    dot: true
+    a11y: {label: Calibrated tag}
+  - id: tg_warning
+    kind: tag
+    text: Check belt
+    tone: warning
+    dot: true
+    a11y: {label: Check belt tag}
+  - id: tg_error
+    kind: tag
+    text: Endstop fault
+    tone: error
+    dot: true
+    a11y: {label: Endstop fault tag}</code></pre></div>
+</section>
+<section class="shot" id="shot-variants_material">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/tag/variants_material.png' | relative_url }}" alt="Filled, tonal and outlined variants: Filled gives the solid strongest mark, tonal is the default raised look, and outlined is the lightest on a busy surface." loading="lazy" width="508" height="258"><figcaption>material-dark theme, 420 x 170 panel</figcaption></figure>
+<div class="shot-code"><h3>Filled, tonal and outlined variants</h3><p>Filled gives the solid strongest mark, tonal is the default raised look, and outlined is the lightest on a busy surface.</p><pre><code class="language-yaml">container: {direction: row, wrap: true, gap: 8, align: center}
+content:
+  - id: tv_filled
+    kind: tag
+    text: Filled
+    tone: accent
+    variant: filled
+    a11y: {label: Filled tag}
+  - id: tv_tonal
+    kind: tag
+    text: Tonal
+    tone: accent
+    variant: tonal
+    a11y: {label: Tonal tag}
+  - id: tv_outlined
+    kind: tag
+    text: Outlined
+    tone: accent
+    variant: outlined
+    a11y: {label: Outlined tag}</code></pre></div>
+</section>
+<section class="shot" id="shot-dense_rows">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/tag/dense_rows.png' | relative_url }}" alt="Small tags in a dense list: The small size with a status dot fits beside the name of each item in a dense list, where a tag is read-only and needs no touch size." loading="lazy" width="448" height="308"><figcaption>blueprint-dark theme, 360 x 220 panel</figcaption></figure>
+<div class="shot-code"><h3>Small tags in a dense list</h3><p>The small size with a status dot fits beside the name of each item in a dense list, where a tag is read-only and needs no touch size.</p><pre><code class="language-yaml">content:
+  - id: dr_row_a
+    kind: text
+    text: SD card A
+    a11y: {label: SD card A}
+  - id: dr_tag_a
+    kind: tag
+    text: Ready
+    tone: success
+    size: small
+    variant: outlined
+    dot: true
+    a11y: {label: SD ready}
+  - id: dr_row_b
+    kind: text
+    text: Probe
+    a11y: {label: Probe}
+  - id: dr_tag_b
+    kind: tag
+    text: Not calibrated
+    tone: warning
+    size: small
+    variant: outlined
+    dot: true
+    a11y: {label: Probe not calibrated}
+  - id: dr_row_c
+    kind: text
+    text: Stepper driver
+    a11y: {label: Stepper driver}
+  - id: dr_tag_c
+    kind: tag
+    text: Fault
+    tone: error
+    size: small
+    variant: filled
+    dot: true
+    a11y: {label: Stepper driver fault}</code></pre></div>
+</section>
+<section class="shot" id="shot-live_text_dark">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/tag/live_text_dark.png' | relative_url }}" alt="A bound tag on the cyberpunk theme: The text can be bound to a live state, so the tag shows the current category or state and changes without editing the screen." loading="lazy" width="448" height="248"><figcaption>cyberpunk-dark theme, 360 x 160 panel</figcaption></figure>
+<div class="shot-code"><h3>A bound tag on the cyberpunk theme</h3><p>The text can be bound to a live state, so the tag shows the current category or state and changes without editing the screen.</p><pre><code class="language-yaml">content:
+  - id: live_tag
+    kind: tag
+    tone: success
+    variant: tonal
+    dot: true
+    bindings: {text: "session.sd_state ?? \"SD ready\""}
+    a11y: {label: SD state tag}</code></pre></div>
+</section>
+<section class="shot" id="shot-card_status_panel">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/tag/card_status_panel.png' | relative_url }}" alt="Tags in a machine status card: Tags sit beside the values they describe inside a card, next to a heading, a progress bar, a switch and a button, and tell the state at a glance." loading="lazy" width="508" height="468"><figcaption>light theme, 420 x 380 panel</figcaption></figure>
+<div class="shot-code"><h3>Tags in a machine status card</h3><p>Tags sit beside the values they describe inside a card, next to a heading, a progress bar, a switch and a button, and tell the state at a glance.</p><pre><code class="language-yaml">content:
+  - id: cs_heading
+    kind: heading
+    text: Printer status
+    a11y: {label: Printer status heading}
+  - id: cs_card
+    kind: card
+    children:
+      - id: cs_tags
+        kind: container
+        layout: {direction: row, wrap: true, gap: 6, align: center, shrink: 0}
+        children:
+          - id: cs_tag_state
+            kind: tag
+            text: Printing
+            tone: accent
+            variant: filled
+            a11y: {label: Printing tag}
+          - id: cs_tag_bed
+            kind: tag
+            text: Bed hot
+            tone: warning
+            dot: true
+            a11y: {label: Bed hot tag}
+          - id: cs_tag_sd
+            kind: tag
+            text: SD ready
+            tone: success
+            dot: true
+            variant: outlined
+            a11y: {label: SD ready tag}
+      - id: cs_progress
+        kind: progress
+        value: 0.62
+        a11y: {label: Job progress}
+      - {id: cs_light, kind: switch, label: Chamber light}
+      - id: cs_pause
+        kind: button
+        text: Pause
+        a11y: {label: Pause}</code></pre></div>
+</section>
+<section class="shot" id="shot-toolbar_round">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/tag/toolbar_round.png' | relative_url }}" alt="Centered tags on a round panel: On a round display the tags wrap in a centered row above a toolbar action, so none lands on the rim of the circle." loading="lazy" width="388" height="388"><figcaption>material-dark theme, 300 x 300 round panel</figcaption></figure>
+<div class="shot-code"><h3>Centered tags on a round panel</h3><p>On a round display the tags wrap in a centered row above a toolbar action, so none lands on the rim of the circle.</p><pre><code class="language-yaml">container: {padding: 28, gap: 10, justify: center, align: center}
+content:
+  - id: tr_heading
+    kind: heading
+    text: Probe
+    a11y: {label: Probe heading}
+  - id: tr_tags
+    kind: container
+    layout:
+      direction: row
+      wrap: true
+      gap: 6
+      justify: center
+      align: center
+      shrink: 0
+    children:
+      - id: tr_tag_a
+        kind: tag
+        text: Z probe
+        tone: neutral
+        size: small
+        a11y: {label: Z probe tag}
+      - id: tr_tag_b
+        kind: tag
+        text: Calibrated
+        tone: success
+        size: small
+        dot: true
+        a11y: {label: Calibrated tag}
+  - id: tr_button
+    kind: button
+    text: Recalibrate
+    a11y: {label: Recalibrate}</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_stack">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/tag/portrait_stack.png' | relative_url }}" alt="Tags stacked on a portrait panel: On a tall narrow panel the tags stack in a column, each small with its dot, so the status list reads top to bottom without wrapping onto a second row." loading="lazy" width="328" height="508"><figcaption>light theme, 240 x 420 panel</figcaption></figure>
+<div class="shot-code"><h3>Tags stacked on a portrait panel</h3><p>On a tall narrow panel the tags stack in a column, each small with its dot, so the status list reads top to bottom without wrapping onto a second row.</p><pre><code class="language-yaml">container: {direction: column, gap: 8, align: start, padding: 12}
+content:
+  - id: pt_heading
+    kind: heading
+    text: Machine
+    a11y: {label: Machine heading}
+  - id: pt_tag_state
+    kind: tag
+    text: Idle
+    tone: neutral
+    size: small
+    a11y: {label: Idle tag}
+  - id: pt_tag_sd
+    kind: tag
+    text: SD ready
+    tone: success
+    size: small
+    dot: true
+    variant: outlined
+    a11y: {label: SD ready tag}
+  - id: pt_tag_probe
+    kind: tag
+    text: Not calibrated
+    tone: warning
+    size: small
+    dot: true
+    variant: outlined
+    a11y: {label: Probe not calibrated tag}
+  - id: pt_tag_fault
+    kind: tag
+    text: Endstop fault
+    tone: error
+    size: small
+    variant: filled
+    a11y: {label: Endstop fault tag}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/tag/small_viewport.png' | relative_url }}" alt="Tags on a small status strip: On a very small strip only a few short tags fit, so the small size with no dot keeps each label readable at the top of the strip." loading="lazy" width="248" height="178"><figcaption>cyberpunk-dark theme, 160 x 90 panel</figcaption></figure>
+<div class="shot-code"><h3>Tags on a small status strip</h3><p>On a very small strip only a few short tags fit, so the small size with no dot keeps each label readable at the top of the strip.</p><pre><code class="language-yaml">container: {direction: row, wrap: true, gap: 4, align: center, padding: 8}
+content:
+  - id: sv_tag_a
+    kind: tag
+    text: Beta
+    tone: accent
+    size: small
+    a11y: {label: Beta tag}
+  - id: sv_tag_b
+    kind: tag
+    text: Tuned
+    tone: success
+    size: small
+    variant: outlined
+    a11y: {label: Tuned tag}</code></pre></div>
+</section>
+</div>
+{% raw %}
+
 ## Props
 
 | Prop | Type | Default | Bindable | Description |

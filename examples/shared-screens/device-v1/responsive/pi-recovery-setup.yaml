@@ -1,0 +1,108 @@
+# Device setup remains available while the controller connection is lost.
+schema_version: "0.1"
+id: pi_recovery_setup
+title: Device setup
+root:
+  kind: container
+  id: pi_recovery_setup_root
+  layout: {direction: column, height: {percent: 100}, width: {percent: 100}, gap: 6, padding: 10}
+  style: {background: background}
+  children:
+    - kind: scroll_area
+      id: pi_recovery_setup_body
+      axis: vertical
+      sizing: fill
+      gap: medium
+      a11y: {label: Device setup}
+      children:
+        - kind: heading
+          id: pi_recovery_setup_title
+          text: Device setup
+          level: h3
+          layout: {height: auto, shrink: 0}
+        - kind: alert
+          id: pi_recovery_setup_notice
+          text: Machine state may be unknown. Check the controller before returning.
+          tone: warning
+          closable: false
+          size: small
+          layout: {height: auto, shrink: 0}
+        - kind: button
+          id: pi_setup_controller
+          text: Controller connection
+          layout: {height: 46, shrink: 0}
+          style: {text_role: button, background: raised, foreground: foreground, radius: 8}
+          events: {activate: [{kind: navigate, target: shared/device-v1/responsive/controller-profile.yaml, mode: push}]}
+        - kind: button
+          id: pi_setup_wifi
+          text: Wi-Fi
+          layout: {height: 46, shrink: 0}
+          style: {text_role: button, background: raised, foreground: foreground, radius: 8}
+          events: {activate: [{kind: navigate, target: shared/device-v1/responsive/wifi.yaml, mode: push}]}
+        - kind: button
+          id: pi_setup_ethernet
+          text: Ethernet
+          layout: {height: 46, shrink: 0}
+          style: {text_role: button, background: raised, foreground: foreground, radius: 8}
+          events: {activate: [{kind: navigate, target: shared/device-v1/responsive/ethernet.yaml, mode: push}]}
+        - kind: button
+          id: pi_setup_hostname
+          text: Pi hostname
+          layout: {height: 46, shrink: 0}
+          style: {text_role: button, background: raised, foreground: foreground, radius: 8}
+          events: {activate: [{kind: navigate, target: shared/device-v1/responsive/pi-hostname.yaml, mode: push}]}
+        - kind: button
+          id: pi_setup_zone
+          text: Time zone
+          layout: {height: 46, shrink: 0}
+          style: {text_role: button, background: raised, foreground: foreground, radius: 8}
+          events: {activate: [{kind: navigate, target: shared/device-v1/responsive/pi-zone.yaml, mode: push}]}
+        - kind: button
+          id: pi_setup_inputs
+          text: Inputs and keyboard
+          layout: {height: 46, shrink: 0}
+          style: {text_role: button, background: raised, foreground: foreground, radius: 8}
+          events: {activate: [{kind: navigate, target: shared/device-v1/responsive/input-capabilities.yaml, mode: push}]}
+        - kind: button
+          id: pi_setup_display
+          text: Display
+          layout: {height: 46, shrink: 0}
+          style: {text_role: button, background: raised, foreground: foreground, radius: 8}
+          events: {activate: [{kind: navigate, target: shared/device-v1/responsive/display-settings.yaml, mode: push}]}
+        - kind: button
+          id: pi_setup_data_storage
+          text: Data storage
+          layout: {height: 46, shrink: 0}
+          style: {text_role: button, background: raised, foreground: foreground, radius: 8}
+          events: {activate: [{kind: navigate, target: shared/device-v1/responsive/pi-data-storage.yaml, mode: push}]}
+        - kind: button
+          id: pi_setup_screens
+          text: Screen storage
+          layout: {height: 46, shrink: 0}
+          style: {text_role: button, background: raised, foreground: foreground, radius: 8}
+          events: {activate: [{kind: navigate, target: shared/device-v1/responsive/storage.yaml, mode: push}]}
+        - kind: button
+          id: pi_setup_login
+          text: Raspberry Pi login
+          layout: {height: 46, shrink: 0}
+          style: {text_role: button, background: raised, foreground: foreground, radius: 8}
+          events: {activate: [{kind: navigate, target: shared/device-v1/responsive/raspberry-login.yaml, mode: push}]}
+        - kind: button
+          id: pi_setup_interface
+          text: Choose interface
+          visible_when: "live.pi_interface_change_available ?? false"
+          layout: {height: 46, shrink: 0}
+          style: {text_role: button, background: raised, foreground: foreground, radius: 8}
+          events: {activate: [{kind: navigate, target: shared/device-v1/responsive/pi-first-boot.yaml, mode: push}]}
+        - kind: button
+          id: pi_setup_startup
+          text: Startup and desktop
+          layout: {height: 46, shrink: 0}
+          style: {text_role: button, background: raised, foreground: foreground, radius: 8}
+          events: {activate: [{kind: navigate, target: shared/device-v1/responsive/pi-startup.yaml, mode: push}]}
+    - kind: button
+      id: pi_setup_exit
+      text: Return
+      layout: {height: 46, shrink: 0}
+      style: {text_role: button, background: accent, foreground: on_accent, radius: 8}
+      events: {activate: [{kind: set_setting, key: pi_recovery.exit, value: true}]}

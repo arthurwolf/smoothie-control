@@ -18,31 +18,30 @@ Status mapped(const Status& status) {
 }
 // Digest and structure of a published or staged file, read through ContentFiles.
 Status inspect(const ContentFiles& files, const ContentPath& path, const FontImportDescriptor& d) {
+    if (d.length < 48 || d.length > 256*1024) return {"font_import_invalid", "Font structure invalid"};
+    const auto generation = files.generation(path.root);
     FileStamp stamp;
-    if (auto status = files.stat(path, stamp); !status.ok()) return mapped(status);
-    if (stamp.size != d.length) return {"font_import_invalid", "Font length or file type differs"};
+    bool directory = false;
+    if (auto status = files.inspect(path, stamp, directory); !status.ok()) return mapped(status);
+    if (directory || stamp.size != d.length) return {"font_import_invalid", "Font length or file type differs"};
     mbedtls_sha256_context hash;
     mbedtls_sha256_init(&hash);
     ScopeExit release([&]{mbedtls_sha256_free(&hash);});
     if (mbedtls_sha256_starts(&hash,0)!=0) return {"storage_io_error", "Font hash initialization"};
-    std::vector<uint8_t> buffer;
-    for (uint64_t total=0; total<d.length;) {
-        const size_t count = size_t(std::min<uint64_t>(4096, d.length-total));
-        if (!files.read_range(path,total,count,buffer).ok() || buffer.size()!=count ||
-            mbedtls_sha256_update(&hash,buffer.data(),count)!=0)
-            return {"storage_io_error", "Font read or hash failed"};
-        total+=count;
-    }
+    bool hashed = true;
+    const auto scan = files.read_blocks(path, stamp, [&](const uint8_t* data, size_t count) {
+        if (hashed) hashed = mbedtls_sha256_update(&hash, data, count) == 0;
+    });
+    if (!scan.ok() || !hashed) return {"storage_io_error", "Font read or hash failed"};
     uint8_t bytes[32]{};
     if (mbedtls_sha256_finish(&hash,bytes)!=0) return {"storage_io_error", "Font hash finalization"};
     const char* digits="0123456789abcdef";
     for (size_t i=0;i<32;++i)
         if (d.sha256[2*i]!=digits[bytes[i]>>4] || d.sha256[2*i+1]!=digits[bytes[i]&15])
             return {"font_import_invalid", "Font digest differs"};
-    if (d.length < 48 || d.length > 256*1024) return {"font_import_invalid", "Font structure invalid"};
     bool failed=false;
+    std::vector<uint8_t> part;
     const auto read=[&](size_t offset,uint8_t* out,size_t count) {
-        std::vector<uint8_t> part;
         if (!files.read_range(path,offset,count,part).ok() || part.size()!=count) { failed=true; return false; }
         std::copy(part.begin(),part.end(),out);
         return true;
@@ -50,6 +49,9 @@ Status inspect(const ContentFiles& files, const ContentPath& path, const FontImp
     const bool valid=sd_fonts::valid_generated_font_stream(size_t(d.length),d.size,read);
     if (failed) return {"storage_io_error", "Font validation read failed"};
     if (!valid) return {"font_import_invalid", "Font structure invalid"};
+    FileStamp current;
+    if (!files.stat(path, current).ok() || current != stamp || generation != files.generation(path.root))
+        return {"storage_io_error", "Font changed during inspection"};
     return {};
 }
 } // namespace

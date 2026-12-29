@@ -1,49 +1,55 @@
 # Four-shift verification
 
+[Runtime checks and comparison captures](shift-runtime-evidence.md) · [125 original walk setups](shift-walk-inputs.json) · [Screen variants, controls and consumers](shift-route-inventory.json) · [Display presets and boundary inputs](shift-display-inputs.json)
+
+The 733 historical figures include 721 walk images (695 distinct paths), six comparison originals and six sketches. Of the 721 walk images, 693 have step labels and 28 have captions alone. A label can be a timestamp. The index preserves 510 separate next-action or intent annotations. None counts as a new replay.
+
+The inventory covers 1,097 screens in 1,132 YAML files. The other 35 files describe packages, interfaces and themes. The 4,019 default and variant layouts include 455 alias screens with fallback text. The 32,453 control occurrences include repeated variants. Ten shared screens have no literal navigation edge. The engine opens nine [gesture utilities](../../native/core/src/utility_routes.hpp) and the Linux host opens [Pi recovery setup](../../native/host-linux/src/frame_dump.cpp#L1590). Static routes include conditional and direct entry. Runtime reachability remains open.
+
 Working tree at ee9a2c8801658f88a28d66c42856edb08da5d0c7 with concurrent changes. SHA256 of the sorted checksum manifest for 19197 existing tracked and nonignored untracked files is `15dc47a96af515bfa7fca1ca0d651a79905e7aa14a976d836ba465019daa65da`.
 
 All 335 observations match the [register](2026-12-20-shift-notes-cases.md) by walk and order across 125 walks. The first 242 titles also match the [historical record](../research/shift-notes-status.md) exactly. ∅ means that walk came later. Open means current acceptance evidence is missing.
 
 | Walk case | Historical row | Package | Observation | Current evidence |
 |---|---|---|---|---|
-| [M001](../research/shift-notes.html#shift) | 1 | Shell | A message moves the entire panel | Open |
+| [M001](../research/shift-notes.html#shift) | 1 | Shell | A message moves the entire panel | Open · [Reference checks](shift-runtime-evidence.md#reference-route-replay) · [Axis tests](shift-runtime-evidence.md#axis-reference-results) |
 | [M002](../research/shift-notes.html#shift) | 2 | State | The message is written for a developer | Open |
-| [M003](../research/shift-notes.html#shift) | 3 | State | Refresh has a focus ring but no visible progress | Open |
-| [M004](../research/shift-notes.html#shift) | 4 | Routes | Reference turns into Home | Open |
-| [M005](../research/shift-notes.html#offsets) | 5 | Origin | Two almost identical pickers do different jobs | Open |
-| [M006](../research/shift-notes.html#offsets) | 6 | Origin | What does X work belong to? | Open |
+| [M003](../research/shift-notes.html#shift) | 3 | State | Refresh has a focus ring but no visible progress | Open · [Reference checks](shift-runtime-evidence.md#reference-route-replay) · [Axis tests](shift-runtime-evidence.md#axis-reference-results) |
+| [M004](../research/shift-notes.html#shift) | 4 | Routes | Reference turns into Home | Open · [Reference checks](shift-runtime-evidence.md#reference-route-replay) · [Axis tests](shift-runtime-evidence.md#axis-reference-results) |
+| [M005](../research/shift-notes.html#offsets) | 5 | Origin | Two almost identical pickers do different jobs | [G55 pending](shift-runtime-evidence.md#second-fixture), open · [Core 212](shift-runtime-evidence.md#operator-test-snapshot) |
+| [M006](../research/shift-notes.html#offsets) | 6 | Origin | What does X work belong to? | [G55 pending](shift-runtime-evidence.md#second-fixture), open · [Core 212](shift-runtime-evidence.md#operator-test-snapshot) |
 | [M007](../research/shift-notes.html#offsets) | 7 | Origin | The shortcut always names G54 | Open |
 | [M008](../research/shift-notes.html#offsets) | 8 | Origin | Z looks less important | Open |
-| [M009](../research/shift-notes.html#focus) | 9 | Origin | An axis-specific promise opens a generic chooser | Open |
-| [M010](../research/shift-notes.html#focus) | 10 | Health | Material contains no material information | Open |
-| [M011](../research/shift-notes.html#focus) | 11 | State | A dash makes me guess | Open |
-| [M012](../research/shift-notes.html#focus) | 12 | Health | Focus status is easy to miss | Open |
-| [M013](../research/shift-notes.html#focus) | 13 | Motion | Map and Exact lose the axis | Open |
+| [M009](../research/shift-notes.html#focus) | 9 | Origin | An axis-specific promise opens a generic chooser | Open · [360 px replay and captures](shift-runtime-evidence.md#laser-focus-and-enclosure) · [Expiry pending](shift-runtime-evidence.md#origin-review-expiry) |
+| [M010](../research/shift-notes.html#focus) | 10 | Health | Material contains no material information | Open · [360 px replay and captures](shift-runtime-evidence.md#laser-focus-and-enclosure) |
+| [M011](../research/shift-notes.html#focus) | 11 | State | A dash makes me guess | Open · [360 px replay and captures](shift-runtime-evidence.md#laser-focus-and-enclosure) |
+| [M012](../research/shift-notes.html#focus) | 12 | Health | Focus status is easy to miss | Open · [360 px replay and captures](shift-runtime-evidence.md#laser-focus-and-enclosure) |
+| [M013](../research/shift-notes.html#focus) | 13 | Motion | Map and Exact lose the axis | [Jog replay](shift-runtime-evidence.md#jog-and-gallery-replays), open |
 | [M014](../research/shift-notes.html#files) | 14 | Routes | Three names for one destination | Open |
-| [M015](../research/shift-notes.html#files) | 15 | Files | An empty list explains no cause | Open |
-| [M016](../research/shift-notes.html#files) | 16 | Files | The fallback looks disabled | Open |
-| [M017](../research/shift-notes.html#connect) | 17 | Setup | First use lands in recovery | Open |
-| [M018](../research/shift-notes.html#connect) | 18 | Setup | Which connection is failing? | Open |
-| [M019](../research/shift-notes.html#connect) | 19 | Setup | Choose explicitly is an instruction without an object | Open |
+| [M015](../research/shift-notes.html#files) | 15 | Files | An empty list explains no cause | Open · [Cached refresh: 7/14 failed](../research/shift-notes-iris-20261224/FILE-REFRESH-CACHED-20261229.json) (native owner/visual pending) |
+| [M016](../research/shift-notes.html#files) | 16 | Files | The fallback looks disabled | Open · [Cloud runtime: 14/14 after explicit Enter](../research/shift-notes-iris-20261224/MANUAL-FILE-PATH-CLOUD-manual-path-r2.json) (no row required; visual pending) |
+| [M017](../research/shift-notes.html#connect) | 17 | Setup | First use lands in recovery | [Setup pending](shift-runtime-evidence.md#first-connection-and-small-panel-recovery), open · [Core 228](shift-runtime-evidence.md#operator-test-snapshot) |
+| [M018](../research/shift-notes.html#connect) | 18 | Setup | Which connection is failing? | [Integrated results](shift-runtime-evidence.md#integrated-test-results-by-case), open |
+| [M019](../research/shift-notes.html#connect) | 19 | Setup | Choose explicitly is an instruction without an object | [Setup pending](shift-runtime-evidence.md#first-connection-and-small-panel-recovery), open |
 | [M020](../research/shift-notes.html#print) | 20 | Routes | A whole page for one destination | Open |
 | [M021](../research/shift-notes.html#print) | 21 | Home | The highlighted choice is ambiguous | Open |
 | [M022](../research/shift-notes.html#print) | 22 | Home | The dashboard loses useful context | Open |
-| [M023](../research/shift-notes.html#recovery) | 23 | Routes | I can accumulate a history of the same two screens | Open |
+| [M023](../research/shift-notes.html#recovery) | 23 | Routes | I can accumulate a history of the same two screens | Open · [Navigation replay: 121/121 passed](../research/shift-notes-iris-20261224/RECOVERY-NAVIGATION-20261229.json) (synthetic parent; visual acceptance pending) |
 | [M024](../research/shift-notes.html#recovery) | 24 | Guard | No alarms reported gets the biggest type | Open |
 | [M025](../research/shift-notes.html#recovery) | 25 | Health | Connected twice and still unknown | Open |
 | [M026](../research/shift-notes.html#recovery) | 26 | State | Three refresh labels in three steps | Open |
 | [M027](../research/shift-notes.html#recovery) | 27 | Job | Recovery is visually buried | Open |
-| [M028](../research/shift-notes.html#turn) | 28 | Routes | Tool selection adds another visit | Open |
+| [M028](../research/shift-notes.html#turn) | 28 | Routes | Tool selection adds another visit | Open · [Core 224](shift-runtime-evidence.md#operator-test-snapshot) |
 | [M029](../research/shift-notes.html#turn) | 29 | Routes | The detail links are separated from their tools | Open |
 | [M030](../research/shift-notes.html#turn) | 30 | Shell | The destination is just below the fold | Open |
 | [M031](../research/shift-notes.html#turn) | 31 | Shell | The side title loses its beginning | Open |
 | [M032](../research/shift-notes.html#turn) | 32 | Motion | The clearest axis names occur only after a detour | Open |
-| [M033](../research/shift-notes.html#heat) | 33 | Edit | Back hides an unapplied draft | Open |
-| [M034](../research/shift-notes.html#heat) | 34 | Edit | Zero and Unknown describe the same draft | Open |
+| [M033](../research/shift-notes.html#heat) | 33 | Edit | Back hides an unapplied draft | Open · [Pending](shift-runtime-evidence.md#heater-drafts-and-time-boundaries) |
+| [M034](../research/shift-notes.html#heat) | 34 | Edit | Zero and Unknown describe the same draft | Open · [Pending](shift-runtime-evidence.md#heater-drafts-and-time-boundaries) |
 | [M035](../research/shift-notes.html#heat) | 35 | Heat | Filament preparation offers heat and flow | Open |
 | [M036](../research/shift-notes.html#heat) | 36 | Edit | The temperature field looks like a label | Open |
 | [M037](../research/shift-notes.html#heat) | 37 | Heat | Technical metadata creates scrolling | Open |
-| [M038](../research/shift-notes.html#heat) | 38 | State | Stale gives no age | Open |
+| [M038](../research/shift-notes.html#heat) | 38 | State | Stale gives no age | Open · [Source: 16 bare stale labels; preset age exists](../research/shift-notes-iris-20261224/HEATER-AGE-SOURCE-TARGETS-20261229.json) (runtime and active-owner work pending) |
 | [M039](../research/shift-notes.html#flow) | 39 | Edit | A proposed value dominates an unknown reading | Open |
 | [M040](../research/shift-notes.html#flow) | 40 | Guard | There is a path past the disabled presets with no explanation | Open |
 | [M041](../research/shift-notes.html#flow) | 41 | Edit | Precision looks limited to five points | Open |
@@ -61,20 +67,20 @@ All 335 observations match the [register](2026-12-20-shift-notes-cases.md) by wa
 | [M053](../research/shift-notes.html#pen) | 53 | Origin | Large cells, tiny numerals | Open |
 | [M054](../research/shift-notes.html#revision) | 54 | Files | Three files, only two legible rows | Open |
 | [M055](../research/shift-notes.html#revision) | 55 | Files | Highlighting moves the list | Open |
-| [M056](../research/shift-notes.html#revision) | 56 | Files | Two different jobs, two checks | Open |
-| [M057](../research/shift-notes.html#revision) | 57 | Files | Typing alone leaves the action muted | Open |
+| [M056](../research/shift-notes.html#revision) | 56 | Files | Two different jobs, two checks | Open · [Cloud runtime: 14/14 after explicit Enter](../research/shift-notes-iris-20261224/MANUAL-FILE-PATH-CLOUD-manual-path-r2.json) (no row required; visual pending) |
+| [M057](../research/shift-notes.html#revision) | 57 | Files | Typing alone leaves the action muted | Open · [Cloud runtime: 0/14 before Enter, 14/14 after](../research/shift-notes-iris-20261224/MANUAL-FILE-PATH-CLOUD-manual-path-r2.json) · [Isolated affordance candidate: 28/28 keyboard/touch](../research/shift-notes-iris-20261224/M057-AFFORDANCE-REPLAY-20261229.json) · [Actual small-interface compositor proof](../research/shift-notes-iris-20261224/M057-native-visual-20261229/index.html): 4/4 fully visible changed hints, same focus/geometry, Select disabled before input; large source drift and OS keyboard overlay/owner integration open. |
 | [M058](../research/shift-notes.html#revision) | 58 | Shell | A failed selection hides the way out | Open |
 | [M059](../research/shift-notes.html#ready) | 59 | Routes | Print means three things in one minute | Open |
 | [M060](../research/shift-notes.html#ready) | 60 | Routes | Two almost identical destinations | Open |
-| [M061](../research/shift-notes.html#ready) | 61 | Guard | Ready is stronger than the evidence | Open |
-| [M062](../research/shift-notes.html#ready) | 62 | Job | The path disappears at cancellation | Open |
+| [M061](../research/shift-notes.html#ready) | 61 | Guard | Ready is stronger than the evidence | Open · [Pending regression](shift-runtime-evidence.md#december-26-follow-up-checks) |
+| [M062](../research/shift-notes.html#ready) | 62 | Job | The path disappears at cancellation | Open · [Service](shift-runtime-evidence.md#machine-service-rerun-on-26-december) · [Core 208](shift-runtime-evidence.md#operator-test-snapshot) |
 | [M063](../research/shift-notes.html#ready) | 63 | Files | The selected name appears four times | Open |
 | [M064](../research/shift-notes.html#ready) | 64 | Files | A useful compact layout to preserve | Open |
 | [M065](../research/shift-notes.html#cool) | 65 | Edit | A percent control turns into raw numbers | Open |
 | [M066](../research/shift-notes.html#cool) | 66 | Heat | Change filament does not lead to a change task | Open |
 | [M067](../research/shift-notes.html#cool) | 67 | Heat | The overview withholds both temperatures | Open |
 | [M068](../research/shift-notes.html#cool) | 68 | Heat | Fan is named three times | Open |
-| [M069](../research/shift-notes.html#cool) | 69 | Origin | Live Z warns about a reading I cannot see | Open |
+| [M069](../research/shift-notes.html#cool) | 69 | Origin | Live Z warns about a reading I cannot see | Open · [Core 218](shift-runtime-evidence.md#operator-test-snapshot) |
 | [M070](../research/shift-notes.html#watch) | 70 | Routes | The guide opens operational screens | Open |
 | [M071](../research/shift-notes.html#watch) | 71 | Job | No job still offers a workflow full of actions | Open |
 | [M072](../research/shift-notes.html#watch) | 72 | Routes | Custom is a dead end for a new owner | Open |
@@ -95,19 +101,19 @@ All 335 observations match the [register](2026-12-20-shift-notes-cases.md) by wa
 | [M087](../research/shift-notes.html#motion) | 87 | Input | Reduced motion fails on two layouts | Open |
 | [M088](../research/shift-notes.html#motion) | 88 | Setup | Two independent features hide under unavailable gestures | Open |
 | [M089](../research/shift-notes.html#motion) | 89 | Setup | The empty form wastes multiple swipes | Open |
-| [M090](../research/shift-notes.html#motion) | 90 | Setup | A guide repeats one assignment while clipping another | Open |
-| [M091](../research/shift-notes.html#motion) | 91 | Setup | No favorites offers no way forward | Open |
-| [M092](../research/shift-notes.html#timeout) | 92 | Edit | A field error follows me out of the form | Open |
-| [M093](../research/shift-notes.html#timeout) | 93 | Edit | The default zero creates a trap | Open |
-| [M094](../research/shift-notes.html#timeout) | 94 | Routes | Sound is filed under Display | Open |
+| [M090](../research/shift-notes.html#motion) | 90 | Setup | A guide repeats one assignment while clipping another | Open · [Before: 3/8 clipped Back](../research/shift-notes-iris-20261224/GESTURE-HELP-COMPACT-20261229.json) · [After: 8/8 passed](../research/shift-notes-iris-20261224/GESTURE-HELP-COMPACT-AFTER-20261229.json) (visual acceptance pending) |
+| [M091](../research/shift-notes.html#motion) | 91 | Setup | No favorites offers no way forward | Open · [Before: 14/21 failed](../research/shift-notes-iris-20261224/FAVORITES-EMPTY-20261229.json) · [After: 21/21 passed](../research/shift-notes-iris-20261224/FAVORITES-EMPTY-AFTER-20261229.json) (visual acceptance pending) |
+| [M092](../research/shift-notes.html#timeout) | 92 | Edit | A field error follows me out of the form | Open · [Timeout correction replay: 16/16 passed](../research/shift-notes-iris-20261224/TIMEOUT-CORRECTION-20261229.json) (host toast/visual and actual persistence pending) |
+| [M093](../research/shift-notes.html#timeout) | 93 | Edit | The default zero creates a trap | Open · [Timeout correction replay: 16/16 passed](../research/shift-notes-iris-20261224/TIMEOUT-CORRECTION-20261229.json) (host toast/visual and actual persistence pending) |
+| [M094](../research/shift-notes.html#timeout) | 94 | Routes | Sound is filed under Display | Open · [Cloud before: 5/9 failed](../research/shift-notes-iris-20261224/M094-CLOUD-BEFORE-20261229.json) · [Candidate after: 9/9 passed](../research/shift-notes-iris-20261224/M094-CLOUD-AFTER-CANDIDATE-20261229.json) · [Exact proposal](../research/shift-notes-iris-20261224/M094-CLOUD-PROPOSED-20261229.patch) · [Collateral focus 5/5 before/after](../research/shift-notes-iris-20261224/M094-CLOUD-COLLATERAL-20261229.json) (snapshot, active-owner integration and pixels pending) |
 | [M095](../research/shift-notes.html#timeout) | 95 | Edit | The blank area has room for instructions | Open |
 | [M096](../research/shift-notes.html#active) | 96 | Origin | The fast route and the active fixture diverge | Open |
-| [M097](../research/shift-notes.html#active) | 97 | Origin | The two origin reviews use different safeguards in their wording | Open |
-| [M098](../research/shift-notes.html#active) | 98 | Origin | The detail screen already explains missing coordinates well | Open |
+| [M097](../research/shift-notes.html#active) | 97 | Origin | The two origin reviews use different safeguards in their wording | Open · [Expiry pending](shift-runtime-evidence.md#origin-review-expiry) |
+| [M098](../research/shift-notes.html#active) | 98 | Origin | The detail screen already explains missing coordinates well | [G55 pending](shift-runtime-evidence.md#second-fixture), open · [Core 212](shift-runtime-evidence.md#operator-test-snapshot) |
 | [M099](../research/shift-notes.html#handover) | 99 | Job | The only reliable state disappears on Job | Open |
 | [M100](../research/shift-notes.html#handover) | 100 | Health | Connection review scarcely adds information | Open |
-| [M101](../research/shift-notes.html#pause) | 101 | State | The operator has to convert seconds | Open |
-| [M102](../research/shift-notes.html#pause) | 102 | Job | Receipt and outcome compete | Open |
+| [M101](../research/shift-notes.html#pause) | 101 | State | The operator has to convert seconds | Open · [Timing subset](shift-runtime-evidence.md#operator-test-snapshot) · [Pending](shift-runtime-evidence.md#heater-drafts-and-time-boundaries) |
+| [M102](../research/shift-notes.html#pause) | 102 | Job | Receipt and outcome compete | [Pilot evidence](shift-pilot-evidence.md#additional-pilots), open · [Pending regression](shift-runtime-evidence.md#december-26-follow-up-checks) |
 | [M103](../research/shift-notes.html#pause) | 103 | Home | The first screen promotes browsing during playback | Open |
 | [M104](../research/shift-notes.html#pause) | 104 | State | A temporary unknown looks like a fault | Open |
 | [M105](../research/shift-notes.html#monitor) | 105 | Job | Job has no reading beside an active report | Open |
@@ -125,23 +131,23 @@ All 335 observations match the [register](2026-12-20-shift-notes-cases.md) by wa
 | [M117](../research/shift-notes.html#inputs) | 117 | Health | The underline makes an unavailable reading look interactive | Open |
 | [M118](../research/shift-notes.html#inputs) | 118 | Routes | The diagnostic path adds another name for detection | Open |
 | [M119](../research/shift-notes.html#console) | 119 | Edit | Commit means two different things to a newcomer | Open |
-| [M120](../research/shift-notes.html#console) | 120 | Health | A read-only question ends in a reconnection form | Open |
+| [M120](../research/shift-notes.html#console) | 120 | Health | A read-only question ends in a reconnection form | Open · [Core 228](shift-runtime-evidence.md#operator-test-snapshot) |
 | [M121](../research/shift-notes.html#console) | 121 | Health | Back is the instruction and the missing control | Open |
-| [M122](../research/shift-notes.html#keys) | 122 | Input | Down traverses a grid in reading order | Open |
-| [M123](../research/shift-notes.html#keys) | 123 | Input | A redundant Back makes focus disappear | Open |
+| [M122](../research/shift-notes.html#keys) | 122 | Input | Down traverses a grid in reading order | 70/70 current native seven groups × ten sizes (including 256×144); exact intercepted Off/Auto writes, 420/420 status/focused controls fully visible; actual adapter/pixels open ([receipt](../research/shift-notes-iris-20261224/A36-INPUT-ROWS-20261229.json)) |
+| [M123](../research/shift-notes.html#keys) | 123 | Input | A redundant Back makes focus disappear | Open · [Root keyboard replay: 99/110 passed, 11 Escape API errors](../research/shift-notes-iris-20261224/ROOT-BACK-FOCUS-20261229.json) (native owner correction/visual check pending) |
 | [M124](../research/shift-notes.html#keys) | 124 | Input | Focus and recommendation look like rival selections | Open |
 | [M125](../research/shift-notes.html#change) | 125 | Setup | The current choice is out of sight | Open |
 | [M126](../research/shift-notes.html#change) | 126 | Setup | The first response resembles focus | Open |
 | [M127](../research/shift-notes.html#change) | 127 | Routes | Descriptions repeat the titles | Open |
 | [M128](../research/shift-notes.html#change) | 128 | Routes | Settings and Setup lead to the same place | Open |
 | [M129](../research/shift-notes.html#map) | 129 | Motion | The map is an unexplained blank square | Open |
-| [M130](../research/shift-notes.html#map) | 130 | Origin | Z-only entry also loses the reported fixture | Open |
-| [M131](../research/shift-notes.html#map) | 131 | Motion | The exact task has the smallest targets | Open |
+| [M130](../research/shift-notes.html#map) | 130 | Origin | Z-only entry also loses the reported fixture | Open · [Expiry pending](shift-runtime-evidence.md#origin-review-expiry) |
+| [M131](../research/shift-notes.html#map) | 131 | Motion | The exact task has the smallest targets | Open · [Core 214](shift-runtime-evidence.md#operator-test-snapshot) |
 | [M132](../research/shift-notes.html#map) | 132 | Edit | A default zero breaks numeric entry here too | Open |
 | [M133](../research/shift-notes.html#axis) | 133 | Motion | The selected axis does not carry into Exact | Open |
 | [M134](../research/shift-notes.html#axis) | 134 | Motion | Map and Move to open the same unavailable plane | Open |
 | [M135](../research/shift-notes.html#axis) | 135 | Motion | The dial has tiny labels and unexplained brackets | Open |
-| [M136](../research/shift-notes.html#training) | 136 | Demo | Home loses the obvious route to the paused job | Open |
+| [M136](../research/shift-notes.html#training) | 136 | Demo | Home loses the obvious route to the paused job | [Runtime subset](shift-pilot-evidence.md#demo-guards), open · [Integrated results](shift-runtime-evidence.md#integrated-test-results-by-case) |
 | [M137](../research/shift-notes.html#training) | 137 | Demo | A new simulation can displace the paused one silently | Open |
 | [M138](../research/shift-notes.html#training) | 138 | Demo | Advance remains available after reaching 50% | Open |
 | [M139](../research/shift-notes.html#training) | 139 | Files | The demonstration has the clearest file choice | Open |
@@ -149,19 +155,19 @@ All 335 observations match the [register](2026-12-20-shift-notes-cases.md) by wa
 | [M141](../research/shift-notes.html#hybrid) | 141 | Guard | Ready appears before unavailable observations | Open |
 | [M142](../research/shift-notes.html#hybrid) | 142 | Origin | One reference has two identities | Open |
 | [M143](../research/shift-notes.html#hybrid) | 143 | Files | Change file returns to the old selection | Open |
-| [M144](../research/shift-notes.html#readonly) | 144 | Guard | The permission boundary appears only after a tap | Open |
-| [M145](../research/shift-notes.html#readonly) | 145 | Guard | The denial has no recovery context | Open |
+| [M144](../research/shift-notes.html#readonly) | 144 | Guard | The permission boundary appears only after a tap | Open · [Read-only checks](shift-runtime-evidence.md#read-only-files-and-denied-selections) |
+| [M145](../research/shift-notes.html#readonly) | 145 | Guard | The denial has no recovery context | Open · [Read-only checks](shift-runtime-evidence.md#read-only-files-and-denied-selections) |
 | [M146](../research/shift-notes.html#tiny) | 146 | Files | The target scrolls away while the action stays | Open |
 | [M147](../research/shift-notes.html#tiny) | 147 | Shell | The tiniest footer contains three very different actions | Open |
 | [M148](../research/shift-notes.html#tiny) | 148 | Files | The most legible row can be the least important one | Open |
-| [M149](../research/shift-notes.html#probecheck) | 149 | Health | Unknown has no subject | Open |
-| [M150](../research/shift-notes.html#probecheck) | 150 | State | Did Refresh finish? | Open |
-| [M151](../research/shift-notes.html#probecheck) | 151 | Origin | Reference tasks split across siblings | Open |
-| [M152](../research/shift-notes.html#drafts) | 152 | Edit | Back has two draft policies | Open |
-| [M153](../research/shift-notes.html#drafts) | 153 | Edit | “Commit” and “apply” sound final twice | Open |
-| [M154](../research/shift-notes.html#portrait) | 154 | Origin | The biggest number comes with a caveat | Open |
-| [M155](../research/shift-notes.html#portrait) | 155 | Origin | Timing is separated from the decision | Open |
-| [M156](../research/shift-notes.html#portrait) | 156 | Origin | Portrait space could answer a real question | Open |
+| [M149](../research/shift-notes.html#probecheck) | 149 | Health | Unknown has no subject | Open · [Native cloud replay: 10/10 named, known and stale subjects](../research/shift-notes-iris-20261224/M149-M150-PROBE-REFRESH-CLOUD-20261229.json) (visual pending) |
+| [M150](../research/shift-notes.html#probecheck) | 150 | State | Did Refresh finish? | Open · [Isolated epoch-safe refresh candidate: 0/10 before, 10/10 after visible success](../research/shift-notes-iris-20261224/M149-M150-PROBE-REFRESH-CLOUD-20261229.json) (source not applied, visual pending) · [Extended timestamp candidate: 0/10 before, 10/10 after, failure keeps last success and replacement clears it](../research/shift-notes-iris-20261224/M150-TIMESTAMP-CLOUD-20261229.json) (supersedes label-only candidate; source and pixels pending) |
+| [M151](../research/shift-notes.html#probecheck) | 151 | Origin | Reference tasks split across siblings | Open · [Native cloud replay: 10/10 inspect G55, separate select and Back; 10/10 timestamp collateral](../research/shift-notes-iris-20261224/M151-PROBE-ORIGIN-CLOUD-20261229.json) (no machine effects; visual pending) |
+| [M152](../research/shift-notes.html#drafts) | 152 | Edit | Back has two draft policies | Open · [Home Z subset 20/20 restored draft and cleared on controller replacement](../research/shift-notes-iris-20261224/M152-M153-HOME-Z-DRAFT-CLOUD-20261229.json) (heater/fan and visual pending) · [Hotend/fan comparison: current retention 14/14; restored draft visible 4/14 before, 14/14 after isolated priority candidate](../research/shift-notes-iris-20261224/M152-OUTPUT-DRAFT-CLOUD-20261229.json) (source/pixel pending) |
+| [M153](../research/shift-notes.html#drafts) | 153 | Edit | “Commit” and “apply” sound final twice | Open · [Native cloud replay 20/20 explicit draft/next homing, no Apply before Enter/Done](../research/shift-notes-iris-20261224/M152-M153-HOME-Z-DRAFT-CLOUD-20261229.json) (visual pending) |
+| [M154](../research/shift-notes.html#portrait) | 154 | Origin | The biggest number comes with a caveat | Open · [Live Z mapped reading and interpretation caveat: 13/13 visible](../research/shift-notes-iris-20261224/M154-M156-LIVE-Z-CLOUD-20261229.json) (visual pending) |
+| [M155](../research/shift-notes.html#portrait) | 155 | Origin | Timing is separated from the decision | Open · [Live scope: tiny 0/2 before, 2/2 after isolated Ready-label proposal](../research/shift-notes-iris-20261224/M154-M156-LIVE-Z-CLOUD-20261229.json) (point-of-choice routes/visual/source pending) · [Point-of-choice timing: 0/13 before, 13/13 after explicit labels, unchanged routes/focus/Back](../research/shift-notes-iris-20261224/M155-TIMING-CHOICE-CLOUD-20261229.json) (source/pixel pending) |
+| [M156](../research/shift-notes.html#portrait) | 156 | Origin | Portrait space could answer a real question | Open · [Native Live Z readouts separate in 13/13, including portrait](../research/shift-notes-iris-20261224/M154-M156-LIVE-Z-CLOUD-20261229.json) (visual pending) |
 | [M157](../research/shift-notes.html#phone) | 157 | Shell | The disappearing message moves the panel by 56 pixels | Open |
 | [M158](../research/shift-notes.html#phone) | 158 | Setup | The loading panel invites a second launch | Open |
 | [M159](../research/shift-notes.html#phone) | 159 | Setup | The first viewport is almost all setup | Open |
@@ -174,170 +180,170 @@ All 335 observations match the [register](2026-12-20-shift-notes-cases.md) by wa
 | [M166](../research/shift-notes.html#graphwalk) | 166 | Setup | Search changes the candidate but Enter leaves Home active | Open |
 | [M167](../research/shift-notes.html#graphwalk) | 167 | Setup | Zoom reveals more lines than destinations | Open |
 | [M168](../research/shift-notes.html#graphwalk) | 168 | Routes | One destination has three names | Open |
-| [M169](../research/shift-notes.html#graphwalk) | 169 | Demo | Two ways out compete after completion | Open |
+| [M169](../research/shift-notes.html#graphwalk) | 169 | Demo | Two ways out compete after completion | Open · [Graph-default synthetic caller: 8/8 Back goes to Filament menu](../research/shift-notes-iris-20261224/FILAMENT-CALLER-BACK-20261229.json) (native owner/visual pending) |
 | [M170](../research/shift-notes.html#hostsetup) | 170 | Setup | Setup opens out of sight | Open |
-| [M171](../research/shift-notes.html#hostsetup) | 171 | Setup | The path to connection starts with importing files | Open |
-| [M172](../research/shift-notes.html#hostsetup) | 172 | Setup | The connection hints do not follow the transport | Open |
+| [M171](../research/shift-notes.html#hostsetup) | 171 | Setup | The path to connection starts with importing files | [Setup pending](shift-runtime-evidence.md#first-connection-and-small-panel-recovery), open |
+| [M172](../research/shift-notes.html#hostsetup) | 172 | Setup | The connection hints do not follow the transport | [Integrated results](shift-runtime-evidence.md#integrated-test-results-by-case), open |
 | [M173](../research/shift-notes.html#hostsetup) | 173 | Edit | Preferences assume I know the scale | Open |
-| [M174](../research/shift-notes.html#shortcuts) | 174 | Setup | The shortcut builder requires file knowledge | Open |
+| [M174](../research/shift-notes.html#shortcuts) | 174 | Setup | The shortcut builder requires file knowledge | Open · [Named destination replay: 16/16 passed](../research/shift-notes-iris-20261224/FAVORITE-EDITOR-TARGETS-20261229.json) (synthetic host; real persistence/visual pending) |
 | [M175](../research/shift-notes.html#shortcuts) | 175 | Setup | Defaults can look like finished entries | Open |
-| [M176](../research/shift-notes.html#shortcuts) | 176 | Setup | I can create a favourite I cannot inspect | Open |
-| [M177](../research/shift-notes.html#jump) | 177 | Shell | A navigation target traded places with a movement control | Open |
+| [M176](../research/shift-notes.html#shortcuts) | 176 | Setup | I can create a favourite I cannot inspect | Open · [Before: 3/8 clipped Back, 8/8 premature encoder route](../research/shift-notes-iris-20261224/POPULATED-FAVORITES-20261229.json) · [After: Back 8/8 fully visible, encoder issue remains](../research/shift-notes-iris-20261224/POPULATED-FAVORITES-AFTER-20261229.json) (native owner/visual/persistence pending) |
+| [M177](../research/shift-notes.html#jump) | 177 | Shell | A navigation target traded places with a movement control | [Partial, expiry open](shift-pilot-evidence.md#laser-motion) · [Exact browser adapter + native WASM: 8/8 geometry/wheel target, zero moves; forced blank counterfactual preserved](../research/shift-notes-iris-20261224/M177-LASER-RAW-HOST-CLOUD-20261229.json) (actual compositor hit target pending, no live machine) |
 | [M178](../research/shift-notes.html#jump) | 178 | Shell | The movement notice covers Stop | Open |
-| [M179](../research/shift-notes.html#jump) | 179 | Motion | Exact changes availability without an explanation | Open |
-| [M180](../research/shift-notes.html#named) | 180 | Motion | The shortcut fails across machine families | Open |
-| [M181](../research/shift-notes.html#named) | 181 | Routes | The same editor has different escape routes | Open |
-| [M182](../research/shift-notes.html#named) | 182 | Motion | The largest control is unrelated to numeric entry | Open |
-| [M183](../research/shift-notes.html#increment) | 183 | Motion | A hundredfold change looks nearly identical | Open |
-| [M184](../research/shift-notes.html#increment) | 184 | Origin | Two Z values have unequal labels | Open |
-| [M185](../research/shift-notes.html#increment) | 185 | Motion | The menu and switch use different vocabulary | Open |
-| [M186](../research/shift-notes.html#relief) | 186 | Job | Two jobs could look identical | Open |
-| [M187](../research/shift-notes.html#relief) | 187 | State | The operator does the conversion | Open |
-| [M188](../research/shift-notes.html#relief) | 188 | State | Loading resembles missing data | Open |
-| [M189](../research/shift-notes.html#conflict) | 189 | Shell | The refusal follows me Home and hides Stop | Open |
-| [M190](../research/shift-notes.html#conflict) | 190 | Home | Files gets top billing while selection is unavailable | Open |
-| [M191](../research/shift-notes.html#conflict) | 191 | Files | The refusal duplicates the blocked action | Open |
-| [M192](../research/shift-notes.html#leveling) | 192 | Demo | A four-corner task remembers too little | Open |
-| [M193](../research/shift-notes.html#leveling) | 193 | Demo | The map reads upside down from the front | Open |
-| [M194](../research/shift-notes.html#leveling) | 194 | Demo | The mesh has numbers but no orientation | Open |
-| [M195](../research/shift-notes.html#leveling) | 195 | Demo | The tutorial can finish before it starts | Open |
-| [A01](../research/shift-notes.html#again-mill) | 196 | Motion | The axis survives the handoff | Open |
-| [A02](../research/shift-notes.html#again-mill) | 197 | Motion | Home still outweighs the distance entry | Open |
-| [A03](../research/shift-notes.html#again-runjob) | 198 | Job | Time and Pause are together | Open |
-| [A04](../research/shift-notes.html#again-runjob) | 199 | Job | The sidebar implies the entire job is unknown | Open |
-| [A05](../research/shift-notes.html#again-datum) | 200 | Origin | The shortcut names the active system | Open |
-| [A06](../research/shift-notes.html#again-datum) | 201 | Origin | The last cross-check comes after the action | Open |
-| [A07](../research/shift-notes.html#again-read) | 202 | Guard | The panel invites a request it must deny | Open |
-| [A08](../research/shift-notes.html#again-read) | 203 | Files | A denied path is copied into another command | Open |
-| [A09](../research/shift-notes.html#again-read) | 204 | Shell | Recovery stays in reach | Open |
-| [A10](../research/shift-notes.html#again-door) | 205 | Health | The destination changes its name | Open |
-| [A11](../research/shift-notes.html#again-door) | 206 | Shell | The bottom edge cuts a reading in half | Open |
-| [A12](../research/shift-notes.html#again-filament) | 207 | Heat | A specific limitation answers the question | Open |
-| [A13](../research/shift-notes.html#again-filament) | 208 | Heat | Flow still looks like part of loading | Open |
-| [A14](../research/shift-notes.html#again-turn) | 209 | Motion | The turning menu has the vocabulary I need | Open |
-| [A15](../research/shift-notes.html#again-stable) | 210 | Shell | The remembered tap lands correctly | Open |
-| [A16](../research/shift-notes.html#again-stable) | 211 | Routes | Two uses of Home remain easy to mix up | Open |
-| [A17](../research/shift-notes.html#again-focus) | 212 | Origin | Fixture identity survived but scope did not | Open |
-| [A18](../research/shift-notes.html#again-wireless) | 213 | Setup | The prompt matches the action | Open |
-| [A19](../research/shift-notes.html#again-wireless) | 214 | Setup | Focus returns to Scan | Open |
-| [A20](../research/shift-notes.html#again-temperature) | 215 | Edit | The current reading stays above the editor | Open |
-| [A21](../research/shift-notes.html#again-temperature) | 216 | Shell | The last visible line is clipped | Open |
-| [A22](../research/shift-notes.html#again-gestures) | 217 | Setup | Unavailable assignments still take up a screen | Open |
-| [A23](../research/shift-notes.html#again-file) | 218 | Guard | A file selection sounds like machine readiness | Open |
-| [A24](../research/shift-notes.html#again-file) | 219 | Origin | The fixture changes vocabulary | Open |
-| [A25](../research/shift-notes.html#again-file) | 220 | Files | The example listing contains a trailing number | Open |
-| [A26](../research/shift-notes.html#again-scope) | 221 | Origin | The scope now survives navigation | Open |
-| [A27](../research/shift-notes.html#again-draft) | 222 | Motion | The editor keeps its axis | Open |
-| [A28](../research/shift-notes.html#again-browse) | 223 | Files | Two numbers still look like part of the filenames | Open |
-| [A29](../research/shift-notes.html#again-revision) | 224 | Guard | Selection and readiness are clearer but checking is manual | Open |
-| [A30](../research/shift-notes.html#again-preference) | 225 | Setup | The choice survives a return visit | Open |
-| [A31](../research/shift-notes.html#again-shortcut) | 226 | Setup | The empty state names a place without a route | Open |
-| [A32](../research/shift-notes.html#again-phonebefore) | 227 | Setup | Setup opens below the fold | Open |
-| [A33](../research/shift-notes.html#again-phoneafter) | 228 | Setup | The form now opens in view | Open |
-| [A34](../research/shift-notes.html#again-shortlabel) | 229 | Origin | The link no longer trails off | Open |
-| [A35](../research/shift-notes.html#again-corners) | 230 | Demo | The diagram remembers individual checks | Open |
-| [A36](../research/shift-notes.html#again-hardware) | 231 | Input | A partial row loses its device name | Open |
-| [A37](../research/shift-notes.html#again-paused) | 232 | Demo | Home returns to the paused print | Open |
-| [A38](../research/shift-notes.html#again-singlebefore) | 233 | Routes | One unnecessary visit | Open |
-| [A39](../research/shift-notes.html#again-missingtask) | 234 | Routes | A visibility rule removed the shortcut | Open |
-| [A40](../research/shift-notes.html#again-onechoice) | 235 | Routes | One tap is enough for one operation | Open |
-| [A41](../research/shift-notes.html#again-several) | 236 | Routes | The shortcut preserves genuine choices | Open |
-| [A42](../research/shift-notes.html#again-keyfocus) | 237 | Input | The keyboard target is hard to locate | Open |
-| [A43](../research/shift-notes.html#again-axes) | 238 | Routes | The action names now match the menu | Open |
-| [A44](../research/shift-notes.html#again-sounds) | 239 | Routes | The menu advertises sound | Open |
-| [A45](../research/shift-notes.html#again-emptybed) | 240 | Demo | The example is readable before acceptance | Open |
-| [A46](../research/shift-notes.html#again-completebed) | 241 | Demo | The four checks accumulate | Open |
-| [A47](../research/shift-notes.html#again-accept) | 242 | Demo | The practice result is explicit | Open |
-| [N/A1](../research/shift-notes.html#ux3-mill) | ∅ | Guard | Alarm looks exactly like Idle | Open |
-| [N/A2](../research/shift-notes.html#ux3-mill) | ∅ | Guard | Clearing an alarm needs a console permission and a typed M999 | Open |
-| [N/A3](../research/shift-notes.html#ux3-mill) | ∅ | Guard | “No alarms reported” while the state is Alarm | Open |
-| [N/J3](../research/shift-notes.html#ux3-mill) | ∅ | Job | Pause and Resume are both on screen; Cancel sits right under Pause | Open |
-| [N/S1](../research/shift-notes.html#ux3-mill) | ∅ | Guard | Connection loss mid-cut says nothing about the machine | Open |
-| [N/J4](../research/shift-notes.html#ux3-mill) | ∅ | Job | Tune shows no current feed value on its first page | Open |
-| [N/J5](../research/shift-notes.html#ux3-mill) | ∅ | Shell | Tapping Pause pushes the whole page down | Open |
-| [N/J6](../research/shift-notes.html#ux3-mill) | ∅ | Job | Cancel is disabled for a job that was not started from this panel | Open |
-| [N/J7](../research/shift-notes.html#ux3-mill) | ∅ | Edit | Feed % page: unit-less box, no current value, five-percent steps | Open |
-| [N/J8](../research/shift-notes.html#ux3-mill) | ∅ | Job | Job timing repeats the Job page and adds kilobytes | Open |
+| [M179](../research/shift-notes.html#jump) | 179 | Motion | Exact changes availability without an explanation | Open · [Core 214](shift-runtime-evidence.md#operator-test-snapshot) · [Passive 21/21 stable Exact slots; isolated visible disabled reason 0/6 before, 6/6 after](../research/shift-notes-iris-20261224/M179-EXACT-ELIGIBILITY-CLOUD-20261229.json) (selected Y/source/pixels pending) |
+| [M180](../research/shift-notes.html#named) | 180 | Motion | The shortcut fails across machine families | Open · [11 families × X/default fallback: 22/22 exact/menu same axis fields](../research/shift-notes-iris-20261224/M180-M181-EXACT-ROUTES-CLOUD-20261229.json) (selected-Y/compact/visual pending) |
+| [M181](../research/shift-notes.html#named) | 181 | Routes | The same editor has different escape routes | Open · [22/22 direct/menu Back restores actual shortcut or menu caller focus](../research/shift-notes-iris-20261224/M180-M181-EXACT-ROUTES-CLOUD-20261229.json) (no machine effects; visual pending) |
+| [M182](../research/shift-notes.html#named) | 182 | Motion | The largest control is unrelated to numeric entry | 27/27 native focus geometry and commit gate; combined primary pair larger, individual visual precedence/pixel review open ([receipt](../research/shift-notes-iris-20261224/M182-EXACT-GEOMETRY-CLOUD-20261229.json)) |
+| [M183](../research/shift-notes.html#increment) | 183 | Motion | A hundredfold change looks nearly identical | Retained fine/coarse 9/9, explicit 0.01/1 mm and destination; focus-visible switches, compact/pixel emphasis open ([native receipt](../research/shift-notes-iris-20261224/M183-M184-FINE-COARSE-PAIRED-COORDINATE-20261229.json)); separate direct steps evidence retained |
+| [M184](../research/shift-notes.html#increment) | 184 | Origin | Two Z values have unequal labels | Baseline 8/18 fine/coarse machine label/readout clips; isolated paired row 9/9 known and 9/9 absent-state layouts, no action geometry changes; owner/pixel review open ([receipt](../research/shift-notes-iris-20261224/M183-M184-FINE-COARSE-PAIRED-COORDINATE-20261229.json)) |
+| [M185](../research/shift-notes.html#increment) | 185 | Motion | The menu and switch use different vocabulary | 18/18 actual laser menu, axis picker and positioner use coherent Fine/Coarse and increments; Back restores focus; visual/other families open ([receipt](../research/shift-notes-iris-20261224/M185-LASER-MODE-VOCABULARY-20261229.json)) |
+| [M186](../research/shift-notes.html#relief) | 186 | Job | Two jobs could look identical | 18/18 distinguish reported revisions, stale and confirmed-path fixture; age inspect remains open ([receipt](../research/shift-notes-iris-20261224/M186-M188-JOB-REPORT-TIMING-20261229.json)) |
+| [M187](../research/shift-notes.html#relief) | 187 | State | The operator does the conversion | 18/18 correct converted estimates; 2/18 tiny clips resolved in isolated candidate; unit consistency/pixels open ([receipt](../research/shift-notes-iris-20261224/M186-M188-JOB-REPORT-TIMING-20261229.json)) |
+| [M188](../research/shift-notes.html#relief) | 188 | State | Loading resembles missing data | 18/18 initial/missing/stale state; tiny missing/stale clips resolved in isolated candidate; countdown missing visibility open ([receipt](../research/shift-notes-iris-20261224/M186-M188-JOB-REPORT-TIMING-20261229.json)) |
+| [M189](../research/shift-notes.html#conflict) | 189 | Shell | The refusal follows me Home and hides Stop | 12/12 return Home with Stop visible and refusal confined; compact clipped denied heading resolved by isolated candidate ([receipt](../research/shift-notes-iris-20261224/M189-M191-ACTIVE-FILE-BROUSING-20261229.json)) |
+| [M190](../research/shift-notes.html#conflict) | 190 | Home | Files gets top billing while selection is unavailable | Isolated current compact variant puts active Job ahead of Files; both visible on 240 round/172 tall, idle and other sizes preserved; owner/pixels open ([receipt](../research/shift-notes-iris-20261224/M190-ACTIVE-JOB-PRIMARY-20261229.json)); original active browsing evidence retained |
+| [M191](../research/shift-notes.html#conflict) | 191 | Files | The refusal duplicates the blocked action | 6/6 active single disabled Select, 6/6 intercepted refusal; 8/8 compact reasons visible in isolated candidate; owner/pixels open ([receipt](../research/shift-notes-iris-20261224/M189-M191-ACTIVE-FILE-BROUSING-20261229.json)) |
+| [M192](../research/shift-notes.html#leveling) | 192 | Demo | A four-corner task remembers too little | Current mesh compiler blocks all 10 otherwise-passing corner-tracking tests; isolated ID fix 30/30 native regression ([receipt](../research/shift-notes-iris-20261224/M192-M195-DEMO-MESH-ROUTE-20261229.json)) |
+| [M193](../research/shift-notes.html#leveling) | 193 | Demo | The map reads upside down from the front | Rear above front in 10/10 current selector/isolated mesh; operator edge/pixels open ([receipt](../research/shift-notes-iris-20261224/M192-M195-DEMO-MESH-ROUTE-20261229.json)) |
+| [M194](../research/shift-notes.html#leveling) | 194 | Demo | The mesh has numbers but no orientation | Superseding isolated grid 10/10 all nine values, mm and row/column labels visible; footer within subpixel rounding, owner/pixels open ([receipt](../research/shift-notes-iris-20261224/M194-DEMO-MESH-GRID-20261229.json)) |
+| [M195](../research/shift-notes.html#leveling) | 195 | Demo | The tutorial can finish before it starts | Superseding isolated grid: early disabled 10/10, all 4 checks unlock, focus-visible and one-shot acceptance 10/10; 30/30 native tests ([receipt](../research/shift-notes-iris-20261224/M194-DEMO-MESH-GRID-20261229.json)) |
+| [A01](../research/shift-notes.html#again-mill) | 196 | Motion | The axis survives the handoff | 20/20 current wheel-selected Y → Exact Y, same caller and focus; no movement ([receipt](../research/shift-notes-iris-20261224/A01-A02-WHEEL-SELECTED-Y-20261229.json)) |
+| [A02](../research/shift-notes.html#again-mill) | 197 | Motion | Home still outweighs the distance entry | 20/20 Y field/Move heights exceed Reference Y; field focus-visible, before-commit disabled; pixel prominence open ([receipt](../research/shift-notes-iris-20261224/A01-A02-WHEEL-SELECTED-Y-20261229.json)) |
+| [A03](../research/shift-notes.html#again-runjob) | 198 | Job | Time and Pause are together | 11/11 native Job progress/times with Pause capability gate; focus-visible, revoked disables; 8 actual Home routes; no action ([receipt](../research/shift-notes-iris-20261224/A03-A04-JOB-PLAYBACK-PASSIVE-20261229.json)) |
+| [A04](../research/shift-notes.html#again-runjob) | 199 | Job | The sidebar implies the entire job is unknown | 11/11 Job reports filename missing separately from progress and return Home shows 37%; legacy menu/real refresh/pixels open ([receipt](../research/shift-notes-iris-20261224/A03-A04-JOB-PLAYBACK-PASSIVE-20261229.json)) |
+| [A05](../research/shift-notes.html#again-datum) | 200 | Origin | The shortcut names the active system | 8/8 G55 inspect and target preserved; passive G56 invalidates all zero controls; no action ([receipt](../research/shift-notes-iris-20261224/A05-A06-ORIGIN-REVIEW-EXPIRY-20261229.json)) |
+| [A06](../research/shift-notes.html#again-datum) | 201 | Origin | The last cross-check comes after the action | Tiny CNC active G56 clips; isolated title includes target+active in 7/7; 6/6 stale/missing/session invalidation, all guards unchanged; owner/pixels open ([receipt](../research/shift-notes-iris-20261224/A05-A06-ORIGIN-REVIEW-EXPIRY-20261229.json)) |
+| [A07](../research/shift-notes.html#again-read) | 202 | Guard | The panel invites a request it must deny | 5/5 read-only disabled select zero request; 5/5 revoked synthetic denial; isolated visible read-only/denied title 15/15 candidate cases ([receipt](../research/shift-notes-iris-20261224/A07-A09-READONLY-DENIED-PATH-20261229.json)) |
+| [A08](../research/shift-notes.html#again-read) | 203 | Files | A denied path is copied into another command | 5/5 path-only synthetic denial leaves manual draft empty and Select entered path disabled; revoked hides it; owner/pixels open ([receipt](../research/shift-notes-iris-20261224/A07-A09-READONLY-DENIED-PATH-20261229.json)) |
+| [A09](../research/shift-notes.html#again-read) | 204 | Shell | Recovery stays in reach | 15/15 Back returns Home and denial cleared, same gates/geometry; diagnostics/host/pixels open ([receipt](../research/shift-notes-iris-20261224/A07-A09-READONLY-DENIED-PATH-20261229.json)) |
+| [A10](../research/shift-notes.html#again-door) | 205 | Health | The destination changes its name | 35/36 current, 640 open banner zero-width Prepare; isolated banner candidate restores 36/36, correct enclosure sensor; 640 title 8px clip open ([receipt](../research/shift-notes-iris-20261224/A10-A11-LASER-DOOR-CLOUD-20261229.json)) |
+| [A11](../research/shift-notes.html#again-door) | 206 | Shell | The bottom edge cuts a reading in half | Compact 12/12 door summary visible; 640 open controls restored, closed/unknown/absent geometry identical; owner/pixels open ([receipt](../research/shift-notes-iris-20261224/A10-A11-LASER-DOOR-CLOUD-20261229.json)) |
+| [A12](../research/shift-notes.html#again-filament) | 207 | Heat | A specific limitation answers the question | 18/18 measured/target and unavailable guard; isolated manual instructions and mapped output id visible, 9 unverified unchanged; owner/pixels open ([receipt](../research/shift-notes-iris-20261224/A12-A13-FILAMENT-MANUAL-MODE-CLOUD-20261229.json)) |
+| [A13](../research/shift-notes.html#again-filament) | 208 | Heat | Flow still looks like part of loading | Current Print flow separate; isolated unsupported-load hiding improves Hotend 12/18 and Flow 10/18 initially; 54/54 controls focus-visible, no actions ([receipt](../research/shift-notes-iris-20261224/A12-A13-FILAMENT-MANUAL-MODE-CLOUD-20261229.json)) |
+| [A14](../research/shift-notes.html#again-turn) | 209 | Motion | The turning menu has the vocabulary I need | 9/9 Turning vocabulary; 6 compact Move menus omit axis words; isolated correct compact labels including full 640 Z, 36/36 focus-visible; owner/pixels open ([receipt](../research/shift-notes-iris-20261224/A14-LATHE-AXIS-VOCABULARY-CLOUD-20261229.json)) |
+| [A15](../research/shift-notes.html#again-stable) | 210 | Shell | The remembered tap lands correctly | 16/16 current native cases: same button bounds and clip after immediate/late refresh; focus and remembered center pointer reach chooser ([receipt](../research/shift-notes-iris-20261224/A15-A16-REFERENCE-NAVIGATION-CLOUD-20261229.json)) |
+| [A16](../research/shift-notes.html#again-stable) | 211 | Routes | Two uses of Home remain easy to mix up | 16/16 distinct Reference X/Y/Z and Home labels; only synthetic status query; Home activation/pixels open ([receipt](../research/shift-notes-iris-20261224/A15-A16-REFERENCE-NAVIGATION-CLOUD-20261229.json)) |
+| [A17](../research/shift-notes.html#again-focus) | 212 | Origin | Fixture identity survived but scope did not | 10/10 current actual focus route only Zero G55 Z, G56 passive change disables; no effects/pixels open ([receipt](../research/shift-notes-iris-20261224/A17-LASER-FOCUS-SCOPE-CLOUD-20261229.json)) · [360 px replay and captures](shift-runtime-evidence.md#laser-focus-and-enclosure) · [Expiry pending](shift-runtime-evidence.md#origin-review-expiry) |
+| [A18](../research/shift-notes.html#again-wireless) | 213 | Setup | The prompt matches the action | 20/20 row security and selection; synthetic missing-password prompt displayed, isolated V4 fully visible secured credentials 10/10, 256 prompt still clips; host semantics open ([candidate](../research/shift-notes-iris-20261224/A18-A19-WIFI-CREDENTIAL-LAYOUT-CLOUD-20261229.json)) ([receipt](../research/shift-notes-iris-20261224/A18-A19-WIFI-SELECTION-CLOUD-20261229.json)) |
+| [A19](../research/shift-notes.html#again-wireless) | 214 | Setup | Focus returns to Scan | 20/20 expected Password/Connect return focus and no keyboard; isolated V4 fixes three compact partial fields, host/pixels open ([candidate](../research/shift-notes-iris-20261224/A18-A19-WIFI-CREDENTIAL-LAYOUT-CLOUD-20261229.json)) ([receipt](../research/shift-notes-iris-20261224/A18-A19-WIFI-SELECTION-CLOUD-20261229.json)) |
+| [A20](../research/shift-notes.html#again-temperature) | 215 | Edit | The current reading stays above the editor | 20/20 correct mapped values and local unsent draft; compact readings clip or scroll away, no machine effects ([receipt](../research/shift-notes-iris-20261224/A20-A21-TEMPERATURE-EDITOR-CLOUD-20261229.json)) |
+| [A21](../research/shift-notes.html#again-temperature) | 216 | Shell | The last visible line is clipped | 20/20 stale hint after Apply enabled; V2 isolated corrects 20/20, blank identical; compact hint initially 14/20 visible remains, owner/pixels open ([candidate](../research/shift-notes-iris-20261224/A20-HOTEND-HINT-CANDIDATE-CLOUD-20261229.json)) ([receipt](../research/shift-notes-iris-20261224/A20-A21-TEMPERATURE-EDITOR-CLOUD-20261229.json)) |
+| [A22](../research/shift-notes.html#again-gestures) | 217 | Setup | Unavailable assignments still take up a screen | 20/20 actual current assignments hidden, both switch states correct and 40/40 focus-visible; initial gesture 16/20, Display 14/20; no effects/pixels open ([receipt](../research/shift-notes-iris-20261224/A22-REDUCED-MOTION-CLOUD-20261229.json)) |
+| [A23](../research/shift-notes.html#again-file) | 218 | Guard | A file selection sounds like machine readiness | Current cautious label 20/20; unknown tool hidden at 320/256 despite visible Start; isolated explicit unknown/stale warning 40/40, known 20 exact and Start guard unchanged ([receipt](../research/shift-notes-iris-20261224/A23-A24-FILE-REVIEW-CLOUD-20261229.json)) |
+| [A24](../research/shift-notes.html#again-file) | 219 | Origin | The fixture changes vocabulary | 60/60 scenario G55/G59.2 correctly named, compact rows hide/clip; owner/pixels open ([receipt](../research/shift-notes-iris-20261224/A23-A24-FILE-REVIEW-CLOUD-20261229.json)) |
+| [A25](../research/shift-notes.html#again-file) | 220 | Files | The example listing contains a trailing number | 22/22 exact native parser V1/V2; firmware source confirms root M20 names-only, numeric suffix retained literally, A23 normal fixture corrected; rich listing/physical open ([receipt](../research/shift-notes-iris-20261224/A25-LISTING-NAMES-PARSER-CLOUD-20261229.json)) |
+| [A26](../research/shift-notes.html#again-scope) | 221 | Origin | The scope now survives navigation | 10/10 Positions→Back retains Z-only and focus; G56 passive invalidation, no effects; fresh generic origin shortcut separate scope open ([receipt](../research/shift-notes-iris-20261224/A26-A34-POSITIONS-SCOPE-CLOUD-20261229.json)) |
+| [A27](../research/shift-notes.html#again-draft) | 222 | Motion | The editor keeps its axis | 60/60 ten wheel families two sizes, Y signed positive/negative/zero drafts, Enter/Idle gate and busy denial, Back; no movement ([receipt](../research/shift-notes-iris-20261224/A27-WHEEL-Y-DRAFTS-CLOUD-20261229.json)) |
+| [A28](../research/shift-notes.html#again-browse) | 223 | Files | Two numbers still look like part of the filenames | 20/20 exact list keys, 40/40 both detail paths and separate size state; two 256 clips, no requests ([receipt](../research/shift-notes-iris-20261224/A28-LISTING-METADATA-CLOUD-20261229.json)) |
+| [A29](../research/shift-notes.html#again-revision) | 224 | Guard | Selection and readiness are clearer but checking is manual | Open owner contract: configured required checks absent in exact profile, authorization separate; no Start activated; A23 warning proposal only ([owner gate](../research/shift-notes-iris-20261224/A29-REQUIRED-READINESS-OWNER-GATE-20261229.json)) |
+| [A30](../research/shift-notes.html#again-preference) | 225 | Setup | The choice survives a return visit | 20/20 exact intercepted write and synthetic acknowledged Back/reopened toggle state; cold actual persistence/pixels open ([receipt](../research/shift-notes-iris-20261224/A30-REDUCED-MOTION-RETURN-CLOUD-20261229.json)) |
+| [A31](../research/shift-notes.html#again-shortcut) | 226 | Setup | The empty state names a place without a route | Current actual printer route 30/30; 10/10 direct available editor, no unsupported editor, focus and Back; initial 256 clip/pixels open ([receipt](../research/shift-notes-iris-20261224/A31-PRINTER-FAVORITES-CLOUD-20261229.json)) · [Before: 14/21 failed](../research/shift-notes-iris-20261224/FAVORITES-EMPTY-20261229.json) · [After: 21/21 passed](../research/shift-notes-iris-20261224/FAVORITES-EMPTY-AFTER-20261229.json) (visual acceptance pending) |
+| [A32](../research/shift-notes.html#again-phonebefore) | 227 | Setup | Setup opens below the fold | Open current browser verification; existing source/390 regression and missing cloud browser noted ([owner gate](../research/shift-notes-iris-20261224/A32-A33-PHONE-SETUP-OWNER-GATE-20261229.json)) |
+| [A33](../research/shift-notes.html#again-phoneafter) | 228 | Setup | The form now opens in view | Open actual 390×844 current built qualification; isolated proposed combined invalid-path geometry test not run ([owner gate](../research/shift-notes-iris-20261224/A32-A33-PHONE-SETUP-OWNER-GATE-20261229.json)) |
+| [A34](../research/shift-notes.html#again-shortlabel) | 229 | Origin | The link no longer trails off | 10/10 short caption focus-visible, isolated descriptive accessibility label no other change; two compact initial clips/pixels open ([receipt](../research/shift-notes-iris-20261224/A26-A34-POSITIONS-SCOPE-CLOUD-20261229.json)) |
+| [A35](../research/shift-notes.html#again-corners) | 230 | Demo | The diagram remembers individual checks | Mapped existing exact M194 regression: all four marks/count, including first-return, verified 10/10; second-round reset not implemented/evidenced and remains open ([receipt](../research/shift-notes-iris-20261224/M194-DEMO-MESH-GRID-20261229.json)) |
+| [A36](../research/shift-notes.html#again-hardware) | 231 | Input | A partial row loses its device name | 70/70 current native seven groups × ten sizes (including 256×144); exact intercepted Off/Auto writes, 420/420 status/focused controls fully visible; actual adapter/pixels open ([receipt](../research/shift-notes-iris-20261224/A36-INPUT-ROWS-20261229.json)) |
+| [A37](../research/shift-notes.html#again-paused) | 232 | Demo | Home returns to the paused print | Fresh native simulated Pause → Stop review → Stay paused → Home → paused, 20/20; 100/100 button initial/focused geometries and 20/20 summaries full, zero external effects; compositor open ([receipt](../research/shift-notes-iris-20261224/A37-PAUSED-HOME-20261229.json)) |
+| [A38](../research/shift-notes.html#again-singlebefore) | 233 | Routes | One unnecessary visit | 90/90 native routes (refocus baseline); 21/90 lost focus after late profile discovery on larger compact layouts, isolated six-ID candidate 0/90 with routes/geometry unchanged; owner/pixels open ([receipt](../research/shift-notes-iris-20261224/A38-A41-TASK-SHORTCUTS-20261229.json)) |
+| [A39](../research/shift-notes.html#again-missingtask) | 234 | Routes | A visibility rule removed the shortcut | 90/90 native routes (refocus baseline); 21/90 lost focus after late profile discovery on larger compact layouts, isolated six-ID candidate 0/90 with routes/geometry unchanged; owner/pixels open ([receipt](../research/shift-notes-iris-20261224/A38-A41-TASK-SHORTCUTS-20261229.json)) |
+| [A40](../research/shift-notes.html#again-onechoice) | 235 | Routes | One tap is enough for one operation | 90/90 native routes (refocus baseline); 21/90 lost focus after late profile discovery on larger compact layouts, isolated six-ID candidate 0/90 with routes/geometry unchanged; owner/pixels open ([receipt](../research/shift-notes-iris-20261224/A38-A41-TASK-SHORTCUTS-20261229.json)) |
+| [A41](../research/shift-notes.html#again-several) | 236 | Routes | The shortcut preserves genuine choices | 90/90 native routes (refocus baseline); 21/90 lost focus after late profile discovery on larger compact layouts, isolated six-ID candidate 0/90 with routes/geometry unchanged; owner/pixels open ([receipt](../research/shift-notes-iris-20261224/A38-A41-TASK-SHORTCUTS-20261229.json)) |
+| [A42](../research/shift-notes.html#again-keyfocus) | 237 | Input | The keyboard target is hard to locate | 5/5 current actual modality adapter + native Home deterministic event replay: Tab→Tasks/Prepare→Right Files→pointer→Down Move; actual DOM pixels/focus-visible contrast open ([receipt](../research/shift-notes-iris-20261224/A42-KEYBOARD-MODALITY-20261229.json)) |
+| [A43](../research/shift-notes.html#again-axes) | 238 | Routes | The action names now match the menu | Mapped current exact A15/A16 16/16 native Reference X/Y/Z and dashboard Home distinct; translation and visual open ([receipt](../research/shift-notes-iris-20261224/A15-A16-REFERENCE-NAVIGATION-CLOUD-20261229.json)) |
+| [A44](../research/shift-notes.html#again-sounds) | 239 | Routes | The menu advertises sound | Mapped exact A22/A30 actual Home→Settings→Display and sound 20/20 each; current M094 destination title 4/9 before, 9/9 isolated candidate; owner/pixels open ([title receipt](../research/shift-notes-iris-20261224/M094-CLOUD-REPLAY-20261229.json), [actual route](../research/shift-notes-iris-20261224/A22-REDUCED-MOTION-CLOUD-20261229.json)) |
+| [A45](../research/shift-notes.html#again-emptybed) | 240 | Demo | The example is readable before acceptance | Mapped exact M194 isolated grid: 10/10 all nine values/labels before checks, acceptance disabled; owner/compositor open ([receipt](../research/shift-notes-iris-20261224/M194-DEMO-MESH-GRID-20261229.json)) |
+| [A46](../research/shift-notes.html#again-completebed) | 241 | Demo | The four checks accumulate | Mapped exact M194 regression 10/10 all four unique marks unlock; repeated checked corner disabled; owner/compositor open ([receipt](../research/shift-notes-iris-20261224/M194-DEMO-MESH-GRID-20261229.json)) |
+| [A47](../research/shift-notes.html#again-accept) | 242 | Demo | The practice result is explicit | Mapped exact M194 isolated acceptance 10/10 one-shot simulated acceptance and no external effects; owner/compositor open ([receipt](../research/shift-notes-iris-20261224/M194-DEMO-MESH-GRID-20261229.json)) |
+| [N/A1](../research/shift-notes.html#ux3-mill) | ∅ | Guard | Alarm looks exactly like Idle | [Subset](shift-runtime-evidence.md#alarm-recovery), open |
+| [N/A2](../research/shift-notes.html#ux3-mill) | ∅ | Guard | Clearing an alarm needs a console permission and a typed M999 | [Subset](shift-runtime-evidence.md#alarm-recovery), open · [Link change pending](shift-runtime-evidence.md#changing-controller-during-a-request) |
+| [N/A3](../research/shift-notes.html#ux3-mill) | ∅ | Guard | “No alarms reported” while the state is Alarm | [Runtime subset](shift-pilot-evidence.md#alarm-reporting), open · [Core 206](shift-runtime-evidence.md#operator-test-snapshot) · [Unknown-casing replay: 36/100 failed](../research/shift-notes-iris-20261224/ALARM-UNKNOWN-VARIANTS-20261229.json) |
+| [N/J3](../research/shift-notes.html#ux3-mill) | ∅ | Job | Pause and Resume are both on screen; Cancel sits right under Pause | [Subset](shift-runtime-evidence.md#feed-hold-and-playback), open · [Core 222](shift-runtime-evidence.md#operator-test-snapshot) |
+| [N/S1](../research/shift-notes.html#ux3-mill) | ∅ | Guard | Connection loss mid-cut says nothing about the machine | [Subset](shift-runtime-evidence.md#stop-and-connection-loss), open · [Link change pending](shift-runtime-evidence.md#changing-controller-during-a-request) |
+| [N/J4](../research/shift-notes.html#ux3-mill) | ∅ | Job | Tune shows no current feed value on its first page | 60/60 current route; edit false reading for 30 invalid-unit/range cases, isolated feed-only guard 60/60 correct; no other node/effect change. 70 preset absent, draft/real controller/pixels open ([receipt](../research/shift-notes-iris-20261224/NJ4-NJ7-FEED-READBACK-20261229.json)) |
+| [N/J5](../research/shift-notes.html#ux3-mill) | ∅ | Shell | Tapping Pause pushes the whole page down | [Two touch routes passed](shift-pilot-evidence.md#pause-feedback) · [Replacement pending](shift-runtime-evidence.md#replacing-a-job-during-a-touch) · [Core 222](shift-runtime-evidence.md#operator-test-snapshot) |
+| [N/J6](../research/shift-notes.html#ux3-mill) | ∅ | Job | Cancel is disabled for a job that was not started from this panel | [Cancellation subset](shift-pilot-evidence.md#cancellation), open · [Service](shift-runtime-evidence.md#machine-service-rerun-on-26-december) · [Core 208](shift-runtime-evidence.md#operator-test-snapshot) |
+| [N/J7](../research/shift-notes.html#ux3-mill) | ∅ | Edit | Feed % page: unit-less box, no current value, five-percent steps | 60/60 current route; edit false reading for 30 invalid-unit/range cases, isolated feed-only guard 60/60 correct; no other node/effect change. 70 preset absent, draft/real controller/pixels open ([receipt](../research/shift-notes-iris-20261224/NJ4-NJ7-FEED-READBACK-20261229.json)) |
+| [N/J8](../research/shift-notes.html#ux3-mill) | ∅ | Job | Job timing repeats the Job page and adds kilobytes | Open · [Core 244](shift-runtime-evidence.md#operator-test-snapshot) |
 | [N/C1](../research/shift-notes.html#ux3-mill) | ∅ | Motion | Manual movement mixes axes, procedures and step sizes | Open |
 | [N/C2](../research/shift-notes.html#ux3-mill) | ∅ | Motion | A diagonal move costs six taps | Open |
-| [N/C3](../research/shift-notes.html#ux3-mill) | ∅ | Motion | Per-axis pages hide the step size | Open |
-| [N/D1](../research/shift-notes.html#ux3-laser) | ∅ | State | An unrecognised state string sits beside a “No reading” tile | Open |
-| [N/F1](../research/shift-notes.html#ux3-laser) | ∅ | Files | Only 128 of 200 files are reachable | Open |
-| [N/F2](../research/shift-notes.html#ux3-laser) | ∅ | Files | Files opens empty and asks for a Refresh | Open |
-| [N/F4](../research/shift-notes.html#ux3-laser) | ∅ | Files | Enter path is a blank box with no completion | Open |
-| [N/L1](../research/shift-notes.html#ux3-laser) | ∅ | Health | Enclosure and Focus pages are mostly negatives | Open |
-| [N/L2](../research/shift-notes.html#ux3-laser) | ∅ | Files | The empty card says nothing about why | Open |
-| [N/L3](../research/shift-notes.html#ux3-laser) | ∅ | Files | After Play the page says “Selection not confirmed” and Start is dead | Open |
-| [N/L4](../research/shift-notes.html#ux3-laser) | ∅ | Files | Play is a column of tiny ▶ buttons and tapping the name does nothing useful | Open |
-| [N/P1](../research/shift-notes.html#ux3-plotter) | ∅ | Health | The Pen page is three negatives | Open |
-| [N/P2](../research/shift-notes.html#ux3-plotter) | ∅ | Origin | Drawing origin is a raw G54 … G59.2 list | Open |
-| [N/P3](../research/shift-notes.html#ux3-plotter) | ∅ | Shell | Bar: rotated page titles and a key-hint badge close to the Stop label | Open |
-| [N/U1](../research/shift-notes.html#ux3-retrofit) | ∅ | Home | Tiles and sidebar both list the same places | Open |
+| [N/C3](../research/shift-notes.html#ux3-mill) | ∅ | Motion | Per-axis pages hide the step size | Open · [Actual current and V2 compositor comparison](../research/shift-notes-iris-20261224/NC3-native-visual-20261229/index.html): direct steps already labelled mm/degree; 240 round reason truncated, V2 status full 7/7 real captures, retains labels/actions; other variants unchanged, wide prominence and all routes open. |
+| [N/D1](../research/shift-notes.html#ux3-laser) | ∅ | State | An unrecognised state string sits beside a “No reading” tile | 72/72 independent Door/door sensor/job state; isolated State: prefix 48/48 full, all other nodes exact; A11 owner reconcile and pixels open ([receipt](../research/shift-notes-iris-20261224/ND1-DOOR-TOKEN-20261229.json)) |
+| [N/F1](../research/shift-notes.html#ux3-laser) | ∅ | Files | Only 128 of 200 files are reachable | [Search](shift-runtime-evidence.md#file-170), open · [Service](shift-runtime-evidence.md#machine-service-rerun-on-26-december) · [Integrated results](shift-runtime-evidence.md#integrated-test-results-by-case) · [Subfolder](shift-runtime-evidence.md#one-retained-entry-in-a-subfolder) · [Core 210](shift-runtime-evidence.md#operator-test-snapshot) |
+| [N/F2](../research/shift-notes.html#ux3-laser) | ∅ | Files | Files opens empty and asks for a Refresh | [Entry checks](shift-runtime-evidence.md#initial-file-listing-and-motion-actions), open |
+| [N/F4](../research/shift-notes.html#ux3-laser) | ∅ | Files | Enter path is a blank box with no completion | [Subset](shift-runtime-evidence.md#selection-failures-and-file-review), open |
+| [N/L1](../research/shift-notes.html#ux3-laser) | ∅ | Health | Enclosure and Focus pages are mostly negatives | 50/50 current native Focus, 30 misleading Z origin routes without usable axis, underlying safe; isolated visibility/reason candidate 30/30 and 20 supported exact. A10/A11 enclosure; pixels/owner/all systems open ([receipt](../research/shift-notes-iris-20261224/NL1-FOCUS-VALID-Z-20261229.json)) |
+| [N/L2](../research/shift-notes.html#ux3-laser) | ∅ | Files | The empty card says nothing about why | [Subset](shift-runtime-evidence.md#initial-file-listing-and-motion-actions), open · [Pending regression](shift-runtime-evidence.md#december-26-follow-up-checks) · [Cached refresh: 7/14 failed](../research/shift-notes-iris-20261224/FILE-REFRESH-CACHED-20261229.json) (native owner/visual pending) |
+| [N/L3](../research/shift-notes.html#ux3-laser) | ∅ | Files | After Play the page says “Selection not confirmed” and Start is dead | [Subset](shift-runtime-evidence.md#selection-failures-and-file-review), open |
+| [N/L4](../research/shift-notes.html#ux3-laser) | ∅ | Files | Play is a column of tiny ▶ buttons and tapping the name does nothing useful | [Subset](shift-runtime-evidence.md#selection-failures-and-file-review), open |
+| [N/P1](../research/shift-notes.html#ux3-plotter) | ∅ | Health | The Pen page is three negatives | 20/20 current native Pen→Tool numbers→Back, isolated removal of unverified 'Pen lift not configured' retains all other text/coordinates/tools; visible link 11→13/20, remaining compact scroll/owner/pixels open ([receipt](../research/shift-notes-iris-20261224/NP1-PEN-STATUS-20261229.json)) |
+| [N/P2](../research/shift-notes.html#ux3-plotter) | ∅ | Origin | Drawing origin is a raw G54 … G59.2 list | 30/30 actual native raw inspect and alternate active-origin path; active summary/primary review fully visible, all nine choices; primary raw chooser redesign remains owner decision, pixels open ([receipt](../research/shift-notes-iris-20261224/NP2-PLOTTER-ORIGIN-20261229.json)) |
+| [N/P3](../research/shift-notes.html#ux3-plotter) | ∅ | Shell | Bar: rotated page titles and a key-hint badge close to the Stop label | Tiny-round prototype 48/48 running/idle, 123/123 focused targets full/no size decreases, Stop 240 width 32→57, icon+label restored; 640 rotation/glyph/compositor/owner open ([receipt](../research/shift-notes-iris-20261224/NP3-NR1-TINY-ROUND-FOOTER-20261229.json)) · [Actual compositor comparison](../research/shift-notes-iris-20261224/NP3-NR1-native-visual-20261229/index.html): 240-round labels readable, Stop width 32→57, 3/3 focused body targets complete; 360 pixel-identical. Body viewport loss, generic owner integration and other visual gates open. |
+| [N/U1](../research/shift-notes.html#ux3-retrofit) | ∅ | Home | Tiles and sidebar both list the same places | Open · [Actual wide commissioning prototype](../research/shift-notes-iris-20261224/NU1-native-visual-20261229/index.html#ref-NU1): removes duplicate primary Job/Move, promotes existing Detect/Health, 42/42 exact route requests, ready-profile pixel-identical. Footer/ready-family owner design open. |
 | [N/U2](../research/shift-notes.html#ux3-retrofit) | ∅ | Motion | Manual movement is crammed while space is free | Open |
-| [N/U3](../research/shift-notes.html#ux3-retrofit) | ∅ | Origin | Coordinates: four “Reference not reported” cards and unexplained eyes | Open |
-| [N/U4](../research/shift-notes.html#ux3-retrofit) | ∅ | State | “Not reported” and “No reading” side by side | Open |
-| [N/H1](../research/shift-notes.html#ux3-retrofit) | ∅ | Health | Machine health is a menu of six pages, with no health on it | Open |
-| [N/H2](../research/shift-notes.html#ux3-retrofit) | ∅ | Shell | “No reading” rows use mixed type sizes | Open |
-| [N/R1](../research/shift-notes.html#ux3-printer) | ∅ | Shell | The key-hint badge touches the Stop label on round screens | Open |
-| [N/R2](../research/shift-notes.html#ux3-printer) | ∅ | Home | Home icons are tiny, sub-page icons are big | Open |
-| [N/R4](../research/shift-notes.html#ux3-printer) | ∅ | Home | Home tile contents are not centred and “Waiting for status” pushes the grid | Open |
-| [N/R3](../research/shift-notes.html#ux3-printer) | ∅ | Heat | Home shows only “Bed · no data” | Open |
-| [N/T1](../research/shift-notes.html#ux3-lathe) | ∅ | Motion | X and Z are the smallest text on the screen | Open |
-| [N/T2](../research/shift-notes.html#ux3-lathe) | ∅ | Motion | Movement mixes axes, procedures and step presets | Open |
-| [N/T3](../research/shift-notes.html#ux3-lathe) | ∅ | Shell | Tile text does not follow tile size | Open |
-| [N/W1](../research/shift-notes.html#ux3-phone) | ∅ | Setup | The first screen is a layout designer | Open |
-| [N/W2](../research/shift-notes.html#ux3-phone) | ∅ | Setup | Serial default with an empty baud rate and two unchecked permissions | Open |
+| [N/U3](../research/shift-notes.html#ux3-retrofit) | ∅ | Origin | Coordinates: four “Reference not reported” cards and unexplained eyes | 40/40 native, 160/160 named passive details exact; 20 all-unknown grouped/full and 20 mixed/custom mapped exact, owner/pixels/B/C open ([receipt](../research/shift-notes-iris-20261224/NU3-AXIS-OBSERVATION-GROUP-20261229.json)) |
+| [N/U4](../research/shift-notes.html#ux3-retrofit) | ∅ | State | “Not reported” and “No reading” side by side | [Native wording candidate](../research/shift-notes-iris-20261224/NU4-STATUS-WORDING-20261229.json): 70/70 before/after, 24 only progress text/a11y changed, 46 exact; stale and None selected preserved, actual 1024×600 rail fully measured; existing small-screen clipping, invalid-reading wording and pixel/typography review open. Owner source unchanged. |
+| [N/H1](../research/shift-notes.html#ux3-retrofit) | ∅ | Health | Machine health is a menu of six pages, with no health on it | 50/50 native observed-status prototype, 140/140 values full and 410/410 drill-down focus full; 285 flexible target size decreases, visual/owner review and power/spindle open ([receipt](../research/shift-notes-iris-20261224/NH1-HEALTH-OBSERVATIONS-20261229.json)) · [Actual compositor and wide V4 refinement](../research/shift-notes-iris-20261224/NH1-native-visual-20261229/index.html): wide summary height57→34 and text14.4→22.4, 4/4 wide values/actions unchanged; compact V3 unchanged, initial small-screen clipping and owner review remain. |
+| [N/H2](../research/shift-notes.html#ux3-retrofit) | ∅ | Shell | “No reading” rows use mixed type sizes | Partial NH1 candidate new observation rows same caption type; broad typography and pixels remain open ([receipt](../research/shift-notes-iris-20261224/NH1-HEALTH-OBSERVATIONS-20261229.json)) · [Actual compositor and wide V4 refinement](../research/shift-notes-iris-20261224/NH1-native-visual-20261229/index.html): wide summary height57→34 and text14.4→22.4, 4/4 wide values/actions unchanged; compact V3 unchanged, initial small-screen clipping and owner review remain. |
+| [N/R1](../research/shift-notes.html#ux3-printer) | ∅ | Shell | The key-hint badge touches the Stop label on round screens | Tiny-round prototype 48/48 running/idle, 123/123 focused targets full/no size decreases, Stop 240 width 32→57, icon+label restored; 640 rotation/glyph/compositor/owner open ([receipt](../research/shift-notes-iris-20261224/NP3-NR1-TINY-ROUND-FOOTER-20261229.json)) · [Actual compositor comparison](../research/shift-notes-iris-20261224/NP3-NR1-native-visual-20261229/index.html): 240-round labels readable, Stop width 32→57, 3/3 focused body targets complete; 360 pixel-identical. Body viewport loss, generic owner integration and other visual gates open. |
+| [N/R2](../research/shift-notes.html#ux3-printer) | ∅ | Home | Home icons are tiny, sub-page icons are big | Open · [Actual round Home icons](../research/shift-notes-iris-20261224/NR2-native-visual-20261229/index.html#ref-NR2): 5 real pairs, 20/20 icons 13–14→24px, captions14px, all bounds/text/enabled exact; subpage Choose file36px; role consistency/owner merge open. |
+| [N/R4](../research/shift-notes.html#ux3-printer) | ∅ | Home | Home tile contents are not centred and “Waiting for status” pushes the grid | Open · [Actual compositor status and alignment](../research/shift-notes-iris-20261224/NR4-native-visual-20261229/index.html#ref-NR4): status line already reserves height; 5/8 status-only corrections, 3 pixel exact. Four tile groups −12px due hint gutter; no-hints diagnosis centered but different arrangement, not a fix. Owner layout/duplicate routes open. |
+| [N/R3](../research/shift-notes.html#ux3-printer) | ∅ | Heat | Home shows only “Bed · no data” | 50/50 current correct direct/chooser; isolated 20/20 named chooser, 40/40 captured device titles full, 30 single exact, 20 stale session exact; owner/pixels/slot replacement open ([receipt](../research/shift-notes-iris-20261224/NR3-HEATER-IDENTITY-20261229.json)) |
+| [N/T1](../research/shift-notes.html#ux3-lathe) | ∅ | Motion | X and Z are the smallest text on the screen | [Related native spindle validity candidate](../research/shift-notes-iris-20261224/NT1-SPINDLE-VALIDITY-20261229.json): 60/60 paired; 30 unknown/stale/wrong-unit samples no longer falsely read 1234 rpm. 30 cases exact; 24/30 complete readouts, existing compact clipping remains. [Real before/after compositor images](../research/shift-notes-iris-20261224/NT1-native-visual-20261229/index.html#ref-H385): 800×480 and 320×240 visible; 256×144 and 240 round clipped initially but reachable via native scroll. Zero control pixel-identical. X diameter/radius semantics and larger readout placement/type still open; no inferred units. |
+| [N/T2](../research/shift-notes.html#ux3-lathe) | ∅ | Motion | Movement mixes axes, procedures and step presets | [Native route candidate](../research/shift-notes-iris-20261224/NT2-LATHE-MOTION-20261229.json): 60/60 paired passive Z/B routes, 84 menu labels explicitly linear, all changed geometry complete, destinations/Back hub exact; mapped A absent from preset menu and rotary alternate label remains misleading. Owner routing and full hub/visual review open. |
+| [N/T3](../research/shift-notes.html#ux3-lathe) | ∅ | Shell | Tile text does not follow tile size | [Portrait tile font proposal: 12 native pairs](../research/shift-notes-iris-20261224/NT3-native-visual-20261229/index.html#ref-NT3) · 18→22.4px, exact button bounds/action tree; owner integration open |
+| [N/W1](../research/shift-notes.html#ux3-phone) | ∅ | Setup | The first screen is a layout designer | [Setup pending](shift-runtime-evidence.md#first-connection-and-small-panel-recovery), open |
+| [N/W2](../research/shift-notes.html#ux3-phone) | ∅ | Setup | Serial default with an empty baud rate and two unchecked permissions | [Integrated results](shift-runtime-evidence.md#integrated-test-results-by-case), open |
 | [N/W4](../research/shift-notes.html#ux3-phone) | ∅ | Setup | On a phone the setup panel is 3,800 px tall and the machine panel is at the very bottom | Open |
-| [N/W5](../research/shift-notes.html#ux3-phone) | ∅ | Setup | Settings hold raw numbers: volume 0.3 next to “30 %”, density “1”, Web Serial on a phone | Open |
+| [N/W5](../research/shift-notes.html#ux3-phone) | ∅ | Setup | Settings hold raw numbers: volume 0.3 next to “30 %”, density “1”, Web Serial on a phone | [Pending regression](shift-runtime-evidence.md#december-26-follow-up-checks), open |
 | [N/W3](../research/shift-notes.html#ux3-phone) | ∅ | Setup | Truncated labels | Open |
-| [N/M1](../research/shift-notes.html#ux3-maint) | ∅ | Health | Settings is a long flat list and the console is near its end | Open |
-| [N/M2](../research/shift-notes.html#ux3-maint) | ∅ | Routes | “All tasks” lists five abstract groups, not tasks | Open |
-| [N/M3](../research/shift-notes.html#ux3-maint) | ∅ | Routes | Icons repeat or point the wrong way | Open |
-| [N/X1](../research/shift-notes.html#ux3-prusa) | ∅ | Routes | Control, Tune, More controls and Settings all sound like “the controls” | Open |
-| [N/X2](../research/shift-notes.html#ux3-prusa) | ∅ | Home | Each Control entry is a full-height card for one button | Open |
-| [N/G1](../research/shift-notes.html#ux3-glcd) | ∅ | Home | Watch is two giant tiles holding two short values; no position | Open |
-| [N/G2](../research/shift-notes.html#ux3-glcd) | ∅ | Routes | Main menu starts with a “← Watch” tile and also has Back | Open |
+| [N/M1](../research/shift-notes.html#ux3-maint) | ∅ | Health | Settings is a long flat list and the console is near its end | [Actual candidate: 4 V2 pairs, 4 focus captures](../research/shift-notes-iris-20261224/NM1-native-visual-20261229/index.html#ref-NM1); panel options move below fold; owner integration open |
+| [N/M2](../research/shift-notes.html#ux3-maint) | ∅ | Routes | “All tasks” lists five abstract groups, not tasks | [Native candidate: 4 pairs, 112 route requests](../research/shift-notes-iris-20261224/NM2-native-visual-20261229/index.html#ref-NM2); four direct links, compact scroll, search/exhaustive index and integration open |
+| [N/M3](../research/shift-notes.html#ux3-maint) | ∅ | Routes | Icons repeat or point the wrong way | [Actual candidate: 4 native icon pairs](../research/shift-notes-iris-20261224/NM3-native-visual-20261229/index.html#ref-NM3); mixed tile widths and owner integration open |
+| [N/X1](../research/shift-notes.html#ux3-prusa) | ∅ | Routes | Control, Tune, More controls and Settings all sound like “the controls” | [Current Home naming improved; native shortcut candidate 5 pairs, 72 route checks](../research/shift-notes-iris-20261224/NX1-native-visual-20261229/index.html#ref-NX1); compact Prepare, runout operation and integration open |
+| [N/X2](../research/shift-notes.html#ux3-prusa) | ∅ | Home | Each Control entry is a full-height card for one button | [Compact peer controls proposal: 12 actual native pairs, 192/192 routes](../research/shift-notes-iris-20261224/NX2-native-visual-20261229/index.html#ref-NX2) · all tested controls fully visible, owner integration open |
+| [N/G1](../research/shift-notes.html#ux3-glcd) | ∅ | Home | Watch is two giant tiles holding two short values; no position | [Native V3 candidate: 6 pairs, 20/20 readout checks](../research/shift-notes-iris-20261224/NG1-native-visual-20261229/index.html#ref-NG1); roomy work position, compact unchanged; temperatures/integration open |
+| [N/G2](../research/shift-notes.html#ux3-glcd) | ∅ | Routes | Main menu starts with a “← Watch” tile and also has Back | [8 direct native pairs, 32/32 Back](../research/shift-notes-iris-20261224/NG2-native-visual-20261229/index.html#ref-NG2); linked Prepare actual invalid, separate 32/32 isolated correction, owner integration open |
 | [N/K1](../research/shift-notes.html#ux3-keys) | ∅ | Input | The first arrow presses show no focus ring (browser preview) | Open |
 | [N/K2](../research/shift-notes.html#ux3-keys) | ∅ | State | Home status flickers to “Waiting for status” and blanks the position | Open |
-| [N/K3](../research/shift-notes.html#ux3-keys) | ∅ | Routes | “Setup” opens “Milling preparation”, which holds Reference, Select work system and Files | Open |
-| [N/V1](../research/shift-notes.html#ux3-convert) | ∅ | Health | Detect machine reports, but offers no “use these screens” action | Open |
-| [N/V2](../research/shift-notes.html#ux3-convert) | ∅ | Health | Detect machine is the ninth Settings entry, below the fold at 800 × 480 | Open |
-| [N/V3](../research/shift-notes.html#ux3-convert) | ∅ | Health | Not-detected list is a long sentence of eight negatives | Open |
-| [N/S3](../research/shift-notes.html#ux3-tiny) | ∅ | Routes | The Home tile “Tasks” opens “Print preparation”, which then holds Temperatures and Files | Open |
-| [N/S4](../research/shift-notes.html#ux3-tiny) | ∅ | Home | The compact printer Home shows no temperature | Open |
-| [N/B1](../research/shift-notes.html#ux3-marlin) | ∅ | Home | The Info screen fills only the top third of the bar | Open |
-| [N/B2](../research/shift-notes.html#ux3-marlin) | ∅ | Routes | In Main, Tune is a double-height tile and “Info screen” is a destination with a back arrow | Open |
-| [N/B3](../research/shift-notes.html#ux3-marlin) | ∅ | Shell | Key-hint badge close to “Menu” and “Stop” | Open |
-| [N/Y1](../research/shift-notes.html#ux3-desk) | ∅ | Home | On a 720p screen the four tiles take 70 % of the height; X, Y, Z are the smallest text | Open |
-| [N/Y2](../research/shift-notes.html#ux3-desk) | ∅ | State | A row for the A axis and the Spindle appears on a three-axis mill with “No reading” | Open |
-| [N/H3](../research/shift-notes.html#ux3-hold) | ∅ | Job | Hold on Home, “Running” on the Job page: Pause live, Resume greyed | Open |
-| [N/H4](../research/shift-notes.html#ux3-hold) | ∅ | Job | When a job ends the Job page just says “No job running” | Open |
-| [N/H5](../research/shift-notes.html#ux3-hold) | ∅ | Job | “Job recovery” does not recover a job: four navigation tiles | Open |
-| [N/O1](../research/shift-notes.html#ux3-first) | ∅ | Setup | The first screen has one button and it is a printer demo, not “Connect to my machine” | Open |
-| [N/Q1](../research/shift-notes.html#ux3-focus) | ∅ | Origin | “Set G54 Z origin…” uses a G-code word as the button label | Open |
-| [N/Q2](../research/shift-notes.html#ux3-focus) | ∅ | Origin | Laser preparation has no step for the work start corner, and its first entry is a status-like “Enclosure status” | Open |
-| [N/I1](../research/shift-notes.html#ux3-choose) | ∅ | Setup | Interfaces: a printer demo comes first and the active one is only marked by replacing its name with “Active: Laser” | Open |
-| [N/I2](../research/shift-notes.html#ux3-choose) | ∅ | Shell | Settings: one row (“Tools and coordinates”) is indented differently from the rest | Open |
-| [N/Z1](../research/shift-notes.html#ux3-wcs) | ∅ | Origin | Select work system: nine disabled tiles, “Job active” and “Active system: Unavailable” on an idle machine | Open |
-| [N/E1](../research/shift-notes.html#ux3-stop) | ∅ | Guard | One tap on Stop opens a “Software stop” page that still says “Run”; the stop is a second tap on a button that looks the same | Open |
-| [D01](../research/shift-notes.html#day1) | ∅ | Demo | Back redraws the wrong job state | Open |
-| [D02](../research/shift-notes.html#day2) | ∅ | Demo | A paused exercise can skip straight to completion | Open |
-| [D03](../research/shift-notes.html#day3) | ∅ | Demo | A set target looks like a cold, idle printer | Open |
-| [D04](../research/shift-notes.html#day4) | ∅ | Demo | The file and the preset disagree silently | Open |
-| [D05](../research/shift-notes.html#day5) | ∅ | Demo | “Keep job” leaves the next state implicit | Open |
-| [D06](../research/shift-notes.html#day6) | ∅ | Demo | The way to correct a file choice changes with the panel | Open |
-| [D07](../research/shift-notes.html#day7) | ∅ | Input | Down changes the proposed answer instead of the device | Open |
-| [D08](../research/shift-notes.html#day7) | ∅ | Input | Selection looks like unavailability | Open |
-| [D09](../research/shift-notes.html#day8) | ∅ | Input | A focused row still loses its name on the shortest display | Open |
-| [D10](../research/shift-notes.html#day9) | ∅ | Input | The setting gives no visible verdict in the focused row | Open |
-| [D11](../research/shift-notes.html#day9) | ∅ | Setup | A warning loses the word that matters | Open |
-| [D12](../research/shift-notes.html#day9) | ∅ | Input | The way back leaves half a focused button | Open |
-| [D13](../research/shift-notes.html#day10) | ∅ | Demo | The paused job disappears during the change | Open |
-| [D14](../research/shift-notes.html#day10) | ∅ | Heat | “First” comes after both operations | Open |
-| [D15](../research/shift-notes.html#day11) | ∅ | Demo | The strongest action is to unload an empty simulation | Open |
-| [D16](../research/shift-notes.html#day11) | ∅ | Routes | Previous screen competes with Back | Open |
-| [D17](../research/shift-notes.html#day12) | ∅ | Setup | The first network takes the whole useful list | Open |
-| [D18](../research/shift-notes.html#day12) | ∅ | Setup | The scan looks like a device result | Open |
-| [D19](../research/shift-notes.html#day13) | ∅ | Demo | Two labels report motion and neither identifies the print | Open |
-| [D20](../research/shift-notes.html#day14) | ∅ | Routes | The same house means navigation and a simulated command | Open |
-| [D21](../research/shift-notes.html#day14) | ∅ | Demo | A reference exercise has no visible result at the point of action | Open |
+| [N/K3](../research/shift-notes.html#ux3-keys) | ∅ | Routes | “Setup” opens “Milling preparation”, which holds Reference, Select work system and Files | [Native candidate: 8 screen pairs, 24/24 route checks](../research/shift-notes-iris-20261224/NK3-native-visual-20261229/index.html#ref-NK3); Prepare name consistent; Files vs Choose file distinct, preserved; integration open |
+| [N/V1](../research/shift-notes.html#ux3-convert) | ∅ | Health | Detect machine reports, but offers no “use these screens” action | [Guarded local chooser link on prior NV3: 5 native pairs, compact focus and 30/30 routes](../research/shift-notes-iris-20261224/NV1-native-visual-20261229/index.html#ref-NV1) · direct host selection and integration open |
+| [N/V2](../research/shift-notes.html#ux3-convert) | ∅ | Health | Detect machine is the ninth Settings entry, below the fold at 800 × 480 | [N/M1 actual Settings candidate](../research/shift-notes-iris-20261224/NM1-native-visual-20261229/index.html#ref-NM1) moves Detect above fold at 800; [N/U1](../research/shift-notes-iris-20261224/NU1-native-visual-20261229/index.html#ref-NU1) adds unconfigured native Home shortcut; no duplicate evidence, integration open |
+| [N/V3](../research/shift-notes.html#ux3-convert) | ∅ | Health | Not-detected list is a long sentence of eight negatives | [Native candidate: 5 pairs + 5 toggle/scroll captures](../research/shift-notes-iris-20261224/NV3-native-visual-20261229/index.html#ref-NV3); compact scroll remains, integration open |
+| [N/S3](../research/shift-notes.html#ux3-tiny) | ∅ | Routes | The Home tile “Tasks” opens “Print preparation”, which then holds Temperatures and Files | [Native V3 candidate: 9 pairs, 54/54 Back/profile routes](../research/shift-notes-iris-20261224/NS3-native-visual-20261229/index.html#ref-NS3); title and peer role consistent, auto1024 stacking and integration open |
+| [N/S4](../research/shift-notes.html#ux3-tiny) | ∅ | Home | The compact printer Home shows no temperature | [Actual current 256×144 known/stale/unknown heater proof](../research/shift-notes-iris-20261224/NS4-native-current-20261229/index.html#ref-NS4); 256 current pass, 240 round initial heater clipping and 640 Settings clipping remain |
+| [N/B1](../research/shift-notes.html#ux3-marlin) | ∅ | Home | The Info screen fills only the top third of the bar | [Native tall-only V4: 7 pairs, 16/16 readout checks](../research/shift-notes-iris-20261224/NB1-native-visual-20261229/index.html#ref-NB1); positions/heaters/progress, smaller controls unchanged, integration open |
+| [N/B2](../research/shift-notes.html#ux3-marlin) | ∅ | Routes | In Main, Tune is a double-height tile and “Info screen” is a destination with a back arrow | [Native candidate: 9 pairs, 32/32 Back](../research/shift-notes-iris-20261224/NB2-native-visual-20261229/index.html#ref-NB2); equal narrow peer heights, duplicate hidden, owner integration open |
+| [N/B3](../research/shift-notes.html#ux3-marlin) | ∅ | Shell | Key-hint badge close to “Menu” and “Stop” | [Actual Menu overlap fixed in prior candidate; Stop persists in two taller experiments](../research/shift-notes-iris-20261224/NB3-native-visual-20261229/index.html#ref-NB3) · both rejected, shared core owner-open |
+| [N/Y1](../research/shift-notes.html#ux3-desk) | ∅ | Home | On a 720p screen the four tiles take 70 % of the height; X, Y, Z are the smallest text | [Native desktop V2: 6 pairs, 48/48 requests](../research/shift-notes-iris-20261224/NY1-native-visual-20261229/index.html#ref-NY1); primary reading height 22→45, source byte-limit near, owner integration open |
+| [N/Y2](../research/shift-notes.html#ux3-desk) | ∅ | State | A row for the A axis and the Spindle appears on a three-axis mill with “No reading” | Open · [Presence matrix: 18/18 absent cases pass; mapped-late A hidden in six known-visible layouts](../research/shift-notes-iris-20261224/HOME-HARDWARE-PRESENCE-20261229.json) (native owner/visual pending) |
+| [N/H3](../research/shift-notes.html#ux3-hold) | ∅ | Job | Hold on Home, “Running” on the Job page: Pause live, Resume greyed | [Subset](shift-runtime-evidence.md#feed-hold-and-playback), open · [Core 222](shift-runtime-evidence.md#operator-test-snapshot) |
+| [N/H4](../research/shift-notes.html#ux3-hold) | ∅ | Job | When a job ends the Job page just says “No job running” | Open · [Core 222](shift-runtime-evidence.md#operator-test-snapshot) · [Actual CNC compositor candidate](../research/shift-notes-iris-20261224/NH4-native-visual-20261229/index.html#ref-NH4): confirmed heading/file/elapsed fully visible at 800/320/256; next-file focus full, idle/stale pixel-identical, invalid/stale elapsed withheld. Seven variants preserve action objects; host completion and other families open. |
+| [N/H5](../research/shift-notes.html#ux3-hold) | ∅ | Job | “Job recovery” does not recover a job: four navigation tiles | [Proposed Job report, 6 native pairs and 18/18 local routes](../research/shift-notes-iris-20261224/NH5-native-visual-20261229/index.html#ref-NH5) · compact clipping open, owner not edited |
+| [N/O1](../research/shift-notes.html#ux3-first) | ∅ | Setup | The first screen has one button and it is a printer demo, not “Connect to my machine” | [Setup pending](shift-runtime-evidence.md#first-connection-and-small-panel-recovery), open |
+| [N/Q1](../research/shift-notes.html#ux3-focus) | ∅ | Origin | “Set G54 Z origin…” uses a G-code word as the button label | [Laser plain-label proposal: 8 native pairs, 72/72 local routes](../research/shift-notes-iris-20261224/NQ1-native-visual-20261229/index.html#ref-NQ1) · no owner edit; [Expiry pending](shift-runtime-evidence.md#origin-review-expiry) |
+| [N/Q2](../research/shift-notes.html#ux3-focus) | ∅ | Origin | Laser preparation has no step for the work start corner, and its first entry is a status-like “Enclosure status” | [Guarded Work origin shortcut, 12 native pairs and 96/96 routes](../research/shift-notes-iris-20261224/NQ2-native-visual-20261229/index.html#ref-NQ2) · enclosure check retained; XY-specific review, framing, owner integration open |
+| [N/I1](../research/shift-notes.html#ux3-choose) | ∅ | Setup | Interfaces: a printer demo comes first and the active one is only marked by replacing its name with “Active: Laser” | [Partial: active name-first, eight native pairs](../research/shift-notes-iris-20261224/NI1-native-visual-20261229/index.html#ref-NI1) · host catalogue ordering and setting preservation owner-held/open |
+| [N/I2](../research/shift-notes.html#ux3-choose) | ∅ | Shell | Settings: one row (“Tools and coordinates”) is indented differently from the rest | [Current Laser native alignment verified, four captures](../research/shift-notes-iris-20261224/NI2-current-visual-20261229/index.html#ref-NI2) · no source change; compact viewport scrolling remains |
+| [N/Z1](../research/shift-notes.html#ux3-wcs) | ∅ | Origin | Select work system: nine disabled tiles, “Job active” and “Active system: Unavailable” on an idle machine | Open · [Core 212](shift-runtime-evidence.md#operator-test-snapshot) |
+| [N/E1](../research/shift-notes.html#ux3-stop) | ∅ | Guard | One tap on Stop opens a “Software stop” page that still says “Run”; the stop is a second tap on a button that looks the same | [Pilot evidence](shift-pilot-evidence.md#additional-pilots), open · [Service](shift-runtime-evidence.md#machine-service-rerun-on-26-december) · [Core 220](shift-runtime-evidence.md#operator-test-snapshot) · [Link change pending](shift-runtime-evidence.md#changing-controller-during-a-request) |
+| [D01](../research/shift-notes.html#day1) | ∅ | Demo | Back redraws the wrong job state | Fresh A37 20/20 native simulated Pause→Stop review→Stay paused→Home→paused preserves exact file and progress; compositor open ([receipt](../research/shift-notes-iris-20261224/A37-PAUSED-HOME-20261229.json)) |
+| [D02](../research/shift-notes.html#day2) | ∅ | Demo | A paused exercise can skip straight to completion | [Guards checked](shift-pilot-evidence.md#demo-guards), replay open |
+| [D03](../research/shift-notes.html#day3) | ∅ | Demo | A set target looks like a cold, idle printer | [480 px test](shift-runtime-evidence.md#demo-context), open |
+| [D04](../research/shift-notes.html#day4) | ∅ | Demo | The file and the preset disagree silently | [480 px test](shift-runtime-evidence.md#demo-context), open |
+| [D05](../research/shift-notes.html#day5) | ∅ | Demo | “Keep job” leaves the next state implicit | [Pilot evidence](shift-pilot-evidence.md#additional-pilots), open |
+| [D06](../research/shift-notes.html#day6) | ∅ | Demo | The way to correct a file choice changes with the panel | [Integrated results](shift-runtime-evidence.md#integrated-test-results-by-case), open |
+| [D07](../research/shift-notes.html#day7) | ∅ | Input | Down changes the proposed answer instead of the device | [Pilot evidence](shift-pilot-evidence.md#additional-pilots), open |
+| [D08](../research/shift-notes.html#day7) | ∅ | Input | Selection looks like unavailability | [Integrated results](shift-runtime-evidence.md#integrated-test-results-by-case), open |
+| [D09](../research/shift-notes.html#day8) | ∅ | Input | A focused row still loses its name on the shortest display | 70/70 current native seven groups × ten sizes (including 256×144); exact intercepted Off/Auto writes, 420/420 status/focused controls fully visible; actual adapter/pixels open ([receipt](../research/shift-notes-iris-20261224/A36-INPUT-ROWS-20261229.json)) |
+| [D10](../research/shift-notes.html#day9) | ∅ | Input | The setting gives no visible verdict in the focused row | [Integrated results](shift-runtime-evidence.md#integrated-test-results-by-case), open · [Reduced motion row: 24/24 passed](../research/shift-notes-iris-20261224/REDUCED-MOTION-COMPACT-20261229.json) (synthetic host acknowledgement; real persistence/visual pending) |
+| [D11](../research/shift-notes.html#day9) | ∅ | Setup | A warning loses the word that matters | [Integrated results](shift-runtime-evidence.md#integrated-test-results-by-case), open · [Unavailable message and actual demo return: 16/16 passed](../research/shift-notes-iris-20261224/GESTURE-UNAVAILABLE-RETURN-20261229.json) (synthetic host; visual acceptance pending) |
+| [D12](../research/shift-notes.html#day9) | ∅ | Input | The way back leaves half a focused button | [Integrated results](shift-runtime-evidence.md#integrated-test-results-by-case), open · [Unavailable message and actual demo return: 16/16 passed](../research/shift-notes-iris-20261224/GESTURE-UNAVAILABLE-RETURN-20261229.json) (synthetic host; visual acceptance pending) |
+| [D13](../research/shift-notes.html#day10) | ∅ | Demo | The paused job disappears during the change | [480 px filament test](shift-runtime-evidence.md#shared-engine-rerun-on-26-december), open |
+| [D14](../research/shift-notes.html#day10) | ∅ | Heat | “First” comes after both operations | [480 px test](shift-runtime-evidence.md#demo-context), open |
+| [D15](../research/shift-notes.html#day11) | ∅ | Demo | The strongest action is to unload an empty simulation | [480 px filament test](shift-runtime-evidence.md#shared-engine-rerun-on-26-december), open |
+| [D16](../research/shift-notes.html#day11) | ∅ | Routes | Previous screen competes with Back | [480 px filament test](shift-runtime-evidence.md#shared-engine-rerun-on-26-december), open · [Explicit-history caller: 8/8 Back returns; compact confirmation absent at 3 sizes](../research/shift-notes-iris-20261224/FILAMENT-CALLER-BACK-20261229.json) (native owner/visual pending) |
+| [D17](../research/shift-notes.html#day12) | ∅ | Setup | The first network takes the whole useful list | [Integrated results](shift-runtime-evidence.md#integrated-test-results-by-case), open |
+| [D18](../research/shift-notes.html#day12) | ∅ | Setup | The scan looks like a device result | [Integrated results](shift-runtime-evidence.md#integrated-test-results-by-case), open |
+| [D19](../research/shift-notes.html#day13) | ∅ | Demo | Two labels report motion and neither identifies the print | [Integrated results](shift-runtime-evidence.md#integrated-test-results-by-case), open |
+| [D20](../research/shift-notes.html#day14) | ∅ | Routes | The same house means navigation and a simulated command | [Source only](shift-runtime-evidence.md#demo-context), open · [Reference checks](shift-runtime-evidence.md#reference-route-replay) · [Demo tests](shift-runtime-evidence.md#axis-reference-results) |
+| [D21](../research/shift-notes.html#day14) | ∅ | Demo | A reference exercise has no visible result at the point of action | [480 px test](shift-runtime-evidence.md#demo-context), open |

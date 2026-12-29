@@ -1,0 +1,10 @@
+# The Pi image runs a 64-bit kernel, so ABS_X/Y and ABS_MT_POSITION_X/Y
+# are in the least-significant 64-bit word of the sysfs capability bitmap.
+smoothie_touch_has_axes() (
+    [ "$#" -eq 1 ] || exit 1
+    case "$1" in ''|*[!0-9a-fA-F]*) exit 1 ;; esac
+    [ "${#1}" -le 16 ] || exit 1
+    mask=$((0x$1))
+    [ $((mask & 0x3)) -eq 3 ] ||
+        [ $((mask & 0x60000000000000)) -eq $((0x60000000000000)) ]
+)

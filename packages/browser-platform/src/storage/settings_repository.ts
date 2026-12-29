@@ -2,7 +2,8 @@ import type { Result } from '@smoothie-control/contracts';
 import { success, failure, boundary_error } from '../result';
 import type { BrowserDatabase } from './browser_database';
 /** Every theme a browser or desktop host can pick; the theme files live in `themes/<id>.yaml`. */
-export const BROWSER_THEME_IDS = ['light', 'material-dark', 'cyberpunk-dark', 'blueprint-dark', 'retro', 'roobot', 'roobot-dark', 'botify', 'verre', 'vector-defense'] as const;
+import { BROWSER_THEME_IDS } from '../theme_catalogue';
+export { BROWSER_THEME_IDS };
 export type BrowserThemeId = typeof BROWSER_THEME_IDS[number];
 export interface BrowserSettings { theme: BrowserThemeId; density: number; sound: boolean; volume: number; selected_interface_id?: string; }
 export const DEFAULT_SETTINGS: BrowserSettings = { theme: 'material-dark', density: 1, sound: false, volume: 0.3 };

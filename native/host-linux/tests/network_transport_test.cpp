@@ -1,8 +1,10 @@
 // HTTP + WebSocket transport contract test against a loopback server thread.
 #include "../transport/network_transport.hpp"
+#include "../transport/network_resolution.hpp"
 #include "../transport/smoothieware_v2_staging.hpp"
 #include <arpa/inet.h>
 #include <atomic>
+#include <chrono>
 #include <cstdio>
 #include <cstring>
 #include <netinet/in.h>
@@ -26,6 +28,45 @@ static std::string read_request(int c) { std::string s; char b[1024]; while (s.f
 static void put(int c, const std::string& s) { send(c, s.data(), s.size(), MSG_NOSIGNAL); }
 static OpenTransport http_open(unsigned port) { OpenTransport o; o.key = {1, 1}; o.config.kind = TransportConfig::Kind::http; o.config.base_url = "http://127.0.0.1:" + std::to_string(port) + "/api"; return o; }
 static HttpRequest get(const std::string& p) { HttpRequest r; r.key = {1, 2}; r.method = "GET"; r.path = p; return r; }
+static void resolver_deadline_and_capacity() {
+    using namespace std::chrono_literals;
+    using resolution::Clock;
+    static std::promise<void> release;
+    static auto gate = release.get_future().share();
+    static std::promise<void> completed[2];
+    static std::atomic<unsigned> calls{0};
+    const auto delayed = [](const std::string&, unsigned port, int) {
+        const auto index = calls++;
+        CHECK(index < 2);
+        gate.wait();
+        auto addresses = resolution::lookup("127.0.0.1", port, AI_NUMERICHOST);
+        completed[index].set_value();
+        return addresses;
+    };
+    Server unused;
+    CHECK(!resolution::resolve("127.0.0.1", unused.port, Clock::now()));
+    const auto start = Clock::now();
+    for (int i = 0; i < 2; ++i)
+        CHECK(!resolution::resolve("fixture.invalid", unused.port, Clock::now() + 30ms, delayed));
+    CHECK(resolution::active_lookups == 2);
+    CHECK(!resolution::resolve("fixture.invalid", unused.port, Clock::now() + 5s, delayed));
+    CHECK(Clock::now() - start < 2s);
+    CHECK(resolution::resolve("127.0.0.1", unused.port, Clock::now() + 1s, delayed));
+    release.set_value();
+    for (auto& done : completed) CHECK(done.get_future().wait_for(2s) == std::future_status::ready);
+    CHECK(calls == 2);
+    Rec events;
+    TransportLimits limits;
+    limits.connect_timeout_ms = 0;
+    NetworkTransport transport([&](MachineEvent e) { return events.sink(std::move(e)); }, limits);
+    transport.open(http_open(unused.port));
+    transport.http(get("/expired"));
+    CHECK(events.last<TransportError>() && events.last<TransportError>()->delivery_state == DeliveryState::not_sent);
+    pollfd listener{unused.lfd, POLLIN, 0};
+    CHECK(poll(&listener, 1, 50) == 0);
+    CHECK(resolution::resolve("localhost", unused.port, Clock::now() + 2s));
+}
+
 static void rfc_vectors_and_url_rules() {
     CHECK(websocket_accept("dGhlIHNhbXBsZSBub25jZQ==") == "s3pPLMBiTxaQ9kYGzzhZRbK+xOo="); // RFC 6455 section 1.3
     ParsedUrl u; std::string e; CHECK(parse_url("http://host:8080/a/b", "http", u, e) && u.host == "host" && u.port == 8080 && u.path == "/a/b");
@@ -48,6 +89,58 @@ static void http_content_length_and_chunked_and_path_prefix() {
         CHECK(seen.rfind("GET /api/status HTTP/1.1\r\n", 0) == 0 && seen.find("Connection: close") != std::string::npos);
     }
 }
+static void http_chunked_response_arrives_in_separate_reads() {
+    Server s;
+    s.serve([&](int c) {
+        read_request(c);
+        put(c, "HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n3\r\nhel\r\n");
+        std::this_thread::sleep_for(std::chrono::milliseconds(100));
+        put(c, "2\r\nlo\r\n0\r\n\r\n");
+        // The client must finish from the terminal chunk without waiting for server EOF.
+        pollfd p{c, POLLIN | POLLHUP, 0};
+        ::poll(&p, 1, 2000);
+    });
+    TransportLimits limits; limits.read_timeout_ms = 1000;
+    Rec r; NetworkTransport t([&](MachineEvent e) { return r.sink(std::move(e)); }, limits);
+    t.open(http_open(s.port)); t.http(get("/split"));
+    auto* response = r.last<TransportResponseEvent>();
+    CHECK(response && std::string(response->response.body.begin(), response->response.body.end()) == "hello");
+}
+static void http_slow_response_and_shutdown() {
+    using namespace std::chrono_literals;
+    for (bool retire : {false, true}) {
+        std::atomic<bool> stopping{false};
+        Server peer;
+        peer.serve([&](int client) {
+            CHECK(read_request(client).find("GET /api/slow ") == 0);
+            put(client, "HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n");
+            if (retire) {
+                stopping = true;
+                pollfd closed{client, POLLIN | POLLHUP, 0};
+                CHECK(::poll(&closed, 1, 2000) > 0);
+                return;
+            }
+            // Every individual gap fits the budget, the complete response does not.
+            for (int i = 0; i < 6; ++i) {
+                std::this_thread::sleep_for(50ms);
+                put(client, "1\r\na\r\n");
+            }
+            put(client, "0\r\n\r\n");
+        });
+        Rec events;
+        TransportLimits limits;
+        limits.read_timeout_ms = retire ? 10000 : 150;
+        NetworkTransport transport([&](MachineEvent e) { return events.sink(std::move(e)); }, limits, [&] { return stopping.load(); });
+        transport.open(http_open(peer.port));
+        const auto start = std::chrono::steady_clock::now();
+        transport.http(get("/slow"));
+        CHECK(std::chrono::steady_clock::now() - start < 2s);
+        CHECK(!events.last<TransportResponseEvent>());
+        const auto* error = events.last<TransportError>();
+        CHECK(error && error->delivery_state == DeliveryState::outcome_unknown);
+    }
+}
+
 static void http_rejects_injection_and_oversize_and_refused_connection() {
     Rec r; NetworkTransport t([&](MachineEvent e) { return r.sink(std::move(e)); }, TransportLimits{});
     t.open(http_open(1)); auto bad = get("/x\r\nX: y"); t.http(bad); CHECK(r.last<TransportError>()->error.code == "http_request_invalid" && r.last<TransportError>()->delivery_state == DeliveryState::not_sent);
@@ -115,11 +208,12 @@ static void ws_bad_accept_and_tls_and_oversize_are_refused() {
 }
 
 static void v2_staging_requires_exact_readback() {
-    CHECK(!stage_v2_program("http://127.0.0.1", {}, [] { return true; }).verified);
-    CHECK(!stage_v2_program("http://127.0.0.1", {1}, [] { return false; }).verified);
-    enum class Scenario { exact, corrupt, storage_full, truncated_before_publication, lost_ack, canceled, readback_reset };
-    for (const auto scenario : {Scenario::exact, Scenario::corrupt, Scenario::lost_ack, Scenario::canceled,
-                                Scenario::readback_reset, Scenario::storage_full, Scenario::truncated_before_publication}) {
+    const auto fresh = [] { return true; };
+    CHECK(!stage_v2_program("http://127.0.0.1", {}, {fresh, fresh}).verified);
+    CHECK(!stage_v2_program("http://127.0.0.1", {1}, {[] { return false; }, fresh}).verified);
+    enum class Scenario { exact, expired, corrupt, storage_full, truncated_before_publication, lost_ack, canceled, mid_upload, readback_reset };
+    for (const auto scenario : {Scenario::exact, Scenario::expired, Scenario::corrupt, Scenario::lost_ack, Scenario::canceled,
+                                Scenario::mid_upload, Scenario::readback_reset, Scenario::storage_full, Scenario::truncated_before_publication}) {
         Server server;
         Bytes program(1027, 0xa5);
         std::string staged_path;
@@ -130,6 +224,14 @@ static void v2_staging_requires_exact_readback() {
             const auto start = request.find("Sec-WebSocket-Key: ") + 19;
             put(upload, "HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\n"
                         "Sec-WebSocket-Accept: " + websocket_accept(request.substr(start, request.find("\r\n", start) - start)) + "\r\n\r\n");
+            if (scenario == Scenario::expired) {
+                // A stale idle check must leave the new upload socket empty.
+                pollfd peer{upload, POLLIN | POLLHUP, 0};
+                CHECK(poll(&peer, 1, 2000) == 1);
+                char byte = 0;
+                CHECK(recv(upload, &byte, 1, 0) == 0);
+                return;
+            }
             const auto frame = [&](unsigned opcode, std::size_t size) {
                 unsigned char header[2], mask[4];
                 CHECK(recv(upload, header, 2, MSG_WAITALL) == 2);
@@ -150,6 +252,15 @@ static void v2_staging_requires_exact_readback() {
             CHECK(staged_path.find("/sd/www/sc-stage-") == 0 && staged_path.substr(49) == ".part");
             CHECK(frame(1, 4) == "1027");
             auto payload = frame(2, 1024);
+            if (scenario == Scenario::mid_upload) {
+                pollfd peer{upload, POLLIN | POLLHUP, 0};
+                CHECK(poll(&peer, 1, 2000) == 1);
+                char next = 0;
+                CHECK(recv(upload, &next, 1, 0) == 0);
+                pollfd listener{server.lfd, POLLIN, 0};
+                CHECK(poll(&listener, 1, 1000) == 0);
+                return;
+            }
             payload += frame(2, 3);
             CHECK(payload == std::string(program.begin(), program.end()));
             if (scenario == Scenario::canceled) authorized = false;
@@ -193,10 +304,21 @@ static void v2_staging_requires_exact_readback() {
         });
         const std::string origin = "http://127.0.0.1:" + std::to_string(server.port);
         const auto current = [&] { return authorized.load(); };
-        const auto result = stage_v2_program(origin, program, current);
+        std::vector<std::size_t> progress;
+        const auto result = stage_v2_program(origin, program,
+            {current, [&] { return scenario != Scenario::expired; },
+             [&](std::size_t sent) {
+                 progress.push_back(sent);
+                 if (scenario == Scenario::mid_upload) authorized = false;
+             }});
+        if (scenario == Scenario::expired) CHECK(progress.empty());
+        else if (scenario == Scenario::mid_upload) CHECK(progress == std::vector<std::size_t>{1024});
+        else CHECK((progress == std::vector<std::size_t>{1024, 1027}));
+        if (scenario == Scenario::expired)
+            CHECK(result.error == "Staging canceled or idle confirmation expired");
         if (scenario == Scenario::truncated_before_publication) {
             CHECK(result.verified);
-            const auto published = publish_v2_program(origin, result, program, current);
+            const auto published = publish_v2_program(origin, result, program, {current, fresh});
             CHECK(!published.verified && published.remote_path == result.remote_path);
             CHECK(published.error == "Publication requires the exact staged bytes and an absent destination");
         }
@@ -210,5 +332,33 @@ static void v2_staging_requires_exact_readback() {
     }
 }
 
-int main() { v2_staging_requires_exact_readback(); rfc_vectors_and_url_rules(); http_content_length_and_chunked_and_path_prefix(); http_rejects_injection_and_oversize_and_refused_connection();
+static void revoke_stalled_transfer() {
+    using namespace std::chrono_literals;
+    for (bool upload : {false, true}) {
+        Server server;
+        std::atomic<bool> authorized{true};
+        server.serve([&](int client) {
+            const auto request = read_request(client);
+            CHECK(request.find(upload ? "GET /upload " : "GET /sc-installation-id.txt ") == 0);
+            authorized = false;
+            pollfd closed{client, POLLIN | POLLHUP, 0};
+            CHECK(poll(&closed, 1, 1500) == 1);
+            char byte;
+            CHECK(recv(client, &byte, 1, 0) == 0);
+        });
+        const auto origin = "http://127.0.0.1:" + std::to_string(server.port);
+        const auto current = [&] { return authorized.load(); };
+        if (upload) {
+            const auto staged = stage_v2_program(origin, Bytes{'G','2','1','\n'}, {current, current});
+            CHECK(!staged.verified && staged.remote_path.empty());
+        } else {
+            CHECK(!verify_v2_installation_file(origin, std::string(32, 'a'), current));
+        }
+        server.th.join();
+        pollfd waiting{server.lfd, POLLIN, 0};
+        CHECK(!authorized && poll(&waiting, 1, 0) == 0);
+    }
+}
+
+int main() { revoke_stalled_transfer(); resolver_deadline_and_capacity(); http_slow_response_and_shutdown(); v2_staging_requires_exact_readback(); rfc_vectors_and_url_rules(); http_content_length_and_chunked_and_path_prefix(); http_chunked_response_arrives_in_separate_reads(); http_rejects_injection_and_oversize_and_refused_connection();
     ws_handshake_text_roundtrip_fragments_ping_and_close(); ws_bad_accept_and_tls_and_oversize_are_refused(); std::printf("Linux network transport: %d checks passed\n", checks.load()); }

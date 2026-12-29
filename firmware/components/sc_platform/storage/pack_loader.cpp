@@ -6,11 +6,25 @@
 
 namespace smoothie_control::platform {
 namespace {
-constexpr size_t kMaxFormatBytes = 256;
-std::array<uint8_t, 32> sha256_of(const Bytes& bytes) {
-    std::array<uint8_t, 32> out{};
-    mbedtls_sha256(bytes.data(), bytes.size(), out.data(), 0);
-    return out;
+// A pack may depend on many large files. Verify one bounded block at a time
+// and retain only the digest for the conditional write.
+bool verify_input(ContentStore& store, const ContentPath& path, const FileStamp& stamp,
+                  const PackStamp& packed, size_t limit) {
+    if (stamp.size > limit || stamp.size != packed.size) return false;
+    mbedtls_sha256_context context{};
+    mbedtls_sha256_init(&context);
+    ScopeExit cleanup([&] { mbedtls_sha256_free(&context); });
+    if (mbedtls_sha256_starts(&context, 0) != 0) return false;
+    bool valid = true;
+    uint64_t received = 0;
+    const auto read = store.read_blocks(path, stamp, [&](const uint8_t* bytes, size_t length) {
+        if (!valid) return;
+        valid = length <= stamp.size - received && mbedtls_sha256_update(&context, bytes, length) == 0;
+        if (valid) received += length;
+    });
+    std::array<uint8_t, 32> digest{};
+    return read.ok() && valid && received == stamp.size && mbedtls_sha256_finish(&context, digest.data()) == 0 &&
+           digest == packed.sha256;
 }
 uint32_t micros_since(std::chrono::steady_clock::time_point start) {
     return uint32_t(std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - start).count());
@@ -43,23 +57,6 @@ void PackLoader::timed(uint32_t read_us, uint32_t decode_us) {
     counters_.last_decode_us = decode_us;
 }
 
-bool PackLoader::format_matches(ContentRoot root, uint64_t generation) {
-    const size_t index = size_t(root) % 3;
-    {
-        std::lock_guard<std::mutex> lock(mutex_);
-        if (format_ok_generation_[index] == generation) return true;
-    }
-    Bytes bytes;
-    if (!store_.read(ContentPath{root, std::string(content_layout::kCompiledPrefix) + "FORMAT"}, kMaxFormatBytes, bytes).ok())
-        return false;
-    std::string line(bytes.begin(), bytes.end());
-    while (!line.empty() && (line.back() == '\n' || line.back() == '\r' || line.back() == ' ')) line.pop_back();
-    if (line != format_line_) return false;
-    std::lock_guard<std::mutex> lock(mutex_);
-    format_ok_generation_[index] = generation;
-    return true;
-}
-
 bool PackLoader::decode(const Bytes& pack, PackHeader header, LoadedContent& out) const {
     out.header = std::move(header);
     if (out.header.kind == PackKind::theme) {
@@ -88,11 +85,21 @@ LoadedContent PackLoader::builtin_screen(const char* below_src, LoadedContent::K
     return out;
 }
 
-void PackLoader::compile(const ContentPath& source, const std::string& below_src, Deliver deliver) {
+void PackLoader::compile(const ContentPath& source, const std::string& below_src, Deliver deliver, OnMiss on_miss) {
     count(&Counters::compiles);
-    deliver(builtin_screen(kCompilingScreen, LoadedContent::Kind::compiling_placeholder, below_src));
+    if (on_miss == OnMiss::warm_theme) {
+        // The theme reader falls back to YAML synchronously. Neither the
+        // loading screen nor the eventual compiled theme would be displayed.
+        LoadedContent pending;
+        pending.kind = LoadedContent::Kind::compiling_placeholder;
+        deliver(std::move(pending));
+        compiler_.submit(CompileJob{source.root, below_src, viewport_, CompileJob::Priority::background}, {});
+        return;
+    }
+    if (on_miss == OnMiss::placeholder_then_result)
+        deliver(builtin_screen(kCompilingScreen, LoadedContent::Kind::compiling_placeholder, below_src));
     compiler_.submit(CompileJob{source.root, below_src, viewport_, CompileJob::Priority::foreground},
-                     [this, below_src, deliver](const CompileResult& result) {
+                     [this, below_src, deliver = std::move(deliver)](const CompileResult& result) {
                          if (result.ok) {
                              LoadedContent out;
                              out.kind = LoadedContent::Kind::pack;
@@ -109,7 +116,7 @@ void PackLoader::compile(const ContentPath& source, const std::string& below_src
                      });
 }
 
-void PackLoader::load(const ContentPath& source, Deliver deliver) {
+void PackLoader::load(const ContentPath& source, Deliver deliver, OnMiss on_miss) {
     LoadedContent missing;
     missing.kind = LoadedContent::Kind::not_found;
     const auto below_src = content_layout::source_relative(source.relative);
@@ -119,7 +126,7 @@ void PackLoader::load(const ContentPath& source, Deliver deliver) {
         deliver(std::move(missing));
         return;
     }
-    const std::string below = *below_src;
+    const auto& below = *below_src;
     missing.header.source_path = below;
 
     // 1. Built-in content is compiled at firmware build time.
@@ -155,7 +162,7 @@ void PackLoader::load(const ContentPath& source, Deliver deliver) {
     const uint32_t read_us = micros_since(read_started);
     if (pack_read) {
         auto parsed = read_pack_header(pack.data(), pack.size(), limits_);  // also rejects another compiler ABI
-        if (parsed.ok && parsed.value.target == target_ && parsed.value.registry_sha256 == registry_sha256_)
+        if (parsed.ok && pack_freshness::matches_request(parsed.value, below, target_, registry_sha256_))
             header = std::move(parsed.value);
     }
 
@@ -187,8 +194,8 @@ void PackLoader::load(const ContentPath& source, Deliver deliver) {
         deliver(std::move(error));
         return;
     }
-    if (!header || !format_matches(root, generation)) {
-        compile(source, below, std::move(deliver));
+    if (!header || !pack_freshness::format_matches(store_, checked_, root, generation, format_line_)) {
+        compile(source, below, std::move(deliver), on_miss);
         return;
     }
 
@@ -197,7 +204,7 @@ void PackLoader::load(const ContentPath& source, Deliver deliver) {
     bool stamps_equal = !header->pc_stamps && pack_freshness::same_stamp(source_stamp, header->source);
     for (size_t i = 0; i < header->dependencies.size(); ++i) {
         if (!store_.stat(source_path(root, header->dependencies[i].path), dependency_stamps[i]).ok()) {
-            compile(source, below, std::move(deliver));  // a dependency vanished: the compile reports it
+            compile(source, below, std::move(deliver), on_miss);  // a dependency vanished: the compile reports it
             return;
         }
         stamps_equal = stamps_equal && pack_freshness::same_stamp(dependency_stamps[i], header->dependencies[i].stamp);
@@ -214,29 +221,27 @@ void PackLoader::load(const ContentPath& source, Deliver deliver) {
             deliver(std::move(out));
             return;
         }
-        compile(source, below, std::move(deliver));
+        compile(source, below, std::move(deliver), on_miss);
         return;
     }
 
     // 5. Hash what may have changed; equal content only needs the device's stamps in the header.
-    Bytes source_bytes;
-    if (!store_.read(source, limits_.max_document_bytes, source_bytes).ok() || sha256_of(source_bytes) != header->source.sha256) {
-        compile(source, below, std::move(deliver));
+    if (!verify_input(store_, source, source_stamp, header->source, limits_.max_document_bytes)) {
+        compile(source, below, std::move(deliver), on_miss);
         return;
     }
-    std::vector<Bytes> dependency_bytes(header->dependencies.size());
-    std::vector<ContentWriteExpectation> expected{ContentWriteExpectation{source, &source_bytes}};
+    std::vector<ContentWriteExpectation> expected;
+    expected.reserve(1 + header->dependencies.size());
+    expected.push_back({source, nullptr, 0, ContentDigest{generation, source_stamp.size, header->source.sha256}});
     for (size_t i = 0; i < header->dependencies.size(); ++i) {
         const auto& dependency = header->dependencies[i];
-        if (header->pc_stamps || !pack_freshness::same_stamp(dependency_stamps[i], dependency.stamp)) {
-            const auto path = source_path(root, dependency.path);
-            if (!store_.read(path, limits_.max_document_bytes, dependency_bytes[i]).ok() ||
-                sha256_of(dependency_bytes[i]) != dependency.stamp.sha256) {
-                compile(source, below, std::move(deliver));
-                return;
-            }
-            expected.push_back(ContentWriteExpectation{path, &dependency_bytes[i]});
+        if (!header->pc_stamps && pack_freshness::same_stamp(dependency_stamps[i], dependency.stamp)) continue;
+        auto path = source_path(root, dependency.path);
+        if (!verify_input(store_, path, dependency_stamps[i], dependency.stamp, limits_.max_document_bytes)) {
+            compile(source, below, std::move(deliver), on_miss);
+            return;
         }
+        expected.push_back({std::move(path), nullptr, 0, ContentDigest{generation, dependency_stamps[i].size, dependency.stamp.sha256}});
     }
     // Release the original bytes before decoding the replacement.
     pack = pack_freshness::restamp_verified(pack, *header, source_stamp, dependency_stamps);
@@ -244,19 +249,27 @@ void PackLoader::load(const ContentPath& source, Deliver deliver) {
     LoadedContent out;
     out.kind = LoadedContent::Kind::pack;
     if (pack.empty()) {
-        compile(source, below, std::move(deliver));
+        compile(source, below, std::move(deliver), on_miss);
         return;
     }
     auto restamped_header = read_pack_header(pack.data(), pack.size(), limits_);
     if (!restamped_header.ok || !decode(pack, std::move(restamped_header.value), out)) {
-        compile(source, below, std::move(deliver));
+        compile(source, below, std::move(deliver), on_miss);
         return;
     }
-    // Published only if the files still hold the bytes just hashed; a failed write still opens the screen.
-    if (store_.write_atomic_if(pack_path, pack, ChangeOrigin::compiler, expected).ok())
+    // A read-only card can still serve a verified screen. A concurrent edit
+    // invalidates that decision, even if the new file has the same length.
+    const auto published = store_.write_atomic_if(pack_path, pack, ChangeOrigin::compiler, expected);
+    if (published.ok()) {
         checked_.mark(root, generation, key, dependency_keys, &ticket);
-    else
+    } else {
         count(&Counters::restamp_write_failures);
+        if (published.code == "edit_conflict" || published.code == "content_volume_changed" ||
+            store_.generation(root) != generation) {
+            compile(source, below, std::move(deliver), on_miss);
+            return;
+        }
+    }
     count(&Counters::hash_restamps);
     deliver(std::move(out));
 }

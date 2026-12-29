@@ -1,5 +1,11 @@
 # Smoothie Control — agent brief
 
+## Edit screen YAML directly
+
+The YAML in `examples/interface-sets/`, `examples/shared-screens/` and `demos/3d-printer/` is the source of truth. Edit the actual screen and the applicable size variants. Families and sizes can diverge independently. Follow route aliases first. For a family-only change, give that family a local body instead of changing every caller of a shared page. Preserve existing links, arguments, state and Back behavior.
+
+Never run or import the historical screen generators or their rewriting passes, including during tests, builds or documentation updates. They overwrite independent edits. Never select controls by English captions. Use stable IDs and typed actions. Read and test the saved YAML. Compiling it into runtime packs and generating contract bindings remain supported.
+
 ## USB-only unattended recovery of the ESP32-S3
 
 During unattended development, use `python3 firmware/tools/rescue_client.py supervise --serial 80B54ED7B8E8 --seconds 0` from held rescue. This explicitly arms a persistent rescue hold before launching the application. The host renews a fifteen-second USB lease; losing that lease stops feeding the thirty-second task watchdog. A hung or USB-silent cooperative application therefore resets into held rescue within approximately forty-five seconds after the last heartbeat. A bounded `--seconds 60` session requests rescue at the end and verifies reconnection. Ordinary `boot` disables the host lease for standalone operation. Failed startup, shutdown and allocation-failure loops do not feed the watchdog. A responsive recovery screen may remain available even when SD storage is absent; full health is still required to clear the crash count.

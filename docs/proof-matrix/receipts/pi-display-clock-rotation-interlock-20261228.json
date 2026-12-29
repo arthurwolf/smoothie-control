@@ -1,0 +1,33 @@
+{
+  "schema": "proof-receipt/v1",
+  "id": "pi-display-clock-rotation-interlock-20261228",
+  "case": "control.pi.inputs.rotation-interlock",
+  "criterion": "Refuse display changes on transient link errors, a reported job or a live connection. Accept explicit disconnect with a closed or failed transport",
+  "scope": "source",
+  "fixture": "pi-inputs-rotation-interlock-v1",
+  "inputs": {
+    "native/host-linux/tests/read_only_machine_access_test.cpp": "9e99a1cfa99290f57d400810695b4ef3d3620eeb927d9e2d8c7999c5cfbf2bc8",
+    "native/host-linux/src/operator_control_policy.hpp": "58bed6c2ff2b79cdecc3ac347366f33958a7e3e0e42969b2611f41279e6eed4f",
+    "native/host-linux/src/pi_operator_presentations.hpp": "d58fd57122b707e31d6eeaee19f5199f084c7b5a6814e94b27920690b5d14b1f",
+    "contracts/native/include/smoothie_control/contracts.hpp": "6e490a930a538f98b84b7e97ed7e47c4c2ca7e506d1230014289c8868504685f"
+  },
+  "run": "2026-12-28 · Linux one core · pi-inputs-rotation-interlock-v1",
+  "recorded_at": "2026-12-28T12:01:25.853786+00:00",
+  "revision": "0ab40e3ca1b93f24beb52fb24385fa13c3c0133f99fe48e200420fc664c60368",
+  "outcome": "passed",
+  "summary": "Denied on active retry even with an error. Rejected live, paused and selected program states. Accepted disabled retry without a program after failed open or disconnect.",
+  "assertions": [
+    {
+      "check": "Refuse display changes on transient link errors, a reported job or a live connection. Accept explicit disconnect with a closed or failed transport",
+      "observed": "Denied on active retry even with an error. Rejected live, paused and selected program states. Accepted disabled retry without a program after failed open or disconnect.",
+      "result": "met"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "docs/proof-matrix/pi-display-clock-rotation-interlock-20261228.json",
+      "sha256": "ccb81b275e9e96cbc255223f9070f3eee53761bcb9aed91878c184515ff561e4",
+      "label": "Test result and input hashes"
+    }
+  ]
+}

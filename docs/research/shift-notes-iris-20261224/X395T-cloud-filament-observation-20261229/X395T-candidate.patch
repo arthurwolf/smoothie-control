@@ -1,0 +1,110 @@
+--- a/examples/interface-sets/universal-small/filament.yaml
++++ b/examples/interface-sets/universal-small/filament.yaml
+@@ -126,7 +126,7 @@
+                           ?? 0) ? concat("Stale · ", text(floor((time.ms -
+                           (at(machine.temperatures,
+                           machine.interface_profile.hotend_output).observed_at
+-                          ?? 0)) / 1000)), " s") : "Stale") : "No reading"
++                          ?? 0)) / 1000)), " s") : "Stale") : ((at(machine.temperatures, machine.interface_profile.hotend_output).validity ?? "") == "known" && at(machine.temperatures, machine.interface_profile.hotend_output).value != null && (at(machine.temperatures, machine.interface_profile.hotend_output).unit ?? "") != "" && at(machine.temperatures, machine.interface_profile.hotend_output).unit != "celsius") ? "Wrong unit" : "No reading"
+                       id: "n9"
+                       max_lines: 1
+                       overflow: "ellipsis"
+@@ -194,7 +194,7 @@
+                           ?? 0) ? concat("Stale · ", text(floor((time.ms -
+                           (at(machine.targets,
+                           machine.interface_profile.hotend_output).observed_at
+-                          ?? 0)) / 1000)), " s") : "Stale") : "No reading"
++                          ?? 0)) / 1000)), " s") : "Stale") : ((at(machine.targets, machine.interface_profile.hotend_output).validity ?? "") == "known" && at(machine.targets, machine.interface_profile.hotend_output).value != null && (at(machine.targets, machine.interface_profile.hotend_output).unit ?? "") != "" && at(machine.targets, machine.interface_profile.hotend_output).unit != "celsius") ? "Wrong unit" : "No reading"
+                       id: "n12"
+                       max_lines: 1
+                       overflow: "ellipsis"
+@@ -641,7 +641,7 @@
+                               ?? 0) ? concat("Stale · ", text(floor((time.ms -
+                               (at(machine.temperatures,
+                               machine.interface_profile.hotend_output).observed_at
+-                              ?? 0)) / 1000)), " s") : "Stale") : "No reading"
++                              ?? 0)) / 1000)), " s") : "Stale") : ((at(machine.temperatures, machine.interface_profile.hotend_output).validity ?? "") == "known" && at(machine.temperatures, machine.interface_profile.hotend_output).value != null && (at(machine.temperatures, machine.interface_profile.hotend_output).unit ?? "") != "" && at(machine.temperatures, machine.interface_profile.hotend_output).unit != "celsius") ? "Wrong unit" : "No reading"
+                           id: "n9"
+                           max_lines: 1
+                           overflow: "ellipsis"
+@@ -712,7 +712,7 @@
+                               ?? 0) ? concat("Stale · ", text(floor((time.ms -
+                               (at(machine.targets,
+                               machine.interface_profile.hotend_output).observed_at
+-                              ?? 0)) / 1000)), " s") : "Stale") : "No reading"
++                              ?? 0)) / 1000)), " s") : "Stale") : ((at(machine.targets, machine.interface_profile.hotend_output).validity ?? "") == "known" && at(machine.targets, machine.interface_profile.hotend_output).value != null && (at(machine.targets, machine.interface_profile.hotend_output).unit ?? "") != "" && at(machine.targets, machine.interface_profile.hotend_output).unit != "celsius") ? "Wrong unit" : "No reading"
+                           id: "n12"
+                           max_lines: 1
+                           overflow: "ellipsis"
+@@ -1181,7 +1181,7 @@
+                               ?? 0) ? concat("Stale · ", text(floor((time.ms -
+                               (at(machine.temperatures,
+                               machine.interface_profile.hotend_output).observed_at
+-                              ?? 0)) / 1000)), " s") : "Stale") : "No reading"
++                              ?? 0)) / 1000)), " s") : "Stale") : ((at(machine.temperatures, machine.interface_profile.hotend_output).validity ?? "") == "known" && at(machine.temperatures, machine.interface_profile.hotend_output).value != null && (at(machine.temperatures, machine.interface_profile.hotend_output).unit ?? "") != "" && at(machine.temperatures, machine.interface_profile.hotend_output).unit != "celsius") ? "Wrong unit" : "No reading"
+                           id: "n9"
+                           max_lines: 1
+                           overflow: "ellipsis"
+@@ -1252,7 +1252,7 @@
+                               ?? 0) ? concat("Stale · ", text(floor((time.ms -
+                               (at(machine.targets,
+                               machine.interface_profile.hotend_output).observed_at
+-                              ?? 0)) / 1000)), " s") : "Stale") : "No reading"
++                              ?? 0)) / 1000)), " s") : "Stale") : ((at(machine.targets, machine.interface_profile.hotend_output).validity ?? "") == "known" && at(machine.targets, machine.interface_profile.hotend_output).value != null && (at(machine.targets, machine.interface_profile.hotend_output).unit ?? "") != "" && at(machine.targets, machine.interface_profile.hotend_output).unit != "celsius") ? "Wrong unit" : "No reading"
+                           id: "n12"
+                           max_lines: 1
+                           overflow: "ellipsis"
+@@ -1726,7 +1726,7 @@
+                               ?? 0) ? concat("Stale · ", text(floor((time.ms -
+                               (at(machine.temperatures,
+                               machine.interface_profile.hotend_output).observed_at
+-                              ?? 0)) / 1000)), " s") : "Stale") : "No reading"
++                              ?? 0)) / 1000)), " s") : "Stale") : ((at(machine.temperatures, machine.interface_profile.hotend_output).validity ?? "") == "known" && at(machine.temperatures, machine.interface_profile.hotend_output).value != null && (at(machine.temperatures, machine.interface_profile.hotend_output).unit ?? "") != "" && at(machine.temperatures, machine.interface_profile.hotend_output).unit != "celsius") ? "Wrong unit" : "No reading"
+                           id: "n9"
+                           max_lines: 1
+                           overflow: "ellipsis"
+@@ -1799,7 +1799,7 @@
+                               ?? 0) ? concat("Stale · ", text(floor((time.ms -
+                               (at(machine.targets,
+                               machine.interface_profile.hotend_output).observed_at
+-                              ?? 0)) / 1000)), " s") : "Stale") : "No reading"
++                              ?? 0)) / 1000)), " s") : "Stale") : ((at(machine.targets, machine.interface_profile.hotend_output).validity ?? "") == "known" && at(machine.targets, machine.interface_profile.hotend_output).value != null && (at(machine.targets, machine.interface_profile.hotend_output).unit ?? "") != "" && at(machine.targets, machine.interface_profile.hotend_output).unit != "celsius") ? "Wrong unit" : "No reading"
+                           id: "n12"
+                           max_lines: 1
+                           overflow: "ellipsis"
+@@ -2270,7 +2270,7 @@
+                               ?? 0) ? concat("Stale · ", text(floor((time.ms -
+                               (at(machine.temperatures,
+                               machine.interface_profile.hotend_output).observed_at
+-                              ?? 0)) / 1000)), " s") : "Stale") : "No reading"
++                              ?? 0)) / 1000)), " s") : "Stale") : ((at(machine.temperatures, machine.interface_profile.hotend_output).validity ?? "") == "known" && at(machine.temperatures, machine.interface_profile.hotend_output).value != null && (at(machine.temperatures, machine.interface_profile.hotend_output).unit ?? "") != "" && at(machine.temperatures, machine.interface_profile.hotend_output).unit != "celsius") ? "Wrong unit" : "No reading"
+                           id: "n8"
+                           max_lines: 1
+                           overflow: "ellipsis"
+@@ -2345,7 +2345,7 @@
+                               ?? 0) ? concat("Stale · ", text(floor((time.ms -
+                               (at(machine.targets,
+                               machine.interface_profile.hotend_output).observed_at
+-                              ?? 0)) / 1000)), " s") : "Stale") : "No reading"
++                              ?? 0)) / 1000)), " s") : "Stale") : ((at(machine.targets, machine.interface_profile.hotend_output).validity ?? "") == "known" && at(machine.targets, machine.interface_profile.hotend_output).value != null && (at(machine.targets, machine.interface_profile.hotend_output).unit ?? "") != "" && at(machine.targets, machine.interface_profile.hotend_output).unit != "celsius") ? "Wrong unit" : "No reading"
+                           id: "n11"
+                           max_lines: 1
+                           overflow: "ellipsis"
+@@ -2815,7 +2815,7 @@
+                               ?? 0) ? concat("Stale · ", text(floor((time.ms -
+                               (at(machine.temperatures,
+                               machine.interface_profile.hotend_output).observed_at
+-                              ?? 0)) / 1000)), " s") : "Stale") : "No reading"
++                              ?? 0)) / 1000)), " s") : "Stale") : ((at(machine.temperatures, machine.interface_profile.hotend_output).validity ?? "") == "known" && at(machine.temperatures, machine.interface_profile.hotend_output).value != null && (at(machine.temperatures, machine.interface_profile.hotend_output).unit ?? "") != "" && at(machine.temperatures, machine.interface_profile.hotend_output).unit != "celsius") ? "Wrong unit" : "No reading"
+                           id: "n9"
+                           max_lines: 1
+                           overflow: "ellipsis"
+@@ -2886,7 +2886,7 @@
+                               ?? 0) ? concat("Stale · ", text(floor((time.ms -
+                               (at(machine.targets,
+                               machine.interface_profile.hotend_output).observed_at
+-                              ?? 0)) / 1000)), " s") : "Stale") : "No reading"
++                              ?? 0)) / 1000)), " s") : "Stale") : ((at(machine.targets, machine.interface_profile.hotend_output).validity ?? "") == "known" && at(machine.targets, machine.interface_profile.hotend_output).value != null && (at(machine.targets, machine.interface_profile.hotend_output).unit ?? "") != "" && at(machine.targets, machine.interface_profile.hotend_output).unit != "celsius") ? "Wrong unit" : "No reading"
+                           id: "n12"
+                           max_lines: 1
+                           overflow: "ellipsis"

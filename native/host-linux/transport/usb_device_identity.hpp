@@ -23,6 +23,19 @@ struct UsbDeviceIdentity {
 };
 
 namespace usb_identity_detail {
+inline std::optional<std::string> read_usb_serial(std::istream& source) {
+    // sysfs terminates the attribute with a newline. A prefix of a multiline
+    // or NUL-containing identifier must never match a saved serial number.
+    char buffer[258];
+    source.read(buffer, sizeof buffer);
+    if (source.bad() || !source.eof()) return {};
+    std::string serial(buffer, static_cast<std::size_t>(source.gcount()));
+    if (!serial.empty() && serial.back() == '\n') serial.pop_back();
+    if (serial.empty() || serial.size() > 256 || serial.find_first_of("\r\n\0", 0, 3) != std::string::npos)
+        return {};
+    return serial;
+}
+
 inline std::optional<UsbDeviceIdentity> usb_device_identity(const char* device_class, dev_t number) {
     const auto key = std::to_string(major(number)) + ":" + std::to_string(minor(number));
     std::error_code error;
@@ -32,11 +45,11 @@ inline std::optional<UsbDeviceIdentity> usb_device_identity(const char* device_c
         if (std::filesystem::is_regular_file(device / "idVendor", error) &&
             std::filesystem::is_regular_file(device / "idProduct", error)) {
             std::ifstream serial(device / "serial");
-            char line[257]{};
-            if (!serial.getline(line, sizeof line) || !*line) return {};
+            const auto value = read_usb_serial(serial);
+            if (!value) return {};
             struct stat parent {};
             if (stat(device.c_str(), &parent) != 0 || !S_ISDIR(parent.st_mode)) return {};
-            return UsbDeviceIdentity{device, line, parent.st_dev, parent.st_ino};
+            return UsbDeviceIdentity{device, *value, parent.st_dev, parent.st_ino};
         }
         error.clear();
         device = device.parent_path();

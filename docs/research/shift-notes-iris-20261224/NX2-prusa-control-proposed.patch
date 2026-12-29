@@ -1,0 +1,1090 @@
+--- a/examples/interface-sets/prusa/control.yaml
++++ b/examples/interface-sets/prusa/control.yaml
+@@ -63,142 +63,7 @@
+     -
+       kind: "container"
+       children:
+-        -
+-          kind: "text"
+-          text: "Motion"
+-          wrap: "word"
+-          layout:
+-            height: "auto"
+-            shrink: 0
+-          style:
+-            text_role: "body"
+-            foreground: "foreground"
+-            background: "transparent"
+-          id: "n6"
+-        -
+-          kind: "button"
+-          text: "Move axis"
+-          layout:
+-            shrink: 0
+-            basis: 42
+-            min_height: 42
+-            max_height: 152
+-            grow: 1
+-          style:
+-            text_role: "button"
+-            background: "surface"
+-            foreground: "foreground"
+-            radius: 8
+-          events:
+-            activate:
+-              -
+-                kind: "navigate"
+-                target: "shared/machine-v1/common/motion-alt.yaml"
+-                mode: "push"
+-          id: "n7"
+-          text_align: "start"
+-          asset: "shared/icons/arrows-move.png"
+-        -
+-          kind: "text"
+-          text: "Temperature and fan"
+-          wrap: "word"
+-          layout:
+-            height: "auto"
+-            shrink: 0
+-          style:
+-            text_role: "body"
+-            foreground: "foreground"
+-            background: "transparent"
+-          visible_when: >-
+-            (((machine.interface_profile.extruder == true ||
+-            machine.interface_profile.heated_bed == true)) ?? false) ||
+-            ((machine.interface_profile.fan == true) ?? false)
+-          id: "n8"
+-        -
+-          kind: "button"
+-          text: "Temperature"
+-          layout:
+-            shrink: 0
+-            basis: 42
+-            min_height: 42
+-            max_height: 152
+-            grow: 1
+-          style:
+-            text_role: "button"
+-            background: "surface"
+-            foreground: "foreground"
+-            radius: 8
+-          events:
+-            activate:
+-              -
+-                kind: "navigate"
+-                target: "shared/machine-v1/common/temperature-alt.yaml"
+-                mode: "push"
+-          id: "n9"
+-          visible_when: >-
+-            (machine.interface_profile.extruder == true ||
+-            machine.interface_profile.heated_bed == true)
+-          text_align: "start"
+-          asset: "shared/icons/temperature.png"
+-        -
+-          kind: "button"
+-          text: "Fan"
+-          layout:
+-            shrink: 0
+-            basis: 42
+-            min_height: 42
+-            max_height: 152
+-            grow: 1
+-          style:
+-            text_role: "button"
+-            background: "surface"
+-            foreground: "foreground"
+-            radius: 8
+-          events:
+-            activate:
+-              -
+-                kind: "navigate"
+-                target: "shared/machine-v1/outputs/fan.yaml"
+-                mode: "push"
+-          id: "n10"
+-          visible_when: "machine.interface_profile.fan == true"
+-          text_align: "start"
+-          asset: "shared/icons/windmill.png"
+-        -
+-          kind: "text"
+-          text: "Calibration"
+-          wrap: "word"
+-          layout:
+-            height: "auto"
+-            shrink: 0
+-          style:
+-            text_role: "body"
+-            foreground: "foreground"
+-            background: "transparent"
+-          id: "n11"
+-        -
+-          kind: "button"
+-          text: "Calibration and tests"
+-          layout:
+-            shrink: 0
+-            basis: 42
+-            min_height: 42
+-            max_height: 152
+-            grow: 1
+-          style:
+-            text_role: "button"
+-            background: "surface"
+-            foreground: "foreground"
+-            radius: 8
+-          events:
+-            activate:
+-              -
+-                kind: "navigate"
+-                target: "shared/machine-v1/common/leveling.yaml"
+-                mode: "push"
+-          id: "n12"
+-          text_align: "start"
+-          asset: "shared/icons/layers-subtract.png"
++        [{"kind": "button", "text": "Move axis", "layout": {"shrink": 0, "basis": 42, "min_height": 42, "max_height": 42, "grow": 0}, "style": {"text_role": "button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "shared/machine-v1/common/motion-alt.yaml", "mode": "push"}]}, "id": "n7", "text_align": "start", "asset": "shared/icons/arrows-move.png"}, {"kind": "button", "text": "Temperature", "layout": {"shrink": 0, "basis": 42, "min_height": 42, "max_height": 42, "grow": 0}, "style": {"text_role": "button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "shared/machine-v1/common/temperature-alt.yaml", "mode": "push"}]}, "id": "n9", "visible_when": "(machine.interface_profile.extruder == true || machine.interface_profile.heated_bed == true)", "text_align": "start", "asset": "shared/icons/temperature.png"}, {"kind": "button", "text": "Fan", "layout": {"shrink": 0, "basis": 42, "min_height": 42, "max_height": 42, "grow": 0}, "style": {"text_role": "button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "shared/machine-v1/outputs/fan.yaml", "mode": "push"}]}, "id": "n10", "visible_when": "machine.interface_profile.fan == true", "text_align": "start", "asset": "shared/icons/windmill.png"}, {"kind": "button", "text": "Calibration and tests", "layout": {"shrink": 0, "basis": 42, "min_height": 42, "max_height": 42, "grow": 0}, "style": {"text_role": "button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "shared/machine-v1/common/leveling.yaml", "mode": "push"}]}, "id": "n12", "text_align": "start", "asset": "shared/icons/layers-subtract.png"}]
+       layout:
+         gap: 4
+         grow: 1
+@@ -328,154 +193,7 @@
+         -
+           kind: "container"
+           children:
+-            -
+-              kind: "text"
+-              text: "Motion"
+-              wrap: "word"
+-              layout:
+-                height: "auto"
+-                shrink: 0
+-              style:
+-                text_role: "body"
+-                foreground: "foreground"
+-                background: "transparent"
+-              id: "n6"
+-            -
+-              kind: "button"
+-              text: "Move axis"
+-              layout:
+-                shrink: 0
+-                basis: 34
+-                min_height: 34
+-                max_height: 52
+-                grow: 1
+-              style:
+-                text_role: "button"
+-                background: "surface"
+-                foreground: "foreground"
+-                radius: 8
+-              events:
+-                activate:
+-                  -
+-                    kind: "navigate"
+-                    target: "shared/machine-v1/common/motion-alt.yaml"
+-                    mode: "push"
+-              id: "n7"
+-              wrap: "none"
+-              max_lines: 1
+-              overflow: "ellipsis"
+-              text_align: "start"
+-              asset: "shared/icons/arrows-move.png"
+-            -
+-              kind: "text"
+-              text: "Temperature and fan"
+-              wrap: "word"
+-              layout:
+-                height: "auto"
+-                shrink: 0
+-              style:
+-                text_role: "body"
+-                foreground: "foreground"
+-                background: "transparent"
+-              visible_when: >-
+-                (((machine.interface_profile.extruder == true ||
+-                machine.interface_profile.heated_bed == true)) ?? false) ||
+-                ((machine.interface_profile.fan == true) ?? false)
+-              id: "n8"
+-            -
+-              kind: "button"
+-              text: "Temperature"
+-              layout:
+-                shrink: 0
+-                basis: 34
+-                min_height: 34
+-                max_height: 52
+-                grow: 1
+-              style:
+-                text_role: "button"
+-                background: "surface"
+-                foreground: "foreground"
+-                radius: 8
+-              events:
+-                activate:
+-                  -
+-                    kind: "navigate"
+-                    target: "shared/machine-v1/common/temperature-alt.yaml"
+-                    mode: "push"
+-              id: "n9"
+-              visible_when: >-
+-                (machine.interface_profile.extruder == true ||
+-                machine.interface_profile.heated_bed == true)
+-              wrap: "none"
+-              max_lines: 1
+-              overflow: "ellipsis"
+-              text_align: "start"
+-              asset: "shared/icons/temperature.png"
+-            -
+-              kind: "button"
+-              text: "Fan"
+-              layout:
+-                shrink: 0
+-                basis: 34
+-                min_height: 34
+-                max_height: 52
+-                grow: 1
+-              style:
+-                text_role: "button"
+-                background: "surface"
+-                foreground: "foreground"
+-                radius: 8
+-              events:
+-                activate:
+-                  -
+-                    kind: "navigate"
+-                    target: "shared/machine-v1/outputs/fan.yaml"
+-                    mode: "push"
+-              id: "n10"
+-              visible_when: "machine.interface_profile.fan == true"
+-              wrap: "none"
+-              max_lines: 1
+-              overflow: "ellipsis"
+-              text_align: "start"
+-              asset: "shared/icons/windmill.png"
+-            -
+-              kind: "text"
+-              text: "Calibration"
+-              wrap: "word"
+-              layout:
+-                height: "auto"
+-                shrink: 0
+-              style:
+-                text_role: "body"
+-                foreground: "foreground"
+-                background: "transparent"
+-              id: "n11"
+-            -
+-              kind: "button"
+-              text: "Calibration and tests"
+-              layout:
+-                shrink: 0
+-                basis: 34
+-                min_height: 34
+-                max_height: 52
+-                grow: 1
+-              style:
+-                text_role: "button"
+-                background: "surface"
+-                foreground: "foreground"
+-                radius: 8
+-              events:
+-                activate:
+-                  -
+-                    kind: "navigate"
+-                    target: "shared/machine-v1/common/leveling.yaml"
+-                    mode: "push"
+-              id: "n12"
+-              wrap: "none"
+-              max_lines: 1
+-              overflow: "ellipsis"
+-              text_align: "start"
+-              asset: "shared/icons/layers-subtract.png"
++            [{"kind": "container", "id": "control-pair-1", "layout": {"direction": "row", "gap": 6, "height": 48, "shrink": 0}, "style": {"background": "transparent"}, "children": [{"kind": "button", "text": "Move axis", "layout": {"shrink": 0, "grow": 1, "basis": 0, "min_width": 0}, "style": {"text_role": "button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "shared/machine-v1/common/motion-alt.yaml", "mode": "push"}]}, "id": "n7", "wrap": "none", "max_lines": 1, "overflow": "ellipsis", "text_align": "start", "asset": "shared/icons/arrows-move.png"}, {"kind": "button", "text": "Temperature", "layout": {"shrink": 0, "grow": 1, "basis": 0, "min_width": 0}, "style": {"text_role": "button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "shared/machine-v1/common/temperature-alt.yaml", "mode": "push"}]}, "id": "n9", "visible_when": "(machine.interface_profile.extruder == true || machine.interface_profile.heated_bed == true)", "wrap": "none", "max_lines": 1, "overflow": "ellipsis", "text_align": "start", "asset": "shared/icons/temperature.png"}]}, {"kind": "container", "id": "control-pair-2", "layout": {"direction": "row", "gap": 6, "height": 48, "shrink": 0}, "style": {"background": "transparent"}, "children": [{"kind": "button", "text": "Fan", "layout": {"shrink": 0, "grow": 1, "basis": 0, "min_width": 0}, "style": {"text_role": "button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "shared/machine-v1/outputs/fan.yaml", "mode": "push"}]}, "id": "n10", "visible_when": "machine.interface_profile.fan == true", "wrap": "none", "max_lines": 1, "overflow": "ellipsis", "text_align": "start", "asset": "shared/icons/windmill.png"}, {"kind": "button", "text": "Calibration and tests", "layout": {"shrink": 0, "grow": 1, "basis": 0, "min_width": 0}, "style": {"text_role": "button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "shared/machine-v1/common/leveling.yaml", "mode": "push"}]}, "id": "n12", "wrap": "none", "max_lines": 1, "overflow": "ellipsis", "text_align": "start", "asset": "shared/icons/layers-subtract.png"}]}]
+           layout:
+             gap: 4
+             grow: 1
+@@ -609,154 +327,7 @@
+         -
+           kind: "container"
+           children:
+-            -
+-              kind: "text"
+-              text: "Motion"
+-              wrap: "word"
+-              layout:
+-                height: "auto"
+-                shrink: 0
+-              style:
+-                text_role: "medium_body"
+-                foreground: "foreground"
+-                background: "transparent"
+-              id: "n6"
+-            -
+-              kind: "button"
+-              text: "Move axis"
+-              layout:
+-                shrink: 0
+-                basis: 54
+-                min_height: 54
+-                max_height: 460
+-                grow: 1
+-              style:
+-                text_role: "medium_button"
+-                background: "surface"
+-                foreground: "foreground"
+-                radius: 11
+-              events:
+-                activate:
+-                  -
+-                    kind: "navigate"
+-                    target: "shared/machine-v1/common/motion-alt.yaml"
+-                    mode: "push"
+-              id: "n7"
+-              text_align: "start"
+-              asset: "shared/icons/arrows-move.png"
+-              extensions:
+-                smoothie:font-size: 22.4
+-                smoothie:icon-size: 32
+-            -
+-              kind: "text"
+-              text: "Temperature and fan"
+-              wrap: "word"
+-              layout:
+-                height: "auto"
+-                shrink: 0
+-              style:
+-                text_role: "medium_body"
+-                foreground: "foreground"
+-                background: "transparent"
+-              visible_when: >-
+-                (((machine.interface_profile.extruder == true ||
+-                machine.interface_profile.heated_bed == true)) ?? false) ||
+-                ((machine.interface_profile.fan == true) ?? false)
+-              id: "n8"
+-            -
+-              kind: "button"
+-              text: "Temperature"
+-              layout:
+-                shrink: 0
+-                basis: 54
+-                min_height: 54
+-                max_height: 460
+-                grow: 1
+-              style:
+-                text_role: "medium_button"
+-                background: "surface"
+-                foreground: "foreground"
+-                radius: 11
+-              events:
+-                activate:
+-                  -
+-                    kind: "navigate"
+-                    target: "shared/machine-v1/common/temperature-alt.yaml"
+-                    mode: "push"
+-              id: "n9"
+-              visible_when: >-
+-                (machine.interface_profile.extruder == true ||
+-                machine.interface_profile.heated_bed == true)
+-              text_align: "start"
+-              asset: "shared/icons/temperature.png"
+-              extensions:
+-                smoothie:font-size: 22.4
+-                smoothie:icon-size: 32
+-            -
+-              kind: "button"
+-              text: "Fan"
+-              layout:
+-                shrink: 0
+-                basis: 54
+-                min_height: 54
+-                max_height: 460
+-                grow: 1
+-              style:
+-                text_role: "medium_button"
+-                background: "surface"
+-                foreground: "foreground"
+-                radius: 11
+-              events:
+-                activate:
+-                  -
+-                    kind: "navigate"
+-                    target: "shared/machine-v1/outputs/fan.yaml"
+-                    mode: "push"
+-              id: "n10"
+-              visible_when: "machine.interface_profile.fan == true"
+-              text_align: "start"
+-              asset: "shared/icons/windmill.png"
+-              extensions:
+-                smoothie:font-size: 22.4
+-                smoothie:icon-size: 32
+-            -
+-              kind: "text"
+-              text: "Calibration"
+-              wrap: "word"
+-              layout:
+-                height: "auto"
+-                shrink: 0
+-              style:
+-                text_role: "medium_body"
+-                foreground: "foreground"
+-                background: "transparent"
+-              id: "n11"
+-            -
+-              kind: "button"
+-              text: "Calibration and tests"
+-              layout:
+-                shrink: 0
+-                basis: 54
+-                min_height: 54
+-                max_height: 460
+-                grow: 1
+-              style:
+-                text_role: "medium_button"
+-                background: "surface"
+-                foreground: "foreground"
+-                radius: 11
+-              events:
+-                activate:
+-                  -
+-                    kind: "navigate"
+-                    target: "shared/machine-v1/common/leveling.yaml"
+-                    mode: "push"
+-              id: "n12"
+-              text_align: "start"
+-              asset: "shared/icons/layers-subtract.png"
+-              extensions:
+-                smoothie:font-size: 22.4
+-                smoothie:icon-size: 32
++            [{"kind": "container", "id": "control-pair-1", "layout": {"direction": "row", "gap": 6, "height": 66, "shrink": 0}, "style": {"background": "transparent"}, "children": [{"kind": "button", "text": "Move axis", "layout": {"shrink": 0, "grow": 1, "basis": 0, "min_width": 0}, "style": {"text_role": "medium_button", "background": "surface", "foreground": "foreground", "radius": 11}, "events": {"activate": [{"kind": "navigate", "target": "shared/machine-v1/common/motion-alt.yaml", "mode": "push"}]}, "id": "n7", "text_align": "start", "asset": "shared/icons/arrows-move.png", "extensions": {"smoothie:font-size": 22.4, "smoothie:icon-size": 32}}, {"kind": "button", "text": "Temperature", "layout": {"shrink": 0, "grow": 1, "basis": 0, "min_width": 0}, "style": {"text_role": "medium_button", "background": "surface", "foreground": "foreground", "radius": 11}, "events": {"activate": [{"kind": "navigate", "target": "shared/machine-v1/common/temperature-alt.yaml", "mode": "push"}]}, "id": "n9", "visible_when": "(machine.interface_profile.extruder == true || machine.interface_profile.heated_bed == true)", "text_align": "start", "asset": "shared/icons/temperature.png", "extensions": {"smoothie:font-size": 22.4, "smoothie:icon-size": 32}}]}, {"kind": "container", "id": "control-pair-2", "layout": {"direction": "row", "gap": 6, "height": 66, "shrink": 0}, "style": {"background": "transparent"}, "children": [{"kind": "button", "text": "Fan", "layout": {"shrink": 0, "grow": 1, "basis": 0, "min_width": 0}, "style": {"text_role": "medium_button", "background": "surface", "foreground": "foreground", "radius": 11}, "events": {"activate": [{"kind": "navigate", "target": "shared/machine-v1/outputs/fan.yaml", "mode": "push"}]}, "id": "n10", "visible_when": "machine.interface_profile.fan == true", "text_align": "start", "asset": "shared/icons/windmill.png", "extensions": {"smoothie:font-size": 22.4, "smoothie:icon-size": 32}}, {"kind": "button", "text": "Calibration and tests", "layout": {"shrink": 0, "grow": 1, "basis": 0, "min_width": 0}, "style": {"text_role": "medium_button", "background": "surface", "foreground": "foreground", "radius": 11}, "events": {"activate": [{"kind": "navigate", "target": "shared/machine-v1/common/leveling.yaml", "mode": "push"}]}, "id": "n12", "text_align": "start", "asset": "shared/icons/layers-subtract.png", "extensions": {"smoothie:font-size": 22.4, "smoothie:icon-size": 32}}]}]
+           layout:
+             gap: 6
+             grow: 1
+@@ -878,154 +449,7 @@
+         -
+           kind: "container"
+           children:
+-            -
+-              kind: "text"
+-              text: "Motion"
+-              wrap: "word"
+-              layout:
+-                height: "auto"
+-                shrink: 0
+-              style:
+-                text_role: "caption"
+-                foreground: "foreground"
+-                background: "transparent"
+-              id: "n6"
+-            -
+-              kind: "button"
+-              text: "Move axis"
+-              layout:
+-                shrink: 0
+-                basis: 28
+-                min_height: 28
+-                max_height: 46
+-                grow: 1
+-              style:
+-                text_role: "caption"
+-                background: "surface"
+-                foreground: "foreground"
+-                radius: 8
+-              events:
+-                activate:
+-                  -
+-                    kind: "navigate"
+-                    target: "shared/machine-v1/common/motion-alt.yaml"
+-                    mode: "push"
+-              id: "n7"
+-              wrap: "none"
+-              max_lines: 1
+-              overflow: "ellipsis"
+-              text_align: "start"
+-              asset: "shared/icons/arrows-move.png"
+-            -
+-              kind: "text"
+-              text: "Temperature and fan"
+-              wrap: "word"
+-              layout:
+-                height: "auto"
+-                shrink: 0
+-              style:
+-                text_role: "caption"
+-                foreground: "foreground"
+-                background: "transparent"
+-              visible_when: >-
+-                (((machine.interface_profile.extruder == true ||
+-                machine.interface_profile.heated_bed == true)) ?? false) ||
+-                ((machine.interface_profile.fan == true) ?? false)
+-              id: "n8"
+-            -
+-              kind: "button"
+-              text: "Temperature"
+-              layout:
+-                shrink: 0
+-                basis: 28
+-                min_height: 28
+-                max_height: 46
+-                grow: 1
+-              style:
+-                text_role: "caption"
+-                background: "surface"
+-                foreground: "foreground"
+-                radius: 8
+-              events:
+-                activate:
+-                  -
+-                    kind: "navigate"
+-                    target: "shared/machine-v1/common/temperature-alt.yaml"
+-                    mode: "push"
+-              id: "n9"
+-              visible_when: >-
+-                (machine.interface_profile.extruder == true ||
+-                machine.interface_profile.heated_bed == true)
+-              wrap: "none"
+-              max_lines: 1
+-              overflow: "ellipsis"
+-              text_align: "start"
+-              asset: "shared/icons/temperature.png"
+-            -
+-              kind: "button"
+-              text: "Fan"
+-              layout:
+-                shrink: 0
+-                basis: 28
+-                min_height: 28
+-                max_height: 46
+-                grow: 1
+-              style:
+-                text_role: "caption"
+-                background: "surface"
+-                foreground: "foreground"
+-                radius: 8
+-              events:
+-                activate:
+-                  -
+-                    kind: "navigate"
+-                    target: "shared/machine-v1/outputs/fan.yaml"
+-                    mode: "push"
+-              id: "n10"
+-              visible_when: "machine.interface_profile.fan == true"
+-              wrap: "none"
+-              max_lines: 1
+-              overflow: "ellipsis"
+-              text_align: "start"
+-              asset: "shared/icons/windmill.png"
+-            -
+-              kind: "text"
+-              text: "Calibration"
+-              wrap: "word"
+-              layout:
+-                height: "auto"
+-                shrink: 0
+-              style:
+-                text_role: "caption"
+-                foreground: "foreground"
+-                background: "transparent"
+-              id: "n11"
+-            -
+-              kind: "button"
+-              text: "Calibration and tests"
+-              layout:
+-                shrink: 0
+-                basis: 28
+-                min_height: 28
+-                max_height: 46
+-                grow: 1
+-              style:
+-                text_role: "caption"
+-                background: "surface"
+-                foreground: "foreground"
+-                radius: 8
+-              events:
+-                activate:
+-                  -
+-                    kind: "navigate"
+-                    target: "shared/machine-v1/common/leveling.yaml"
+-                    mode: "push"
+-              id: "n12"
+-              wrap: "none"
+-              max_lines: 1
+-              overflow: "ellipsis"
+-              text_align: "start"
+-              asset: "shared/icons/layers-subtract.png"
++            [{"kind": "button", "text": "Move axis", "layout": {"shrink": 0, "basis": 28, "min_height": 28, "max_height": 28, "grow": 0}, "style": {"text_role": "caption", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "shared/machine-v1/common/motion-alt.yaml", "mode": "push"}]}, "id": "n7", "wrap": "none", "max_lines": 1, "overflow": "ellipsis", "text_align": "start", "asset": "shared/icons/arrows-move.png"}, {"kind": "button", "text": "Temperature", "layout": {"shrink": 0, "basis": 28, "min_height": 28, "max_height": 28, "grow": 0}, "style": {"text_role": "caption", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "shared/machine-v1/common/temperature-alt.yaml", "mode": "push"}]}, "id": "n9", "visible_when": "(machine.interface_profile.extruder == true || machine.interface_profile.heated_bed == true)", "wrap": "none", "max_lines": 1, "overflow": "ellipsis", "text_align": "start", "asset": "shared/icons/temperature.png"}, {"kind": "button", "text": "Fan", "layout": {"shrink": 0, "basis": 28, "min_height": 28, "max_height": 28, "grow": 0}, "style": {"text_role": "caption", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "shared/machine-v1/outputs/fan.yaml", "mode": "push"}]}, "id": "n10", "visible_when": "machine.interface_profile.fan == true", "wrap": "none", "max_lines": 1, "overflow": "ellipsis", "text_align": "start", "asset": "shared/icons/windmill.png"}, {"kind": "button", "text": "Calibration and tests", "layout": {"shrink": 0, "basis": 28, "min_height": 28, "max_height": 28, "grow": 0}, "style": {"text_role": "caption", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "shared/machine-v1/common/leveling.yaml", "mode": "push"}]}, "id": "n12", "wrap": "none", "max_lines": 1, "overflow": "ellipsis", "text_align": "start", "asset": "shared/icons/layers-subtract.png"}]
+           layout:
+             gap: 4
+             grow: 1
+@@ -1157,154 +581,7 @@
+         -
+           kind: "container"
+           children:
+-            -
+-              kind: "text"
+-              text: "Motion"
+-              wrap: "word"
+-              layout:
+-                height: "auto"
+-                shrink: 0
+-              style:
+-                text_role: "caption"
+-                foreground: "foreground"
+-                background: "transparent"
+-              id: "n6"
+-            -
+-              kind: "button"
+-              text: "Move axis"
+-              layout:
+-                shrink: 0
+-                basis: 28
+-                min_height: 28
+-                max_height: 116
+-                grow: 1
+-              style:
+-                text_role: "tiny_button"
+-                background: "surface"
+-                foreground: "foreground"
+-                radius: 8
+-              events:
+-                activate:
+-                  -
+-                    kind: "navigate"
+-                    target: "shared/machine-v1/common/motion-alt.yaml"
+-                    mode: "push"
+-              id: "n7"
+-              wrap: "none"
+-              max_lines: 1
+-              overflow: "ellipsis"
+-              text_align: "start"
+-              asset: "shared/icons/arrows-move.png"
+-            -
+-              kind: "text"
+-              text: "Temperature and fan"
+-              wrap: "word"
+-              layout:
+-                height: "auto"
+-                shrink: 0
+-              style:
+-                text_role: "caption"
+-                foreground: "foreground"
+-                background: "transparent"
+-              visible_when: >-
+-                (((machine.interface_profile.extruder == true ||
+-                machine.interface_profile.heated_bed == true)) ?? false) ||
+-                ((machine.interface_profile.fan == true) ?? false)
+-              id: "n8"
+-            -
+-              kind: "button"
+-              text: "Temperature"
+-              layout:
+-                shrink: 0
+-                basis: 28
+-                min_height: 28
+-                max_height: 116
+-                grow: 1
+-              style:
+-                text_role: "tiny_button"
+-                background: "surface"
+-                foreground: "foreground"
+-                radius: 8
+-              events:
+-                activate:
+-                  -
+-                    kind: "navigate"
+-                    target: "shared/machine-v1/common/temperature-alt.yaml"
+-                    mode: "push"
+-              id: "n9"
+-              visible_when: >-
+-                (machine.interface_profile.extruder == true ||
+-                machine.interface_profile.heated_bed == true)
+-              wrap: "none"
+-              max_lines: 1
+-              overflow: "ellipsis"
+-              text_align: "start"
+-              asset: "shared/icons/temperature.png"
+-            -
+-              kind: "button"
+-              text: "Fan"
+-              layout:
+-                shrink: 0
+-                basis: 28
+-                min_height: 28
+-                max_height: 116
+-                grow: 1
+-              style:
+-                text_role: "tiny_button"
+-                background: "surface"
+-                foreground: "foreground"
+-                radius: 8
+-              events:
+-                activate:
+-                  -
+-                    kind: "navigate"
+-                    target: "shared/machine-v1/outputs/fan.yaml"
+-                    mode: "push"
+-              id: "n10"
+-              visible_when: "machine.interface_profile.fan == true"
+-              wrap: "none"
+-              max_lines: 1
+-              overflow: "ellipsis"
+-              text_align: "start"
+-              asset: "shared/icons/windmill.png"
+-            -
+-              kind: "text"
+-              text: "Calibration"
+-              wrap: "word"
+-              layout:
+-                height: "auto"
+-                shrink: 0
+-              style:
+-                text_role: "caption"
+-                foreground: "foreground"
+-                background: "transparent"
+-              id: "n11"
+-            -
+-              kind: "button"
+-              text: "Calibration and tests"
+-              layout:
+-                shrink: 0
+-                basis: 28
+-                min_height: 28
+-                max_height: 116
+-                grow: 1
+-              style:
+-                text_role: "tiny_button"
+-                background: "surface"
+-                foreground: "foreground"
+-                radius: 8
+-              events:
+-                activate:
+-                  -
+-                    kind: "navigate"
+-                    target: "shared/machine-v1/common/leveling.yaml"
+-                    mode: "push"
+-              id: "n12"
+-              wrap: "none"
+-              max_lines: 1
+-              overflow: "ellipsis"
+-              text_align: "start"
+-              asset: "shared/icons/layers-subtract.png"
++            [{"kind": "button", "text": "Move axis", "layout": {"shrink": 0, "basis": 28, "min_height": 28, "max_height": 28, "grow": 0}, "style": {"text_role": "tiny_button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "shared/machine-v1/common/motion-alt.yaml", "mode": "push"}]}, "id": "n7", "wrap": "none", "max_lines": 1, "overflow": "ellipsis", "text_align": "start", "asset": "shared/icons/arrows-move.png"}, {"kind": "button", "text": "Temperature", "layout": {"shrink": 0, "basis": 28, "min_height": 28, "max_height": 28, "grow": 0}, "style": {"text_role": "tiny_button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "shared/machine-v1/common/temperature-alt.yaml", "mode": "push"}]}, "id": "n9", "visible_when": "(machine.interface_profile.extruder == true || machine.interface_profile.heated_bed == true)", "wrap": "none", "max_lines": 1, "overflow": "ellipsis", "text_align": "start", "asset": "shared/icons/temperature.png"}, {"kind": "button", "text": "Fan", "layout": {"shrink": 0, "basis": 28, "min_height": 28, "max_height": 28, "grow": 0}, "style": {"text_role": "tiny_button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "shared/machine-v1/outputs/fan.yaml", "mode": "push"}]}, "id": "n10", "visible_when": "machine.interface_profile.fan == true", "wrap": "none", "max_lines": 1, "overflow": "ellipsis", "text_align": "start", "asset": "shared/icons/windmill.png"}, {"kind": "button", "text": "Calibration and tests", "layout": {"shrink": 0, "basis": 28, "min_height": 28, "max_height": 28, "grow": 0}, "style": {"text_role": "tiny_button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "shared/machine-v1/common/leveling.yaml", "mode": "push"}]}, "id": "n12", "wrap": "none", "max_lines": 1, "overflow": "ellipsis", "text_align": "start", "asset": "shared/icons/layers-subtract.png"}]
+           layout:
+             gap: 10
+             grow: 1
+@@ -1433,154 +710,7 @@
+         -
+           kind: "container"
+           children:
+-            -
+-              kind: "text"
+-              text: "Motion"
+-              wrap: "word"
+-              layout:
+-                height: "auto"
+-                shrink: 0
+-              style:
+-                text_role: "tiny_button"
+-                foreground: "foreground"
+-                background: "transparent"
+-              id: "n5"
+-            -
+-              kind: "button"
+-              text: "Move axis"
+-              layout:
+-                shrink: 0
+-                basis: 18
+-                min_height: 18
+-                max_height: 30
+-                grow: 1
+-              style:
+-                text_role: "tiny_button"
+-                background: "surface"
+-                foreground: "foreground"
+-                radius: 8
+-              events:
+-                activate:
+-                  -
+-                    kind: "navigate"
+-                    target: "shared/machine-v1/common/motion-alt.yaml"
+-                    mode: "push"
+-              id: "n6"
+-              wrap: "none"
+-              max_lines: 1
+-              overflow: "ellipsis"
+-              text_align: "start"
+-              asset: "shared/icons/arrows-move.png"
+-            -
+-              kind: "text"
+-              text: "Temperature and fan"
+-              wrap: "word"
+-              layout:
+-                height: "auto"
+-                shrink: 0
+-              style:
+-                text_role: "tiny_button"
+-                foreground: "foreground"
+-                background: "transparent"
+-              visible_when: >-
+-                (((machine.interface_profile.extruder == true ||
+-                machine.interface_profile.heated_bed == true)) ?? false) ||
+-                ((machine.interface_profile.fan == true) ?? false)
+-              id: "n7"
+-            -
+-              kind: "button"
+-              text: "Temperature"
+-              layout:
+-                shrink: 0
+-                basis: 18
+-                min_height: 18
+-                max_height: 30
+-                grow: 1
+-              style:
+-                text_role: "tiny_button"
+-                background: "surface"
+-                foreground: "foreground"
+-                radius: 8
+-              events:
+-                activate:
+-                  -
+-                    kind: "navigate"
+-                    target: "shared/machine-v1/common/temperature-alt.yaml"
+-                    mode: "push"
+-              id: "n8"
+-              visible_when: >-
+-                (machine.interface_profile.extruder == true ||
+-                machine.interface_profile.heated_bed == true)
+-              wrap: "none"
+-              max_lines: 1
+-              overflow: "ellipsis"
+-              text_align: "start"
+-              asset: "shared/icons/temperature.png"
+-            -
+-              kind: "button"
+-              text: "Fan"
+-              layout:
+-                shrink: 0
+-                basis: 18
+-                min_height: 18
+-                max_height: 30
+-                grow: 1
+-              style:
+-                text_role: "tiny_button"
+-                background: "surface"
+-                foreground: "foreground"
+-                radius: 8
+-              events:
+-                activate:
+-                  -
+-                    kind: "navigate"
+-                    target: "shared/machine-v1/outputs/fan.yaml"
+-                    mode: "push"
+-              id: "n9"
+-              visible_when: "machine.interface_profile.fan == true"
+-              wrap: "none"
+-              max_lines: 1
+-              overflow: "ellipsis"
+-              text_align: "start"
+-              asset: "shared/icons/windmill.png"
+-            -
+-              kind: "text"
+-              text: "Calibration"
+-              wrap: "word"
+-              layout:
+-                height: "auto"
+-                shrink: 0
+-              style:
+-                text_role: "tiny_button"
+-                foreground: "foreground"
+-                background: "transparent"
+-              id: "n10"
+-            -
+-              kind: "button"
+-              text: "Calibration and tests"
+-              layout:
+-                shrink: 0
+-                basis: 18
+-                min_height: 18
+-                max_height: 30
+-                grow: 1
+-              style:
+-                text_role: "tiny_button"
+-                background: "surface"
+-                foreground: "foreground"
+-                radius: 8
+-              events:
+-                activate:
+-                  -
+-                    kind: "navigate"
+-                    target: "shared/machine-v1/common/leveling.yaml"
+-                    mode: "push"
+-              id: "n11"
+-              wrap: "none"
+-              max_lines: 1
+-              overflow: "ellipsis"
+-              text_align: "start"
+-              asset: "shared/icons/layers-subtract.png"
++            [{"kind": "button", "text": "Move axis", "layout": {"shrink": 0, "basis": 18, "min_height": 18, "max_height": 18, "grow": 0}, "style": {"text_role": "tiny_button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "shared/machine-v1/common/motion-alt.yaml", "mode": "push"}]}, "id": "n6", "wrap": "none", "max_lines": 1, "overflow": "ellipsis", "text_align": "start", "asset": "shared/icons/arrows-move.png"}, {"kind": "button", "text": "Temperature", "layout": {"shrink": 0, "basis": 18, "min_height": 18, "max_height": 18, "grow": 0}, "style": {"text_role": "tiny_button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "shared/machine-v1/common/temperature-alt.yaml", "mode": "push"}]}, "id": "n8", "visible_when": "(machine.interface_profile.extruder == true || machine.interface_profile.heated_bed == true)", "wrap": "none", "max_lines": 1, "overflow": "ellipsis", "text_align": "start", "asset": "shared/icons/temperature.png"}, {"kind": "button", "text": "Fan", "layout": {"shrink": 0, "basis": 18, "min_height": 18, "max_height": 18, "grow": 0}, "style": {"text_role": "tiny_button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "shared/machine-v1/outputs/fan.yaml", "mode": "push"}]}, "id": "n9", "visible_when": "machine.interface_profile.fan == true", "wrap": "none", "max_lines": 1, "overflow": "ellipsis", "text_align": "start", "asset": "shared/icons/windmill.png"}, {"kind": "button", "text": "Calibration and tests", "layout": {"shrink": 0, "basis": 18, "min_height": 18, "max_height": 18, "grow": 0}, "style": {"text_role": "tiny_button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "shared/machine-v1/common/leveling.yaml", "mode": "push"}]}, "id": "n11", "wrap": "none", "max_lines": 1, "overflow": "ellipsis", "text_align": "start", "asset": "shared/icons/layers-subtract.png"}]
+           layout:
+             gap: 4
+             grow: 1
+@@ -1707,154 +837,7 @@
+         -
+           kind: "container"
+           children:
+-            -
+-              kind: "text"
+-              text: "Motion"
+-              wrap: "word"
+-              layout:
+-                height: "auto"
+-                shrink: 0
+-              style:
+-                text_role: "body"
+-                foreground: "foreground"
+-                background: "transparent"
+-              id: "n6"
+-            -
+-              kind: "button"
+-              text: "Move axis"
+-              layout:
+-                shrink: 0
+-                basis: 30
+-                min_height: 30
+-                max_height: 48
+-                grow: 1
+-              style:
+-                text_role: "button"
+-                background: "surface"
+-                foreground: "foreground"
+-                radius: 8
+-              events:
+-                activate:
+-                  -
+-                    kind: "navigate"
+-                    target: "shared/machine-v1/common/motion-alt.yaml"
+-                    mode: "push"
+-              id: "n7"
+-              wrap: "none"
+-              max_lines: 1
+-              overflow: "ellipsis"
+-              text_align: "start"
+-              asset: "shared/icons/arrows-move.png"
+-            -
+-              kind: "text"
+-              text: "Temperature and fan"
+-              wrap: "word"
+-              layout:
+-                height: "auto"
+-                shrink: 0
+-              style:
+-                text_role: "body"
+-                foreground: "foreground"
+-                background: "transparent"
+-              visible_when: >-
+-                (((machine.interface_profile.extruder == true ||
+-                machine.interface_profile.heated_bed == true)) ?? false) ||
+-                ((machine.interface_profile.fan == true) ?? false)
+-              id: "n8"
+-            -
+-              kind: "button"
+-              text: "Temperature"
+-              layout:
+-                shrink: 0
+-                basis: 30
+-                min_height: 30
+-                max_height: 48
+-                grow: 1
+-              style:
+-                text_role: "button"
+-                background: "surface"
+-                foreground: "foreground"
+-                radius: 8
+-              events:
+-                activate:
+-                  -
+-                    kind: "navigate"
+-                    target: "shared/machine-v1/common/temperature-alt.yaml"
+-                    mode: "push"
+-              id: "n9"
+-              visible_when: >-
+-                (machine.interface_profile.extruder == true ||
+-                machine.interface_profile.heated_bed == true)
+-              wrap: "none"
+-              max_lines: 1
+-              overflow: "ellipsis"
+-              text_align: "start"
+-              asset: "shared/icons/temperature.png"
+-            -
+-              kind: "button"
+-              text: "Fan"
+-              layout:
+-                shrink: 0
+-                basis: 30
+-                min_height: 30
+-                max_height: 48
+-                grow: 1
+-              style:
+-                text_role: "button"
+-                background: "surface"
+-                foreground: "foreground"
+-                radius: 8
+-              events:
+-                activate:
+-                  -
+-                    kind: "navigate"
+-                    target: "shared/machine-v1/outputs/fan.yaml"
+-                    mode: "push"
+-              id: "n10"
+-              visible_when: "machine.interface_profile.fan == true"
+-              wrap: "none"
+-              max_lines: 1
+-              overflow: "ellipsis"
+-              text_align: "start"
+-              asset: "shared/icons/windmill.png"
+-            -
+-              kind: "text"
+-              text: "Calibration"
+-              wrap: "word"
+-              layout:
+-                height: "auto"
+-                shrink: 0
+-              style:
+-                text_role: "body"
+-                foreground: "foreground"
+-                background: "transparent"
+-              id: "n11"
+-            -
+-              kind: "button"
+-              text: "Calibration and tests"
+-              layout:
+-                shrink: 0
+-                basis: 30
+-                min_height: 30
+-                max_height: 48
+-                grow: 1
+-              style:
+-                text_role: "button"
+-                background: "surface"
+-                foreground: "foreground"
+-                radius: 8
+-              events:
+-                activate:
+-                  -
+-                    kind: "navigate"
+-                    target: "shared/machine-v1/common/leveling.yaml"
+-                    mode: "push"
+-              id: "n12"
+-              wrap: "none"
+-              max_lines: 1
+-              overflow: "ellipsis"
+-              text_align: "start"
+-              asset: "shared/icons/layers-subtract.png"
++            [{"kind": "container", "id": "control-pair-1", "layout": {"direction": "row", "gap": 6, "height": 42, "shrink": 0}, "style": {"background": "transparent"}, "children": [{"kind": "button", "text": "Move axis", "layout": {"shrink": 0, "grow": 1, "basis": 0, "min_width": 0}, "style": {"text_role": "button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "shared/machine-v1/common/motion-alt.yaml", "mode": "push"}]}, "id": "n7", "wrap": "none", "max_lines": 1, "overflow": "ellipsis", "text_align": "start", "asset": "shared/icons/arrows-move.png"}, {"kind": "button", "text": "Temperature", "layout": {"shrink": 0, "grow": 1, "basis": 0, "min_width": 0}, "style": {"text_role": "button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "shared/machine-v1/common/temperature-alt.yaml", "mode": "push"}]}, "id": "n9", "visible_when": "(machine.interface_profile.extruder == true || machine.interface_profile.heated_bed == true)", "wrap": "none", "max_lines": 1, "overflow": "ellipsis", "text_align": "start", "asset": "shared/icons/temperature.png"}]}, {"kind": "container", "id": "control-pair-2", "layout": {"direction": "row", "gap": 6, "height": 42, "shrink": 0}, "style": {"background": "transparent"}, "children": [{"kind": "button", "text": "Fan", "layout": {"shrink": 0, "grow": 1, "basis": 0, "min_width": 0}, "style": {"text_role": "button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "shared/machine-v1/outputs/fan.yaml", "mode": "push"}]}, "id": "n10", "visible_when": "machine.interface_profile.fan == true", "wrap": "none", "max_lines": 1, "overflow": "ellipsis", "text_align": "start", "asset": "shared/icons/windmill.png"}, {"kind": "button", "text": "Calibration and tests", "layout": {"shrink": 0, "grow": 1, "basis": 0, "min_width": 0}, "style": {"text_role": "button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "shared/machine-v1/common/leveling.yaml", "mode": "push"}]}, "id": "n12", "wrap": "none", "max_lines": 1, "overflow": "ellipsis", "text_align": "start", "asset": "shared/icons/layers-subtract.png"}]}]
+           layout:
+             gap: 4
+             grow: 1
+@@ -1925,6 +908,7 @@
+       style:
+         background: "background"
+       id: "n1"
++  - {"shape": "rect", "min_width": 320, "max_width": 399, "min_height": 240, "max_height": 340, "priority": 22, "root": {"kind": "container", "children": [{"kind": "container", "children": [{"kind": "icon", "asset": "shared/icons/device-gamepad.png", "layout": {"width": 24, "height": 24, "shrink": 0}, "style": {"foreground": "accent", "background": "transparent"}, "a11y": {"label": "Control"}, "id": "n3"}, {"kind": "text", "text": "Control", "wrap": "word", "layout": {"height": "auto", "shrink": 1, "min_width": 0}, "style": {"text_role": "section", "foreground": "foreground", "background": "transparent"}, "max_lines": 2, "overflow": "ellipsis", "id": "n4"}], "layout": {"direction": "row", "align": "center", "justify": "center", "gap": 6, "height": "auto", "shrink": 0, "min_height": 34, "padding": {"top": 0, "right": 8, "bottom": 0, "left": 8}}, "style": {"background": "transparent"}, "id": "n2"}, {"kind": "container", "children": [{"kind": "container", "id": "control-pair-narrow-1", "layout": {"direction": "row", "gap": 6, "height": 54, "shrink": 0}, "style": {"background": "transparent"}, "children": [{"kind": "button", "text": "Move axis", "layout": {"shrink": 0, "grow": 1, "basis": 0, "min_width": 0}, "style": {"text_role": "button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "shared/machine-v1/common/motion-alt.yaml", "mode": "push"}]}, "id": "n7", "text_align": "start", "asset": "shared/icons/arrows-move.png", "wrap": "word", "max_lines": 2, "overflow": "ellipsis"}, {"kind": "button", "text": "Temperature", "layout": {"shrink": 0, "grow": 1, "basis": 0, "min_width": 0}, "style": {"text_role": "button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "shared/machine-v1/common/temperature-alt.yaml", "mode": "push"}]}, "id": "n9", "visible_when": "(machine.interface_profile.extruder == true || machine.interface_profile.heated_bed == true)", "text_align": "start", "asset": "shared/icons/temperature.png", "wrap": "word", "max_lines": 2, "overflow": "ellipsis"}]}, {"kind": "container", "id": "control-pair-narrow-2", "layout": {"direction": "row", "gap": 6, "height": 54, "shrink": 0}, "style": {"background": "transparent"}, "children": [{"kind": "button", "text": "Fan", "layout": {"shrink": 0, "grow": 1, "basis": 0, "min_width": 0}, "style": {"text_role": "button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "shared/machine-v1/outputs/fan.yaml", "mode": "push"}]}, "id": "n10", "visible_when": "machine.interface_profile.fan == true", "text_align": "start", "asset": "shared/icons/windmill.png", "wrap": "word", "max_lines": 2, "overflow": "ellipsis"}, {"kind": "button", "text": "Calibration", "layout": {"shrink": 0, "grow": 1, "basis": 0, "min_width": 0}, "style": {"text_role": "button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "shared/machine-v1/common/leveling.yaml", "mode": "push"}]}, "id": "n12", "text_align": "start", "asset": "shared/icons/layers-subtract.png", "wrap": "none", "max_lines": 1, "overflow": "ellipsis", "a11y": {"label": "Calibration and tests"}}]}], "layout": {"gap": 4, "grow": 1, "basis": 0, "overflow": "scroll"}, "style": {"background": "transparent"}, "id": "n5"}, {"kind": "container", "children": [{"kind": "button", "text": "Back", "layout": {"height": 40, "shrink": 0, "grow": 1, "basis": 0}, "style": {"text_role": "button", "background": "raised", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "back"}]}, "id": "n14", "asset": "shared/icons/arrow-left.png"}, {"kind": "button", "text": "Stop", "layout": {"height": 40, "shrink": 0, "grow": 1, "basis": 0}, "style": {"text_role": "button", "background": "danger_surface", "foreground": "error", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "shared/machine-v1/common/stop.yaml", "mode": "push"}]}, "id": "n15", "asset": "shared/icons/player-stop.png"}], "layout": {"direction": "row", "gap": 6, "shrink": 0, "height": 40}, "style": {"background": "transparent"}, "id": "n13"}], "layout": {"width": {"percent": 100}, "height": {"percent": 100}, "gap": 3, "padding": 8}, "style": {"background": "background"}, "id": "n1"}}
+ extensions:
+   smoothie:button-fit: "page"
+   smoothie-control:short-display-rail:

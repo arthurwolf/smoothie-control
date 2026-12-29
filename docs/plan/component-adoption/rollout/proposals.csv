@@ -1,0 +1,213 @@
+kind,proposal,route,decision,evidence
+leveling_heatmap,1,printer/probe,unsuitable,The 5 × 5 picture needs 25 ordered heights. The live probe reports triggered/open/unknown. A Z reading has no sampled XY location.
+leveling_heatmap,2,printer/leveling,unsuitable,Reference state and live Z adjustments do not produce a bed scan. No mesh key has a controller or plugin writer on this route.
+histogram,1,printer/probe,unsuitable,The nine bins in the proposal need a history of heights and bin counts. A binary switch cannot supply signed height deviations.
+histogram,2,printer/leveling,unsuitable,This route links to reference and offset controls. No sample set or distribution accompanies those actions. Repeated Z positions would mix movements with measurement error.
+table,1,cnc/tools,unsuitable,Tool identity and controllable tool entries supply no per-tool X Y or Z offsets. The proposal's T1 to T4 geometry is illustrative.
+table,2,cnc/coordinate-systems,unsuitable,The proposal repeats the tool offsets on the work frame chooser. Only the active index is reported. The nine choices must remain actionable and the proposed rows push part of the chooser below the fold.
+definition_list,1,printer/diagnostics,alternative,"Printer diagnostics resolves to diagnostics/overview. The proposed firmware and uptime fields are unavailable. The actual probe row disappears when the profile lacks a probe. A definition list fixes its terms and requires an ordered array of live values. No such writer exists here. Independent key_value rows preserve the probe condition, the voltage validity and unit checks, and the missing card reading."
+definition_list,2,printer/axis-info,unsuitable,The proposed firmware uptime bed and file rows displace axis actions. The actual configured axis identifiers and counts change. Static terms paired by index can misidentify a reading after mapping changes.
+pagination,1,printer/job-review,unsuitable,Image pagination0 shows 3 / 12 over Choose file. Review shows one selected file and print readiness. The file chooser needs continuous scrolling and a retained selection.
+pagination,2,cnc/job-review,unsuitable,Image pagination1 inserts a fictitious page count above one machining review and displaces readiness checks immediately above Start.
+page_indicator,1,printer/home,unsuitable,Image page_indicator0 shows seven positions. The home shortcuts navigate independently. No current slide exists to drive the selected pill.
+page_indicator,2,printer/status,unsuitable,Image page_indicator1 implies a sequence over simultaneous axis readings. The status route updates in place and has no current page.
+carousel,1,printer/home,unsuitable,Image carousel0 puts a nozzle instruction above Idle and hides Files and Move below the fold. Preparation has its own deliberate entry.
+carousel,2,printer/status,unsuitable,Image carousel1 obscures the axis values below the fold. The monitoring task needs simultaneous readings while the job runs.
+power_status,1,printer/live-power,unsuitable,"Image power_status0 asserts 24.1 V and 3.25 A above missing readings. MachineSnapshot.power has no voltage thresholds. Green with defaults can indicate a healthy supply at zero volts. Preserve independent state, unit and stale checks."
+power_status,2,printer/diagnostics,unsuitable,Image power_status1 duplicates voltage above the diagnostic actions. HostObservation supplies no nominal voltage or alarm limits. The lamp cannot convey health and the compact reading lacks stale age.
+time_remaining,1,printer/job,adapted,The running clock replaces two time fields only when both report valid seconds. Grouping Tune with Pause keeps Print monitor visible at 800 × 480. Compact panels retain separate times. See running-clock and compact-playback.
+time_remaining,2,printer/run-printer,adapted,The running print monitor now displays the reported durations beside progress. The clock disappears if either duration is stale or missing. No finish timestamp is inferred. See print-remaining.
+password_input,1,printer/connection,unsuitable,The service password mockup overlays connection diagnostics. The controller refresh and discovery requests take no service password.
+password_input,2,printer/live-network,unsuitable,Host network observations are read only. The dedicated Wi-Fi destination accepts 63 characters and the proposed field stops at 16.
+pin_input,1,printer/preferences,unsuitable,The six-digit mockup displaces Exact presets. A fixed sequence of digits cannot represent 0.01 mm and the screen has no code validator.
+pin_input,2,printer/settings,unsuitable,A local code would obscure device settings without providing host authorization. No supported host consumes a PIN for this navigation.
+time_picker,1,printer/preferences,unsuitable,The dial shows a time of day. The exact movement preset is a distance and Test feedback tone is immediate.
+time_picker,2,printer/settings,unsuitable,The dial displaces connection and display links. Display timeout is a duration in seconds with zero meaning never. An hour and minute field changes that meaning.
+date_picker,1,printer/preferences,unsuitable,A calendar occupies half the movement preset page. Neither the preset nor the tone has a calendar effective date.
+date_picker,2,printer/settings,unsuitable,The preview narrows the settings links until Connection wraps mid-word. No host setting assigns a date to these operations.
+rating,1,printer/jobs,unsuitable,The five hearts precede even an unavailable listing. Entries carry file identity and size with no score or destination for a rating.
+rating,2,printer/job-review,unsuitable,"A score can be set before a file is selected in the trial. It has no relationship to readiness, file selection or job start."
+tag_input,1,printer/jobs,unsuitable,"Aluminum and Brass are not controller file attributes. The controller accepts a path and single prefix, with no tag filter."
+tag_input,2,printer/job-review,unsuitable,The material tags push readiness out of view. There is no material assignment in the job start request.
+textarea,1,cnc/stock,unsuitable,The proposed vise note has no persisted association with the selected stock. Homing and probing cannot verify or consume it.
+textarea,2,cnc/tool-detail,unsuitable,The sample vise location displaces the change warning and target. The set_tool request contains no note or tool metadata update.
+color_picker,1,printer/peripherals,unsuitable,The saturation field obscures device links. No mapped RGB channel or color setting is available to identify a target.
+color_picker,2,printer/switches,unsuitable,The hue strip implies color control over switches. An observed binary light state and single output value do not describe an RGB device.
+app_bar,1,printer/home,unsuitable,app_bar0 repeats Idle and adds Jobs beside the title even though Files and Job are separate visible destinations. Back is already in the fixed exit row.
+app_bar,2,cnc/home,unsuitable,"app_bar1 changes CNC to Mill, repeats Idle and adds a Jobs shortcut above Files and Job. The added height pushes an axis below the visible area."
+bottom_nav,1,printer/home,unsuitable,bottom_nav0 drops Stop and Back and duplicates Files and Settings. Selection in this component is local and can disagree with the actual route on return.
+bottom_nav,2,cnc/home,unsuitable,bottom_nav1 removes the fixed Stop and Back controls and substitutes Jog for the broader Move entry. Retaining both strips would obscure the spindle reading.
+drawer,1,printer/home,unsuitable,drawer0 obscures Files and Stop with a modal sheet. Its fixed Light on and Fan 50% are not bound to the selected printer.
+drawer,2,cnc/home,unsuitable,drawer1 places printer fan controls over the machining shortcuts. The profile does not guarantee a fan and the sheet prevents direct Stop access.
+navigation_rail,1,printer/home,unsuitable,navigation_rail0 devotes half the width to three links also reachable in the primary grid. Settings and thermal targets get less space.
+navigation_rail,2,cnc/home,unsuitable,navigation_rail1 wraps the work position and hides the spindle reading. Test the dedicated workspace separately where a persistent sidebar is already present.
+status_bar,1,printer/home,unsuitable,"status_bar0 duplicates Idle and shows USB, SD and Wi-Fi with no matching observations. Heater access falls below the initial view."
+status_bar,2,cnc/status,unsuitable,status_bar1 reports Idle above Waiting for status. A stale connection must not imply a known job state. It also clips the lower progress row.
+toolbar,1,printer/jobs,adapted,Rename and Delete lack machine intents. The wide file toolbar groups Refresh and Find with Review when selected. The short layouts keep the existing row because the minimum toolbar height is 36 px. Core test 210 exercises all families.
+toolbar,2,cnc/job-review,unsuitable,toolbar1 offers file mutation during job review when no program is selected. File operations belong in the picker. Start depends on the reviewed target.
+footer,1,printer/job-review,unsuitable,footer0 duplicates Review and replaces the fixed Start and Stop area with generic advice. It does not expose the selected path or unmet checks.
+footer,2,printer/print-preflight,unsuitable,footer1 repeats a generic warning and removes Home and Stop. Filament and temperature readiness require separate observed values.
+spacer,1,printer/prepare,unsuitable,spacer0 inserts a blank band after Filament when the actions already fill the viewport. It shortens the visible task list.
+spacer,2,cnc/prepare,unsuitable,spacer1 consumes height needed for Work origin. The existing navigation row already stays at the bottom.
+empty_state,1,printer/jobs,unsuitable,Unavailable file commands do not establish that the controller SD card is missing. Preserve the capability reason. The Pi list has an explicit scan result.
+empty_state,2,printer/job-center,unsuitable,The job menu offers navigation even with no selected file. Replacing it with a missing-card notice hides the recovery route.
+skeleton,1,printer/jobs,unsuitable,File command capability can stay unavailable indefinitely. Three placeholder rows imply a pending response without a request.
+skeleton,2,printer/job-center,unsuitable,The task menu is local. The runtime has no asynchronous step that resolves to these three menu rows.
+banner,1,printer/connection,unsuitable,Controller connectivity can use serial or Ethernet. A weak Wi-Fi warning cannot explain controller connection state.
+banner,2,printer/live-network,unsuitable,Host signal is optional and has no poor-link threshold or retry diagnosis. The existing network status and measured dBm report separate facts.
+status_led,1,printer/live-inputs,unsuitable,"A spindle output lamp cannot summarize door, probe and endstop inputs. The operator needs each individual state including unmapped inputs."
+status_led,2,cnc/diagnostics,unsuitable,The diagnostic menu does not select a spindle. Output identity and validity belong beside the mapped spindle reading.
+badge,1,printer/print-preflight,unsuitable,A green dot supplies neither a missing check name nor a blocker count. Individual prerequisites can be unknown.
+badge,2,printer/job-review,unsuitable,The selection can be absent or stale. A green dot is ambiguous between controller availability and file selection.
+chip,1,printer/print-preflight,unsuitable,Ready to print cannot follow from a selected path. The permission and temperature checks remain independent.
+chip,2,printer/job-review,unsuitable,Review does not authorize a start. The proposed readiness chip also appears with no selected job.
+tag,1,printer/print-preflight,unsuitable,The SD ready label requires a current card observation. File commands alone establish neither card presence nor readiness.
+tag,2,printer/job-review,unsuitable,A stored job path can survive media removal. The proposed SD tag would keep claiming availability.
+alert,1,printer/alarms,alternative,The door and spindle claim is unsupported. An alert trial cut the type to caption size and caps message length. Keep unrestricted controller text with one line break between reports and the full reading dialog.
+alert,2,cnc/health-center,alternative,The simulated hold reports two probe messages while the proposed door claim is unrelated. The alert pushed Diagnostics down. An outlined tag holds the count without covering other links.
+joystick,1,printer/absolute-move,unsuitable,"Releasing the joystick sends relative moves. Absolute move retains the selected XY point, origin and feed for review. A relative jog cannot commit that target."
+joystick,2,printer/motion,unsuitable,Independent jog requests on release lack the wheel’s per-segment bounds display and large-step confirmation. The trial also omits Z and the active step.
+knob,1,cnc/spindle,unsuitable,The proposal shows a 100% setting without a reported speed and pushes Off down. On the 360 px normalized spindle draft the 90 px dial pushed Apply and Off below the viewport. Both lost their entire 28 px hit height.
+knob,2,cnc/tune,unsuitable,A spindle percentage above feed overrides confuses separate targets. The 104 px square dial on the 360 px Feed draft reduced the exact field and step buttons from 96 to 64 px high. The 200 one-percent intervals have less travel on the dial than the full track. The wider trial had a 226 px hit area around a 90 px dial.
+stepper_input,1,printer/motion-step-menu,unsuitable,The trial shows 1.0 mm while Fine motion is fixed at 0.01 mm. Changing the field would contradict the movement buttons.
+stepper_input,2,printer/jog-axis,unsuitable,Distance above the six signed fixed jog actions suggests a single draft controls all six. Exact entry already has its own path.
+button_group,1,printer/motion-step-menu,alternative,The four choices omit the actual 0.01 mm increment and add 100. Preferences now uses one selected segment for each supported exact preset.
+button_group,2,printer/jog-axis,unsuitable,Unsigned choices would require separate direction and commit controls. The axis_jog_steps buttons check the travel limit independently in each direction.
+segmented_control,1,printer/print-preflight,alternative,No draft quality is transmitted with job_start. Use the actual mutually exclusive Exact choices on Preferences.
+segmented_control,2,printer/heater-presets,unsuitable,Heater targets are individual requests with permission checks. Selecting a quality profile cannot set them. Highlighting a preset before a controller report would imply acceptance.
+search_input,1,printer/jobs,adapted,Enable Find when job.list is supported. Preserve the 120-character prefix and require Find in folder to request the list. Test 210 verifies the exact prefix.
+search_input,2,cnc/job-review,unsuitable,Review checks a selected path. Typing a prefix cannot identify the target being started. Choose file leads to the searchable picker.
+autocomplete,1,printer/jobs,unsuitable,The pictured part file is absent from the controller report. Ten static suggestions cannot represent changing folders or the 128-character path field.
+autocomplete,2,cnc/job-review,unsuitable,Free text can disagree with the confirmed file. The proposed part name appears even with no selected file. Reopen the directory through Choose file.
+combobox,1,printer/jobs,unsuitable,A ten-item static popup has no continuation for a partial controller directory. The existing list accepts folder changes and Find queries its current prefix.
+combobox,2,cnc/job-review,unsuitable,Selecting suggestion text would copy a name without the required controller selection and connection identity. The review must read the selected path.
+listbox,1,printer/tools,unsuitable,A fixed list of named cutters and a preset selection conflict with the unavailable tool report. The live tool collection is configured by the host and selecting a tool can move the machine.
+listbox,2,cnc/tool-detail,alternative,The proposal marks a drill as chosen even though the report is missing. Keep the requested index and reported tool distinct. Use the fixed list for serial rates in Controller setup.
+temperature_graph,1,printer/temperature,unsuitable,The 61 °C curve disagrees with the hotend link at 24 °C. MachineSnapshot supplies the latest measurement and target without an ordered sample buffer.
+temperature_graph,2,printer/heaters,unsuitable,The heater list follows mapped device identities. No per-device measured or target history survives remapping. The pictured curve lacks even a mapped heater.
+sparkline,1,printer/temperature,unsuitable,The unlabeled rise cannot identify the bed or hotend. The state contract needs a numeric history and a fixed range for one sensor.
+sparkline,2,printer/heaters,unsuitable,One shared line above a changing list would imply continuity when slots change. There is no history keyed by heater ID.
+line_chart,1,printer/heaters,unsuitable,The two named series assume one bed and one hotend. The actual picker can have zero or several mapped devices and provides current readings only.
+line_chart,2,printer/temperature,unsuitable,The proposed 90 second trace needs repeated timestamped samples. The current snapshot supports measured and target pairs without a time series.
+timeline_chart,1,printer/job,unsuitable,The two lanes imply prior state transitions and tool changes while the job is unknown. The host supplies no four-number spans.
+timeline_chart,2,printer/live-job-time,unsuitable,Elapsed time and a remaining estimate do not give transition timestamps for the state and tool lanes. Neither reading is available in this view.
+bar_chart,1,printer/job,unsuitable,The pictured axis bars imply five comparable loads. Job state does not carry motor loads or a series of per-axis totals.
+bar_chart,2,printer/live-job-time,unsuitable,The readings mix seconds and processed units. Five axis values on the same numeric scale do not describe the progress of a file.
+pie_chart,1,printer/job,unsuitable,Printing and travel durations are absent. A partition into four phases would invent a breakdown when the job has not even been identified.
+pie_chart,2,printer/live-job-time,unsuitable,"Elapsed and estimated remaining times do not give the durations of heating, travel and idle. An estimate is not a recorded phase."
+donut_chart,1,printer/job,unsuitable,The legend assigns 260 grams across four colors. The job snapshot has no spool identities or material mass.
+donut_chart,2,printer/live-job-time,unsuitable,Processed and total measure the same job cumulatively. Summing them as ring segments double counts the processed amount.
+gauge,1,printer/heaters,unsuitable,The proposal shows a hotend at zero without a mapped heater. One dial cannot stand for a variable set of individually named heaters.
+gauge,2,printer/temperature,unsuitable,The proposed dial shows zero beside a 24 °C measurement. A fixed scale needs an established maximum for the selected heater. The reported target is not that maximum.
+temperature_view,1,printer/temperature,adapted,A second bed readout reports 60 while its link says 0. Put the measured and reported numbers in separate views on the preset and setpoint destinations.
+temperature_view,2,printer/heaters,adapted,"A fixed Bed tile cannot follow the repeated device IDs. Keep navigation on each row, flag stale and wrong-unit data locally, and use temperature views inside the editor."
+stat,1,printer/temperature,unsuitable,The red rise of two degrees needs an earlier observation. A temperature display on the setpoint editor has a measured value and separately reported target.
+stat,2,printer/heaters,unsuitable,The single Hotend number above an empty list has no mapped ID. An absent device needs the configuration message.
+range_slider,1,printer/temperature,unsuitable,The proposed 40 to 80 degree interval has two endpoints. The output command takes exactly one setpoint.
+range_slider,2,printer/heaters,unsuitable,No mapped heater is selected. Adding a window above the list would imply one range applies to every device.
+toggle_button,1,cnc/peripherals,unsuitable,The Coolant button assumes a specific switch is installed. This page opens setup and device controls without selecting an output.
+toggle_button,2,cnc/switches,unsuitable,"A tinted coolant toggle implies a known binary state. Mapped rows now distinguish stale, unknown and fresh state with a separate Off command."
+avatar,1,printer/connection,unsuitable,The blank disc and green dot duplicate the connected label without naming the controller.
+avatar,2,printer/discovery,unsuitable,This is one configuration report. A dot cannot convey whether the configuration read succeeded.
+avatar_group,1,printer/connection,unsuitable,The overlapping initials and five hidden entries imply multiple connections. This view controls one controller session.
+avatar_group,2,printer/discovery,unsuitable,The machine profile declares capabilities of a single machine. Initials hide which capabilities were actually detected.
+rating_display,1,printer/jobs,unsuitable,The four-star average and count of 128 appear even when file commands are unavailable. Listing entries expose no review data.
+rating_display,2,printer/job-review,unsuitable,"No file is selected, yet the same stars appear above Choose file. The job snapshot has no score or review count."
+clock,1,printer/home,unsuitable,The proposed local date and hour have no clock source. Elapsed panel time would reset on application startup.
+clock,2,printer/status,unsuitable,The status page needs controller freshness. A wall clock above Waiting for status advances even if no valid status ever arrives.
+key_value,1,printer/diagnostics,adapted,The proposed X row lacks a reference frame. Applied label and value pairs to actual diagnostics including the host card and probe.
+key_value,2,printer/axis-info,unsuitable,A second X position duplicates the existing axis tile and drops the reference state.
+meter,1,printer/live-power,unsuitable,The proposed 80 percent battery has no source. The supply exposes voltage and current without capacity or limits.
+meter,2,printer/diagnostics,unsuitable,An 80 percent battery above Idle suggests a reserve the host does not report.
+network_status,1,printer/connection,unsuitable,A machine link with a host IP confuses the transport with the network interface. A serial controller need not have an IP address.
+network_status,2,printer/live-network,adapted,Show the host connection and address separately with an explicit unknown state. The Controller connection link remains available.
+wifi_status,1,printer/connection,unsuitable,Wireless reception belongs to the host. A wired or serial controller can still be connected while wireless is down.
+wifi_status,2,printer/live-network,adapted,Only show bars for a connected named network with a fresh dBm sample. Keep the raw reading and preserve the missing or stale message.
+breadcrumbs,1,printer/jobs,unsuitable,The proposed SD / Projects / Benchy path is unrelated to the unavailable listing. The trail has six slots and the controller reports the current folder rather than a bounded path stack.
+breadcrumbs,2,cnc/job-review,unsuitable,Review can open before selection or from a running job. An ancestor button here bypasses the file browser context and draft.
+tree_view,1,printer/jobs,unsuitable,Only one folder is requested at a time. Twenty fixed nodes across three levels cannot represent unlisted descendants.
+tree_view,2,cnc/job-review,unsuitable,"The proposed hierarchy appears despite no selection. Reviewing one job requires its identity and readiness, not unrelated descendants."
+data_table,1,printer/jobs,unsuitable,Four sample jobs replace the browser. The sortable rows have twelve keys and cannot preserve keyed selection and play across the full directory.
+data_table,2,printer/job-center,unsuitable,"No job history with durations and results is available. The hub opens files, active job and recovery."
+context_menu,1,printer/jobs,unsuitable,The trigger floats over a list without identifying any selected item. Selection and Play depend on separate live per-file permissions.
+context_menu,2,cnc/job-review,unsuitable,The trigger has no file context before selection. Start needs its visible readiness and confirmation path.
+menu,1,printer/jobs,unsuitable,"One menu select event cannot stand in for the independent folder, file selection and play actions in each row."
+menu,2,cnc/job-review,unsuitable,Before selection Choose file must be visible. After selection the operator needs the reviewed identity and guarded start together.
+fab,1,printer/extensions,unsuitable,The plus sign is clipped by Home on the More controls hub. There is no single create action.
+fab,2,printer/jobs,unsuitable,The plus sign intersects the footer. The controller browser has no create-file action.
+sd_status,1,printer/jobs,unsuitable,The mockup claims Ready and 37 percent used while file commands are unavailable. The observed SD slot belongs to the host.
+sd_status,2,printer/job-center,unsuitable,Job workflow can use controller storage independently of the host slot. Presence cannot establish remaining capacity or readiness.
+progress_steps,1,printer/job-review,unsuitable,The picture marks Heat and Home complete before a file is selected. No such completion record exists.
+progress_steps,2,printer/print-preflight,unsuitable,"Filament, temperature and files are independent destinations. A visit does not establish completion or order."
+console_log,1,printer/console,unsuitable,The displayed acknowledgments and measurements have no transcript binding. The manual command is sent only after review.
+console_log,2,cnc/diagnostics,unsuitable,Fixed Position and Temps shortcuts would imply a command channel on a diagnostics page whose queries depend on controller capabilities.
+keyboard,1,printer/console,unsuitable,"The proposed keypad only rebuilds 16 characters, while the console allows 127 and needs full command punctuation."
+keyboard,2,printer/connection,unsuitable,The connection overview has no field to receive the keypad text and the keypad displaces Refresh.
+kbd,1,printer/console,unsuitable,A Back keycap above console access suggests an input the host may lack. The navigation control already has its own action.
+kbd,2,cnc/diagnostics,unsuitable,The single key illustration displaces the actual diagnostic readings without describing an available shortcut.
+code,1,printer/console,adapted,Show the committed line above Send only when console access and controller identity allow it. The preview wraps a message clipped by the round editor. No example command is prefilled.
+code,2,cnc/diagnostics,unsuitable,A movement command has no relation to the diagnostic readouts or the Refresh query.
+checkbox,1,printer/job-review,unsuitable,The Start request takes the reviewed file. No bed preheat flag is consumed. The tick beside Choose file would promise a heater operation.
+checkbox,2,printer/print-preflight,unsuitable,Temperatures opens a separate target editor. A persistent tick above Filament would imply the target is already set.
+wizard,1,printer/job-review,unsuitable,"The heat step occupies half the file review and adds a second Back. Start requires the selected file and controller checks, independent of advancing Next."
+wizard,2,printer/print-preflight,unsuitable,"Filament, Temperatures and Files are independent entries. Requiring heat before file selection adds a step to browsing."
+stepper,1,printer/job-review,unsuitable,The check on Heat would claim completion on a review with no file selected. Changing the selected step cannot establish readiness.
+stepper,2,printer/print-preflight,unsuitable,"The proposed Heat, Home, Probe and Print sequence omits Filament and has no current phase on this menu."
+timeline,1,printer/job,unsuitable,The proposal shows a completed heat and home cycle while Job is waiting for status. There is no event log in the job snapshot.
+timeline,2,printer/live-job-time,unsuitable,"Elapsed and estimated remaining durations cannot reconstruct the proposed timestamps, layer transitions or cooling history."
+progress_circular,1,printer/job,alternative,On printer/job the three-column tile left 30.48 px for Complete at 360 px round and 4.67 px for the reading on the portrait bar. Keep the linear indicator.
+progress_circular,2,printer/run-printer,adapted,"On printer/run-printer at 320 and 360 px, show a ring beside the exact reported percentage only for valid readings. See round-progress.jsonl."
+slide_to_confirm,1,cnc/spindle,unsuitable,The slide precedes spindle selection and speed. Its confirmation lacks the target and speed of the guarded preset actions.
+slide_to_confirm,2,cnc/run-cnc,unsuitable,The monitor can be waiting for job status with no selected spindle. A start gesture there bypasses setup and needs touch.
+hold_button,1,laser/laser-setup,unsuitable,Test fire would energize a laser on contact above enclosure status. No paired test and release operation is provided on this setup menu.
+hold_button,2,laser/laser-focus,unsuitable,The focus route exposes guarded Z movement. Press and release cannot supply a supported laser pulse or guarantee shutoff.
+icon_button,1,printer/stop,unsuitable,The unlabeled red square looks active alongside Software stop unavailable. Keep the explicit software scope and guarded action.
+icon_button,2,printer/cancel-confirm,unsuitable,The square duplicates the footer Stop symbol on a decision between Keep job and Cancel job now. Those actions have distinct consequences.
+accordion,1,printer/settings,alternative,On the portrait bar all 13 actions fit directly. At 360 px round the expanded first group hides All tasks and Detect machine. On the 256 × 144 panel its first link is cut off. See disclosure-trials.jsonl.
+accordion,2,cnc/machine-settings,unsuitable,"Detected hardware, Tool selection and Work system each have one direct destination. Opening a group to reach one action adds a press. At 800 × 480 all three already fit with full captions."
+fieldset,1,printer/settings,unsuitable,Travel limits are absent here. Health and Connection are separate destinations with no shared draft.
+fieldset,2,cnc/machine-settings,unsuitable,The tool and coordinate selectors navigate independently. Neither edits the proposed travel limits.
+heading,1,printer/settings,unsuitable,Panel settings repeats the page title and pushes Input capabilities below the fold.
+heading,2,printer/prepare,unsuitable,Prepare the job repeats Prepare machine and pushes Filament down. The Preparation entry already identifies the route.
+label,1,printer/settings,unsuitable,"A panel-only warning above Health also covers Connection, which affects controller access."
+label,2,printer/prepare,unsuitable,Check the active tool is unrelated to the first Preparation link. No tool change is requested on arrival.
+panel,1,printer/settings,unsuitable,The material region claims most of the viewport ahead of Health. Settings has no material selector.
+panel,2,cnc/machine-settings,unsuitable,"PLA, PETG and ABS fill the space needed by tool selection and work system in the mill interface."
+scroll_area,1,printer/settings,adapted,One continuous window holds the real settings links. Button focus reveals Diagnostics at 700 × 400. The permanent sidebar stays outside the window on Universal Large. See settings-rail.
+scroll_area,2,cnc/console,alternative,The shared console already scrolls vertically in all seven layouts. A second vertical window for a single command would give the same drag two targets. The code block wraps the committed line beside Send in the existing window. See review-command and simulation test 249 for the 127-character request and context change.
+section,1,printer/settings,alternative,Fixed headings keep the interface selector permanently discoverable. A section adds conditional visibility. A single scroll_area holds both groups. See settings-columns.
+section,2,cnc/machine-settings,unsuitable,The coordinate group would have a single Work system action and the tool group a single Tool selection action. The existing Tools and coordinates title already identifies both.
+stack,1,printer/prepare,unsuitable,A PLA and nozzle summary assumes material and nozzle configuration unavailable from the Prepare menu.
+stack,2,cnc/prepare,unsuitable,The aluminium and roughing chips assert stock and operation before a file is chosen.
+bottom_sheet,1,printer/tune,alternative,The Feed sheet covers Stop on both panels. At 360 px round the outer 50 and 125 percent choices touch the rim. Keep the existing Feed presets route. See disclosure-trials.jsonl.
+bottom_sheet,2,printer/heater-presets,alternative,The sheet cuts off both outer choices on the second row for the mapped hotend and bed at 360 px. At 800 × 480 it obscures Numeric setpoint and Stop. Keep direct access to both. See disclosure-trials.jsonl.
+card,1,printer/heaters,adapted,Each mapped button now shares a card with its reported target on taller panels. A nested key_value exhausted the expansion limit. A bound text row fit. See heater-cards.jsonl.
+card,2,printer/home,unsuitable,The fixed bed card displaces Job and Move and shows readings even on an idle unmapped profile.
+dropdown_button,1,printer/homing,unsuitable,Home is ambiguous beside the footer Home. The menu hides per-axis reference status and availability.
+dropdown_button,2,cnc/prepare,unsuitable,Reference already opens the guarded axis choices. Home above Preparation creates a second route without status.
+multiselect,1,printer/homing,unsuitable,Selecting X and Y assumes a supported multi-axis request. The reference rows bind one axis per action.
+multiselect,2,cnc/prepare,unsuitable,A preselected axis set precedes the Reference link and has no consumer on Prepare.
+numeric_keypad,1,printer/override-adjust,alternative,"At 800 × 480 only the first two digit rows were fully visible between the step controls. At 360 × 360 the 34 px OK key had zero visible height. Keep the exact field, steps and Apply. See entry-trials.jsonl."
+numeric_keypad,2,cnc/absolute-move,alternative,Two signed decimal pads reduced the 360 px map from 208.53 to 24 px and hid both OK keys. Their min and max are fixed properties. Target validity still requires the live travel limits and matching origin. See entry-trials.jsonl.
+radio,1,printer/preferences,unsuitable,The inches control lacks a unit conversion path for the millimetre jog preset.
+radio,2,printer/settings,unsuitable,The single inches radio above Health has no alternative and no settings consumer.
+radio_group,1,printer/preferences,alternative,"Tried horizontal and vertical radios for the four actual jog distances. At 360 round, the horizontal labels lose digits and the vertical list pushes Test feedback tone offscreen. The segmented bar keeps all digits and the tone action visible. At 800 × 480 all four radios fit but their captions are smaller than in the bar."
+radio_group,2,printer/settings,unsuitable,"No speed profile is selected by Health, Connection or Display and sound."
+slider,1,printer/tune,alternative,Tune opens the precision editor. A simulated 85% feed remained distinct from the initial 100% draft. Only the editor offers a 0 to 200% track and exact entry. Its change event writes the session draft.
+slider,2,printer/override-overview,alternative,The overview showed 85% reported and five explicit requests between 50% and 125%. With no observation it identified unavailability. Dragging belongs in Precision adjustment where Apply is separate from changing the draft.
+popover,1,printer/probe,unsuitable,No mesh age or Probe now operation backs the callout above Probe signal unavailable.
+popover,2,printer/leveling,unsuitable,A nine-day warning has no timestamp and obscures the Z reference context.
+sheet,1,printer/stop,unsuitable,The proposed request remains prominent over Software stop unavailable. The route itself already reviews software stop eligibility.
+sheet,2,printer/cancel-confirm,unsuitable,The popup offers Cancel job over No active job. It also shrinks Keep job and hides the reviewed context.
+snackbar,1,printer/leveling,unsuitable,Undo covers the bottom controls and there is no saved probe sample to undo.
+snackbar,2,printer/probe,unsuitable,Refresh observes the signal. It does not save a point or supply an undo request.
+speed_dial,1,printer/home,unsuitable,Expanded playback shortcuts overlap Back and omit the job identity shown on Job.
+speed_dial,2,cnc/home,unsuitable,The floating controls cover navigation and would offer playback beside Jog without a reviewed job.
+splitter,1,printer/jobs,unsuitable,The grip divides no preview and obscures the space needed by the file list when loaded.
+splitter,2,cnc/diagnostics,unsuitable,The grip precedes a single list of diagnostic links. There is no second pane to resize.
+tabs,1,printer/job,alternative,On a running print the temperature tab removes progress and places Cancel below the 360 px viewport. The Print monitor already shows temperatures and progress together. See tab-trials.jsonl.
+tabs,2,printer/status,alternative,"The temperature tab hides X, Y, Z, A and job progress at both 360 and 800 px. Retain the position overview and the Details route. See tab-trials.jsonl."
+toast,1,printer/leveling,unsuitable,Mesh saved floats over Probe observation with no mesh write result.
+toast,2,printer/probe,unsuitable,The point saved pill obscures Inspect work systems. A signal reading cannot confirm a save.
+tooltip,1,printer/probe,unsuitable,The nine-point grid hint has no matching operation on the signal monitor.
+tooltip,2,printer/leveling,unsuitable,The hint appears above Reference and implies a mesh cycle that the reference action does not perform.

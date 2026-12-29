@@ -1,0 +1,22 @@
+--- a/examples/interface-sets/universal-small/babystep.yaml
++++ b/examples/interface-sets/universal-small/babystep.yaml
+@@ -1320,7 +1320,7 @@
+                   at(split(machine.machine_state ?? "", ":"), 0) == "Idle")))))
+                   ? ((at(machine.capabilities, "babystep.during_job") ?? false)
+                   ? "Not available in this state" : "Available only when Idle")
+-                  : "Ready"
++                  : (at(machine.capabilities, "babystep.during_job") ?? false) ? "Ready · also during jobs" : "Ready · Idle only"
+               id: "n7"
+               text_align: "center"
+             -
+--- a/examples/shared-screens/machine-v1/common/babystep.yaml
++++ b/examples/shared-screens/machine-v1/common/babystep.yaml
+@@ -1766,7 +1766,7 @@
+                   at(split(machine.machine_state ?? "", ":"), 0) == "Idle")))))
+                   ? ((at(machine.capabilities, "babystep.during_job") ?? false)
+                   ? "Not available in this state" : "Available only when Idle")
+-                  : "Ready"
++                  : (at(machine.capabilities, "babystep.during_job") ?? false) ? "Ready · also during jobs" : "Ready · Idle only"
+               id: "n7"
+               text_align: "center"
+             -

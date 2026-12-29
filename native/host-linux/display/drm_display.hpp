@@ -14,7 +14,13 @@ void rgb565_to_xrgb8888(const std::uint16_t* src, std::uint32_t* dst, std::size_
 /// Copies a rectangle of a packed RGB565 frame (stride in pixels) into a mapped XRGB8888 buffer (stride in bytes).
 void blit_rect(const std::uint16_t* frame, std::size_t frame_stride, std::uint8_t* scanout, std::size_t scanout_stride_bytes,
                std::uint32_t x, std::uint32_t y, std::uint32_t w, std::uint32_t h);
+void blit_half_turn(const std::uint16_t* frame, std::uint32_t width, std::uint32_t height,
+                    std::uint8_t* scanout, std::size_t stride_bytes, std::uint32_t x, std::uint32_t y,
+                    std::uint32_t w, std::uint32_t h);
+
 class DrmDisplay {
+    bool half_turn_ = false;
+    void notify(std::uint32_t x, std::uint32_t y, std::uint32_t w, std::uint32_t h);
     int fd_ = -1; std::uint32_t crtc_ = 0, connector_ = 0, fb_ = 0, handle_ = 0, width_ = 0, height_ = 0, pitch_ = 0; std::size_t size_ = 0;
     std::uint8_t* map_ = nullptr; std::string error_;
 public:
@@ -24,6 +30,8 @@ public:
     bool open(const std::string& device);
     /// Paints a rectangle of an RGB565 frame whose width is width() (stride in pixels).
     void present(const std::uint16_t* frame, std::uint32_t x, std::uint32_t y, std::uint32_t w, std::uint32_t h);
+    void blank();
+    void half_turn(bool enabled) { half_turn_ = enabled; }
     void close();
     std::uint32_t width() const { return width_; } std::uint32_t height() const { return height_; }
     const std::string& error() const { return error_; }

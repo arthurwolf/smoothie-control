@@ -29,6 +29,355 @@ children:
 
 This is a node fragment. Put it in a screen's `root` or in the `children` of a container or another library component. Library props are written directly on the node next to `kind`.
 
+## Screenshots
+
+7 pictures of the real web renderer, each with the YAML it was made from. They show the `scroll_area` component with different settings, themes, panel shapes and neighbours.
+
+{% endraw %}
+<div class="shot-list">
+<section class="shot" id="shot-vertical_fade">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/scroll_area/vertical_fade.png' | relative_url }}" alt="A long list with the trailing fade: The list is longer than the window, so it scrolls with touch or the encoder, and the soft fade at the bottom edge hints that more rows follow." loading="lazy" width="508" height="348"><figcaption>light theme, 420 x 260 panel</figcaption></figure>
+<div class="shot-code"><h3>A long list with the trailing fade</h3><p>The list is longer than the window, so it scrolls with touch or the encoder, and the soft fade at the bottom edge hints that more rows follow.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 10}
+content:
+  - id: macro_list
+    kind: scroll_area
+    axis: vertical
+    gap: small
+    padding: 8
+    fade: true
+    a11y: {label: Macro list}
+    children:
+      - id: ml_1
+        kind: label
+        text: "1. Home all axes"
+        role: body
+        layout: {shrink: 0}
+      - id: ml_2
+        kind: label
+        text: "2. Probe the bed"
+        role: body
+        layout: {shrink: 0}
+      - id: ml_3
+        kind: label
+        text: "3. Level the gantry"
+        role: body
+        layout: {shrink: 0}
+      - id: ml_4
+        kind: label
+        text: "4. Heat the nozzle"
+        role: body
+        layout: {shrink: 0}
+      - id: ml_5
+        kind: label
+        text: "5. Heat the bed"
+        role: body
+        layout: {shrink: 0}
+      - id: ml_6
+        kind: label
+        text: "6. Purge the extruder"
+        role: body
+        layout: {shrink: 0}
+      - id: ml_7
+        kind: label
+        text: "7. Park the head"
+        role: body
+        layout: {shrink: 0}
+      - id: ml_8
+        kind: label
+        text: "8. Turn the lights on"
+        role: body
+        layout: {shrink: 0}
+      - id: ml_9
+        kind: label
+        text: "9. Turn the motors off"
+        role: body
+        layout: {shrink: 0}
+      - id: ml_10
+        kind: label
+        text: "10. Cool everything down"
+        role: body
+        layout: {shrink: 0}
+      - id: ml_11
+        kind: label
+        text: "11. Report the job time"
+        role: body
+        layout: {shrink: 0}
+      - id: ml_12
+        kind: label
+        text: "12. Save the session log"
+        role: body
+        layout: {shrink: 0}</code></pre></div>
+</section>
+<section class="shot" id="shot-horizontal_chips">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/scroll_area/horizontal_chips.png' | relative_url }}" alt="A short horizontal strip without a fade: Content sizing takes only the room the chips need, and the strip scrolls sideways when more materials are added than the row can show." loading="lazy" width="508" height="228"><figcaption>cyberpunk-dark theme, 420 x 140 panel</figcaption></figure>
+<div class="shot-code"><h3>A short horizontal strip without a fade</h3><p>Content sizing takes only the room the chips need, and the strip scrolls sideways when more materials are added than the row can show.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 10, justify: center}
+content:
+  - id: material_strip
+    kind: scroll_area
+    axis: horizontal
+    gap: small
+    padding: 4
+    fade: false
+    sizing: content
+    a11y: {label: Materials}
+    children:
+      - {id: ms_pla, kind: chip, text: PLA}
+      - {id: ms_petg, kind: chip, text: PETG}
+      - {id: ms_abs, kind: chip, text: ABS}
+      - {id: ms_tpu, kind: chip, text: TPU}
+      - {id: ms_asa, kind: chip, text: ASA}
+      - {id: ms_nylon, kind: chip, text: Nylon}
+      - {id: ms_pc, kind: chip, text: PC}</code></pre></div>
+</section>
+<section class="shot" id="shot-round_list">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/scroll_area/round_list.png' | relative_url }}" alt="A scroll list inside a round panel: Padding keeps the first and last rows away from the rim of the circle, and the fade stays on so the bottom edge reads as more content." loading="lazy" width="388" height="388"><figcaption>blueprint-dark theme, 300 x 300 round panel</figcaption></figure>
+<div class="shot-code"><h3>A scroll list inside a round panel</h3><p>Padding keeps the first and last rows away from the rim of the circle, and the fade stays on so the bottom edge reads as more content.</p><pre><code class="language-yaml">container:
+  direction: column
+  align: center
+  justify: center
+  padding: 0
+  gap: 0
+content:
+  - id: round_scroll
+    kind: scroll_area
+    axis: vertical
+    gap: small
+    padding: 16
+    fade: true
+    a11y: {label: Round list}
+    layout: {width: 240, height: 240}
+    children:
+      - id: rr_1
+        kind: label
+        text: Axis X
+        role: body
+        layout: {shrink: 0}
+      - id: rr_2
+        kind: label
+        text: Axis Y
+        role: body
+        layout: {shrink: 0}
+      - id: rr_3
+        kind: label
+        text: Axis Z
+        role: body
+        layout: {shrink: 0}
+      - id: rr_4
+        kind: label
+        text: Extruder
+        role: body
+        layout: {shrink: 0}
+      - id: rr_5
+        kind: label
+        text: Bed
+        role: body
+        layout: {shrink: 0}
+      - id: rr_6
+        kind: label
+        text: Fan
+        role: body
+        layout: {shrink: 0}
+      - id: rr_7
+        kind: label
+        text: Light
+        role: body
+        layout: {shrink: 0}</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_settings_panel">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/scroll_area/portrait_settings_panel.png' | relative_url }}" alt="Settings list inside a panel on a portrait screen: The scroll area fills the room under the heading, so the settings below the fold stay reachable on a tall portrait controller." loading="lazy" width="408" height="608"><figcaption>material-dark theme, 320 x 520 panel</figcaption></figure>
+<div class="shot-code"><h3>Settings list inside a panel on a portrait screen</h3><p>The scroll area fills the room under the heading, so the settings below the fold stay reachable on a tall portrait controller.</p><pre><code class="language-yaml">container: {direction: column, padding: 10, gap: 10}
+content:
+  - kind: panel
+    id: settings_panel
+    layout: {direction: column, gap: 8, padding: 10}
+    children:
+      - id: settings_heading
+        kind: label
+        text: Machine settings
+        role: label
+        layout: {shrink: 0}
+      - id: settings_scroll
+        kind: scroll_area
+        axis: vertical
+        gap: small
+        padding: 4
+        fade: true
+        a11y: {label: Machine settings list}
+        children:
+          - id: set_speed
+            kind: key_value
+            label: Max speed
+            value: "300 mm/s"
+            mono: true
+            a11y: {label: Max speed}
+          - id: set_accel
+            kind: key_value
+            label: Acceleration
+            value: "3000 mm/s2"
+            mono: true
+            a11y: {label: Acceleration}
+          - id: set_jerk
+            kind: key_value
+            label: Jerk
+            value: "8 mm/s"
+            mono: true
+            a11y: {label: Jerk}
+          - id: set_steps
+            kind: key_value
+            label: Steps X
+            value: "80"
+            mono: true
+            a11y: {label: Steps X}
+          - id: set_steps_y
+            kind: key_value
+            label: Steps Y
+            value: "80"
+            mono: true
+            a11y: {label: Steps Y}
+          - id: set_steps_z
+            kind: key_value
+            label: Steps Z
+            value: "400"
+            mono: true
+            a11y: {label: Steps Z}
+          - id: set_hotend
+            kind: key_value
+            label: Hotend limit
+            value: "280 C"
+            mono: true
+            a11y: {label: Hotend limit}
+          - id: set_bed
+            kind: key_value
+            label: Bed limit
+            value: "110 C"
+            mono: true
+            a11y: {label: Bed limit}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_vertical_no_fade">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/scroll_area/small_vertical_no_fade.png' | relative_url }}" alt="A compact vertical window with no fade and no gap: With gap none and fade off, the rows touch and the window shows a hard bottom edge, so the operator sees the list only as a clipped window on a small screen." loading="lazy" width="288" height="208"><figcaption>material-dark theme, 200 x 120 panel</figcaption></figure>
+<div class="shot-code"><h3>A compact vertical window with no fade and no gap</h3><p>With gap none and fade off, the rows touch and the window shows a hard bottom edge, so the operator sees the list only as a clipped window on a small screen.</p><pre><code class="language-yaml">container: {direction: column, padding: 6, gap: 6}
+content:
+  - id: small_scroll
+    kind: scroll_area
+    axis: vertical
+    gap: none
+    padding: 0
+    fade: false
+    a11y: {label: Small status list}
+    children:
+      - id: sv_1
+        kind: label
+        text: Nozzle 210 C
+        role: body
+        layout: {shrink: 0}
+      - id: sv_2
+        kind: label
+        text: Bed 60 C
+        role: body
+        layout: {shrink: 0}
+      - id: sv_3
+        kind: label
+        text: Fan 100 %
+        role: body
+        layout: {shrink: 0}
+      - id: sv_4
+        kind: label
+        text: Speed 100 %
+        role: body
+        layout: {shrink: 0}
+      - id: sv_5
+        kind: label
+        text: Flow 98 %
+        role: body
+        layout: {shrink: 0}</code></pre></div>
+</section>
+<section class="shot" id="shot-horizontal_large_gap_fade">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/scroll_area/horizontal_large_gap_fade.png' | relative_url }}" alt="A horizontal strip with a wide gap and the trailing fade: The horizontal axis fills the row, the wide gap separates the cards, and the fade at the right edge tells the operator that more cards lie off screen." loading="lazy" width="508" height="238"><figcaption>light theme, 420 x 150 panel</figcaption></figure>
+<div class="shot-code"><h3>A horizontal strip with a wide gap and the trailing fade</h3><p>The horizontal axis fills the row, the wide gap separates the cards, and the fade at the right edge tells the operator that more cards lie off screen.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 10, justify: center}
+content:
+  - id: card_strip
+    kind: scroll_area
+    axis: horizontal
+    gap: large
+    padding: 4
+    fade: true
+    a11y: {label: Recent jobs}
+    children:
+      - {id: cs_1, kind: chip, text: Bracket v2}
+      - {id: cs_2, kind: chip, text: Lid print}
+      - {id: cs_3, kind: chip, text: Test cube}
+      - {id: cs_4, kind: chip, text: Calibration}
+      - {id: cs_5, kind: chip, text: Gear set}
+      - {id: cs_6, kind: chip, text: Spool holder}</code></pre></div>
+</section>
+<section class="shot" id="shot-panel_with_neighbours">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/scroll_area/panel_with_neighbours.png' | relative_url }}" alt="A content-sized list between a heading and a key value in a panel: The heading and the summary stay fixed, while the content-sized list takes only the room its rows need and scrolls once the panel runs out of height." loading="lazy" width="448" height="388"><figcaption>cyberpunk-dark theme, 360 x 300 panel</figcaption></figure>
+<div class="shot-code"><h3>A content-sized list between a heading and a key value in a panel</h3><p>The heading and the summary stay fixed, while the content-sized list takes only the room its rows need and scrolls once the panel runs out of height.</p><pre><code class="language-yaml">container: {direction: column, padding: 10, gap: 10}
+content:
+  - kind: panel
+    id: queue_panel
+    layout: {direction: column, gap: 8, padding: 10}
+    children:
+      - id: queue_heading
+        kind: heading
+        text: Job queue
+        level: h3
+        layout: {shrink: 0}
+      - id: queue_total
+        kind: key_value
+        label: Queued
+        value: "7 jobs"
+        mono: true
+        a11y: {label: Queued jobs}
+        layout: {shrink: 0}
+      - id: queue_scroll
+        kind: scroll_area
+        axis: vertical
+        sizing: content
+        gap: small
+        padding: 4
+        fade: true
+        a11y: {label: Queued job list}
+        children:
+          - id: qj_1
+            kind: label
+            text: "1. Bracket v2"
+            role: body
+            layout: {shrink: 0}
+          - id: qj_2
+            kind: label
+            text: "2. Lid print"
+            role: body
+            layout: {shrink: 0}
+          - id: qj_3
+            kind: label
+            text: "3. Test cube"
+            role: body
+            layout: {shrink: 0}
+          - id: qj_4
+            kind: label
+            text: "4. Calibration"
+            role: body
+            layout: {shrink: 0}
+          - id: qj_5
+            kind: label
+            text: "5. Gear set"
+            role: body
+            layout: {shrink: 0}
+          - id: qj_6
+            kind: label
+            text: "6. Spool holder"
+            role: body
+            layout: {shrink: 0}
+          - id: qj_7
+            kind: label
+            text: "7. Cable clip"
+            role: body
+            layout: {shrink: 0}</code></pre></div>
+</section>
+</div>
+{% raw %}
+
 ## Props
 
 | Prop | Type | Default | Bindable | Description |

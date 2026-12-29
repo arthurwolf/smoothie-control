@@ -1,5 +1,6 @@
 import type { BrowserApplication } from '@smoothie-control/browser-platform';
 import type { MachineIntent, MachineProfile, TransportConfig } from '@smoothie-control/contracts';
+import { bench_connection } from './bench_probe';
 import { start_snapshots } from './embed_snapshot';
 import { INTERFACE_SETS, interface_set_source } from './interface_sets';
 
@@ -76,7 +77,6 @@ function allowed_intents(config: EmbedConfig): MachineIntent['kind'][] {
 }
 /** Loads the requested interface set, connects to the endpoint and keeps reconnecting until the page closes. Returns the stop function. */
 export async function start_embed(application: BrowserApplication, config: EmbedConfig, connection_state: () => string | undefined): Promise<() => void> {
- if (config.snapshot) start_snapshots();
  const family = INTERFACE_SETS.find(item => item.id === config.interface_id);
  if (family) {
   const source = await interface_set_source(family.id);
@@ -85,8 +85,14 @@ export async function start_embed(application: BrowserApplication, config: Embed
    if (!selected.ok) console.warn(`smoothie-control embed: interface ${family.id} was not accepted: ${selected.error.message}`);
   } else console.warn(`smoothie-control embed: interface ${family.id} could not be read: ${source.error.message}`);
  }
- window.addEventListener('keydown', event => { if (event.key === 'Escape') window.parent.postMessage({ type: 'control.escape' }, window.location.origin); });
- if (config.endpoint === null) return () => undefined;
+ const stop_snapshots = config.snapshot ? start_snapshots() : undefined;
+ const on_key = (event: KeyboardEvent): void => { if (event.key === 'Escape') window.parent.postMessage({ type: 'control.escape' }, window.location.origin); };
+ window.addEventListener('keydown', on_key);
+ const stop_display = (): void => {
+  stop_snapshots?.();
+  window.removeEventListener('keydown', on_key);
+ };
+ if (config.endpoint === null) return stop_display;
  const transport: TransportConfig = config.transport === 'websocket' ? { kind: 'websocket', url: config.endpoint } : { kind: 'http', base_url: config.endpoint };
  const profile = embedded_profile(config, transport);
  // Tell the host page how the link to the board is doing, so it can show it beside the screen.
@@ -100,9 +106,11 @@ export async function start_embed(application: BrowserApplication, config: Embed
   const state = connection_state();
   if (attempting || state === 'connected' || state === 'connecting') return;
   attempting = true;
-  try { await application.request_connection({ profile, allowed_intents: allowed_intents(config) }); } finally { attempting = false; }
+  const selection = { profile, allowed_intents: allowed_intents(config) };
+  try { await application.request_connection(config.snapshot ? selection : bench_connection(selection, window.frameElement)); }
+  finally { attempting = false; }
  }
  void attempt();
  const timer = setInterval(() => { void attempt(); }, RETRY_MS);
- return () => { clearInterval(timer); clearInterval(report); };
+ return () => { clearInterval(timer); clearInterval(report); stop_display(); };
 }

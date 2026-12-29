@@ -59,6 +59,9 @@ private:
  * Sources: 'i' an edge the GPIO interrupt captured, 'p' a corrective edge the level poller injected because the
  * debounced level disagreed with what the interrupt reported, 'e' an edge as the UI consumed it (value = ms between
  * the edge and its consumption), 'a' an input action delivered to the UI (value = InputEvent kind number).
+ * Bar touch reports use pin -1. 't' records down/up, 'm' the distance from the preceding point in pixels,
+ * 'c' cancellation (value = consecutive read errors), 'r' report (level = accepted,
+ * value = gesture byte, count byte and two event bits). No coordinates are stored.
  *
  * Threading: writers are the scheduler task and the poller task; a slot is claimed with one atomic increment. A
  * reader can in theory observe one slot while it is being rewritten after the ring wrapped; this is diagnostics, so a

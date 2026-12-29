@@ -1,0 +1,3868 @@
+# --- screen notes ---
+# description: "Settings and information hub (machine health, connection, interface, network, display, input)."
+# paths:
+#   - "Printer dashboard > [Settings] Settings and information"
+#   - "Printer dashboard > [Hotend] Heater presets > [Available tools] More controls > [Settings] Settings and information"
+# --- end screen notes ---
+# Edit this YAML directly, including individual size variants.
+schema_version: "0.1"
+id: "printer-settings"
+title: "Settings and information"
+session_defaults:
+  jog_step: 0.1
+  job_path: ""
+root:
+  kind: "container"
+  children:
+    -
+      kind: "container"
+      children:
+        -
+          kind: "icon"
+          asset: "shared/icons/settings.png"
+          layout:
+            width: 24
+            height: 24
+            shrink: 0
+          style:
+            foreground: "accent"
+            background: "transparent"
+          a11y:
+            label: "Settings and information"
+          id: "n3"
+        -
+          kind: "text"
+          text: "Settings and information"
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 1
+            min_width: 116
+          style:
+            text_role: "compact_title"
+            foreground: "foreground"
+            background: "transparent"
+          max_lines: 3
+          overflow: "ellipsis"
+          id: "n4"
+          short_text: "Settings"
+      layout:
+        direction: "row"
+        align: "center"
+        justify: "center"
+        gap: 6
+        height: "auto"
+        shrink: 0
+        min_height: 34
+        padding:
+          top: 0
+          right: 8
+          bottom: 0
+          left: 8
+      style:
+        background: "transparent"
+      id: "n2"
+    -
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Health"
+              layout:
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                label: "Machine health"
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/diagnostics/health.yaml"
+                    mode: "push"
+              id: "n7"
+              text_align: "start"
+              asset: "shared/icons/heartbeat.png"
+            -
+              kind: "button"
+              text: "Connection"
+              layout:
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/common/connection.yaml"
+                    mode: "push"
+              id: "n8"
+              text_align: "start"
+              asset: "shared/icons/plug-connected.png"
+          layout:
+            direction: "row"
+            gap: 6
+            shrink: 0
+            basis: 46
+            min_height: 46
+            max_height: 96
+            grow: 1
+          id: "n6"
+          style:
+            background: "transparent"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Interface"
+              layout:
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                label: "Choose interface"
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/device-v1/responsive/interfaces.yaml"
+                    mode: "push"
+              id: "n10"
+              text_align: "start"
+              asset: "shared/icons/layout-grid.png"
+            -
+              kind: "button"
+              text: "Wi-Fi"
+              layout:
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                label: "Wi-Fi setup"
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/device-v1/responsive/wifi.yaml"
+                    mode: "push"
+              id: "n11"
+              text_align: "start"
+              asset: "shared/icons/wifi.png"
+          layout:
+            direction: "row"
+            gap: 6
+            shrink: 0
+            basis: 46
+            min_height: 46
+            max_height: 96
+            grow: 1
+          id: "n9"
+          style:
+            background: "transparent"
+        -
+          kind: "button"
+          text: "Display and sound"
+          layout:
+            shrink: 0
+            basis: 46
+            min_height: 46
+            max_height: 96
+            grow: 1
+          style:
+            text_role: "button"
+            background: "surface"
+            foreground: "foreground"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "navigate"
+                target: "shared/device-v1/responsive/display-settings.yaml"
+                mode: "push"
+          id: "n12"
+          text_align: "start"
+          asset: "shared/icons/brightness.png"
+        -
+          kind: "button"
+          text: "Input capabilities"
+          layout:
+            shrink: 0
+            basis: 46
+            min_height: 46
+            max_height: 96
+            grow: 1
+          style:
+            text_role: "button"
+            background: "surface"
+            foreground: "foreground"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "navigate"
+                target: "shared/device-v1/responsive/input-capabilities.yaml"
+                mode: "push"
+          id: "n13"
+          text_align: "start"
+          asset: "shared/icons/chevron-right.png"
+        -
+          kind: "button"
+          text: "Ethernet"
+          layout:
+            shrink: 0
+            basis: 46
+            min_height: 46
+            max_height: 96
+            grow: 1
+          style:
+            text_role: "button"
+            background: "surface"
+            foreground: "foreground"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "navigate"
+                target: "shared/device-v1/responsive/ethernet.yaml"
+                mode: "push"
+          id: "ethernet-settings"
+          visible_when: "capabilities.target_pi ?? false"
+          text_align: "start"
+          asset: "shared/icons/network.png"
+        -
+          kind: "button"
+          text: "Raspberry Pi Login"
+          layout:
+            shrink: 0
+            basis: 46
+            min_height: 46
+            max_height: 96
+            grow: 1
+          style:
+            text_role: "button"
+            background: "surface"
+            foreground: "foreground"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "navigate"
+                target: "shared/device-v1/responsive/raspberry-login.yaml"
+                mode: "push"
+          id: "raspberry-login-settings"
+          visible_when: "capabilities.target_pi ?? false"
+          text_align: "start"
+          asset: "shared/icons/key.png"
+        -
+          kind: "button"
+          text: "Special presses"
+          layout:
+            shrink: 0
+            basis: 46
+            min_height: 46
+            max_height: 96
+            grow: 1
+          style:
+            text_role: "button"
+            background: "surface"
+            foreground: "foreground"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "navigate"
+                target: "shared/gestures-v1/settings.yaml"
+                mode: "push"
+          id: "n14"
+          text_align: "start"
+          asset: "shared/icons/settings.png"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "All tasks"
+              layout:
+                height: 48
+                shrink: 0
+              style:
+                text_role: "button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/common/workspace-guide.yaml"
+                    mode: "push"
+              id: "n16"
+              text_align: "start"
+              asset: "shared/icons/list-check.png"
+          layout:
+            gap: 6
+            padding: 0
+            shrink: 0
+          style:
+            background: "surface"
+            radius: 12
+          id: "n15"
+        -
+          kind: "button"
+          text: "Detect machine"
+          layout:
+            shrink: 0
+            basis: 46
+            min_height: 46
+            max_height: 96
+            grow: 1
+          style:
+            text_role: "button"
+            background: "surface"
+            foreground: "foreground"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "navigate"
+                target: "shared/machine-v1/connection/discovery.yaml"
+                mode: "push"
+          id: "n18"
+          text_align: "start"
+          asset: "shared/icons/search.png"
+        -
+          kind: "button"
+          text: "Interface preferences"
+          layout:
+            shrink: 0
+            basis: 46
+            min_height: 46
+            max_height: 96
+            grow: 1
+          style:
+            text_role: "button"
+            background: "surface"
+            foreground: "foreground"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "navigate"
+                target: "shared/machine-v1/preferences.yaml"
+                mode: "push"
+          id: "n19"
+          text_align: "start"
+          asset: "shared/icons/adjustments-alt.png"
+        -
+          kind: "button"
+          text: "Tools and coordinates"
+          layout:
+            shrink: 0
+            basis: 46
+            min_height: 46
+            max_height: 96
+            grow: 1
+          style:
+            text_role: "button"
+            background: "surface"
+            foreground: "foreground"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "navigate"
+                target: "shared/machine-v1/machine-settings.yaml"
+                mode: "push"
+          id: "n20"
+          text_align: "start"
+          asset: "shared/icons/settings-2.png"
+        -
+          kind: "button"
+          text: "Manual console"
+          layout:
+            shrink: 0
+            basis: 46
+            min_height: 46
+            max_height: 96
+            grow: 1
+          style:
+            text_role: "button"
+            background: "surface"
+            foreground: "foreground"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "navigate"
+                target: "shared/machine-v1/connection/console.yaml"
+                mode: "push"
+          id: "n21"
+          text_align: "start"
+          asset: "shared/icons/terminal-2.png"
+        -
+          kind: "button"
+          text: "Diagnostics"
+          layout:
+            shrink: 0
+            basis: 46
+            min_height: 46
+            max_height: 96
+            grow: 1
+          style:
+            text_role: "button"
+            background: "surface"
+            foreground: "foreground"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "navigate"
+                target: "shared/machine-v1/diagnostics/overview.yaml"
+                mode: "push"
+          id: "n22"
+          text_align: "start"
+          asset: "shared/icons/stethoscope.png"
+      layout:
+        gap: 6
+        grow: 1
+        basis: 0
+        overflow: "scroll"
+      style:
+        background: "transparent"
+      id: "n5"
+    -
+      kind: "container"
+      children:
+        -
+          kind: "button"
+          text: "Back"
+          layout:
+            height: 40
+            shrink: 0
+            grow: 1
+            basis: 0
+          style:
+            text_role: "button"
+            background: "raised"
+            foreground: "foreground"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "back"
+          id: "n25"
+          asset: "shared/icons/arrow-left.png"
+        -
+          kind: "button"
+          text: "Stop"
+          layout:
+            height: 40
+            shrink: 0
+            grow: 1
+            basis: 0
+          style:
+            text_role: "button"
+            background: "danger_surface"
+            foreground: "error"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "navigate"
+                target: "shared/machine-v1/common/stop.yaml"
+                mode: "push"
+          id: "n26"
+          asset: "shared/icons/player-stop.png"
+      layout:
+        direction: "row"
+        gap: 6
+        shrink: 0
+        height: 40
+      style:
+        background: "transparent"
+      id: "n24"
+  layout:
+    width:
+      percent: 100
+    height:
+      percent: 100
+    gap: 3
+    padding: 8
+  style:
+    background: "background"
+  id: "n1"
+variants:
+  -
+    shape: "rect"
+    min_width: 700
+    min_height: 400
+    priority: 9
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/settings.png"
+              layout:
+                width: 34
+                height: 34
+                shrink: 0
+              style:
+                foreground: "accent"
+                background: "transparent"
+              a11y:
+                label: "Settings and information"
+              id: "n3"
+            -
+              kind: "text"
+              text: "Settings and information"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 1
+                min_width: 162
+              style:
+                text_role: "medium_compact_title"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 3
+              overflow: "ellipsis"
+              id: "n4"
+              short_text: "Settings"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 8
+            height: "auto"
+            shrink: 0
+            min_height: 48
+            padding:
+              top: 0
+              right: 8
+              bottom: 0
+              left: 8
+          style:
+            background: "transparent"
+          id: "n2"
+        -
+          kind: "scroll_area"
+          children:
+            -
+              kind: "container"
+              id: "settings_groups"
+              children:
+                -
+                  kind: "container"
+                  id: "panel_links"
+                  a11y:
+                    role: "group"
+                    label: "Panel and connection"
+                  layout:
+                    direction: "column"
+                    align: "stretch"
+                    gap: 4
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  children:
+                    -
+                      kind: "text"
+                      id: "panel_links.title"
+                      text: "Panel and connection"
+                      style:
+                        text_role: "section"
+                        foreground: "foreground"
+                    -
+                      kind: "container"
+                      children:
+                        -
+                          kind: "button"
+                          text: "Health"
+                          layout:
+                            shrink: 0
+                            grow: 1
+                            basis: 0
+                            height: 48
+                          style:
+                            text_role: "button"
+                            background: "surface_variant"
+                            foreground: "foreground"
+                            radius: 11
+                          a11y:
+                            label: "Machine health"
+                          events:
+                            activate:
+                              -
+                                kind: "navigate"
+                                target: "shared/machine-v1/diagnostics/health.yaml"
+                                mode: "push"
+                          id: "n7"
+                          text_align: "start"
+                          asset: "shared/icons/heartbeat.png"
+                        -
+                          kind: "button"
+                          text: "Connection"
+                          layout:
+                            shrink: 0
+                            grow: 1
+                            basis: 0
+                            height: 48
+                          style:
+                            text_role: "button"
+                            background: "surface_variant"
+                            foreground: "foreground"
+                            radius: 11
+                          events:
+                            activate:
+                              -
+                                kind: "navigate"
+                                target: "shared/machine-v1/common/connection.yaml"
+                                mode: "push"
+                          id: "n8"
+                          text_align: "start"
+                          asset: "shared/icons/plug-connected.png"
+                      layout:
+                        direction: "row"
+                        gap: 5
+                        height: 48
+                        shrink: 0
+                      id: "n6"
+                      style:
+                        background: "transparent"
+                    -
+                      kind: "container"
+                      children:
+                        -
+                          kind: "button"
+                          text: "Interface"
+                          layout:
+                            shrink: 0
+                            grow: 1
+                            basis: 0
+                            height: 48
+                          style:
+                            text_role: "button"
+                            background: "surface_variant"
+                            foreground: "foreground"
+                            radius: 11
+                          a11y:
+                            label: "Choose interface"
+                          events:
+                            activate:
+                              -
+                                kind: "navigate"
+                                target: "shared/device-v1/responsive/interfaces.yaml"
+                                mode: "push"
+                          id: "n10"
+                          text_align: "start"
+                          asset: "shared/icons/layout-grid.png"
+                        -
+                          kind: "button"
+                          text: "Wi-Fi"
+                          layout:
+                            shrink: 0
+                            grow: 1
+                            basis: 0
+                            height: 48
+                          style:
+                            text_role: "button"
+                            background: "surface_variant"
+                            foreground: "foreground"
+                            radius: 11
+                          a11y:
+                            label: "Wi-Fi setup"
+                          events:
+                            activate:
+                              -
+                                kind: "navigate"
+                                target: "shared/device-v1/responsive/wifi.yaml"
+                                mode: "push"
+                          id: "n11"
+                          text_align: "start"
+                          asset: "shared/icons/wifi.png"
+                      layout:
+                        direction: "row"
+                        gap: 5
+                        height: 48
+                        shrink: 0
+                      id: "n9"
+                      style:
+                        background: "transparent"
+                    -
+                      kind: "button"
+                      text: "Display and sound"
+                      layout:
+                        height: 48
+                        shrink: 0
+                      style:
+                        text_role: "button"
+                        background: "surface_variant"
+                        foreground: "foreground"
+                        radius: 11
+                      events:
+                        activate:
+                          -
+                            kind: "navigate"
+                            target: "shared/device-v1/responsive/display-settings.yaml"
+                            mode: "push"
+                      id: "n12"
+                      text_align: "start"
+                      asset: "shared/icons/brightness.png"
+                    -
+                      kind: "button"
+                      text: "Input capabilities"
+                      layout:
+                        height: 48
+                        shrink: 0
+                      style:
+                        text_role: "button"
+                        background: "surface_variant"
+                        foreground: "foreground"
+                        radius: 11
+                      events:
+                        activate:
+                          -
+                            kind: "navigate"
+                            target: "shared/device-v1/responsive/input-capabilities.yaml"
+                            mode: "push"
+                      id: "n13"
+                      text_align: "start"
+                      asset: "shared/icons/chevron-right.png"
+                    -
+                      kind: "button"
+                      text: "Ethernet"
+                      layout:
+                        height: 48
+                        shrink: 0
+                      style:
+                        text_role: "button"
+                        background: "surface_variant"
+                        foreground: "foreground"
+                        radius: 11
+                      events:
+                        activate:
+                          -
+                            kind: "navigate"
+                            target: "shared/device-v1/responsive/ethernet.yaml"
+                            mode: "push"
+                      id: "ethernet-settings"
+                      visible_when: "capabilities.target_pi ?? false"
+                      text_align: "start"
+                      asset: "shared/icons/network.png"
+                    -
+                      kind: "button"
+                      text: "Raspberry Pi Login"
+                      layout:
+                        height: 48
+                        shrink: 0
+                      style:
+                        text_role: "button"
+                        background: "surface_variant"
+                        foreground: "foreground"
+                        radius: 11
+                      events:
+                        activate:
+                          -
+                            kind: "navigate"
+                            target: "shared/device-v1/responsive/raspberry-login.yaml"
+                            mode: "push"
+                      id: "raspberry-login-settings"
+                      visible_when: "capabilities.target_pi ?? false"
+                      text_align: "start"
+                      asset: "shared/icons/key.png"
+                    -
+                      kind: "button"
+                      text: "Special presses"
+                      layout:
+                        height: 48
+                        shrink: 0
+                      style:
+                        text_role: "button"
+                        background: "surface_variant"
+                        foreground: "foreground"
+                        radius: 11
+                      events:
+                        activate:
+                          -
+                            kind: "navigate"
+                            target: "shared/gestures-v1/settings.yaml"
+                            mode: "push"
+                      id: "n14"
+                      text_align: "start"
+                      asset: "shared/icons/settings.png"
+                -
+                  kind: "container"
+                  id: "machine_links"
+                  a11y:
+                    role: "group"
+                    label: "Machine and tools"
+                  layout:
+                    direction: "column"
+                    align: "stretch"
+                    gap: 4
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  children:
+                    -
+                      kind: "text"
+                      id: "machine_links.title"
+                      text: "Machine and tools"
+                      style:
+                        text_role: "section"
+                        foreground: "foreground"
+                    -
+                      kind: "container"
+                      children:
+                        -
+                          kind: "button"
+                          text: "All tasks"
+                          layout:
+                            height: 48
+                            shrink: 0
+                          style:
+                            text_role: "button"
+                            background: "surface_variant"
+                            foreground: "foreground"
+                            radius: 11
+                          events:
+                            activate:
+                              -
+                                kind: "navigate"
+                                target: "shared/machine-v1/common/workspace-guide.yaml"
+                                mode: "push"
+                          id: "n16"
+                          text_align: "start"
+                          asset: "shared/icons/list-check.png"
+                      layout:
+                        gap: 8
+                        padding: 0
+                        shrink: 0
+                      style:
+                        background: "surface"
+                        radius: 17
+                      id: "n15"
+                    -
+                      kind: "button"
+                      text: "Detect machine"
+                      layout:
+                        height: 48
+                        shrink: 0
+                      style:
+                        text_role: "button"
+                        background: "surface_variant"
+                        foreground: "foreground"
+                        radius: 11
+                      events:
+                        activate:
+                          -
+                            kind: "navigate"
+                            target: "shared/machine-v1/connection/discovery.yaml"
+                            mode: "push"
+                      id: "n18"
+                      text_align: "start"
+                      asset: "shared/icons/search.png"
+                    -
+                      kind: "button"
+                      text: "Interface preferences"
+                      layout:
+                        height: 48
+                        shrink: 0
+                      style:
+                        text_role: "button"
+                        background: "surface_variant"
+                        foreground: "foreground"
+                        radius: 11
+                      events:
+                        activate:
+                          -
+                            kind: "navigate"
+                            target: "shared/machine-v1/preferences.yaml"
+                            mode: "push"
+                      id: "n19"
+                      text_align: "start"
+                      asset: "shared/icons/adjustments-alt.png"
+                    -
+                      kind: "button"
+                      text: "Tools and coordinates"
+                      layout:
+                        height: 48
+                        shrink: 0
+                      style:
+                        text_role: "button"
+                        background: "surface_variant"
+                        foreground: "foreground"
+                        radius: 11
+                      events:
+                        activate:
+                          -
+                            kind: "navigate"
+                            target: "shared/machine-v1/machine-settings.yaml"
+                            mode: "push"
+                      id: "n20"
+                      text_align: "start"
+                      asset: "shared/icons/settings-2.png"
+                    -
+                      kind: "button"
+                      text: "Manual console"
+                      layout:
+                        height: 48
+                        shrink: 0
+                      style:
+                        text_role: "button"
+                        background: "surface_variant"
+                        foreground: "foreground"
+                        radius: 11
+                      events:
+                        activate:
+                          -
+                            kind: "navigate"
+                            target: "shared/machine-v1/connection/console.yaml"
+                            mode: "push"
+                      id: "n21"
+                      text_align: "start"
+                      asset: "shared/icons/terminal-2.png"
+                    -
+                      kind: "button"
+                      text: "Diagnostics"
+                      layout:
+                        height: 48
+                        shrink: 0
+                      style:
+                        text_role: "button"
+                        background: "surface_variant"
+                        foreground: "foreground"
+                        radius: 11
+                      events:
+                        activate:
+                          -
+                            kind: "navigate"
+                            target: "shared/machine-v1/diagnostics/overview.yaml"
+                            mode: "push"
+                      id: "n22"
+                      text_align: "start"
+                      asset: "shared/icons/stethoscope.png"
+              layout:
+                direction: "row"
+                gap: 10
+                shrink: 0
+          layout:
+            gap: 8
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n5"
+          fade: false
+          a11y:
+            label: "Settings and information"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 56
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "medium_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 11
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n25"
+              asset: "shared/icons/arrow-left.png"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 56
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "medium_button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 11
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/common/stop.yaml"
+                    mode: "push"
+              id: "n26"
+              asset: "shared/icons/player-stop.png"
+          layout:
+            direction: "row"
+            gap: 8
+            shrink: 0
+            height: 56
+          style:
+            background: "transparent"
+          id: "n24"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 4
+        padding: 11
+      style:
+        background: "background"
+      id: "n1"
+  -
+    max_width: 319
+    priority: 10
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/settings.png"
+              layout:
+                width: 20
+                height: 20
+                shrink: 0
+              style:
+                foreground: "accent"
+                background: "transparent"
+              a11y:
+                label: "Settings and information"
+              id: "n3"
+            -
+              kind: "text"
+              text: "Settings"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 1
+                min_width: 0
+              style:
+                text_role: "tiny_title"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 2
+              overflow: "ellipsis"
+              id: "n4"
+              a11y:
+                label: "Settings and information"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 6
+            height: "auto"
+            shrink: 0
+            min_height: 20
+            padding:
+              top: 0
+              right: 8
+              bottom: 0
+              left: 8
+          style:
+            background: "transparent"
+          id: "n2"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "button"
+                  text: "Health"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    label: "Machine health"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/diagnostics/health.yaml"
+                        mode: "push"
+                  id: "n7"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/heartbeat.png"
+                  extensions:
+                    smoothie:font-size: 11
+                    smoothie:icon-size: 14
+                -
+                  kind: "button"
+                  text: "Connection"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/common/connection.yaml"
+                        mode: "push"
+                  id: "n8"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/plug-connected.png"
+                  extensions:
+                    smoothie:font-size: 11
+                    smoothie:icon-size: 14
+              layout:
+                direction: "column"
+                gap: 4
+                shrink: 0
+                basis: 76
+                min_height: 76
+                max_height: 96
+                grow: 1
+              id: "n6"
+              style:
+                background: "transparent"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "button"
+                  text: "Interface"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    label: "Choose interface"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/device-v1/responsive/interfaces.yaml"
+                        mode: "push"
+                  id: "n10"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/layout-grid.png"
+                  extensions:
+                    smoothie:font-size: 11
+                    smoothie:icon-size: 14
+                -
+                  kind: "button"
+                  text: "Wi-Fi"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    label: "Wi-Fi setup"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/device-v1/responsive/wifi.yaml"
+                        mode: "push"
+                  id: "n11"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/wifi.png"
+                  extensions:
+                    smoothie:font-size: 11
+                    smoothie:icon-size: 14
+              layout:
+                direction: "column"
+                gap: 4
+                shrink: 0
+                basis: 76
+                min_height: 76
+                max_height: 96
+                grow: 1
+              id: "n9"
+              style:
+                background: "transparent"
+            -
+              kind: "button"
+              text: "Display and sound"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 60
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/device-v1/responsive/display-settings.yaml"
+                    mode: "push"
+              id: "n12"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/brightness.png"
+            -
+              kind: "button"
+              text: "Input capabilities"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 60
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/device-v1/responsive/input-capabilities.yaml"
+                    mode: "push"
+              id: "n13"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/chevron-right.png"
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
+            -
+              kind: "button"
+              text: "Ethernet"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 60
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/device-v1/responsive/ethernet.yaml"
+                    mode: "push"
+              id: "ethernet-settings"
+              visible_when: "capabilities.target_pi ?? false"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/network.png"
+            -
+              kind: "button"
+              text: "Raspberry Pi Login"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 60
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/device-v1/responsive/raspberry-login.yaml"
+                    mode: "push"
+              id: "raspberry-login-settings"
+              visible_when: "capabilities.target_pi ?? false"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/key.png"
+            -
+              kind: "button"
+              text: "Special presses"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 60
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/gestures-v1/settings.yaml"
+                    mode: "push"
+              id: "n14"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/settings.png"
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "button"
+                  text: "All tasks"
+                  layout:
+                    height: 28
+                    shrink: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/common/workspace-guide.yaml"
+                        mode: "push"
+                  id: "n16"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/list-check.png"
+              layout:
+                gap: 6
+                padding: 0
+                shrink: 0
+              style:
+                background: "surface"
+                radius: 12
+              id: "n15"
+            -
+              kind: "button"
+              text: "Detect machine"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 60
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/connection/discovery.yaml"
+                    mode: "push"
+              id: "n18"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/search.png"
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
+            -
+              kind: "button"
+              text: "Interface preferences"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 60
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/preferences.yaml"
+                    mode: "push"
+              id: "n19"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/adjustments-alt.png"
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
+            -
+              kind: "button"
+              text: "Tools and coordinates"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 60
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/machine-settings.yaml"
+                    mode: "push"
+              id: "n20"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/settings-2.png"
+            -
+              kind: "button"
+              text: "Manual console"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 60
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/connection/console.yaml"
+                    mode: "push"
+              id: "n21"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/terminal-2.png"
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
+            -
+              kind: "button"
+              text: "Diagnostics"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 60
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/diagnostics/overview.yaml"
+                    mode: "push"
+              id: "n22"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/stethoscope.png"
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
+          layout:
+            gap: 4
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n5"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n25"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/arrow-left.png"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/common/stop.yaml"
+                    mode: "push"
+              id: "n26"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/player-stop.png"
+          layout:
+            direction: "row"
+            gap: 6
+            shrink: 0
+            height: 28
+          style:
+            background: "transparent"
+          id: "n24"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 3
+        padding: 3
+      style:
+        background: "background"
+      id: "n1"
+  -
+    max_height: 159
+    priority: 20
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/settings.png"
+              layout:
+                width: 12
+                height: 12
+                shrink: 0
+              style:
+                foreground: "accent"
+                background: "transparent"
+              id: "n2-title-icon"
+            -
+              kind: "text"
+              text: "Settings and information"
+              wrap: "word"
+              layout:
+                height: 12
+                shrink: 1
+                min_width: 0
+              style:
+                text_role: "tiny_button"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 1
+              overflow: "ellipsis"
+              id: "n3"
+              short_text: "Settings"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 6
+            height: 12
+            shrink: 0
+            padding:
+              top: 0
+              right: 3
+              bottom: 0
+              left: 3
+          style:
+            background: "transparent"
+          id: "n2"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "button"
+                  text: "Health"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    label: "Machine health"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/diagnostics/health.yaml"
+                        mode: "push"
+                  id: "n6"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/heartbeat.png"
+                -
+                  kind: "button"
+                  text: "Connection"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/common/connection.yaml"
+                        mode: "push"
+                  id: "n7"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/plug-connected.png"
+              layout:
+                direction: "row"
+                gap: 6
+                shrink: 0
+                basis: 18
+                min_height: 18
+                max_height: 30
+                grow: 1
+              id: "n5"
+              style:
+                background: "transparent"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "button"
+                  text: "Interface"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    label: "Choose interface"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/device-v1/responsive/interfaces.yaml"
+                        mode: "push"
+                  id: "n9"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/layout-grid.png"
+                -
+                  kind: "button"
+                  text: "Wi-Fi"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    label: "Wi-Fi setup"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/device-v1/responsive/wifi.yaml"
+                        mode: "push"
+                  id: "n10"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/wifi.png"
+              layout:
+                direction: "row"
+                gap: 6
+                shrink: 0
+                basis: 18
+                min_height: 18
+                max_height: 30
+                grow: 1
+              id: "n8"
+              style:
+                background: "transparent"
+            -
+              kind: "button"
+              text: "Display and sound"
+              layout:
+                shrink: 0
+                basis: 18
+                min_height: 18
+                max_height: 30
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/device-v1/responsive/display-settings.yaml"
+                    mode: "push"
+              id: "n11"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/brightness.png"
+            -
+              kind: "button"
+              text: "Input capabilities"
+              layout:
+                shrink: 0
+                basis: 18
+                min_height: 18
+                max_height: 30
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/device-v1/responsive/input-capabilities.yaml"
+                    mode: "push"
+              id: "n12"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/chevron-right.png"
+            -
+              kind: "button"
+              text: "Ethernet"
+              layout:
+                shrink: 0
+                basis: 18
+                min_height: 18
+                max_height: 30
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/device-v1/responsive/ethernet.yaml"
+                    mode: "push"
+              id: "ethernet-settings"
+              visible_when: "capabilities.target_pi ?? false"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/network.png"
+            -
+              kind: "button"
+              text: "Raspberry Pi Login"
+              layout:
+                shrink: 0
+                basis: 18
+                min_height: 18
+                max_height: 30
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/device-v1/responsive/raspberry-login.yaml"
+                    mode: "push"
+              id: "raspberry-login-settings"
+              visible_when: "capabilities.target_pi ?? false"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/key.png"
+            -
+              kind: "button"
+              text: "Special presses"
+              layout:
+                shrink: 0
+                basis: 18
+                min_height: 18
+                max_height: 30
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/gestures-v1/settings.yaml"
+                    mode: "push"
+              id: "n13"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/settings.png"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "button"
+                  text: "All tasks"
+                  layout:
+                    height: 18
+                    shrink: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/common/workspace-guide.yaml"
+                        mode: "push"
+                  id: "n15"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/list-check.png"
+              layout:
+                gap: 6
+                padding: 0
+                shrink: 0
+              style:
+                background: "surface"
+                radius: 12
+              id: "n14"
+            -
+              kind: "button"
+              text: "Detect machine"
+              layout:
+                shrink: 0
+                basis: 18
+                min_height: 18
+                max_height: 30
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/connection/discovery.yaml"
+                    mode: "push"
+              id: "n17"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/search.png"
+            -
+              kind: "button"
+              text: "Interface preferences"
+              layout:
+                shrink: 0
+                basis: 18
+                min_height: 18
+                max_height: 30
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/preferences.yaml"
+                    mode: "push"
+              id: "n18"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/adjustments-alt.png"
+            -
+              kind: "button"
+              text: "Tools and coordinates"
+              layout:
+                shrink: 0
+                basis: 18
+                min_height: 18
+                max_height: 30
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/machine-settings.yaml"
+                    mode: "push"
+              id: "n19"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/settings-2.png"
+            -
+              kind: "button"
+              text: "Manual console"
+              layout:
+                shrink: 0
+                basis: 18
+                min_height: 18
+                max_height: 30
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/connection/console.yaml"
+                    mode: "push"
+              id: "n20"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/terminal-2.png"
+            -
+              kind: "button"
+              text: "Diagnostics"
+              layout:
+                shrink: 0
+                basis: 18
+                min_height: 18
+                max_height: 30
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/diagnostics/overview.yaml"
+                    mode: "push"
+              id: "n21"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/stethoscope.png"
+          layout:
+            gap: 4
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n4"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 18
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n24"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 18
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/common/stop.yaml"
+                    mode: "push"
+              id: "n25"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+          layout:
+            direction: "row"
+            gap: 6
+            shrink: 0
+            height: 18
+          style:
+            background: "transparent"
+          id: "n23"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 1
+        padding: 1
+      style:
+        background: "background"
+      id: "n1"
+  -
+    min_height: 160
+    max_height: 240
+    priority: 25
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/settings.png"
+              layout:
+                width: 20
+                height: 20
+                shrink: 0
+              style:
+                foreground: "accent"
+                background: "transparent"
+              a11y:
+                label: "Settings and information"
+              id: "n3"
+            -
+              kind: "text"
+              text: "Settings"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 1
+                min_width: 0
+              style:
+                text_role: "tiny_title"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 2
+              overflow: "ellipsis"
+              id: "n4"
+              a11y:
+                label: "Settings and information"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 6
+            height: "auto"
+            shrink: 0
+            min_height: 20
+            padding:
+              top: 0
+              right: 8
+              bottom: 0
+              left: 8
+          style:
+            background: "transparent"
+          id: "n2"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "button"
+                  text: "Health"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    label: "Machine health"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/diagnostics/health.yaml"
+                        mode: "push"
+                  id: "n7"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/heartbeat.png"
+                  extensions:
+                    smoothie:font-size: 11
+                    smoothie:icon-size: 14
+                -
+                  kind: "button"
+                  text: "Connection"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/common/connection.yaml"
+                        mode: "push"
+                  id: "n8"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/plug-connected.png"
+                  extensions:
+                    smoothie:font-size: 11
+                    smoothie:icon-size: 14
+              layout:
+                direction: "row"
+                gap: 6
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 52
+                grow: 1
+              id: "n6"
+              style:
+                background: "transparent"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "button"
+                  text: "Interface"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    label: "Choose interface"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/device-v1/responsive/interfaces.yaml"
+                        mode: "push"
+                  id: "n10"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/layout-grid.png"
+                  extensions:
+                    smoothie:font-size: 11
+                    smoothie:icon-size: 14
+                -
+                  kind: "button"
+                  text: "Wi-Fi"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    label: "Wi-Fi setup"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/device-v1/responsive/wifi.yaml"
+                        mode: "push"
+                  id: "n11"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/wifi.png"
+                  extensions:
+                    smoothie:font-size: 11
+                    smoothie:icon-size: 14
+              layout:
+                direction: "row"
+                gap: 6
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 52
+                grow: 1
+              id: "n9"
+              style:
+                background: "transparent"
+            -
+              kind: "button"
+              text: "Display and sound"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 52
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/device-v1/responsive/display-settings.yaml"
+                    mode: "push"
+              id: "n12"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/brightness.png"
+            -
+              kind: "button"
+              text: "Input capabilities"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 52
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/device-v1/responsive/input-capabilities.yaml"
+                    mode: "push"
+              id: "n13"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/chevron-right.png"
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
+            -
+              kind: "button"
+              text: "Ethernet"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 52
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/device-v1/responsive/ethernet.yaml"
+                    mode: "push"
+              id: "ethernet-settings"
+              visible_when: "capabilities.target_pi ?? false"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/network.png"
+            -
+              kind: "button"
+              text: "Raspberry Pi Login"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 52
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/device-v1/responsive/raspberry-login.yaml"
+                    mode: "push"
+              id: "raspberry-login-settings"
+              visible_when: "capabilities.target_pi ?? false"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/key.png"
+            -
+              kind: "button"
+              text: "Special presses"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 52
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/gestures-v1/settings.yaml"
+                    mode: "push"
+              id: "n14"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/settings.png"
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "button"
+                  text: "All tasks"
+                  layout:
+                    height: 28
+                    shrink: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/common/workspace-guide.yaml"
+                        mode: "push"
+                  id: "n16"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/list-check.png"
+              layout:
+                gap: 6
+                padding: 0
+                shrink: 0
+              style:
+                background: "surface"
+                radius: 12
+              id: "n15"
+            -
+              kind: "button"
+              text: "Detect machine"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 52
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/connection/discovery.yaml"
+                    mode: "push"
+              id: "n18"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/search.png"
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
+            -
+              kind: "button"
+              text: "Interface preferences"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 52
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/preferences.yaml"
+                    mode: "push"
+              id: "n19"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/adjustments-alt.png"
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
+            -
+              kind: "button"
+              text: "Tools and coordinates"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 52
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/machine-settings.yaml"
+                    mode: "push"
+              id: "n20"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/settings-2.png"
+            -
+              kind: "button"
+              text: "Manual console"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 52
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/connection/console.yaml"
+                    mode: "push"
+              id: "n21"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/terminal-2.png"
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
+            -
+              kind: "button"
+              text: "Diagnostics"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 52
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/diagnostics/overview.yaml"
+                    mode: "push"
+              id: "n22"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/stethoscope.png"
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
+          layout:
+            gap: 4
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n5"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n25"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/arrow-left.png"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/common/stop.yaml"
+                    mode: "push"
+              id: "n26"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/player-stop.png"
+          layout:
+            direction: "row"
+            gap: 6
+            shrink: 0
+            height: 28
+          style:
+            background: "transparent"
+          id: "n24"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 3
+        padding: 3
+      style:
+        background: "background"
+      id: "n1"
+  -
+    shape: "round"
+    min_height: 320
+    max_width: 479
+    max_height: 479
+    priority: 41
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/settings.png"
+              layout:
+                width: 12
+                height: 12
+                shrink: 0
+              style:
+                foreground: "accent"
+                background: "transparent"
+              id: "n2-title-icon"
+            -
+              kind: "text"
+              text: "Settings"
+              wrap: "none"
+              layout:
+                height: "auto"
+                shrink: 1
+                min_width: 0
+              style:
+                text_role: "tiny_title"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 1
+              overflow: "ellipsis"
+              id: "n4"
+              a11y:
+                label: "Settings and information"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 6
+            height: "auto"
+            shrink: 0
+            min_height: 20
+          style:
+            background: "transparent"
+          id: "n2"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "button"
+                  text: "Health"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    label: "Machine health"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/diagnostics/health.yaml"
+                        mode: "push"
+                  id: "n7"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/heartbeat.png"
+                -
+                  kind: "button"
+                  text: "Connection"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/common/connection.yaml"
+                        mode: "push"
+                  id: "n8"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/plug-connected.png"
+              layout:
+                direction: "row"
+                gap: 6
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 40
+                grow: 1
+              id: "n6"
+              style:
+                background: "transparent"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "button"
+                  text: "Interface"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    label: "Choose interface"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/device-v1/responsive/interfaces.yaml"
+                        mode: "push"
+                  id: "n10"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/layout-grid.png"
+                -
+                  kind: "button"
+                  text: "Wi-Fi"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    label: "Wi-Fi setup"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/device-v1/responsive/wifi.yaml"
+                        mode: "push"
+                  id: "n11"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/wifi.png"
+              layout:
+                direction: "row"
+                gap: 6
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 40
+                grow: 1
+              id: "n9"
+              style:
+                background: "transparent"
+            -
+              kind: "button"
+              text: "Display and sound"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 40
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/device-v1/responsive/display-settings.yaml"
+                    mode: "push"
+              id: "n12"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/brightness.png"
+            -
+              kind: "button"
+              text: "Input capabilities"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 40
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/device-v1/responsive/input-capabilities.yaml"
+                    mode: "push"
+              id: "n13"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/chevron-right.png"
+            -
+              kind: "button"
+              text: "Ethernet"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 40
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/device-v1/responsive/ethernet.yaml"
+                    mode: "push"
+              id: "ethernet-settings"
+              visible_when: "capabilities.target_pi ?? false"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/network.png"
+            -
+              kind: "button"
+              text: "Raspberry Pi Login"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 40
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/device-v1/responsive/raspberry-login.yaml"
+                    mode: "push"
+              id: "raspberry-login-settings"
+              visible_when: "capabilities.target_pi ?? false"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/key.png"
+            -
+              kind: "button"
+              text: "Special presses"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 40
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/gestures-v1/settings.yaml"
+                    mode: "push"
+              id: "n14"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/settings.png"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "button"
+                  text: "All tasks"
+                  layout:
+                    height: 32
+                    shrink: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/common/workspace-guide.yaml"
+                        mode: "push"
+                  id: "n16"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/list-check.png"
+              layout:
+                gap: 6
+                padding: 0
+                shrink: 0
+              style:
+                background: "surface"
+                radius: 12
+              id: "n15"
+            -
+              kind: "button"
+              text: "Detect machine"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 40
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/connection/discovery.yaml"
+                    mode: "push"
+              id: "n18"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/search.png"
+            -
+              kind: "button"
+              text: "Interface preferences"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 40
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/preferences.yaml"
+                    mode: "push"
+              id: "n19"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/adjustments-alt.png"
+            -
+              kind: "button"
+              text: "Tools and coordinates"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 40
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/machine-settings.yaml"
+                    mode: "push"
+              id: "n20"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/settings-2.png"
+            -
+              kind: "button"
+              text: "Manual console"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 40
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/connection/console.yaml"
+                    mode: "push"
+              id: "n21"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/terminal-2.png"
+            -
+              kind: "button"
+              text: "Diagnostics"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 40
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/diagnostics/overview.yaml"
+                    mode: "push"
+              id: "n22"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/stethoscope.png"
+          layout:
+            gap: 4
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n5"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 32
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n25"
+              wrap: "none"
+              max_lines: 1
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 32
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/common/stop.yaml"
+                    mode: "push"
+              id: "n26"
+              wrap: "none"
+              max_lines: 1
+          layout:
+            direction: "row"
+            gap: 6
+            shrink: 0
+            height: 32
+          style:
+            background: "transparent"
+          id: "n24"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 3
+        padding:
+          top: 6
+          right: 0
+          bottom: 18
+          left: 0
+      style:
+        background: "background"
+      id: "n1"
+  -
+    shape: "rect"
+    min_width: 640
+    max_width: 640
+    min_height: 172
+    max_height: 172
+    priority: 43
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/settings.png"
+              layout:
+                width: 18
+                height: 18
+                shrink: 0
+              style:
+                foreground: "accent"
+                background: "transparent"
+              a11y:
+                label: "Settings and information"
+              id: "n3"
+            -
+              kind: "text"
+              text: "Settings"
+              wrap: "none"
+              layout:
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 1
+              overflow: "ellipsis"
+              id: "n4"
+              text_rotation: -90
+          layout:
+            align: "center"
+            justify: "center"
+            gap: 6
+            padding: 6
+            shrink: 0
+          style:
+            background: "surface"
+            radius: 8
+          id: "n2"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "button"
+                  text: "Health"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    label: "Machine health"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/diagnostics/health.yaml"
+                        mode: "push"
+                  id: "n7"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/heartbeat.png"
+                -
+                  kind: "button"
+                  text: "Connection"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/common/connection.yaml"
+                        mode: "push"
+                  id: "n8"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/plug-connected.png"
+              layout:
+                direction: "row"
+                gap: 6
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 44
+                grow: 1
+              id: "n6"
+              style:
+                background: "transparent"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "button"
+                  text: "Interface"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    label: "Choose interface"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/device-v1/responsive/interfaces.yaml"
+                        mode: "push"
+                  id: "n10"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/layout-grid.png"
+                -
+                  kind: "button"
+                  text: "Wi-Fi"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    label: "Wi-Fi setup"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/device-v1/responsive/wifi.yaml"
+                        mode: "push"
+                  id: "n11"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/wifi.png"
+              layout:
+                direction: "row"
+                gap: 6
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 44
+                grow: 1
+              id: "n9"
+              style:
+                background: "transparent"
+            -
+              kind: "container"
+              id: "iris-r21-linked"
+              layout: {"direction": "row", "gap": 6, "shrink": 0, "basis": 28, "min_height": 28, "max_height": 44, "grow": 1}
+              style: {"background":"transparent"}
+              children:
+                -
+                  kind: "button"
+                  text: "Display and sound"
+                  layout: {"shrink": 0, "basis": 0, "min_height": 28, "max_height": 44, "grow": 1, "min_width": 0}
+                  style: {"text_role": "tiny_button", "background": "surface", "foreground": "foreground", "radius": 8}
+                  events: {"activate": [{"kind": "navigate", "target": "shared/device-v1/responsive/display-settings.yaml", "mode": "push"}]}
+                  id: "n12"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/brightness.png"
+                -
+                  kind: "button"
+                  text: "Input capabilities"
+                  layout: {"shrink": 0, "basis": 0, "min_height": 28, "max_height": 44, "grow": 1, "min_width": 0}
+                  style: {"text_role": "tiny_button", "background": "surface", "foreground": "foreground", "radius": 8}
+                  events: {"activate": [{"kind": "navigate", "target": "shared/device-v1/responsive/input-capabilities.yaml", "mode": "push"}]}
+                  id: "n13"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/chevron-right.png"
+            -
+              kind: "button"
+              text: "Ethernet"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 44
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/device-v1/responsive/ethernet.yaml"
+                    mode: "push"
+              id: "ethernet-settings"
+              visible_when: "capabilities.target_pi ?? false"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/network.png"
+            -
+              kind: "button"
+              text: "Raspberry Pi Login"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 44
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/device-v1/responsive/raspberry-login.yaml"
+                    mode: "push"
+              id: "raspberry-login-settings"
+              visible_when: "capabilities.target_pi ?? false"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/key.png"
+            -
+              kind: "button"
+              text: "Special presses"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 44
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/gestures-v1/settings.yaml"
+                    mode: "push"
+              id: "n14"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/settings.png"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "button"
+                  text: "All tasks"
+                  layout:
+                    height: 28
+                    shrink: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/common/workspace-guide.yaml"
+                        mode: "push"
+                  id: "n16"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/list-check.png"
+              layout:
+                gap: 6
+                padding: 0
+                shrink: 0
+              style:
+                background: "surface"
+                radius: 12
+              id: "n15"
+            -
+              kind: "button"
+              text: "Detect machine"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 44
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/connection/discovery.yaml"
+                    mode: "push"
+              id: "n18"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/search.png"
+            -
+              kind: "button"
+              text: "Interface preferences"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 44
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/preferences.yaml"
+                    mode: "push"
+              id: "n19"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/adjustments-alt.png"
+            -
+              kind: "button"
+              text: "Tools and coordinates"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 44
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/machine-settings.yaml"
+                    mode: "push"
+              id: "n20"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/settings-2.png"
+            -
+              kind: "button"
+              text: "Manual console"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 44
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/connection/console.yaml"
+                    mode: "push"
+              id: "n21"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/terminal-2.png"
+            -
+              kind: "button"
+              text: "Diagnostics"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 44
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/diagnostics/overview.yaml"
+                    mode: "push"
+              id: "n22"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/stethoscope.png"
+          layout:
+            gap: 4
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n5"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                basis: 0
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n25"
+              asset: "shared/icons/arrow-left.png"
+              icon_stack: true
+              wrap: "none"
+              max_lines: 1
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                basis: 0
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/common/stop.yaml"
+                    mode: "push"
+              id: "n26"
+              asset: "shared/icons/player-stop.png"
+              icon_stack: true
+              wrap: "none"
+              max_lines: 1
+          layout:
+            shrink: 0
+            gap: 6
+          style:
+            background: "transparent"
+          id: "n24"
+      layout:
+        direction: "row"
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 8
+        padding: 8
+      style:
+        background: "background"
+      id: "n1"
+extensions:
+  smoothie:button-fit: "page"
+  smoothie-control:short-display-rail:
+    home: "home.yaml"
+    icons: "shared/icons/"
+    machine_status: true

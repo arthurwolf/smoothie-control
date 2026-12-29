@@ -1,0 +1,29 @@
+--- a/web/scripts/qualify-browser.ts
++++ b/web/scripts/qualify-browser.ts
+@@ -72,6 +72,26 @@
+  await endpoint.fill('ws://second.invalid/');
+  await submit.click();
+  check((await feedback.innerText()).includes('/command'),'Missing WebSocket path validation');
++ // A32/A33: re-open the exact connection form at phone width and provoke
++ // only an invalid, non-routable draft. Keep controls in view after validation.
++ await page.setViewportSize({width:390,height:844});
++ await page.locator('.connection-status').click();
++ await page.waitForFunction(()=>{
++  const form=document.querySelector('#platform-setup [data-connection-setup]');
++  const r=form?.getBoundingClientRect();
++  return !!r&&r.top>=0&&r.top<innerHeight&&document.documentElement.scrollWidth<=innerWidth;
++ });
++ await endpoint.fill('ws://phone-layout.invalid/');
++ await submit.click();
++ check((await feedback.innerText()).includes('/command'),'Missing phone WebSocket draft validation');
++ check(await page.evaluate(()=>{
++  const panel=document.querySelector('#platform-setup')?.getBoundingClientRect();
++  const feedback=document.querySelector('#platform-setup [role=status]')?.getBoundingClientRect();
++  return !!panel&&!!feedback&&panel.top<innerHeight&&panel.bottom>0&&feedback.top>=0&&feedback.bottom<=innerHeight&&document.documentElement.scrollWidth<=innerWidth;
++ }), 'Phone setup or validation feedback moved outside the viewport');
++ await page.screenshot({path:'browser-phone-setup-validation.png'});
++ await endpoint.fill('ws://second.invalid/');
++ await page.setViewportSize({width:1440,height:1000});
+  if(serial_supported){
+   await transport.selectOption('serial');
+   await setup.locator('[data-field=baud_rate]').fill('115200');

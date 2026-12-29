@@ -858,7 +858,7 @@ void Renderer::paint_node(lv_layer_t *layer, const RenderNode &n, const NodePlan
             }
         }
         if (right_inset > 0 || n.interaction.error_reason) {
-            TextSpec spec;
+            auto spec = spec_of(n, Align::start);
             spec.shared = true;
             spec.options.wrap = shared::Wrap::none;
             spec.options.max_lines = 1;
@@ -866,7 +866,7 @@ void Renderer::paint_node(lv_layer_t *layer, const RenderNode &n, const NodePlan
             const auto value_plan = plan_text(text_layouts_, caption, value, spec, face, spacing, true);
             paint_text(layer, value_plan, value, ink, ink_opacity, face, spacing);
         } else {
-            label(layer, caption, value, ink, ink_opacity, face, spacing, true);
+            label(layer, caption, value, ink, ink_opacity, face, spacing, true, n.text_align == "center" ? LV_TEXT_ALIGN_CENTER : LV_TEXT_ALIGN_AUTO);
         }
         break;
     }
@@ -881,21 +881,32 @@ void Renderer::paint_node(lv_layer_t *layer, const RenderNode &n, const NodePlan
                 break;
             if (n.selected_key && *n.selected_key == item.key)
                 rectangle(layer, row, lv(pal.token_or("surface_variant", part_color)), opacity, 2, lv(accent_color), 1);
-            if (file_action) {
+            const bool file_row = n.id == "controller_files" || n.id == "local_programs_entries" ||
+                                  n.id == "mounted_programs_entries";
+            const bool mark = file_row && n.bounds.width >= 210 && item.text != "‹  Up";
+            const bool folder = n.id == "controller_files" && item.text.rfind("›  ", 0) == 0 &&
+                                item.text.back() == '/';
+            if (file_action || mark) {
                 // Draw the marks directly so SD fonts need no symbol glyphs.
-                const auto cx = (row.x1 + row.x2) / 2, cy = (row.y1 + row.y2) / 2;
+                const auto cx = mark ? row.x1 + 18 : (row.x1 + row.x2) / 2, cy = (row.y1 + row.y2) / 2;
                 auto stroke = [&](int x, int y, int end_x, int end_y) {
                     lv_draw_line_dsc_t line;
                     lv_draw_line_dsc_init(&line);
-                    line.color = fg;
+                    line.color = mark ? lv(accent_color) : fg;
                     line.opa = foreground_opacity;
-                    line.width = 3;
+                    line.width = mark ? 2 : 3;
                     line.round_start = line.round_end = true;
                     line.p1 = {lv_value_precise_t(cx+x), lv_value_precise_t(cy+y)};
                     line.p2 = {lv_value_precise_t(cx+end_x), lv_value_precise_t(cy+end_y)};
                     lv_draw_line(layer, &line);
                 };
-                if (item.text == "—") stroke(-6,0,6,0);
+                if (mark && folder) {
+                    stroke(-8,-5,-2,-5); stroke(-2,-5,0,-3); stroke(0,-3,8,-3);
+                    stroke(8,-3,8,6); stroke(8,6,-8,6); stroke(-8,6,-8,-5);
+                } else if (mark) {
+                    stroke(-6,-8,2,-8); stroke(2,-8,6,-4); stroke(6,-4,6,8);
+                    stroke(6,8,-6,8); stroke(-6,8,-6,-8); stroke(-3,0,3,0); stroke(-3,3,2,3);
+                } else if (item.text == "—") stroke(-6,0,6,0);
                 else if (item.text == "▶") {
                     stroke(-6,-9,-6,9);
                     stroke(-6,-9,9,0);
@@ -906,18 +917,19 @@ void Renderer::paint_node(lv_layer_t *layer, const RenderNode &n, const NodePlan
                     stroke(-9,0,-3,6);
                     stroke(-3,6,9,-7);
                 }
-                continue;
+                if (file_action) continue;
             }
-            if (n.id == "controller_files" || n.id == "local_programs_entries") {
-                row.x1 += 6;
+            if (file_row) {
+                const auto& label_text = mark && folder ? item.text.substr(sizeof("›  ") - 1) : item.text;
+                row.x1 += mark ? 36 : 6;
                 row.x2 -= 4;
                 TextSpec spec;
                 spec.shared = true;
                 spec.options.wrap = shared::Wrap::none;
                 spec.options.max_lines = 1;
                 spec.options.ellipsis = true;
-                const auto file_plan = plan_text(text_layouts_, row, item.text, spec, face, spacing, true);
-                paint_text(layer, file_plan, item.text, fg, foreground_opacity, face, spacing);
+                const auto file_plan = plan_text(text_layouts_, row, label_text, spec, face, spacing, true);
+                paint_text(layer, file_plan, label_text, fg, foreground_opacity, face, spacing);
                 continue;
             }
             label(layer, row, (n.selected_key && *n.selected_key == item.key ? "> " : "  ") + item.text, fg,
@@ -1057,8 +1069,7 @@ void Renderer::paint_node(lv_layer_t *layer, const RenderNode &n, const NodePlan
                 paint_canvas_text(layer, primitive, draw_plan, c, draw_opacity);
                 break;
             case DrawPrimitive::Kind::image: {
-                AssetReference ref{interface_id_, primitive.asset};
-                auto asset = primitive.width > 0 && primitive.height > 0 ? assets_.find(ref) : nullptr;
+                auto asset = primitive.width > 0 && primitive.height > 0 ? assets_.find(interface_id_, primitive.asset) : nullptr;
                 if (asset) {
                     lv_draw_image_dsc_t image;
                     lv_draw_image_dsc_init(&image);
@@ -1151,7 +1162,7 @@ void Renderer::plan_frame(const RenderFrame *previous) {
 namespace {
 // Measurement and paint planning share one role lookup and one face selection.
 const lv_font_t *token_face(const TextToken *token, double size) {
-    return sd_fonts::face(size > 0 ? size : token ? token->size : 14);
+    return sd_fonts::face(size > 0 ? size : token ? token->size : 14, token && token->mono);
 }
 int32_t token_spacing(const TextToken *token, const lv_font_t *face) {
     if (!token || !std::isfinite(token->line_height) || token->line_height == 1) return 0;
@@ -1239,7 +1250,9 @@ NodePlan Renderer::plan_node(const RenderNode &n, const std::string &theme_id) {
                 plan.icon_side = std::max<int32_t>(1, icon.x2 - icon.x1 + 1);
             }
         }
-        plan.caption = plan_text(text_layouts_, text_bounds, plan.text, spec, face, spacing, button);
+        const bool centered = button || n.kind == PrimitiveKind::value ||
+                              (n.kind == PrimitiveKind::text && n.text_align == "center" && n.text_max_lines == 1);
+        plan.caption = plan_text(text_layouts_, text_bounds, plan.text, spec, face, spacing, centered);
         plan.ink = text_ink(plan.caption, face, spacing);
         // The scaled icon is transformed around a pivot LVGL chooses; do not narrow what it may reach.
         extent = plan.asset.expired() ? dirty_bands::merged(extent, plan.ink) : clip;
@@ -1300,7 +1313,7 @@ const TextToken *Renderer::text_token(const std::string &role, const std::string
     return style == tokens->second.end() ? nullptr : &style->second;
 }
 const lv_font_t *Renderer::font(const std::string &role, const std::string &theme, double size_px) const {
-    return token_face(size_px > 0 ? nullptr : text_token(role, theme), size_px);
+    return token_face(text_token(role, theme), size_px);
 }
 int32_t Renderer::line_spacing(const std::string &role, const std::string &theme, double size_px) const {
     const auto *token = text_token(role, theme);

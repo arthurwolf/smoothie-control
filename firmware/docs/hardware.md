@@ -43,7 +43,7 @@ wifi.password: "secret"
 wifi.enabled: true
 ```
 
-Keys: `display.brightness` (5-100), `display.timeout_s` (0-3600), `sound.enabled`, `wifi.enabled`, `wifi.ssid` (1-32 bytes), `wifi.password` (0-63 bytes), `network.hostname`, `live.enabled`. Unknown keys and invalid lines are kept or skipped, never fatal. An empty value must be written as `""` (a bare `wifi.password:` is rejected). Edits made by hand over USB maintenance take effect after the next reboot. With no card the settings stay in RAM, `settings.available` is false and the station record in NVS still bootstraps Wi-Fi.
+Keys: `display.brightness` (5-100), `display.timeout_s` (0-3600), `sound.enabled`, `wifi.enabled`, `wifi.ssid` (0-32 bytes), `wifi.password` (0-64 bytes in storage), `network.hostname`, `live.enabled`. The connected network and radio determine which password forms are accepted. Unknown keys and invalid lines are kept or skipped, never fatal. An empty value must be written as `""` (a bare `wifi.password:` is rejected). Edits made by hand over USB maintenance take effect after the next reboot. With no card the settings stay in RAM, `settings.available` is false and the station record in NVS still bootstraps Wi-Fi.
 
 **Credentials are stored in plain text on the SD card.** This is an explicit user-requested trade-off: anyone who can read the card can read the Wi-Fi password. The debug `settings` command redacts it, but authored screens can read `settings.wifi.password`.
 

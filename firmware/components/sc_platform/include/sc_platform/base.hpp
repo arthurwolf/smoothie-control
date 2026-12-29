@@ -64,45 +64,105 @@ inline DmaBuffer allocate_dma(size_t bytes) {
     return DmaBuffer(static_cast<uint8_t*>(heap_caps_malloc(bytes, MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL)));
 }
 template<class T> class BoundedQueue {
+    using Slot = std::optional<T>;
+    struct SlotDelete {
+        size_t count;
+        void operator()(Slot* slots) const {
+            for (size_t i = 0; i < count; ++i) slots[i].~Slot();
+            heap_caps_free(slots);
+        }
+    };
+    struct CostDelete { void operator()(size_t* costs) const { heap_caps_free(costs); } };
+
     mutable std::mutex mutex_;
-    struct SlotDelete {size_t count=0;void operator()(std::optional<T>* p)const{if(!p)return;for(size_t i=0;i<count;++i)p[i].~optional();heap_caps_free(p);}};
-    std::unique_ptr<std::optional<T>,SlotDelete> slots_;
-    size_t capacity_, reserve_, byte_limit_, bytes_=0,head_=0,count_=0;
+    std::unique_ptr<Slot, SlotDelete> slots_;
+    // Only the weighted scheduler mailbox needs this array. Fixed-cost
+    // executors keep their original slot size and allocation count.
+    std::unique_ptr<size_t[], CostDelete> costs_;
+    const size_t capacity_, reserve_, byte_limit_;
+    size_t bytes_ = 0, head_ = 0, count_ = 0;
     std::function<size_t(const T&)> weight_;
     std::condition_variable available_;
     bool closed_ = false;
+
+    void insert(T&& item, size_t cost) {
+        const auto index = (head_ + count_) % capacity_;
+        slots_.get()[index].emplace(std::move(item));
+        if (costs_) costs_[index] = cost;
+        ++count_;
+        bytes_ += cost;
+    }
+
 public:
-    explicit BoundedQueue(size_t capacity, size_t terminal_reserve = 8, size_t byte_limit=SIZE_MAX,
-                          std::function<size_t(const T&)> weight={},
-                          uint32_t memory_caps=MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT)
-        :slots_(nullptr,SlotDelete{capacity}),capacity_(capacity),reserve_(std::min(capacity,terminal_reserve)),byte_limit_(byte_limit),weight_(std::move(weight)){
-        if(!capacity||capacity>SIZE_MAX/sizeof(std::optional<T>))return;
-        auto* slots=static_cast<std::optional<T>*>(heap_caps_malloc(capacity*sizeof(std::optional<T>),memory_caps));
-        if(!slots)return;
-        for(size_t i=0;i<capacity;++i)new(slots+i)std::optional<T>();
+    // The weight function must be pure. A producer computes it once before
+    // locking, so a large frame cannot delay other producers or the consumer.
+    explicit BoundedQueue(size_t capacity, size_t terminal_reserve = 8, size_t byte_limit = SIZE_MAX,
+                          std::function<size_t(const T&)> weight = {},
+                          uint32_t memory_caps = MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT)
+        : slots_(nullptr, SlotDelete{capacity}), capacity_(capacity),
+          reserve_(std::min(capacity, terminal_reserve)), byte_limit_(byte_limit), weight_(std::move(weight)) {
+        if (!capacity || capacity > SIZE_MAX / sizeof(Slot)) return;
+        if (weight_) {
+            if (capacity > SIZE_MAX / sizeof(size_t)) return;
+            costs_.reset(static_cast<size_t*>(heap_caps_malloc(capacity * sizeof(size_t), memory_caps)));
+            if (!costs_) return;
+        }
+        auto* slots = static_cast<Slot*>(heap_caps_malloc(capacity * sizeof(Slot), memory_caps));
+        if (!slots) { costs_.reset(); return; }
+        for (size_t i = 0; i < capacity; ++i) new (slots + i) Slot();
         slots_.reset(slots);
     }
-    bool ready()const{return bool(slots_);}
+    bool ready() const { return bool(slots_); }
     bool push(T&& item, bool terminal = false) {
-        std::lock_guard<std::mutex> lock(mutex_);const auto cost=weight_?weight_(item):1;
-        if(!slots_||closed_||cost>byte_limit_-bytes_||count_>=(terminal?capacity_:capacity_-reserve_))return false;
-        slots_.get()[(head_+count_)%capacity_].emplace(std::move(item));++count_;bytes_+=cost;return true;
+        if (!slots_) return false;
+        const auto cost = weight_ ? weight_(item) : 1;
+        std::lock_guard<std::mutex> lock(mutex_);
+        if (closed_ || cost > byte_limit_ - bytes_ || count_ >= (terminal ? capacity_ : capacity_ - reserve_))
+            return false;
+        insert(std::move(item), cost);
+        return true;
     }
     bool push_wait(T&& item) {
-        std::unique_lock<std::mutex> lock(mutex_);const auto cost=weight_?weight_(item):1;
-        if(!slots_||cost>byte_limit_||(byte_limit_!=SIZE_MAX&&cost>byte_limit_*3/4))return false;
-        available_.wait(lock,[&]{return closed_||(count_<capacity_-reserve_&&cost<=byte_limit_-std::min(byte_limit_,bytes_)&&
-            (byte_limit_==SIZE_MAX||bytes_+cost<=byte_limit_*3/4));});
-        if(closed_)return false;
-        slots_.get()[(head_+count_)%capacity_].emplace(std::move(item));++count_;bytes_+=cost;return true;
+        if (!slots_ || reserve_ == capacity_) return false;
+        const auto cost = weight_ ? weight_(item) : 1;
+        // Reserve one quarter of a finite byte budget for other producers.
+        const size_t limit = byte_limit_ == SIZE_MAX ? SIZE_MAX :
+            (byte_limit_ / 4) * 3 + ((byte_limit_ % 4) * 3) / 4;
+        if (cost > limit) return false;
+        std::unique_lock<std::mutex> lock(mutex_);
+        available_.wait(lock, [&] {
+            return closed_ || (count_ < capacity_ - reserve_ && bytes_ <= limit - cost);
+        });
+        if (closed_) return false;
+        insert(std::move(item), cost);
+        return true;
     }
-    std::optional<T> pop() {
-        std::lock_guard<std::mutex> lock(mutex_);if(!count_)return {};
-        auto& slot=slots_.get()[head_];bytes_-=weight_?weight_(*slot):1;
-        std::optional<T> item=std::move(slot);slot.reset();head_=(head_+1)%capacity_;--count_;available_.notify_all();return item;
+    // A turn that has spent its byte budget leaves the head in place.
+    // Report its admission cost even when it must wait for the next turn.
+    std::optional<T> pop(size_t budget = SIZE_MAX, size_t* charge = nullptr) {
+        std::unique_lock<std::mutex> lock(mutex_);
+        if (!count_) {
+            if (charge) *charge = 0;
+            return {};
+        }
+        const auto cost = costs_ ? costs_[head_] : 1;
+        if (charge) *charge = cost;
+        if (cost > budget) return {};
+        auto& slot = slots_.get()[head_];
+        auto item = std::move(slot);
+        slot.reset();
+        bytes_ -= cost;
+        head_ = (head_ + 1) % capacity_;
+        --count_;
+        lock.unlock();
+        available_.notify_all();
+        return item;
     }
-    size_t size()const{std::lock_guard<std::mutex> lock(mutex_);return count_;}
-    void close(){std::lock_guard<std::mutex> lock(mutex_);closed_=true;available_.notify_all();}
+    size_t size() const { std::lock_guard<std::mutex> lock(mutex_); return count_; }
+    void close() {
+        { std::lock_guard<std::mutex> lock(mutex_); closed_ = true; }
+        available_.notify_all();
+    }
 };
 // Private C++ allocation exceptions never cross a task, C callback or host API.
 // Emergency memory is released exactly once, for terminal/error and teardown

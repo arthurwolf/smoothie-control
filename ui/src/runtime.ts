@@ -4,17 +4,11 @@ import {
     type CoreEffect, type CoreEvent, type InputEvent, type RenderFrame, type Result, type ScError,
 } from '@smoothie-control/contracts';
 import { create_runtime, decode_theme } from '@smoothie-control/core';
-import { AssetCache } from '../../packages/browser-platform/src/render/asset_cache';
-import { SceneRenderer } from '../../packages/browser-platform/src/render/scene_renderer';
-import { TextMeasurement } from '../../packages/browser-platform/src/render/text_measurement';
-import { bind_pointer } from '../../packages/browser-platform/src/input/pointer_adapter';
-import { bind_scroll } from '../../packages/browser-platform/src/input/scroll_adapter';
-import { bind_focus } from '../../packages/browser-platform/src/input/focus_adapter';
-import { bind_composition } from '../../packages/browser-platform/src/input/composition_adapter';
+import { create_preview_surface } from '@smoothie-control/browser-platform/preview';
 import type { ReviewConfig } from './review_configs';
 import { createReviewSample } from './review_samples';
 import { createReviewMachine } from './review_machine';
-import type { DisplayPreset } from '../../web/src/display_presets';
+import type { DisplayPreset } from '@smoothie-control/browser-platform/displays';
 import materialTheme from '../../themes/material-dark.yaml?raw';
 import type { PreviewMode, Screen } from './model';
 
@@ -81,6 +75,18 @@ export async function mountRuntime(options: {
     let inspecting = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let closed = false;
+    let sampling: ReturnType<typeof setTimeout> | undefined;
+    /** Sample only after an operator changes a target. */
+    function scheduleSensor(): void {
+        if (closed || !machine?.sampling() || sampling !== undefined) return;
+        sampling = setTimeout(() => {
+            sampling = undefined;
+            if (closed) return;
+            const event = machine.advance(clock());
+            if (event) send(event);
+            scheduleSensor();
+        }, 250);
+    }
     const reportError = (error: ScError) => {
         if (!closed && error.code !== 'text_role_fallback') report(error.message);
     };
@@ -90,22 +96,21 @@ export async function mountRuntime(options: {
             if (!closed && current === generation) send({ kind: 'measurements_changed', generation, now_ms: clock() });
         });
     };
-    const assets = new AssetCache({ generation: () => 0, read: (_interface, path, limit, abort) => read(path, limit, abort) },
-        blob => createImageBitmap(blob), URL, 16 * 1024 * 1024, measureAgain, reportError);
-    const measurement = new TextMeasurement(document, theme, ref => assets.metrics_for(ref), measureAgain, 1024, reportError);
+    const preview = create_preview_surface({
+        surface, theme, interface_id: 'screen-review', changed: measureAgain, report: reportError,
+        files: { generation: () => 0, read: (_interface, path, limit, abort) => read(path, limit, abort) },
+    });
+    const { measurement, assets, renderer } = preview;
     const runtimeResult = create_runtime({
         viewport: { ...display, scale: 1, density: 1, safe_insets: { top: 0, right: 0, bottom: 0, left: 0 },
             orientation: display.width >= display.height ? 'landscape' : 'portrait' },
         theme, controls: 'none', registry: COMPONENT_REGISTRY, capabilities: sample.capabilities, limits, measurement_port: measurement,
     });
     if (!runtimeResult.ok) {
-        measurement.dispose();
-        assets.dispose();
+        preview.dispose();
         throw new Error(runtimeResult.error.message);
     }
     const runtime = runtimeResult.value;
-    const renderer = new SceneRenderer(surface, assets, theme, reportError, 1024, 4096, 16 * 1024 * 1024, measurement);
-    renderer.set_interface_id('screen-review');
     const requests = new Map<string, AbortController>();
     const entry = '__screen_review_entry__.yaml';
     const hasArguments = Object.keys(screen.arguments).length > 0;
@@ -183,6 +188,7 @@ export async function mountRuntime(options: {
                 result: { ok: false, error: unavailable('The review preview is disconnected.') },
                 delivery_state: 'not_sent', now_ms: now,
             }];
+            scheduleSensor();
             for (const event of events) {
                 send(event);
                 if (event.kind === 'machine_completed')
@@ -212,8 +218,7 @@ export async function mountRuntime(options: {
     }
 
     const adapters = { surface, frame: () => frame, now_ms: clock, emit: input };
-    const unbindFocus = bind_focus(adapters);
-    const unbindComposition = bind_composition({ ...adapters, report: reportError, max_text_bytes: limits.max_string_bytes });
+    preview.bind(adapters, limits.max_string_bytes);
     const commitInput = (event: KeyboardEvent): void => {
         if (event.target instanceof HTMLInputElement && event.key === 'Enter' && !event.isComposing && !event.ctrlKey && !event.metaKey) {
             event.preventDefault();
@@ -221,21 +226,14 @@ export async function mountRuntime(options: {
         }
     };
     surface.addEventListener('keydown', commitInput);
-    const unbindPointer = bind_pointer(adapters);
-    const unbindScroll = bind_scroll(adapters);
     const dispose = () => {
         if (closed) return;
         closed = true;
+        clearTimeout(sampling);
         clearTimeout(timer);
         for (const controller of requests.values()) controller.abort();
         surface.removeEventListener('keydown', commitInput);
-        unbindComposition();
-        unbindFocus();
-        unbindPointer();
-        unbindScroll();
-        renderer.dispose();
-        measurement.dispose();
-        assets.dispose();
+        preview.dispose();
         runtime.dispose();
     };
     signal.addEventListener('abort', dispose, { once: true });

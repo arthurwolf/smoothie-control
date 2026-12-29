@@ -1,0 +1,546 @@
+--- a/examples/interface-sets/laser/job-review.yaml
++++ b/examples/interface-sets/laser/job-review.yaml
+@@ -221,33 +221,40 @@
+                 align: "center"
+                 shrink: 0
+               children:
+-                -
+-                  kind: "status_led"
+-                  id: "n15_door_light"
+-                  size: "small"
+-                  tone: "warning"
+-                  a11y:
+-                    label: "Door open"
+-                  bindings:
+-                    on: "(machine.door ?? \"\") == \"open\""
+-                  visible_when: "(machine.door ?? \"\") == \"open\" || (machine.door ?? \"\") == \"closed\""
+-                -
+-                  kind: "text"
+-                  text: "Reported door · Unavailable"
+-                  wrap: "word"
+-                  layout:
+-                    height: "auto"
+-                    shrink: 0
+-                    grow: 1
+-                    basis: 0
+-                    min_width: 0
+-                  style:
+-                    text_role: "body"
+-                    foreground: "foreground"
+-                    background: "transparent"
+-                  bindings:
+-                    text: "concat(\"Reported door · \", text(machine.door ?? \"No reading\"))"
+-                  id: "n15"
++                - "kind": "status_led"
++                  "id": "n15_door_light"
++                  "size": "small"
++                  "tone": "warning"
++                  "a11y":
++                    "label": "Door open"
++                  "bindings":
++                    "on": "(machine.door ?? \"\") == \"open\""
++                  "visible_when": "(machine.door ?? \"\") == \"open\""
++                - "kind": "status_led"
++                  "id": "n15_door_light_closed"
++                  "size": "small"
++                  "tone": "warning"
++                  "a11y":
++                    "label": "Door closed"
++                  "bindings":
++                    "on": "(machine.door ?? \"\") == \"open\""
++                  "visible_when": "(machine.door ?? \"\") == \"closed\""
++                - "kind": "text"
++                  "text": "Reported door · Unavailable"
++                  "wrap": "word"
++                  "layout":
++                    "height": "auto"
++                    "shrink": 0
++                    "grow": 1
++                    "basis": 0
++                    "min_width": 0
++                  "style":
++                    "text_role": "body"
++                    "foreground": "foreground"
++                    "background": "transparent"
++                  "bindings":
++                    "text": "(machine.door ?? \"\") == \"open\" ? \"Reported door · open\" : (machine.door ?? \"\") == \"closed\" ? \"Reported door · closed\" : \"Reported door · No reading\""
++                  "id": "n15"
+             -
+               kind: "key_value"
+               id: "n16"
+@@ -735,33 +742,40 @@
+                     align: "center"
+                     shrink: 0
+                   children:
+-                    -
+-                      kind: "status_led"
+-                      id: "n15_door_light"
+-                      size: "small"
+-                      tone: "warning"
+-                      a11y:
+-                        label: "Door open"
+-                      bindings:
+-                        on: "(machine.door ?? \"\") == \"open\""
+-                      visible_when: "(machine.door ?? \"\") == \"open\" || (machine.door ?? \"\") == \"closed\""
+-                    -
+-                      kind: "text"
+-                      text: "Reported door · Unavailable"
+-                      wrap: "word"
+-                      layout:
+-                        height: "auto"
+-                        shrink: 0
+-                        grow: 1
+-                        basis: 0
+-                        min_width: 0
+-                      style:
+-                        text_role: "medium_body"
+-                        foreground: "foreground"
+-                        background: "transparent"
+-                      bindings:
+-                        text: "concat(\"Reported door · \", text(machine.door ?? \"No reading\"))"
+-                      id: "n15"
++                    - "kind": "status_led"
++                      "id": "n15_door_light"
++                      "size": "small"
++                      "tone": "warning"
++                      "a11y":
++                        "label": "Door open"
++                      "bindings":
++                        "on": "(machine.door ?? \"\") == \"open\""
++                      "visible_when": "(machine.door ?? \"\") == \"open\""
++                    - "kind": "status_led"
++                      "id": "n15_door_light_closed"
++                      "size": "small"
++                      "tone": "warning"
++                      "a11y":
++                        "label": "Door closed"
++                      "bindings":
++                        "on": "(machine.door ?? \"\") == \"open\""
++                      "visible_when": "(machine.door ?? \"\") == \"closed\""
++                    - "kind": "text"
++                      "text": "Reported door · Unavailable"
++                      "wrap": "word"
++                      "layout":
++                        "height": "auto"
++                        "shrink": 0
++                        "grow": 1
++                        "basis": 0
++                        "min_width": 0
++                      "style":
++                        "text_role": "medium_body"
++                        "foreground": "foreground"
++                        "background": "transparent"
++                      "bindings":
++                        "text": "(machine.door ?? \"\") == \"open\" ? \"Reported door · open\" : (machine.door ?? \"\") == \"closed\" ? \"Reported door · closed\" : \"Reported door · No reading\""
++                      "id": "n15"
+                 -
+                   kind: "key_value"
+                   id: "n16"
+@@ -1242,33 +1256,40 @@
+                     align: "center"
+                     shrink: 0
+                   children:
+-                    -
+-                      kind: "status_led"
+-                      id: "n15_door_light"
+-                      size: "small"
+-                      tone: "warning"
+-                      a11y:
+-                        label: "Door open"
+-                      bindings:
+-                        on: "(machine.door ?? \"\") == \"open\""
+-                      visible_when: "(machine.door ?? \"\") == \"open\" || (machine.door ?? \"\") == \"closed\""
+-                    -
+-                      kind: "text"
+-                      text: "Reported door · Unavailable"
+-                      wrap: "word"
+-                      layout:
+-                        height: "auto"
+-                        shrink: 0
+-                        grow: 1
+-                        basis: 0
+-                        min_width: 0
+-                      style:
+-                        text_role: "caption"
+-                        foreground: "foreground"
+-                        background: "transparent"
+-                      bindings:
+-                        text: "concat(\"Reported door · \", text(machine.door ?? \"No reading\"))"
+-                      id: "n15"
++                    - "kind": "status_led"
++                      "id": "n15_door_light"
++                      "size": "small"
++                      "tone": "warning"
++                      "a11y":
++                        "label": "Door open"
++                      "bindings":
++                        "on": "(machine.door ?? \"\") == \"open\""
++                      "visible_when": "(machine.door ?? \"\") == \"open\""
++                    - "kind": "status_led"
++                      "id": "n15_door_light_closed"
++                      "size": "small"
++                      "tone": "warning"
++                      "a11y":
++                        "label": "Door closed"
++                      "bindings":
++                        "on": "(machine.door ?? \"\") == \"open\""
++                      "visible_when": "(machine.door ?? \"\") == \"closed\""
++                    - "kind": "text"
++                      "text": "Reported door · Unavailable"
++                      "wrap": "word"
++                      "layout":
++                        "height": "auto"
++                        "shrink": 0
++                        "grow": 1
++                        "basis": 0
++                        "min_width": 0
++                      "style":
++                        "text_role": "caption"
++                        "foreground": "foreground"
++                        "background": "transparent"
++                      "bindings":
++                        "text": "(machine.door ?? \"\") == \"open\" ? \"Reported door · open\" : (machine.door ?? \"\") == \"closed\" ? \"Reported door · closed\" : \"Reported door · No reading\""
++                      "id": "n15"
+                 -
+                   kind: "key_value"
+                   id: "n16"
+@@ -1803,33 +1824,40 @@
+                     align: "center"
+                     shrink: 0
+                   children:
+-                    -
+-                      kind: "status_led"
+-                      id: "n15_door_light"
+-                      size: "small"
+-                      tone: "warning"
+-                      a11y:
+-                        label: "Door open"
+-                      bindings:
+-                        on: "(machine.door ?? \"\") == \"open\""
+-                      visible_when: "(machine.door ?? \"\") == \"open\" || (machine.door ?? \"\") == \"closed\""
+-                    -
+-                      kind: "text"
+-                      text: "Reported door · Unavailable"
+-                      wrap: "word"
+-                      layout:
+-                        height: "auto"
+-                        shrink: 0
+-                        grow: 1
+-                        basis: 0
+-                        min_width: 0
+-                      style:
+-                        text_role: "caption"
+-                        foreground: "foreground"
+-                        background: "transparent"
+-                      bindings:
+-                        text: "concat(\"Reported door · \", text(machine.door ?? \"No reading\"))"
+-                      id: "n15"
++                    - "kind": "status_led"
++                      "id": "n15_door_light"
++                      "size": "small"
++                      "tone": "warning"
++                      "a11y":
++                        "label": "Door open"
++                      "bindings":
++                        "on": "(machine.door ?? \"\") == \"open\""
++                      "visible_when": "(machine.door ?? \"\") == \"open\""
++                    - "kind": "status_led"
++                      "id": "n15_door_light_closed"
++                      "size": "small"
++                      "tone": "warning"
++                      "a11y":
++                        "label": "Door closed"
++                      "bindings":
++                        "on": "(machine.door ?? \"\") == \"open\""
++                      "visible_when": "(machine.door ?? \"\") == \"closed\""
++                    - "kind": "text"
++                      "text": "Reported door · Unavailable"
++                      "wrap": "word"
++                      "layout":
++                        "height": "auto"
++                        "shrink": 0
++                        "grow": 1
++                        "basis": 0
++                        "min_width": 0
++                      "style":
++                        "text_role": "caption"
++                        "foreground": "foreground"
++                        "background": "transparent"
++                      "bindings":
++                        "text": "(machine.door ?? \"\") == \"open\" ? \"Reported door · open\" : (machine.door ?? \"\") == \"closed\" ? \"Reported door · closed\" : \"Reported door · No reading\""
++                      "id": "n15"
+                 -
+                   kind: "key_value"
+                   id: "n16"
+@@ -2381,33 +2409,40 @@
+                     align: "center"
+                     shrink: 0
+                   children:
+-                    -
+-                      kind: "status_led"
+-                      id: "n14_door_light"
+-                      size: "small"
+-                      tone: "warning"
+-                      a11y:
+-                        label: "Door open"
+-                      bindings:
+-                        on: "(machine.door ?? \"\") == \"open\""
+-                      visible_when: "(machine.door ?? \"\") == \"open\" || (machine.door ?? \"\") == \"closed\""
+-                    -
+-                      kind: "text"
+-                      text: "Reported door · Unavailable"
+-                      wrap: "word"
+-                      layout:
+-                        height: "auto"
+-                        shrink: 0
+-                        grow: 1
+-                        basis: 0
+-                        min_width: 0
+-                      style:
+-                        text_role: "tiny_button"
+-                        foreground: "foreground"
+-                        background: "transparent"
+-                      bindings:
+-                        text: "concat(\"Reported door · \", text(machine.door ?? \"No reading\"))"
+-                      id: "n14"
++                    - "kind": "status_led"
++                      "id": "n14_door_light"
++                      "size": "small"
++                      "tone": "warning"
++                      "a11y":
++                        "label": "Door open"
++                      "bindings":
++                        "on": "(machine.door ?? \"\") == \"open\""
++                      "visible_when": "(machine.door ?? \"\") == \"open\""
++                    - "kind": "status_led"
++                      "id": "n14_door_light_closed"
++                      "size": "small"
++                      "tone": "warning"
++                      "a11y":
++                        "label": "Door closed"
++                      "bindings":
++                        "on": "(machine.door ?? \"\") == \"open\""
++                      "visible_when": "(machine.door ?? \"\") == \"closed\""
++                    - "kind": "text"
++                      "text": "Reported door · Unavailable"
++                      "wrap": "word"
++                      "layout":
++                        "height": "auto"
++                        "shrink": 0
++                        "grow": 1
++                        "basis": 0
++                        "min_width": 0
++                      "style":
++                        "text_role": "tiny_button"
++                        "foreground": "foreground"
++                        "background": "transparent"
++                      "bindings":
++                        "text": "(machine.door ?? \"\") == \"open\" ? \"Reported door · open\" : (machine.door ?? \"\") == \"closed\" ? \"Reported door · closed\" : \"Reported door · No reading\""
++                      "id": "n14"
+                 -
+                   kind: "key_value"
+                   id: "n15"
+@@ -2983,33 +3018,40 @@
+                     align: "center"
+                     shrink: 0
+                   children:
+-                    -
+-                      kind: "status_led"
+-                      id: "n17_door_light"
+-                      size: "small"
+-                      tone: "warning"
+-                      a11y:
+-                        label: "Door open"
+-                      bindings:
+-                        on: "(machine.door ?? \"\") == \"open\""
+-                      visible_when: "(machine.door ?? \"\") == \"open\" || (machine.door ?? \"\") == \"closed\""
+-                    -
+-                      kind: "text"
+-                      text: "Reported door · Unavailable"
+-                      wrap: "word"
+-                      layout:
+-                        height: "auto"
+-                        shrink: 0
+-                        grow: 1
+-                        basis: 0
+-                        min_width: 0
+-                      style:
+-                        text_role: "caption"
+-                        foreground: "foreground"
+-                        background: "transparent"
+-                      bindings:
+-                        text: "concat(\"Reported door · \", text(machine.door ?? \"No reading\"))"
+-                      id: "n17"
++                    - "kind": "status_led"
++                      "id": "n17_door_light"
++                      "size": "small"
++                      "tone": "warning"
++                      "a11y":
++                        "label": "Door open"
++                      "bindings":
++                        "on": "(machine.door ?? \"\") == \"open\""
++                      "visible_when": "(machine.door ?? \"\") == \"open\""
++                    - "kind": "status_led"
++                      "id": "n17_door_light_closed"
++                      "size": "small"
++                      "tone": "warning"
++                      "a11y":
++                        "label": "Door closed"
++                      "bindings":
++                        "on": "(machine.door ?? \"\") == \"open\""
++                      "visible_when": "(machine.door ?? \"\") == \"closed\""
++                    - "kind": "text"
++                      "text": "Reported door · Unavailable"
++                      "wrap": "word"
++                      "layout":
++                        "height": "auto"
++                        "shrink": 0
++                        "grow": 1
++                        "basis": 0
++                        "min_width": 0
++                      "style":
++                        "text_role": "caption"
++                        "foreground": "foreground"
++                        "background": "transparent"
++                      "bindings":
++                        "text": "(machine.door ?? \"\") == \"open\" ? \"Reported door · open\" : (machine.door ?? \"\") == \"closed\" ? \"Reported door · closed\" : \"Reported door · No reading\""
++                      "id": "n17"
+                 -
+                   kind: "key_value"
+                   id: "n18"
+@@ -3552,33 +3594,40 @@
+                     align: "center"
+                     shrink: 0
+                   children:
+-                    -
+-                      kind: "status_led"
+-                      id: "n15_door_light"
+-                      size: "small"
+-                      tone: "warning"
+-                      a11y:
+-                        label: "Door open"
+-                      bindings:
+-                        on: "(machine.door ?? \"\") == \"open\""
+-                      visible_when: "(machine.door ?? \"\") == \"open\" || (machine.door ?? \"\") == \"closed\""
+-                    -
+-                      kind: "text"
+-                      text: "Reported door · Unavailable"
+-                      wrap: "word"
+-                      layout:
+-                        height: "auto"
+-                        shrink: 0
+-                        grow: 1
+-                        basis: 0
+-                        min_width: 0
+-                      style:
+-                        text_role: "caption"
+-                        foreground: "foreground"
+-                        background: "transparent"
+-                      bindings:
+-                        text: "concat(\"Reported door · \", text(machine.door ?? \"No reading\"))"
+-                      id: "n15"
++                    - "kind": "status_led"
++                      "id": "n15_door_light"
++                      "size": "small"
++                      "tone": "warning"
++                      "a11y":
++                        "label": "Door open"
++                      "bindings":
++                        "on": "(machine.door ?? \"\") == \"open\""
++                      "visible_when": "(machine.door ?? \"\") == \"open\""
++                    - "kind": "status_led"
++                      "id": "n15_door_light_closed"
++                      "size": "small"
++                      "tone": "warning"
++                      "a11y":
++                        "label": "Door closed"
++                      "bindings":
++                        "on": "(machine.door ?? \"\") == \"open\""
++                      "visible_when": "(machine.door ?? \"\") == \"closed\""
++                    - "kind": "text"
++                      "text": "Reported door · Unavailable"
++                      "wrap": "word"
++                      "layout":
++                        "height": "auto"
++                        "shrink": 0
++                        "grow": 1
++                        "basis": 0
++                        "min_width": 0
++                      "style":
++                        "text_role": "caption"
++                        "foreground": "foreground"
++                        "background": "transparent"
++                      "bindings":
++                        "text": "(machine.door ?? \"\") == \"open\" ? \"Reported door · open\" : (machine.door ?? \"\") == \"closed\" ? \"Reported door · closed\" : \"Reported door · No reading\""
++                      "id": "n15"
+                 -
+                   kind: "key_value"
+                   id: "n16"
+@@ -4217,33 +4266,40 @@
+                         align: "center"
+                         shrink: 0
+                       children:
+-                        -
+-                          kind: "status_led"
+-                          id: "n17_door_light"
+-                          size: "small"
+-                          tone: "warning"
+-                          a11y:
+-                            label: "Door open"
+-                          bindings:
+-                            on: "(machine.door ?? \"\") == \"open\""
+-                          visible_when: "(machine.door ?? \"\") == \"open\" || (machine.door ?? \"\") == \"closed\""
+-                        -
+-                          kind: "text"
+-                          text: "Reported door · Unavailable"
+-                          wrap: "word"
+-                          layout:
+-                            height: "auto"
+-                            shrink: 0
+-                            grow: 1
+-                            basis: 0
+-                            min_width: 0
+-                          style:
+-                            text_role: "caption"
+-                            foreground: "foreground"
+-                            background: "transparent"
+-                          bindings:
+-                            text: "concat(\"Reported door · \", text(machine.door ?? \"No reading\"))"
+-                          id: "n17"
++                        - "kind": "status_led"
++                          "id": "n17_door_light"
++                          "size": "small"
++                          "tone": "warning"
++                          "a11y":
++                            "label": "Door open"
++                          "bindings":
++                            "on": "(machine.door ?? \"\") == \"open\""
++                          "visible_when": "(machine.door ?? \"\") == \"open\""
++                        - "kind": "status_led"
++                          "id": "n17_door_light_closed"
++                          "size": "small"
++                          "tone": "warning"
++                          "a11y":
++                            "label": "Door closed"
++                          "bindings":
++                            "on": "(machine.door ?? \"\") == \"open\""
++                          "visible_when": "(machine.door ?? \"\") == \"closed\""
++                        - "kind": "text"
++                          "text": "Reported door · Unavailable"
++                          "wrap": "word"
++                          "layout":
++                            "height": "auto"
++                            "shrink": 0
++                            "grow": 1
++                            "basis": 0
++                            "min_width": 0
++                          "style":
++                            "text_role": "caption"
++                            "foreground": "foreground"
++                            "background": "transparent"
++                          "bindings":
++                            "text": "(machine.door ?? \"\") == \"open\" ? \"Reported door · open\" : (machine.door ?? \"\") == \"closed\" ? \"Reported door · closed\" : \"Reported door · No reading\""
++                          "id": "n17"
+                     -
+                       kind: "key_value"
+                       id: "n18"

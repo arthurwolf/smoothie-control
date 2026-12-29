@@ -4,6 +4,22 @@ History: see [the bar display archive](2026-12-16-bar-display.archive.md).
 
 All four physical panels previously ran and visibly displayed Smoothie Control according to Arthur. Leave the 5-inch panel untouched. The bar is a separate installation and cannot substitute for the round panel in the matched benchmark.
 
+## Confirmed wiring, 2026-12-20
+
+On 2026-12-21 at 08:59 the bar returned to Home from watchdog download mode without a flash write. For the ESP32-S3 use the named esptool register constants. The [ESP-IDF 5.5.2 register definitions](https://github.com/espressif/esp-idf/blob/v5.5.2/components/soc/esp32s3/register/soc/rtc_cntl_reg.h) put RTC_CNTL_OPTION1_REG at offset 0x12C. The older 0x128 instruction in the project brief points to the wrong register. After verifying the bar MAC, I read bit 0 set, cleared that bit, verified it was clear and reset through the watchdog. The application reported valid firmware, machine disabled and no screen error.
+
+Arthur saw the startup text and interface after unplugging and reconnecting the V2 panel. He reported buttons getting an outline without opening their targets. A simulated press and release at (86,425) opened Settings from Home on the panel with machine control disabled. This bypasses the touch controller.
+
+On 2026-12-21 Arthur confirmed that physical buttons opened screens and finger taps never did. On the installed V2 application, an injected press at (86,425), move to (86,435) and release left Home open. Moving to (86,434) opened Settings. The two sequences took 163 ms and 138 ms through the release acknowledgement. A stationary tap at (127,608) returned Home. This matches the renderer’s 10 px drag threshold. The physical contact data remains unknown.
+
+At 23:35 on 2026-12-21 the V2 panel had accepted the spare-slot update (build receipt 2b061b13b5204c11a11383b2dc18710d, SHA256 9758af53fb12c1430747e8754a16d8360ae5a61ac72d1090760623020a72086d). Machine control remained disabled. The driver ignores stale and out-of-range points and records contact transitions in the buttons log. Remote checks passed for reports (13), input (498), gestures (106), transport (29,320) and SDK tests (25). The panel reported healthy, SDK-valid and Home. Injected taps opened Settings and returned Home. Physical tap verification remains open. Compare the log timestamps with the 600 ms tap limit and check for moves or cancellation before a reset clears the log.
+
+Arthur identified the V2 sticker on the 3.49-inch panel with USB serial 2884858D5B08. This panel previously displayed Smoothie Control correctly. Use `--confirmed-board-profile waveshare-349-bar --extra-config CONFIG_SC_BAR_REVISION_2=y` for this unit and verify the resulting sdkconfig.json before installation. The generic bar profile alone uses V1 wiring.
+
+The [Waveshare V2 example](https://github.com/waveshareteam/ESP32-S3-Touch-LCD-3.49-V2/tree/main/ESP-IDF/09_LVGL_V8_Test/main) uses expander output 5 for reset, expander output 1 for backlight enable and GPIO42 for brightness. GPIO21 and GPIO8 are inputs to the processor. The November 20 change 4039a562 stopped pulsing expander output 5 while the revision was unknown. That is a regression candidate. The first failing installed build has not been identified.
+
+On December 20 the full-frame V1 build reported Home, completed eleven frames and returned nonblack screenshots while the physical display stayed black. A power cycle produced random colors fading to black. A successful transfer counter or debug snapshot cannot establish physical display output.
+
 ## Installed state
 
 The default bar build passed 24 SDK tests but dropped off USB after launch. A size-optimized build moved guest and transport stacks to external memory, disabled Wi-Fi instruction RAM optimizations, enabled the end-of-stack watchpoint and used a 69,632-byte main stack. Receipt b6e1b5028c52433e84d50e4a31b45d15 passed 24 SDK tests. The selected slot at 0x7e0000 was flashed and verified. The application SHA256 is 87251daaf917f2e4df66ebf2f1f04dd5d628242c556f1dc3f74ad21ce308ba53. Machine control is disabled.

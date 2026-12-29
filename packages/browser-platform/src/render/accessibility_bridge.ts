@@ -38,9 +38,17 @@ export function apply_accessibility(element:HTMLElement,node:RenderNode):void{
  set_or_remove(element,'aria-valuemin',ranged&&node.min!==undefined?String(node.min):undefined);
  set_or_remove(element,'aria-valuemax',ranged&&node.max!==undefined?String(node.max):undefined);
  set_or_remove(element,'aria-valuenow',role!==undefined&&RANGE_ROLES.has(role)&&!node.interaction.unknown&&typeof node.value==='number'?String(node.value):undefined);
- set_or_remove(element,'tabindex',is_interactive(node)&&node.interaction.enabled&&node.interaction.focused?'0':'-1');
+ apply_focus(element,node);
  if('disabled'in element&&element.disabled===node.interaction.enabled)(element as HTMLButtonElement).disabled=!node.interaction.enabled;
- set_or_remove(element,'data-focused',String(node.interaction.focused));set_or_remove(element,'data-unknown',String(node.interaction.unknown));
+ set_or_remove(element,'data-unknown',String(node.interaction.unknown));
+}
+
+/** A focus-only update changes two attributes. Leave the description,
+ * accessible role, current value and availability untouched. */
+export function apply_focus(element:HTMLElement,node:RenderNode):void{
+ if(node.decoration)return;
+ set_or_remove(element,'tabindex',node.interaction.focused&&node.interaction.enabled&&is_interactive(node)?'0':'-1');
+ set_or_remove(element,'data-focused',String(node.interaction.focused));
 }
 /** Focus only the current coherent frame and avoid stealing focus from host settings. */
 export function sync_focus(surface:HTMLElement,frame:RenderFrame,elements:ReadonlyMap<string,{readonly element:HTMLElement}>,had_focus:boolean):void{

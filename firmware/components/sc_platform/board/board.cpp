@@ -149,8 +149,15 @@ Status Board::initialize(bool confirmed) {
             output_ = value;
             direction_ = direction;
             ESP_LOGI("sc_board", "TCA9554 output=%02x direction=%02x before panel reset", value, direction);
-            alt_reset_ready_ = configure_output(profile_.lcd_reset_alt, true).ok();
+            if (profile_.backlight_enable.number >= 0) {
+                s = configure_output(profile_.backlight_enable, false);
+                if (!s.ok()) return s;
+            }
+            s = configure_output(profile_.lcd_reset_alt, profile_.lcd_reset.number >= 0);
+            if (!s.ok() && profile_.lcd_reset.number < 0) return s;
+            alt_reset_ready_ = s.ok();
         } else {
+            if (profile_.lcd_reset.number < 0) return idf_status(read, "panel reset expander");
             ESP_LOGW("sc_board", "TCA9554 not answering (%s); panel reset uses GPIO only", esp_err_to_name(read));
         }
     }
@@ -170,7 +177,7 @@ Status Board::initialize(bool confirmed) {
         if (!s.ok())
             return s;
     }
-    if (alt_reset_ready_) {
+    if (alt_reset_ready_ && profile_.lcd_reset.number >= 0) {
         s = set_pin(profile_.lcd_reset_alt, false);
         if (!s.ok())
             return s;
@@ -312,12 +319,14 @@ Status Board::stc_command(uint8_t command) {
 Status Board::pulse_alt_lcd_reset() {
     if (!alt_reset_ready_)
         return {};
+    const bool sole_reset = profile_.lcd_reset.number < 0;
+    if (sole_reset) vTaskDelay(pdMS_TO_TICKS(30));
     auto s = set_pin(profile_.lcd_reset_alt, true);
     if (!s.ok())
         return s;
-    vTaskDelay(pdMS_TO_TICKS(30));
+    vTaskDelay(pdMS_TO_TICKS(sole_reset ? 250 : 30));
     s = set_pin(profile_.lcd_reset_alt, false);
-    vTaskDelay(pdMS_TO_TICKS(150));
+    vTaskDelay(pdMS_TO_TICKS(sole_reset ? 30 : 150));
     return s;
 }
 Status Board::backlight(bool enabled) {
@@ -328,6 +337,8 @@ Status Board::backlight(bool enabled) {
     if (profile_.backlight < 0)
         return {}; // Brightness is a panel command (profile_.brightness_dcs), not a pin.
     auto status = configure_output({profile_.backlight}, enabled);
+    if (status.ok() && profile_.backlight_enable.number >= 0)
+        status = set_pin(profile_.backlight_enable, enabled);
     if (status.ok()) {
         backlight_owned_ = true;
         if (enabled)

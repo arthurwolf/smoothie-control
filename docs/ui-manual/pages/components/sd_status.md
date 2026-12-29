@@ -25,6 +25,139 @@ kind: sd_status
 
 This is a node fragment. Put it in a screen's `root` or in the `children` of a container or another library component. Library props are written directly on the node next to `kind`.
 
+## Screenshots
+
+7 pictures of the real web renderer, each with the YAML it was made from. They show the `sd_status` component with different settings, themes, panel shapes and neighbours.
+
+{% endraw %}
+<div class="shot-list">
+<section class="shot" id="shot-sizes">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/sd_status/sizes.png' | relative_url }}" alt="Medium and small lamps: The medium row uses label text and an 18 px lamp; the small row uses caption text and a 14 px lamp for dense panels. The 37 percent usage line appears only when used is bound." loading="lazy" width="508" height="348"><figcaption>light theme, 420 x 260 panel</figcaption></figure>
+<div class="shot-code"><h3>Medium and small lamps</h3><p>The medium row uses label text and an 18 px lamp; the small row uses caption text and a 14 px lamp for dense panels. The 37 percent usage line appears only when used is bound.</p><pre><code class="language-yaml">content:
+  - id: sd_medium
+    kind: sd_status
+    label: SD card
+    card: ready
+    used: 37
+    a11y: {label: Medium SD status}
+  - id: sd_small
+    kind: sd_status
+    label: Backup card
+    size: small
+    card: busy
+    a11y: {label: Small SD status}</code></pre></div>
+</section>
+<section class="shot" id="shot-card_states_dark">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/sd_status/card_states_dark.png' | relative_url }}" alt="Ready, busy, missing and error on cyberpunk: Each lamp colour follows its state - green for ready, amber for busy, red for missing or error. The usage line turns to the warning colour above 90 percent." loading="lazy" width="508" height="508"><figcaption>cyberpunk-dark theme, 420 x 420 panel</figcaption></figure>
+<div class="shot-code"><h3>Ready, busy, missing and error on cyberpunk</h3><p>Each lamp colour follows its state - green for ready, amber for busy, red for missing or error. The usage line turns to the warning colour above 90 percent.</p><pre><code class="language-yaml">content:
+  - id: card_ready
+    kind: sd_status
+    label: Ready
+    card: ready
+    used: 37
+    a11y: {label: Ready card}
+  - id: card_busy
+    kind: sd_status
+    label: Busy
+    card: busy
+    used: 62
+    a11y: {label: Busy card}
+  - id: card_missing
+    kind: sd_status
+    label: Missing
+    card: missing
+    a11y: {label: Missing card}
+  - id: card_error
+    kind: sd_status
+    label: Error
+    card: error
+    used: 94
+    a11y: {label: Error card}</code></pre></div>
+</section>
+<section class="shot" id="shot-round_small">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/sd_status/round_small.png' | relative_url }}" alt="Small lamp on a round panel: On a round panel the small size keeps the lamp and the caption on one row inside the safe square." loading="lazy" width="328" height="328"><figcaption>material-dark theme, 240 x 240 round panel</figcaption></figure>
+<div class="shot-code"><h3>Small lamp on a round panel</h3><p>On a round panel the small size keeps the lamp and the caption on one row inside the safe square.</p><pre><code class="language-yaml">content:
+  - id: round_sd
+    kind: sd_status
+    label: SD
+    size: small
+    card: ready
+    used: 37
+    a11y: {label: Round SD status}</code></pre></div>
+</section>
+<section class="shot" id="shot-bound_in_panel">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/sd_status/bound_in_panel.png' | relative_url }}" alt="Live card state in a panel: Inside a machine panel the card and usage come from the session, here a card that is 94 percent full and reads Busy, beside the machine state label." loading="lazy" width="408" height="508"><figcaption>blueprint-dark theme, 320 x 420 panel</figcaption></figure>
+<div class="shot-code"><h3>Live card state in a panel</h3><p>Inside a machine panel the card and usage come from the session, here a card that is 94 percent full and reads Busy, beside the machine state label.</p><pre><code class="language-yaml">state_defaults: {sd_note: ready}
+content:
+  - id: storage_panel
+    kind: panel
+    children:
+      - {id: storage_heading, kind: heading, text: Storage}
+      - id: panel_sd
+        kind: sd_status
+        label: SD card
+        bindings:
+          card: "session.card ?? 'busy'"
+          used: "session.card_used ?? 94"
+        a11y: {label: Panel SD status}
+      - id: panel_note
+        kind: label
+        text: Upload in progress
+        a11y: {label: Storage note}
+  - id: unknown_sd
+    kind: sd_status
+    label: Backup
+    a11y: {label: Unknown card}</code></pre></div>
+</section>
+<section class="shot" id="shot-compact_strip_small">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/sd_status/compact_strip_small.png' | relative_url }}" alt="Small status in a compact strip: In a narrow 200 by 96 strip the small size fits one lamp and one caption on a row; the missing card reads Missing in red with no usage line because used is not bound." loading="lazy" width="288" height="184"><figcaption>light theme, 200 x 96 panel</figcaption></figure>
+<div class="shot-code"><h3>Small status in a compact strip</h3><p>In a narrow 200 by 96 strip the small size fits one lamp and one caption on a row; the missing card reads Missing in red with no usage line because used is not bound.</p><pre><code class="language-yaml">content:
+  - id: strip_sd
+    kind: sd_status
+    label: Card
+    size: small
+    card: missing
+    a11y: {label: Strip SD status}</code></pre></div>
+</section>
+<section class="shot" id="shot-unknown_and_ready_material">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/sd_status/unknown_and_ready_material.png' | relative_url }}" alt="Unknown next to ready on material dark: With no card value and no machine flag the lamp is a hollow ring that reads Unknown, so a missing report is never shown as fine; beside it a ready card shows a green lamp." loading="lazy" width="388" height="308"><figcaption>material-dark theme, 300 x 220 panel</figcaption></figure>
+<div class="shot-code"><h3>Unknown next to ready on material dark</h3><p>With no card value and no machine flag the lamp is a hollow ring that reads Unknown, so a missing report is never shown as fine; beside it a ready card shows a green lamp.</p><pre><code class="language-yaml">content:
+  - id: unknown_card
+    kind: sd_status
+    label: Unreported
+    a11y: {label: Unknown card state}
+  - id: ready_card
+    kind: sd_status
+    label: Main card
+    card: ready
+    used: 12
+    a11y: {label: Ready main card}</code></pre></div>
+</section>
+<section class="shot" id="shot-usage_threshold_blueprint">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/sd_status/usage_threshold_blueprint.png' | relative_url }}" alt="Usage line at the 90 percent warning edge: A card at 90 percent keeps the normal usage colour, one at 91 percent turns the line to the warning colour, and a value above 100 is clamped to 100 percent used." loading="lazy" width="388" height="288"><figcaption>blueprint-dark theme, 300 x 200 panel</figcaption></figure>
+<div class="shot-code"><h3>Usage line at the 90 percent warning edge</h3><p>A card at 90 percent keeps the normal usage colour, one at 91 percent turns the line to the warning colour, and a value above 100 is clamped to 100 percent used.</p><pre><code class="language-yaml">content:
+  - id: usage_90
+    kind: sd_status
+    label: At 90
+    card: ready
+    used: 90
+    a11y: {label: Card at 90 percent}
+  - id: usage_91
+    kind: sd_status
+    label: At 91
+    card: ready
+    used: 91
+    a11y: {label: Card at 91 percent}
+  - id: usage_clamped
+    kind: sd_status
+    label: Over
+    card: ready
+    used: 150
+    a11y: {label: Card over 100 percent}</code></pre></div>
+</section>
+</div>
+{% raw %}
+
 ## Props
 
 | Prop | Type | Default | Bindable | Description |

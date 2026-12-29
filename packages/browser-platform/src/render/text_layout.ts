@@ -84,32 +84,53 @@ function break_paragraph(paragraph: string, mode: TextBreakMode, max_width: numb
 
 /** Trim `line` from the end until `line...` fits, always returning a line that ends in the ellipsis. */
 export function ellipsize(line: string, max_width: number, measure: WidthMeasure): string {
- const scalars = [...line];
- while (scalars.length > 0 && measure(scalars.join('').trimEnd() + ELLIPSIS) > max_width) scalars.pop();
- return scalars.join('').trimEnd() + ELLIPSIS;
+ // Font shaping can make adjacent prefixes non-monotonic. Keep exact reverse
+ // search, but slice at scalar boundaries instead of rebuilding each prefix.
+ let prefix = line.trimEnd();
+ while (prefix.length) {
+  const candidate = prefix + ELLIPSIS;
+  if (measure(candidate) <= max_width) return candidate;
+  const pair = (prefix.codePointAt(prefix.length - 2) ?? 0) > 0xffff;
+  prefix = prefix.slice(0, pair ? -2 : -1).trimEnd();
+ }
+ return ELLIPSIS;
 }
 
 /** Break, clamp and (optionally) ellipsize. `none` renders one line: line feeds do not break it (section 10.2). */
 export function lay_out_text(text: string, options: TextLayoutOptions, measure: WidthMeasure): LaidOutText {
  const mode: TextBreakMode = options.wrap ?? 'legacy';
  const max_width = Math.max(0, options.max_width);
- const paragraphs = mode === 'none' ? [text.replace(/\r\n|\r|\n/gu, ' ')] : text.split(HARD_BREAK);
- const all = paragraphs.flatMap(paragraph => break_paragraph(paragraph, mode, max_width, measure));
- const limit = options.max_lines === undefined ? all.length : Math.max(1, Math.floor(options.max_lines));
- const visible = all.slice(0, limit);
- const truncated = visible.length < all.length;
- let lines = visible;
- if (options.overflow === 'ellipsis') {
-  lines = visible.map((line, index) => {
-   const is_last = index === visible.length - 1;
-   if (truncated && is_last) return ellipsize(line, max_width, measure);
-   // Width overflow of an unwrapped line (`none`, legacy, or a single scalar wider than the box).
-   return measure(line) > max_width ? ellipsize(line, max_width, measure) : line;
-  });
+ if (mode === 'none') {
+  const line = HARD_BREAK.test(text) ? text.replace(/\r\n|\r|\n/gu, ' ') : text;
+  const width = measure(line);
+  if (options.overflow === 'ellipsis' && width > max_width) {
+   const shortened = ellipsize(line, max_width, measure);
+   return { lines: [shortened], total_lines: 1, widest: measure(shortened) };
+  }
+  return { lines: [line], total_lines: 1, widest: width };
+ }
+
+ const limit = options.max_lines === undefined ? Infinity : Math.max(1, Math.floor(options.max_lines));
+ const lines: string[] = [];
+ let total_lines = 0;
+ for (const paragraph of text.split(HARD_BREAK)) {
+  const broken = break_paragraph(paragraph, mode, max_width, measure);
+  total_lines += broken.length;
+  for (let i = 0; i < broken.length && lines.length < limit; ++i) lines.push(broken[i]!);
  }
  let widest = 0;
- for (const line of lines) widest = Math.max(widest, measure(line));
- return { lines, total_lines: all.length, widest };
+ for (let index = 0; index < lines.length; ++index) {
+  const line = lines[index]!;
+  let width = measure(line);
+  const truncated = total_lines > lines.length && index === lines.length - 1;
+  if (options.overflow === 'ellipsis' && (truncated || width > max_width)) {
+   const shortened = ellipsize(line, max_width, measure);
+   lines[index] = shortened;
+   width = measure(shortened);
+  }
+  widest = Math.max(widest, width);
+ }
+ return { lines, total_lines, widest };
 }
 
 /** What the scene renderer needs from the measurement port; undefined means "no canvas, use CSS wrapping". */

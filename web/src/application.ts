@@ -39,7 +39,13 @@ function gesture_serial(serial:SerialFacade|undefined):SerialFacade|undefined{
 }
 /** Concrete browser facades are created here; domain services receive no globals. */
 export function make_application(screen_ai_editor?:BrowserScreenAiEditor):Result<BrowserApplication>{
- const theme=read_theme('material-dark');if(!theme.ok)return theme;const themes:Record<string,ThemeTokens>={};for(const name of Object.keys(theme_sources) as (keyof typeof theme_sources)[]){const decoded=read_theme(name);if(!decoded.ok)return decoded;themes[name]=decoded.value;}
+ const theme=read_theme('material-dark');if(!theme.ok)return theme;
+ const themes:Record<string,ThemeTokens>={};
+ for(const name of Object.keys(theme_sources) as BrowserThemeId[]){
+  const decoded=name==='material-dark'?theme:read_theme(name);
+  if(!decoded.ok)return decoded;
+  themes[name]=decoded.value;
+ }
  const browser_navigator=navigator as Navigator & {serial?:SerialFacade;showDirectoryPicker?:unknown};
  const environment:BrowserTransportEnvironment={fetch:window.fetch.bind(window),create_websocket:url=>new WebSocket(url),origin:window.location.origin,secure_context:window.isSecureContext,serial:gesture_serial(browser_navigator.serial)};
  // A picture-only page (the bench's hidden panel runner) keeps its own storage: sharing the "previous session may have ended with a command in flight" marker would show that warning on the real page.

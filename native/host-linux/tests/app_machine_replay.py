@@ -209,7 +209,8 @@ def capture(app, theme, workspace, case, binding, port=None, list_jobs=False, pr
     return [(folder / frame["file"]).read_bytes() for frame in frames]
 
 
-def controller(master, stop, requests, request_times, firmware_name, firmware_version=b"replay", *, playing=False, expire_progress=False):
+def controller(master, stop, requests, request_times, firmware_name, firmware_version=b"replay", *,
+               playing=False, expire_progress=False, probe_signal=None):
     buffered = b""
     started = time.monotonic()
     while not stop.is_set():
@@ -227,7 +228,12 @@ def controller(master, stop, requests, request_times, firmware_name, firmware_ve
                 response = (b"FIRMWARE_NAME:" + firmware_name + b", FIRMWARE_VERSION:" +
                             firmware_version + b", PROTOCOL_VERSION:1.0\nok\n")
             elif command == b"M119":
-                response = b"X_min:0 X_max:1 pins- (X)0\nok\n"
+                probe = b""
+                contact = probe_signal() if callable(probe_signal) else probe_signal
+                if contact is not None:
+                    marker = b" (Probe)PB10!^:%d" if firmware_name == b"Smoothieware2" else b" Probe: %d"
+                    probe = marker % contact
+                response = b"X_min:0 X_max:1 pins- (X)0" + probe + b"\nok\n"
             elif command == b"G28.6":
                 response = b"X:1 Y:0 Z:0\nok\n"
             elif command == b"M105":
@@ -239,6 +245,8 @@ def controller(master, stop, requests, request_times, firmware_name, firmware_ve
                             if playing else b"Not currently playing\nok\n")
             elif command == b"$G":
                 response = b"[GC:G0 G54 G17 G21 G90 G94 M5 M9 T0 F0 S0]\nok\n"
+            elif command == b"get status" and firmware_name == b"Smoothieware2":
+                response = b"Idle|WPos:1,2,3|MPos:3,4,5\nok\n"
             elif command in {b"get status", b"?"}:
                 response = b"<Idle|WPos:1,2,3|MPos:3,4,5>\n"
             elif command == b"M20":

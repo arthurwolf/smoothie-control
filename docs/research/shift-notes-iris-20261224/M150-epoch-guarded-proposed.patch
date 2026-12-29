@@ -1,0 +1,165 @@
+--- a/examples/interface-sets/universal-small/probe.yaml
++++ b/examples/interface-sets/universal-small/probe.yaml
+@@ -181,7 +181,7 @@
+           id: n10
+           asset: shared/icons/refresh.png
+           bindings:
+-            text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : "Refresh"'
++            text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : (screen.status_refresh_delivery ?? "") == "acknowledged" && (screen.status_refresh_reply.epoch ?? -1) == (machine.connection_epoch ?? -2) ? "Refreshed" : "Refresh"'
+           text_align: center
+         - kind: button
+           text: Select work system
+@@ -449,7 +449,7 @@
+               overflow: ellipsis
+               asset: shared/icons/refresh.png
+               bindings:
+-                text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : "Refresh"'
++                text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : (screen.status_refresh_delivery ?? "") == "acknowledged" && (screen.status_refresh_reply.epoch ?? -1) == (machine.connection_epoch ?? -2) ? "Refreshed" : "Refresh"'
+               text_align: center
+             - kind: button
+               text: Select work system
+@@ -716,7 +716,7 @@
+               overflow: ellipsis
+               asset: shared/icons/refresh.png
+               bindings:
+-                text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : "Refresh"'
++                text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : (screen.status_refresh_delivery ?? "") == "acknowledged" && (screen.status_refresh_reply.epoch ?? -1) == (machine.connection_epoch ?? -2) ? "Refreshed" : "Refresh"'
+               text_align: center
+             - kind: button
+               text: Select work system
+@@ -992,7 +992,7 @@
+               max_lines: 1
+               overflow: ellipsis
+               bindings:
+-                text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : "Refresh"'
++                text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : (screen.status_refresh_delivery ?? "") == "acknowledged" && (screen.status_refresh_reply.epoch ?? -1) == (machine.connection_epoch ?? -2) ? "Refreshed" : "Refresh"'
+               text_align: center
+             - kind: button
+               text: Select work system
+@@ -1270,7 +1270,7 @@
+               overflow: ellipsis
+               asset: shared/icons/refresh.png
+               bindings:
+-                text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : "Refresh"'
++                text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : (screen.status_refresh_delivery ?? "") == "acknowledged" && (screen.status_refresh_reply.epoch ?? -1) == (machine.connection_epoch ?? -2) ? "Refreshed" : "Refresh"'
+               text_align: center
+             - kind: button
+               text: Select work system
+@@ -1545,7 +1545,7 @@
+               overflow: ellipsis
+               asset: shared/icons/refresh.png
+               bindings:
+-                text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : "Refresh"'
++                text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : (screen.status_refresh_delivery ?? "") == "acknowledged" && (screen.status_refresh_reply.epoch ?? -1) == (machine.connection_epoch ?? -2) ? "Refreshed" : "Refresh"'
+               text_align: center
+             - kind: button
+               text: Select work system
+@@ -1650,3 +1650,4 @@
+     machine_status: true
+ state_defaults:
+   status_refresh_delivery: ""
++  status_refresh_reply: {epoch: -1, at: 0}
+--- a/examples/interface-sets/universal-large/probe.yaml
++++ b/examples/interface-sets/universal-large/probe.yaml
+@@ -417,7 +417,7 @@
+               id: n26
+               asset: shared/icons/refresh.png
+               bindings:
+-                text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : "Refresh"'
++                text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : (screen.status_refresh_delivery ?? "") == "acknowledged" && (screen.status_refresh_reply.epoch ?? -1) == (machine.connection_epoch ?? -2) ? "Refreshed" : "Refresh"'
+               text_align: center
+             - kind: button
+               text: Select work system
+@@ -930,7 +930,7 @@
+                   id: n26
+                   asset: shared/icons/refresh.png
+                   bindings:
+-                    text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : "Refresh"'
++                    text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : (screen.status_refresh_delivery ?? "") == "acknowledged" && (screen.status_refresh_reply.epoch ?? -1) == (machine.connection_epoch ?? -2) ? "Refreshed" : "Refresh"'
+                   text_align: center
+                 - kind: button
+                   text: Select work system
+@@ -1205,7 +1205,7 @@
+               id: n10
+               asset: shared/icons/refresh.png
+               bindings:
+-                text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : "Refresh"'
++                text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : (screen.status_refresh_delivery ?? "") == "acknowledged" && (screen.status_refresh_reply.epoch ?? -1) == (machine.connection_epoch ?? -2) ? "Refreshed" : "Refresh"'
+               text_align: center
+             - kind: button
+               text: Select work system
+@@ -1307,3 +1307,4 @@
+     machine_status: true
+ state_defaults:
+   status_refresh_delivery: ""
++  status_refresh_reply: {epoch: -1, at: 0}
+--- a/examples/shared-screens/machine-v1/common/probe.yaml
++++ b/examples/shared-screens/machine-v1/common/probe.yaml
+@@ -191,7 +191,7 @@
+           id: n10
+           asset: shared/icons/refresh.png
+           bindings:
+-            text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : "Refresh"'
++            text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : (screen.status_refresh_delivery ?? "") == "acknowledged" && (screen.status_refresh_reply.epoch ?? -1) == (machine.connection_epoch ?? -2) ? "Refreshed" : "Refresh"'
+           text_align: center
+         - kind: button
+           text: Select work system
+@@ -469,7 +469,7 @@
+               id: n10
+               asset: shared/icons/refresh.png
+               bindings:
+-                text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : "Refresh"'
++                text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : (screen.status_refresh_delivery ?? "") == "acknowledged" && (screen.status_refresh_reply.epoch ?? -1) == (machine.connection_epoch ?? -2) ? "Refreshed" : "Refresh"'
+               text_align: center
+             - kind: button
+               text: Select work system
+@@ -746,7 +746,7 @@
+               overflow: ellipsis
+               asset: shared/icons/refresh.png
+               bindings:
+-                text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : "Refresh"'
++                text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : (screen.status_refresh_delivery ?? "") == "acknowledged" && (screen.status_refresh_reply.epoch ?? -1) == (machine.connection_epoch ?? -2) ? "Refreshed" : "Refresh"'
+               text_align: center
+             - kind: button
+               text: Select work system
+@@ -1023,7 +1023,7 @@
+               overflow: ellipsis
+               asset: shared/icons/refresh.png
+               bindings:
+-                text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : "Refresh"'
++                text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : (screen.status_refresh_delivery ?? "") == "acknowledged" && (screen.status_refresh_reply.epoch ?? -1) == (machine.connection_epoch ?? -2) ? "Refreshed" : "Refresh"'
+               text_align: center
+             - kind: button
+               text: Select work system
+@@ -1309,7 +1309,7 @@
+               max_lines: 1
+               overflow: ellipsis
+               bindings:
+-                text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : "Refresh"'
++                text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : (screen.status_refresh_delivery ?? "") == "acknowledged" && (screen.status_refresh_reply.epoch ?? -1) == (machine.connection_epoch ?? -2) ? "Refreshed" : "Refresh"'
+               text_align: center
+             - kind: button
+               text: Select work system
+@@ -1597,7 +1597,7 @@
+               overflow: ellipsis
+               asset: shared/icons/refresh.png
+               bindings:
+-                text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : "Refresh"'
++                text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : (screen.status_refresh_delivery ?? "") == "acknowledged" && (screen.status_refresh_reply.epoch ?? -1) == (machine.connection_epoch ?? -2) ? "Refreshed" : "Refresh"'
+               text_align: center
+             - kind: button
+               text: Select work system
+@@ -1882,7 +1882,7 @@
+               overflow: ellipsis
+               asset: shared/icons/refresh.png
+               bindings:
+-                text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : "Refresh"'
++                text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : (screen.status_refresh_delivery ?? "") == "acknowledged" && (screen.status_refresh_reply.epoch ?? -1) == (machine.connection_epoch ?? -2) ? "Refreshed" : "Refresh"'
+               text_align: center
+             - kind: button
+               text: Select work system
+@@ -1987,3 +1987,4 @@
+     machine_status: true
+ state_defaults:
+   status_refresh_delivery: ""
++  status_refresh_reply: {epoch: -1, at: 0}

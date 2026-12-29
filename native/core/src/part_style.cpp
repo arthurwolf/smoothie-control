@@ -1,5 +1,5 @@
 #include "draw.hpp"
-// Style resolution for library components (components-v0.1 section 6); mirrors packages/core/src/render/part_style.ts.
+// Style resolution for library components (components-v0.1 section 6).
 namespace smoothie_control::detail {
 namespace {
 struct DerivedColor {const char* name;const char* next[3];}; // fallback chain, nullptr-terminated

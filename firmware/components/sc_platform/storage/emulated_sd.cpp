@@ -17,8 +17,8 @@
 #include <cerrno>
 #include <cstring>
 #include <algorithm>
-#include <deque>
-#include <map>
+#include "sc_platform/emulated_link.hpp"
+#include "sc_platform/emulated_overlay.hpp"
 #include <mutex>
 #include <string>
 #include <sys/stat.h>
@@ -28,72 +28,48 @@ namespace {
 constexpr uart_port_t port = UART_NUM_1;
 constexpr size_t chunk = 4096;
 enum Op : uint8_t { op_open = 1, op_close, op_read, op_write, op_seek, op_fstat, op_stat, op_unlink, op_rename, op_mkdir, op_rmdir, op_list, op_fsync, op_space, op_fcntl, op_fetch };
-constexpr size_t reply_page_bytes = 96; // A framed page fits the emulated UART's receive FIFO.
+constexpr size_t reply_page_bytes = emulated_link::page_bytes;
 std::mutex lock;
 bool installed = false;
 struct Listing {
     DIR marker;  // first member so a Listing* is a DIR* for the VFS
-    std::vector<std::string> names;
-    std::vector<uint8_t> is_dir;
+    // One type byte and one NUL-terminated name per entry, as on the wire.
+    std::vector<uint8_t> entries;
+    const emulated_overlay::Index::Offsets *children = nullptr;
     size_t next = 0;
     dirent entry{};
 };
-// Shared UART1 link. Host-to-guest SD replies arrive as 0x03 + u32 length + payload; any other byte belongs to the
-// debug protocol. pump() sorts incoming bytes into the two queues so either consumer may drive the reads.
-std::mutex queue_lock, tx_lock, pump_lock;  // pump_lock keeps reads and their classification in order across threads
-std::deque<uint8_t> sd_in, debug_in;
-int rx_state = 0;
-uint32_t rx_need = 0;
-uint8_t rx_length[4];
-int rx_length_pos = 0;
+// The scheduler can collect debug commands while a worker waits for card
+// data. Never make a nonblocking debug read wait for the worker's UART timeout.
+std::mutex queue_lock, tx_lock, pump_lock;
+emulated_link::Receiver receiver;
 void pump(TickType_t wait) {
-    std::lock_guard<std::mutex> pump_guard(pump_lock);
+    std::unique_lock<std::mutex> pump_guard(pump_lock, std::defer_lock);
+    if (!wait) {
+        if (!pump_guard.try_lock()) return;
+    } else {
+        pump_guard.lock();
+        std::lock_guard<std::mutex> guard(queue_lock);
+        if (receiver.ready()) return;
+    }
     uint8_t buffer[256];
     const int n = uart_read_bytes(port, buffer, sizeof(buffer), wait);
-    if (n <= 0)
-        return;
+    if (n <= 0) return;
     std::lock_guard<std::mutex> guard(queue_lock);
-    for (int i = 0; i < n; ++i) {
-        const uint8_t byte = buffer[i];
-        if (rx_state == 0) {
-            if (byte == 3) {
-                rx_state = 1;
-                rx_length_pos = 0;
-            } else
-                debug_in.push_back(byte);
-        } else if (rx_state == 1) {
-            rx_length[rx_length_pos++] = byte;
-            if (rx_length_pos == 4) {
-                rx_need = rx_length[0] | (rx_length[1] << 8) | (rx_length[2] << 16) | (uint32_t(rx_length[3]) << 24);
-                rx_state = rx_need ? 2 : 0;
-            }
-        } else {
-            sd_in.push_back(byte);
-            if (--rx_need == 0)
-                rx_state = 0;
-        }
-    }
+    receiver.feed(buffer, size_t(n));
 }
-bool read_exact(uint8_t *out, size_t n) {
-    size_t got = 0;
-    // QEMU and its host filesystem share a loaded build worker; a successful
-    // host operation can take longer than five seconds to deliver its reply.
+
+bool read_reply(emulated_link::Reply& reply) {
+    // A loaded build host can take more than five seconds to schedule QEMU.
     const int64_t deadline = esp_timer_get_time() + 30000000;
-    while (got < n) {
+    for (;;) {
         {
             std::lock_guard<std::mutex> guard(queue_lock);
-            while (got < n && !sd_in.empty()) {
-                out[got++] = sd_in.front();
-                sd_in.pop_front();
-            }
+            if (receiver.ready()) return receiver.take(reply);
         }
-        if (got < n) {
-            if (esp_timer_get_time() > deadline)
-                return false;
-            pump(pdMS_TO_TICKS(10));
-        }
+        if (esp_timer_get_time() > deadline) return false;
+        pump(pdMS_TO_TICKS(10));
     }
-    return true;
 }
 bool open_link() {
     if (installed)
@@ -123,17 +99,12 @@ uint32_t get32(const uint8_t *p) { return p[0] | (p[1] << 8) | (p[2] << 16) | (u
 // the host card for stat, directory listing and read-only open; everything else (config, selection records, writes) still
 // goes to the host. Writable entries are indexed for directory listing, but their bytes and metadata always come
 // from the host so the flash copy cannot shadow a committed write after guest reset.
-struct RomEntry {
-    bool is_dir = false;
-    bool writable = false;
-    uint32_t offset = 0;
-    uint32_t size = 0;
-};
+using RomEntry = emulated_overlay::Entry;
+emulated_overlay::Index rom_index;
 // Fixed by partitions/qemu-16mb.csv. The partition API is unusable here: in QEMU the PSRAM mapping leaves no virtual
 // address range for its table mmap, so the flash is read directly.
 constexpr uint32_t rom_partition_offset = 0x620000;
 uint32_t rom_flash_offset = rom_partition_offset;  // adjusted by rom_load if QEMU's flash view is shifted
-bool rom_ready = false;
 esp_err_t rom_read_direct(uint32_t offset, void *dst, size_t size) {
     // QEMU's flash read returns the data shifted by two bytes and, in every 64-byte stretch of the read (counted from the
     // read start), zeroes the first two (runs 78 and 80 raw dumps). Read 64 bytes at a time and keep the 62 valid ones.
@@ -151,12 +122,10 @@ esp_err_t rom_read_direct(uint32_t offset, void *dst, size_t size) {
     }
     return ESP_OK;
 }
-std::map<std::string, RomEntry> rom_files;
-std::map<std::string, std::vector<std::string>> rom_children;  // directory -> child names
 constexpr int rom_fd_base = 0x80; // the ESP-IDF VFS keeps the per-driver fd in 8 bits (256 arrived as 0), so ROM fds live in 128..255
 struct RomHandle {
     bool open = false;
-    RomEntry entry;
+    RomEntry entry{};
     uint32_t position = 0;
 };
 std::vector<RomHandle> rom_handles;
@@ -172,6 +141,9 @@ struct RomRequest {
 };
 QueueHandle_t rom_requests = nullptr;
 std::mutex rom_helper_lock;
+// Only one caller can be waiting under rom_helper_lock. Keep its signal
+// alongside the permanently resident worker instead of allocating per read.
+SemaphoreHandle_t rom_done = nullptr;
 void rom_helper_task(void *) {
     for (;;) {
         RomRequest *request = nullptr;
@@ -183,6 +155,10 @@ void rom_helper_task(void *) {
 }
 esp_err_t rom_read(uint32_t offset, void *dst, size_t size) {
     std::lock_guard<std::mutex> guard(rom_helper_lock);
+    if (!rom_done) {
+        rom_done = xSemaphoreCreateBinary();
+        if (!rom_done) return ESP_ERR_NO_MEM;
+    }
     if (!rom_requests) {
         rom_requests = xQueueCreate(1, sizeof(RomRequest *));
         if (!rom_requests)
@@ -195,16 +171,16 @@ esp_err_t rom_read(uint32_t offset, void *dst, size_t size) {
             return ESP_ERR_NO_MEM;
         }
     }
-    RomRequest request{offset, dst, size, ESP_OK, xSemaphoreCreateBinary()};
-    if (!request.done)
-        return ESP_ERR_NO_MEM;
+    RomRequest request{offset, dst, size, ESP_OK, rom_done};
     RomRequest *pointer = &request;
-    xQueueSend(rom_requests, &pointer, portMAX_DELAY);
-    xSemaphoreTake(request.done, portMAX_DELAY);
-    vSemaphoreDelete(request.done);
+    if (xQueueSend(rom_requests, &pointer, portMAX_DELAY) != pdTRUE) return ESP_FAIL;
+    // The helper uses this stack frame until it signals completion.
+    while (xSemaphoreTake(rom_done, portMAX_DELAY) != pdTRUE) {}
     return request.status;
 }
 void rom_load() {
+    std::lock_guard<std::mutex> guard(rom_lock);
+    if (rom_index.ready()) return;
     uint8_t header[16] = {};
     const esp_err_t header_status = rom_read(0, header, sizeof(header));
     if (header_status != ESP_OK || std::memcmp(header, "SCROFS1\0", 8) != 0) {
@@ -214,37 +190,11 @@ void rom_load() {
     }
     const uint32_t count = get32(header + 8);
     const uint32_t index_bytes = get32(header + 12);
+    if (!emulated_overlay::Index::valid_size(count, index_bytes)) return;
     std::vector<uint8_t> index(index_bytes);
-    if (rom_read(16, index.data(), index_bytes) != ESP_OK) {
-        return;
-    }
-    size_t cursor = 0;
-    for (uint32_t i = 0; i < count && cursor + 12 <= index.size(); ++i) {
-        RomEntry entry;
-        entry.is_dir = index[cursor] != 0;
-        entry.writable = index[cursor + 1] != 0;
-        const size_t length = index[cursor + 2] | (index[cursor + 3] << 8);
-        entry.offset = get32(&index[cursor + 4]);
-        entry.size = get32(&index[cursor + 8]);
-        const std::string path(reinterpret_cast<const char *>(&index[cursor + 12]), length);
-        cursor += 12 + length;
-        rom_files[path] = entry;
-        const size_t slash = path.rfind('/');
-        rom_children[slash == 0 ? "/" : path.substr(0, slash)].push_back(path.substr(slash + 1));
-    }
-    rom_ready = true;
-    ESP_LOGW("sc_emu_sd", "flash overlay: %u of %u entries, index cursor %u of %u", unsigned(rom_files.size()), unsigned(count),
-             unsigned(cursor), unsigned(index.size()));
-}
-// Card paths arrive with the mount path stripped ("/interfaces/demo/home.yaml"); tolerate a trailing slash.
-const RomEntry *rom_find(const char *path) {
-    if (rom_files.empty())
-        return nullptr;
-    std::string key(path);
-    while (key.size() > 1 && key.back() == '/')
-        key.pop_back();
-    const auto found = rom_files.find(key);
-    return found == rom_files.end() || found->second.writable ? nullptr : &found->second;
+    if (rom_read(sizeof(header), index.data(), index_bytes) != ESP_OK ||
+        !rom_index.load(std::move(index), count)) return;
+    ESP_LOGW("sc_emu_sd", "flash overlay: %u entries, %u index bytes", unsigned(count), unsigned(index_bytes));
 }
 void rom_fill_stat(const RomEntry &entry, struct stat *st) {
     std::memset(st, 0, sizeof(*st));
@@ -254,66 +204,65 @@ void rom_fill_stat(const RomEntry &entry, struct stat *st) {
 // One request/response; returns the host's result (>= 0, or -errno) and fills reply. -EIO when the link fails.
 int rpc(Op op, const std::string &path, uint32_t a, uint32_t b, const void *data, size_t data_size, std::vector<uint8_t> *reply) {
     std::lock_guard<std::mutex> guard(lock);
-    std::vector<uint8_t> frame{op};
-    put32(frame, uint32_t(path.size()));
-    put32(frame, a);
-    put32(frame, b);
-    put32(frame, uint32_t(data_size));
-    frame.insert(frame.end(), path.begin(), path.end());
+    // Construct the complete UART frame once. The receiver expects a marker,
+    // a little-endian payload length and the 17-byte operation header.
+    const size_t length = 17 + path.size() + data_size;
+    std::vector<uint8_t> wire;
+    wire.reserve(5 + length);
+    wire.push_back(3);
+    put32(wire, uint32_t(length));
+    wire.push_back(op);
+    put32(wire, uint32_t(path.size()));
+    put32(wire, a);
+    put32(wire, b);
+    put32(wire, uint32_t(data_size));
+    wire.insert(wire.end(), path.begin(), path.end());
     if (data_size)
-        frame.insert(frame.end(), static_cast<const uint8_t *>(data), static_cast<const uint8_t *>(data) + data_size);
+        wire.insert(wire.end(), static_cast<const uint8_t *>(data), static_cast<const uint8_t *>(data) + data_size);
     {
         std::lock_guard<std::mutex> queue_guard(queue_lock);
-        sd_in.clear();  // a late reply to an earlier timed-out request
+        if (!receiver.begin_request()) return -EIO;
     }
-    std::vector<uint8_t> wire{3};
-    put32(wire, uint32_t(frame.size()));
-    wire.insert(wire.end(), frame.begin(), frame.end());
     int written;
     {
         std::lock_guard<std::mutex> tx_guard(tx_lock);
         written = uart_write_bytes(port, wire.data(), wire.size());
     }
-    if (written < 0)
+    if (written != int(wire.size()))
         return -EIO;
-    uint8_t header[8];
-    if (!read_exact(header, 8)) {
-        ESP_LOGW("sc_emu_sd", "no reply header for op %d", int(op));
+    emulated_link::Reply frame;
+    if (!read_reply(frame)) {
+        ESP_LOGW("sc_emu_sd", "missing or invalid reply for op %d", int(op));
         return -EIO;
     }
-    const int result = int32_t(get32(header));
-    const uint32_t size = get32(header + 4);
-    if (reply)
-        reply->assign(size, 0);
-    std::vector<uint8_t> sink;
-    auto &target = reply ? *reply : sink;
-    if (!reply)
-        target.assign(size, 0);
+    const int result = int32_t(get32(frame.bytes));
+    const uint32_t size = get32(frame.bytes + 4);
+    if (frame.size != emulated_link::header_bytes + std::min<size_t>(reply_page_bytes, size)) return -EIO;
+    if (result < 0) return size == 0 ? result : -EIO;
+    if (!reply) return size == 0 ? result : -EIO;
+    if ((op == op_read && size > b) || (op == op_space && size != 8) ||
+        ((op == op_stat || op == op_fstat) && size != 12) ||
+        (op == op_list && size > 8192u * 257u)) return -EIO;
+    reply->resize(size);
     size_t received = 0;
     while (received < size) {
         const size_t page = std::min(reply_page_bytes, size_t(size) - received);
-        if (!read_exact(target.data() + received, page)) {
-            ESP_LOGW("sc_emu_sd", "incomplete reply body for op %d, expected %lu bytes", int(op), static_cast<unsigned long>(size));
-            return -EIO;
-        }
+        std::memcpy(reply->data() + received, frame.bytes + emulated_link::header_bytes, page);
         received += page;
         if (received == size)
             break;
         // Fetch only after consuming the preceding page: pacing by time cannot
         // establish that QEMU's FIFO has drained under a loaded scheduler.
-        std::vector<uint8_t> fetch{3};
-        put32(fetch, 17);
-        fetch.push_back(op_fetch);
-        for (int i = 0; i < 4; ++i)
-            put32(fetch, 0);
+        static constexpr uint8_t fetch[22] = {3, 17, 0, 0, 0, op_fetch};
         {
             std::lock_guard<std::mutex> tx_guard(tx_lock);
-            written = uart_write_bytes(port, fetch.data(), fetch.size());
+            written = uart_write_bytes(port, fetch, sizeof(fetch));
         }
-        if (written != int(fetch.size()) || !read_exact(header, sizeof(header)))
+        if (written != int(sizeof(fetch)) || !read_reply(frame))
             return -EIO;
         const size_t expected = std::min(reply_page_bytes, size_t(size) - received);
-        if (int32_t(get32(header)) != 0 || get32(header + 4) != expected)
+        if (frame.size != emulated_link::header_bytes + expected ||
+            int32_t(get32(frame.bytes)) != 0 || get32(frame.bytes + 4) != expected)
             return -EIO;
     }
     return result;
@@ -330,7 +279,7 @@ void fill_stat(const std::vector<uint8_t> &r, struct stat *st) {
 int vfs_open(void *, const char *path, int flags, int) {
     if ((flags & O_ACCMODE) == O_RDONLY && !(flags & (O_CREAT | O_TRUNC))) {
         std::lock_guard<std::mutex> guard(rom_lock);
-        const RomEntry *entry = rom_find(path);
+        const auto entry = rom_index.find(path);
         if (entry && !entry->is_dir) {
             for (size_t i = 0; i < rom_handles.size(); ++i) {
                 if (!rom_handles[i].open) {
@@ -366,14 +315,19 @@ std::mutex cache_lock;
 int cache_fd = -1;
 std::vector<uint8_t> cache;
 size_t cache_pos = 0;
-void drop_cache() {
-    if (cache_fd >= 0 && cache_pos < cache.size()) {
-        const uint8_t whence = SEEK_CUR;
-        rpc(op_seek, "", uint32_t(cache_fd), uint32_t(-int32_t(cache.size() - cache_pos)), &whence, 1, nullptr);
-    }
+void clear_cache() {
     cache_fd = -1;
     cache.clear();
     cache_pos = 0;
+}
+int drop_cache() {
+    if (cache_fd >= 0 && cache_pos < cache.size()) {
+        const uint8_t whence = SEEK_CUR;
+        const int result = rpc(op_seek, "", uint32_t(cache_fd), uint32_t(-int32_t(cache.size() - cache_pos)), &whence, 1, nullptr);
+        if (result < 0) return result;
+    }
+    clear_cache();
+    return 0;
 }
 int vfs_close(void *, int fd) {
     if (fd >= rom_fd_base) {
@@ -386,11 +340,7 @@ int vfs_close(void *, int fd) {
     }
     {
         std::lock_guard<std::mutex> guard(cache_lock);
-        if (cache_fd == fd) {
-            cache_fd = -1;
-            cache.clear();
-            cache_pos = 0;
-        }
+        if (cache_fd == fd) clear_cache();
     }
     const int r = rpc(op_close, "", uint32_t(fd), 0, nullptr, 0, nullptr); return r < 0 ? fail(r) : 0; }
 ssize_t vfs_read(void *, int fd, void *dst, size_t size) {
@@ -420,17 +370,18 @@ ssize_t vfs_read(void *, int fd, void *dst, size_t size) {
             total += n;
             continue;
         }
-        if (cache_fd != fd)
-            drop_cache();
-        std::vector<uint8_t> reply;
-        const int r = rpc(op_read, "", uint32_t(fd), uint32_t(chunk), nullptr, 0, &reply);
+        if (cache_fd != fd) {
+            const int rewind = drop_cache();
+            if (rewind < 0) return total ? ssize_t(total) : fail(rewind);
+        }
+        // Never expose partially received bytes after a transport failure.
+        clear_cache();
+        const int r = rpc(op_read, "", uint32_t(fd), uint32_t(chunk), nullptr, 0, &cache);
         if (r < 0)
             return total ? ssize_t(total) : fail(r);
-        if (reply.empty())
+        if (cache.empty())
             break;
         cache_fd = fd;
-        cache = std::move(reply);
-        cache_pos = 0;
     }
     return ssize_t(total);
 }
@@ -438,18 +389,22 @@ ssize_t vfs_write(void *, int fd, const void *src, size_t size) {
     if (fd >= rom_fd_base)
         return fail(-EBADF);
     std::lock_guard<std::mutex> guard(cache_lock);
-    drop_cache();
+    if (!size) return 0;
+    const int rewind = drop_cache();
+    if (rewind < 0) return fail(rewind);
     size_t total = 0;
     while (total < size) {
         const size_t n = std::min(chunk, size - total);
         const int r = rpc(op_write, "", uint32_t(fd), 0, static_cast<const uint8_t *>(src) + total, n, nullptr);
         if (r < 0)
             return total ? ssize_t(total) : fail(r);
+        if (!r || size_t(r) > n) return total ? ssize_t(total) : fail(-EIO);
         total += size_t(r);
     }
     return ssize_t(total);
 }
 off_t vfs_lseek(void *, int fd, off_t offset, int whence) {
+    if (whence != SEEK_SET && whence != SEEK_CUR && whence != SEEK_END) return fail(-EINVAL);
     if (fd >= rom_fd_base) {
         std::lock_guard<std::mutex> guard(rom_lock);
         const size_t slot = size_t(fd - rom_fd_base);
@@ -464,9 +419,15 @@ off_t vfs_lseek(void *, int fd, off_t offset, int whence) {
         return off_t(target);
     }
     std::lock_guard<std::mutex> guard(cache_lock);
-    drop_cache();
+    // The host descriptor is ahead of the logical reader. Only relative
+    // seeks need that correction; other descriptors keep their read-ahead.
+    int64_t delta = offset;
+    if (cache_fd == fd && whence == SEEK_CUR)
+        delta -= int64_t(cache.size() - cache_pos);
+    if (delta < INT32_MIN || delta > INT32_MAX) return fail(-EOVERFLOW);
     const uint8_t mode = uint8_t(whence);
-    const int r = rpc(op_seek, "", uint32_t(fd), uint32_t(offset), &mode, 1, nullptr);
+    const int r = rpc(op_seek, "", uint32_t(fd), uint32_t(delta), &mode, 1, nullptr);
+    if (r >= 0 && cache_fd == fd) clear_cache();
     return r < 0 ? fail(r) : off_t(r);
 }
 int vfs_fstat(void *, int fd, struct stat *st) {
@@ -490,7 +451,7 @@ int vfs_fstat(void *, int fd, struct stat *st) {
 int vfs_stat(void *, const char *path, struct stat *st) {
     {
         std::lock_guard<std::mutex> guard(rom_lock);
-        if (const RomEntry *entry = rom_find(path)) {
+        if (const auto entry = rom_index.find(path)) {
             rom_fill_stat(*entry, st);
             return 0;
         }
@@ -519,17 +480,11 @@ int vfs_fsync(void *, int fd) { const int r = rpc(op_fsync, "", uint32_t(fd), 0,
 DIR *vfs_opendir(void *, const char *path) {
     {
         std::lock_guard<std::mutex> guard(rom_lock);
-        const RomEntry *entry = rom_find(path);
-        std::string key(path);
-        while (key.size() > 1 && key.back() == '/')
-            key.pop_back();
-        // The card root also holds host-only files (config, selection records), so it is listed by the host.
-        if (entry && entry->is_dir && key != "/") {
+        const auto entry = rom_index.find(path);
+        // The root also holds host-only files, so it is listed by the host.
+        if (entry && entry->is_dir) {
             auto *listing = new Listing();
-            for (const auto &name : rom_children[key]) {
-                listing->names.push_back(name);
-                listing->is_dir.push_back(rom_files[(key == "/" ? "" : key) + "/" + name].is_dir);
-            }
+            listing->children = rom_index.children(path);
             return reinterpret_cast<DIR *>(listing);
         }
     }
@@ -540,23 +495,37 @@ DIR *vfs_opendir(void *, const char *path) {
         return nullptr;
     }
     auto *listing = new Listing();
-    // Entries: type byte (1 directory) then NUL-terminated name.
-    for (size_t i = 0; i + 1 < reply.size();) {
-        listing->is_dir.push_back(reply[i]);
-        const char *name = reinterpret_cast<const char *>(&reply[i + 1]);
-        listing->names.emplace_back(name);
-        i += 2 + std::strlen(name);
-    }
+    listing->entries = std::move(reply);
     return reinterpret_cast<DIR *>(listing);
 }
 dirent *vfs_readdir(void *, DIR *dir) {
     auto *listing = reinterpret_cast<Listing *>(dir);
-    if (listing->next >= listing->names.size())
+    if (listing->children) {
+        if (listing->next >= listing->children->size()) return nullptr;
+        const auto child = rom_index.child((*listing->children)[listing->next++]);
+        if (child.name.size() >= sizeof(listing->entry.d_name)) {
+            errno = ENAMETOOLONG;
+            return nullptr;
+        }
+        listing->entry.d_type = child.is_dir ? DT_DIR : DT_REG;
+        std::memcpy(listing->entry.d_name, child.name.data(), child.name.size());
+        listing->entry.d_name[child.name.size()] = 0;
+        return &listing->entry;
+    }
+    const auto &entries = listing->entries;
+    if (listing->next >= entries.size()) return nullptr;
+    const auto type = entries[listing->next++];
+    const auto first = entries.begin() + listing->next;
+    const auto end = std::find(first, entries.end(), 0);
+    if (type > 1 || end == entries.end() || first == end ||
+        size_t(end - first) >= sizeof(listing->entry.d_name)) {
+        listing->next = entries.size();
+        errno = EIO;
         return nullptr;
-    std::memset(&listing->entry, 0, sizeof(listing->entry));
-    listing->entry.d_type = listing->is_dir[listing->next] ? DT_DIR : DT_REG;
-    std::strncpy(listing->entry.d_name, listing->names[listing->next].c_str(), sizeof(listing->entry.d_name) - 1);
-    ++listing->next;
+    }
+    listing->entry.d_type = type ? DT_DIR : DT_REG;
+    std::memcpy(listing->entry.d_name, &*first, size_t(end - first) + 1);
+    listing->next += size_t(end - first) + 1;
     return &listing->entry;
 }
 int vfs_closedir(void *, DIR *dir) { delete reinterpret_cast<Listing *>(dir); return 0; }
@@ -600,30 +569,16 @@ bool emulated_link_open() { return open_link(); }
 size_t emulated_link_debug_pending() {
     pump(0);
     std::lock_guard<std::mutex> guard(queue_lock);
-    return debug_in.size();
+    return receiver.pending();
 }
 int emulated_link_read(uint8_t *bytes, size_t count) {
     {
         std::lock_guard<std::mutex> guard(queue_lock);
-        if (debug_in.empty()) {
-            // fall through to pump below
-        } else {
-            size_t n = 0;
-            while (n < count && !debug_in.empty()) {
-                bytes[n++] = debug_in.front();
-                debug_in.pop_front();
-            }
-            return int(n);
-        }
+        if (receiver.pending()) return int(receiver.read(bytes, count));
     }
     pump(0);
     std::lock_guard<std::mutex> guard(queue_lock);
-    size_t n = 0;
-    while (n < count && !debug_in.empty()) {
-        bytes[n++] = debug_in.front();
-        debug_in.pop_front();
-    }
-    return int(n);
+    return int(receiver.read(bytes, count));
 }
 int emulated_link_write(const void *bytes, size_t count) {
     std::lock_guard<std::mutex> guard(tx_lock);

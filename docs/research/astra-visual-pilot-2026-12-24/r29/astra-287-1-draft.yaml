@@ -1,0 +1,1912 @@
+# --- screen notes ---
+# description: "Shows the alarms the controller reports, with machine state, probe and door readings, so you can see why the machine stopped or refuses to run."
+# paths:
+#   - "Universal workspace > [Prepare] Connection > [Alarms] Alarms"
+#   - "Universal workspace > [Stop] Software stop > [Inspect alarms] Alarms"
+#   - "Universal workspace > [Job] Job > [Job recovery] Job recovery > [Alarms] Alarms"
+# --- end screen notes ---
+# Edit this YAML directly, including individual size variants.
+schema_version: "0.1"
+id: "universal-large-alarms"
+title: "Alarms"
+session_defaults:
+  jog_step: 0.1
+  job_path: ""
+root:
+  kind: "container"
+  children:
+    -
+      kind: "container"
+      children:
+        -
+          kind: "icon"
+          asset: "shared/icons/alert-triangle.png"
+          layout:
+            width: 24
+            height: 24
+            shrink: 0
+          style:
+            foreground: "accent"
+            background: "transparent"
+          a11y:
+            label: "Alarms"
+          id: "n3"
+        -
+          kind: "text"
+          text: "Alarms"
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 1
+            min_width: 0
+          style:
+            text_role: "compact_title"
+            foreground: "foreground"
+            background: "transparent"
+          max_lines: 2
+          overflow: "ellipsis"
+          id: "n4"
+      layout:
+        direction: "row"
+        align: "center"
+        justify: "center"
+        gap: 6
+        height: "auto"
+        shrink: 0
+        min_height: 34
+        padding:
+          top: 0
+          right: 8
+          bottom: 0
+          left: 8
+      style:
+        background: "transparent"
+      id: "n2"
+    -
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  text: "State"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                    grow: 0
+                    basis: 40
+                  style:
+                    text_role: "caption"
+                    foreground: "muted"
+                    background: "transparent"
+                  id: "n8"
+                  text_align: "start"
+                -
+                  kind: "text"
+                  text: "—"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "body"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: >-
+                      (((machine.machine_state ?? "") == "" ||
+                      machine.machine_state == "unknown" ||
+                      machine.machine_state == "Unknown") ? "Waiting for status"
+                      : text(machine.machine_state))
+                  id: "n9"
+                  text_align: "start"
+              layout:
+                gap: 6
+                padding:
+                  left: 6
+                  right: 6
+                  top: 0
+                  bottom: 0
+                shrink: 0
+                direction: "row"
+                align: "center"
+              style:
+                background: "surface"
+                radius: 10
+              id: "n7"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  text: "File"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                    grow: 0
+                    basis: 40
+                  style:
+                    text_role: "caption"
+                    foreground: "muted"
+                    background: "transparent"
+                  id: "n11"
+                  text_align: "start"
+                -
+                  kind: "text"
+                  text: "—"
+                  wrap: "char"
+                  layout:
+                    shrink: 0
+                    width: 202
+                    height: "auto"
+                  style:
+                    {"text_role":"file_name","foreground":"foreground","background":"transparent"}
+                  bindings:
+                    text: >-
+                      (machine.job.path ?? "") != "" ? text(machine.job.path) :
+                      (machine.job.reported_name ?? "") != "" ?
+                      concat((machine.job.elapsed_s.validity ?? "") == "known" ?
+                      "Reported · " : "Last report · ",
+                      machine.job.reported_name) : machine.job.state == "idle" ?
+                      "None selected" : "Not reported"
+                  id: "n12"
+                  text_align: "start"
+              layout:
+                gap: 6
+                padding:
+                  left: 6
+                  right: 6
+                  top: 0
+                  bottom: 0
+                shrink: 0
+                direction: "row"
+                align: "center"
+              style:
+                background: "surface"
+                radius: 10
+              id: "n10"
+            -
+              kind: "container"
+              id: "rail_times"
+              children:
+                -
+                  kind: "container"
+                  children:
+                    -
+                      kind: "text"
+                      text: "Progress (%)"
+                      wrap: "word"
+                      layout:
+                        height: "auto"
+                        shrink: 0
+                      style:
+                        text_role: "caption"
+                        foreground: "muted"
+                        background: "transparent"
+                      id: "n14"
+                      text_align: "center"
+                    -
+                      kind: "text"
+                      text: "—"
+                      wrap: "word"
+                      layout:
+                        height: "auto"
+                        shrink: 0
+                      style:
+                        text_role: "body"
+                        foreground: "foreground"
+                        background: "transparent"
+                      bindings:
+                        text: >-
+                          (machine.job.percent.validity ?? "unknown") == "known"
+                          ? text(machine.job.percent.value ?? "No reading") :
+                          "No reading"
+                      id: "n15"
+                      text_align: "center"
+                    -
+                      id: "n15-progress"
+                      kind: "progress"
+                      min: 0
+                      max: 100
+                      value: 0
+                      bindings:
+                        value: "machine.job.percent.value ?? 0"
+                      visible_when: >-
+                        (machine.job.percent.validity ?? "") == "known" &&
+                        machine.job.percent.value != null &&
+                        machine.job.percent.value >= 0 &&
+                        machine.job.percent.value <= 100
+                      layout:
+                        height: 6
+                        shrink: 0
+                        width: 80
+                      style:
+                        background: "raised"
+                        foreground: "accent"
+                        radius: 3
+                      a11y:
+                        label: "Job progress"
+                  layout:
+                    gap: 2
+                    padding: 2
+                    shrink: 0
+                    direction: "column"
+                    align: "center"
+                    grow: 1
+                    basis: 0
+                    justify: "center"
+                  style:
+                    background: "surface"
+                    radius: 10
+                  id: "n13"
+                -
+                  kind: "time_remaining"
+                  id: "rail_countdown"
+                  label: "Time left"
+                  size: "small"
+                  visible_when: >-
+                    (machine.job.state ?? "") == "running" &&
+                    (machine.job.remaining_s.validity ?? "") == "known" &&
+                    (machine.job.remaining_s.unit ?? "") == "second" &&
+                    (machine.job.remaining_s.value ?? -1) >= 0 &&
+                    (machine.job.elapsed_s.validity ?? "") == "known" &&
+                    (machine.job.elapsed_s.unit ?? "") == "second" &&
+                    (machine.job.elapsed_s.value ?? -1) >= 0
+                  layout:
+                    width: 148
+                    shrink: 0
+                    padding: 2
+              layout:
+                direction: "row"
+                height: 68
+                gap: 6
+                align: "stretch"
+                shrink: 0
+                padding:
+                  top: 0
+                  bottom: 0
+                  left: 2
+                  right: 4
+            -
+              id: "workspace_divider"
+              kind: "divider"
+              size: "small"
+              layout:
+                height: 1
+                shrink: 0
+            -
+              kind: "menu_link"
+              text: "Job"
+              icon: "shared/icons/list-details.png"
+              variant: "normal"
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "job.yaml"
+                    mode: "push"
+              id: "n16"
+              layout: {}
+            -
+              kind: "menu_link"
+              text: "Coordinates"
+              icon: "shared/icons/focus-2.png"
+              variant: "normal"
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "axis-info.yaml"
+                    mode: "push"
+              id: "n17"
+              layout: {}
+            -
+              kind: "menu_link"
+              text: "Motion"
+              icon: "shared/icons/arrows-move.png"
+              variant: "normal"
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "motion.yaml"
+                    mode: "push"
+              id: "n18"
+              layout: {}
+            -
+              kind: "menu_link"
+              text: "Settings"
+              icon: "shared/icons/settings.png"
+              variant: "normal"
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "settings.yaml"
+                    mode: "push"
+              id: "n19"
+              layout: {}
+          layout:
+            width: 260
+            shrink: 0
+            gap: 1
+            overflow: "scroll"
+          style:
+            background: "surface"
+            radius: 8
+          id: "n6"
+        -
+          kind: "divider"
+          orientation: "vertical"
+          size: "medium"
+          layout:
+            shrink: 0
+          id: "n20"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  text: "Alarm status unavailable"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style: {"text_role": "body", "foreground": "foreground", "background": "surface", "radius": 6}
+                  bindings:
+                    text: >-
+                      (len(machine.alarm_messages) ?? -1) > 0 ?
+                      join(machine.alarm_messages, "\n") :
+                      substr(lower(machine.machine_state ?? ""), 0, 5) ==
+                      "alarm" ? "Alarm · cause unknown" :
+                      (len(machine.alarm_messages) ?? -1) < 0 ||
+                      (machine.timestamp ?? 0) <= 0 || (machine.machine_state ??
+                      "") == "" || machine.machine_state == "Unknown" ||
+                      machine.machine_state == "unknown" ? "Alarm status
+                      unavailable" : "No alarms reported"
+                  text_align: "center"
+                  id: "n23"
+              layout:
+                justify: "center"
+                padding:
+                  top: 4
+                  bottom: 4
+                  left: 8
+                  right: 8
+                grow: 1
+                basis: 0
+                min_height: 34
+              style:
+                background: "surface"
+                radius: 10
+              id: "n22"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "container"
+                  children:
+                    -
+                      kind: "text"
+                      text: "State"
+                      wrap: "none"
+                      layout:
+                        height: "auto"
+                        shrink: 0
+                      style:
+                        text_role: "caption"
+                        foreground: "muted"
+                        background: "transparent"
+                      max_lines: 1
+                      id: "n26"
+                    -
+                      kind: "text"
+                      text: "—"
+                      wrap: "none"
+                      layout:
+                        height: "auto"
+                        shrink: 0
+                      style:
+                        text_role: "section"
+                        foreground: "foreground"
+                        background: "transparent"
+                      bindings:
+                        text: >-
+                          (((machine.machine_state ?? "") == "" ||
+                          machine.machine_state == "unknown" ||
+                          machine.machine_state == "Unknown") ? "Waiting for
+                          status" : text(machine.machine_state))
+                      max_lines: 1
+                      id: "n27"
+                  layout:
+                    gap: 10
+                    padding: 4
+                    shrink: 0
+                    grow: 0
+                    basis: 32
+                    min_width: 0
+                    direction: "row"
+                    align: "center"
+                    justify: "center"
+                    min_height: 32
+                  style:
+                    background: "surface"
+                    radius: 10
+                  id: "n25"
+                -
+                  kind: "container"
+                  children:
+                    -
+                      kind: "text"
+                      text: "Probe"
+                      wrap: "none"
+                      layout:
+                        height: "auto"
+                        shrink: 0
+                      style:
+                        text_role: "caption"
+                        foreground: "muted"
+                        background: "transparent"
+                      max_lines: 1
+                      id: "n29"
+                    -
+                      kind: "text"
+                      text: "—"
+                      wrap: "none"
+                      layout:
+                        height: "auto"
+                        shrink: 0
+                      style:
+                        text_role: "section"
+                        foreground: "foreground"
+                        background: "transparent"
+                      bindings:
+                        text: "text(machine.probe ?? \"No reading\")"
+                      max_lines: 1
+                      id: "n30"
+                  layout:
+                    gap: 10
+                    padding: 4
+                    shrink: 0
+                    grow: 0
+                    basis: 32
+                    min_width: 0
+                    direction: "row"
+                    align: "center"
+                    justify: "center"
+                    min_height: 32
+                  style:
+                    background: "surface"
+                    radius: 10
+                  visible_when: "machine.interface_profile.probe == true"
+                  id: "n28"
+                -
+                  kind: "container"
+                  children:
+                    -
+                      kind: "text"
+                      text: "Door"
+                      wrap: "none"
+                      layout:
+                        height: "auto"
+                        shrink: 0
+                      style:
+                        text_role: "caption"
+                        foreground: "muted"
+                        background: "transparent"
+                      max_lines: 1
+                      id: "n32"
+                    -
+                      kind: "container"
+                      id: "n33_door_state"
+                      layout:
+                        direction: "row"
+                        gap: 4
+                        align: "center"
+                        shrink: 0
+                      children:
+                        -
+                          kind: "status_led"
+                          id: "n33_door_light"
+                          size: "small"
+                          tone: "warning"
+                          a11y:
+                            label: "Door open"
+                          bindings:
+                            on: "(machine.door ?? \"\") == \"open\""
+                          visible_when: "(machine.door ?? \"\") == \"open\" || (machine.door ?? \"\") == \"closed\""
+                        -
+                          kind: "text"
+                          text: "—"
+                          wrap: "none"
+                          layout:
+                            height: "auto"
+                            shrink: 0
+                            grow: 1
+                            basis: 0
+                            min_width: 0
+                          style:
+                            text_role: "section"
+                            foreground: "foreground"
+                            background: "transparent"
+                          bindings:
+                            text: "text(machine.door ?? \"No reading\")"
+                          max_lines: 1
+                          id: "n33"
+                  layout:
+                    gap: 10
+                    padding: 4
+                    shrink: 0
+                    grow: 0
+                    basis: 32
+                    min_width: 0
+                    direction: "row"
+                    align: "center"
+                    justify: "center"
+                    min_height: 32
+                  style:
+                    background: "surface"
+                    radius: 10
+                  id: "n31"
+              layout:
+                direction: "column"
+                gap: 4
+                shrink: 0
+              id: "n24"
+              style:
+                background: "transparent"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "button"
+                  text: "Read alarms"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "show_dialog"
+                        text_expr: "join(machine.alarm_messages, \"\\n\\n\")"
+                        dialog:
+                          id: "read-alarms"
+                          text: "Alarm observations unavailable"
+                          choices:
+                            -
+                              id: "done"
+                              label: "Done"
+                          cancelable: true
+                  id: "read-alarm-messages"
+                  visible_when: "(len(machine.alarm_messages) ?? -1) > 0"
+                  asset: "shared/icons/refresh.png"
+                -
+                  kind: "button"
+                  text: "Refresh"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    disabled_reason: >-
+                      Requires the appropriate observed state, connection,
+                      capability and host authorization.
+                    label: "Refresh"
+                  events:
+                    activate:
+                      -
+                        kind: "machine_request"
+                        intent:
+                          kind: "refresh_status"
+                  id: "n35"
+                  asset: "shared/icons/refresh.png"
+                  bindings:
+                    text: >-
+                      (screen.status_refresh_delivery ?? "") == "pending" ?
+                      "Checking…" : (screen.status_refresh_delivery ?? "") ==
+                      "uncertain" ? "No reply" : (screen.status_refresh_delivery
+                      ?? "") == "not_sent" ? "Not sent" : "Refresh"
+                -
+                  kind: "button"
+                  text: "Connection"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "connection.yaml"
+                        mode: "push"
+                  id: "n36"
+                  asset: "shared/icons/plug-connected.png"
+              layout:
+                direction: "row"
+                gap: 6
+                shrink: 0
+                basis: 46
+                min_height: 46
+                max_height: 96
+                grow: 1
+              id: "n34"
+              style:
+                background: "transparent"
+          layout:
+            gap: 8
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          id: "n21"
+          style:
+            background: "transparent"
+      layout:
+        direction: "row"
+        gap: 14
+        grow: 1
+        basis: 0
+        overflow: "clip"
+      id: "n5"
+      style:
+        background: "transparent"
+    -
+      kind: "container"
+      children:
+        -
+          kind: "button"
+          text: "Back"
+          layout:
+            height: 40
+            shrink: 0
+            grow: 1
+            basis: 0
+          style:
+            text_role: "button"
+            background: "raised"
+            foreground: "foreground"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "back"
+          id: "n39"
+          asset: "shared/icons/arrow-left.png"
+        -
+          kind: "button"
+          text: "Stop"
+          layout:
+            height: 40
+            shrink: 0
+            grow: 1
+            basis: 0
+          style:
+            text_role: "button"
+            background: "danger_surface"
+            foreground: "error"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "navigate"
+                target: "stop.yaml"
+                mode: "push"
+          id: "n40"
+          asset: "shared/icons/player-stop.png"
+      layout:
+        direction: "row"
+        gap: 6
+        shrink: 0
+        height: 40
+      style:
+        background: "transparent"
+      id: "n38"
+  layout:
+    width:
+      percent: 100
+    height:
+      percent: 100
+    gap: 3
+    padding: 8
+  style:
+    background: "background"
+  id: "n1"
+variants:
+  -
+    shape: "rect"
+    min_width: 700
+    min_height: 400
+    priority: 4
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/alert-triangle.png"
+              layout:
+                width: 24
+                height: 24
+                shrink: 0
+              style:
+                foreground: "accent"
+                background: "transparent"
+              a11y:
+                label: "Alarms"
+              id: "n3"
+            -
+              kind: "text"
+              text: "Alarms"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 1
+                min_width: 0
+              style:
+                text_role: "compact_title"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 2
+              overflow: "ellipsis"
+              id: "n4"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 6
+            height: "auto"
+            shrink: 0
+            min_height: 34
+            padding:
+              top: 0
+              right: 8
+              bottom: 0
+              left: 8
+          style:
+            background: "transparent"
+          id: "n2"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "container"
+                  children:
+                    -
+                      kind: "text"
+                      text: "State"
+                      wrap: "word"
+                      layout:
+                        height: "auto"
+                        shrink: 0
+                        grow: 0
+                        basis: 40
+                      style:
+                        text_role: "caption"
+                        foreground: "muted"
+                        background: "transparent"
+                      id: "n8"
+                      text_align: "start"
+                    -
+                      kind: "text"
+                      text: "—"
+                      wrap: "word"
+                      layout:
+                        height: "auto"
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                      style:
+                        text_role: "body"
+                        foreground: "foreground"
+                        background: "transparent"
+                      bindings:
+                        text: >-
+                          (((machine.machine_state ?? "") == "" ||
+                          machine.machine_state == "unknown" ||
+                          machine.machine_state == "Unknown") ? "Waiting for
+                          status" : text(machine.machine_state))
+                      id: "n9"
+                      text_align: "start"
+                  layout:
+                    gap: 6
+                    padding:
+                      left: 6
+                      right: 6
+                      top: 0
+                      bottom: 0
+                    shrink: 0
+                    direction: "row"
+                    align: "center"
+                  style:
+                    background: "surface"
+                    radius: 14
+                  id: "n7"
+                -
+                  kind: "container"
+                  children:
+                    -
+                      kind: "text"
+                      text: "File"
+                      wrap: "word"
+                      layout:
+                        height: "auto"
+                        shrink: 0
+                        grow: 0
+                        basis: 40
+                      style:
+                        text_role: "caption"
+                        foreground: "muted"
+                        background: "transparent"
+                      id: "n11"
+                      text_align: "start"
+                    -
+                      kind: "text"
+                      text: "—"
+                      wrap: "char"
+                      layout:
+                        shrink: 0
+                        width: 202
+                        height: "auto"
+                      style:
+                        {"text_role":"file_name","foreground":"foreground","background":"transparent"}
+                      bindings:
+                        text: >-
+                          (machine.job.path ?? "") != "" ?
+                          text(machine.job.path) : (machine.job.reported_name ??
+                          "") != "" ? concat((machine.job.elapsed_s.validity ??
+                          "") == "known" ? "Reported · " : "Last report · ",
+                          machine.job.reported_name) : machine.job.state ==
+                          "idle" ? "None selected" : "Not reported"
+                      id: "n12"
+                      text_align: "start"
+                  layout:
+                    gap: 6
+                    padding:
+                      left: 6
+                      right: 6
+                      top: 0
+                      bottom: 0
+                    shrink: 0
+                    direction: "row"
+                    align: "center"
+                  style:
+                    background: "surface"
+                    radius: 14
+                  id: "n10"
+                -
+                  kind: "container"
+                  id: "rail_times"
+                  children:
+                    -
+                      kind: "container"
+                      children:
+                        -
+                          kind: "text"
+                          text: "Progress (%)"
+                          wrap: "word"
+                          layout:
+                            height: "auto"
+                            shrink: 0
+                          style:
+                            text_role: "caption"
+                            foreground: "muted"
+                            background: "transparent"
+                          id: "n14"
+                          text_align: "center"
+                        -
+                          kind: "text"
+                          text: "—"
+                          wrap: "word"
+                          layout:
+                            height: "auto"
+                            shrink: 0
+                          style:
+                            text_role: "body"
+                            foreground: "foreground"
+                            background: "transparent"
+                          bindings:
+                            text: >-
+                              (machine.job.percent.validity ?? "unknown") ==
+                              "known" ? text(machine.job.percent.value ?? "No
+                              reading") : "No reading"
+                          id: "n15"
+                          text_align: "center"
+                        -
+                          id: "n15-progress"
+                          kind: "progress"
+                          min: 0
+                          max: 100
+                          value: 0
+                          bindings:
+                            value: "machine.job.percent.value ?? 0"
+                          visible_when: >-
+                            (machine.job.percent.validity ?? "") == "known" &&
+                            machine.job.percent.value != null &&
+                            machine.job.percent.value >= 0 &&
+                            machine.job.percent.value <= 100
+                          layout:
+                            height: 6
+                            shrink: 0
+                            width: 80
+                          style:
+                            background: "raised"
+                            foreground: "accent"
+                            radius: 3
+                          a11y:
+                            label: "Job progress"
+                      layout:
+                        gap: 2
+                        padding: 2
+                        shrink: 0
+                        direction: "column"
+                        align: "center"
+                        grow: 1
+                        basis: 0
+                        justify: "center"
+                      style:
+                        background: "surface"
+                        radius: 14
+                      id: "n13"
+                    -
+                      kind: "time_remaining"
+                      id: "rail_countdown"
+                      label: "Time left"
+                      size: "small"
+                      visible_when: >-
+                        (machine.job.state ?? "") == "running" &&
+                        (machine.job.remaining_s.validity ?? "") == "known" &&
+                        (machine.job.remaining_s.unit ?? "") == "second" &&
+                        (machine.job.remaining_s.value ?? -1) >= 0 &&
+                        (machine.job.elapsed_s.validity ?? "") == "known" &&
+                        (machine.job.elapsed_s.unit ?? "") == "second" &&
+                        (machine.job.elapsed_s.value ?? -1) >= 0
+                      layout:
+                        width: 148
+                        shrink: 0
+                        padding: 2
+                  layout:
+                    direction: "row"
+                    height: 68
+                    gap: 6
+                    align: "stretch"
+                    shrink: 0
+                    padding:
+                      top: 0
+                      bottom: 0
+                      left: 2
+                      right: 4
+                -
+                  id: "workspace_divider"
+                  kind: "divider"
+                  size: "small"
+                  layout:
+                    height: 1
+                    shrink: 0
+                -
+                  kind: "menu_link"
+                  text: "Job"
+                  icon: "shared/icons/list-details.png"
+                  variant: "normal"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "job.yaml"
+                        mode: "push"
+                  id: "n16"
+                  layout: {}
+                -
+                  kind: "menu_link"
+                  text: "Coordinates"
+                  icon: "shared/icons/focus-2.png"
+                  variant: "normal"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "axis-info.yaml"
+                        mode: "push"
+                  id: "n17"
+                  layout: {}
+                -
+                  kind: "menu_link"
+                  text: "Motion"
+                  icon: "shared/icons/arrows-move.png"
+                  variant: "normal"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "motion.yaml"
+                        mode: "push"
+                  id: "n18"
+                  layout: {}
+                -
+                  kind: "menu_link"
+                  text: "Settings"
+                  icon: "shared/icons/settings.png"
+                  variant: "normal"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "settings.yaml"
+                        mode: "push"
+                  id: "n19"
+                  layout: {}
+              layout:
+                width: 260
+                shrink: 0
+                gap: 1
+                overflow: "scroll"
+              style:
+                background: "surface"
+                radius: 11
+              id: "n6"
+            -
+              kind: "divider"
+              orientation: "vertical"
+              size: "medium"
+              layout:
+                shrink: 0
+              id: "n20"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "container"
+                  children:
+                    -
+                      kind: "text"
+                      text: "Alarm status unavailable"
+                      wrap: "word"
+                      layout:
+                        height: "auto"
+                        shrink: 0
+                      style: {"text_role": "body", "foreground": "foreground", "background": "surface", "radius": 6}
+                      bindings:
+                        text: >-
+                          (len(machine.alarm_messages) ?? -1) > 0 ?
+                          join(machine.alarm_messages, "\n") :
+                          substr(lower(machine.machine_state ?? ""), 0, 5) ==
+                          "alarm" ? "Alarm · cause unknown" :
+                          (len(machine.alarm_messages) ?? -1) < 0 ||
+                          (machine.timestamp ?? 0) <= 0 ||
+                          (machine.machine_state ?? "") == "" ||
+                          machine.machine_state == "Unknown" ||
+                          machine.machine_state == "unknown" ? "Alarm status
+                          unavailable" : "No alarms reported"
+                      text_align: "center"
+                      id: "n23"
+                  layout:
+                    justify: "center"
+                    padding:
+                      top: 4
+                      bottom: 4
+                      left: 8
+                      right: 8
+                    grow: 1
+                    basis: 0
+                    min_height: 48
+                  style:
+                    background: "surface"
+                    radius: 14
+                  id: "n22"
+                -
+                  kind: "container"
+                  children:
+                    -
+                      kind: "container"
+                      children:
+                        -
+                          kind: "text"
+                          text: "State"
+                          wrap: "none"
+                          layout:
+                            height: "auto"
+                            shrink: 0
+                          style:
+                            text_role: "medium_caption"
+                            foreground: "muted"
+                            background: "transparent"
+                          max_lines: 1
+                          id: "n26"
+                        -
+                          kind: "text"
+                          text: "—"
+                          wrap: "none"
+                          layout:
+                            height: "auto"
+                            shrink: 0
+                          style:
+                            text_role: "medium_section"
+                            foreground: "foreground"
+                            background: "transparent"
+                          bindings:
+                            text: >-
+                              (((machine.machine_state ?? "") == "" ||
+                              machine.machine_state == "unknown" ||
+                              machine.machine_state == "Unknown") ? "Waiting for
+                              status" : text(machine.machine_state))
+                          max_lines: 1
+                          id: "n27"
+                      layout:
+                        gap: 12
+                        padding: 2
+                        shrink: 0
+                        grow: 0
+                        basis: 48
+                        min_width: 0
+                        direction: "row"
+                        align: "center"
+                        justify: "center"
+                        min_height: 48
+                      style:
+                        background: "surface"
+                        radius: 14
+                      id: "n25"
+                    -
+                      kind: "container"
+                      children:
+                        -
+                          kind: "text"
+                          text: "Probe"
+                          wrap: "none"
+                          layout:
+                            height: "auto"
+                            shrink: 0
+                          style:
+                            text_role: "medium_caption"
+                            foreground: "muted"
+                            background: "transparent"
+                          max_lines: 1
+                          id: "n29"
+                        -
+                          kind: "text"
+                          text: "—"
+                          wrap: "none"
+                          layout:
+                            height: "auto"
+                            shrink: 0
+                          style:
+                            text_role: "medium_section"
+                            foreground: "foreground"
+                            background: "transparent"
+                          bindings:
+                            text: "text(machine.probe ?? \"No reading\")"
+                          max_lines: 1
+                          id: "n30"
+                      layout:
+                        gap: 12
+                        padding: 2
+                        shrink: 0
+                        grow: 0
+                        basis: 48
+                        min_width: 0
+                        direction: "row"
+                        align: "center"
+                        justify: "center"
+                        min_height: 48
+                      style:
+                        background: "surface"
+                        radius: 14
+                      visible_when: "machine.interface_profile.probe == true"
+                      id: "n28"
+                    -
+                      kind: "container"
+                      children:
+                        -
+                          kind: "text"
+                          text: "Door"
+                          wrap: "none"
+                          layout:
+                            height: "auto"
+                            shrink: 0
+                          style:
+                            text_role: "medium_caption"
+                            foreground: "muted"
+                            background: "transparent"
+                          max_lines: 1
+                          id: "n32"
+                        -
+                          kind: "container"
+                          id: "n33_door_state"
+                          layout:
+                            direction: "row"
+                            gap: 4
+                            align: "center"
+                            shrink: 0
+                          children:
+                            -
+                              kind: "status_led"
+                              id: "n33_door_light"
+                              size: "small"
+                              tone: "warning"
+                              a11y:
+                                label: "Door open"
+                              bindings:
+                                on: "(machine.door ?? \"\") == \"open\""
+                              visible_when: "(machine.door ?? \"\") == \"open\" || (machine.door ?? \"\") == \"closed\""
+                            -
+                              kind: "text"
+                              text: "—"
+                              wrap: "none"
+                              layout:
+                                height: "auto"
+                                shrink: 0
+                                grow: 1
+                                basis: 0
+                                min_width: 0
+                              style:
+                                text_role: "medium_section"
+                                foreground: "foreground"
+                                background: "transparent"
+                              bindings:
+                                text: "text(machine.door ?? \"No reading\")"
+                              max_lines: 1
+                              id: "n33"
+                      layout:
+                        gap: 12
+                        padding: 2
+                        shrink: 0
+                        grow: 0
+                        basis: 48
+                        min_width: 0
+                        direction: "row"
+                        align: "center"
+                        justify: "center"
+                        min_height: 48
+                      style:
+                        background: "surface"
+                        radius: 14
+                      id: "n31"
+                  layout:
+                    direction: "column"
+                    gap: 5
+                    shrink: 0
+                  id: "n24"
+                  style:
+                    background: "transparent"
+                -
+                  kind: "container"
+                  children:
+                    -
+                      kind: "button"
+                      text: "Read alarms"
+                      layout:
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                      style:
+                        text_role: "medium_button"
+                        background: "raised"
+                        foreground: "foreground"
+                        radius: 11
+                      events:
+                        activate:
+                          -
+                            kind: "show_dialog"
+                            text_expr: "join(machine.alarm_messages, \"\\n\\n\")"
+                            dialog:
+                              id: "read-alarms"
+                              text: "Alarm observations unavailable"
+                              choices:
+                                -
+                                  id: "done"
+                                  label: "Done"
+                              cancelable: true
+                      id: "read-alarm-messages"
+                      visible_when: "(len(machine.alarm_messages) ?? -1) > 0"
+                      asset: "shared/icons/refresh.png"
+                    -
+                      kind: "button"
+                      text: "Refresh"
+                      layout:
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                      style:
+                        text_role: "medium_button"
+                        background: "raised"
+                        foreground: "foreground"
+                        radius: 11
+                      a11y:
+                        disabled_reason: >-
+                          Requires the appropriate observed state, connection,
+                          capability and host authorization.
+                        label: "Refresh"
+                      events:
+                        activate:
+                          -
+                            kind: "machine_request"
+                            intent:
+                              kind: "refresh_status"
+                      id: "n35"
+                      asset: "shared/icons/refresh.png"
+                      bindings:
+                        text: >-
+                          (screen.status_refresh_delivery ?? "") == "pending" ?
+                          "Checking…" : (screen.status_refresh_delivery ?? "")
+                          == "uncertain" ? "No reply" :
+                          (screen.status_refresh_delivery ?? "") == "not_sent" ?
+                          "Not sent" : "Refresh"
+                    -
+                      kind: "button"
+                      text: "Connection"
+                      layout:
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                      style:
+                        text_role: "medium_button"
+                        background: "surface"
+                        foreground: "foreground"
+                        radius: 11
+                      events:
+                        activate:
+                          -
+                            kind: "navigate"
+                            target: "connection.yaml"
+                            mode: "push"
+                      id: "n36"
+                      asset: "shared/icons/plug-connected.png"
+                  layout:
+                    direction: "row"
+                    gap: 8
+                    shrink: 0
+                    basis: 64
+                    min_height: 64
+                    max_height: 104
+                    grow: 1
+                  id: "n34"
+                  style:
+                    background: "transparent"
+              layout:
+                gap: 11
+                grow: 1
+                basis: 0
+                overflow: "scroll"
+              id: "n21"
+              style:
+                background: "transparent"
+          layout:
+            direction: "row"
+            gap: 14
+            grow: 1
+            basis: 0
+            overflow: "clip"
+          id: "n5"
+          style:
+            background: "transparent"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 56
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "medium_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 11
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n39"
+              asset: "shared/icons/arrow-left.png"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 56
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "medium_button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 11
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "stop.yaml"
+                    mode: "push"
+              id: "n40"
+              asset: "shared/icons/player-stop.png"
+          layout:
+            direction: "row"
+            gap: 8
+            shrink: 0
+            height: 56
+          style:
+            background: "transparent"
+          id: "n38"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 3
+        padding: 8
+      style:
+        background: "background"
+      id: "n1"
+  -
+    max_width: 699
+    min_width: 320
+    priority: 5
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/alert-triangle.png"
+              layout:
+                width: 24
+                height: 24
+                shrink: 0
+              style:
+                foreground: "accent"
+                background: "transparent"
+              a11y:
+                label: "Alarms"
+              id: "n3"
+            -
+              kind: "text"
+              text: "Alarms"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 1
+                min_width: 0
+              style:
+                text_role: "section"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 2
+              overflow: "ellipsis"
+              id: "n4"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 6
+            height: "auto"
+            shrink: 0
+            min_height: 34
+            padding:
+              top: 0
+              right: 8
+              bottom: 0
+              left: 8
+          style:
+            background: "transparent"
+          id: "n2"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  text: "Alarm status unavailable"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style: {"text_role": "caption", "foreground": "foreground", "background": "surface", "radius": 6}
+                  bindings:
+                    text: >-
+                      (len(machine.alarm_messages) ?? -1) > 0 ?
+                      join(machine.alarm_messages, "\n") :
+                      substr(lower(machine.machine_state ?? ""), 0, 5) ==
+                      "alarm" ? "Alarm · cause unknown" :
+                      (len(machine.alarm_messages) ?? -1) < 0 ||
+                      (machine.timestamp ?? 0) <= 0 || (machine.machine_state ??
+                      "") == "" || machine.machine_state == "Unknown" ||
+                      machine.machine_state == "unknown" ? "Alarm status
+                      unavailable" : "No alarms reported"
+                  text_align: "center"
+                  id: "n7"
+              layout:
+                justify: "center"
+                padding:
+                  top: 4
+                  bottom: 4
+                  left: 8
+                  right: 8
+                grow: 1
+                basis: 0
+                min_height: 34
+              style:
+                background: "surface"
+                radius: 10
+              id: "n6"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "container"
+                  children:
+                    -
+                      kind: "text"
+                      text: "State"
+                      wrap: "none"
+                      layout:
+                        height: "auto"
+                        shrink: 0
+                      style:
+                        text_role: "caption"
+                        foreground: "muted"
+                        background: "transparent"
+                      max_lines: 1
+                      id: "n10"
+                    -
+                      kind: "text"
+                      text: "—"
+                      wrap: "none"
+                      layout:
+                        height: "auto"
+                        shrink: 0
+                      style:
+                        text_role: "section"
+                        foreground: "foreground"
+                        background: "transparent"
+                      bindings:
+                        text: >-
+                          (((machine.machine_state ?? "") == "" ||
+                          machine.machine_state == "unknown" ||
+                          machine.machine_state == "Unknown") ? "Waiting for
+                          status" : text(machine.machine_state))
+                      max_lines: 1
+                      id: "n11"
+                  layout:
+                    gap: 3
+                    padding:
+                      top: 8
+                      right: 5
+                      bottom: 8
+                      left: 6
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    background: "surface"
+                    radius: 10
+                  id: "n9"
+                -
+                  kind: "container"
+                  children:
+                    -
+                      kind: "text"
+                      text: "Probe"
+                      wrap: "none"
+                      layout:
+                        height: "auto"
+                        shrink: 0
+                      style:
+                        text_role: "caption"
+                        foreground: "muted"
+                        background: "transparent"
+                      max_lines: 1
+                      id: "n13"
+                    -
+                      kind: "text"
+                      text: "—"
+                      wrap: "none"
+                      layout:
+                        height: "auto"
+                        shrink: 0
+                      style:
+                        text_role: "body"
+                        foreground: "foreground"
+                        background: "transparent"
+                      bindings:
+                        text: "text(machine.probe ?? \"No reading\")"
+                      max_lines: 1
+                      id: "n14"
+                  layout:
+                    gap: 3
+                    padding:
+                      top: 8
+                      right: 5
+                      bottom: 8
+                      left: 6
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    background: "surface"
+                    radius: 10
+                  visible_when: "machine.interface_profile.probe == true"
+                  id: "n12"
+                -
+                  kind: "container"
+                  children:
+                    -
+                      kind: "text"
+                      text: "Door"
+                      wrap: "none"
+                      layout:
+                        height: "auto"
+                        shrink: 0
+                      style:
+                        text_role: "caption"
+                        foreground: "muted"
+                        background: "transparent"
+                      max_lines: 1
+                      id: "n16"
+                    -
+                      kind: "container"
+                      id: "n17_door_state"
+                      layout:
+                        direction: "row"
+                        gap: 4
+                        align: "center"
+                        shrink: 0
+                      children:
+                        -
+                          kind: "status_led"
+                          id: "n17_door_light"
+                          size: "small"
+                          tone: "warning"
+                          a11y:
+                            label: "Door open"
+                          bindings:
+                            on: "(machine.door ?? \"\") == \"open\""
+                          visible_when: "(machine.door ?? \"\") == \"open\" || (machine.door ?? \"\") == \"closed\""
+                        -
+                          kind: "text"
+                          text: "—"
+                          wrap: "none"
+                          layout:
+                            height: "auto"
+                            shrink: 0
+                            grow: 1
+                            basis: 0
+                            min_width: 0
+                          style:
+                            text_role: "body"
+                            foreground: "foreground"
+                            background: "transparent"
+                          bindings:
+                            text: "text(machine.door ?? \"No reading\")"
+                          max_lines: 1
+                          id: "n17"
+                  layout:
+                    gap: 3
+                    padding:
+                      top: 8
+                      right: 5
+                      bottom: 8
+                      left: 6
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    background: "surface"
+                    radius: 10
+                  id: "n15"
+              layout:
+                direction: "row"
+                gap: 6
+                shrink: 0
+              id: "n8"
+              style:
+                background: "transparent"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "button"
+                  text: "Read alarms"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "show_dialog"
+                        text_expr: "join(machine.alarm_messages, \"\\n\\n\")"
+                        dialog:
+                          id: "read-alarms"
+                          text: "Alarm observations unavailable"
+                          choices:
+                            -
+                              id: "done"
+                              label: "Done"
+                          cancelable: true
+                  id: "read-alarm-messages"
+                  visible_when: "(len(machine.alarm_messages) ?? -1) > 0"
+                  asset: "shared/icons/refresh.png"
+                -
+                  kind: "button"
+                  text: "Refresh"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    disabled_reason: >-
+                      Requires the appropriate observed state, connection,
+                      capability and host authorization.
+                    label: "Refresh"
+                  events:
+                    activate:
+                      -
+                        kind: "machine_request"
+                        intent:
+                          kind: "refresh_status"
+                  id: "n19"
+                  asset: "shared/icons/refresh.png"
+                  bindings:
+                    text: >-
+                      (screen.status_refresh_delivery ?? "") == "pending" ?
+                      "Checking…" : (screen.status_refresh_delivery ?? "") ==
+                      "uncertain" ? "No reply" : (screen.status_refresh_delivery
+                      ?? "") == "not_sent" ? "Not sent" : "Refresh"
+                -
+                  kind: "button"
+                  text: "Connection"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "connection.yaml"
+                        mode: "push"
+                  id: "n20"
+                  asset: "shared/icons/plug-connected.png"
+              layout:
+                direction: "row"
+                gap: 6
+                shrink: 0
+                basis: 46
+                min_height: 46
+                max_height: 96
+                grow: 1
+              id: "n18"
+              style:
+                background: "transparent"
+          layout:
+            gap: 12
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n5"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 40
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n23"
+              asset: "shared/icons/arrow-left.png"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 40
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "stop.yaml"
+                    mode: "push"
+              id: "n24"
+              asset: "shared/icons/player-stop.png"
+          layout:
+            direction: "row"
+            gap: 6
+            shrink: 0
+            height: 40
+          style:
+            background: "transparent"
+          id: "n22"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 3
+        padding: 8
+      style:
+        background: "background"
+      id: "n1"
+extensions:
+  smoothie:button-fit: "page"
+  smoothie-control:short-display-rail:
+    home: "home.yaml"
+    icons: "shared/icons/"
+    machine_status: true
+state_defaults:
+  status_refresh_delivery: ""

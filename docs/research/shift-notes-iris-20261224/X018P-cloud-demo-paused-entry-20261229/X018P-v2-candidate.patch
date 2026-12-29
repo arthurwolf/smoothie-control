@@ -1,0 +1,181 @@
+--- a/demos/3d-printer/paused.yaml
++++ b/demos/3d-printer/paused.yaml
+@@ -50,6 +50,16 @@
+               asset: "icons/printer.png"
+               id: "standard-17"
+               enabled_when: "(session.demo_print ?? \"idle\") == \"paused\""
++              visible_when: '(session.demo_print ?? "idle") == "paused"'
++            -
++              kind: "button"
++              style: {background: "accent", foreground: "on_accent", text_role: "button", radius: 10}
++              bindings: {text: '(session.demo_print ?? "idle") == "running" ? "View printing" : "Printer status"'}
++              layout: {height: 60, shrink: 0, basis: {percent: 48}}
++              events: {activate: [{kind: "navigate", target: "printing.yaml", mode: "replace", if: '(session.demo_print ?? "idle") == "running"'}, {kind: "navigate", target: "home.yaml", mode: "replace", if: '(session.demo_print ?? "idle") == "idle"'}]}
++              asset: "icons/printer.png"
++              id: "standard-17-corrective"
++              visible_when: '(session.demo_print ?? "idle") == "running" || (session.demo_print ?? "idle") == "idle"'
+             - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}, text: "Change filament", layout: {height: 60, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "navigate", target: "filament.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Change filament"}, asset: "icons/stack-2.png", id: "standard-18"}
+             - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}, text: "Stop print…", layout: {height: 60, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "navigate", target: "stop-confirm.yaml", mode: "replace", arguments: {job_screen: "paused"}}]}, a11y: {label: "Stop print…"}, asset: "icons/alert-triangle.png", id: "standard-19"}
+           layout: {direction: "row", wrap: true, gap: 12, height: 132, shrink: 0}
+@@ -150,6 +160,19 @@
+                       extensions:
+                         smoothie:font-size: 23
+                         smoothie:icon-size: 34
++                      visible_when: '(session.demo_print ?? "idle") == "paused"'
++                    -
++                      kind: "button"
++                      style: {background: "accent", foreground: "on_accent", text_role: "medium_button", radius: 10}
++                      bindings: {text: '(session.demo_print ?? "idle") == "running" ? "View printing" : "Printer status"'}
++                      layout: {height: 60, shrink: 0, basis: {percent: 48}}
++                      events: {activate: [{kind: "navigate", target: "printing.yaml", mode: "replace", if: '(session.demo_print ?? "idle") == "running"'}, {kind: "navigate", target: "home.yaml", mode: "replace", if: '(session.demo_print ?? "idle") == "idle"'}]}
++                      asset: "icons/printer.png"
++                      id: "wide-28-corrective"
++                      visible_when: '(session.demo_print ?? "idle") == "running" || (session.demo_print ?? "idle") == "idle"'
++                      extensions:
++                        smoothie:font-size: 23
++                        smoothie:icon-size: 34
+                     -
+                       kind: "button"
+                       style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 10}
+@@ -276,6 +299,19 @@
+                       extensions:
+                         smoothie:font-size: 29
+                         smoothie:icon-size: 42
++                      visible_when: '(session.demo_print ?? "idle") == "paused"'
++                    -
++                      kind: "button"
++                      style: {background: "accent", foreground: "on_accent", text_role: "large_button", radius: 14.0}
++                      bindings: {text: '(session.demo_print ?? "idle") == "running" ? "View printing" : "Printer status"'}
++                      layout: {height: 84.0, shrink: 0, basis: {percent: 48}}
++                      events: {activate: [{kind: "navigate", target: "printing.yaml", mode: "replace", if: '(session.demo_print ?? "idle") == "running"'}, {kind: "navigate", target: "home.yaml", mode: "replace", if: '(session.demo_print ?? "idle") == "idle"'}]}
++                      asset: "icons/printer.png"
++                      id: "wide-28-corrective"
++                      visible_when: '(session.demo_print ?? "idle") == "running" || (session.demo_print ?? "idle") == "idle"'
++                      extensions:
++                        smoothie:font-size: 29
++                        smoothie:icon-size: 42
+                     -
+                       kind: "button"
+                       style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 14.0}
+@@ -402,6 +438,19 @@
+                       extensions:
+                         smoothie:font-size: 29
+                         smoothie:icon-size: 42
++                      visible_when: '(session.demo_print ?? "idle") == "paused"'
++                    -
++                      kind: "button"
++                      style: {background: "accent", foreground: "on_accent", text_role: "large_button", radius: 18.0}
++                      bindings: {text: '(session.demo_print ?? "idle") == "running" ? "View printing" : "Printer status"'}
++                      layout: {height: 108.0, shrink: 0, basis: {percent: 48}}
++                      events: {activate: [{kind: "navigate", target: "printing.yaml", mode: "replace", if: '(session.demo_print ?? "idle") == "running"'}, {kind: "navigate", target: "home.yaml", mode: "replace", if: '(session.demo_print ?? "idle") == "idle"'}]}
++                      asset: "icons/printer.png"
++                      id: "wide-28-corrective"
++                      visible_when: '(session.demo_print ?? "idle") == "running" || (session.demo_print ?? "idle") == "idle"'
++                      extensions:
++                        smoothie:font-size: 29
++                        smoothie:icon-size: 42
+                     -
+                       kind: "button"
+                       style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 18.0}
+@@ -523,6 +572,16 @@
+                       asset: "icons/printer.png"
+                       id: "wide-28"
+                       enabled_when: "(session.demo_print ?? \"idle\") == \"paused\""
++                      visible_when: '(session.demo_print ?? "idle") == "paused"'
++                    -
++                      kind: "button"
++                      style: {background: "accent", foreground: "on_accent", text_role: "huge_button", radius: 25.0}
++                      bindings: {text: '(session.demo_print ?? "idle") == "running" ? "View printing" : "Printer status"'}
++                      layout: {height: 150.0, shrink: 0, basis: {percent: 48}}
++                      events: {activate: [{kind: "navigate", target: "printing.yaml", mode: "replace", if: '(session.demo_print ?? "idle") == "running"'}, {kind: "navigate", target: "home.yaml", mode: "replace", if: '(session.demo_print ?? "idle") == "idle"'}]}
++                      asset: "icons/printer.png"
++                      id: "wide-28-corrective"
++                      visible_when: '(session.demo_print ?? "idle") == "running" || (session.demo_print ?? "idle") == "idle"'
+                     - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "huge_button", radius: 25.0}, text: "Change filament", layout: {height: 150.0, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "navigate", target: "filament.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Change filament"}, asset: "icons/stack-2.png", id: "wide-29"}
+                     - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "huge_button", radius: 25.0}, text: "Stop print…", layout: {height: 150.0, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "navigate", target: "stop-confirm.yaml", mode: "replace", arguments: {job_screen: "paused"}}]}, a11y: {label: "Stop print…"}, asset: "icons/alert-triangle.png", id: "wide-30"}
+                   layout: {direction: "row", wrap: true, gap: 30.0, height: 330.0, shrink: 0}
+@@ -600,6 +659,15 @@
+                   a11y: {label: "Resume"}
+                   id: "compact-16"
+                   enabled_when: "(session.demo_print ?? \"idle\") == \"paused\""
++                  visible_when: '(session.demo_print ?? "idle") == "paused"'
++                -
++                  kind: "button"
++                  style: {background: "accent", foreground: "on_accent", text_role: "compact_title", radius: 6}
++                  bindings: {text: '(session.demo_print ?? "idle") == "running" ? "View printing" : "Printer status"'}
++                  layout: {height: 44, shrink: 0, grow: 1, basis: 0, min_width: 64}
++                  events: {activate: [{kind: "navigate", target: "printing.yaml", mode: "replace", if: '(session.demo_print ?? "idle") == "running"'}, {kind: "navigate", target: "home.yaml", mode: "replace", if: '(session.demo_print ?? "idle") == "idle"'}]}
++                  id: "compact-16-corrective"
++                  visible_when: '(session.demo_print ?? "idle") == "running" || (session.demo_print ?? "idle") == "idle"'
+                 - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "compact_title", radius: 6}, text: "Stop…", layout: {height: 44, shrink: 0, grow: 1, basis: 0, min_width: 64}, events: {activate: [{kind: "navigate", target: "stop-confirm.yaml", mode: "replace", arguments: {job_screen: "paused"}}]}, a11y: {label: "Stop print…"}, id: "compact-18"}
+               layout: {direction: "row", wrap: true, gap: 4, shrink: 0}
+               style: {background: "transparent"}
+@@ -666,6 +734,18 @@
+                   wrap: "word"
+                   max_lines: 2
+                   overflow: "ellipsis"
++                  visible_when: '(session.demo_print ?? "idle") == "paused"'
++                -
++                  kind: "button"
++                  style: {background: "accent", foreground: "on_accent", text_role: "label", radius: 6}
++                  bindings: {text: '(session.demo_print ?? "idle") == "running" ? "View printing" : "Printer status"'}
++                  layout: {height: 44, shrink: 0, grow: 1, basis: 0, min_width: 64}
++                  events: {activate: [{kind: "navigate", target: "printing.yaml", mode: "replace", if: '(session.demo_print ?? "idle") == "running"'}, {kind: "navigate", target: "home.yaml", mode: "replace", if: '(session.demo_print ?? "idle") == "idle"'}]}
++                  id: "compact-16-corrective"
++                  visible_when: '(session.demo_print ?? "idle") == "running" || (session.demo_print ?? "idle") == "idle"'
++                  wrap: "word"
++                  max_lines: 2
++                  overflow: "ellipsis"
+                 -
+                   kind: "button"
+                   style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}
+@@ -739,6 +819,15 @@
+                   a11y: {label: "Resume"}
+                   id: "compact-16"
+                   enabled_when: "(session.demo_print ?? \"idle\") == \"paused\""
++                  visible_when: '(session.demo_print ?? "idle") == "paused"'
++                -
++                  kind: "button"
++                  style: {background: "accent", foreground: "on_accent", text_role: "label", radius: 6}
++                  bindings: {text: '(session.demo_print ?? "idle") == "running" ? "View printing" : "Printer status"'}
++                  layout: {height: 44, shrink: 0, grow: 1, basis: 0, min_width: 64}
++                  events: {activate: [{kind: "navigate", target: "printing.yaml", mode: "replace", if: '(session.demo_print ?? "idle") == "running"'}, {kind: "navigate", target: "home.yaml", mode: "replace", if: '(session.demo_print ?? "idle") == "idle"'}]}
++                  id: "compact-16-corrective"
++                  visible_when: '(session.demo_print ?? "idle") == "running" || (session.demo_print ?? "idle") == "idle"'
+                 - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Stop…", layout: {height: 44, shrink: 0, grow: 1, basis: 0, min_width: 64}, events: {activate: [{kind: "navigate", target: "stop-confirm.yaml", mode: "replace", arguments: {job_screen: "paused"}}]}, a11y: {label: "Stop print…"}, id: "compact-18"}
+               layout: {direction: "row", wrap: true, gap: 4, shrink: 0}
+               style: {background: "transparent"}
+@@ -802,6 +891,17 @@
+                   a11y: {label: "Resume"}
+                   id: "compact-16"
+                   enabled_when: "(session.demo_print ?? \"idle\") == \"paused\""
++                  extensions:
++                    smoothie:font-size: 11
++                  visible_when: '(session.demo_print ?? "idle") == "paused"'
++                -
++                  kind: "button"
++                  style: {background: "accent", foreground: "on_accent", text_role: "tiny_button", radius: 6}
++                  bindings: {text: '(session.demo_print ?? "idle") == "running" ? "View printing" : "Printer status"'}
++                  layout: {height: 32, shrink: 0, grow: 1, basis: 0, min_width: 64}
++                  events: {activate: [{kind: "navigate", target: "printing.yaml", mode: "replace", if: '(session.demo_print ?? "idle") == "running"'}, {kind: "navigate", target: "home.yaml", mode: "replace", if: '(session.demo_print ?? "idle") == "idle"'}]}
++                  id: "compact-16-corrective"
++                  visible_when: '(session.demo_print ?? "idle") == "running" || (session.demo_print ?? "idle") == "idle"'
+                   extensions:
+                     smoothie:font-size: 11
+                 -
+@@ -900,6 +1000,15 @@
+                   a11y: {label: "Resume"}
+                   id: "compact-16"
+                   enabled_when: "(session.demo_print ?? \"idle\") == \"paused\""
++                  visible_when: '(session.demo_print ?? "idle") == "paused"'
++                -
++                  kind: "button"
++                  style: {background: "accent", foreground: "on_accent", text_role: "tiny_button", radius: 6}
++                  bindings: {text: '(session.demo_print ?? "idle") == "running" ? "View printing" : "Printer status"'}
++                  layout: {height: 32, shrink: 0, grow: 1, basis: 0, min_width: 64}
++                  events: {activate: [{kind: "navigate", target: "printing.yaml", mode: "replace", if: '(session.demo_print ?? "idle") == "running"'}, {kind: "navigate", target: "home.yaml", mode: "replace", if: '(session.demo_print ?? "idle") == "idle"'}]}
++                  id: "compact-16-corrective"
++                  visible_when: '(session.demo_print ?? "idle") == "running" || (session.demo_print ?? "idle") == "idle"'
+                 - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}, text: "Stop…", layout: {height: 32, shrink: 0, grow: 1, basis: 0, min_width: 64}, events: {activate: [{kind: "navigate", target: "stop-confirm.yaml", mode: "replace", arguments: {job_screen: "paused"}}]}, a11y: {label: "Stop print…"}, id: "compact-18"}
+               layout: {direction: "row", wrap: true, gap: 4, shrink: 0}
+               style: {background: "transparent"}

@@ -2,7 +2,7 @@
 // PC staging needs no native binary. Same flags, JSONL lines, files and exit status (0 compiled, 2 diagnostics,
 // 3 argument or I/O error); firmware/tests/tooling and tools/screen-compiler/parity_job.sh compare the outputs.
 // External
-import { mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { closeSync, lstatSync, mkdirSync, openSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 // Ours
 import { load_screen_compiler, type CompileDiagnostic, type SourceFile } from '../packages/screen-compiler/src/index';
@@ -14,38 +14,78 @@ const METADATA_NAMES = new Set(['package.yaml', 'interface.yaml', 'config.yaml']
 interface Options { src: string; out: string; targets: string[]; only?: string; jsonl: boolean; all_board_targets: boolean; }
 interface Counts { compiled: number; failed: number; }
 
-function stat_of(path: string): { is_file: boolean; is_directory: boolean; mtime: number } | undefined {
-    try {
-        const status = statSync(path, { bigint: true });
-        // st_mtime: whole seconds, rounded down as stat() reports them.
-        return { is_file: status.isFile(), is_directory: status.isDirectory(), mtime: Number(status.mtimeNs / 1_000_000_000n) };
-    } catch { return undefined; }
+/** A source must also make a valid relative destination for its compiled pack. */
+function relative_member(path: string): boolean {
+    return !/[\\:\0]/u.test(path) && path.split('/').every(part => !!part && part !== '.' && part !== '..');
 }
 
+/** Whole-second stamps match the native compiler, also for dates before 1970. */
+function stat_of(path: string): { is_file: boolean; is_directory: boolean; mtime: number; size: number } | undefined {
+    const status = lstatSync(path, { bigint: true, throwIfNoEntry: false });
+    if (!status) return undefined;
+    const time = status.mtimeNs;
+    const mtime = Number((time < 0 ? time - 999_999_999n : time) / 1_000_000_000n);
+    return { is_file: status.isFile(), is_directory: status.isDirectory(), mtime, size: Number(status.size) };
+}
+
+/** Read one source and reject a short or growing file before stamping a pack. */
 function read_source(root: string, path: string): SourceFile | null {
-    if (!path || path.startsWith('/') || path.includes('..')) return null;
-    const status = stat_of(join(root, path));
-    if (!status?.is_file) return null;
-    return { bytes: readFileSync(join(root, path)), mtime: status.mtime };
+    if (!relative_member(path)) return null;
+    const member = join(root, path);
+    const status = stat_of(member);
+    if (!status?.is_file || status.size > 64 * 1024 * 1024) return null;
+    const bytes = readFileSync(member);
+    if (bytes.length !== status.size) throw new Error(`Source changed during read: ${path}`);
+    return { bytes, mtime: status.mtime };
 }
 
-function list_sources(root: string, prefix = ''): string[] {
-    const found: string[] = [];
-    for (const entry of readdirSync(join(root, prefix), { withFileTypes: true })) {
-        if (entry.name.startsWith('.')) continue;
-        const relative = prefix + entry.name;
-        if (entry.isDirectory()) { found.push(...list_sources(root, `${relative}/`)); continue; }
-        if (!/\.ya?ml$/u.test(entry.name) || METADATA_NAMES.has(entry.name)) continue;
-        if (stat_of(join(root, relative))?.is_file) found.push(relative);
+/** Encode paths once for the UTF-8 byte order shared with the native compiler. */
+function list_sources(root: string): string[] {
+    const found: { path: string; key: Buffer }[] = [];
+    const pending = [''];
+    while (pending.length) {
+        const prefix = pending.pop()!;
+        for (const entry of readdirSync(join(root, prefix), { withFileTypes: true })) {
+            if (entry.name.startsWith('.')) continue;
+            const relative = prefix + entry.name;
+            if (entry.isSymbolicLink()) throw new Error(`Cannot list ${root}`);
+            if (entry.isDirectory()) { pending.push(relative + '/'); continue; }
+            if (!entry.isFile() || !/\.ya?ml$/u.test(entry.name) || METADATA_NAMES.has(entry.name)) continue;
+            if (!relative_member(relative)) throw new Error(`Cannot list ${root}`);
+            found.push({ path: relative, key: Buffer.from(relative) });
+        }
     }
-    return prefix ? found : found.sort((a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b)));
+    return found.sort((a, b) => Buffer.compare(a.key, b.key)).map(item => item.path);
 }
 
+/** Leave an identical pack intact. Never truncate another invocation's staging file. */
 function write_atomic(path: string, bytes: Uint8Array | string): void {
-    mkdirSync(dirname(path), { recursive: true });
-    const temporary = join(dirname(path), `.${path.slice(dirname(path).length + 1)}.sc-tmp`);
-    try { writeFileSync(temporary, bytes); renameSync(temporary, path); }
-    catch (error) { rmSync(temporary, { force: true }); throw error; }
+    const content = typeof bytes === 'string' ? Buffer.from(bytes) : bytes;
+    const existing = lstatSync(path, { throwIfNoEntry: false });
+    if (existing?.isFile() && existing.size === content.length && readFileSync(path).equals(content)) return;
+    const folder = dirname(path);
+    mkdirSync(folder, { recursive: true });
+    const prefix = join(folder, `.${path.slice(folder.length + 1)}.sc-tmp.`);
+    for (let attempt = 0; attempt < 32; ++attempt) {
+        const temporary = prefix + attempt;
+        let descriptor: number;
+        try {
+            descriptor = openSync(temporary, 'wx');
+        } catch (error) {
+            if (error instanceof Error && 'code' in error && error.code === 'EEXIST') continue;
+            throw error;
+        }
+        try {
+            try { writeFileSync(descriptor, content); }
+            finally { closeSync(descriptor); }
+            renameSync(temporary, path);
+            return;
+        } catch (error) {
+            rmSync(temporary, { force: true });
+            throw error;
+        }
+    }
+    throw new Error(`No free staging file for ${path}`);
 }
 
 function parse_options(args: readonly string[]): Options | { error: string } | 'help' {
@@ -79,7 +119,7 @@ async function run(options: Options, counts: Counts): Promise<number> {
         summary();
         return 3;
     };
-    const compiler = await load_screen_compiler();
+    let compiler = await load_screen_compiler();
     const targets = [...new Set(options.targets.flatMap(target => target === '--all-board-targets' ? compiler.board_targets : [target]))];
     for (const key of targets) {
         // The module rejects non-canonical keys; probe before compiling anything, as sc-compile does.
@@ -91,13 +131,21 @@ async function run(options: Options, counts: Counts): Promise<number> {
     if (!stat_of(source_root)?.is_directory) return internal('argument', `Missing source folder ${source_root}`);
     let sources: string[];
     if (options.only !== undefined) {
-        if (!stat_of(join(source_root, options.only))?.is_file) return internal('argument', `--only names no file under ${source_root}: ${options.only}`);
+        if (!relative_member(options.only) || !stat_of(join(source_root, options.only))?.is_file) return internal('argument', `--only names no file under ${source_root}: ${options.only}`);
         sources = [options.only];
     } else sources = list_sources(source_root);
+    const destinations = new Map<string, string>();
+    for (const source of sources) {
+        const destination = source.replace(/\.[^/.]*$/u, '') + '.scpk';
+        if (destinations.has(destination)) return internal('argument', `Multiple sources target ${destination}`);
+        destinations.set(destination, source);
+    }
+    const read = (path: string): SourceFile | null => read_source(source_root, path);
     for (const target of targets) {
-        for (const source of sources) {
-            const result = (await load_screen_compiler()).compile_source({ source_path: source, target, pc_stamps: true, read: path => read_source(source_root, path) });
-            const relative = `compiled/${target}/${source.replace(/\.ya?ml$/u, '')}.scpk`;
+        for (const [destination, source] of destinations) {
+            if (compiler.broken) compiler = await load_screen_compiler();
+            const result = compiler.compile_source({ source_path: source, target, pc_stamps: true, read });
+            const relative = `compiled/${target}/${destination}`;
             const pack = join(options.out, relative);
             if (!result.ok) {
                 ++counts.failed;

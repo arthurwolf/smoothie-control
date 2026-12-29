@@ -34,6 +34,9 @@ int main(){
  assert(packed.command("4 snapshot").find("OK 2 3 3")!=std::string::npos);
  assert(guarded[0]==0xa5&&guarded[3]==0xa5);
  DebugProtocol d; unsigned calls=0; d.input=[&](const DebugInput&){++calls;return true;};
+ assert(d.command("1 hello").find("folder_b64=") == std::string::npos);
+ d.folder_base64 = true;
+ assert(d.command("1 hello").find(" folder_b64=108") != std::string::npos);
  assert(d.command("1 hello").find("SCDBG1 1 OK") == 0);
  assert(d.command("2 input activate").find("disabled") != std::string::npos);
  assert(d.command("3 enable 1").find("OK") != std::string::npos);
@@ -62,6 +65,16 @@ int main(){
  assert(d.command("23 bmp 1 0 3")=="SCDBG1 23 OK Qk1G\n");
  assert(d.command("24 bmp 1 54 6")=="SCDBG1 24 OK AAD/AP8A\n");
  assert(d.command("25 bmp 1 69 2").find("ERR")!=std::string::npos);
+ // Independent BGR fixtures cover every initial channel and both padding positions.
+ assert(d.command("200 bmp 1 52 18")=="SCDBG1 200 OK AAAAAP8A/wAAAP8AAP///wAA\n");
+ assert(d.command("201 bmp 1 55 15")=="SCDBG1 201 OK AP8A/wAAAP8AAP///wAA\n");
+ assert(d.command("202 bmp 1 56 14")=="SCDBG1 202 OK /wD/AAAA/wAA////AAA=\n");
+ assert(d.command("203 bmp 1 59 11")=="SCDBG1 203 OK AAAA/wAA////AAA=\n");
+ assert(d.command("204 bmp 1 60 10")=="SCDBG1 204 OK AAD/AAD///8AAA==\n");
+ assert(d.command("205 bmp 1 61 9")=="SCDBG1 205 OK AP8AAP///wAA\n");
+ assert(d.command("206 bmp 1 62 8")=="SCDBG1 206 OK /wAA////AAA=\n");
+ assert(d.command("207 bmp 1 68 2")=="SCDBG1 207 OK AAA=\n");
+ assert(d.command("208 bmp 1 69 1")=="SCDBG1 208 OK AA==\n");
  DebugProtocol bulk;uint16_t large_live[800]{},large_snapshot[800]{};uint8_t large_seen[800]{};
  bulk.attach(40,20,large_live,large_snapshot,large_seen);
  bulk.flush(0,0,39,19,reinterpret_cast<uint8_t*>(large_live));bulk.complete(true);
@@ -83,6 +96,12 @@ int main(){
  assert(d.command("17 log 300").find("draw 299")!=std::string::npos);
  d.command("18 trace 0");d.record(500,"draw",1);
  assert(d.command("19 log 301").find("end")!=std::string::npos);
+ assert(d.command("20 log 18446744073709551615")=="SCDBG1 20 OK end 301\n");
+ assert(d.command("21 log-batch 1")=="SCDBG1 21 OK lost 45\n");
+ assert(d.command("22 log-batch 299")=="SCDBG1 22 OK 299 398 draw 298 0|300 399 draw 299 0\n");
+ assert(d.command("23 log-batch 301")=="SCDBG1 23 OK end 301\n");
+ const auto window=d.command("24 log-batch 45");
+ assert(std::count(window.begin(),window.end(),'|')==15);
  d.fail_frame();assert(d.command("20 snapshot").find("not_ready")!=std::string::npos);
  assert(d.command("21 enable 0").find("OK")!=std::string::npos);
  assert(d.command("22 input back").find("disabled")!=std::string::npos);
@@ -99,6 +118,10 @@ int main(){
  assert(admitted.text=="one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen");
  assert(d.command("37 input key Enter   ").find("OK")!=std::string::npos&&admitted.text=="Enter");
  assert(d.command("38 input act\rivate").find("syntax")!=std::string::npos);
+ assert(d.command("\t39\tinput\ttext   a\tb  c  ").find("OK")!=std::string::npos&&admitted.text=="a\tb  c  ");
+ assert(d.command("40\vinput\ftext\vabc").find("OK")!=std::string::npos&&admitted.text=="abc");
+ assert(d.command("41 input text     ").find("syntax")!=std::string::npos);
+ assert(d.command("42 input key space bar").find("syntax")!=std::string::npos);
  // Virtual button names and edges are validated, and disable cancels held gestures.
  DebugProtocol buttons;std::vector<DebugInput> button_events;bool cancel_ready=false;
  buttons.input=[&](const DebugInput& event){button_events.push_back(event);return event.kind!="button-cancel"||cancel_ready;};

@@ -17,7 +17,7 @@ it.each(cases)("%s Live Z uses the configured axis during Hold:0 at %i × %i (%s
   axes: { lift: { value: 12, unit: "mm", observed_at: 1000, validity: "known" } },
   outputs: {}, temperatures: {}, job: { state: "paused" }, alarms: [],
   interface_profile: {
-   status: "ready", source: "fixture", printer: true, cnc: false, laser: false, plotter: false, lathe: false,
+   status: "ready", source: "fixture", tool_count: 0, unmapped_count: 0, printer: true, cnc: false, laser: false, plotter: false, lathe: false,
    extruder: false, heated_bed: false, spindle: false, probe: false, fan: false,
    hotend_output: "", bed_output: "", fan_output: "", spindle_output: "",
    hotend_unit: "", bed_unit: "", fan_unit: "", spindle_unit: "",
@@ -47,7 +47,10 @@ it.each(cases)("%s Live Z uses the configured axis during Hold:0 at %i × %i (%s
   driver.send({ kind: "machine_snapshot", snapshot });
   const tune = await load(driver.send({ kind: "start", interface_id: family, entry_screen: "tune.yaml" }), "tune.yaml");
   const live_z = await load(activate(tune, "Live Z adjustment"), "babystep.yaml");
-  expect(live_z.nodes.some(node => node.text === "Reported Z: 12 mm" || node.text === "12 mm")).toBe(true);
+  const readout = live_z.nodes.find(node => /^(n6|n7|n23)(\.value)?$/.test(node.id) && node.text === "12 mm");
+  if (!readout) throw new Error("Missing mapped Z readout");
+  const increase = readout.id === "n23" ? "n27" : readout.id === "n6.value" ? "n10" : "n11";
+  expect(live_z.nodes.find(node => node.id === increase)?.a11y.label).toBe("Z +0.01 mm");
   expect(live_z.nodes.some(node => node.text === "Steps may not show here")).toBe(true);
   const effects = activate(live_z, "Z +0.01 mm");
   expect(effects.flatMap(effect => effect.kind === "machine_request" ? [effect.intent] : []))
@@ -67,6 +70,23 @@ it.each(cases)("%s Live Z uses the configured axis during Hold:0 at %i × %i (%s
   });
   expect(frame(settled).nodes.some(node => node.text === "Delivery not confirmed")).toBe(true);
   expect(frame(settled).nodes.find(node => node.a11y.label === "Z +0.01 mm")?.interaction.enabled).toBe(true);
+
+  const zero = {value: 0, unit: "mm", validity: "known", observed_at: 1000} as const;
+  for (const [lift, expected, enabled] of [
+   [{...zero, validity: "stale"}, "Stale", false],
+   [{...zero, value: null}, "No reading", false],
+   [{...zero, unit: "degree"}, "Requires mm", false],
+   [zero, "0 mm", true],
+  ] as const) {
+   const effects = driver.send({kind: "machine_snapshot", snapshot: {
+    ...snapshot, axes: {lift, z: {...zero, value: 99}},
+   }});
+   expect(effects.some(effect => effect.kind === "machine_request")).toBe(false);
+   const observed = frame(effects);
+   expect(observed.nodes.find(node => node.id === readout.id)?.text).toBe(expected);
+   expect(observed.nodes.some(node => node.id === "reported-z-step")).toBe(enabled);
+   expect(observed.nodes.find(node => node.id === increase)?.interaction.enabled).toBe(enabled);
+  }
 
   const unavailable: MachineSnapshot[] = [
    { ...snapshot, capabilities: { babystep: true } },
@@ -90,6 +110,15 @@ it.each(cases)("%s Live Z uses the configured axis during Hold:0 at %i × %i (%s
   const home_offset = await load(activate(calibration, "Home Z offset"), "z-offset.yaml");
   const editor = home_offset.nodes.find(node => node.a11y.label === "Home Z offset in millimetres");
   if (!editor) throw new Error("Missing home offset editor");
+  if (family === "universal-large") {
+   const group = home_offset.nodes.find(node => node.id === "home_z_offset_group");
+   expect(group?.kind).toBe("container");
+   expect(group?.clip).toEqual(group?.bounds);
+   for (const id of ["n23", "z_offset", "n25", "n26"]) {
+    const member = home_offset.nodes.find(node => node.id === id);
+    expect(member?.clip).toEqual(member?.bounds);
+   }
+  }
   expect(home_offset.nodes.find(node => node.a11y.label === "Apply home Z offset")?.interaction.enabled).toBe(false);
   driver.send({ kind: "input", event: {
    kind: "focus", node_id: editor.id, source: "keyboard", timestamp: driver.now + 1, repeat: false,

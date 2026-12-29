@@ -427,7 +427,7 @@ describe("z_control behavior", () => {
   expect(jog_requests(tap_node(rendered, "z_col.up"))).toEqual([]);
   expect(node_now(rendered, "z_col.up")?.text).toBe("Confirm Z+10");
   expect(jog_requests(tap_node(rendered, "z_col.down"))).toEqual([]);
-  expect(node_now(rendered, "z_col.up")?.text).toBe("Z+10");
+  expect(node_now(rendered, "z_col.up")?.text).toBe("Z 10");
   expect(jog_requests(tap_node(rendered, "z_col.down"))).toEqual([{ kind: "jog", axis: "z", delta: -10, feed_rate: 300 }]);
  });
  it("should never send a step above max_step and stay silent while busy or disabled", () => {
@@ -445,9 +445,11 @@ describe("z_control behavior", () => {
  });
  it("should update its shared step key and run the author's press action", () => {
   const rendered = render_machine([example_node("z_control", "complete"), session_readout("z_col_pressed")], { state_defaults: { z_step_shared: 0.1 } });
-  expect(node_now(rendered, "z_col_safe.up")?.text).toBe("Z+0.1");
+  expect(node_now(rendered, "z_col_safe.up")?.asset?.path).toBe("shared/icons/square-rounded-plus.png");
+  expect(node_now(rendered, "z_col_safe.down")?.asset?.path).toBe("shared/icons/square-rounded-minus.png");
+  expect(node_now(rendered, "z_col_safe.up")?.text).toBe("Z 0.1");
   tap_node(rendered, "z_col_safe.step_choice.3");
-  expect(node_now(rendered, "z_col_safe.up")?.text).toBe("Z+1");
+  expect(node_now(rendered, "z_col_safe.up")?.text).toBe("Z 1");
   expect(jog_requests(tap_node(rendered, "z_col_safe.up")).length).toBe(0);
   expect(value_of(rendered, "read_z_col_pressed")).toBe(true);
  });
@@ -492,11 +494,16 @@ describe("compact axis jog feed", () => {
  });
  it("should use the configured rotary feed limit for a direct step", () => {
   const position = measurement(10, "degree");
-  const snapshot = machine_snapshot({ capabilities: { jog: true, "jog.rotary": true }, status_machine_axes: { turn: position }, configured_axis_limits: { turn: { min: 0, max: 90, max_feed_rate: 15 } } });
+  const snapshot = machine_snapshot({ timestamp: 1001, status_observed_at: 1000, capabilities: { jog: true, "jog.rotary": true }, status_machine_axes: { turn: position }, configured_axis_limits: { turn: { min: 0, max: 90, max_feed_rate: 15 } } });
   const rendered = render_one({ id: "compact", kind: "axis_jog_steps", axis: "turn", label: "A", unit: "degree", feed_rate: 60 }, { snapshot });
   const button = rendered.frame.nodes.find(node => node.a11y.label === "Jog A +0.1 °");
   if (!button) throw new Error("Missing compact rotary jog step");
   expect(requests(tap_node(rendered, button.id))).toEqual([{ kind: "jog", axis: "turn", delta: 0.1, feed_rate: 15 }]);
+  const { status_observed_at: _status, ...without_status } = snapshot;
+  const no_status = render_one({ id: "compact", kind: "axis_jog_steps", axis: "turn", label: "A", unit: "degree", feed_rate: 60 }, { snapshot: without_status });
+  const disabled = no_status.frame.nodes.find(node => node.a11y.label === "Jog A +0.1 °");
+  if (!disabled) throw new Error("Missing compact rotary jog step");
+  expect(disabled.interaction.enabled).toBe(false);
  });
 });
 

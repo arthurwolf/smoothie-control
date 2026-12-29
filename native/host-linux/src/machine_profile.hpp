@@ -8,6 +8,12 @@ struct SavedMachineProfile {
     MachineConfig config;
     std::optional<std::string> expected_usb_serial;
     std::optional<std::string> expected_installation_id = std::nullopt;
+
+    bool enabled(const std::string& capability) const {
+        const auto& flags = config.profile.capabilities;
+        const auto found = flags.find(capability);
+        return found != flags.end() && found->second;
+    }
 };
 
 Result<SavedMachineProfile> decode_machine_profile(const Bytes& bytes);

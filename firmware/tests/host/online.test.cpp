@@ -246,7 +246,65 @@ void a_refused_job_does_not_wedge_the_poller(){
     f.online.tick(100100);CHECK(!f.online.busy());
     f.accept_jobs=true;CHECK(f.turn(100200)==1);CHECK(f.network.status().internet==NetworkStatus::Internet::online);
 }
+void queued_live_work_observes_link_and_preference_changes() {
+    Fixture f;
+    f.connect();
+    CHECK(f.turn(100000) == 1);
+    f.online.tick(100001);
+    CHECK(f.jobs.size() == 1);
+    f.online.live_enabled(false);
+    f.online.live_enabled(true);
+    f.jobs.front()();
+    f.jobs.clear();
+    CHECK(!f.online.busy() && f.requests.size() == 1);
+    CHECK(f.online.live().state == LiveData::State::idle);
+    f.on_request = [&](const std::string& url) {
+        if (url == OnlineServices::iss_url)
+            network_double::event(WIFI_EVENT, WIFI_EVENT_STA_DISCONNECTED);
+    };
+    CHECK(f.turn(100002) == 1);
+    CHECK(f.requests.size() == 2 && f.requests.back() == OnlineServices::iss_url);
+    CHECK(!f.online.live().has_data && f.online.live().state == LiveData::State::idle);
+    CHECK(!f.online.busy());
+}
+
+void a_renewed_address_retires_an_inflight_probe() {
+    Fixture f;
+    f.connect();
+    f.on_request = [&](const std::string& url) {
+        if (url == OnlineServices::probe_url) {
+            ip_event_got_ip_t changed{};
+            changed.ip_info.ip.addr = 0x0200a8c0;
+            network_double::event(IP_EVENT, IP_EVENT_STA_GOT_IP, &changed);
+        }
+    };
+    CHECK(f.turn(100000) == 1);
+    CHECK(f.network.link().internet == NetworkStatus::Internet::checking);
+    CHECK(!f.online.busy());
+    f.on_request = {};
+    CHECK(f.turn(100001) == 1);
+    CHECK(f.network.link().internet == NetworkStatus::Internet::online);
+    CHECK(f.requests.size() == 2);
+}
+
+void stale_public_address_checks_do_not_use_the_radio() {
+    Fixture f;
+    f.connect();
+    f.online.request_public_ip();
+    f.online.tick(100000);
+    CHECK(f.jobs.size() == 1);
+    network_double::event(WIFI_EVENT, WIFI_EVENT_STA_DISCONNECTED);
+    f.jobs.front()();
+    f.jobs.clear();
+    CHECK(f.requests.empty() && !f.online.busy());
+    CHECK(f.online.live().ip_test == LiveData::IpTest::failure);
+    CHECK(f.online.live().ip_test_error == "Connection changed");
+}
+
 int main(){
+    queued_live_work_observes_link_and_preference_changes();
+    a_renewed_address_retires_an_inflight_probe();
+    stale_public_address_checks_do_not_use_the_radio();
     public_ip_response_accepts_only_a_complete_ipv4_address();
     public_ip_test_reports_real_response_and_clears_it_on_failure();
     http_get_returns_bounded_plain_responses();http_get_authenticates_https();http_get_rejects_unsafe_or_oversize_requests();iss_parser_accepts_the_real_document_and_rejects_the_rest();

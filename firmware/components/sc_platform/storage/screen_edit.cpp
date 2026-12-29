@@ -95,9 +95,23 @@ Status ContentEditService::undo_base(const ContentPath& path, std::string_view e
         previous->size() > limits_.max_document_bytes || fields.size() > limits_.max_document_bytes)
         return Status::failure("edit_undo_invalid", "Screen edit undo record has invalid source revisions");
     if (!operation.begin_commit()) return Status::failure("cancelled", "Screen edit undo cancelled");
-    const Bytes saved(fields.begin(), fields.end());
-    const Bytes restored(previous->begin(), previous->end());
-    return files_.write_atomic_if(path, restored, ChangeOrigin::llm, {{path, &saved}, {journal.value, &stored}});
+    // Both views are backed by stored through the synchronous publication.
+    const size_t candidate_offset = stored.size() - fields.size();
+    return files_.write_atomic_if(path, reinterpret_cast<const uint8_t*>(previous->data()), previous->size(),
+                                  ChangeOrigin::llm, {{path, &stored, candidate_offset}, {journal.value, &stored}});
+}
+
+Result<std::optional<ScreenParameterIdentity>> ContentEditService::override_identity(
+    const ContentPath& path, const Bytes& base, const std::map<std::string,std::string>& arguments) const {
+    // Drop the decoded tree before allocating or reading a record that can
+    // contain two entire documents.
+    using Identity = Result<std::optional<ScreenParameterIdentity>>;
+    auto definition = decode_screen(base, limits_, path.relative, registry_);
+    if (!definition.ok) return Identity::failure(std::move(definition.error));
+    if (definition.value.parameters.empty()) return Identity::success(std::nullopt);
+    auto identity = identify_screen_parameters(definition.value, arguments);
+    if (!identity.ok) return Identity::failure(std::move(identity.error));
+    return Identity::success(std::move(identity.value));
 }
 
 Result<ScreenOverrideRead> ContentEditService::read_override(const ContentPath& path, const Bytes& base,
@@ -111,13 +125,11 @@ Result<ScreenOverrideRead> ContentEditService::read_override(const ContentPath& 
     if (status.code == "content_not_found") return Output::success({});
     if (!status.ok()) return fail<ScreenOverrideRead>(status);
     if (!present) return fail<ScreenOverrideRead>("edit_override_invalid", "Override directory is not a directory");
-    auto definition = decode_screen(base, limits_, path.relative, registry_);
-    if (!definition.ok) return Output::failure(definition.error);
-    if (definition.value.parameters.empty()) return Output::success({});
-    auto identity = identify_screen_parameters(definition.value, arguments);
+    auto identity = override_identity(path, base, arguments);
     if (!identity.ok) return Output::failure(identity.error);
+    if (!identity.value) return Output::success({});
     Bytes stored;
-    const auto record_path = ContentPath{path.root, *directory + "/" + identity.value.tuple_sha256 + ".sco"};
+    const auto record_path = ContentPath{path.root, *directory + "/" + identity.value->tuple_sha256 + ".sco"};
     status = files_.read(record_path, 2 * limits_.max_document_bytes + kOverrideMetadataLimit, stored);
     if (status.code == "content_not_found") return Output::success({});
     if (!status.ok()) return fail<ScreenOverrideRead>(status);
@@ -130,10 +142,10 @@ Result<ScreenOverrideRead> ContentEditService::read_override(const ContentPath& 
     const auto schema = read_override_field(record);
     const auto captured_base = read_override_field(record);
     if (!tuple || !schema || !captured_base || record.empty() || record.size() > limits_.max_document_bytes ||
-        *tuple != identity.value.canonical_tuple)
+        *tuple != identity.value->canonical_tuple)
         return fail<ScreenOverrideRead>("edit_override_invalid", "Override record does not match its parameter key");
     const std::string_view current_base(reinterpret_cast<const char*>(base.data()), base.size());
-    if (*schema != identity.value.schema_sha256 || *captured_base != current_base) {
+    if (*schema != identity.value->schema_sha256 || *captured_base != current_base) {
         ScreenOverrideRead stale{std::nullopt, true, std::nullopt};
         if (capture_stale_record) stale.stale_record.emplace(std::move(stored));
         return Output::success(std::move(stale));
@@ -172,7 +184,7 @@ Result<ScreenEditPreview> ContentEditService::preview(const ContentPath& path, c
     if (registry_ != &generated_component_registry())
         return fail<ScreenEditPreview>("edit_unavailable", "Screen preview requires the installed component registry");
 
-    std::map<std::string, Bytes> snapshots;
+    std::map<std::string, Bytes, std::less<>> snapshots;
     Status read_failure;
     size_t bytes_read = 0;
     CompileInput input;
@@ -183,9 +195,9 @@ Result<ScreenEditPreview> ContentEditService::preview(const ContentPath& path, c
     input.limits = limits_;
     input.read = [&](std::string_view relative) -> std::optional<SourceFile> {
         if (!read_failure.ok() || operation.cancelled() || operation.expired()) return std::nullopt;
-        const std::string key(relative);
-        auto entry = snapshots.find(key);
+        auto entry = snapshots.find(relative);
         if (entry == snapshots.end()) {
+            const std::string key(relative);
             if (snapshots.size() >= limits_.max_package_files) {
                 read_failure = Status::failure("limit_exceeded", "Preview dependencies exceed the file limit");
                 return std::nullopt;
@@ -223,6 +235,7 @@ Result<ScreenEditPreview> ContentEditService::preview(const ContentPath& path, c
         return fail<ScreenEditPreview>(compiled.diagnostics.front().code, compiled.diagnostics.front().message);
     }
     ScreenEditPreview preview{std::move(compiled.pack), {}, std::move(baseline_pack)};
+    preview.dependencies.reserve(snapshots.size());
     for (auto& [relative, bytes] : snapshots)
         preview.dependencies.emplace_back(ContentPath{path.root, std::string(content_layout::kSourcePrefix) + relative}, std::move(bytes));
     return Preview::success(std::move(preview));
@@ -236,19 +249,21 @@ Result<std::pair<ContentPath,Bytes>> ContentEditService::prepare_override(
     if (base.empty() || candidate.empty() || base.size() > limits_.max_document_bytes ||
         candidate.size() > limits_.max_document_bytes)
         return fail<Prepared>("limit_exceeded", "Screen override exceeds the document limit");
-    auto definition = decode_screen(base, limits_, path.relative, registry_);
-    if (!definition.ok) return Result<Prepared>::failure(definition.error);
-    if (definition.value.parameters.empty()) return fail<Prepared>("edit_scope", "The screen has no parameter versions");
-    const auto identity = identify_screen_parameters(definition.value, arguments);
+    auto identity = override_identity(path, base, arguments);
     if (!identity.ok) return Result<Prepared>::failure(identity.error);
+    if (!identity.value) return fail<Prepared>("edit_scope", "The screen has no parameter versions");
     const auto directory = override_directory(path);
     if (!directory) return fail<Prepared>("edit_invalid", "Override target has no source directory");
-    ContentPath target{path.root, *directory + "/" + identity.value.tuple_sha256 + ".sco"};
+    ContentPath target{path.root, *directory + "/" + identity.value->tuple_sha256 + ".sco"};
     if (auto status = check_content_relative(target.relative); !status.ok()) return fail<Prepared>(status);
-    Bytes record(kOverrideMagic.begin(), kOverrideMagic.end());
-    record.reserve(kOverrideMetadataLimit + base.size() + candidate.size());
-    write_override_field(record, identity.value.canonical_tuple);
-    write_override_field(record, identity.value.schema_sha256);
+    const size_t metadata = kOverrideMagic.size() + 3 * sizeof(uint32_t) +
+                            identity.value->canonical_tuple.size() + identity.value->schema_sha256.size();
+    if (metadata > kOverrideMetadataLimit) return fail<Prepared>("limit_exceeded", "Override metadata exceeds the limit");
+    Bytes record;
+    record.reserve(metadata + base.size() + candidate.size());
+    record.insert(record.end(), kOverrideMagic.begin(), kOverrideMagic.end());
+    write_override_field(record, identity.value->canonical_tuple);
+    write_override_field(record, identity.value->schema_sha256);
     write_override_field(record, {reinterpret_cast<const char*>(base.data()), base.size()});
     record.insert(record.end(), candidate.begin(), candidate.end());
     return Result<Prepared>::success({std::move(target), std::move(record)});
@@ -273,14 +288,21 @@ Status ContentEditService::replace_override(const ContentPath& path, const Bytes
                                             const Bytes& candidate, const std::map<std::string,std::string>& arguments,
                                             std::vector<ContentWriteExpectation> dependencies, Operation& operation) {
     if (candidate == previous) return Status::failure("edit_unchanged", "Candidate matches the current override");
-    auto expected = prepare_override(path, base, previous, arguments);
-    if (!expected.ok) return Status::failure(expected.error.code, expected.error.message);
+    if (previous.empty() || previous.size() > limits_.max_document_bytes)
+        return Status::failure("limit_exceeded", "Previous screen override exceeds the document limit");
     auto replacement = prepare_override(path, base, candidate, arguments);
     if (!replacement.ok) return Status::failure(replacement.error.code, replacement.error.message);
     if (operation.cancelled() || operation.expired()) return Status::failure("cancelled", "Screen edit cancelled before publication");
     const auto& [target, record] = replacement.value;
     dependencies.push_back({path, &base});
-    dependencies.push_back({target, &expected.value.second});
+    // SCO1 stores the override body as the last unframed field. The tuple,
+    // schema and base are identical for both versions. Decode the base once.
+    const auto prefix = record.size() - candidate.size();
+    Bytes expected;
+    expected.reserve(prefix + previous.size());
+    expected.insert(expected.end(), record.begin(), record.begin() + prefix);
+    expected.insert(expected.end(), previous.begin(), previous.end());
+    dependencies.push_back({target, &expected});
     return files_.write_atomic_if(target, record, ChangeOrigin::llm, dependencies);
 }
 
@@ -332,9 +354,12 @@ Result<EditOutcome> ContentEditService::write(const ContentPath& path, const Byt
     if (operation.cancelled() || operation.expired()) return fail<EditOutcome>("cancelled", "Screen edit was cancelled before writing");
     // Backup first: if power fails between the two writes, the source is still the old one.
     const ContentPath backup{path.root, backup_relative(path.relative)};
-    auto status = files_.write_atomic(backup, previous, origin);
+    // Validate the input under the writer lock for BOTH renames. Another
+    // writer may have edited the source even after the backup was published.
+    auto status = files_.write_atomic_if(backup, previous, origin, {{path, &previous}});
     if (!status.ok()) return fail<EditOutcome>(status);
-    status = files_.write_atomic(path, next, origin);
+    if (!operation.begin_commit()) return fail<EditOutcome>("cancelled", "Screen edit cancelled before publication");
+    status = files_.write_atomic_if(path, next, origin, {{path, &previous}, {backup, &previous}});
     if (!status.ok()) return fail<EditOutcome>(status);
     EditOutcome outcome;
     outcome.changed = true;
@@ -343,7 +368,7 @@ Result<EditOutcome> ContentEditService::write(const ContentPath& path, const Byt
         outcome.compile = compile_(path, operation);
         if (!outcome.compile->ok() && restore_on_failure) {
             const auto compile_error = *outcome.compile;
-            status = files_.write_atomic(path, previous, origin);
+            status = files_.write_atomic_if(path, previous, origin, {{path, &outcome.bytes}});
             if (!status.ok()) return fail<EditOutcome>(status);
             return fail<EditOutcome>(compile_error);
         }
@@ -355,7 +380,7 @@ Result<EditOutcome> ContentEditService::customize(const ContentPath& path, const
     if (operation.cancelled() || operation.expired()) return fail<EditOutcome>("cancelled", "Screen edit was cancelled before it started");
     if (auto status = check_target(path); !status.ok()) return fail<EditOutcome>(status);
     Bytes original;
-    auto status = files_.read(path, limits_.max_asset_bytes, original);
+    auto status = files_.read(path, limits_.max_document_bytes, original);
     if (!status.ok()) return fail<EditOutcome>(status);
     // No revisions: the file on disk is both the base and the current document.
     auto transformed = customize_ ? customize_(original, original, customization, limits_)
@@ -366,7 +391,15 @@ Result<EditOutcome> ContentEditService::customize(const ContentPath& path, const
         unchanged.bytes = std::move(original);
         return Result<EditOutcome>::success(std::move(unchanged));
     }
-    return write(path, original, std::move(transformed.value.bytes), ChangeOrigin::editor, false, operation);
+    return publish_customization(path, original, std::move(transformed.value.bytes), operation);
+}
+
+Result<EditOutcome> ContentEditService::publish_customization(const ContentPath& path, const Bytes& previous,
+                                                              Bytes next, Operation& operation) {
+    if (auto status = check_target(path); !status.ok()) return fail<EditOutcome>(status);
+    if (previous.size() > limits_.max_document_bytes || next.size() > limits_.max_document_bytes)
+        return fail<EditOutcome>("limit_exceeded", "Screen edit exceeds the document limit");
+    return write(path, previous, std::move(next), ChangeOrigin::editor, false, operation);
 }
 
 Result<EditOutcome> ContentEditService::replace_source(const ContentPath& path, Bytes yaml, ChangeOrigin origin, bool restore_on_failure,

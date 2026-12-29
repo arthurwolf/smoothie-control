@@ -47,29 +47,41 @@ Status Renderer::stage_frame(std::shared_ptr<const RenderFrame> shared) {
         recovery_back_ = {};
         recovery_list_.reset();
     }
-    if (!frame_assets_.empty()) resolved.reserve(std::min(frame_assets_.size(), frame.nodes.size()));
-    // The single UI owner calls present only between completed LVGL handler turns.
-
-    for (const auto &n : frame.nodes)
-        if (n.asset)
-            if (auto asset = assets_.find(*n.asset))
-                resolved.push_back(std::move(asset));
-    if (frame.theme_tokens)
-        theme_tokens(*frame.theme_tokens);
-    for (const auto &n : frame.nodes)
-        for (const auto &p : n.draw)
-            if (p.kind == DrawPrimitive::Kind::image)
-                if (auto asset = assets_.find({interface_id_, p.asset}))
-                    resolved.push_back(std::move(asset));
-    // Compare pinned object identities, not counts. Equal counts can mean different images.
-    const bool same_assets = frame_assets_ == resolved;
+    // Most telemetry frames use exactly the same images. Build replacement
+    // pins only after the first changed object. Keep the old pins through
+    // planning so no image is released while its previous plan is in use.
+    size_t matched = 0;
+    auto pin = [&](std::shared_ptr<AssetCache::Entry> image) {
+        if (!image) return;
+        if (resolved.empty()) {
+            if (matched < frame_assets_.size() && frame_assets_[matched] == image) {
+                ++matched;
+                return;
+            }
+            resolved.reserve(std::max(frame_assets_.size(), matched + 1));
+            resolved.insert(resolved.end(), frame_assets_.begin(), frame_assets_.begin() + matched);
+        }
+        resolved.push_back(std::move(image));
+    };
+    if (frame.theme_tokens) theme_tokens(*frame.theme_tokens);
+    for (const auto& node : frame.nodes) {
+        if (node.asset) pin(assets_.find(*node.asset));
+        for (const auto& draw : node.draw)
+            if (draw.kind == DrawPrimitive::Kind::image) pin(assets_.find(interface_id_, draw.asset));
+    }
+    const bool same_assets = resolved.empty() && matched == frame_assets_.size();
+    if (!same_assets && resolved.empty() && matched)
+        resolved.assign(frame_assets_.begin(), frame_assets_.begin() + matched);
     const bool current = frame_ && plan_current();
-    const bool partial = current && ((continues_painted_frame && same_assets) || arrival);
+    // A changed set of pinned assets can introduce scaled icons. Use the
+    // same draw strips as a fresh screen, even for a late asset arrival.
+    // Normal telemetry updates with unchanged assets still use dirty bands.
+    const bool partial = current && same_assets && (continues_painted_frame || arrival);
     // A previous submission may still be awaiting its first refresh. Its invalidated
     // area will paint the latest frame, so it also needs the latest plans.
     const bool reuse = frame_ && partial && !refresh_requested_ && same_assets && frame.theme_tokens == frame_->theme_tokens;
     std::vector<Rect> arrivals;
-    if (arrival) {
+    if (arrival && partial) {
         for (const auto &n : frame.nodes) {
             if (n.asset || std::any_of(n.draw.begin(), n.draw.end(), [](const auto &p) {
                     return p.kind == DrawPrimitive::Kind::image;
@@ -78,9 +90,6 @@ Status Renderer::stage_frame(std::shared_ptr<const RenderFrame> shared) {
     }
     const auto &damage = arrival ? arrivals : frame.dirty_regions;
     std::vector<dirty_bands::Box> ink;
-    auto collect_ink = [&] {
-        for (const auto &p : plan_) if (!p.ink.empty()) ink.push_back(p.ink);
-    };
 #ifdef CONFIG_SC_DISPLAY_FULL_WIDTH_BANDS
     constexpr bool full_width = true;
 #else
@@ -88,14 +97,27 @@ Status Renderer::stage_frame(std::shared_ptr<const RenderFrame> shared) {
 #endif
     const bool skip = reuse && damage.empty() && frame.nodes.size() == frame_->nodes.size();
     const bool sequential = board_.profile().panel == PanelKind::axs15231b;
-    const bool need_ink = partial && !sequential && !full_width && !skip;
+    const bool regional = partial && !sequential && !skip && !damage.empty();
+    const bool single = regional && damage.size() == 1;
+    const bool need_ink = regional && !full_width;
+    dirty_bands::Band band;
+    if (single)
+        band = dirty_bands::Band(damage.front(), frame.viewport.width, frame.viewport.height, full_width);
+    auto collect_ink = [&] {
+        if (single) {
+            for (const auto &p : plan_) band.include(p.ink);
+        } else {
+            for (const auto &p : plan_) if (!p.ink.empty()) ink.push_back(p.ink);
+        }
+    };
     if (need_ink) {
-        ink.reserve(std::count_if(plan_.begin(), plan_.end(), [](const auto &p) { return !p.ink.empty(); }) * 2);
+        if (!single)
+            ink.reserve(std::count_if(plan_.begin(), plan_.end(), [](const auto &p) { return !p.ink.empty(); }) * 2);
         collect_ink();
     }
     auto previous = std::move(frame_);
     frame_ = std::move(shared);
-    frame_assets_.swap(resolved);
+    if (!same_assets) frame_assets_.swap(resolved);
     if (!skip) plan_frame(reuse ? previous.get() : nullptr);
     if (need_ink) collect_ink();
     // Once per presented frame, not once per repaint strip (the diagnostics ring holds 64 entries).
@@ -114,21 +136,24 @@ Status Renderer::stage_frame(std::shared_ptr<const RenderFrame> shared) {
         int top = 0;
         const auto b = dirty_bands::axs15231b_prefix(damage, panel.width, panel.height, &top);
         if (!b.empty()) {
-            const lv_area_t area{b.x1, b.y1, b.x2, b.y2};
-            lv_obj_invalidate_area(surface_, &area);
+            // Start a complete sequential transfer. LVGL still divides it
+            // into strips that fit the draw buffer.
+            lv_obj_invalidate(surface_);
             refresh_requested_ = true;
 #if CONFIG_SC_BOARD_WS_349_BAR
             if (reuse && continues_painted_frame && !editor_) unchanged_rows_ = top;
 #endif
         }
-    } else if (!skip) {
-        const auto dirty = dirty_bands::bands(damage, frame.viewport.width, frame.viewport.height, ink, full_width);
-        for (const auto &b : dirty) {
+    } else if (regional) {
+        auto invalidate = [&](dirty_bands::Box b) {
+            if (b.empty()) return;
             const lv_area_t area{b.x1, b.y1, b.x2, b.y2};
             lv_obj_invalidate_area(surface_, &area);
-        }
-        if (!dirty.empty())
             refresh_requested_ = true;
+        };
+        if (single) invalidate(band.area());
+        else for (const auto &b : dirty_bands::bands(damage, frame.viewport.width, frame.viewport.height, ink, full_width))
+            invalidate(b);
     }
     return {};
 }

@@ -7,7 +7,7 @@
 schema_version: "0.1"
 id: "mesh"
 title: "Bed mesh"
-state_defaults: {confirmed: false}
+state_defaults: {confirmed: false, bed_mesh: [0.02, 0.01, 0.03, 0, -0.01, 0.01, -0.02, 0, 0.02]}
 root:
   kind: "container"
   children:
@@ -27,10 +27,37 @@ root:
     -
       kind: "container"
       children:
-        - {kind: "text", text: "Illustrative 3 × 3 mesh · mm", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, id: "standard-14"}
-        - {kind: "text", text: "Rear +0.02    +0.01    +0.03", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, id: "standard-15"}
-        - {kind: "text", text: " 0.00    −0.01    +0.01", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, id: "standard-16"}
-        - {kind: "text", text: "Front −0.02     0.00    +0.02", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, id: "standard-17"}
+        -
+          kind: container
+          id: mesh_readings
+          layout: {direction: row, gap: 16, height: 240, align: center, shrink: 0}
+          children:
+            -
+              kind: "table"
+              id: "demo_bed_mesh"
+              rows: ["rear", "middle", "front"]
+              cells: ["Rear", "+0.02", "+0.01", "+0.03", "Mid", "0.00", "−0.01", "+0.01", "Front", "−0.02", "0.00", "+0.02"]
+              columns: [{text: "mm"}, {text: "Left", align: "end"}, {text: "Mid", align: "end"}, {text: "Right", align: "end"}]
+              size: "medium"
+              striped: true
+              variant: "filled"
+              layout: {grow: 1, basis: 0, min_width: 0}
+              a11y: {label: "Example bed heights in millimetres, rear row first"}
+            -
+              kind: "leveling_heatmap"
+              id: "demo_bed_heatmap"
+              a11y: {label: "Practice bed heights in millimetres, rear at top"}
+              columns: 3
+              rows: 3
+              mesh_key: "bed_mesh"
+              row_order: "top_down"
+              range: 0.03
+              unit: "mm"
+              decimals: 2
+              show_legend: true
+              size: "medium"
+              layout: {width: 320, height: 240, shrink: 0}
+
         -
           kind: "container"
           children:
@@ -43,18 +70,7 @@ root:
               a11y: {disabled_reason: "Check all four bed corners before accepting the practice mesh."}
               asset: "icons/adjustments-horizontal.png"
               id: "leveling_confirmation"
-              bindings:
-                text: >-
-                  ((session.checked_rear_left ?? false) &&
-                  (session.checked_rear_right ?? false) &&
-                  (session.checked_front_left ?? false) &&
-                  (session.checked_front_right ?? false)) ? (screen.confirmed ?
-                  "Mesh accepted" : "Accept demo mesh") :
-                  concat(text(((session.checked_rear_left ?? false) ? 1 : 0) +
-                  ((session.checked_rear_right ?? false) ? 1 : 0) +
-                  ((session.checked_front_left ?? false) ? 1 : 0) +
-                  ((session.checked_front_right ?? false) ? 1 : 0)), " of 4
-                  corners checked")
+              bindings: {text: 'screen.confirmed ? "Mesh accepted" : "Accept demo mesh"'}
               enabled_when: >-
                 ((session.checked_rear_left ?? false) &&
                 (session.checked_rear_right ?? false) &&
@@ -74,13 +90,13 @@ root:
           layout: {direction: "row", wrap: true, gap: 12, height: 60, shrink: 0}
           style: {background: "transparent"}
           id: "standard-19"
-      layout: {direction: "column", grow: 1, gap: 16, overflow: "scroll", padding: 20}
+      layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll", padding: 4}
       style: {background: "surface", radius: 14}
       id: "n4"
     -
       kind: "container"
       children:
-        - {kind: "text", text: "Printer controls", layout: {height: 36, shrink: 0, grow: 3, basis: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "standard-22"}
+        - {kind: label, id: "standard-22", role: caption, tone: foreground, layout: {grow: 3, basis: 0, shrink: 0}, bindings: {text: 'concat(text(((session.checked_rear_left ?? false) ? 1 : 0) + ((session.checked_rear_right ?? false) ? 1 : 0) + ((session.checked_front_left ?? false) ? 1 : 0) + ((session.checked_front_right ?? false) ? 1 : 0)), "/4 corners checked")'}}
         -
           kind: "button"
           asset: "icons/arrow-left.png"
@@ -141,10 +157,68 @@ variants:
             -
               kind: "container"
               children:
-                - {kind: "text", text: "Illustrative 3 × 3 mesh · mm", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, id: "wide-25"}
-                - {kind: "text", text: "Rear +0.02    +0.01    +0.03", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, id: "wide-26"}
-                - {kind: "text", text: " 0.00    −0.01    +0.01", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, id: "wide-27"}
-                - {kind: "text", text: "Front −0.02     0.00    +0.02", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, id: "wide-28"}
+                -
+                  kind: container
+                  id: mesh_readings
+                  layout: {direction: row, gap: 16, height: 240, align: center, shrink: 0}
+                  children:
+                    -
+                      kind: container
+                      id: demo_bed_mesh
+                      layout: {direction: column, grow: 1, basis: 0, min_width: 0, gap: 4}
+                      a11y: {label: "Example bed heights in millimetres, rear row first"}
+                      children:
+                        - kind: container
+                          id: mesh_headers
+                          layout: {direction: row, height: 46, gap: 4, padding: 6, align: center, shrink: 0}
+                          style: {background: raised}
+                          children:
+                            - {kind: text, id: demo_bed_mesh_headers_name, text: "mm", text_align: start, layout: {grow: 1, basis: 0, min_width: 0}, style: {text_role: section, foreground: foreground, background: transparent}}
+                            - {kind: text, id: demo_bed_mesh_headers_left, text: "Left", text_align: end, layout: {grow: 1, basis: 0, min_width: 0}, style: {text_role: section, foreground: foreground, background: transparent}}
+                            - {kind: text, id: demo_bed_mesh_headers_mid, text: "Mid", text_align: end, layout: {grow: 1, basis: 0, min_width: 0}, style: {text_role: section, foreground: foreground, background: transparent}}
+                            - {kind: text, id: demo_bed_mesh_headers_right, text: "Right", text_align: end, layout: {grow: 1, basis: 0, min_width: 0}, style: {text_role: section, foreground: foreground, background: transparent}}
+                        - kind: container
+                          id: mesh_rear
+                          layout: {direction: row, height: 46, gap: 4, padding: 6, align: center, shrink: 0}
+                          style: {background: transparent}
+                          children:
+                            - {kind: text, id: demo_bed_mesh_rear_name, text: "Rear", text_align: start, layout: {grow: 1, basis: 0, min_width: 0}, style: {text_role: section, foreground: foreground, background: transparent}}
+                            - {kind: text, id: demo_bed_mesh_rear_left, text: "+0.02", text_align: end, layout: {grow: 1, basis: 0, min_width: 0}, style: {text_role: mono, foreground: foreground, background: transparent}}
+                            - {kind: text, id: demo_bed_mesh_rear_mid, text: "+0.01", text_align: end, layout: {grow: 1, basis: 0, min_width: 0}, style: {text_role: mono, foreground: foreground, background: transparent}}
+                            - {kind: text, id: demo_bed_mesh_rear_right, text: "+0.03", text_align: end, layout: {grow: 1, basis: 0, min_width: 0}, style: {text_role: mono, foreground: foreground, background: transparent}}
+                        - kind: container
+                          id: mesh_middle
+                          layout: {direction: row, height: 46, gap: 4, padding: 6, align: center, shrink: 0}
+                          style: {background: raised}
+                          children:
+                            - {kind: text, id: demo_bed_mesh_middle_name, text: "Mid", text_align: start, layout: {grow: 1, basis: 0, min_width: 0}, style: {text_role: section, foreground: foreground, background: transparent}}
+                            - {kind: text, id: demo_bed_mesh_middle_left, text: "0.00", text_align: end, layout: {grow: 1, basis: 0, min_width: 0}, style: {text_role: mono, foreground: foreground, background: transparent}}
+                            - {kind: text, id: demo_bed_mesh_middle_mid, text: "−0.01", text_align: end, layout: {grow: 1, basis: 0, min_width: 0}, style: {text_role: mono, foreground: foreground, background: transparent}}
+                            - {kind: text, id: demo_bed_mesh_middle_right, text: "+0.01", text_align: end, layout: {grow: 1, basis: 0, min_width: 0}, style: {text_role: mono, foreground: foreground, background: transparent}}
+                        - kind: container
+                          id: mesh_front
+                          layout: {direction: row, height: 46, gap: 4, padding: 6, align: center, shrink: 0}
+                          style: {background: transparent}
+                          children:
+                            - {kind: text, id: demo_bed_mesh_front_name, text: "Front", text_align: start, layout: {grow: 1, basis: 0, min_width: 0}, style: {text_role: section, foreground: foreground, background: transparent}}
+                            - {kind: text, id: demo_bed_mesh_front_left, text: "−0.02", text_align: end, layout: {grow: 1, basis: 0, min_width: 0}, style: {text_role: mono, foreground: foreground, background: transparent}}
+                            - {kind: text, id: demo_bed_mesh_front_mid, text: "0.00", text_align: end, layout: {grow: 1, basis: 0, min_width: 0}, style: {text_role: mono, foreground: foreground, background: transparent}}
+                            - {kind: text, id: demo_bed_mesh_front_right, text: "+0.02", text_align: end, layout: {grow: 1, basis: 0, min_width: 0}, style: {text_role: mono, foreground: foreground, background: transparent}}
+                    -
+                      kind: "leveling_heatmap"
+                      id: "demo_bed_heatmap"
+                      a11y: {label: "Practice bed heights in millimetres, rear at top"}
+                      columns: 3
+                      rows: 3
+                      mesh_key: "bed_mesh"
+                      row_order: "top_down"
+                      range: 0.03
+                      unit: "mm"
+                      decimals: 2
+                      show_legend: true
+                      size: "medium"
+                      layout: {width: 320, height: 240, shrink: 0}
+
                 -
                   kind: "container"
                   children:
@@ -157,18 +231,7 @@ variants:
                       a11y: {disabled_reason: "Check all four bed corners before accepting the practice mesh."}
                       asset: "icons/adjustments-horizontal.png"
                       id: "leveling_confirmation"
-                      bindings:
-                        text: >-
-                          ((session.checked_rear_left ?? false) &&
-                          (session.checked_rear_right ?? false) &&
-                          (session.checked_front_left ?? false) &&
-                          (session.checked_front_right ?? false)) ?
-                          (screen.confirmed ? "Mesh accepted" : "Accept demo
-                          mesh") : concat(text(((session.checked_rear_left ??
-                          false) ? 1 : 0) + ((session.checked_rear_right ??
-                          false) ? 1 : 0) + ((session.checked_front_left ??
-                          false) ? 1 : 0) + ((session.checked_front_right ??
-                          false) ? 1 : 0)), " of 4 corners checked")
+                      bindings: {text: 'screen.confirmed ? "Mesh accepted" : "Accept demo mesh"'}
                       enabled_when: >-
                         ((session.checked_rear_left ?? false) &&
                         (session.checked_rear_right ?? false) &&
@@ -191,13 +254,13 @@ variants:
                   layout: {direction: "row", wrap: true, gap: 12, height: 60, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-30"
-              layout: {direction: "column", grow: 1, gap: 16, overflow: "scroll", padding: 20}
+              layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll", padding: 4}
               style: {background: "surface", radius: 14}
               id: "n4"
             -
               kind: "container"
               children:
-                - {kind: "text", text: "Printer controls", layout: {height: 36, shrink: 0, grow: 3, basis: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "wide-33"}
+                - {kind: label, id: "wide-33", role: caption, tone: foreground, layout: {grow: 3, basis: 0, shrink: 0}, bindings: {text: 'concat(text(((session.checked_rear_left ?? false) ? 1 : 0) + ((session.checked_rear_right ?? false) ? 1 : 0) + ((session.checked_front_left ?? false) ? 1 : 0) + ((session.checked_front_right ?? false) ? 1 : 0)), "/4 corners checked")'}}
                 -
                   kind: "button"
                   asset: "icons/arrow-left.png"
@@ -271,10 +334,68 @@ variants:
             -
               kind: "container"
               children:
-                - {kind: "text", text: "Illustrative 3 × 3 mesh · mm", layout: {height: "auto", min_height: 36.4, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "medium_body"}, id: "wide-25"}
-                - {kind: "text", text: "Rear +0.02    +0.01    +0.03", layout: {height: "auto", min_height: 36.4, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "medium_body"}, id: "wide-26"}
-                - {kind: "text", text: " 0.00    −0.01    +0.01", layout: {height: "auto", min_height: 36.4, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "medium_body"}, id: "wide-27"}
-                - {kind: "text", text: "Front −0.02     0.00    +0.02", layout: {height: "auto", min_height: 36.4, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "medium_body"}, id: "wide-28"}
+                -
+                  kind: container
+                  id: mesh_readings
+                  layout: {direction: row, gap: 16, height: 240, align: center, shrink: 0}
+                  children:
+                    -
+                      kind: container
+                      id: demo_bed_mesh
+                      layout: {direction: column, grow: 1, basis: 0, min_width: 0, gap: 4}
+                      a11y: {label: "Example bed heights in millimetres, rear row first"}
+                      children:
+                        - kind: container
+                          id: mesh_headers
+                          layout: {direction: row, height: 46, gap: 4, padding: 6, align: center, shrink: 0}
+                          style: {background: raised}
+                          children:
+                            - {kind: text, id: demo_bed_mesh_headers_name, text: "mm", text_align: start, layout: {grow: 1, basis: 0, min_width: 0}, style: {text_role: section, foreground: foreground, background: transparent}}
+                            - {kind: text, id: demo_bed_mesh_headers_left, text: "Left", text_align: end, layout: {grow: 1, basis: 0, min_width: 0}, style: {text_role: section, foreground: foreground, background: transparent}}
+                            - {kind: text, id: demo_bed_mesh_headers_mid, text: "Mid", text_align: end, layout: {grow: 1, basis: 0, min_width: 0}, style: {text_role: section, foreground: foreground, background: transparent}}
+                            - {kind: text, id: demo_bed_mesh_headers_right, text: "Right", text_align: end, layout: {grow: 1, basis: 0, min_width: 0}, style: {text_role: section, foreground: foreground, background: transparent}}
+                        - kind: container
+                          id: mesh_rear
+                          layout: {direction: row, height: 46, gap: 4, padding: 6, align: center, shrink: 0}
+                          style: {background: transparent}
+                          children:
+                            - {kind: text, id: demo_bed_mesh_rear_name, text: "Rear", text_align: start, layout: {grow: 1, basis: 0, min_width: 0}, style: {text_role: section, foreground: foreground, background: transparent}}
+                            - {kind: text, id: demo_bed_mesh_rear_left, text: "+0.02", text_align: end, layout: {grow: 1, basis: 0, min_width: 0}, style: {text_role: mono, foreground: foreground, background: transparent}}
+                            - {kind: text, id: demo_bed_mesh_rear_mid, text: "+0.01", text_align: end, layout: {grow: 1, basis: 0, min_width: 0}, style: {text_role: mono, foreground: foreground, background: transparent}}
+                            - {kind: text, id: demo_bed_mesh_rear_right, text: "+0.03", text_align: end, layout: {grow: 1, basis: 0, min_width: 0}, style: {text_role: mono, foreground: foreground, background: transparent}}
+                        - kind: container
+                          id: mesh_middle
+                          layout: {direction: row, height: 46, gap: 4, padding: 6, align: center, shrink: 0}
+                          style: {background: raised}
+                          children:
+                            - {kind: text, id: demo_bed_mesh_middle_name, text: "Mid", text_align: start, layout: {grow: 1, basis: 0, min_width: 0}, style: {text_role: section, foreground: foreground, background: transparent}}
+                            - {kind: text, id: demo_bed_mesh_middle_left, text: "0.00", text_align: end, layout: {grow: 1, basis: 0, min_width: 0}, style: {text_role: mono, foreground: foreground, background: transparent}}
+                            - {kind: text, id: demo_bed_mesh_middle_mid, text: "−0.01", text_align: end, layout: {grow: 1, basis: 0, min_width: 0}, style: {text_role: mono, foreground: foreground, background: transparent}}
+                            - {kind: text, id: demo_bed_mesh_middle_right, text: "+0.01", text_align: end, layout: {grow: 1, basis: 0, min_width: 0}, style: {text_role: mono, foreground: foreground, background: transparent}}
+                        - kind: container
+                          id: mesh_front
+                          layout: {direction: row, height: 46, gap: 4, padding: 6, align: center, shrink: 0}
+                          style: {background: transparent}
+                          children:
+                            - {kind: text, id: demo_bed_mesh_front_name, text: "Front", text_align: start, layout: {grow: 1, basis: 0, min_width: 0}, style: {text_role: section, foreground: foreground, background: transparent}}
+                            - {kind: text, id: demo_bed_mesh_front_left, text: "−0.02", text_align: end, layout: {grow: 1, basis: 0, min_width: 0}, style: {text_role: mono, foreground: foreground, background: transparent}}
+                            - {kind: text, id: demo_bed_mesh_front_mid, text: "0.00", text_align: end, layout: {grow: 1, basis: 0, min_width: 0}, style: {text_role: mono, foreground: foreground, background: transparent}}
+                            - {kind: text, id: demo_bed_mesh_front_right, text: "+0.02", text_align: end, layout: {grow: 1, basis: 0, min_width: 0}, style: {text_role: mono, foreground: foreground, background: transparent}}
+                    -
+                      kind: "leveling_heatmap"
+                      id: "demo_bed_heatmap"
+                      a11y: {label: "Practice bed heights in millimetres, rear at top"}
+                      columns: 3
+                      rows: 3
+                      mesh_key: "bed_mesh"
+                      row_order: "top_down"
+                      range: 0.03
+                      unit: "mm"
+                      decimals: 2
+                      show_legend: true
+                      size: "medium"
+                      layout: {width: 320, height: 240, shrink: 0}
+
                 -
                   kind: "container"
                   children:
@@ -287,18 +408,7 @@ variants:
                       a11y: {disabled_reason: "Check all four bed corners before accepting the practice mesh."}
                       asset: "icons/adjustments-horizontal.png"
                       id: "leveling_confirmation"
-                      bindings:
-                        text: >-
-                          ((session.checked_rear_left ?? false) &&
-                          (session.checked_rear_right ?? false) &&
-                          (session.checked_front_left ?? false) &&
-                          (session.checked_front_right ?? false)) ?
-                          (screen.confirmed ? "Mesh accepted" : "Accept demo
-                          mesh") : concat(text(((session.checked_rear_left ??
-                          false) ? 1 : 0) + ((session.checked_rear_right ??
-                          false) ? 1 : 0) + ((session.checked_front_left ??
-                          false) ? 1 : 0) + ((session.checked_front_right ??
-                          false) ? 1 : 0)), " of 4 corners checked")
+                      bindings: {text: 'screen.confirmed ? "Mesh accepted" : "Accept demo mesh"'}
                       enabled_when: >-
                         ((session.checked_rear_left ?? false) &&
                         (session.checked_rear_right ?? false) &&
@@ -321,13 +431,13 @@ variants:
                   layout: {direction: "row", wrap: true, gap: 16.8, height: 84.0, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-30"
-              layout: {direction: "column", grow: 1, gap: 22.4, overflow: "scroll", padding: 28.0}
+              layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll", padding: 4}
               style: {background: "surface", radius: 19.6}
               id: "n4"
             -
               kind: "container"
               children:
-                - {kind: "text", text: "Printer controls", layout: {height: 50.4, shrink: 0, grow: 3, basis: 0.0}, style: {text_role: "medium_caption", foreground: "muted", background: "transparent"}, id: "wide-33"}
+                - {kind: label, id: "wide-33", role: caption, tone: foreground, layout: {grow: 3, basis: 0, shrink: 0}, bindings: {text: 'concat(text(((session.checked_rear_left ?? false) ? 1 : 0) + ((session.checked_rear_right ?? false) ? 1 : 0) + ((session.checked_front_left ?? false) ? 1 : 0) + ((session.checked_front_right ?? false) ? 1 : 0)), "/4 corners checked")'}}
                 -
                   kind: "button"
                   asset: "icons/arrow-left.png"
@@ -401,10 +511,68 @@ variants:
             -
               kind: "container"
               children:
-                - {kind: "text", text: "Illustrative 3 × 3 mesh · mm", layout: {height: "auto", min_height: 46.8, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "large_body"}, id: "wide-25"}
-                - {kind: "text", text: "Rear +0.02    +0.01    +0.03", layout: {height: "auto", min_height: 46.8, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "large_body"}, id: "wide-26"}
-                - {kind: "text", text: " 0.00    −0.01    +0.01", layout: {height: "auto", min_height: 46.8, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "large_body"}, id: "wide-27"}
-                - {kind: "text", text: "Front −0.02     0.00    +0.02", layout: {height: "auto", min_height: 46.8, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "large_body"}, id: "wide-28"}
+                -
+                  kind: container
+                  id: mesh_readings
+                  layout: {direction: row, gap: 16, height: 240, align: center, shrink: 0}
+                  children:
+                    -
+                      kind: container
+                      id: demo_bed_mesh
+                      layout: {direction: column, grow: 1, basis: 0, min_width: 0, gap: 4}
+                      a11y: {label: "Example bed heights in millimetres, rear row first"}
+                      children:
+                        - kind: container
+                          id: mesh_headers
+                          layout: {direction: row, height: 46, gap: 4, padding: 6, align: center, shrink: 0}
+                          style: {background: raised}
+                          children:
+                            - {kind: text, id: demo_bed_mesh_headers_name, text: "mm", text_align: start, layout: {grow: 1, basis: 0, min_width: 0}, style: {text_role: section, foreground: foreground, background: transparent}}
+                            - {kind: text, id: demo_bed_mesh_headers_left, text: "Left", text_align: end, layout: {grow: 1, basis: 0, min_width: 0}, style: {text_role: section, foreground: foreground, background: transparent}}
+                            - {kind: text, id: demo_bed_mesh_headers_mid, text: "Mid", text_align: end, layout: {grow: 1, basis: 0, min_width: 0}, style: {text_role: section, foreground: foreground, background: transparent}}
+                            - {kind: text, id: demo_bed_mesh_headers_right, text: "Right", text_align: end, layout: {grow: 1, basis: 0, min_width: 0}, style: {text_role: section, foreground: foreground, background: transparent}}
+                        - kind: container
+                          id: mesh_rear
+                          layout: {direction: row, height: 46, gap: 4, padding: 6, align: center, shrink: 0}
+                          style: {background: transparent}
+                          children:
+                            - {kind: text, id: demo_bed_mesh_rear_name, text: "Rear", text_align: start, layout: {grow: 1, basis: 0, min_width: 0}, style: {text_role: section, foreground: foreground, background: transparent}}
+                            - {kind: text, id: demo_bed_mesh_rear_left, text: "+0.02", text_align: end, layout: {grow: 1, basis: 0, min_width: 0}, style: {text_role: mono, foreground: foreground, background: transparent}}
+                            - {kind: text, id: demo_bed_mesh_rear_mid, text: "+0.01", text_align: end, layout: {grow: 1, basis: 0, min_width: 0}, style: {text_role: mono, foreground: foreground, background: transparent}}
+                            - {kind: text, id: demo_bed_mesh_rear_right, text: "+0.03", text_align: end, layout: {grow: 1, basis: 0, min_width: 0}, style: {text_role: mono, foreground: foreground, background: transparent}}
+                        - kind: container
+                          id: mesh_middle
+                          layout: {direction: row, height: 46, gap: 4, padding: 6, align: center, shrink: 0}
+                          style: {background: raised}
+                          children:
+                            - {kind: text, id: demo_bed_mesh_middle_name, text: "Mid", text_align: start, layout: {grow: 1, basis: 0, min_width: 0}, style: {text_role: section, foreground: foreground, background: transparent}}
+                            - {kind: text, id: demo_bed_mesh_middle_left, text: "0.00", text_align: end, layout: {grow: 1, basis: 0, min_width: 0}, style: {text_role: mono, foreground: foreground, background: transparent}}
+                            - {kind: text, id: demo_bed_mesh_middle_mid, text: "−0.01", text_align: end, layout: {grow: 1, basis: 0, min_width: 0}, style: {text_role: mono, foreground: foreground, background: transparent}}
+                            - {kind: text, id: demo_bed_mesh_middle_right, text: "+0.01", text_align: end, layout: {grow: 1, basis: 0, min_width: 0}, style: {text_role: mono, foreground: foreground, background: transparent}}
+                        - kind: container
+                          id: mesh_front
+                          layout: {direction: row, height: 46, gap: 4, padding: 6, align: center, shrink: 0}
+                          style: {background: transparent}
+                          children:
+                            - {kind: text, id: demo_bed_mesh_front_name, text: "Front", text_align: start, layout: {grow: 1, basis: 0, min_width: 0}, style: {text_role: section, foreground: foreground, background: transparent}}
+                            - {kind: text, id: demo_bed_mesh_front_left, text: "−0.02", text_align: end, layout: {grow: 1, basis: 0, min_width: 0}, style: {text_role: mono, foreground: foreground, background: transparent}}
+                            - {kind: text, id: demo_bed_mesh_front_mid, text: "0.00", text_align: end, layout: {grow: 1, basis: 0, min_width: 0}, style: {text_role: mono, foreground: foreground, background: transparent}}
+                            - {kind: text, id: demo_bed_mesh_front_right, text: "+0.02", text_align: end, layout: {grow: 1, basis: 0, min_width: 0}, style: {text_role: mono, foreground: foreground, background: transparent}}
+                    -
+                      kind: "leveling_heatmap"
+                      id: "demo_bed_heatmap"
+                      a11y: {label: "Practice bed heights in millimetres, rear at top"}
+                      columns: 3
+                      rows: 3
+                      mesh_key: "bed_mesh"
+                      row_order: "top_down"
+                      range: 0.03
+                      unit: "mm"
+                      decimals: 2
+                      show_legend: true
+                      size: "medium"
+                      layout: {width: 320, height: 240, shrink: 0}
+
                 -
                   kind: "container"
                   children:
@@ -417,18 +585,7 @@ variants:
                       a11y: {disabled_reason: "Check all four bed corners before accepting the practice mesh."}
                       asset: "icons/adjustments-horizontal.png"
                       id: "leveling_confirmation"
-                      bindings:
-                        text: >-
-                          ((session.checked_rear_left ?? false) &&
-                          (session.checked_rear_right ?? false) &&
-                          (session.checked_front_left ?? false) &&
-                          (session.checked_front_right ?? false)) ?
-                          (screen.confirmed ? "Mesh accepted" : "Accept demo
-                          mesh") : concat(text(((session.checked_rear_left ??
-                          false) ? 1 : 0) + ((session.checked_rear_right ??
-                          false) ? 1 : 0) + ((session.checked_front_left ??
-                          false) ? 1 : 0) + ((session.checked_front_right ??
-                          false) ? 1 : 0)), " of 4 corners checked")
+                      bindings: {text: 'screen.confirmed ? "Mesh accepted" : "Accept demo mesh"'}
                       enabled_when: >-
                         ((session.checked_rear_left ?? false) &&
                         (session.checked_rear_right ?? false) &&
@@ -451,13 +608,13 @@ variants:
                   layout: {direction: "row", wrap: true, gap: 21.6, height: 108.0, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-30"
-              layout: {direction: "column", grow: 1, gap: 28.8, overflow: "scroll", padding: 36.0}
+              layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll", padding: 4}
               style: {background: "surface", radius: 25.2}
               id: "n4"
             -
               kind: "container"
               children:
-                - {kind: "text", text: "Printer controls", layout: {height: 64.8, shrink: 0, grow: 3, basis: 0.0}, style: {text_role: "large_caption", foreground: "muted", background: "transparent"}, id: "wide-33"}
+                - {kind: label, id: "wide-33", role: caption, tone: foreground, layout: {grow: 3, basis: 0, shrink: 0}, bindings: {text: 'concat(text(((session.checked_rear_left ?? false) ? 1 : 0) + ((session.checked_rear_right ?? false) ? 1 : 0) + ((session.checked_front_left ?? false) ? 1 : 0) + ((session.checked_front_right ?? false) ? 1 : 0)), "/4 corners checked")'}}
                 -
                   kind: "button"
                   asset: "icons/arrow-left.png"
@@ -531,10 +688,68 @@ variants:
             -
               kind: "container"
               children:
-                - {kind: "text", text: "Illustrative 3 × 3 mesh · mm", layout: {height: "auto", min_height: 65.0, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "huge_body"}, id: "wide-25"}
-                - {kind: "text", text: "Rear +0.02    +0.01    +0.03", layout: {height: "auto", min_height: 65.0, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "huge_body"}, id: "wide-26"}
-                - {kind: "text", text: " 0.00    −0.01    +0.01", layout: {height: "auto", min_height: 65.0, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "huge_body"}, id: "wide-27"}
-                - {kind: "text", text: "Front −0.02     0.00    +0.02", layout: {height: "auto", min_height: 65.0, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "huge_body"}, id: "wide-28"}
+                -
+                  kind: container
+                  id: mesh_readings
+                  layout: {direction: row, gap: 16, height: 240, align: center, shrink: 0}
+                  children:
+                    -
+                      kind: container
+                      id: demo_bed_mesh
+                      layout: {direction: column, grow: 1, basis: 0, min_width: 0, gap: 4}
+                      a11y: {label: "Example bed heights in millimetres, rear row first"}
+                      children:
+                        - kind: container
+                          id: mesh_headers
+                          layout: {direction: row, height: 46, gap: 4, padding: 6, align: center, shrink: 0}
+                          style: {background: raised}
+                          children:
+                            - {kind: text, id: demo_bed_mesh_headers_name, text: "mm", text_align: start, layout: {grow: 1, basis: 0, min_width: 0}, style: {text_role: section, foreground: foreground, background: transparent}}
+                            - {kind: text, id: demo_bed_mesh_headers_left, text: "Left", text_align: end, layout: {grow: 1, basis: 0, min_width: 0}, style: {text_role: section, foreground: foreground, background: transparent}}
+                            - {kind: text, id: demo_bed_mesh_headers_mid, text: "Mid", text_align: end, layout: {grow: 1, basis: 0, min_width: 0}, style: {text_role: section, foreground: foreground, background: transparent}}
+                            - {kind: text, id: demo_bed_mesh_headers_right, text: "Right", text_align: end, layout: {grow: 1, basis: 0, min_width: 0}, style: {text_role: section, foreground: foreground, background: transparent}}
+                        - kind: container
+                          id: mesh_rear
+                          layout: {direction: row, height: 46, gap: 4, padding: 6, align: center, shrink: 0}
+                          style: {background: transparent}
+                          children:
+                            - {kind: text, id: demo_bed_mesh_rear_name, text: "Rear", text_align: start, layout: {grow: 1, basis: 0, min_width: 0}, style: {text_role: section, foreground: foreground, background: transparent}}
+                            - {kind: text, id: demo_bed_mesh_rear_left, text: "+0.02", text_align: end, layout: {grow: 1, basis: 0, min_width: 0}, style: {text_role: mono, foreground: foreground, background: transparent}}
+                            - {kind: text, id: demo_bed_mesh_rear_mid, text: "+0.01", text_align: end, layout: {grow: 1, basis: 0, min_width: 0}, style: {text_role: mono, foreground: foreground, background: transparent}}
+                            - {kind: text, id: demo_bed_mesh_rear_right, text: "+0.03", text_align: end, layout: {grow: 1, basis: 0, min_width: 0}, style: {text_role: mono, foreground: foreground, background: transparent}}
+                        - kind: container
+                          id: mesh_middle
+                          layout: {direction: row, height: 46, gap: 4, padding: 6, align: center, shrink: 0}
+                          style: {background: raised}
+                          children:
+                            - {kind: text, id: demo_bed_mesh_middle_name, text: "Mid", text_align: start, layout: {grow: 1, basis: 0, min_width: 0}, style: {text_role: section, foreground: foreground, background: transparent}}
+                            - {kind: text, id: demo_bed_mesh_middle_left, text: "0.00", text_align: end, layout: {grow: 1, basis: 0, min_width: 0}, style: {text_role: mono, foreground: foreground, background: transparent}}
+                            - {kind: text, id: demo_bed_mesh_middle_mid, text: "−0.01", text_align: end, layout: {grow: 1, basis: 0, min_width: 0}, style: {text_role: mono, foreground: foreground, background: transparent}}
+                            - {kind: text, id: demo_bed_mesh_middle_right, text: "+0.01", text_align: end, layout: {grow: 1, basis: 0, min_width: 0}, style: {text_role: mono, foreground: foreground, background: transparent}}
+                        - kind: container
+                          id: mesh_front
+                          layout: {direction: row, height: 46, gap: 4, padding: 6, align: center, shrink: 0}
+                          style: {background: transparent}
+                          children:
+                            - {kind: text, id: demo_bed_mesh_front_name, text: "Front", text_align: start, layout: {grow: 1, basis: 0, min_width: 0}, style: {text_role: section, foreground: foreground, background: transparent}}
+                            - {kind: text, id: demo_bed_mesh_front_left, text: "−0.02", text_align: end, layout: {grow: 1, basis: 0, min_width: 0}, style: {text_role: mono, foreground: foreground, background: transparent}}
+                            - {kind: text, id: demo_bed_mesh_front_mid, text: "0.00", text_align: end, layout: {grow: 1, basis: 0, min_width: 0}, style: {text_role: mono, foreground: foreground, background: transparent}}
+                            - {kind: text, id: demo_bed_mesh_front_right, text: "+0.02", text_align: end, layout: {grow: 1, basis: 0, min_width: 0}, style: {text_role: mono, foreground: foreground, background: transparent}}
+                    -
+                      kind: "leveling_heatmap"
+                      id: "demo_bed_heatmap"
+                      a11y: {label: "Practice bed heights in millimetres, rear at top"}
+                      columns: 3
+                      rows: 3
+                      mesh_key: "bed_mesh"
+                      row_order: "top_down"
+                      range: 0.03
+                      unit: "mm"
+                      decimals: 2
+                      show_legend: true
+                      size: "medium"
+                      layout: {width: 320, height: 240, shrink: 0}
+
                 -
                   kind: "container"
                   children:
@@ -547,18 +762,7 @@ variants:
                       a11y: {disabled_reason: "Check all four bed corners before accepting the practice mesh."}
                       asset: "icons/adjustments-horizontal.png"
                       id: "leveling_confirmation"
-                      bindings:
-                        text: >-
-                          ((session.checked_rear_left ?? false) &&
-                          (session.checked_rear_right ?? false) &&
-                          (session.checked_front_left ?? false) &&
-                          (session.checked_front_right ?? false)) ?
-                          (screen.confirmed ? "Mesh accepted" : "Accept demo
-                          mesh") : concat(text(((session.checked_rear_left ??
-                          false) ? 1 : 0) + ((session.checked_rear_right ??
-                          false) ? 1 : 0) + ((session.checked_front_left ??
-                          false) ? 1 : 0) + ((session.checked_front_right ??
-                          false) ? 1 : 0)), " of 4 corners checked")
+                      bindings: {text: 'screen.confirmed ? "Mesh accepted" : "Accept demo mesh"'}
                       enabled_when: >-
                         ((session.checked_rear_left ?? false) &&
                         (session.checked_rear_right ?? false) &&
@@ -578,13 +782,13 @@ variants:
                   layout: {direction: "row", wrap: true, gap: 30.0, height: 150.0, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-30"
-              layout: {direction: "column", grow: 1, gap: 40.0, overflow: "scroll", padding: 50.0}
+              layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll", padding: 4}
               style: {background: "surface", radius: 35.0}
               id: "n4"
             -
               kind: "container"
               children:
-                - {kind: "text", text: "Printer controls", layout: {height: 90.0, shrink: 0, grow: 3, basis: 0.0}, style: {text_role: "huge_caption", foreground: "muted", background: "transparent"}, id: "wide-33"}
+                - {kind: label, id: "wide-33", role: caption, tone: foreground, layout: {grow: 3, basis: 0, shrink: 0}, bindings: {text: 'concat(text(((session.checked_rear_left ?? false) ? 1 : 0) + ((session.checked_rear_right ?? false) ? 1 : 0) + ((session.checked_front_left ?? false) ? 1 : 0) + ((session.checked_front_right ?? false) ? 1 : 0)), "/4 corners checked")'}}
                 -
                   kind: "button"
                   asset: "icons/arrow-left.png"
@@ -637,10 +841,18 @@ variants:
         -
           kind: "container"
           children:
-            - {kind: "text", text: "Illustrative 3 × 3 mesh · mm", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-14"}
-            - {kind: "text", text: "Rear +0.02    +0.01    +0.03", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-15"}
-            - {kind: "text", text: " 0.00    −0.01    +0.01", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-16"}
-            - {kind: "text", text: "Front −0.02     0.00    +0.02", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-17"}
+            -
+              kind: "table"
+              id: "demo_bed_mesh"
+              rows: ["rear", "middle", "front"]
+              cells: ["Rear", "+0.02", "+0.01", "+0.03", "Mid", "0.00", "−0.01", "+0.01", "Front", "−0.02", "0.00", "+0.02"]
+              columns: [{text: "mm"}, {text: "Left", align: "end"}, {text: "Mid", align: "end"}, {text: "Right", align: "end"}]
+              size: "small"
+              striped: true
+              variant: "filled"
+              layout: {shrink: 0}
+              a11y: {label: "Example bed heights in millimetres, rear row first"}
+            - {kind: label, id: "mesh_corner_count", role: caption, tone: foreground, layout: {height: 16, shrink: 0}, bindings: {text: 'concat(text(((session.checked_rear_left ?? false) ? 1 : 0) + ((session.checked_rear_right ?? false) ? 1 : 0) + ((session.checked_front_left ?? false) ? 1 : 0) + ((session.checked_front_right ?? false) ? 1 : 0)), "/4 corners")'}}
             -
               kind: "button"
               style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}
@@ -650,18 +862,7 @@ variants:
               a11y: {disabled_reason: "Check all four bed corners before accepting the practice mesh."}
               asset: "icons/adjustments-horizontal.png"
               id: "leveling_confirmation"
-              bindings:
-                text: >-
-                  ((session.checked_rear_left ?? false) &&
-                  (session.checked_rear_right ?? false) &&
-                  (session.checked_front_left ?? false) &&
-                  (session.checked_front_right ?? false)) ? (screen.confirmed ?
-                  "Mesh accepted" : "Accept demo mesh") :
-                  concat(text(((session.checked_rear_left ?? false) ? 1 : 0) +
-                  ((session.checked_rear_right ?? false) ? 1 : 0) +
-                  ((session.checked_front_left ?? false) ? 1 : 0) +
-                  ((session.checked_front_right ?? false) ? 1 : 0)), " of 4
-                  corners checked")
+              bindings: {text: 'screen.confirmed ? "Mesh accepted" : "Accept demo mesh"'}
               enabled_when: >-
                 ((session.checked_rear_left ?? false) &&
                 (session.checked_rear_right ?? false) &&
@@ -678,7 +879,7 @@ variants:
               asset: "icons/border-all.png"
               id: "compact-19"
               visible_when: "parameters.return_path != \"corner\""
-          layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll"}
+          layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll", padding: 4}
           style: {background: "transparent"}
           id: "n4"
         -
@@ -722,10 +923,16 @@ variants:
         -
           kind: "container"
           children:
-            - {kind: "text", text: "Illustrative 3 × 3 mesh · mm", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-14"}
-            - {kind: "text", text: "Rear +0.02    +0.01    +0.03", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-15"}
-            - {kind: "text", text: " 0.00    −0.01    +0.01", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-16"}
-            - {kind: "text", text: "Front −0.02     0.00    +0.02", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-17"}
+            - {kind: "text", text: "Height (mm)", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-14"}
+            -
+              kind: "definition_list"
+              id: "demo_bed_mesh"
+              orientation: "side"
+              size: "small"
+              items: [{text: "Rear left", value: "+0.02"}, {text: "Rear mid", value: "+0.01"}, {text: "Rear right", value: "+0.03"}, {text: "Mid left", value: "0.00"}, {text: "Mid mid", value: "−0.01"}, {text: "Mid right", value: "+0.01"}, {text: "Front left", value: "−0.02"}, {text: "Front mid", value: "0.00"}, {text: "Front right", value: "+0.02"}]
+              layout: {shrink: 0}
+              a11y: {label: "Example heights in millimetres"}
+            - {kind: label, id: "mesh_corner_count", role: caption, tone: foreground, layout: {height: 16, shrink: 0}, bindings: {text: 'concat(text(((session.checked_rear_left ?? false) ? 1 : 0) + ((session.checked_rear_right ?? false) ? 1 : 0) + ((session.checked_front_left ?? false) ? 1 : 0) + ((session.checked_front_right ?? false) ? 1 : 0)), "/4 corners")'}}
             -
               kind: "button"
               style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}
@@ -734,18 +941,7 @@ variants:
               events: {activate: [{kind: "set_state", scope: "session", key: "status", value: "Simulated mesh accepted"}, {kind: "set_state", scope: "screen", key: "confirmed", value: true}]}
               a11y: {disabled_reason: "Check all four bed corners before accepting the practice mesh."}
               id: "leveling_confirmation"
-              bindings:
-                text: >-
-                  ((session.checked_rear_left ?? false) &&
-                  (session.checked_rear_right ?? false) &&
-                  (session.checked_front_left ?? false) &&
-                  (session.checked_front_right ?? false)) ? (screen.confirmed ?
-                  "Mesh accepted" : "Accept demo mesh") :
-                  concat(text(((session.checked_rear_left ?? false) ? 1 : 0) +
-                  ((session.checked_rear_right ?? false) ? 1 : 0) +
-                  ((session.checked_front_left ?? false) ? 1 : 0) +
-                  ((session.checked_front_right ?? false) ? 1 : 0)), " of 4
-                  corners checked")
+              bindings: {text: 'screen.confirmed ? "Mesh accepted" : "Accept demo mesh"'}
               enabled_when: >-
                 ((session.checked_rear_left ?? false) &&
                 (session.checked_rear_right ?? false) &&
@@ -814,48 +1010,49 @@ variants:
         -
           kind: "container"
           children:
-            - {kind: "text", text: "Illustrative 3 × 3 mesh · mm", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-14"}
-            - {kind: "text", text: "Rear +0.02    +0.01    +0.03", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-15"}
-            - {kind: "text", text: " 0.00    −0.01    +0.01", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-16"}
-            - {kind: "text", text: "Front −0.02     0.00    +0.02", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-17"}
             -
-              kind: "button"
-              style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}
-              text: "Simulate mesh accepted"
-              layout: {height: 44, shrink: 0}
-              events: {activate: [{kind: "set_state", scope: "session", key: "status", value: "Simulated mesh accepted"}, {kind: "set_state", scope: "screen", key: "confirmed", value: true}]}
-              a11y: {disabled_reason: "Check all four bed corners before accepting the practice mesh."}
-              asset: "icons/adjustments-horizontal.png"
-              id: "leveling_confirmation"
-              bindings:
-                text: >-
-                  ((session.checked_rear_left ?? false) &&
-                  (session.checked_rear_right ?? false) &&
-                  (session.checked_front_left ?? false) &&
-                  (session.checked_front_right ?? false)) ? (screen.confirmed ?
-                  "Mesh accepted" : "Accept demo mesh") :
-                  concat(text(((session.checked_rear_left ?? false) ? 1 : 0) +
-                  ((session.checked_rear_right ?? false) ? 1 : 0) +
-                  ((session.checked_front_left ?? false) ? 1 : 0) +
-                  ((session.checked_front_right ?? false) ? 1 : 0)), " of 4
-                  corners checked")
-              enabled_when: >-
-                ((session.checked_rear_left ?? false) &&
-                (session.checked_rear_right ?? false) &&
-                (session.checked_front_left ?? false) &&
-                (session.checked_front_right ?? false)) && !(screen.confirmed ??
-                false)
+              kind: "container"
+              children:
+                -
+                  kind: "button"
+                  style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}
+                  text: "Simulate mesh accepted"
+                  layout: {height: 44, shrink: 0, grow: 1, basis: 0, min_width: 0}
+                  events: {activate: [{kind: "set_state", scope: "session", key: "status", value: "Simulated mesh accepted"}, {kind: "set_state", scope: "screen", key: "confirmed", value: true}]}
+                  a11y: {disabled_reason: "Check all four bed corners before accepting the practice mesh."}
+                  id: "leveling_confirmation"
+                  bindings: {text: 'screen.confirmed ? "Accepted" : "Accept mesh"'}
+                  enabled_when: >-
+                    ((session.checked_rear_left ?? false) &&
+                    (session.checked_rear_right ?? false) &&
+                    (session.checked_front_left ?? false) &&
+                    (session.checked_front_right ?? false)) &&
+                    !(screen.confirmed ?? false)
+                -
+                  kind: "button"
+                  style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}
+                  text: "Level bed"
+                  layout: {height: 44, shrink: 0, grow: 1, basis: 0, min_width: 0}
+                  events: {activate: [{kind: "navigate", target: "leveling.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
+                  a11y: {label: "Manual leveling"}
+                  id: "compact-19"
+                  visible_when: "parameters.return_path != \"corner\""
+              layout: {direction: "row", gap: 6, shrink: 0}
+              style: {background: "transparent"}
+              id: "mesh_actions"
+            - {kind: label, id: "mesh_corner_count", role: caption, tone: foreground, layout: {height: 16, shrink: 0}, bindings: {text: 'concat(text(((session.checked_rear_left ?? false) ? 1 : 0) + ((session.checked_rear_right ?? false) ? 1 : 0) + ((session.checked_front_left ?? false) ? 1 : 0) + ((session.checked_front_right ?? false) ? 1 : 0)), "/4 corners")'}}
             -
-              kind: "button"
-              style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}
-              text: "Manual leveling"
-              layout: {height: 44, shrink: 0}
-              events: {activate: [{kind: "navigate", target: "leveling.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
-              a11y: {label: "Manual leveling"}
-              asset: "icons/border-all.png"
-              id: "compact-19"
-              visible_when: "parameters.return_path != \"corner\""
-          layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll"}
+              kind: "table"
+              id: "demo_bed_mesh"
+              rows: ["rear", "middle", "front"]
+              cells: ["Rear", "+0.02", "+0.01", "+0.03", "Mid", "0.00", "−0.01", "+0.01", "Front", "−0.02", "0.00", "+0.02"]
+              columns: [{text: "mm"}, {text: "Left", align: "end"}, {text: "Mid", align: "end"}, {text: "Right", align: "end"}]
+              size: "small"
+              striped: true
+              variant: "filled"
+              layout: {shrink: 0}
+              a11y: {label: "Example bed heights in millimetres, rear row first"}
+          layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll", padding: 4}
           style: {background: "transparent"}
           id: "n4"
         -
@@ -899,15 +1096,7 @@ variants:
         -
           kind: "container"
           children:
-            -
-              kind: "container"
-              children:
-                - {kind: "text", text: "Rear +0.02    +0.01    +0.03", layout: {height: 14, min_height: 14, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-15"}
-                - {kind: "text", text: " 0.00    −0.01    +0.01", layout: {height: 14, min_height: 14, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-16"}
-                - {kind: "text", text: "Front −0.02     0.00    +0.02", layout: {height: 14, min_height: 14, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-17"}
-              layout: {direction: "column", gap: 0, shrink: 0}
-              style: {background: "transparent"}
-              id: "demo_mesh_grid"
+            - {kind: label, id: "mesh_corner_count", role: caption, tone: foreground, layout: {height: 16, shrink: 0}, bindings: {text: 'concat(text(((session.checked_rear_left ?? false) ? 1 : 0) + ((session.checked_rear_right ?? false) ? 1 : 0) + ((session.checked_front_left ?? false) ? 1 : 0) + ((session.checked_front_right ?? false) ? 1 : 0)), "/4 corners")'}}
             -
               kind: "button"
               style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}
@@ -917,18 +1106,7 @@ variants:
               a11y: {disabled_reason: "Check all four bed corners before accepting the practice mesh."}
               asset: "icons/adjustments-horizontal.png"
               id: "leveling_confirmation"
-              bindings:
-                text: >-
-                  ((session.checked_rear_left ?? false) &&
-                  (session.checked_rear_right ?? false) &&
-                  (session.checked_front_left ?? false) &&
-                  (session.checked_front_right ?? false)) ? (screen.confirmed ?
-                  "Mesh accepted" : "Accept demo mesh") :
-                  concat(text(((session.checked_rear_left ?? false) ? 1 : 0) +
-                  ((session.checked_rear_right ?? false) ? 1 : 0) +
-                  ((session.checked_front_left ?? false) ? 1 : 0) +
-                  ((session.checked_front_right ?? false) ? 1 : 0)), " of 4
-                  corners checked")
+              bindings: {text: 'screen.confirmed ? "Mesh accepted" : "Accept demo mesh"'}
               enabled_when: >-
                 ((session.checked_rear_left ?? false) &&
                 (session.checked_rear_right ?? false) &&
@@ -948,6 +1126,34 @@ variants:
               extensions:
                 smoothie:font-size: 11
                 smoothie:icon-size: 14
+            -
+              kind: "container"
+              children:
+                - {kind: label, id: mesh_units, text: "Height (mm)", role: caption, layout: {shrink: 0}}
+                - kind: definition_list
+                  id: "compact-15"
+                  size: small
+                  orientation: side
+                  items: [{text: "Rear left", value: "+0.02"}, {text: "Rear mid", value: "+0.01"}, {text: "Rear right", value: "+0.03"}]
+                  layout: {shrink: 0}
+                  a11y: {label: "Rear row in millimetres"}
+                - kind: definition_list
+                  id: "compact-16"
+                  size: small
+                  orientation: side
+                  items: [{text: "Mid left", value: "0.00"}, {text: "Mid mid", value: "−0.01"}, {text: "Mid right", value: "+0.01"}]
+                  layout: {shrink: 0}
+                  a11y: {label: "Mid row in millimetres"}
+                - kind: definition_list
+                  id: "compact-17"
+                  size: small
+                  orientation: side
+                  items: [{text: "Front left", value: "−0.02"}, {text: "Front mid", value: "0.00"}, {text: "Front right", value: "+0.02"}]
+                  layout: {shrink: 0}
+                  a11y: {label: "Front row in millimetres"}
+              layout: {direction: "column", gap: 0, shrink: 0}
+              style: {background: "transparent"}
+              id: "demo_mesh_grid"
           layout: {direction: "column", grow: 1, gap: 4, overflow: "scroll"}
           style: {background: "transparent"}
           id: "n4"
@@ -1004,15 +1210,7 @@ variants:
         -
           kind: "container"
           children:
-            -
-              kind: "container"
-              children:
-                - {kind: "text", text: "Rear +0.02    +0.01    +0.03", layout: {height: 14, min_height: 14, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-15"}
-                - {kind: "text", text: " 0.00    −0.01    +0.01", layout: {height: 14, min_height: 14, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-16"}
-                - {kind: "text", text: "Front −0.02     0.00    +0.02", layout: {height: 14, min_height: 14, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-17"}
-              layout: {direction: "column", gap: 0, shrink: 0}
-              style: {background: "transparent"}
-              id: "demo_mesh_grid"
+            - {kind: label, id: "mesh_corner_count", role: caption, tone: foreground, layout: {height: 16, shrink: 0}, bindings: {text: 'concat(text(((session.checked_rear_left ?? false) ? 1 : 0) + ((session.checked_rear_right ?? false) ? 1 : 0) + ((session.checked_front_left ?? false) ? 1 : 0) + ((session.checked_front_right ?? false) ? 1 : 0)), "/4 corners")'}}
             -
               kind: "button"
               style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}
@@ -1021,18 +1219,7 @@ variants:
               events: {activate: [{kind: "set_state", scope: "session", key: "status", value: "Simulated mesh accepted"}, {kind: "set_state", scope: "screen", key: "confirmed", value: true}]}
               a11y: {disabled_reason: "Check all four bed corners before accepting the practice mesh."}
               id: "leveling_confirmation"
-              bindings:
-                text: >-
-                  ((session.checked_rear_left ?? false) &&
-                  (session.checked_rear_right ?? false) &&
-                  (session.checked_front_left ?? false) &&
-                  (session.checked_front_right ?? false)) ? (screen.confirmed ?
-                  "Mesh accepted" : "Accept demo mesh") :
-                  concat(text(((session.checked_rear_left ?? false) ? 1 : 0) +
-                  ((session.checked_rear_right ?? false) ? 1 : 0) +
-                  ((session.checked_front_left ?? false) ? 1 : 0) +
-                  ((session.checked_front_right ?? false) ? 1 : 0)), " of 4
-                  corners checked")
+              bindings: {text: 'screen.confirmed ? "Mesh accepted" : "Accept demo mesh"'}
               enabled_when: >-
                 ((session.checked_rear_left ?? false) &&
                 (session.checked_rear_right ?? false) &&
@@ -1048,6 +1235,34 @@ variants:
               a11y: {label: "Manual leveling"}
               id: "compact-19"
               visible_when: "parameters.return_path != \"corner\""
+            -
+              kind: "container"
+              children:
+                - {kind: label, id: mesh_units, text: "Height (mm)", role: caption, layout: {shrink: 0}}
+                - kind: definition_list
+                  id: "compact-15"
+                  size: small
+                  orientation: stacked
+                  items: [{text: "Rear left", value: "+0.02"}, {text: "Rear mid", value: "+0.01"}, {text: "Rear right", value: "+0.03"}]
+                  layout: {shrink: 0}
+                  a11y: {label: "Rear row in millimetres"}
+                - kind: definition_list
+                  id: "compact-16"
+                  size: small
+                  orientation: stacked
+                  items: [{text: "Mid left", value: "0.00"}, {text: "Mid mid", value: "−0.01"}, {text: "Mid right", value: "+0.01"}]
+                  layout: {shrink: 0}
+                  a11y: {label: "Mid row in millimetres"}
+                - kind: definition_list
+                  id: "compact-17"
+                  size: small
+                  orientation: stacked
+                  items: [{text: "Front left", value: "−0.02"}, {text: "Front mid", value: "0.00"}, {text: "Front right", value: "+0.02"}]
+                  layout: {shrink: 0}
+                  a11y: {label: "Front row in millimetres"}
+              layout: {direction: "column", gap: 0, shrink: 0}
+              style: {background: "transparent"}
+              id: "demo_mesh_grid"
           layout: {direction: "column", grow: 1, gap: 4, overflow: "scroll"}
           style: {background: "transparent"}
           id: "n4"

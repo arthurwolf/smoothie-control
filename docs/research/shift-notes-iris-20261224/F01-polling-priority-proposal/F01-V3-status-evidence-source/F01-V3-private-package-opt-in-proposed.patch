@@ -1,0 +1,234 @@
+--- a/crates/panel/src/bridge.rs
++++ b/crates/panel/src/bridge.rs
+@@ -13,6 +13,7 @@
+     pub temperatures:Temperatures,
+     pub grbl: bool,
+     pub filament:Option<(String,f64)>,
++    pub realtime_status_no_ack:bool,
+ }
+ 
+ /// Bits 0 and 1 describe present heater hardware. A missing limit
+@@ -56,6 +57,11 @@
+         if authority.is_empty() || authority.len() > 255 || authority.bytes().any(|b|
+             !b.is_ascii_alphanumeric() && !b"-.:[]".contains(&b)) {
+             return Err("Unsupported firmware console address".into());
++        }
++        if self.realtime_status_no_ack && (self.axes!="XYZ" || self.outputs!=0 || self.grbl || self.filament.is_some()
++            || !self.command_url.strip_prefix("ws://127.0.0.1:").and_then(|v|v.strip_suffix("/command"))
++                .is_some_and(|p|!p.is_empty()&&p.len()<=5&&!p.starts_with('0')&&p.bytes().all(|b|b.is_ascii_digit())&&p.parse::<u16>().is_ok_and(|n|n>0))){
++            return Err("Realtime status is private exact simulated plotter only".into());
+         }
+         Ok(())
+     }
+@@ -474,7 +480,7 @@
+ #[test]
+ fn temperature_profile_is_bounded_and_never_grants_extruder_motion(){
+     let mut profile=Binding{command_url:"ws://127.0.0.1:23456/command".into(),axes:"XYZ".into(),outputs:3,
+-        grbl:false,temperatures:Temperatures{hotend:Some((1,280.)),bed:Some(110.)},filament:None};
++        grbl:false,temperatures:Temperatures{hotend:Some((1,280.)),bed:Some(110.)},filament:None,realtime_status_no_ack:false};
+     profile.validate().unwrap();
+     assert_eq!(profile.temperatures.arguments(),["1","280","110"].map(str::to_owned));
+     profile.filament=Some(("known-build".into(),280.));
+@@ -497,4 +503,9 @@
+     profile.temperatures=Temperatures::default();
+     profile.validate().unwrap();
+     assert_eq!(profile.temperatures.arguments(),["0","0","0"].map(str::to_owned));
+-}
++    profile.outputs=0;
++    profile.realtime_status_no_ack=true;
++    profile.validate().unwrap();
++    profile.command_url="ws://example.net:1234/command".into();
++    assert!(profile.validate().is_err());
++}
+--- a/crates/panel/src/session.rs
++++ b/crates/panel/src/session.rs
+@@ -47,11 +47,17 @@
+         let (cols,rows)=display.dimensions();
+         let files=PanelFiles::locate(&setup.family, setup.theme.as_deref())?;
+         let mut command=crate::distribution::helper(files.host);
++        // Never trust an inherited helper opt-in. Only the captured exact
++        // simulator Binding can convey it to this private package's child.
++        command.env_remove("IRIS_PRIVATE_PANEL_REALTIME_STATUS_URL");
+         command.arg("--run").arg(files.screens).args(["home.yaml",""])
+             .arg(cols.to_string()).arg(rows.to_string()).arg("--theme").arg(files.theme)
+             .stdin(Stdio::piped()).stdout(Stdio::piped());
+         if let Some(profile)=&setup.binding {
+             profile.validate()?;
++            if profile.realtime_status_no_ack {
++                command.env("IRIS_PRIVATE_PANEL_REALTIME_STATUS_URL",&profile.command_url);
++            }
+             command.arg("--board").arg(&profile.command_url).arg(&profile.axes)
+                 .arg(profile.outputs.to_string()).arg(if profile.grbl {"1"} else {"0"})
+                 .arg("--temperatures").args(profile.temperatures.arguments());
+--- a/app/src/panel_io.rs
++++ b/app/src/panel_io.rs
+@@ -31,11 +31,31 @@
+     playback:playback::Playback,
+     lines:playback::Lines,
+     observer:status::Observer,
++    realtime_status_no_ack:bool,
+     profile:bench_storage::Profile,
+     settings_key:String,
+     revision:i64,
+     probe:Option<crate::probe_io::Probe>,
+     media:crate::panel_services::Media,
++}
++
++// The private runner requests only its randomly allocated loopback endpoint.
++// The API resolution must also be the one exact F01 synthetic board incarnation.
++// The existing connect_panel revalidates this same Instance after handshake.
++fn f01_realtime_opt_in(endpoint:&str, target:&Instance, family:&str, axes:&str,
++                       outputs:u8, grbl:bool, requested:Option<&str>)->bool{
++    fn loopback(value:&str,prefix:&str,suffix:&str)->bool{
++        value.strip_prefix(prefix).and_then(|s|s.strip_suffix(suffix))
++            .is_some_and(|p|!p.is_empty()&&p.len()<=5&&!p.starts_with('0')&&p.bytes().all(|b|b.is_ascii_digit())
++                &&p.parse::<u16>().is_ok_and(|n|n>0))
++    }
++    requested==Some(endpoint) && loopback(endpoint,"http://127.0.0.1:","")
++        && loopback(&target.console,"ws://127.0.0.1:","/command")
++        && target.exact && target.pid>0 && target.restarts==0
++        && target.started_at.as_ref().is_some_and(|v|!v.is_empty())
++        && target.id=="board0" && target.machine=="generic_corexy_pen_plotter_400_item_5"
++        && target.session=="live_generic_corexy_pen_plotter_400_item_5"
++        && family=="plotter" && axes=="XYZ" && outputs==0 && !grbl
+ }
+ 
+ impl Selection {
+@@ -77,8 +97,13 @@
+             let outputs=definition.outputs();
+             let temperatures=bench_panel::Temperatures{hotend:limits.hotend,bed:limits.bed};
+             playback.set_heater_access(outputs,temperatures);
+-            binding=Some(Binding{command_url:target.console.clone(),axes:definition.axes(),
+-                outputs,temperatures,filament,grbl:binding::grbl_mode(&configuration.text)});
++            let axes=definition.axes();
++            let grbl=binding::grbl_mode(&configuration.text);
++            let requested=std::env::var("IRIS_SIM_F01_REALTIME_ENDPOINT").ok();
++            let realtime_status_no_ack=f01_realtime_opt_in(&self.endpoint,&target,family,&axes,
++                outputs,grbl,requested.as_deref()) && filament.is_none() && probe.is_none();
++            binding=Some(Binding{command_url:target.console.clone(),axes,
++                outputs,temperatures,filament,grbl,realtime_status_no_ack});
+             instance=Some(target);
+         }
+         let family=self.family.unwrap_or_else(||family.into());
+@@ -86,10 +111,11 @@
+         let identity=instance.as_ref().map_or("preview",|v|v.id.as_str());
+         let settings_key=format!("{identity}/{family}");
+         let thermal=binding.as_ref().is_some_and(|b|b.outputs&3!=0);
++        let realtime_status_no_ack=binding.as_ref().is_some_and(|b|b.realtime_status_no_ack);
+         let services=Box::new(Adapter{endpoint:self.endpoint,instance,stream:None,listing:Default::default(),
+             silence:silence::Silence::new(thermal),
+             wire_trace:wire_trace::Trace::new(),
+-            playback,lines:Default::default(),observer:Default::default(),
++            playback,lines:Default::default(),observer:Default::default(),realtime_status_no_ack,
+             profile:database,settings_key,revision:0,probe,media:Default::default()});
+         Ok(Setup{family,theme:self.theme,binding,services})
+     }
+@@ -102,6 +128,10 @@
+         let socket=control_io::connect_panel(&self.endpoint,board,closing)?;
+         self.silence.opened(board);
+         self.wire_trace.opened(board);
++        // The private realtime channel is mode-only. Never retain a previous
++        // raw paired-coordinate witness or publish its unqualified bracket
++        // into the Bench mailbox. The ordinary adapter remains unchanged.
++        if self.realtime_status_no_ack {self.playback.reports.invalidate();}
+         self.stream=Some(socket);
+         Ok(())
+     }
+@@ -131,8 +161,10 @@
+         };
+         self.silence.reset();
+         self.wire_trace.receive(&bytes);
+-        if let Some(board) = &self.instance {
+-            self.observer.receive(&self.playback.reports, board, &bytes);
++        if !self.realtime_status_no_ack {
++            if let Some(board) = &self.instance {
++                self.observer.receive(&self.playback.reports, board, &bytes);
++            }
+         }
+         self.lines.observe(&self.playback,&bytes);
+         let Some(bytes)=self.listing.receive(bytes)? else{return Ok(None)};
+@@ -179,3 +211,31 @@
+         Ok(row.data.unwrap_or_else(||b"{}".to_vec()))
+     }
+ }
++
++#[cfg(test)]
++mod f01_realtime_identity_tests {
++    use super::*;
++    #[test]
++    fn only_exact_private_plotter_identity() {
++        let endpoint="http://127.0.0.1:48363";
++        let target=Instance { id:"board0".into(), machine:"generic_corexy_pen_plotter_400_item_5".into(),
++            session:"live_generic_corexy_pen_plotter_400_item_5".into(), console:"ws://127.0.0.1:20352/command".into(),
++            pid:123, started_at:Some("test-incarnation".into()), restarts:0, exact:true };
++        let test=|target:&Instance| f01_realtime_opt_in(endpoint,target,"plotter","XYZ",0,false,Some(endpoint));
++        assert!(test(&target));
++        assert!(!f01_realtime_opt_in(endpoint,&target,"plotter","XYZ",0,false,None));
++        assert!(!f01_realtime_opt_in(endpoint,&target,"plotter","XYZ",0,false,Some("http://127.0.0.1:48364")));
++        assert!(!f01_realtime_opt_in(endpoint,&target,"plotter","XYZA",0,false,Some(endpoint)));
++        assert!(!f01_realtime_opt_in(endpoint,&target,"plotter","XYZ",1,false,Some(endpoint)));
++        assert!(!f01_realtime_opt_in(endpoint,&target,"plotter","XYZ",0,true,Some(endpoint)));
++        for mutate in 0..8 {
++            let mut wrong=target.clone();
++            match mutate {
++                0=>wrong.exact=false, 1=>wrong.pid=0, 2=>wrong.restarts=1,
++                3=>wrong.started_at=None, 4=>wrong.id="board1".into(), 5=>wrong.machine="other".into(),
++                6=>wrong.session="wrong".into(), _=>wrong.console="ws://example.net:1234/command".into()
++            }
++            assert!(!test(&wrong));
++        }
++    }
++}
+--- a/panel-source/panel/host.cpp
++++ b/panel-source/panel/host.cpp
+@@ -7,6 +7,7 @@
+ #include <esp_timer.h>
+ #include <sstream>
+ #include <cmath>
++#include <cstdlib>
+ #ifdef _WIN32
+ #include <io.h>
+ #include <fcntl.h>
+@@ -353,6 +354,23 @@
+         const auto outputs = static_cast<unsigned>(mask);
+         const auto limits = Temperatures::parse(outputs,args[15],args[16],args[17]);
+         binding = profile(args[10],args[11],outputs,args[13] == "1",limits);
++        // Set only by the private parent after exact simulator identity match.
++        // Never let the opt-in change a normal physical or heater profile.
++        if (const char* requested = std::getenv("IRIS_PRIVATE_PANEL_REALTIME_STATUS_URL")) {
++            const std::string prefix="ws://127.0.0.1:", suffix="/command";
++            const auto& url=args[10];
++            const bool shape=url.size()>prefix.size()+suffix.size() && url.rfind(prefix,0)==0 &&
++                url.compare(url.size()-suffix.size(),suffix.size(),suffix)==0;
++            const auto digits=shape?url.substr(prefix.size(),url.size()-prefix.size()-suffix.size()):std::string{};
++            unsigned port=0;
++            bool valid_port=!digits.empty() && digits.size()<=5 && digits.front()!='0';
++            for(char c:digits) {if(c<'0'||c>'9'){valid_port=false;break;}port=port*10+unsigned(c-'0');}
++            valid_port=valid_port&&port>0&&port<=65535;
++            if (url != requested || !valid_port ||
++                args[11] != "XYZ" || outputs != 0 || args[13] != "0" || args.size() != 18)
++                throw std::runtime_error("Invalid private realtime status identity");
++            binding->profile.capabilities["protocol.realtime_status_no_ack"] = true;
++        }
+         if (args.size() == 21) {
+             if (args[18] != "--filament-build") throw std::runtime_error("Expected filament profile");
+             enable_filament(binding->profile, args[19], args[20]);
+--- a/app/src/panel_io/wire_trace.rs
++++ b/app/src/panel_io/wire_trace.rs
+@@ -20,7 +20,7 @@
+ }
+ fn kind(text:&str)->&'static str {
+     match text.trim(){
+-        "get status"=>"get_status","M27"=>"M27","progress"=>"progress",
++        "get status"=>"get_status","?"=>"status_realtime","M27"=>"M27","progress"=>"progress",
+         "M24"=>"M24","M105"=>"M105","M114"=>"M114","M119"=>"M119","G28.6"=>"G28.6",
+         _=>if text.starts_with("M23 "){ "M23" }else{"other"},
+     }
+@@ -88,6 +88,7 @@
+     use super::*;
+     #[test]fn classification_only(){
+         assert_eq!(kind("get status\n"),"get_status");
++        assert_eq!(kind("?"),"status_realtime");
+         assert_eq!(kind("M23 /sd/private.gcode\n"),"M23");
+         assert_eq!(classify(b"SD printing byte 1/2\r"),"file_bytes");
+         assert_eq!(classify(b"SD print is paused at 1/2"),"file_paused");

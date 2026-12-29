@@ -1,0 +1,70 @@
+#!/usr/bin/python3 -I
+"""Request an orderly shutdown on an unconfigured Pi appliance."""
+import fcntl
+import json
+import os
+from pathlib import Path
+import stat
+import subprocess
+import sys
+
+
+def check_settings(data, settings):
+    if not data.is_mount() or data.is_symlink():
+        raise ValueError("Check the data partition before shutdown.")
+    fd = os.open(settings, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC)
+    with os.fdopen(fd, "rb") as source:
+        info = os.fstat(fd)
+        if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_size > 65536:
+            raise ValueError("Check controller settings before shutdown.")
+        raw = source.read(65537)
+        if len(raw) != info.st_size or b"\0" in raw or not os.path.samestat(info, settings.lstat()):
+            raise ValueError("Settings changed. Check again.")
+    lines = [line.strip() for line in raw.decode("utf-8").splitlines()
+             if line.strip() and not line.lstrip().startswith("#")]
+    if (any("SC_MACHINE_" in line for line in lines) or
+            [line for line in lines if "SC_STATE_DIR" in line] != ["SC_STATE_DIR=/data/state"]):
+        raise ValueError("Check controller settings before shutdown.")
+    return info.st_dev, info.st_ino, raw
+
+
+def check_state(state, fd):
+    if not os.path.samestat(os.fstat(fd), state.lstat()):
+        raise ValueError("Settings changed. Check again.")
+    try:
+        os.stat("machine.yaml", dir_fd=fd, follow_symlinks=False)
+    except FileNotFoundError:
+        return
+    raise ValueError("Shutdown unavailable with a controller profile.")
+
+
+def request_shutdown(data, settings, run):
+    reviewed = check_settings(data, settings)
+    state = data / "state"
+    fd = os.open(state, os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        check_state(state, fd)
+        run(["/usr/bin/systemctl", "is-active", "--quiet", "smoothie-control.service"], check=True)
+        if check_settings(data, settings) != reviewed:
+            raise ValueError("Settings changed. Check again.")
+        check_state(state, fd)
+        run(["/usr/bin/systemctl", "--no-block", "poweroff"], check=True)
+    finally:
+        os.close(fd)
+
+
+if __name__ == "__main__":
+    if (len(sys.argv) != 1 or os.geteuid() != 0 or
+            not Path("/usr/share/smoothie-control/panel-binary.sha256").is_file() or
+            not Path("/proc/device-tree/model").read_bytes().startswith(b"Raspberry Pi ")):
+        sys.exit(64)
+    try:
+        request_shutdown(Path("/data"), Path("/etc/smoothie-control/host.env"), subprocess.run)
+    except ValueError as error:
+        print(json.dumps({"error": str(error)}))
+        sys.exit(1)
+    except (OSError, subprocess.CalledProcessError):
+        print(json.dumps({"error": "Shutdown unconfirmed. Keep power connected."}))
+        sys.exit(1)
+    print(json.dumps({"message": "Shutdown requested. Keep power connected until the Pi stops."}))

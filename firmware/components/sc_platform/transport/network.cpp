@@ -73,6 +73,7 @@ JsonValue network_root(const NetworkStatus &status) {
     root["wifi_simulated"] = true;
 #endif
     JsonValue::Array networks;
+    networks.reserve(status.networks.size());
     for (const auto &entry : status.networks)
         networks.push_back(JsonValue::Object{{"ssid", entry.ssid}, {"rssi", double(entry.rssi)}, {"secure", entry.secure}});
     root["networks"] = std::move(networks);
@@ -164,6 +165,8 @@ void Network::got_ip(uint32_t address) {
     status_.state = NetworkStatus::State::connected;
     status_.ip = text;
     status_.error.clear();
+    if (status_.internet != NetworkStatus::Internet::checking)
+        status_.internet = NetworkStatus::Internet::unknown;
     ip_generation_.fetch_add(1);
     dirty_.store(true);
 }
@@ -463,8 +466,18 @@ NetworkStatus Network::status() const {
     std::lock_guard<std::mutex> lock(mutex_);
     return status_;
 }
-void Network::set_internet(NetworkStatus::Internet value) {
-    mark([&](NetworkStatus &status) { status.internet = value; });
+Network::Link Network::link() const {
+    std::lock_guard<std::mutex> lock(mutex_);
+    return {status_.state, status_.internet, ip_generation_.load()};
+}
+bool Network::set_internet(NetworkStatus::Internet value, uint32_t generation) {
+    std::lock_guard<std::mutex> lock(mutex_);
+    if (status_.state != NetworkStatus::State::connected || generation != ip_generation_.load()) return false;
+    if (status_.internet != value) {
+        status_.internet = value;
+        dirty_.store(true);
+    }
+    return true;
 }
 void Network::set_hostname(const std::string &name) {
     std::lock_guard<std::mutex> radio_lock(radio_mutex_);
@@ -677,17 +690,16 @@ void Network::tick(uint64_t now) {
     }
     if (refresh) {
         wifi_ap_record_t record{};
-        if (esp_wifi_sta_get_ap_info(&record) == ESP_OK)
-            mark([&](NetworkStatus &status) {
-                // The driver read may overlap a disconnect or a replacement connection.
-                if (!connected_.load() || ip_generation_.load() != refresh_ip_generation)
-                    return;
-                // Report signal in 4 dB steps so the state root is not republished for every fluctuation.
-                if (!status.has_rssi || std::abs(status.rssi - record.rssi) >= 4) {
-                    status.rssi = record.rssi;
-                    status.has_rssi = true;
-                }
-            });
+        if (esp_wifi_sta_get_ap_info(&record) == ESP_OK) {
+            std::lock_guard<std::mutex> lock(mutex_);
+            // The driver read may overlap a replacement connection.
+            if (!connected_.load() || ip_generation_.load() != refresh_ip_generation) return;
+            if (!status_.has_rssi || std::abs(status_.rssi - record.rssi) >= 4) {
+                status_.rssi = record.rssi;
+                status_.has_rssi = true;
+                dirty_.store(true);
+            }
+        }
     }
 }
 } // namespace smoothie_control::platform

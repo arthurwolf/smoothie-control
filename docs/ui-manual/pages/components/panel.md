@@ -26,6 +26,280 @@ children: [{id: body_line, kind: label, text: Ready}]
 
 This is a node fragment. Put it in a screen's `root` or in the `children` of a container or another library component. Library props are written directly on the node next to `kind`.
 
+## Screenshots
+
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `panel` component with different settings, themes, panel shapes and neighbours.
+
+{% endraw %}
+<div class="shot-list">
+<section class="shot" id="shot-variants">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/panel/variants.png' | relative_url }}" alt="The four surface variants: Plain has no surface, filled uses a solid surface, tonal is raised to set a region apart, and outlined has a thin border. Each panel holds one label and fills its share of the height." loading="lazy" width="508" height="468"><figcaption>light theme, 420 x 380 panel</figcaption></figure>
+<div class="shot-code"><h3>The four surface variants</h3><p>Plain has no surface, filled uses a solid surface, tonal is raised to set a region apart, and outlined has a thin border. Each panel holds one label and fills its share of the height.</p><pre><code class="language-yaml">content:
+  - id: pv_plain
+    kind: panel
+    variant: plain
+    padding: small
+    children:
+      - id: pv_plain_text
+        kind: label
+        text: Plain panel
+        a11y: {label: Plain panel text}
+  - id: pv_filled
+    kind: panel
+    variant: filled
+    padding: small
+    children:
+      - id: pv_filled_text
+        kind: label
+        text: Filled panel
+        a11y: {label: Filled panel text}
+  - id: pv_tonal
+    kind: panel
+    variant: tonal
+    padding: small
+    children:
+      - id: pv_tonal_text
+        kind: label
+        text: Tonal panel
+        a11y: {label: Tonal panel text}
+  - id: pv_outlined
+    kind: panel
+    variant: outlined
+    padding: small
+    children:
+      - id: pv_outlined_text
+        kind: label
+        text: Outlined panel
+        a11y: {label: Outlined panel text}</code></pre></div>
+</section>
+<section class="shot" id="shot-material_chips">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/panel/material_chips.png' | relative_url }}" alt="Wrapping a chip grid on cyberpunk: With wrap on, the children flow onto the next line when they do not fit, which builds a simple button or chip grid without nesting rows." loading="lazy" width="508" height="348"><figcaption>cyberpunk-dark theme, 420 x 260 panel</figcaption></figure>
+<div class="shot-code"><h3>Wrapping a chip grid on cyberpunk</h3><p>With wrap on, the children flow onto the next line when they do not fit, which builds a simple button or chip grid without nesting rows.</p><pre><code class="language-yaml">content:
+  - id: mc_heading
+    kind: heading
+    text: Filament
+    a11y: {label: Filament heading}
+  - id: mc_grid
+    kind: panel
+    variant: tonal
+    direction: row
+    wrap: true
+    justify: center
+    padding: small
+    gap: small
+    children:
+      - {id: mc_pla, kind: chip, text: PLA, variant: outlined, size: small}
+      - {id: mc_petg, kind: chip, text: PETG, variant: outlined, size: small}
+      - {id: mc_abs, kind: chip, text: ABS, variant: outlined, size: small}
+      - {id: mc_tpu, kind: chip, text: TPU, variant: outlined, size: small}
+      - id: mc_nylon
+        kind: chip
+        text: Nylon
+        variant: outlined
+        size: small</code></pre></div>
+</section>
+<section class="shot" id="shot-scroll_log">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/panel/scroll_log.png' | relative_url }}" alt="A scrolling list in a portrait panel: With overflow set to scroll the panel keeps its children at full size and scrolls along its column when the list is longer than the room, so the heading stays fixed above it." loading="lazy" width="478" height="568"><figcaption>blueprint-dark theme, 390 x 480 panel</figcaption></figure>
+<div class="shot-code"><h3>A scrolling list in a portrait panel</h3><p>With overflow set to scroll the panel keeps its children at full size and scrolls along its column when the list is longer than the room, so the heading stays fixed above it.</p><pre><code class="language-yaml">content:
+  - id: sl_heading
+    kind: heading
+    text: Recent events
+    a11y: {label: Events heading}
+  - id: sl_scroll
+    kind: panel
+    variant: outlined
+    padding: small
+    gap: small
+    overflow: scroll
+    children:
+      - id: sl_1
+        kind: label
+        text: "08:12 Heater on"
+        a11y: {label: Event 1}
+      - id: sl_2
+        kind: label
+        text: "08:14 Bed at 60 C"
+        a11y: {label: Event 2}
+      - id: sl_3
+        kind: label
+        text: "08:20 Homing X"
+        a11y: {label: Event 3}
+      - id: sl_4
+        kind: label
+        text: "08:21 Homing Y"
+        a11y: {label: Event 4}
+      - id: sl_5
+        kind: label
+        text: "08:23 Homing Z"
+        a11y: {label: Event 5}
+      - id: sl_6
+        kind: label
+        text: "08:31 Probe started"
+        a11y: {label: Event 6}
+      - id: sl_7
+        kind: label
+        text: "08:33 Probe complete"
+        a11y: {label: Event 7}
+      - id: sl_8
+        kind: label
+        text: "08:40 Job queued"
+        a11y: {label: Event 8}
+      - id: sl_9
+        kind: label
+        text: "08:41 Job started"
+        a11y: {label: Event 9}
+      - id: sl_10
+        kind: label
+        text: "08:55 Layer 10 of 80"
+        a11y: {label: Event 10}</code></pre></div>
+</section>
+<section class="shot" id="shot-grow_split">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/panel/grow_split.png' | relative_url }}" alt="Two panels sharing a row: The wide panel takes two shares of the free space and the narrow one takes one, so the split follows the grow values rather than fixed widths." loading="lazy" width="508" height="328"><figcaption>material-dark theme, 420 x 240 panel</figcaption></figure>
+<div class="shot-code"><h3>Two panels sharing a row</h3><p>The wide panel takes two shares of the free space and the narrow one takes one, so the split follows the grow values rather than fixed widths.</p><pre><code class="language-yaml">container: {direction: row, padding: 8, gap: 8}
+content:
+  - id: gs_wide
+    kind: panel
+    variant: tonal
+    grow: 2
+    padding: small
+    children:
+      - id: gs_wide_text
+        kind: label
+        text: Job progress 42 %
+        a11y: {label: Wide panel text}
+  - id: gs_narrow
+    kind: panel
+    variant: filled
+    grow: 1
+    padding: small
+    children:
+      - id: gs_narrow_text
+        kind: label
+        text: Layer 12
+        a11y: {label: Narrow panel text}</code></pre></div>
+</section>
+<section class="shot" id="shot-round_panel">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/panel/round_panel.png' | relative_url }}" alt="Panel on a round display: A tonal panel keeps medium padding so its content stays inside the safe circle of the round display; the panel itself does not clip to the circle." loading="lazy" width="388" height="388"><figcaption>material-dark theme, 300 x 300 round panel</figcaption></figure>
+<div class="shot-code"><h3>Panel on a round display</h3><p>A tonal panel keeps medium padding so its content stays inside the safe circle of the round display; the panel itself does not clip to the circle.</p><pre><code class="language-yaml">container: {padding: 20, justify: center}
+content:
+  - id: rp_panel
+    kind: panel
+    variant: tonal
+    padding: medium
+    gap: small
+    align: center
+    justify: center
+    children:
+      - id: rp_feed
+        kind: label
+        text: Feed 100 %
+        a11y: {label: Round feed text}
+      - id: rp_status
+        kind: label
+        text: Printing
+        a11y: {label: Round status text}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_strip">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/panel/small_strip.png' | relative_url }}" alt="Compact panel on a small display: On a small display padding small and gap small keep a status strip readable, and the label and chip still fit inside the 200 by 140 viewport." loading="lazy" width="288" height="228"><figcaption>blueprint-dark theme, 200 x 140 panel</figcaption></figure>
+<div class="shot-code"><h3>Compact panel on a small display</h3><p>On a small display padding small and gap small keep a status strip readable, and the label and chip still fit inside the 200 by 140 viewport.</p><pre><code class="language-yaml">container: {padding: 6, gap: 6}
+content:
+  - id: ss_panel
+    kind: panel
+    variant: outlined
+    padding: small
+    gap: small
+    children:
+      - id: ss_title
+        kind: label
+        text: Nozzle 210 C
+        a11y: {label: Small panel label}
+      - id: ss_chip
+        kind: chip
+        text: Heating
+        variant: outlined
+        size: small
+        a11y: {label: Small panel chip}</code></pre></div>
+</section>
+<section class="shot" id="shot-row_alignment">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/panel/row_alignment.png' | relative_url }}" alt="Row with space between and centered items: With direction row and justify space_between the children sit at both ends of the panel and the free space between them is shared; align center keeps them on the middle line." loading="lazy" width="508" height="248"><figcaption>cyberpunk-dark theme, 420 x 160 panel</figcaption></figure>
+<div class="shot-code"><h3>Row with space between and centered items</h3><p>With direction row and justify space_between the children sit at both ends of the panel and the free space between them is shared; align center keeps them on the middle line.</p><pre><code class="language-yaml">container: {padding: 8}
+content:
+  - id: ra_panel
+    kind: panel
+    variant: filled
+    direction: row
+    justify: space_between
+    align: center
+    padding: large
+    gap: none
+    children:
+      - id: ra_left
+        kind: label
+        text: Z 12.40
+        a11y: {label: Row start label}
+      - id: ra_mid
+        kind: chip
+        text: Probe
+        variant: outlined
+        size: small
+        a11y: {label: Row middle chip}
+      - id: ra_right
+        kind: label
+        text: Idle
+        a11y: {label: Row end label}</code></pre></div>
+</section>
+<section class="shot" id="shot-settings_context">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/panel/settings_context.png' | relative_url }}" alt="Settings page body beside a sidebar: A row panel splits the page body into a narrow sidebar and a wider content column, both panels sitting under the heading in a realistic settings screen." loading="lazy" width="688" height="468"><figcaption>light theme, 600 x 380 panel</figcaption></figure>
+<div class="shot-code"><h3>Settings page body beside a sidebar</h3><p>A row panel splits the page body into a narrow sidebar and a wider content column, both panels sitting under the heading in a realistic settings screen.</p><pre><code class="language-yaml">container: {padding: 10, gap: 8}
+content:
+  - id: sc_heading
+    kind: heading
+    text: Printer settings
+    a11y: {label: Settings heading}
+  - id: sc_body
+    kind: panel
+    direction: row
+    gap: medium
+    grow: 1
+    children:
+      - id: sc_side
+        kind: panel
+        variant: tonal
+        grow: 1
+        padding: small
+        gap: small
+        children:
+          - id: sc_side_a
+            kind: chip
+            text: Motion
+            variant: filled
+            size: small
+            a11y: {label: Sidebar motion chip}
+          - id: sc_side_b
+            kind: chip
+            text: Heaters
+            variant: outlined
+            size: small
+            a11y: {label: Sidebar heaters chip}
+      - id: sc_main
+        kind: panel
+        variant: outlined
+        grow: 2
+        padding: small
+        gap: small
+        children:
+          - id: sc_main_title
+            kind: label
+            text: "Steps per mm, X axis"
+            a11y: {label: Content title}
+          - id: sc_main_value
+            kind: label
+            text: "80.00"
+            a11y: {label: Content value}</code></pre></div>
+</section>
+</div>
+{% raw %}
+
 ## Props
 
 | Prop | Type | Default | Bindable | Description |

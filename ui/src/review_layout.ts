@@ -1,4 +1,4 @@
-import type { DisplayPreset } from '../../web/src/display_presets';
+import type { DisplayPreset } from '@smoothie-control/browser-platform/displays';
 
 interface PreviewLayout {
     readonly columns: number;

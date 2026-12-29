@@ -1,0 +1,15 @@
+import {createHash} from "node:crypto";
+import {COMPONENT_REGISTRY,type MachineSnapshot,type CoreEffect} from "../../../packages/contracts/src/index.ts";
+import {config,Driver,frame,deliver_authored,request_controller_screen} from "../../../packages/core/src/test/runtime_helpers.ts";
+const root=new URL("../../../",import.meta.url), paths=["examples/interface-sets/lathe/home.yaml","packages/core/generated/engine.mjs","packages/core/generated/screen_compiler.wasm","packages/core/src/test/runtime_helpers.ts"];
+async function hashes(){const r:Record<string,string>={};for(const p of paths)r[p]=createHash("sha256").update(await Bun.file(new URL(p,root)).bytes()).digest("hex");return r}
+const before=await hashes(),records:unknown[]=[],errors:unknown[]=[];
+const sizes=[[800,480,"rect"],[1280,720,"rect"],[480,800,"rect"],[320,240,"rect"],[256,144,"rect"],[640,172,"rect"],[172,640,"rect"],[360,360,"round"],[240,240,"round"],[480,480,"rect"]] as const;
+for(const [width,height,shape] of sizes)for(const mode of ["known","zero","unknown","stale","wrong-unit","absent"]){let d:Driver|undefined;try{
+d=new Driver({registry:COMPONENT_REGISTRY,viewport:{...config().viewport,width,height,shape,orientation:height>width?"portrait":"landscape"}});
+const m={value:10,unit:"mm",validity:"known",observed_at:1000} as const;
+const speed={value:mode==="zero"?0:1234,unit:mode==="wrong-unit"?"mm":"rpm",validity:mode==="unknown"?"unknown":mode==="stale"?"stale":"known",observed_at:1000} as const;
+const snap:MachineSnapshot={session_id:1,connection_state:"connected",machine_state:"Idle",timestamp:1000,capabilities:{},axes:{x:m,z:{...m,value:25}},machine_axes:{x:m,z:{...m,value:25}},work_axes:{x:m,z:{...m,value:25}},configured_axes:{X:"x",Z:"z"},outputs:{},temperatures:{},alarms:[],job:{state:"idle"},interface_profile:{status:"ready",source:"fixture",printer:false,cnc:false,laser:false,plotter:false,lathe:true,extruder:false,heated_bed:false,spindle:true,probe:false,fan:false,hotend_output:"",bed_output:"",fan_output:"",spindle_output:"",hotend_unit:"",bed_unit:"",fan_unit:"",spindle_unit:"",tool_change:false} as MachineSnapshot["interface_profile"],spindle:mode==="absent"?undefined:{speed}};
+const out=d.send({kind:"machine_snapshot",snapshot:snap});const effects=out.filter(e=>["machine_request","setting_write","plugin_request"].includes(e.kind));const v=frame(await deliver_authored(d,request_controller_screen(d,"lathe","home.yaml")));records.push({width,height,shape,mode,external:effects,nodes:v.nodes.filter(x=>x.text||x.a11y.label).map(x=>({id:x.id,kind:x.kind,text:x.text,label:x.a11y.label,enabled:x.interaction.enabled,bounds:x.bounds,clip:x.clip}))});
+}catch(e){errors.push({width,height,shape,mode,error:String(e)})}finally{d?.runtime.dispose()}}
+console.log(JSON.stringify({scope:"Native Lathe Home passive X/Z and spindle display, known zero, unknown, stale and invalid unit. No controls activated.",before,stable:JSON.stringify(before)===JSON.stringify(await hashes()),records,errors},null,2));

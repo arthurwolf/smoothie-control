@@ -1,12 +1,5 @@
 # TODO archive
 
-## Archived 2026-10-16
-
-## Private repository setup (2026-10-14)
-- [x] Inventory source, research data and local configuration; define exclusions without deleting local files.
-- [x] Initialize the repository and review staged source/documentation: 468 files, 2.7 MB, no credential-signature matches or research data; preserve existing whitespace diagnostics without unrelated edits.
-- [x] Create `arthurwolf/smoothie-control`, push the initial import to `main`, and verify GitHub visibility is PRIVATE, owner is `arthurwolf`, and local/remote commit hashes match. Research data remains local and ignored.
-
 - [x] 1 Scaffold dirs, SCHEMA.md, merge tool (tools/merge.ts), viewer (index.html/viewer.js/viewer.css), viewer check (tools/verify-viewer.ts: 31/31 pass on 43 graphs)
 - [x] 2 Pilot: 2 interfaces (Prusa MK3S, Smoothieware GLCD) validated
 - [x] 3a Round 1: 10 family workers -> 43 mapped (all partial) + 5 blocked records; fixed missing local sources for 3 pre-2000 records
@@ -228,4 +221,71 @@ Continuation: [TODO.archive-part-2.md](TODO.archive-part-2.md).
 - [x] Recover paired sources.
 - [x] Render 50 ranked and 50 sampled changes.
 - [x] Offline at 390 and 1440 px, 400 images, 200 changed pairs.
+
+## Archived 2026-12-20
+## Idle-aware machine navigation
+- [x] Inventory bar layouts and implement shared Back, Home and conditional Stop.
+- [x] Verify state changes and rebuild browser engine. Native checks covered 513 screens and 3906 layouts. Runtime checks passed for 71 machine combinations and 105 demo cases.
+
+
+## Archived 2026-12-21
+
+### Shift notes, alarm overlay and interaction performance
+- [x] Map 335 notes in plan/2026-12-20-shift-notes.md.
+- [x] Trace alarm telemetry and implement a persistent shared alarm overlay with unlock and home; browser loopback interaction passed.
+- [x] Verify round recovery, selection and custody.
+- [x] Matched focus, press and navigation baselines (see plan for coverage).
+- [x] Record 52 candidate decisions and fix eight confirmed defects with regression coverage.
+- [x] Compare integrated timings and memory on the recorded workloads, verify final panel state.
+- [x] Implement 24 follow-up panel changes and verify host display, USB queue and target tests.
+- [x] Restore round USB recovery, complete paired demo, reinstall normal optimized firmware and repeat saved interface.
+
+## Archived 2026-12-21
+### Shift notes
+- [x] Verify two-size gallery in shift-repairs.html (494 images). See plan/shift-runtime-evidence.md.
+
+## Archived 2026-12-22
+## Component-set gaps (2026-12-11)
+- [x] 1. Fade disabled controls once (engine bakes `disabled_opacity`; firmware must not multiply again), with a regression test.
+- [x] 2. Theme default padding per kind and size class (button, text/number input, toggle, list); explicit padding including 0 wins; measured and painted by both hosts; library paddings become theme values.
+- [x] 3. One engine-owned button content layout (icon, label, alignment, line breaking, key-hint width) used by both painters.
+- [x] 4. Wire `sizing.minimum_target`, `spacing` (padding, margin, gap), `states.error_label`, `sound.enabled`/`sound.volume`.
+- [x] 5. Physical-size scaling from per-display pixel density; unknown density unchanged.
+- [x] Compare phone and machine browsers with populated Files renders. (CRITICAL: Don't use main dev server on port default. Set PORT=0, run separate server.)
+- [x] Prototype and check the offline comparison. Twelve sizes at 1440 and 390 px, file-navigation.html.
+
+## Archived 2026-12-22
+## Text entry comparison
+- [x] Check file fields, panel dimensions and phone and industrial keyboards.
+- [x] Compare interactive keyboards and file search in text-entry.html.
+- [x] Chromium offline, five layouts at 1440 and 390 px, correction, browsing, filtering and cancellation.
+
+- [x] Round routing traced. 26 letters × 5 layouts × 2 widths passed. USB silent.
+
+- [x] Larger keys, 26 letters and three modes verified on five layouts at two widths.
+
+## Archived 2026-12-22
+## Performance loop 2026-12-22 (performance-loop.html)
+- [x] Inventory and baseline host workloads.
+- [x] Measure and verify resource savings across project layers.
+- [x] Reconcile coverage and check offline report.
+
+
+## Archived 2026-12-23
+## File navigation
+- [x] Verify 12 offline file replays and 84 frames.
+- [x] Full-row files across 11 families, Pi and demo. 124 layouts, 349 tests and native replay passed.
+
+
+## Archived 2026-12-23
+## Second performance pass (performance-loop.html)
+- [x] Recheck slow screens, keys, Wi-Fi and image size.
+- [x] Profile and improve other workloads.
+- [x] Verify gains and offline log.
+
+## Archived 2026-12-26
+## Third speed pass
+- [x] Measure tools.
+- [x] Optimize and verify.
+- [x] Check log.
 

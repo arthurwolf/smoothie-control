@@ -1,0 +1,1314 @@
+[
+  {
+    "id": "cnc-idle-health-alarms-retry",
+    "family": "cnc",
+    "preset": "small-panel",
+    "title": "Open health and alarm pages while idle, distinguish no reported alarms from absent readings",
+    "fixture": "read-only-confirmation-and-health-navigation",
+    "profile": {
+      "mode": "idle",
+      "status": "Idle",
+      "modal": "G54",
+      "axes": [
+        "X",
+        "Y",
+        "Z"
+      ],
+      "probe": false,
+      "homing": "",
+      "endstops": "",
+      "extra": ""
+    },
+    "route": [],
+    "actions": [
+      {
+        "kind": "nav",
+        "path": "settings.yaml",
+        "label": "Settings",
+        "param": null,
+        "edge": {
+          "from": "home.yaml",
+          "to": "settings.yaml",
+          "action": "settings.yaml",
+          "node_ids": [
+            "n32"
+          ],
+          "source": "examples/interface-sets/cnc/home.yaml",
+          "source_sha256": "23144d0143a8a295fbb718874a282f4086fba226f65c0ea1cbb0e33664461f7b",
+          "target_source": "examples/interface-sets/cnc/settings.yaml",
+          "target_sha256": "7a11e74d1fbb00890624f1fe448a2c67f5b042e3a975f6dcb882121deea9583b",
+          "param": null,
+          "label": "Settings"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/diagnostics/health.yaml",
+        "label": "Health",
+        "param": null,
+        "edge": {
+          "from": "settings.yaml",
+          "to": "shared/machine-v1/diagnostics/health.yaml",
+          "action": "shared/machine-v1/diagnostics/health.yaml",
+          "node_ids": [
+            "n7"
+          ],
+          "source": "examples/interface-sets/cnc/settings.yaml",
+          "source_sha256": "7a11e74d1fbb00890624f1fe448a2c67f5b042e3a975f6dcb882121deea9583b",
+          "target_source": "examples/shared-screens/machine-v1/diagnostics/health.yaml",
+          "target_sha256": "206249ae1fb2c5431f310b5626d2217a901dfe1ac11f5981449a15d7663028c3",
+          "param": null,
+          "label": "Health"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/diagnostics/alarms.yaml",
+        "label": "Alarms",
+        "param": null,
+        "edge": {
+          "from": "shared/machine-v1/diagnostics/health.yaml",
+          "to": "shared/machine-v1/diagnostics/alarms.yaml",
+          "action": "shared/machine-v1/diagnostics/alarms.yaml",
+          "node_ids": [
+            "n10"
+          ],
+          "source": "examples/shared-screens/machine-v1/diagnostics/health.yaml",
+          "source_sha256": "206249ae1fb2c5431f310b5626d2217a901dfe1ac11f5981449a15d7663028c3",
+          "target_source": "examples/shared-screens/machine-v1/diagnostics/alarms.yaml",
+          "target_sha256": "9eb85d8d287fa5236b25ae1e62abda0f59c03f97929367aa3f3f3339d3889925",
+          "param": null,
+          "label": "Alarms"
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "Alarms",
+          "No alarms reported",
+          "Idle",
+          "Door"
+        ],
+        "path": "shared/machine-v1/diagnostics/alarms.yaml",
+        "source": "examples/shared-screens/machine-v1/diagnostics/alarms.yaml",
+        "source_sha256": "9eb85d8d287fa5236b25ae1e62abda0f59c03f97929367aa3f3f3339d3889925",
+        "absent": [
+          "Probe"
+        ]
+      }
+    ],
+    "returns": [
+      {
+        "from": "shared/machine-v1/diagnostics/alarms.yaml",
+        "to": "shared/machine-v1/diagnostics/health.yaml",
+        "action": "back",
+        "node_ids": [
+          "n23"
+        ],
+        "source": "examples/shared-screens/machine-v1/diagnostics/alarms.yaml",
+        "source_sha256": "9eb85d8d287fa5236b25ae1e62abda0f59c03f97929367aa3f3f3339d3889925",
+        "target_source": "examples/shared-screens/machine-v1/diagnostics/health.yaml",
+        "target_sha256": "206249ae1fb2c5431f310b5626d2217a901dfe1ac11f5981449a15d7663028c3",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "shared/machine-v1/diagnostics/health.yaml",
+        "to": "settings.yaml",
+        "action": "back",
+        "node_ids": [
+          "n17"
+        ],
+        "source": "examples/shared-screens/machine-v1/diagnostics/health.yaml",
+        "source_sha256": "206249ae1fb2c5431f310b5626d2217a901dfe1ac11f5981449a15d7663028c3",
+        "target_source": "examples/interface-sets/cnc/settings.yaml",
+        "target_sha256": "7a11e74d1fbb00890624f1fe448a2c67f5b042e3a975f6dcb882121deea9583b",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "settings.yaml",
+        "to": "home.yaml",
+        "action": "back",
+        "node_ids": [
+          "n25"
+        ],
+        "source": "examples/interface-sets/cnc/settings.yaml",
+        "source_sha256": "7a11e74d1fbb00890624f1fe448a2c67f5b042e3a975f6dcb882121deea9583b",
+        "target_source": "examples/interface-sets/cnc/home.yaml",
+        "target_sha256": "23144d0143a8a295fbb718874a282f4086fba226f65c0ea1cbb0e33664461f7b",
+        "param": null,
+        "label": "Back"
+      }
+    ]
+  },
+  {
+    "id": "cnc-connection-running",
+    "family": "cnc",
+    "preset": "1080p",
+    "title": "Read connected Running controller and configuration from connection overview",
+    "fixture": "read-only-confirmation-and-health-navigation",
+    "profile": {
+      "mode": "running",
+      "status": "Run",
+      "modal": "G54",
+      "axes": [
+        "X",
+        "Y",
+        "Z"
+      ],
+      "probe": false,
+      "homing": "",
+      "endstops": "",
+      "extra": ""
+    },
+    "route": [],
+    "actions": [
+      {
+        "kind": "nav",
+        "path": "settings.yaml",
+        "label": "Settings",
+        "param": null,
+        "edge": {
+          "from": "home.yaml",
+          "to": "settings.yaml",
+          "action": "settings.yaml",
+          "node_ids": [
+            "n32"
+          ],
+          "source": "examples/interface-sets/cnc/home.yaml",
+          "source_sha256": "23144d0143a8a295fbb718874a282f4086fba226f65c0ea1cbb0e33664461f7b",
+          "target_source": "examples/interface-sets/cnc/settings.yaml",
+          "target_sha256": "7a11e74d1fbb00890624f1fe448a2c67f5b042e3a975f6dcb882121deea9583b",
+          "param": null,
+          "label": "Settings"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/common/connection.yaml",
+        "label": "Connection",
+        "param": null,
+        "edge": {
+          "from": "settings.yaml",
+          "to": "shared/machine-v1/common/connection.yaml",
+          "action": "shared/machine-v1/common/connection.yaml",
+          "node_ids": [
+            "n8"
+          ],
+          "source": "examples/interface-sets/cnc/settings.yaml",
+          "source_sha256": "7a11e74d1fbb00890624f1fe448a2c67f5b042e3a975f6dcb882121deea9583b",
+          "target_source": "examples/shared-screens/machine-v1/common/connection.yaml",
+          "target_sha256": "b3ac47fea753d78acc7f1debd194beed18c288413bf3959628a293b2e7f3f9d9",
+          "param": null,
+          "label": "Connection"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/connection/review.yaml",
+        "label": "Overview",
+        "param": null,
+        "edge": {
+          "from": "shared/machine-v1/common/connection.yaml",
+          "to": "shared/machine-v1/connection/review.yaml",
+          "action": "shared/machine-v1/connection/review.yaml",
+          "node_ids": [
+            "n11"
+          ],
+          "source": "examples/shared-screens/machine-v1/common/connection.yaml",
+          "source_sha256": "b3ac47fea753d78acc7f1debd194beed18c288413bf3959628a293b2e7f3f9d9",
+          "target_source": "examples/shared-screens/machine-v1/connection/review.yaml",
+          "target_sha256": "720f294f2e7df3e396290bff69154031886f229d7787f98b5ec99e2fef6ec213",
+          "param": null,
+          "label": "Overview"
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "Connection overview",
+          "Connected \u00b7 Run",
+          "Configuration read"
+        ],
+        "path": "shared/machine-v1/connection/review.yaml",
+        "source": "examples/shared-screens/machine-v1/connection/review.yaml",
+        "source_sha256": "720f294f2e7df3e396290bff69154031886f229d7787f98b5ec99e2fef6ec213"
+      }
+    ],
+    "returns": [
+      {
+        "from": "shared/machine-v1/connection/review.yaml",
+        "to": "shared/machine-v1/common/connection.yaml",
+        "action": "back",
+        "node_ids": [
+          "n16"
+        ],
+        "source": "examples/shared-screens/machine-v1/connection/review.yaml",
+        "source_sha256": "720f294f2e7df3e396290bff69154031886f229d7787f98b5ec99e2fef6ec213",
+        "target_source": "examples/shared-screens/machine-v1/common/connection.yaml",
+        "target_sha256": "b3ac47fea753d78acc7f1debd194beed18c288413bf3959628a293b2e7f3f9d9",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "shared/machine-v1/common/connection.yaml",
+        "to": "settings.yaml",
+        "action": "back",
+        "node_ids": [
+          "n18"
+        ],
+        "source": "examples/shared-screens/machine-v1/common/connection.yaml",
+        "source_sha256": "b3ac47fea753d78acc7f1debd194beed18c288413bf3959628a293b2e7f3f9d9",
+        "target_source": "examples/interface-sets/cnc/settings.yaml",
+        "target_sha256": "7a11e74d1fbb00890624f1fe448a2c67f5b042e3a975f6dcb882121deea9583b",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "settings.yaml",
+        "to": "home.yaml",
+        "action": "back",
+        "node_ids": [
+          "n25"
+        ],
+        "source": "examples/interface-sets/cnc/settings.yaml",
+        "source_sha256": "7a11e74d1fbb00890624f1fe448a2c67f5b042e3a975f6dcb882121deea9583b",
+        "target_source": "examples/interface-sets/cnc/home.yaml",
+        "target_sha256": "23144d0143a8a295fbb718874a282f4086fba226f65c0ea1cbb0e33664461f7b",
+        "param": null,
+        "label": "Back"
+      }
+    ]
+  },
+  {
+    "id": "plotter-no-estimate-cancel",
+    "family": "plotter",
+    "preset": "panel-portrait",
+    "title": "Missing estimate must not imply confirmed file identity for cancellation review",
+    "fixture": "read-only-confirmation-and-health-navigation",
+    "profile": {
+      "mode": "no-estimate",
+      "status": "Run",
+      "modal": "G54",
+      "axes": [
+        "X",
+        "Y"
+      ],
+      "probe": false,
+      "homing": "",
+      "endstops": "",
+      "extra": ""
+    },
+    "route": [],
+    "actions": [
+      {
+        "kind": "nav",
+        "path": "job.yaml",
+        "label": "Job",
+        "param": null,
+        "edge": {
+          "from": "home.yaml",
+          "to": "job.yaml",
+          "action": "job.yaml",
+          "node_ids": [
+            "n16",
+            "n16-active"
+          ],
+          "source": "examples/interface-sets/plotter/home.yaml",
+          "source_sha256": "7b17ae84e01af36eaf26f7ce9d4424e48e63d3d929cd7b294bad2fd289ff7e4a",
+          "target_source": "examples/interface-sets/plotter/job.yaml",
+          "target_sha256": "6ffde8a7c76a19faa522b3b7668cbbc57d52a68e9bce0b968531a4ff36b95250",
+          "param": null,
+          "label": "Job"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/common/cancel-confirm.yaml",
+        "label": "Cancel job\u2026",
+        "param": null,
+        "edge": {
+          "from": "job.yaml",
+          "to": "shared/machine-v1/common/cancel-confirm.yaml",
+          "action": "shared/machine-v1/common/cancel-confirm.yaml",
+          "node_ids": [
+            "n59"
+          ],
+          "source": "examples/interface-sets/plotter/job.yaml",
+          "source_sha256": "6ffde8a7c76a19faa522b3b7668cbbc57d52a68e9bce0b968531a4ff36b95250",
+          "target_source": "examples/shared-screens/machine-v1/common/cancel-confirm.yaml",
+          "target_sha256": "679480818e8f1521e2e2fb7eaa2a0e0fe4013a4c9f6d2b7584825a8525ce4498",
+          "param": null,
+          "label": "Cancel job\u2026"
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "Cancel job?",
+          "Job control not permitted",
+          "Cancel unavailable \u00b7 file identity unverified",
+          "Keep job"
+        ],
+        "disable": [
+          "Cancel job now"
+        ],
+        "path": "shared/machine-v1/common/cancel-confirm.yaml",
+        "source": "examples/shared-screens/machine-v1/common/cancel-confirm.yaml",
+        "source_sha256": "679480818e8f1521e2e2fb7eaa2a0e0fe4013a4c9f6d2b7584825a8525ce4498"
+      }
+    ],
+    "returns": [
+      {
+        "from": "shared/machine-v1/common/cancel-confirm.yaml",
+        "to": "job.yaml",
+        "action": "back",
+        "node_ids": [
+          "dismiss-cancellation",
+          "n13"
+        ],
+        "source": "examples/shared-screens/machine-v1/common/cancel-confirm.yaml",
+        "source_sha256": "679480818e8f1521e2e2fb7eaa2a0e0fe4013a4c9f6d2b7584825a8525ce4498",
+        "target_source": "examples/interface-sets/plotter/job.yaml",
+        "target_sha256": "6ffde8a7c76a19faa522b3b7668cbbc57d52a68e9bce0b968531a4ff36b95250",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "job.yaml",
+        "to": "home.yaml",
+        "action": "back",
+        "node_ids": [
+          "n78"
+        ],
+        "source": "examples/interface-sets/plotter/job.yaml",
+        "source_sha256": "6ffde8a7c76a19faa522b3b7668cbbc57d52a68e9bce0b968531a4ff36b95250",
+        "target_source": "examples/interface-sets/plotter/home.yaml",
+        "target_sha256": "7b17ae84e01af36eaf26f7ce9d4424e48e63d3d929cd7b294bad2fd289ff7e4a",
+        "param": null,
+        "label": "Back"
+      }
+    ]
+  },
+  {
+    "id": "laser-running-cancel",
+    "family": "laser",
+    "preset": "panel-landscape",
+    "title": "Read the cancellation safeguards on a reported laser file; no activation",
+    "fixture": "read-only-confirmation-and-health-navigation",
+    "profile": {
+      "mode": "running",
+      "status": "Run",
+      "modal": "G54",
+      "axes": [
+        "X",
+        "Y",
+        "Z"
+      ],
+      "probe": false,
+      "homing": "",
+      "endstops": "",
+      "extra": ""
+    },
+    "route": [],
+    "actions": [
+      {
+        "kind": "nav",
+        "path": "job.yaml",
+        "label": "Job",
+        "param": null,
+        "edge": {
+          "from": "home.yaml",
+          "to": "job.yaml",
+          "action": "job.yaml",
+          "node_ids": [
+            "n16",
+            "n16-active"
+          ],
+          "source": "examples/interface-sets/laser/home.yaml",
+          "source_sha256": "c24d302a018a353c000349cb991f2295fa1463530516cfef4a0f50b89a8c2312",
+          "target_source": "examples/interface-sets/laser/job.yaml",
+          "target_sha256": "d21a575f82d8ae11c4a15bd18514b1754e595885d3fbf0b092a949844707d905",
+          "param": null,
+          "label": "Job"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/common/cancel-confirm.yaml",
+        "label": "Cancel job\u2026",
+        "param": null,
+        "edge": {
+          "from": "job.yaml",
+          "to": "shared/machine-v1/common/cancel-confirm.yaml",
+          "action": "shared/machine-v1/common/cancel-confirm.yaml",
+          "node_ids": [
+            "n59"
+          ],
+          "source": "examples/interface-sets/laser/job.yaml",
+          "source_sha256": "d21a575f82d8ae11c4a15bd18514b1754e595885d3fbf0b092a949844707d905",
+          "target_source": "examples/shared-screens/machine-v1/common/cancel-confirm.yaml",
+          "target_sha256": "679480818e8f1521e2e2fb7eaa2a0e0fe4013a4c9f6d2b7584825a8525ce4498",
+          "param": null,
+          "label": "Cancel job\u2026"
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "Cancel job?",
+          "Job control not permitted",
+          "Cancel unavailable \u00b7 file identity unverified",
+          "Keep job"
+        ],
+        "disable": [
+          "Cancel job now"
+        ],
+        "path": "shared/machine-v1/common/cancel-confirm.yaml",
+        "source": "examples/shared-screens/machine-v1/common/cancel-confirm.yaml",
+        "source_sha256": "679480818e8f1521e2e2fb7eaa2a0e0fe4013a4c9f6d2b7584825a8525ce4498"
+      }
+    ],
+    "returns": [
+      {
+        "from": "shared/machine-v1/common/cancel-confirm.yaml",
+        "to": "job.yaml",
+        "action": "back",
+        "node_ids": [
+          "dismiss-cancellation",
+          "n13"
+        ],
+        "source": "examples/shared-screens/machine-v1/common/cancel-confirm.yaml",
+        "source_sha256": "679480818e8f1521e2e2fb7eaa2a0e0fe4013a4c9f6d2b7584825a8525ce4498",
+        "target_source": "examples/interface-sets/laser/job.yaml",
+        "target_sha256": "d21a575f82d8ae11c4a15bd18514b1754e595885d3fbf0b092a949844707d905",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "job.yaml",
+        "to": "home.yaml",
+        "action": "back",
+        "node_ids": [
+          "n78"
+        ],
+        "source": "examples/interface-sets/laser/job.yaml",
+        "source_sha256": "d21a575f82d8ae11c4a15bd18514b1754e595885d3fbf0b092a949844707d905",
+        "target_source": "examples/interface-sets/laser/home.yaml",
+        "target_sha256": "c24d302a018a353c000349cb991f2295fa1463530516cfef4a0f50b89a8c2312",
+        "param": null,
+        "label": "Back"
+      }
+    ]
+  },
+  {
+    "id": "lathe-power-running",
+    "family": "lathe",
+    "preset": "wide",
+    "title": "Power observations remain unknown despite reported running controller",
+    "fixture": "read-only-confirmation-and-health-navigation",
+    "profile": {
+      "mode": "running",
+      "status": "Run",
+      "modal": "G54",
+      "axes": [
+        "X",
+        "Z"
+      ],
+      "probe": false,
+      "homing": "",
+      "endstops": "",
+      "extra": ""
+    },
+    "route": [],
+    "actions": [
+      {
+        "kind": "nav",
+        "path": "settings.yaml",
+        "label": "Settings",
+        "param": null,
+        "edge": {
+          "from": "home.yaml",
+          "to": "settings.yaml",
+          "action": "settings.yaml",
+          "node_ids": [
+            "n38"
+          ],
+          "source": "examples/interface-sets/lathe/home.yaml",
+          "source_sha256": "4cad06111002e85e6e672bfb0462d75476b0db9a956c8958f6eee1f5dddc1fbe",
+          "target_source": "examples/interface-sets/lathe/settings.yaml",
+          "target_sha256": "7437c248c98009a20c4d31d2f714b9b419ff11723156fcab113fae5bf58df082",
+          "param": null,
+          "label": "Settings"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/diagnostics/health.yaml",
+        "label": "Health",
+        "param": null,
+        "edge": {
+          "from": "settings.yaml",
+          "to": "shared/machine-v1/diagnostics/health.yaml",
+          "action": "shared/machine-v1/diagnostics/health.yaml",
+          "node_ids": [
+            "n7"
+          ],
+          "source": "examples/interface-sets/lathe/settings.yaml",
+          "source_sha256": "7437c248c98009a20c4d31d2f714b9b419ff11723156fcab113fae5bf58df082",
+          "target_source": "examples/shared-screens/machine-v1/diagnostics/health.yaml",
+          "target_sha256": "206249ae1fb2c5431f310b5626d2217a901dfe1ac11f5981449a15d7663028c3",
+          "param": null,
+          "label": "Health"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/diagnostics/overview.yaml",
+        "label": "Diagnostics",
+        "param": null,
+        "edge": {
+          "from": "shared/machine-v1/diagnostics/health.yaml",
+          "to": "shared/machine-v1/diagnostics/overview.yaml",
+          "action": "shared/machine-v1/diagnostics/overview.yaml",
+          "node_ids": [
+            "n14"
+          ],
+          "source": "examples/shared-screens/machine-v1/diagnostics/health.yaml",
+          "source_sha256": "206249ae1fb2c5431f310b5626d2217a901dfe1ac11f5981449a15d7663028c3",
+          "target_source": "examples/shared-screens/machine-v1/diagnostics/overview.yaml",
+          "target_sha256": "601480596f767b26d2f3aee83e8fbdffc9864ed33af22d721ee15721983093a5",
+          "param": null,
+          "label": "Diagnostics"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/information/live-power.yaml",
+        "label": "Power",
+        "param": null,
+        "edge": {
+          "from": "shared/machine-v1/diagnostics/overview.yaml",
+          "to": "shared/machine-v1/information/live-power.yaml",
+          "action": "shared/machine-v1/information/live-power.yaml",
+          "node_ids": [
+            "n12"
+          ],
+          "source": "examples/shared-screens/machine-v1/diagnostics/overview.yaml",
+          "source_sha256": "601480596f767b26d2f3aee83e8fbdffc9864ed33af22d721ee15721983093a5",
+          "target_source": "examples/shared-screens/machine-v1/information/live-power.yaml",
+          "target_sha256": "06482ce7b50858a492d351514a3f2a5c118750e49360c2d0a941102e77b5ff3a",
+          "param": null,
+          "label": "Power"
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "Power observations",
+          "Power state",
+          "Voltage",
+          "Current",
+          "No reading"
+        ],
+        "path": "shared/machine-v1/information/live-power.yaml",
+        "source": "examples/shared-screens/machine-v1/information/live-power.yaml",
+        "source_sha256": "06482ce7b50858a492d351514a3f2a5c118750e49360c2d0a941102e77b5ff3a"
+      }
+    ],
+    "returns": [
+      {
+        "from": "shared/machine-v1/information/live-power.yaml",
+        "to": "shared/machine-v1/diagnostics/overview.yaml",
+        "action": "back",
+        "node_ids": [
+          "n18"
+        ],
+        "source": "examples/shared-screens/machine-v1/information/live-power.yaml",
+        "source_sha256": "06482ce7b50858a492d351514a3f2a5c118750e49360c2d0a941102e77b5ff3a",
+        "target_source": "examples/shared-screens/machine-v1/diagnostics/overview.yaml",
+        "target_sha256": "601480596f767b26d2f3aee83e8fbdffc9864ed33af22d721ee15721983093a5",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "shared/machine-v1/diagnostics/overview.yaml",
+        "to": "shared/machine-v1/diagnostics/health.yaml",
+        "action": "back",
+        "node_ids": [
+          "n29"
+        ],
+        "source": "examples/shared-screens/machine-v1/diagnostics/overview.yaml",
+        "source_sha256": "601480596f767b26d2f3aee83e8fbdffc9864ed33af22d721ee15721983093a5",
+        "target_source": "examples/shared-screens/machine-v1/diagnostics/health.yaml",
+        "target_sha256": "206249ae1fb2c5431f310b5626d2217a901dfe1ac11f5981449a15d7663028c3",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "shared/machine-v1/diagnostics/health.yaml",
+        "to": "settings.yaml",
+        "action": "back",
+        "node_ids": [
+          "n17"
+        ],
+        "source": "examples/shared-screens/machine-v1/diagnostics/health.yaml",
+        "source_sha256": "206249ae1fb2c5431f310b5626d2217a901dfe1ac11f5981449a15d7663028c3",
+        "target_source": "examples/interface-sets/lathe/settings.yaml",
+        "target_sha256": "7437c248c98009a20c4d31d2f714b9b419ff11723156fcab113fae5bf58df082",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "settings.yaml",
+        "to": "home.yaml",
+        "action": "back",
+        "node_ids": [
+          "n25"
+        ],
+        "source": "examples/interface-sets/lathe/settings.yaml",
+        "source_sha256": "7437c248c98009a20c4d31d2f714b9b419ff11723156fcab113fae5bf58df082",
+        "target_source": "examples/interface-sets/lathe/home.yaml",
+        "target_sha256": "4cad06111002e85e6e672bfb0462d75476b0db9a956c8958f6eee1f5dddc1fbe",
+        "param": null,
+        "label": "Back"
+      }
+    ]
+  },
+  {
+    "id": "laser-power-hold",
+    "family": "laser",
+    "preset": "small-panel",
+    "title": "Controller Hold does not report physical power data",
+    "fixture": "read-only-confirmation-and-health-navigation",
+    "profile": {
+      "mode": "paused",
+      "status": "Hold:0",
+      "modal": "G54",
+      "axes": [
+        "X",
+        "Y",
+        "Z"
+      ],
+      "probe": false,
+      "homing": "",
+      "endstops": "",
+      "extra": ""
+    },
+    "route": [],
+    "actions": [
+      {
+        "kind": "nav",
+        "path": "settings.yaml",
+        "label": "Settings",
+        "param": null,
+        "edge": {
+          "from": "home.yaml",
+          "to": "settings.yaml",
+          "action": "settings.yaml",
+          "node_ids": [
+            "n41"
+          ],
+          "source": "examples/interface-sets/laser/home.yaml",
+          "source_sha256": "c24d302a018a353c000349cb991f2295fa1463530516cfef4a0f50b89a8c2312",
+          "target_source": "examples/interface-sets/laser/settings.yaml",
+          "target_sha256": "3382c5332bff4141bc7346a7be28cfa1ce168aad14561c35bf52d7c1a865babb",
+          "param": null,
+          "label": "Settings"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/diagnostics/health.yaml",
+        "label": "Health",
+        "param": null,
+        "edge": {
+          "from": "settings.yaml",
+          "to": "shared/machine-v1/diagnostics/health.yaml",
+          "action": "shared/machine-v1/diagnostics/health.yaml",
+          "node_ids": [
+            "n7"
+          ],
+          "source": "examples/interface-sets/laser/settings.yaml",
+          "source_sha256": "3382c5332bff4141bc7346a7be28cfa1ce168aad14561c35bf52d7c1a865babb",
+          "target_source": "examples/shared-screens/machine-v1/diagnostics/health.yaml",
+          "target_sha256": "206249ae1fb2c5431f310b5626d2217a901dfe1ac11f5981449a15d7663028c3",
+          "param": null,
+          "label": "Health"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/diagnostics/overview.yaml",
+        "label": "Diagnostics",
+        "param": null,
+        "edge": {
+          "from": "shared/machine-v1/diagnostics/health.yaml",
+          "to": "shared/machine-v1/diagnostics/overview.yaml",
+          "action": "shared/machine-v1/diagnostics/overview.yaml",
+          "node_ids": [
+            "n14"
+          ],
+          "source": "examples/shared-screens/machine-v1/diagnostics/health.yaml",
+          "source_sha256": "206249ae1fb2c5431f310b5626d2217a901dfe1ac11f5981449a15d7663028c3",
+          "target_source": "examples/shared-screens/machine-v1/diagnostics/overview.yaml",
+          "target_sha256": "601480596f767b26d2f3aee83e8fbdffc9864ed33af22d721ee15721983093a5",
+          "param": null,
+          "label": "Diagnostics"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/information/live-power.yaml",
+        "label": "Power",
+        "param": null,
+        "edge": {
+          "from": "shared/machine-v1/diagnostics/overview.yaml",
+          "to": "shared/machine-v1/information/live-power.yaml",
+          "action": "shared/machine-v1/information/live-power.yaml",
+          "node_ids": [
+            "n12"
+          ],
+          "source": "examples/shared-screens/machine-v1/diagnostics/overview.yaml",
+          "source_sha256": "601480596f767b26d2f3aee83e8fbdffc9864ed33af22d721ee15721983093a5",
+          "target_source": "examples/shared-screens/machine-v1/information/live-power.yaml",
+          "target_sha256": "06482ce7b50858a492d351514a3f2a5c118750e49360c2d0a941102e77b5ff3a",
+          "param": null,
+          "label": "Power"
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "Power observations",
+          "Power state",
+          "Voltage",
+          "Current",
+          "No reading"
+        ],
+        "path": "shared/machine-v1/information/live-power.yaml",
+        "source": "examples/shared-screens/machine-v1/information/live-power.yaml",
+        "source_sha256": "06482ce7b50858a492d351514a3f2a5c118750e49360c2d0a941102e77b5ff3a"
+      }
+    ],
+    "returns": [
+      {
+        "from": "shared/machine-v1/information/live-power.yaml",
+        "to": "shared/machine-v1/diagnostics/overview.yaml",
+        "action": "back",
+        "node_ids": [
+          "n18"
+        ],
+        "source": "examples/shared-screens/machine-v1/information/live-power.yaml",
+        "source_sha256": "06482ce7b50858a492d351514a3f2a5c118750e49360c2d0a941102e77b5ff3a",
+        "target_source": "examples/shared-screens/machine-v1/diagnostics/overview.yaml",
+        "target_sha256": "601480596f767b26d2f3aee83e8fbdffc9864ed33af22d721ee15721983093a5",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "shared/machine-v1/diagnostics/overview.yaml",
+        "to": "shared/machine-v1/diagnostics/health.yaml",
+        "action": "back",
+        "node_ids": [
+          "n29"
+        ],
+        "source": "examples/shared-screens/machine-v1/diagnostics/overview.yaml",
+        "source_sha256": "601480596f767b26d2f3aee83e8fbdffc9864ed33af22d721ee15721983093a5",
+        "target_source": "examples/shared-screens/machine-v1/diagnostics/health.yaml",
+        "target_sha256": "206249ae1fb2c5431f310b5626d2217a901dfe1ac11f5981449a15d7663028c3",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "shared/machine-v1/diagnostics/health.yaml",
+        "to": "settings.yaml",
+        "action": "back",
+        "node_ids": [
+          "n17"
+        ],
+        "source": "examples/shared-screens/machine-v1/diagnostics/health.yaml",
+        "source_sha256": "206249ae1fb2c5431f310b5626d2217a901dfe1ac11f5981449a15d7663028c3",
+        "target_source": "examples/interface-sets/laser/settings.yaml",
+        "target_sha256": "3382c5332bff4141bc7346a7be28cfa1ce168aad14561c35bf52d7c1a865babb",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "settings.yaml",
+        "to": "home.yaml",
+        "action": "back",
+        "node_ids": [
+          "n25"
+        ],
+        "source": "examples/interface-sets/laser/settings.yaml",
+        "source_sha256": "3382c5332bff4141bc7346a7be28cfa1ce168aad14561c35bf52d7c1a865babb",
+        "target_source": "examples/interface-sets/laser/home.yaml",
+        "target_sha256": "c24d302a018a353c000349cb991f2295fa1463530516cfef4a0f50b89a8c2312",
+        "param": null,
+        "label": "Back"
+      }
+    ]
+  },
+  {
+    "id": "laser-health-hold",
+    "family": "laser",
+    "preset": "panel-portrait",
+    "title": "Inspect health and alarm pages while held without altering state",
+    "fixture": "read-only-confirmation-and-health-navigation",
+    "profile": {
+      "mode": "paused",
+      "status": "Hold:0",
+      "modal": "G54",
+      "axes": [
+        "X",
+        "Y",
+        "Z"
+      ],
+      "probe": false,
+      "homing": "",
+      "endstops": "",
+      "extra": ""
+    },
+    "route": [],
+    "actions": [
+      {
+        "kind": "nav",
+        "path": "settings.yaml",
+        "label": "Settings",
+        "param": null,
+        "edge": {
+          "from": "home.yaml",
+          "to": "settings.yaml",
+          "action": "settings.yaml",
+          "node_ids": [
+            "n41"
+          ],
+          "source": "examples/interface-sets/laser/home.yaml",
+          "source_sha256": "c24d302a018a353c000349cb991f2295fa1463530516cfef4a0f50b89a8c2312",
+          "target_source": "examples/interface-sets/laser/settings.yaml",
+          "target_sha256": "3382c5332bff4141bc7346a7be28cfa1ce168aad14561c35bf52d7c1a865babb",
+          "param": null,
+          "label": "Settings"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/diagnostics/health.yaml",
+        "label": "Health",
+        "param": null,
+        "edge": {
+          "from": "settings.yaml",
+          "to": "shared/machine-v1/diagnostics/health.yaml",
+          "action": "shared/machine-v1/diagnostics/health.yaml",
+          "node_ids": [
+            "n7"
+          ],
+          "source": "examples/interface-sets/laser/settings.yaml",
+          "source_sha256": "3382c5332bff4141bc7346a7be28cfa1ce168aad14561c35bf52d7c1a865babb",
+          "target_source": "examples/shared-screens/machine-v1/diagnostics/health.yaml",
+          "target_sha256": "206249ae1fb2c5431f310b5626d2217a901dfe1ac11f5981449a15d7663028c3",
+          "param": null,
+          "label": "Health"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/diagnostics/alarms.yaml",
+        "label": "Alarms",
+        "param": null,
+        "edge": {
+          "from": "shared/machine-v1/diagnostics/health.yaml",
+          "to": "shared/machine-v1/diagnostics/alarms.yaml",
+          "action": "shared/machine-v1/diagnostics/alarms.yaml",
+          "node_ids": [
+            "n10"
+          ],
+          "source": "examples/shared-screens/machine-v1/diagnostics/health.yaml",
+          "source_sha256": "206249ae1fb2c5431f310b5626d2217a901dfe1ac11f5981449a15d7663028c3",
+          "target_source": "examples/shared-screens/machine-v1/diagnostics/alarms.yaml",
+          "target_sha256": "9eb85d8d287fa5236b25ae1e62abda0f59c03f97929367aa3f3f3339d3889925",
+          "param": null,
+          "label": "Alarms"
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "Alarms",
+          "No alarms reported",
+          "Hold:0",
+          "Door"
+        ],
+        "path": "shared/machine-v1/diagnostics/alarms.yaml",
+        "source": "examples/shared-screens/machine-v1/diagnostics/alarms.yaml",
+        "source_sha256": "9eb85d8d287fa5236b25ae1e62abda0f59c03f97929367aa3f3f3339d3889925",
+        "absent": [
+          "Probe"
+        ]
+      }
+    ],
+    "returns": [
+      {
+        "from": "shared/machine-v1/diagnostics/alarms.yaml",
+        "to": "shared/machine-v1/diagnostics/health.yaml",
+        "action": "back",
+        "node_ids": [
+          "n23"
+        ],
+        "source": "examples/shared-screens/machine-v1/diagnostics/alarms.yaml",
+        "source_sha256": "9eb85d8d287fa5236b25ae1e62abda0f59c03f97929367aa3f3f3339d3889925",
+        "target_source": "examples/shared-screens/machine-v1/diagnostics/health.yaml",
+        "target_sha256": "206249ae1fb2c5431f310b5626d2217a901dfe1ac11f5981449a15d7663028c3",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "shared/machine-v1/diagnostics/health.yaml",
+        "to": "settings.yaml",
+        "action": "back",
+        "node_ids": [
+          "n17"
+        ],
+        "source": "examples/shared-screens/machine-v1/diagnostics/health.yaml",
+        "source_sha256": "206249ae1fb2c5431f310b5626d2217a901dfe1ac11f5981449a15d7663028c3",
+        "target_source": "examples/interface-sets/laser/settings.yaml",
+        "target_sha256": "3382c5332bff4141bc7346a7be28cfa1ce168aad14561c35bf52d7c1a865babb",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "settings.yaml",
+        "to": "home.yaml",
+        "action": "back",
+        "node_ids": [
+          "n25"
+        ],
+        "source": "examples/interface-sets/laser/settings.yaml",
+        "source_sha256": "3382c5332bff4141bc7346a7be28cfa1ce168aad14561c35bf52d7c1a865babb",
+        "target_source": "examples/interface-sets/laser/home.yaml",
+        "target_sha256": "c24d302a018a353c000349cb991f2295fa1463530516cfef4a0f50b89a8c2312",
+        "param": null,
+        "label": "Back"
+      }
+    ]
+  },
+  {
+    "id": "cnc-running-alarm-inspection",
+    "family": "cnc",
+    "preset": "esp-square",
+    "title": "Check alarm observations while file reported running; no alarm clearance",
+    "fixture": "read-only-confirmation-and-health-navigation",
+    "profile": {
+      "mode": "running",
+      "status": "Run",
+      "modal": "G54",
+      "axes": [
+        "X",
+        "Y",
+        "Z"
+      ],
+      "probe": false,
+      "homing": "",
+      "endstops": "",
+      "extra": ""
+    },
+    "route": [],
+    "actions": [
+      {
+        "kind": "nav",
+        "path": "settings.yaml",
+        "label": "Settings",
+        "param": null,
+        "edge": {
+          "from": "home.yaml",
+          "to": "settings.yaml",
+          "action": "settings.yaml",
+          "node_ids": [
+            "n32"
+          ],
+          "source": "examples/interface-sets/cnc/home.yaml",
+          "source_sha256": "23144d0143a8a295fbb718874a282f4086fba226f65c0ea1cbb0e33664461f7b",
+          "target_source": "examples/interface-sets/cnc/settings.yaml",
+          "target_sha256": "7a11e74d1fbb00890624f1fe448a2c67f5b042e3a975f6dcb882121deea9583b",
+          "param": null,
+          "label": "Settings"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/diagnostics/health.yaml",
+        "label": "Health",
+        "param": null,
+        "edge": {
+          "from": "settings.yaml",
+          "to": "shared/machine-v1/diagnostics/health.yaml",
+          "action": "shared/machine-v1/diagnostics/health.yaml",
+          "node_ids": [
+            "n7"
+          ],
+          "source": "examples/interface-sets/cnc/settings.yaml",
+          "source_sha256": "7a11e74d1fbb00890624f1fe448a2c67f5b042e3a975f6dcb882121deea9583b",
+          "target_source": "examples/shared-screens/machine-v1/diagnostics/health.yaml",
+          "target_sha256": "206249ae1fb2c5431f310b5626d2217a901dfe1ac11f5981449a15d7663028c3",
+          "param": null,
+          "label": "Health"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/diagnostics/alarms.yaml",
+        "label": "Alarms",
+        "param": null,
+        "edge": {
+          "from": "shared/machine-v1/diagnostics/health.yaml",
+          "to": "shared/machine-v1/diagnostics/alarms.yaml",
+          "action": "shared/machine-v1/diagnostics/alarms.yaml",
+          "node_ids": [
+            "n10"
+          ],
+          "source": "examples/shared-screens/machine-v1/diagnostics/health.yaml",
+          "source_sha256": "206249ae1fb2c5431f310b5626d2217a901dfe1ac11f5981449a15d7663028c3",
+          "target_source": "examples/shared-screens/machine-v1/diagnostics/alarms.yaml",
+          "target_sha256": "9eb85d8d287fa5236b25ae1e62abda0f59c03f97929367aa3f3f3339d3889925",
+          "param": null,
+          "label": "Alarms"
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "Alarms",
+          "No alarms reported",
+          "Run",
+          "Door"
+        ],
+        "path": "shared/machine-v1/diagnostics/alarms.yaml",
+        "source": "examples/shared-screens/machine-v1/diagnostics/alarms.yaml",
+        "source_sha256": "9eb85d8d287fa5236b25ae1e62abda0f59c03f97929367aa3f3f3339d3889925",
+        "absent": [
+          "Probe"
+        ]
+      }
+    ],
+    "returns": [
+      {
+        "from": "shared/machine-v1/diagnostics/alarms.yaml",
+        "to": "shared/machine-v1/diagnostics/health.yaml",
+        "action": "back",
+        "node_ids": [
+          "n23"
+        ],
+        "source": "examples/shared-screens/machine-v1/diagnostics/alarms.yaml",
+        "source_sha256": "9eb85d8d287fa5236b25ae1e62abda0f59c03f97929367aa3f3f3339d3889925",
+        "target_source": "examples/shared-screens/machine-v1/diagnostics/health.yaml",
+        "target_sha256": "206249ae1fb2c5431f310b5626d2217a901dfe1ac11f5981449a15d7663028c3",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "shared/machine-v1/diagnostics/health.yaml",
+        "to": "settings.yaml",
+        "action": "back",
+        "node_ids": [
+          "n17"
+        ],
+        "source": "examples/shared-screens/machine-v1/diagnostics/health.yaml",
+        "source_sha256": "206249ae1fb2c5431f310b5626d2217a901dfe1ac11f5981449a15d7663028c3",
+        "target_source": "examples/interface-sets/cnc/settings.yaml",
+        "target_sha256": "7a11e74d1fbb00890624f1fe448a2c67f5b042e3a975f6dcb882121deea9583b",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "settings.yaml",
+        "to": "home.yaml",
+        "action": "back",
+        "node_ids": [
+          "n25"
+        ],
+        "source": "examples/interface-sets/cnc/settings.yaml",
+        "source_sha256": "7a11e74d1fbb00890624f1fe448a2c67f5b042e3a975f6dcb882121deea9583b",
+        "target_source": "examples/interface-sets/cnc/home.yaml",
+        "target_sha256": "23144d0143a8a295fbb718874a282f4086fba226f65c0ea1cbb0e33664461f7b",
+        "param": null,
+        "label": "Back"
+      }
+    ]
+  },
+  {
+    "id": "lathe-health-to-power-idle",
+    "family": "lathe",
+    "preset": "long-bar-portrait",
+    "title": "Power and unavailable readings on tall narrow panel",
+    "fixture": "read-only-confirmation-and-health-navigation",
+    "profile": {
+      "mode": "idle",
+      "status": "Idle",
+      "modal": "G54",
+      "axes": [
+        "X",
+        "Z"
+      ],
+      "probe": false,
+      "homing": "",
+      "endstops": "",
+      "extra": ""
+    },
+    "route": [],
+    "actions": [
+      {
+        "kind": "nav",
+        "path": "settings.yaml",
+        "label": "Settings",
+        "param": null,
+        "edge": {
+          "from": "home.yaml",
+          "to": "settings.yaml",
+          "action": "settings.yaml",
+          "node_ids": [
+            "n32"
+          ],
+          "source": "examples/interface-sets/lathe/home.yaml",
+          "source_sha256": "4cad06111002e85e6e672bfb0462d75476b0db9a956c8958f6eee1f5dddc1fbe",
+          "target_source": "examples/interface-sets/lathe/settings.yaml",
+          "target_sha256": "7437c248c98009a20c4d31d2f714b9b419ff11723156fcab113fae5bf58df082",
+          "param": null,
+          "label": "Settings"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/diagnostics/health.yaml",
+        "label": "Health",
+        "param": null,
+        "edge": {
+          "from": "settings.yaml",
+          "to": "shared/machine-v1/diagnostics/health.yaml",
+          "action": "shared/machine-v1/diagnostics/health.yaml",
+          "node_ids": [
+            "n7"
+          ],
+          "source": "examples/interface-sets/lathe/settings.yaml",
+          "source_sha256": "7437c248c98009a20c4d31d2f714b9b419ff11723156fcab113fae5bf58df082",
+          "target_source": "examples/shared-screens/machine-v1/diagnostics/health.yaml",
+          "target_sha256": "206249ae1fb2c5431f310b5626d2217a901dfe1ac11f5981449a15d7663028c3",
+          "param": null,
+          "label": "Health"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/diagnostics/overview.yaml",
+        "label": "Diagnostics",
+        "param": null,
+        "edge": {
+          "from": "shared/machine-v1/diagnostics/health.yaml",
+          "to": "shared/machine-v1/diagnostics/overview.yaml",
+          "action": "shared/machine-v1/diagnostics/overview.yaml",
+          "node_ids": [
+            "n14"
+          ],
+          "source": "examples/shared-screens/machine-v1/diagnostics/health.yaml",
+          "source_sha256": "206249ae1fb2c5431f310b5626d2217a901dfe1ac11f5981449a15d7663028c3",
+          "target_source": "examples/shared-screens/machine-v1/diagnostics/overview.yaml",
+          "target_sha256": "601480596f767b26d2f3aee83e8fbdffc9864ed33af22d721ee15721983093a5",
+          "param": null,
+          "label": "Diagnostics"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/information/live-power.yaml",
+        "label": "Power",
+        "param": null,
+        "edge": {
+          "from": "shared/machine-v1/diagnostics/overview.yaml",
+          "to": "shared/machine-v1/information/live-power.yaml",
+          "action": "shared/machine-v1/information/live-power.yaml",
+          "node_ids": [
+            "n12"
+          ],
+          "source": "examples/shared-screens/machine-v1/diagnostics/overview.yaml",
+          "source_sha256": "601480596f767b26d2f3aee83e8fbdffc9864ed33af22d721ee15721983093a5",
+          "target_source": "examples/shared-screens/machine-v1/information/live-power.yaml",
+          "target_sha256": "06482ce7b50858a492d351514a3f2a5c118750e49360c2d0a941102e77b5ff3a",
+          "param": null,
+          "label": "Power"
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "Power observations",
+          "Power state",
+          "Voltage",
+          "Current",
+          "No reading"
+        ],
+        "path": "shared/machine-v1/information/live-power.yaml",
+        "source": "examples/shared-screens/machine-v1/information/live-power.yaml",
+        "source_sha256": "06482ce7b50858a492d351514a3f2a5c118750e49360c2d0a941102e77b5ff3a"
+      }
+    ],
+    "returns": [
+      {
+        "from": "shared/machine-v1/information/live-power.yaml",
+        "to": "shared/machine-v1/diagnostics/overview.yaml",
+        "action": "back",
+        "node_ids": [
+          "n18"
+        ],
+        "source": "examples/shared-screens/machine-v1/information/live-power.yaml",
+        "source_sha256": "06482ce7b50858a492d351514a3f2a5c118750e49360c2d0a941102e77b5ff3a",
+        "target_source": "examples/shared-screens/machine-v1/diagnostics/overview.yaml",
+        "target_sha256": "601480596f767b26d2f3aee83e8fbdffc9864ed33af22d721ee15721983093a5",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "shared/machine-v1/diagnostics/overview.yaml",
+        "to": "shared/machine-v1/diagnostics/health.yaml",
+        "action": "back",
+        "node_ids": [
+          "n29"
+        ],
+        "source": "examples/shared-screens/machine-v1/diagnostics/overview.yaml",
+        "source_sha256": "601480596f767b26d2f3aee83e8fbdffc9864ed33af22d721ee15721983093a5",
+        "target_source": "examples/shared-screens/machine-v1/diagnostics/health.yaml",
+        "target_sha256": "206249ae1fb2c5431f310b5626d2217a901dfe1ac11f5981449a15d7663028c3",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "shared/machine-v1/diagnostics/health.yaml",
+        "to": "settings.yaml",
+        "action": "back",
+        "node_ids": [
+          "n17"
+        ],
+        "source": "examples/shared-screens/machine-v1/diagnostics/health.yaml",
+        "source_sha256": "206249ae1fb2c5431f310b5626d2217a901dfe1ac11f5981449a15d7663028c3",
+        "target_source": "examples/interface-sets/lathe/settings.yaml",
+        "target_sha256": "7437c248c98009a20c4d31d2f714b9b419ff11723156fcab113fae5bf58df082",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "settings.yaml",
+        "to": "home.yaml",
+        "action": "back",
+        "node_ids": [
+          "n25"
+        ],
+        "source": "examples/interface-sets/lathe/settings.yaml",
+        "source_sha256": "7437c248c98009a20c4d31d2f714b9b419ff11723156fcab113fae5bf58df082",
+        "target_source": "examples/interface-sets/lathe/home.yaml",
+        "target_sha256": "4cad06111002e85e6e672bfb0462d75476b0db9a956c8958f6eee1f5dddc1fbe",
+        "param": null,
+        "label": "Back"
+      }
+    ]
+  }
+]

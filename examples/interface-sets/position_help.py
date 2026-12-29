@@ -1,3 +1,4 @@
+# Historical screen authoring only. Do not run or import. Edit the saved YAML and its size variants directly.
 """Shared warning for screens that report position freshness."""
 
 TITLE = 'Position data is stale'

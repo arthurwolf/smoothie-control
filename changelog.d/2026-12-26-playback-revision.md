@@ -1,0 +1,25 @@
+### Fixed
+- A reversed playback timer now invalidates the previous selection and queued job controls even when the filename stays the same. Selecting another file clears the old progress and layer readings.
+- Conflicting file sizes and byte counts no longer carry Resume over to another run. A “Not currently playing” reply cannot confirm a requested pause.
+- Connection recovery labels an external filename as last reported. Reconnecting never selects it. Expired playback reports block queued job and positioning commands while leaving Stop available.
+- Browser setup keeps separate HTTP and WebSocket addresses for each profile. Changing the controller clears the previous attempt’s feedback and requires fresh permission for control, file changes and console access.
+- Browser sound settings use percentages throughout. A saved volume of 0.3 appears as 30%, and display density is labelled as a multiplier.
+- A changed file size invalidates Start. An acknowledgement alone no longer leaves a job transition pending indefinitely.
+- File searches compare the controller’s directory totals with the rows received. Incomplete replies stay labelled partial even if no usable rows arrived. Browser file rows keep their full height when scrolled past a border.
+- Reference axes opens all available axes from a general menu. From an individual jog screen it keeps only the requested axis, including when a machine uses a custom axis name.
+- Reference axes shows how long ago the controller answered Refresh. A failed check keeps the previous time. Changing controllers clears it.
+- Laser job review now opens Enclosure status. The door readout distinguishes Open, Closed and No reading. Focus setup lists unavailable camera, autofocus and framing controls.
+- A touch started on Pause expires when the active file changes. A delayed reply for the previous file no longer appears on its replacement.
+- A filtered subfolder search with space for one row can show the first match. Refresh restores the parent folder.
+- The jog distance switch names its axis in both directions, for example Enter Z and Steps Z.
+- On small displays, Down stays in the scrolling list until its last aligned control. Switches leave room for the full Off button.
+- A late abort reply no longer marks a replacement file as cancelling. A paused file at byte zero drops old elapsed time.
+- Universal Large shows one countdown in the detailed time view. Other screens retain their job timer.
+- Reopen work-origin review after the active system changes. A queued zero request is refused if the controller changes the units or work system, omits the requested report or sends conflicting reports.
+- The first browser visit offers Connect and a named printer demo shortcut on phones. Setup announces when it is open.
+- The first controller prompt says Connect. After a lost link or refusal it says Retry connection. Recovery supports scrolling and focus reveal on short panels.
+- A file selection, suspension or completion notice alone can no longer make an unrelated controller reading look refreshed.
+- A late completion notice cannot mark a newly selected file complete or decide the outcome of an abort. A fresh playback check is required.
+- Switching controllers retires old Stop feedback. A delayed unlock acknowledgement cannot request status from the replacement controller.
+- A late heater, motion or file reply on a replaced connection now reports an uncertain outcome. Queued notices from the old controller disappear.
+- Unsent output values survive Back on the same controller. Changing the mapped device, its units or the connection clears the affected draft.

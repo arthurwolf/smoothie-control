@@ -1,9 +1,25 @@
 #include "sc_platform/http_file.hpp"
+#include "sc_platform/http_encoding.hpp"
 #include <cassert>
 #include <iostream>
 using namespace smoothie_control::platform::http_file;
 static Range R(const char* h, uint64_t size) { return parse_range(h, size); }
 int main() {
+    using namespace smoothie_control::platform::http_encoding;
+    assert(choose("") == Coding::identity);
+    assert(choose("identity") == Coding::identity);
+    assert(choose("gzip, deflate, br") == Coding::deflate);
+    assert(choose("gzip, DEFLATE ; Q=1.000") == Coding::deflate);
+    assert(choose("x-deflate") == Coding::identity);
+    assert(choose("deflate;q=0, *;q=1") == Coding::identity);
+    assert(choose("deflate;q=0.25, identity;q=0.5") == Coding::identity);
+    assert(choose("deflate;q=0.001, identity;q=0") == Coding::deflate);
+    assert(choose("deflate;q=1.001") == Coding::identity);
+    assert(choose("deflate;q=0.0001") == Coding::identity);
+    assert(choose("gzip, *;q=0") == Coding::unacceptable);
+    assert(choose("*;q=0, identity") == Coding::identity);
+    assert(choose("identity;q=0, br") == Coding::unacceptable);
+    assert(choose("*") == Coding::deflate);
     std::string o;
     assert(percent_decode("/a/b.png", o) && o == "/a/b.png");
     assert(percent_decode("/a%2Fb%2b%41", o) && o == "/a/b+A");

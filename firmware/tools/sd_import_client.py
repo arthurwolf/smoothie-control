@@ -1,5 +1,6 @@
 """Bounded serial import operations; uncertain outcomes are never replayed."""
 import time
+import base64
 import importlib.util
 import hashlib
 import secrets
@@ -7,11 +8,16 @@ import re
 import argparse
 import json
 import os
+import stat
 from pathlib import Path
 
 _spec = importlib.util.spec_from_file_location('sd_content_staging', Path(__file__).with_name('build_sd_content.py'))
 _staging = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_staging)
+
+
+_TOKEN = re.compile(r'[!-~]+')
+_RESULT = re.compile(r'[a-z0-9_]+')
 
 
 class UploadOutcomeUnknown(RuntimeError):
@@ -60,7 +66,7 @@ class UploadSession:
         if operation not in ('begin', 'path-begin', 'path-fragment', 'chunk', 'font-begin', 'font-chunk', 'publish', 'abort'):
             raise ValueError('invalid import operation')
         tokens = (operation, *(str(value) for value in arguments))
-        if any(not value or any(ord(c) <= 32 or ord(c) > 126 for c in value) for value in tokens):
+        if any(not _TOKEN.fullmatch(value) for value in tokens):
             raise ValueError('invalid import argument')
         self.sequence += 1
         identity = f'{self.transfer} {self.sequence}'
@@ -104,7 +110,7 @@ class UploadSession:
         if not reply.startswith('complete result='):
             raise RuntimeError('unrecognized import operation response')
         result = reply[len('complete result='):]
-        if not result or any(not (c.isascii() and (c.islower() or c.isdigit() or c == '_')) for c in result):
+        if not _RESULT.fullmatch(result):
             raise RuntimeError('invalid import operation result')
         if self.link.request(f'sd-import ack {identity}', deadline=deadline) != 'acknowledged':
             raise RuntimeError('import acknowledgement not confirmed')
@@ -123,7 +129,41 @@ def _valid_member(relative):
                 all(32 <= ord(c) < 127 and c not in '\\:*?"<>|' for c in part) for part in parts))
 
 
-def prepare_folder(folder, source):
+def _inventory(source):
+    """Check folder limits and card names before allocating any file bodies."""
+    pending = [(source, '')]
+    files = {}
+    total = 0
+    while pending:
+        directory, prefix = pending.pop()
+        names = set()
+        with os.scandir(directory) as entries:
+            for entry in entries:
+                if entry.name.startswith('.'):
+                    continue
+                relative = prefix + entry.name
+                if entry.is_symlink():
+                    raise ValueError(f'{entry.path} is a symbolic link')
+                if not _valid_member(relative):
+                    raise ValueError(f'unsupported member {relative!r}')
+                folded = entry.name.lower()  # _valid_member accepts ASCII only.
+                if folded in names:
+                    raise ValueError(f'case collision in {relative!r}')
+                names.add(folded)
+                if entry.is_dir(follow_symlinks=False):
+                    pending.append((entry.path, relative + '/'))
+                    continue
+                info = entry.stat(follow_symlinks=False)
+                if not stat.S_ISREG(info.st_mode):
+                    raise ValueError(f'unsupported member {relative!r}')
+                total += info.st_size
+                if len(files) >= MAX_FOLDER_FILES or total > MAX_FOLDER_BYTES:
+                    raise ValueError(f'{source} exceeds {MAX_FOLDER_FILES} files or {MAX_FOLDER_BYTES} bytes')
+                files[relative] = info
+    return files, total
+
+
+def prepare_folder(folder, source, *, pool=None):
     """Read one interface folder (or the shared library) completely before anything is sent.
 
     Returns (folder, {relative path: bytes}, total bytes). Interface folders need package.yaml
@@ -133,27 +173,16 @@ def prepare_folder(folder, source):
     source = Path(source)
     if source.is_symlink() or not source.is_dir():
         raise ValueError(f'{source} must be a non-symlink directory')
-    members = {}
-    total = 0
-    for path in sorted(source.rglob('*')):
-        relative = path.relative_to(source).as_posix()
-        if any(part.startswith('.') for part in relative.split('/')):
-            continue  # hidden files and folders (editor backups, .git) stay on the host
-        if path.is_symlink():
-            raise ValueError(f'{path} is a symbolic link')
-        if path.is_dir():
-            continue
-        if not path.is_file() or not _valid_member(relative):
-            raise ValueError(f'unsupported member {relative!r}')
-        data = path.read_bytes()
-        members[relative] = data
-        total += len(data)
-        if len(members) > MAX_FOLDER_FILES or total > MAX_FOLDER_BYTES:
-            raise ValueError(f'{source} exceeds {MAX_FOLDER_FILES} files or {MAX_FOLDER_BYTES} bytes')
+    files, total = _inventory(source)
     if folder != 'shared':
         for required in ('package.yaml', 'interface.yaml'):
-            if required not in members:
+            if required not in files:
                 raise ValueError(f'{source} has no {required}')
+    members = {}
+    # Preserve component-wise Path ordering even for siblings such as a/ and a.yaml.
+    for relative in sorted(files, key=lambda name: name.split('/')):
+        data = _staging.content_tree.read_snapshot(source / relative, files[relative])
+        members[relative] = data if pool is None else pool.setdefault(data, data)
     return folder, members, total
 
 
@@ -164,7 +193,19 @@ def upload_folder(session, folder, source, *, chunk_size=72):
     return _upload_folder(session, prepare_folder(folder, source), chunk_size=chunk_size)
 
 
-def _upload_folder(session, prepared, *, chunk_size=72):
+def _base64_fragment(data):
+    return '@' + base64.b64encode(data).decode('ascii')
+
+
+def _payload_size(payload):
+    if payload == '-':
+        return 0
+    if payload.startswith('@'):
+        return (len(payload) - 1) // 4 * 3 - (len(payload) - len(payload.rstrip('=')))
+    return len(payload) // 2
+
+
+def _upload_folder(session, prepared, *, chunk_size=72, encode=bytes.hex):
     folder, members, total = prepared
     try:
         session.mutate('begin', folder, str(total))
@@ -172,12 +213,12 @@ def _upload_folder(session, prepared, *, chunk_size=72):
             encoded = path.encode('utf-8')
             session.mutate('path-begin', str(len(encoded)))
             for offset in range(0, len(encoded), chunk_size):
-                session.mutate('path-fragment', str(offset), encoded[offset:offset + chunk_size].hex())
+                session.mutate('path-fragment', str(offset), encode(encoded[offset:offset + chunk_size]))
             if not data:
                 session.mutate('chunk', '0', '1', '-')
             for offset in range(0, len(data), chunk_size):
                 chunk = data[offset:offset + chunk_size]
-                session.mutate('chunk', str(offset), '1' if offset + len(chunk) == len(data) else '0', chunk.hex())
+                session.mutate('chunk', str(offset), '1' if offset + len(chunk) == len(data) else '0', encode(chunk))
         session.mutate('publish')
     except UploadOutcomeUnknown as error:
         failure = UploadOutcomeUnknown(f'{error}; interface folder={folder}')
@@ -319,8 +360,11 @@ def main(argv=None, *, connector=None):
                 if not font_root.is_dir(): font_root = None
             if len(folders) > 65: raise ValueError('at most 64 interface folders plus shared are supported')
             if len({name for name, _ in folders}) != len(folders): raise ValueError('a folder name is given twice')
+            # Repeated assets share immutable bytes only within this upload.
+            pool = {} if len(folders) > 1 else None
             for name, directory in folders:
-                packages.append((directory, prepare_folder(name, directory)))
+                packages.append((directory, prepare_folder(name, directory, pool=pool)))
+            del pool
             if font_root:
                 if font_root.is_symlink() or not font_root.is_dir(): raise ValueError('invalid font directory')
                 for size in _staging.REQUIRED_FONT_SIZES:
@@ -363,7 +407,7 @@ def main(argv=None, *, connector=None):
             progress['completed_mutations'] += 1
             if operation in ('chunk', 'font-chunk'):
                 payload = arguments[2] if operation == 'chunk' else arguments[1]
-                if payload != '-': progress['completed_bytes'] += len(payload) // 2
+                progress['completed_bytes'] += _payload_size(payload)
             file_complete = operation == 'chunk' and arguments[1] == '1'
             if file_complete: progress['completed_files'] += 1
             if file_complete or progress['completed_mutations'] % 1000 == 0 or time.monotonic() - reported_at >= 5:
@@ -375,7 +419,12 @@ def main(argv=None, *, connector=None):
             folder, _, total = prepared
             journal.record('folder', transfer=transfer, source=str(directory), folder=folder, bytes=total)
             session = JournaledSession(link, transfer, journal, on_complete=report, timeout=args.timeout)
-            _upload_folder(session, prepared)
+            # Negotiate before the first mutation. Never retry a rejected or
+            # uncertain write with another encoding.
+            if 'folder_b64=108' in hello.split():
+                _upload_folder(session, prepared, chunk_size=108, encode=_base64_fragment)
+            else:
+                _upload_folder(session, prepared)
             emit('artifact', kind='folder', transfer=transfer, folder=folder, path=f'data/screens/src/{folder}', bytes=total,
                  activated=False)
             transfer += 1

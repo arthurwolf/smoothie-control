@@ -1,0 +1,84 @@
+--- a/examples/shared-screens/machine-v1/motion/jog-axis.yaml
++++ b/examples/shared-screens/machine-v1/motion/jog-axis.yaml
+@@ -2279,79 +2279,12 @@
+        max_lines: 2
+        overflow: "ellipsis"
+        bindings:
+-        text: >-
+-         concat(((parameters.axis == "x") ? ("Jog X") : (parameters.axis == "y")
+-         ? ("Jog Y") : (parameters.axis == "z") ? ("Jog Z") : (parameters.axis
+-         == "a") ? ("Jog A") : (parameters.axis == "b") ? ("Jog B") : ("Jog
+-         C")), " · ", (!((machine.job.state ?? "") != "running" &&
+-         (machine.job.state ?? "") != "starting" && (machine.job.state ?? "") !=
+-         "pause_requested" && (machine.job.state ?? "") != "resume_requested" &&
+-         (machine.job.state ?? "") != "cancelling" && (machine.job.state ?? "")
+-         != "suspended" && (machine.job.state ?? "") != "paused") ? "Job active"
+-         : (machine.timestamp ?? 0) == 0 ? "No status yet" :
+-         (machine.capabilities.jog ?? false) == false ? "Jog not permitted" :
+-         ((machine.machine_state ?? "") == "" || machine.machine_state ==
+-         "unknown" || machine.machine_state == "Unknown") ? "Status stale" :
+-         ((machine.machine_state ?? "") != "Idle" && (machine.machine_state ??
+-         "") != "Jog") ? "Wait for Idle" : (parameters.axis == "x" ?
+-         ((machine.axis_slots.X.axis.validity ?? "") != "known" ? "No position"
+-         : (machine.axis_slots.X.axis.unit ?? "") != "mm" ? "Unsupported axis
+-         units" : concat(text(machine.axis_slots.X.axis.value ?? "—"), " mm")) :
+-         parameters.axis == "y" ? ((machine.axis_slots.Y.axis.validity ?? "") !=
+-         "known" ? "No position" : (machine.axis_slots.Y.axis.unit ?? "") !=
+-         "mm" ? "Unsupported axis units" :
+-         concat(text(machine.axis_slots.Y.axis.value ?? "—"), " mm")) :
+-         parameters.axis == "z" ? ((machine.axis_slots.Z.axis.validity ?? "") !=
+-         "known" ? "No position" : (machine.axis_slots.Z.axis.unit ?? "") !=
+-         "mm" ? "Unsupported axis units" :
+-         concat(text(machine.axis_slots.Z.axis.value ?? "—"), " mm")) :
+-         parameters.axis == "a" ? ((machine.axis_slots.A.axis.unit ?? "") ==
+-         "degree" ? ((at(machine.capabilities, "jog.rotary") ?? null) != true ?
+-         "Rotary jog unavailable" : at(machine.status_machine_axes,
+-         ((machine.configured_axes ?? null) == null ? "a" :
+-         machine.configured_axes.A)).validity != "known" ||
+-         at(machine.status_machine_axes, ((machine.configured_axes ?? null) ==
+-         null ? "a" : machine.configured_axes.A)).observed_at !=
+-         machine.status_observed_at ? "No current angle" :
+-         concat(text(at(machine.status_machine_axes, ((machine.configured_axes
+-         ?? null) == null ? "a" : machine.configured_axes.A)).value ?? "—"), "
+-         °")) : (machine.axis_slots.A.axis.validity ?? "") != "known" ? "No
+-         position" : (machine.axis_slots.A.axis.unit ?? "") != "mm" ?
+-         "Unsupported axis units" : concat(text(machine.axis_slots.A.axis.value
+-         ?? "—"), " mm")) : parameters.axis == "b" ?
+-         ((machine.axis_slots.B.axis.unit ?? "") == "degree" ?
+-         ((at(machine.capabilities, "jog.rotary") ?? null) != true ? "Rotary jog
+-         unavailable" : at(machine.status_machine_axes,
+-         ((machine.configured_axes ?? null) == null ? "b" :
+-         machine.configured_axes.B)).validity != "known" ||
+-         at(machine.status_machine_axes, ((machine.configured_axes ?? null) ==
+-         null ? "b" : machine.configured_axes.B)).observed_at !=
+-         machine.status_observed_at ? "No current angle" :
+-         concat(text(at(machine.status_machine_axes, ((machine.configured_axes
+-         ?? null) == null ? "b" : machine.configured_axes.B)).value ?? "—"), "
+-         °")) : (machine.axis_slots.B.axis.validity ?? "") != "known" ? "No
+-         position" : (machine.axis_slots.B.axis.unit ?? "") != "mm" ?
+-         "Unsupported axis units" : concat(text(machine.axis_slots.B.axis.value
+-         ?? "—"), " mm")) : parameters.axis == "c" ?
+-         ((machine.axis_slots.C.axis.unit ?? "") == "degree" ?
+-         ((at(machine.capabilities, "jog.rotary") ?? null) != true ? "Rotary jog
+-         unavailable" : at(machine.status_machine_axes,
+-         ((machine.configured_axes ?? null) == null ? "c" :
+-         machine.configured_axes.C)).validity != "known" ||
+-         at(machine.status_machine_axes, ((machine.configured_axes ?? null) ==
+-         null ? "c" : machine.configured_axes.C)).observed_at !=
+-         machine.status_observed_at ? "No current angle" :
+-         concat(text(at(machine.status_machine_axes, ((machine.configured_axes
+-         ?? null) == null ? "c" : machine.configured_axes.C)).value ?? "—"), "
+-         °")) : (machine.axis_slots.C.axis.validity ?? "") != "known" ? "No
+-         position" : (machine.axis_slots.C.axis.unit ?? "") != "mm" ?
+-         "Unsupported axis units" : concat(text(machine.axis_slots.C.axis.value
+-         ?? "—"), " mm")) : "No position")))
++        text: "((parameters.axis == \"x\") ? (\"Jog X\") : (parameters.axis == \"y\") ? (\"Jog Y\") : (parameters.axis == \"z\") ? (\"Jog Z\") : (parameters.axis == \"a\") ? (\"Jog A\") : (parameters.axis == \"b\") ? (\"Jog B\") : (\"Jog C\"))"
+        id: "n4"
+      layout: {"direction":"row","align":"center","justify":"center","gap":6,"height":"auto","shrink":0,"min_height":20,"padding":{"top":0,"right":8,"bottom":0,"left":8}}
+      style: {"background":"transparent"}
+      id: "n2"
+-    - {"kind":"text","id":"jog_result","layout":{"height":18,"shrink":0},"style":{"text_role":"caption","foreground":"foreground","background":"transparent"},"bindings":{"text":"screen.jog_delivery == \"pending\" ? \"Sending…\" : screen.jog_delivery == \"acknowledged\" ? \"Jog accepted\" : screen.jog_delivery == \"not_sent\" ? \"Step not sent\" : screen.jog_delivery == \"uncertain\" ? \"Check position\" : \"No step sent\""}}
++    - {"kind": "text", "id": "jog_result", "layout": {"height": "auto", "shrink": 0}, "style": {"text_role": "caption", "foreground": "foreground", "background": "transparent"}, "bindings": {"text": "concat((!((machine.job.state ?? \"\") != \"running\" && (machine.job.state ?? \"\") != \"starting\" && (machine.job.state ?? \"\") != \"pause_requested\" && (machine.job.state ?? \"\") != \"resume_requested\" && (machine.job.state ?? \"\") != \"cancelling\" && (machine.job.state ?? \"\") != \"suspended\" && (machine.job.state ?? \"\") != \"paused\") ? \"Job active\" : (machine.timestamp ?? 0) == 0 ? \"No status yet\" : (machine.capabilities.jog ?? false) == false ? \"Jog not permitted\" : ((machine.machine_state ?? \"\") == \"\" || machine.machine_state == \"unknown\" || machine.machine_state == \"Unknown\") ? \"Status stale\" : ((machine.machine_state ?? \"\") != \"Idle\" && (machine.machine_state ?? \"\") != \"Jog\") ? \"Wait for Idle\" : (parameters.axis == \"x\" ? ((machine.axis_slots.X.axis.validity ?? \"\") != \"known\" ? \"No position\" : (machine.axis_slots.X.axis.unit ?? \"\") != \"mm\" ? \"Unsupported axis units\" : concat(text(machine.axis_slots.X.axis.value ?? \"—\"), \" mm\")) : parameters.axis == \"y\" ? ((machine.axis_slots.Y.axis.validity ?? \"\") != \"known\" ? \"No position\" : (machine.axis_slots.Y.axis.unit ?? \"\") != \"mm\" ? \"Unsupported axis units\" : concat(text(machine.axis_slots.Y.axis.value ?? \"—\"), \" mm\")) : parameters.axis == \"z\" ? ((machine.axis_slots.Z.axis.validity ?? \"\") != \"known\" ? \"No position\" : (machine.axis_slots.Z.axis.unit ?? \"\") != \"mm\" ? \"Unsupported axis units\" : concat(text(machine.axis_slots.Z.axis.value ?? \"—\"), \" mm\")) : parameters.axis == \"a\" ? ((machine.axis_slots.A.axis.unit ?? \"\") == \"degree\" ? ((at(machine.capabilities, \"jog.rotary\") ?? null) != true ? \"Rotary jog unavailable\" : at(machine.status_machine_axes, ((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)).validity != \"known\" || at(machine.status_machine_axes, ((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)).observed_at != machine.status_observed_at ? \"No current angle\" : concat(text(at(machine.status_machine_axes, ((machine.configured_axes ?? null) == null ? \"a\" : machine.configured_axes.A)).value ?? \"—\"), \" °\")) : (machine.axis_slots.A.axis.validity ?? \"\") != \"known\" ? \"No position\" : (machine.axis_slots.A.axis.unit ?? \"\") != \"mm\" ? \"Unsupported axis units\" : concat(text(machine.axis_slots.A.axis.value ?? \"—\"), \" mm\")) : parameters.axis == \"b\" ? ((machine.axis_slots.B.axis.unit ?? \"\") == \"degree\" ? ((at(machine.capabilities, \"jog.rotary\") ?? null) != true ? \"Rotary jog unavailable\" : at(machine.status_machine_axes, ((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)).validity != \"known\" || at(machine.status_machine_axes, ((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)).observed_at != machine.status_observed_at ? \"No current angle\" : concat(text(at(machine.status_machine_axes, ((machine.configured_axes ?? null) == null ? \"b\" : machine.configured_axes.B)).value ?? \"—\"), \" °\")) : (machine.axis_slots.B.axis.validity ?? \"\") != \"known\" ? \"No position\" : (machine.axis_slots.B.axis.unit ?? \"\") != \"mm\" ? \"Unsupported axis units\" : concat(text(machine.axis_slots.B.axis.value ?? \"—\"), \" mm\")) : parameters.axis == \"c\" ? ((machine.axis_slots.C.axis.unit ?? \"\") == \"degree\" ? ((at(machine.capabilities, \"jog.rotary\") ?? null) != true ? \"Rotary jog unavailable\" : at(machine.status_machine_axes, ((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)).validity != \"known\" || at(machine.status_machine_axes, ((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)).observed_at != machine.status_observed_at ? \"No current angle\" : concat(text(at(machine.status_machine_axes, ((machine.configured_axes ?? null) == null ? \"c\" : machine.configured_axes.C)).value ?? \"—\"), \" °\")) : (machine.axis_slots.C.axis.validity ?? \"\") != \"known\" ? \"No position\" : (machine.axis_slots.C.axis.unit ?? \"\") != \"mm\" ? \"Unsupported axis units\" : concat(text(machine.axis_slots.C.axis.value ?? \"—\"), \" mm\")) : \"No position\")), \" · \", (screen.jog_delivery == \"pending\" ? \"Sending…\" : screen.jog_delivery == \"acknowledged\" ? \"Jog accepted\" : screen.jog_delivery == \"not_sent\" ? \"Step not sent\" : screen.jog_delivery == \"uncertain\" ? \"Check position\" : \"No step sent\"))"}, "wrap": "word", "max_lines": 2, "overflow": "ellipsis"}
+     -
+      kind: "container"
+      children:

@@ -1,4 +1,5 @@
 #pragma once
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -9,7 +10,9 @@ struct BuiltinFile {
     const char* path;
     const uint8_t* data;
     size_t bytes;
-    const char* sha256;
+    // Raw SHA-256 of the unpacked content. Only a caller that needs a
+    // printable identifier pays for conversion to 64 hexadecimal digits.
+    std::array<uint8_t, 32> sha256;
     // Zero means raw; otherwise data holds this many zlib-compressed bytes.
     size_t packed_bytes = 0;
 };

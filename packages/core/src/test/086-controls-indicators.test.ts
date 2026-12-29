@@ -1,7 +1,7 @@
 // External
 import { describe, expect, it } from "bun:test";
 // Ours
-import { DEFAULT_LIMITS, type ControlScheme, type CoreEffect, type DrawPrimitive, type InputEvent, type NodeDefinition, type RenderFrame, type RenderNode, type RuntimeConfig } from "@smoothie-control/contracts";
+import { DEFAULT_LIMITS, type ControlScheme, type CoreEffect, type CoreEvent, type DrawPrimitive, type InputEvent, type NodeDefinition, type RenderFrame, type RenderNode, type RuntimeConfig } from "@smoothie-control/contracts";
 import { Driver, config, screen } from "./runtime_helpers.ts";
 
 const FAST = { ...DEFAULT_LIMITS, max_animation_fps: 20 };
@@ -35,6 +35,67 @@ describe("damage from changing key hints", () => {
   expect(ids(decorations(next))).not.toEqual(ids(decorations(frame)));
   expect(next.dirty_regions).not.toContainEqual(box(0, 0, next.viewport.width, next.viewport.height));
   expect(next.dirty_regions.length).toBeGreaterThan(0);
+ });
+});
+
+describe("live input availability", () => {
+ it("updates declared touch and keyboard capabilities without replacing the screen", () => {
+  const children: NodeDefinition[] = [
+   {id: "touch", kind: "text", text: "Touch", visible_when: "capabilities.input_touch"},
+   {id: "keyboard", kind: "text", text: "Keyboard", visible_when: "capabilities.input_keyboard"},
+   {id: "b", kind: "button", text: "Keep focus"},
+  ];
+  const {driver, frame} = loaded(children, {capabilities: {input_touch: true, input_keyboard: false}});
+  const before = driver.runtime.get_snapshot();
+  expect(ids(frame.nodes)).toContain("touch");
+  expect(ids(frame.nodes)).not.toContain("keyboard");
+  const next = last_frame(driver.send({kind: "input_availability_changed", touch: false, keyboard: true}));
+  expect(ids(next.nodes)).not.toContain("touch");
+  expect(ids(next.nodes)).toContain("keyboard");
+  expect(driver.runtime.get_snapshot().screen_instance_id).toBe(before.screen_instance_id);
+  expect(driver.runtime.get_snapshot().focus_id).toBe(before.focus_id);
+ });
+ it("rejects undeclared capabilities and malformed input without changing the screen", () => {
+  const {driver} = loaded(menu(), {capabilities: {input_touch: true}});
+  const before = driver.runtime.get_snapshot();
+  for (const event of [
+   {kind: "input_availability_changed", touch: false, keyboard: true},
+   {kind: "input_availability_changed", touch: false, keyboard: "true"},
+   {kind: "input_availability_changed", touch: false},
+  ]) {
+   const result = driver.runtime.dispatch({...event, now_ms: driver.now + 1} as unknown as CoreEvent);
+   expect(result.ok).toBe(false);
+   if (!result.ok) expect(result.error.code).toBe("invalid_config");
+   expect(driver.runtime.get_snapshot().revision).toBe(before.revision);
+  }
+ });
+ it("retains an in-progress text draft when availability changes", () => {
+  const driver = new Driver({capabilities: {input_touch: true, input_keyboard: true}});
+  driver.load(screen("draft", [{id: "edit", kind: "text_input", value: "saved"}], {initial_focus: "edit"}));
+  driver.send({kind: "input", event: {kind: "text", source: "keyboard", timestamp: driver.now + 1, repeat: false, text: "draft", edit_mode: "replace"}});
+  const changed = last_frame(driver.send({kind: "input_availability_changed", touch: false, keyboard: true}));
+  expect(changed.nodes.find(node => node.id === "edit")?.value).toBe("draft");
+  const canceled = last_frame(driver.send({kind: "input", event: {kind: "back", source: "keyboard", timestamp: driver.now + 1, repeat: false}}));
+  expect(canceled.nodes.find(node => node.id === "edit")?.value).toBe("saved");
+ });
+ it("updates a suspended screen when it is restored", () => {
+  const driver = new Driver({capabilities: {input_touch: true, input_keyboard: false}});
+  driver.load(screen("first", [{id: "touch", kind: "text", visible_when: "capabilities.input_touch"}]));
+  const instance = driver.runtime.get_snapshot().screen_instance_id;
+  driver.load(screen("second", [{id: "second", kind: "text"}]));
+  driver.send({kind: "input_availability_changed", touch: false, keyboard: true});
+  const restored = last_frame(driver.send({kind: "input", event: {kind: "back", source: "keyboard", timestamp: driver.now + 1, repeat: false}}));
+  expect(ids(restored.nodes)).not.toContain("touch");
+  expect(driver.runtime.get_snapshot().screen_instance_id).toBe(instance);
+ });
+ it("keeps the explicit availability override until automatic detection is selected", () => {
+  const driver = new Driver({capabilities: {input_touch: true, input_keyboard: false}});
+  driver.load(screen("override", [{id: "touch", kind: "text", visible_when: "capabilities.input_touch"}]));
+  driver.send({kind: "host_root_changed", root: "settings", value: {inputs: {touch: "available"}}});
+  const forced = last_frame(driver.send({kind: "input_availability_changed", touch: false, keyboard: false}));
+  expect(ids(forced.nodes)).toContain("touch");
+  const automatic = last_frame(driver.send({kind: "host_root_changed", root: "settings", value: {inputs: {touch: "auto"}}}));
+  expect(ids(automatic.nodes)).not.toContain("touch");
  });
 });
 

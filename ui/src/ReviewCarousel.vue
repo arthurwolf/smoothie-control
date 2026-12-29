@@ -43,7 +43,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, type ComponentPublicInstance } from 'vue';
 import { IconChevronLeft, IconChevronRight, IconFocus2, IconLayoutGrid } from '@tabler/icons-vue';
-import type { DisplayPreset } from '../../web/src/display_presets';
+import type { DisplayPreset } from '@smoothie-control/browser-platform/displays';
 import LivePreview from './LivePreview.vue';
 import type { PreviewMode, Screen } from './model';
 import { compareReviewConfigs, type ReviewVariant } from './review_comparison';

@@ -12,7 +12,6 @@ from graph import BLOCK, END, START, Package, load, package_of, screens
 
 HERE = Path(__file__).resolve().parent
 SOURCE_LIMIT = 262144
-UNAVAILABLE = 'This screen is outside the current interface'
 NAMES = {'cnc': 'CNC', 'laser': 'Laser', 'lathe': 'Lathe', 'marlin': 'Marlin', 'plotter': 'Plotter',
          'printer': 'Printer', 'prusa': 'Prusa', 'smoothie-glcd': 'Smoothie GLCD', 'universal': 'Universal',
          'universal-large': 'Universal Large', 'universal-small': 'Universal Small', '3d-printer': 'Demo printer'}
@@ -28,7 +27,7 @@ AUTOMATIC = {
 
 def forwarded(path, documents):
     """The screen file a route alias opens, with the alias arguments."""
-    alias = (documents[path].get('extensions') or {}).get('smoothie-control:route-alias')
+    alias = documents[path].alias
     if not alias:
         return None, {}
     target = alias['target']
@@ -51,7 +50,7 @@ def describe(path, documents, table):
     if not text:  # a new screen must not break regeneration
         print(json.dumps({'type': 'warning', 'path': path, 'message': 'no description in descriptions.yaml'}))
         return 'No description yet: add one in tools/screen-notes/descriptions.yaml.'
-    if UNAVAILABLE in json.dumps(documents[path]['root']):
+    if documents[path].unavailable:
         text += ' In this interface set it only shows a "not available" notice with a way out.'
     return text
 

@@ -1,0 +1,353 @@
+schema_version: "0.1"
+id: "probe-corners"
+title: "Corners"
+root:
+  kind: "container"
+  layout:
+    gap: 4
+    padding: 4
+  children:
+    -
+      kind: "text"
+      text: "Corners"
+      wrap: "word"
+      layout:
+        height: "auto"
+        shrink: 0
+      style:
+        text_role: "section"
+        foreground: "foreground"
+      id: "root_0"
+    -
+      kind: "container"
+      layout:
+        grow: 2
+        basis: 0
+        gap: 5
+        overflow: "scroll"
+      children:
+        -
+          kind: "container"
+          layout:
+            direction: "row"
+            gap: 4
+            height: 50
+            shrink: 0
+          children:
+            -
+              kind: "button"
+              text: "Outside corner"
+              layout:
+                height: 48
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                label: "Outside corner"
+              events:
+                activate:
+                  -
+                    kind: "set_state"
+                    scope: "session"
+                    key: "probe_routine"
+                    value: "outside_corner"
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/probing/outside_corner.yaml"
+                    mode: "push"
+              id: "root_1_0_0"
+            -
+              kind: "canvas"
+              id: "picture_outside_corner"
+              view_box:
+                - 0
+                - 0
+                - 52
+                - 44
+              fit: "meet"
+              layout:
+                width: 52
+                shrink: 0
+              draw:
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 12
+                      y: 34
+                    -
+                      x: 12
+                      y: 11
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 12
+                      y: 11
+                    -
+                      x: 42
+                      y: 11
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 7
+                      y: 1
+                    -
+                      x: 7
+                      y: 9
+                  width: 2
+                  color: "accent"
+                -
+                  kind: "circle"
+                  x: 7
+                  y: 9
+                  radius: 3.5
+                  fill: "#ee365d"
+              a11y:
+                label: "corner"
+          visible_when: >-
+            machine.interface_profile.probe == true && at(machine.capabilities,
+            "probing.outside_corner") == true
+          id: "root_1_0"
+        -
+          kind: "container"
+          layout:
+            direction: "row"
+            gap: 4
+            height: 50
+            shrink: 0
+          children:
+            -
+              kind: "button"
+              text: "Inside corner"
+              layout:
+                height: 48
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                label: "Inside corner"
+              events:
+                activate:
+                  -
+                    kind: "set_state"
+                    scope: "session"
+                    key: "probe_routine"
+                    value: "inside_corner"
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/probing/inside_corner_geometry.yaml"
+                    mode: "push"
+              id: "root_1_1_0"
+            -
+              kind: "canvas"
+              id: "picture_inside_corner"
+              view_box:
+                - 0
+                - 0
+                - 52
+                - 44
+              fit: "meet"
+              layout:
+                width: 52
+                shrink: 0
+              draw:
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 12
+                      y: 34
+                    -
+                      x: 12
+                      y: 11
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 12
+                      y: 11
+                    -
+                      x: 42
+                      y: 11
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 42
+                      y: 11
+                    -
+                      x: 42
+                      y: 34
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 42
+                      y: 34
+                    -
+                      x: 12
+                      y: 34
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 7
+                      y: 1
+                    -
+                      x: 7
+                      y: 9
+                  width: 2
+                  color: "accent"
+                -
+                  kind: "circle"
+                  x: 7
+                  y: 9
+                  radius: 3.5
+                  fill: "#ee365d"
+              a11y:
+                label: "pocket"
+          visible_when: >-
+            machine.interface_profile.probe == true && at(machine.capabilities,
+            "probing.inside_corner") == true
+          id: "root_1_1"
+        -
+          kind: "container"
+          layout:
+            direction: "row"
+            gap: 4
+            height: 50
+            shrink: 0
+          children:
+            -
+              kind: "button"
+              text: "Angled corner"
+              layout:
+                height: 48
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                label: "Angled corner"
+              events:
+                activate:
+                  -
+                    kind: "set_state"
+                    scope: "session"
+                    key: "probe_routine"
+                    value: "angled_corner"
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/probing/angled_corner_geometry.yaml"
+                    mode: "push"
+              id: "root_1_2_0"
+            -
+              kind: "canvas"
+              id: "picture_angled_corner"
+              view_box:
+                - 0
+                - 0
+                - 52
+                - 44
+              fit: "meet"
+              layout:
+                width: 52
+                shrink: 0
+              draw:
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 12
+                      y: 34
+                    -
+                      x: 12
+                      y: 11
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 12
+                      y: 11
+                    -
+                      x: 42
+                      y: 11
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 7
+                      y: 1
+                    -
+                      x: 7
+                      y: 9
+                  width: 2
+                  color: "accent"
+                -
+                  kind: "circle"
+                  x: 7
+                  y: 9
+                  radius: 3.5
+                  fill: "#ee365d"
+              a11y:
+                label: "corner"
+          visible_when: >-
+            machine.interface_profile.probe == true && at(machine.capabilities,
+            "probing.angled_corner") == true
+          id: "root_1_2"
+      visible_when: >-
+        machine.interface_profile.probe == true && at(machine.capabilities,
+        "probing.corners") == true
+      id: "root_1"
+    -
+      kind: "button"
+      text: "Back"
+      layout:
+        height: 48
+        shrink: 0
+      style:
+        text_role: "button"
+        background: "raised"
+        foreground: "foreground"
+        radius: 8
+      a11y:
+        label: "Back"
+      events:
+        activate:
+          -
+            kind: "back"
+      id: "root_2"
+  id: "root"
+requires: 'machine.interface_profile.probe == true && at(machine.capabilities, "probing.corners") == true'

@@ -138,6 +138,18 @@ describe('cancellation, uncertainty and retirement',()=>{
     const idle=h.data(channel,'Idle\nok\n');
     expect(idle.find(effect=>effect.kind==='snapshot_changed')).toMatchObject({snapshot:{machine_state:'Idle',alarms:[]}});
   });
+  it('keeps a filename prefix off the wire and clears it on a fresh directory read',()=>{
+    const h=harness();const channel=h.open();
+    expect(writes(h.send(2,{kind:'job_list',path:'/sd',prefix:'part 170'}))).toEqual(['ls /sd\n']);
+    const rows='----A 2026/12/17 02:35      6299  part 1.nc\n----A 2026/12/17 02:35      6299  part 170.nc\n   2 File(s),     12598 bytes total\n   0 Dir(s),   202400 bytes free\n';
+    const filtered=h.data(channel,rows).find(effect=>effect.kind==='snapshot_changed');
+    expect(filtered?.snapshot.job_listing).toMatchObject({prefix:'part 170',complete:true,entries:[{path:'/sd/part 170.nc'}]});
+    expect(writes(h.send(3,{kind:'job_list',path:'/sd'}))).toEqual(['ls /sd\n']);
+    const refreshed=h.data(channel,rows).find(effect=>effect.kind==='snapshot_changed');
+    expect(refreshed?.snapshot.job_listing?.prefix).toBeUndefined();
+    expect(refreshed?.snapshot.job_listing?.entries).toHaveLength(2);
+    expect(writes(h.send(4,{kind:'job_list',path:'/sd',prefix:'bad/name'}))).toEqual([]);
+  });
   it('recognizes bare alarms during metadata-prefixed directory listings',()=>{
     const h=harness();const channel=h.open();
     expect(writes(h.send(2,{kind:'job_list',path:'/sd/Programs'}))).toEqual(['ls /sd/Programs\n']);

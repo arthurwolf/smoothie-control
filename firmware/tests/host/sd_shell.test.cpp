@@ -2,6 +2,7 @@
 #include "sc_platform/shell_text.hpp"
 #include <cassert>
 #include <cstdlib>
+#include <filesystem>
 #include <iostream>
 #include <map>
 #include <sstream>
@@ -12,8 +13,8 @@ static std::string run(SdShell& s, std::initializer_list<const char*> words) {
     return s.command(a);
 }
 int main() {
-    char tmpl[] = "/tmp/sdshellXXXXXX";
-    const std::string root = mkdtemp(tmpl);
+    auto tmpl = (std::filesystem::temp_directory_path() / "sdshellXXXXXX").string();
+    const std::string root = mkdtemp(tmpl.data());
     ContentFiles files(root, "");
     std::vector<ChangeEvent> events;
     files.subscribe([&](const ChangeEvent& e) { events.push_back(e); });
@@ -67,6 +68,32 @@ int main() {
     assert(run(sh, {"put", "/x", "0", "@@@@"}) == "ERR base64");
     const std::string big(SdShell::max_chunk_bytes * 4 / 3 + 8, 'A');
     assert(run(sh, {"put", "/x", "0", big.c_str()}) == "ERR base64");
+    // Checked serial and web uploads use the same writer. Never publish an
+    // incomplete replacement, even when a later read implicitly closes it.
+    {
+        assert(run(sh, {"put", "/guard", "0", "@0:0", "-"}) == "OK 0");
+        assert(run(sh, {"close"}) == "OK");
+        assert(run(sh, {"crc", "/guard"}) == "OK crc=00000000 size=0");
+        const char* header = "@9:3421780262";  // CRC-32 of 123456789
+        assert(run(sh, {"put", "/guard", "0", header, "MTIz"}) == "OK 3");
+        assert(run(sh, {"put", "/guard", "3", "NDU2"}) == "OK 6");
+        assert(run(sh, {"put", "/guard", "3", "NDU2"}) == "OK 6");
+        assert(run(sh, {"put", "/guard", "6", "Nzg5"}) == "OK 9");
+        assert(run(sh, {"close"}) == "OK");
+        events.clear();
+        assert(run(sh, {"put", "/guard", "0", "@4:0", "YWJj"}) == "OK 3");
+        assert(run(sh, {"stat", "/guard"}) == "ERR content_crc_mismatch");
+        assert(run(sh, {"put", "/guard", "0", "@4:0", "YWJjZA=="}) == "OK 4");
+        assert(run(sh, {"close"}) == "ERR content_crc_mismatch");
+        assert(run(sh, {"put", "/guard", "0", "@4:891568578", "YWJj"}) == "OK 3");
+        assert(run(sh, {"close"}) == "ERR content_size_mismatch");
+        assert(run(sh, {"put", "/guard", "0", "@2:0", "YWJj"}) == "ERR content_size_mismatch");
+        assert(run(sh, {"put", "/guard", "0", "@3:4294967296", "YWJj"}) == "ERR syntax");
+        assert(run(sh, {"put", "/guard", "0", "@3:0"}) == "ERR base64");
+        assert(events.empty());
+        assert(run(sh, {"crc", "/guard"}) == "OK crc=cbf43926 size=9");
+        assert(run(sh, {"rm", "/guard"}) == "OK");
+    }
     // listing pagination
     run(sh, {"mkdir", "/d"});
     for (int i = 0; i < 80; ++i) { const auto n = "/d/file-with-a-long-name-" + std::to_string(1000 + i); run(sh, {"put", n.c_str(), "0", "QQ=="}); }
@@ -74,13 +101,18 @@ int main() {
     size_t seen = 0; std::string start = "0";
     for (int page = 0; page < 20; ++page) {
         const auto r = run(sh, {"ls", "/d", start.c_str()});
-        assert(r.size() <= 1000);
+        assert(r.size() <= SdShell::max_reply_chars);
         for (char c : r) seen += c == ';';
         const auto nx = r.find("next=");
         if (nx == std::string::npos) break;
         start = r.substr(nx + 5, r.find(' ', nx) - nx - 5);
     }
     assert(seen == 80);
+    const auto short_page = run(sh, {"ls", "/d", "1", "100"});
+    assert(short_page.size() <= 100 && short_page.find("next=2 ") != std::string::npos);
+    assert(short_page.find("file-with-a-long-name-1001:f:1:") != std::string::npos);
+    assert(run(sh, {"ls", "/d", "4294967296"}) == "ERR syntax");
+    assert(run(sh, {"ls", "/d", "80"}) == "OK total=80 ");
     {   // Task 1.8: every write goes through ContentFiles and reports its origin
         events.clear();
         assert(run(sh, {"mkdir", "/ev"}) == "OK");
@@ -125,8 +157,29 @@ int main() {
         assert(run(sh, {"cp", "/ev/big.bin", "/ev/copy.bin", "0", "65536"}) == "OK copied=65536 size=70000");
         assert(run(sh, {"stat", "/ev/copy.bin"}) == "ERR missing");
         assert(run(sh, {"cp", "/ev/big.bin", "/ev/copy.bin", "65536", "65536"}) == "OK copied=4464 size=70000");
-        assert(run(sh, {"crc", "/ev/copy.bin"}) == run(sh, {"crc", "/ev/big.bin"}));
+        const auto copied_crc = run(sh, {"crc", "/ev/copy.bin"});
+        assert(copied_crc.rfind("OK crc=", 0) == 0);
+        {
+            const auto first = run(sh, {"crc", "/ev/copy.bin", "0", "0"});
+            assert(first.rfind("OK crc=", 0) == 0 && first.find(" size=70000 next=65536 stamp=") != first.npos);
+            const auto seed = std::to_string(strtoul(first.substr(7, 8).c_str(), nullptr, 16));
+            const auto tail = run(sh, {"crc", "/ev/copy.bin", "65536", seed.c_str()});
+            assert(tail == copied_crc + " next=70000" + first.substr(first.find(" stamp=")));
+            assert(tail == run(sh, {"crc", "/ev/copy.bin", "65536", seed.c_str()}));
+            assert(run(sh, {"crc", "/ev/copy.bin", "70000", "0"}) == "ERR offset");
+            assert(run(sh, {"crc", "/ev/copy.bin", "0", "4"}) == "ERR syntax");
+            assert(run(sh, {"crc", "/ev/copy.bin", "2", "4294967296"}) == "ERR syntax");
+        }
+        assert(copied_crc == run(sh, {"crc", "/ev/big.bin"}));
+        assert(run(sh, {"cp", "/ev/big.bin", "/ev/copy2.bin", "0", "4096"}) == "OK copied=4096 size=70000");
+        assert(run(sh, {"cp", "/ev/copy.bin", "/ev/copy2.bin", "4096", "4096"}) == "ERR source_changed");
+        assert(run(sh, {"stat", "/ev/copy2.bin"}) == "ERR missing");
         assert(run(sh, {"cp", "/ev/big.bin", "/ev/copy2.bin", "4096", "100"}) == "ERR offset");
+        assert(run(sh, {"cp", "/ev/big.bin", "/ev/copy.bin", "0", "0"}) == "ERR syntax");
+        assert(run(sh, {"cp", "/ev/big.bin", "/EV/BIG.bin", "0", "65536"}) == "ERR same_file");
+        assert(run(sh, {"cp", "/ev/big.bin", "/ev/copy.bin", "0", "65536", "@1"}) == "ERR source_changed");
+        assert(run(sh, {"cp", "/ev/big.bin", "/ev/copy.bin", "0", "65536", "@x"}) == "ERR syntax");
+        assert(run(sh, {"crc", "/ev/copy.bin"}) == copied_crc);
         // the shell never leaves temporary files behind
         for (const char* f : {"/ev/big.bin", "/ev/copy.bin", "/ev/a.txt"}) run(sh, {"rm", f});
         assert(run(sh, {"rmdir", "/ev"}) == "OK");
@@ -181,7 +234,16 @@ int main() {
                     }
             }
             ShellText bulk([&](const std::string& l) { return l.rfind("fs ls", 0) == 0 ? std::string("OK total=1 f:f:1:1700000000;") : std::string("OK"); });
-            assert(bulk.execute("cat /h/x").size() > 0 || true);
+            assert(bulk.execute("cat /h/x").find("invalid file metadata") != std::string::npos);
+            for (const char* chunk : {"OK 0 ", "OK 2 YQ==", "OK 1 YWI=", "OK 1 YR==", "OK 3 YWJj"}) {
+                ShellText partial([&](const std::string& l) -> std::string {
+                    return l == "fs stat /test" ? "OK f 2 0" : chunk;
+                });
+                eq(partial.execute("cat /test"), "cat: /test: bad data");
+            }
+            std::string data = "prefix";
+            assert(!append_transfer_base64("YWJjYR==", data));
+            eq(data, "prefix");
         }
         {   // man pages from /data/man on the card
             std::map<std::string, std::string> fsmap;
@@ -223,6 +285,17 @@ int main() {
             }
             eq(got, big.substr(0, big.find_last_not_of('\n') + 1));
             assert(mt.execute("man big --from=99999999").find("past the end") != std::string::npos);
+            auto& crlf = fsmap["/data/man/windows.txt"];
+            for (int i = 0; i < 5000; ++i) crlf += "line " + std::to_string(i) + "\r\n";
+            const size_t next = crlf.rfind('\n', 32767) + 1;
+            const auto first_page = mt.execute("man windows");
+            assert(first_page.find("\n-- more: man windows --from=" + std::to_string(next) + " ") != std::string::npos);
+            const auto last_page = mt.execute("man windows --from=" + std::to_string(next));
+            auto wanted = crlf.substr(next);
+            wanted.erase(std::remove(wanted.begin(), wanted.end(), '\r'), wanted.end());
+            wanted.pop_back();
+            eq(last_page, wanted);
+            assert(last_page.find("-- more:") == std::string::npos);
             ShellText empty([](const std::string&) { return std::string("ERR missing"); });
             assert(empty.execute("man ls").rfind("No manual entry for ls", 0) == 0);
             assert(empty.execute("man -l").find("cannot read /data/man") != std::string::npos);
@@ -255,6 +328,43 @@ int main() {
             seen.clear();
             mc.execute_machine("dir /a"); mc.execute_machine("cksum /a"); mc.execute_machine("fs ls /a"); mc.execute_machine("reboot"); mc.execute_machine("hello"); mc.execute_machine("info");
             eq(seen[0], "fs ls /a"); eq(seen[1], "fs crc /a"); eq(seen[2], "fs ls /a"); eq(seen[3], "fs reboot"); eq(seen[4], "hello"); eq(seen[5], "info");
+            {
+                const std::string data(2048, 'A');
+                seen.clear();
+                eq(mc.execute_web("  fs\tput --machine /a.bin 0 " + data + " \r\n"), "OK");
+                eq(mc.execute_web("--machine dir /a --machine"), "OK");
+                eq(mc.execute_web("fs cksum\v/a\f--machine"), "OK");
+                eq(mc.execute_web("help free --machine"), "OK usage=free [-h]");
+                eq(mc.execute_web(" --machine "), "");
+                eq(mc.execute_web("fs --machine"), "");
+                eq(mc.execute_web("storage /--machine --machine"), "OK");
+                assert(seen.size() == 4);
+                eq(seen[0], "fs put /a.bin 0 " + data);
+                eq(seen[1], "fs ls /a");
+                eq(seen[2], "fs crc /a");
+                eq(seen[3], "storage /--machine");
+                for (int i = 0; i < 50; ++i) eq(mc.execute_web("hello --machine"), "OK");
+            }
+            {
+                int pages = 0;
+                ShellText listing([&](const std::string& line) -> std::string {
+                    if (line == "fs stat /") return "OK d 0 0";
+                    if (++pages == 1) return "OK total=2 next=1 a name:f:4:-1;";
+                    assert(line == "fs ls / 1 3600");
+                    return "OK total=2 z:d:0:0;";
+                });
+                eq(listing.execute_web("ls -1 /"), "a name\nz");
+                assert(pages == 2);
+                for (const char* broken : {"OK total=1 next=0 ", "OK total=2 a:f:1:0;",
+                                           "OK total=1 a:f:1:0", "OK total=1 a:f:x:0;",
+                                           "OK total=1 a:d:0:0;b:d:0:0;"}) {
+                    ShellText invalid([&](const std::string& line) -> std::string {
+                        if (line == "fs stat /") return "OK d 0 0";
+                        return broken;
+                    });
+                    assert(invalid.execute_web("ls /").find("listing incomplete") != std::string::npos);
+                }
+            }
             {   // screen pack commands (plan Task 4.6) are board commands: they pass through unchanged
                 seen.clear();
                 eq(mc.execute_machine("storage status"), "OK");
@@ -302,6 +412,32 @@ int main() {
         assert(sh_text.execute("ls -1r /h").rfind("sub", 0) == 0);                      // reversed
         assert(sh_text.execute("ls --color -1 /h").find("\x1b[1;34msub") != std::string::npos);
         assert(sh_text.execute("ls -R /h").find("/h/sub:\n") != std::string::npos);
+        {
+            std::vector<std::string> requests;
+            ShellText safe([&](const std::string& line) -> std::string {
+                requests.push_back(line);
+                if (line == "fs stat /h" || line == "fs stat /") return "OK d 0 0";
+                if (line == "fs stat /h/a") return "OK f 70000 0";
+                if (line == "fs stat /blocked") return "ERR busy";
+                if (line == "fs ls /h 0 3600") return "OK total=1 bad name:f:3:0;";
+                if (line == "fs cp /h/a /copy 0 65536 @70000") return "OK copied=65536 size=70000";
+                if (line == "fs cp /h/a /copy 65536 65536 @70000") return "OK copied=4464 size=70000";
+                return "ERR missing";
+            });
+            eq(safe.execute("rm -rf ///"), "rm: cannot remove the card root");
+            assert(requests.empty());
+            eq(safe.execute("cp -r /h /H/nested"), "cp: cannot copy a directory into itself");
+            assert(requests.size() == 2);
+            requests.clear();
+            assert(safe.execute("rm -r /h").find("invalid arguments") != std::string::npos);
+            assert(requests.size() == 2);
+            requests.clear();
+            assert(safe.execute("cp /h/a /blocked").find("busy") != std::string::npos);
+            assert(requests.size() == 2);
+            requests.clear();
+            eq(safe.execute("cp /h/a /copy"), "");
+            assert(requests.size() == 4);
+        }
         eq(sh_text.execute("ls /nope"), "ls: cannot access '/nope': No such file or directory");
         eq(sh_text.execute("fs ls /h/b.txt"), "/h/b.txt");
         eq(sh_text.execute("cat /h/b.txt"), "hello\nworld");

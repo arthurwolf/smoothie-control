@@ -27,6 +27,205 @@ a11y: {label: Page 1 of 5}
 
 This is a node fragment. Put it in a screen's `root` or in the `children` of a container or another library component. Library props are written directly on the node next to `kind`.
 
+## Screenshots
+
+7 pictures of the real web renderer, each with the YAML it was made from. They show the `page_indicator` component with different settings, themes, panel shapes and neighbours.
+
+{% endraw %}
+<div class="shot-list">
+<section class="shot" id="shot-sizes">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/page_indicator/sizes.png' | relative_url }}" alt="The three dot sizes: Small dots suit crowded small panels, medium is the default, and large is for desktop sizes. Each row pairs a label with five pages, the third one current." loading="lazy" width="388" height="238"><figcaption>light theme, 300 x 150 panel</figcaption></figure>
+<div class="shot-code"><h3>The three dot sizes</h3><p>Small dots suit crowded small panels, medium is the default, and large is for desktop sizes. Each row pairs a label with five pages, the third one current.</p><pre><code class="language-yaml">container: {padding: 14, gap: 14, justify: center}
+content:
+  - id: sz_row_small
+    kind: panel
+    variant: tonal
+    padding: small
+    gap: small
+    children:
+      - id: sz_lbl_small
+        kind: label
+        text: small
+        a11y: {label: Small size name}
+      - id: pi_small
+        kind: page_indicator
+        size: small
+        count: 5
+        current: 2
+        a11y: {label: "Page 3 of 5, small size"}
+  - id: sz_row_medium
+    kind: panel
+    variant: tonal
+    padding: small
+    gap: small
+    children:
+      - id: sz_lbl_medium
+        kind: label
+        text: medium (default)
+        a11y: {label: Medium size name}
+      - id: pi_medium
+        kind: page_indicator
+        size: medium
+        count: 5
+        current: 2
+        a11y: {label: "Page 3 of 5, medium size"}
+  - id: sz_row_large
+    kind: panel
+    variant: tonal
+    padding: small
+    gap: small
+    children:
+      - id: sz_lbl_large
+        kind: label
+        text: large
+        a11y: {label: Large size name}
+      - id: pi_large
+        kind: page_indicator
+        size: large
+        count: 5
+        current: 2
+        a11y: {label: "Page 3 of 5, large size"}</code></pre></div>
+</section>
+<section class="shot" id="shot-pills_vertical">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/page_indicator/pills_vertical.png' | relative_url }}" alt="Pills in a vertical column: The pills variant draws the current page as a longer pill, which reads at a distance. Vertical orientation stacks the markers beside a tall area; plain dots are shown for comparison." loading="lazy" width="388" height="278"><figcaption>cyberpunk-dark theme, 300 x 190 panel</figcaption></figure>
+<div class="shot-code"><h3>Pills in a vertical column</h3><p>The pills variant draws the current page as a longer pill, which reads at a distance. Vertical orientation stacks the markers beside a tall area; plain dots are shown for comparison.</p><pre><code class="language-yaml">container:
+  direction: row
+  justify: center
+  align: center
+  padding: 12
+  gap: 24
+content:
+  - id: pv_pills_col
+    kind: panel
+    variant: tonal
+    padding: medium
+    gap: small
+    children:
+      - id: pv_lbl_pills
+        kind: label
+        text: pills
+        a11y: {label: Pills caption}
+      - id: pi_pills
+        kind: page_indicator
+        variant: pills
+        orientation: vertical
+        size: large
+        count: 5
+        current: 2
+        a11y: {label: "Page 3 of 5, pills"}
+  - id: pv_dots_col
+    kind: panel
+    variant: tonal
+    padding: medium
+    gap: small
+    children:
+      - id: pv_lbl_dots
+        kind: label
+        text: dots
+        a11y: {label: Dots caption}
+      - id: pi_dots
+        kind: page_indicator
+        variant: dots
+        orientation: vertical
+        size: large
+        count: 5
+        current: 2
+        a11y: {label: "Page 3 of 5, dots"}</code></pre></div>
+</section>
+<section class="shot" id="shot-round_small">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/page_indicator/round_small.png' | relative_url }}" alt="Small indicator on a round panel: On a round display the small dots stay centred inside the safe square, under the content, well away from the bottom rim." loading="lazy" width="388" height="388"><figcaption>material-dark theme, 300 x 300 round panel</figcaption></figure>
+<div class="shot-code"><h3>Small indicator on a round panel</h3><p>On a round display the small dots stay centred inside the safe square, under the content, well away from the bottom rim.</p><pre><code class="language-yaml">container: {padding: 20, gap: 12, justify: center, align: center}
+content:
+  - id: rd_label
+    kind: label
+    text: Step 4 of 5
+    a11y: {label: Round step label}
+  - id: rd_dots
+    kind: page_indicator
+    size: small
+    count: 5
+    current: 3
+    a11y: {label: Page 4 of 5}</code></pre></div>
+</section>
+<section class="shot" id="shot-wizard_panel">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/page_indicator/wizard_panel.png' | relative_url }}" alt="Setup steps in a panel: The indicator is bound to the step_index state key, so it follows the step number, with a heading and a label beside it. A wizard can move the step by changing that key." loading="lazy" width="478" height="728"><figcaption>blueprint-dark theme, 390 x 640 panel</figcaption></figure>
+<div class="shot-code"><h3>Setup steps in a panel</h3><p>The indicator is bound to the step_index state key, so it follows the step number, with a heading and a label beside it. A wizard can move the step by changing that key.</p><pre><code class="language-yaml">state_defaults: {step_index: 1}
+content:
+  - id: wz_heading
+    kind: heading
+    text: Level the bed
+    a11y: {label: Setup heading}
+  - id: wz_panel
+    kind: panel
+    variant: tonal
+    padding: medium
+    gap: medium
+    children:
+      - id: wz_text
+        kind: label
+        text: Turn the front-left screw until the paper drags lightly.
+        a11y: {label: Step instruction}
+      - id: wz_dots
+        kind: page_indicator
+        size: medium
+        count: 4
+        bindings: {current: "screen.step_index ?? 1"}
+        a11y: {label: Step 2 of 4}</code></pre></div>
+</section>
+<section class="shot" id="shot-pills_horizontal">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/page_indicator/pills_horizontal.png' | relative_url }}" alt="Pills in a row: The pills variant in its default horizontal row. The current page, the second of six, is drawn as a longer pill, so the position reads from across a small panel." loading="lazy" width="388" height="208"><figcaption>light theme, 300 x 120 panel</figcaption></figure>
+<div class="shot-code"><h3>Pills in a row</h3><p>The pills variant in its default horizontal row. The current page, the second of six, is drawn as a longer pill, so the position reads from across a small panel.</p><pre><code class="language-yaml">container: {padding: 14, gap: 12, justify: center, align: center}
+content:
+  - id: ph_label
+    kind: label
+    text: Photo 2 of 6
+    a11y: {label: Pills row caption}
+  - id: ph_pills
+    kind: page_indicator
+    variant: pills
+    size: medium
+    count: 6
+    current: 1
+    a11y: {label: Page 2 of 6}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/page_indicator/small_viewport.png' | relative_url }}" alt="Small indicator on a tiny display: On a 160 by 110 pixel display the small size keeps the dots narrow enough to sit beside a button, with the label above them. The button is a neighbour control, so the dots stay display-only." loading="lazy" width="248" height="198"><figcaption>cyberpunk-dark theme, 160 x 110 panel</figcaption></figure>
+<div class="shot-code"><h3>Small indicator on a tiny display</h3><p>On a 160 by 110 pixel display the small size keeps the dots narrow enough to sit beside a button, with the label above them. The button is a neighbour control, so the dots stay display-only.</p><pre><code class="language-yaml">container: {padding: 8, gap: 6, justify: center, align: center}
+content:
+  - id: sv_label
+    kind: label
+    text: Step 1 of 4
+    a11y: {label: Small step label}
+  - id: sv_dots
+    kind: page_indicator
+    size: small
+    count: 4
+    current: 0
+    a11y: {label: Page 1 of 4}
+  - id: sv_next
+    kind: button
+    text: Next
+    a11y: {label: Next step button}</code></pre></div>
+</section>
+<section class="shot" id="shot-current_past_end">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/page_indicator/current_past_end.png' | relative_url }}" alt="Current value past the last page: A current value beyond the last page marks the last page, so a stale binding never leaves the indicator with no current dot. Here three pages are shown with the state set to seven, and the third dot is current." loading="lazy" width="388" height="218"><figcaption>material-dark theme, 300 x 130 panel</figcaption></figure>
+<div class="shot-code"><h3>Current value past the last page</h3><p>A current value beyond the last page marks the last page, so a stale binding never leaves the indicator with no current dot. Here three pages are shown with the state set to seven, and the third dot is current.</p><pre><code class="language-yaml">state_defaults: {stale_index: 7}
+container: {padding: 14, gap: 12, justify: center, align: center}
+content:
+  - id: pe_label
+    kind: label
+    text: Stale index beyond the end
+    a11y: {label: Past end caption}
+  - id: pe_dots
+    kind: page_indicator
+    size: medium
+    count: 3
+    bindings: {current: "screen.stale_index ?? 0"}
+    a11y: {label: Page 3 of 3}</code></pre></div>
+</section>
+</div>
+{% raw %}
+
 ## Props
 
 | Prop | Type | Default | Bindable | Description |

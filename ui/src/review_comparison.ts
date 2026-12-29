@@ -1,5 +1,5 @@
 import type { RenderFrame, Result } from '@smoothie-control/contracts';
-import type { DisplayPreset } from '../../web/src/display_presets';
+import type { DisplayPreset } from '@smoothie-control/browser-platform/displays';
 import type { Screen } from './model';
 import { reviewConfigs, type ReviewConfig } from './review_configs';
 import { mountRuntime } from './runtime';

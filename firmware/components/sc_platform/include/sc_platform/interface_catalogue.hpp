@@ -28,6 +28,8 @@ public:
     static constexpr size_t kMaxInterfaces = 64;
     // Scans src/*/ in the SD then the flash root (unavailable roots are skipped). Entries are sorted
     // by root then folder name. Names starting with '.' and the reserved "shared" are ignored.
+    // Validates required_content, then releases that list. Use inspect for
+    // the full package metadata of a single interface.
     // Returns interface_limit when more than kMaxInterfaces folders exist (out keeps the first 64).
     Status scan(const ContentFiles& files, std::vector<InterfaceEntry>& out) const;
     // Reads and validates one folder (also used after an edit or upload of a single interface).

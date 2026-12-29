@@ -1,0 +1,1065 @@
+--- a/examples/interface-sets/universal-large/home.yaml
++++ b/examples/interface-sets/universal-large/home.yaml
+@@ -2619,1053 +2619,7 @@
+    style:
+     background: "background"
+    id: "n1"
+- -
+-  when: >-
+-   machine.interface_profile.cnc == true && machine.interface_profile.printer !=
+-   true && machine.interface_profile.laser != true &&
+-   machine.interface_profile.plotter != true && machine.interface_profile.lathe
+-   != true
+-  min_width: 700
+-  min_height: 160
+-  priority: 110
+-  root:
+-   kind: "container"
+-   children:
+-    -
+-     kind: "container"
+-     children:
+-      -
+-       kind: "icon"
+-       asset: "shared/icons/home.png"
+-       layout:
+-        width: 24
+-        height: 24
+-        shrink: 0
+-       style:
+-        foreground: "accent"
+-        background: "transparent"
+-       a11y:
+-        label: "Universal workspace"
+-       id: "n3"
+-      -
+-       kind: "text"
+-       text: "CNC"
+-       wrap: "word"
+-       layout:
+-        height: "auto"
+-        shrink: 1
+-        min_width: 0
+-       style:
+-        text_role: "compact_title"
+-        foreground: "foreground"
+-        background: "transparent"
+-       max_lines: 2
+-       overflow: "ellipsis"
+-       id: "n4"
+-     layout:
+-      direction: "row"
+-      align: "center"
+-      justify: "center"
+-      gap: 6
+-      height: "auto"
+-      shrink: 0
+-      min_height: 34
+-      padding:
+-       top: 0
+-       right: 8
+-       bottom: 0
+-       left: 8
+-     style:
+-      background: "transparent"
+-     id: "n2"
+-    -
+-     kind: "container"
+-     children:
+-      -
+-       kind: "container"
+-       children:
+-        -
+-         kind: "container"
+-         children:
+-          -
+-           kind: "text"
+-           text: "State"
+-           wrap: "word"
+-           layout:
+-            height: "auto"
+-            shrink: 0
+-            grow: 0
+-            basis: 40
+-           style:
+-            text_role: "caption"
+-            foreground: "muted"
+-            background: "transparent"
+-           id: "n8"
+-           text_align: "start"
+-          -
+-           kind: "text"
+-           text: "—"
+-           wrap: "word"
+-           layout:
+-            height: "auto"
+-            shrink: 0
+-            grow: 1
+-            basis: 0
+-           style:
+-            text_role: "body"
+-            foreground: "foreground"
+-            background: "transparent"
+-           bindings:
+-            text: >-
+-             (((machine.machine_state ?? "") == "" || machine.machine_state ==
+-             "unknown" || machine.machine_state == "Unknown") ? "Waiting for
+-             status" : text(machine.machine_state))
+-           id: "n9"
+-           text_align: "start"
+-         layout:
+-          gap: 6
+-          padding:
+-           left: 6
+-           right: 6
+-           top: 0
+-           bottom: 0
+-          shrink: 0
+-          direction: "row"
+-          align: "center"
+-         style:
+-          background: "surface"
+-          radius: 10
+-         id: "n7"
+-        -
+-         kind: "container"
+-         children:
+-          -
+-           kind: "text"
+-           text: "File"
+-           wrap: "word"
+-           layout:
+-            height: "auto"
+-            shrink: 0
+-            grow: 0
+-            basis: 40
+-           style:
+-            text_role: "caption"
+-            foreground: "muted"
+-            background: "transparent"
+-           id: "n11"
+-           text_align: "start"
+-          -
+-           kind: "text"
+-           text: "—"
+-           wrap: "char"
+-           layout:
+-            shrink: 0
+-            width: 202
+-            height: "auto"
+-           style:
+-            {"text_role":"file_name","foreground":"foreground","background":"transparent"}
+-           bindings:
+-            text: >-
+-             (machine.job.path ?? "") != "" ? text(machine.job.path) :
+-             (machine.job.reported_name ?? "") != "" ?
+-             concat((machine.job.elapsed_s.validity ?? "") == "known" ?
+-             "Reported · " : "Last report · ", machine.job.reported_name) :
+-             machine.job.state == "idle" ? "None selected" : "Not reported"
+-           id: "n12"
+-           text_align: "start"
+-         layout:
+-          gap: 6
+-          padding:
+-           left: 6
+-           right: 6
+-           top: 0
+-           bottom: 0
+-          shrink: 0
+-          direction: "row"
+-          align: "center"
+-         style:
+-          background: "surface"
+-          radius: 10
+-         id: "n10"
+-        -
+-         kind: "container"
+-         id: "rail_times"
+-         children:
+-          -
+-           kind: "container"
+-           children:
+-            - kind: container
+-              id: rail_progress_readout
+-              layout: {direction: row, wrap: true, gap: 2, align: center, shrink: 0}
+-              children:
+-                - kind: text
+-                  id: "n14"
+-                  text: "Progress"
+-                  text_align: start
+-                  wrap: word
+-                  layout: {height: auto, basis: 88, grow: 1}
+-                  style: {text_role: caption, foreground: muted, background: transparent}
+-                - kind: text
+-                  id: "n15"
+-                  text: "—"
+-                  text_align: end
+-                  wrap: word
+-                  layout: {height: auto, basis: 96, grow: 1}
+-                  style: {text_role: body, foreground: foreground, background: transparent}
+-                  bindings:
+-                    text: '(machine.job.percent.validity ?? "") == "known" && (machine.job.percent.unit ?? "") == "percent" && (machine.job.percent.value ?? null) != null && machine.job.percent.value >= 0 && machine.job.percent.value <= 100 ? concat(text(machine.job.percent.value), "%") : (machine.job.percent.validity ?? "") == "stale" ? "Stale" : "No reading"'
+-            -
+-             id: "n15-progress"
+-             kind: "progress"
+-             min: 0
+-             max: 100
+-             value: 0
+-             bindings:
+-              value: "machine.job.percent.value ?? 0"
+-             visible_when: >-
+-              (machine.job.percent.validity ?? "") == "known" &&
+-              (machine.job.percent.unit ?? "") == "percent" &&
+-              (machine.job.percent.value ?? null) != null && machine.job.percent.value
+-              >= 0 && machine.job.percent.value <= 100
+-             layout:
+-              height: 6
+-              shrink: 0
+-              width: {"percent": 100}
+-             style:
+-              background: "raised"
+-              foreground: "accent"
+-              radius: 3
+-             a11y:
+-              label: "Job progress"
+-           layout:
+-            gap: 2
+-            padding: 2
+-            shrink: 0
+-            direction: "column"
+-            align: "stretch"
+-            grow: 1
+-            basis: 0
+-            justify: "center"
+-           style:
+-            background: "surface"
+-            radius: 10
+-           id: "n13"
+-          -
+-           kind: "time_remaining"
+-           id: "rail_countdown"
+-           label: "Time left"
+-           size: "small"
+-           visible_when: >-
+-            (machine.job.state ?? "") == "running" &&
+-            (machine.job.remaining_s.validity ?? "") == "known" &&
+-            (machine.job.remaining_s.unit ?? "") == "second" &&
+-            (machine.job.remaining_s.value ?? -1) >= 0 &&
+-            (machine.job.elapsed_s.validity ?? "") == "known" &&
+-            (machine.job.elapsed_s.unit ?? "") == "second" &&
+-            (machine.job.elapsed_s.value ?? -1) >= 0
+-           layout:
+-            width: 148
+-            shrink: 0
+-            padding: 2
+-         layout:
+-          direction: "row"
+-          height: 68
+-          gap: 6
+-          align: "stretch"
+-          shrink: 0
+-          padding:
+-           top: 0
+-           bottom: 0
+-           left: 2
+-           right: 4
+-        -
+-         id: "workspace_divider"
+-         kind: "divider"
+-         size: "small"
+-         layout:
+-          height: 1
+-          shrink: 0
+-        -
+-         kind: "menu_link"
+-         text: "Job"
+-         icon: "shared/icons/list-details.png"
+-         variant: "normal"
+-         events:
+-          activate:
+-           -
+-            kind: "navigate"
+-            target: "job.yaml"
+-            mode: "push"
+-         id: "n16"
+-         layout: {}
+-        -
+-         kind: "menu_link"
+-         text: "Coordinates"
+-         icon: "shared/icons/focus-2.png"
+-         variant: "normal"
+-         events:
+-          activate:
+-           -
+-            kind: "navigate"
+-            target: "axis-info.yaml"
+-            mode: "push"
+-         id: "n17"
+-         layout: {}
+-        -
+-         kind: "menu_link"
+-         text: "Motion"
+-         icon: "shared/icons/arrows-move.png"
+-         variant: "normal"
+-         events:
+-          activate:
+-           -
+-            kind: "navigate"
+-            target: "motion.yaml"
+-            mode: "push"
+-         id: "n18"
+-         layout: {}
+-        -
+-         kind: "menu_link"
+-         text: "Settings"
+-         icon: "shared/icons/settings.png"
+-         variant: "normal"
+-         events:
+-          activate:
+-           -
+-            kind: "navigate"
+-            target: "settings.yaml"
+-            mode: "push"
+-         id: "n19"
+-         layout: {}
+-       layout:
+-        width: 260
+-        shrink: 0
+-        gap: 1
+-        overflow: "scroll"
+-       style:
+-        background: "surface"
+-        radius: 8
+-       id: "n6"
+-      -
+-       kind: "divider"
+-       orientation: "vertical"
+-       size: "medium"
+-       layout:
+-        shrink: 0
+-       id: "n20"
+-      -
+-       kind: "container"
+-       children:
+-        -
+-         kind: "container"
+-         children:
+-          -
+-           kind: "container"
+-           id: "prow4"
+-           children:
+-            -
+-             kind: "button"
+-             text: "Prepare"
+-             layout:
+-              shrink: 0
+-              grow: 1
+-              basis: 0
+-              min_width: 0
+-             style:
+-              text_role: "section"
+-              background: "raised"
+-              foreground: "foreground"
+-              radius: 8
+-             events:
+-              activate:
+-               -
+-                kind: "navigate"
+-                target: "milling-preflight.yaml"
+-                mode: "push"
+-             asset: "shared/icons/hammer-drill.png"
+-             id: "n23"
+-             visible_when: "machine.interface_profile.cnc == true"
+-             icon_stack: true
+-            -
+-             kind: "button"
+-             text: "Files"
+-             layout:
+-              shrink: 0
+-              grow: 1
+-              basis: 0
+-              min_width: 0
+-             style:
+-              text_role: "section"
+-              background: "raised"
+-              foreground: "foreground"
+-              radius: 8
+-             a11y:
+-              label: "Files on the controller"
+-             events:
+-              activate:
+-               -
+-                kind: "navigate"
+-                target: "jobs.yaml"
+-                mode: "push"
+-             asset: "shared/icons/folder.png"
+-             id: "home-choose-file"
+-             icon_stack: true
+-           style:
+-            background: "transparent"
+-           layout:
+-            direction: "row"
+-            gap: 8
+-            shrink: 0
+-            basis: 56
+-            min_height: 56
+-            max_height: 2000
+-            grow: 1
+-          -
+-           kind: "container"
+-           id: "prow5"
+-           children:
+-            -
+-             kind: "button"
+-             text: "Job"
+-             layout:
+-              shrink: 0
+-              grow: 1
+-              basis: 0
+-              min_width: 0
+-             style:
+-              text_role: "section"
+-              background: "raised"
+-              foreground: "foreground"
+-              radius: 8
+-             a11y:
+-              label: "Current job"
+-             events:
+-              activate:
+-               -
+-                kind: "navigate"
+-                target: "job.yaml"
+-                mode: "push"
+-             asset: "shared/icons/list-details.png"
+-             bindings:
+-              text: >-
+-               (machine.job.state ?? "") == "running" &&
+-               (machine.job.percent.validity ?? "") == "known" &&
+-               (machine.job.percent.value ?? null) != null ? concat("Job · ",
+-               text(round(machine.job.percent.value)), "%") : (machine.job.state
+-               ?? "") == "running" ? "Job running" : (machine.job.state ?? "")
+-               == "paused" ? "Job paused" : (machine.job.state ?? "") ==
+-               "suspended" ? "Job suspended" : (machine.job.state ?? "") ==
+-               "starting" ? "Job starting" : (machine.job.state ?? "") ==
+-               "pause_requested" ? "Job pausing" : (machine.job.state ?? "") ==
+-               "resume_requested" ? "Job resuming" : (machine.job.state ?? "")
+-               == "cancelling" ? "Job cancelling" : "Job"
+-             id: "home-current-job"
+-             icon_stack: true
+-             visible_when: >-
+-              !((machine.job.state ?? "") == "running" || (machine.job.state ??
+-              "") == "paused" || (machine.job.state ?? "") == "suspended" ||
+-              (machine.job.state ?? "") == "starting" || (machine.job.state ??
+-              "") == "pause_requested" || (machine.job.state ?? "") ==
+-              "resume_requested" || (machine.job.state ?? "") == "cancelling")
+-            -
+-             kind: "button"
+-             text: "Job"
+-             layout:
+-              shrink: 0
+-              grow: 1
+-              basis: 0
+-              min_width: 0
+-             style:
+-              text_role: "section"
+-              background: "accent"
+-              foreground: "on_accent"
+-              radius: 8
+-             a11y:
+-              label: "Current job"
+-             events:
+-              activate:
+-               -
+-                kind: "navigate"
+-                target: "job.yaml"
+-                mode: "push"
+-             asset: "shared/icons/list-details.png"
+-             bindings:
+-              text: >-
+-               (machine.job.state ?? "") == "running" &&
+-               (machine.job.percent.validity ?? "") == "known" &&
+-               (machine.job.percent.value ?? null) != null ? concat("Job · ",
+-               text(round(machine.job.percent.value)), "%") : (machine.job.state
+-               ?? "") == "running" ? "Job running" : (machine.job.state ?? "")
+-               == "paused" ? "Job paused" : (machine.job.state ?? "") ==
+-               "suspended" ? "Job suspended" : (machine.job.state ?? "") ==
+-               "starting" ? "Job starting" : (machine.job.state ?? "") ==
+-               "pause_requested" ? "Job pausing" : (machine.job.state ?? "") ==
+-               "resume_requested" ? "Job resuming" : (machine.job.state ?? "")
+-               == "cancelling" ? "Job cancelling" : "Job"
+-             id: "home-current-job-active"
+-             icon_stack: true
+-             visible_when: >-
+-              ((machine.job.state ?? "") == "running" || (machine.job.state ??
+-              "") == "paused" || (machine.job.state ?? "") == "suspended" ||
+-              (machine.job.state ?? "") == "starting" || (machine.job.state ??
+-              "") == "pause_requested" || (machine.job.state ?? "") ==
+-              "resume_requested" || (machine.job.state ?? "") == "cancelling")
+-            -
+-             kind: "button"
+-             text: "Move"
+-             layout:
+-              shrink: 0
+-              grow: 1
+-              basis: 0
+-              min_width: 0
+-             style:
+-              text_role: "section"
+-              background: "raised"
+-              foreground: "foreground"
+-              radius: 8
+-             a11y:
+-              label: "Move axes"
+-             events:
+-              activate:
+-               -
+-                kind: "navigate"
+-                target: "motion.yaml"
+-                mode: "push"
+-             asset: "shared/icons/arrows-move.png"
+-             id: "home-move-axes"
+-             icon_stack: true
+-           style:
+-            background: "transparent"
+-           layout:
+-            direction: "row"
+-            gap: 8
+-            shrink: 0
+-            basis: 56
+-            min_height: 56
+-            max_height: 2000
+-            grow: 1
+-         layout:
+-          gap: 8
+-          shrink: 0
+-          grow: 2
+-          basis: 120
+-          min_height: 120
+-          max_height: 4008
+-         style:
+-          background: "transparent"
+-         id: "n22"
+-        -
+-         kind: "container"
+-         children:
+-          -
+-           kind: "container"
+-           id: "prow1"
+-           style:
+-            background: "transparent"
+-           layout:
+-            direction: "row"
+-            gap: 8
+-            basis: 68
+-            min_height: 68
+-            max_height: 94
+-            grow: 1
+-            shrink: 0
+-           children:
+-            -
+-             kind: "container"
+-             children:
+-              -
+-               kind: "text"
+-               text: "X position"
+-               wrap: "none"
+-               layout:
+-                height: "auto"
+-                shrink: 0
+-               style:
+-                text_role: "caption"
+-                foreground: "muted"
+-                background: "transparent"
+-               id: "n29"
+-               max_lines: 1
+-               overflow: "ellipsis"
+-              -
+-               kind: "text"
+-               text: "—"
+-               wrap: "none"
+-               layout:
+-                height: "auto"
+-                shrink: 0
+-               style:
+-                text_role: "body"
+-                foreground: "foreground"
+-                background: "transparent"
+-               bindings:
+-                text: "(machine.axis_slots.X.axis.validity ?? \"\") == \"stale\" ? \"Stale\" : (machine.axis_slots.X.axis.unit ?? \"\") == \"controller_length\" && (machine.axis_slots.X.axis.value ?? null) != null ? \"Unit unknown\" : (machine.axis_slots.X.axis.validity ?? \"\") == \"known\" && (machine.axis_slots.X.axis.value ?? null) != null && (machine.axis_slots.X.axis.unit ?? \"\") != \"\" ? concat(\"\", text(machine.axis_slots.X.axis.value), \" \", machine.axis_slots.X.axis.unit) : \"No reading\""
+-               id: "n30"
+-               max_lines: 1
+-               overflow: "ellipsis"
+-             layout:
+-              gap: 1
+-              padding:
+-               top: 2
+-               right: 6
+-               bottom: 2
+-               left: 6
+-              shrink: 0
+-              grow: 1
+-              basis: 0
+-              min_width: 0
+-              justify: "center"
+-             style:
+-              background: "surface"
+-              radius: 12
+-             visible_when: >-
+-              (at(machine.axes, ((machine.configured_axes ?? null) == null ? "x"
+-              : machine.configured_axes.X)) ?? null) != null
+-             id: "n28"
+-            -
+-             kind: "container"
+-             children:
+-              -
+-               kind: "text"
+-               text: "Y position"
+-               wrap: "none"
+-               layout:
+-                height: "auto"
+-                shrink: 0
+-               style:
+-                text_role: "caption"
+-                foreground: "muted"
+-                background: "transparent"
+-               id: "n32"
+-               max_lines: 1
+-               overflow: "ellipsis"
+-              -
+-               kind: "text"
+-               text: "—"
+-               wrap: "none"
+-               layout:
+-                height: "auto"
+-                shrink: 0
+-               style:
+-                text_role: "body"
+-                foreground: "foreground"
+-                background: "transparent"
+-               bindings:
+-                text: "(machine.axis_slots.Y.axis.validity ?? \"\") == \"stale\" ? \"Stale\" : (machine.axis_slots.Y.axis.unit ?? \"\") == \"controller_length\" && (machine.axis_slots.Y.axis.value ?? null) != null ? \"Unit unknown\" : (machine.axis_slots.Y.axis.validity ?? \"\") == \"known\" && (machine.axis_slots.Y.axis.value ?? null) != null && (machine.axis_slots.Y.axis.unit ?? \"\") != \"\" ? concat(\"\", text(machine.axis_slots.Y.axis.value), \" \", machine.axis_slots.Y.axis.unit) : \"No reading\""
+-               id: "n33"
+-               max_lines: 1
+-               overflow: "ellipsis"
+-             layout:
+-              gap: 1
+-              padding:
+-               top: 2
+-               right: 6
+-               bottom: 2
+-               left: 6
+-              shrink: 0
+-              grow: 1
+-              basis: 0
+-              min_width: 0
+-              justify: "center"
+-             style:
+-              background: "surface"
+-              radius: 12
+-             visible_when: >-
+-              (at(machine.axes, ((machine.configured_axes ?? null) == null ? "y"
+-              : machine.configured_axes.Y)) ?? null) != null &&
+-              (machine.interface_profile.lathe != true ||
+-              machine.interface_profile.printer == true ||
+-              machine.interface_profile.cnc == true ||
+-              machine.interface_profile.laser == true ||
+-              machine.interface_profile.plotter == true)
+-             id: "n31"
+-            -
+-             kind: "container"
+-             children:
+-              -
+-               kind: "text"
+-               text: "Z position"
+-               wrap: "none"
+-               layout:
+-                height: "auto"
+-                shrink: 0
+-               style:
+-                text_role: "caption"
+-                foreground: "muted"
+-                background: "transparent"
+-               id: "n35"
+-               max_lines: 1
+-               overflow: "ellipsis"
+-              -
+-               kind: "text"
+-               text: "—"
+-               wrap: "none"
+-               layout:
+-                height: "auto"
+-                shrink: 0
+-               style:
+-                text_role: "body"
+-                foreground: "foreground"
+-                background: "transparent"
+-               bindings:
+-                text: "(machine.axis_slots.Z.axis.validity ?? \"\") == \"stale\" ? \"Stale\" : (machine.axis_slots.Z.axis.unit ?? \"\") == \"controller_length\" && (machine.axis_slots.Z.axis.value ?? null) != null ? \"Unit unknown\" : (machine.axis_slots.Z.axis.validity ?? \"\") == \"known\" && (machine.axis_slots.Z.axis.value ?? null) != null && (machine.axis_slots.Z.axis.unit ?? \"\") != \"\" ? concat(\"\", text(machine.axis_slots.Z.axis.value), \" \", machine.axis_slots.Z.axis.unit) : \"No reading\""
+-               id: "n36"
+-               max_lines: 1
+-               overflow: "ellipsis"
+-             layout:
+-              gap: 1
+-              padding:
+-               top: 2
+-               right: 6
+-               bottom: 2
+-               left: 6
+-              shrink: 0
+-              grow: 1
+-              basis: 0
+-              min_width: 0
+-              justify: "center"
+-             style:
+-              background: "surface"
+-              radius: 12
+-             visible_when: >-
+-              (at(machine.axes, ((machine.configured_axes ?? null) == null ? "z"
+-              : machine.configured_axes.Z)) ?? null) != null
+-             id: "n34"
+-           visible_when: >-
+-            ((at(machine.axes, ((machine.configured_axes ?? null) == null ? "x"
+-            : machine.configured_axes.X)) ?? null) != null) ||
+-            ((at(machine.axes, ((machine.configured_axes ?? null) == null ? "y"
+-            : machine.configured_axes.Y)) ?? null) != null &&
+-            (machine.interface_profile.lathe != true ||
+-            machine.interface_profile.printer == true ||
+-            machine.interface_profile.cnc == true ||
+-            machine.interface_profile.laser == true ||
+-            machine.interface_profile.plotter == true)) || ((at(machine.axes,
+-            ((machine.configured_axes ?? null) == null ? "z" :
+-            machine.configured_axes.Z)) ?? null) != null)
+-          -
+-           kind: "container"
+-           id: "prow2"
+-           style:
+-            background: "transparent"
+-           layout:
+-            direction: "row"
+-            gap: 8
+-            basis: 68
+-            min_height: 68
+-            max_height: 94
+-            grow: 1
+-            shrink: 0
+-           children:
+-            -
+-             kind: "container"
+-             children:
+-              -
+-               kind: "text"
+-               text: "Spindle"
+-               wrap: "none"
+-               layout:
+-                height: "auto"
+-                shrink: 0
+-               style:
+-                text_role: "caption"
+-                foreground: "muted"
+-                background: "transparent"
+-               id: "n47"
+-               max_lines: 1
+-               overflow: "ellipsis"
+-              -
+-               kind: "text"
+-               text: "—"
+-               wrap: "none"
+-               layout:
+-                height: "auto"
+-                shrink: 0
+-               style:
+-                text_role: "body"
+-                foreground: "foreground"
+-                background: "transparent"
+-               bindings:
+-                text: >-
+-                 ((machine.spindle.speed.value) ?? null) == null ? "No reading"
+-                 : (concat(text(machine.spindle.speed.value ?? "—"), " rpm"))
+-               id: "n48"
+-               max_lines: 1
+-               overflow: "ellipsis"
+-             layout:
+-              gap: 1
+-              padding:
+-               top: 2
+-               right: 6
+-               bottom: 2
+-               left: 6
+-              shrink: 0
+-              grow: 1
+-              basis: 0
+-              min_width: 0
+-              justify: "center"
+-             style:
+-              background: "surface"
+-              radius: 12
+-             visible_when: "machine.interface_profile.spindle == true"
+-             id: "n46"
+-           visible_when: "(machine.interface_profile.spindle == true)"
+-          -
+-           kind: "container"
+-           id: "prow3"
+-           style:
+-            background: "transparent"
+-           layout:
+-            direction: "row"
+-            gap: 8
+-            basis: 68
+-            min_height: 68
+-            max_height: 94
+-            grow: 1
+-            shrink: 0
+-           children:
+-            -
+-             kind: "container"
+-             children:
+-              -
+-               kind: "text"
+-               text: "A position"
+-               wrap: "none"
+-               layout:
+-                height: "auto"
+-                shrink: 0
+-               style:
+-                text_role: "caption"
+-                foreground: "muted"
+-                background: "transparent"
+-               id: "n38"
+-               max_lines: 1
+-               overflow: "ellipsis"
+-              -
+-               kind: "text"
+-               text: "—"
+-               wrap: "none"
+-               layout:
+-                height: "auto"
+-                shrink: 0
+-               style:
+-                text_role: "body"
+-                foreground: "foreground"
+-                background: "transparent"
+-               bindings:
+-                text: "(machine.axis_slots.A.axis.validity ?? \"\") == \"stale\" ? \"Stale\" : (machine.axis_slots.A.axis.unit ?? \"\") == \"controller_length\" && (machine.axis_slots.A.axis.value ?? null) != null ? \"Unit unknown\" : (machine.axis_slots.A.axis.validity ?? \"\") == \"known\" && (machine.axis_slots.A.axis.value ?? null) != null && (machine.axis_slots.A.axis.unit ?? \"\") != \"\" ? concat(\"\", text(machine.axis_slots.A.axis.value), \" \", (machine.axis_slots.A.axis.unit == \"degree\" ? \"°\" : machine.axis_slots.A.axis.unit)) : \"No reading\""
+-               id: "n39"
+-               max_lines: 1
+-               overflow: "ellipsis"
+-             layout:
+-              gap: 1
+-              padding:
+-               top: 2
+-               right: 6
+-               bottom: 2
+-               left: 6
+-              shrink: 0
+-              grow: 1
+-              basis: 0
+-              min_width: 0
+-              justify: "center"
+-             style:
+-              background: "surface"
+-              radius: 12
+-             visible_when: "(machine.axis_slots.A.id ?? \"\") != \"\""
+-             id: "n37"
+-            -
+-             kind: "container"
+-             children:
+-              -
+-               kind: "text"
+-               text: "B position"
+-               wrap: "none"
+-               layout:
+-                height: "auto"
+-                shrink: 0
+-               style:
+-                text_role: "caption"
+-                foreground: "muted"
+-                background: "transparent"
+-               id: "n41"
+-               max_lines: 1
+-               overflow: "ellipsis"
+-              -
+-               kind: "text"
+-               text: "—"
+-               wrap: "none"
+-               layout:
+-                height: "auto"
+-                shrink: 0
+-               style:
+-                text_role: "body"
+-                foreground: "foreground"
+-                background: "transparent"
+-               bindings:
+-                text: "(machine.axis_slots.B.axis.validity ?? \"\") == \"stale\" ? \"Stale\" : (machine.axis_slots.B.axis.unit ?? \"\") == \"controller_length\" && (machine.axis_slots.B.axis.value ?? null) != null ? \"Unit unknown\" : (machine.axis_slots.B.axis.validity ?? \"\") == \"known\" && (machine.axis_slots.B.axis.value ?? null) != null && (machine.axis_slots.B.axis.unit ?? \"\") != \"\" ? concat(\"\", text(machine.axis_slots.B.axis.value), \" \", (machine.axis_slots.B.axis.unit == \"degree\" ? \"°\" : machine.axis_slots.B.axis.unit)) : \"No reading\""
+-               id: "n42"
+-               max_lines: 1
+-               overflow: "ellipsis"
+-             layout:
+-              gap: 1
+-              padding:
+-               top: 2
+-               right: 6
+-               bottom: 2
+-               left: 6
+-              shrink: 0
+-              grow: 1
+-              basis: 0
+-              min_width: 0
+-              justify: "center"
+-             style:
+-              background: "surface"
+-              radius: 12
+-             visible_when: "(machine.axis_slots.B.id ?? \"\") != \"\""
+-             id: "n40"
+-            -
+-             kind: "container"
+-             children:
+-              -
+-               kind: "text"
+-               text: "C position"
+-               wrap: "none"
+-               layout:
+-                height: "auto"
+-                shrink: 0
+-               style:
+-                text_role: "caption"
+-                foreground: "muted"
+-                background: "transparent"
+-               id: "n44"
+-               max_lines: 1
+-               overflow: "ellipsis"
+-              -
+-               kind: "text"
+-               text: "—"
+-               wrap: "none"
+-               layout:
+-                height: "auto"
+-                shrink: 0
+-               style:
+-                text_role: "body"
+-                foreground: "foreground"
+-                background: "transparent"
+-               bindings:
+-                text: "(machine.axis_slots.C.axis.validity ?? \"\") == \"stale\" ? \"Stale\" : (machine.axis_slots.C.axis.unit ?? \"\") == \"controller_length\" && (machine.axis_slots.C.axis.value ?? null) != null ? \"Unit unknown\" : (machine.axis_slots.C.axis.validity ?? \"\") == \"known\" && (machine.axis_slots.C.axis.value ?? null) != null && (machine.axis_slots.C.axis.unit ?? \"\") != \"\" ? concat(\"\", text(machine.axis_slots.C.axis.value), \" \", (machine.axis_slots.C.axis.unit == \"degree\" ? \"°\" : machine.axis_slots.C.axis.unit)) : \"No reading\""
+-               id: "n45"
+-               max_lines: 1
+-               overflow: "ellipsis"
+-             layout:
+-              gap: 1
+-              padding:
+-               top: 2
+-               right: 6
+-               bottom: 2
+-               left: 6
+-              shrink: 0
+-              grow: 1
+-              basis: 0
+-              min_width: 0
+-              justify: "center"
+-             style:
+-              background: "surface"
+-              radius: 12
+-             visible_when: "(machine.axis_slots.C.id ?? \"\") != \"\""
+-             id: "n43"
+-           visible_when: >-
+-            ((machine.axis_slots.A.id ?? "") != "") || ((machine.axis_slots.B.id
+-            ?? "") != "") || ((machine.axis_slots.C.id ?? "") != "")
+-         layout:
+-          gap: 8
+-          shrink: 0
+-         style:
+-          background: "transparent"
+-         id: "n27"
+-       layout:
+-        gap: 8
+-        grow: 1
+-        basis: 0
+-        overflow: "scroll"
+-       id: "n21"
+-       style:
+-        background: "transparent"
+-     layout:
+-      direction: "row"
+-      gap: 14
+-      grow: 1
+-      basis: 0
+-      overflow: "clip"
+-     id: "n5"
+-     style:
+-      background: "transparent"
+-    -
+-     kind: "container"
+-     children:
+-      -
+-       kind: "button"
+-       text: "Settings"
+-       layout:
+-        height: 32
+-        shrink: 0
+-        grow: 1
+-        basis: 0
+-       style:
+-        text_role: "caption"
+-        background: "raised"
+-        foreground: "foreground"
+-        radius: 8
+-       a11y:
+-        label: "Interface settings and machine health"
+-       events:
+-        activate:
+-         -
+-          kind: "navigate"
+-          target: "settings.yaml"
+-          mode: "push"
+-       id: "n50"
+-       asset: "shared/icons/settings.png"
+-      -
+-       kind: "button"
+-       text: "Stop"
+-       layout:
+-        height: 32
+-        shrink: 0
+-        grow: 1
+-        basis: 0
+-       style:
+-        text_role: "caption"
+-        background: "danger_surface"
+-        foreground: "error"
+-        radius: 8
+-       events:
+-        activate:
+-         -
+-          kind: "navigate"
+-          target: "stop.yaml"
+-          mode: "push"
+-       id: "n51"
+-       asset: "shared/icons/player-stop.png"
+-     layout:
+-      direction: "row"
+-      gap: 6
+-      shrink: 0
+-      height: 32
+-     style:
+-      background: "transparent"
+-     id: "n49"
+-   layout:
+-    width:
+-     percent: 100
+-    height:
+-     percent: 100
+-    gap: 3
+-    padding: 8
+-   style:
+-    background: "background"
+-   id: "n1"
++ - {"when":"machine.interface_profile.cnc == true && machine.interface_profile.printer != true && machine.interface_profile.laser != true && machine.interface_profile.plotter != true && machine.interface_profile.lathe != true","min_width":700,"min_height":160,"priority":110,"root":{"kind":"container","children":[{"kind":"container","children":[{"kind":"icon","asset":"shared/icons/home.png","layout":{"width":24,"height":24,"shrink":0},"style":{"foreground":"accent","background":"transparent"},"a11y":{"label":"Universal workspace"},"id":"n3"},{"kind":"text","text":"CNC","wrap":"word","layout":{"height":"auto","shrink":1,"min_width":0},"style":{"text_role":"compact_title","foreground":"foreground","background":"transparent"},"max_lines":2,"overflow":"ellipsis","id":"n4"}],"layout":{"direction":"row","align":"center","justify":"center","gap":6,"height":"auto","shrink":0,"min_height":34,"padding":{"top":0,"right":8,"bottom":0,"left":8}},"style":{"background":"transparent"},"id":"n2"},{"kind":"container","children":[{"kind":"container","children":[{"kind":"container","children":[{"kind":"text","text":"State","wrap":"word","layout":{"height":"auto","shrink":0,"grow":0,"basis":40},"style":{"text_role":"caption","foreground":"muted","background":"transparent"},"id":"n8","text_align":"start"},{"kind":"text","text":"\u2014","wrap":"word","layout":{"height":"auto","shrink":0,"grow":1,"basis":0},"style":{"text_role":"body","foreground":"foreground","background":"transparent"},"bindings":{"text":"(((machine.machine_state ?? \"\") == \"\" || machine.machine_state == \"unknown\" || machine.machine_state == \"Unknown\") ? \"Waiting for status\" : text(machine.machine_state))"},"id":"n9","text_align":"start"}],"layout":{"gap":6,"padding":{"left":6,"right":6,"top":0,"bottom":0},"shrink":0,"direction":"row","align":"center"},"style":{"background":"surface","radius":10},"id":"n7"},{"kind":"container","children":[{"kind":"text","text":"File","wrap":"word","layout":{"height":"auto","shrink":0,"grow":0,"basis":40},"style":{"text_role":"caption","foreground":"muted","background":"transparent"},"id":"n11","text_align":"start"},{"kind":"text","text":"\u2014","wrap":"char","layout":{"shrink":0,"width":202,"height":"auto"},"style":{"text_role":"file_name","foreground":"foreground","background":"transparent"},"bindings":{"text":"(machine.job.path ?? \"\") != \"\" ? text(machine.job.path) : (machine.job.reported_name ?? \"\") != \"\" ? concat((machine.job.elapsed_s.validity ?? \"\") == \"known\" ? \"Reported \u00b7 \" : \"Last report \u00b7 \", machine.job.reported_name) : machine.job.state == \"idle\" ? \"None selected\" : \"Not reported\""},"id":"n12","text_align":"start"}],"layout":{"gap":6,"padding":{"left":6,"right":6,"top":0,"bottom":0},"shrink":0,"direction":"row","align":"center"},"style":{"background":"surface","radius":10},"id":"n10"},{"kind":"container","id":"rail_times","children":[{"kind":"container","children":[{"kind":"container","id":"rail_progress_readout","layout":{"direction":"row","wrap":true,"gap":2,"align":"center","shrink":0},"children":[{"kind":"text","id":"n14","text":"Progress","text_align":"start","wrap":"word","layout":{"height":"auto","basis":88,"grow":1},"style":{"text_role":"caption","foreground":"muted","background":"transparent"}},{"kind":"text","id":"n15","text":"\u2014","text_align":"end","wrap":"word","layout":{"height":"auto","basis":96,"grow":1},"style":{"text_role":"body","foreground":"foreground","background":"transparent"},"bindings":{"text":"(machine.job.percent.validity ?? \"\") == \"known\" && (machine.job.percent.unit ?? \"\") == \"percent\" && (machine.job.percent.value ?? null) != null && machine.job.percent.value >= 0 && machine.job.percent.value <= 100 ? concat(text(machine.job.percent.value), \"%\") : (machine.job.percent.validity ?? \"\") == \"stale\" ? \"Stale\" : \"No reading\""}}]},{"id":"n15-progress","kind":"progress","min":0,"max":100,"value":0,"bindings":{"value":"machine.job.percent.value ?? 0"},"visible_when":"(machine.job.percent.validity ?? \"\") == \"known\" && (machine.job.percent.unit ?? \"\") == \"percent\" && (machine.job.percent.value ?? null) != null && machine.job.percent.value >= 0 && machine.job.percent.value <= 100","layout":{"height":6,"shrink":0,"width":{"percent":100}},"style":{"background":"raised","foreground":"accent","radius":3},"a11y":{"label":"Job progress"}}],"layout":{"gap":2,"padding":2,"shrink":0,"direction":"column","align":"stretch","grow":1,"basis":0,"justify":"center"},"style":{"background":"surface","radius":10},"id":"n13"},{"kind":"time_remaining","id":"rail_countdown","label":"Time left","size":"small","visible_when":"(machine.job.state ?? \"\") == \"running\" && (machine.job.remaining_s.validity ?? \"\") == \"known\" && (machine.job.remaining_s.unit ?? \"\") == \"second\" && (machine.job.remaining_s.value ?? -1) >= 0 && (machine.job.elapsed_s.validity ?? \"\") == \"known\" && (machine.job.elapsed_s.unit ?? \"\") == \"second\" && (machine.job.elapsed_s.value ?? -1) >= 0","layout":{"width":148,"shrink":0,"padding":2}}],"layout":{"direction":"row","height":68,"gap":6,"align":"stretch","shrink":0,"padding":{"top":0,"bottom":0,"left":2,"right":4}}},{"id":"workspace_divider","kind":"divider","size":"small","layout":{"height":1,"shrink":0}},{"kind":"menu_link","text":"Job","icon":"shared/icons/list-details.png","variant":"normal","events":{"activate":[{"kind":"navigate","target":"job.yaml","mode":"push"}]},"id":"n16","layout":{}},{"kind":"menu_link","text":"Coordinates","icon":"shared/icons/focus-2.png","variant":"normal","events":{"activate":[{"kind":"navigate","target":"axis-info.yaml","mode":"push"}]},"id":"n17","layout":{}},{"kind":"menu_link","text":"Motion","icon":"shared/icons/arrows-move.png","variant":"normal","events":{"activate":[{"kind":"navigate","target":"motion.yaml","mode":"push"}]},"id":"n18","layout":{}},{"kind":"menu_link","text":"Settings","icon":"shared/icons/settings.png","variant":"normal","events":{"activate":[{"kind":"navigate","target":"settings.yaml","mode":"push"}]},"id":"n19","layout":{}}],"layout":{"width":260,"shrink":0,"gap":1,"overflow":"scroll"},"style":{"background":"surface","radius":8},"id":"n6"},{"kind":"divider","orientation":"vertical","size":"medium","layout":{"shrink":0},"id":"n20"},{"kind":"container","children":[{"kind":"container","children":[{"kind":"container","id":"prow4","children":[{"kind":"button","text":"Prepare","layout":{"shrink":0,"grow":1,"basis":0,"min_width":0},"style":{"text_role":"section","background":"raised","foreground":"foreground","radius":8},"events":{"activate":[{"kind":"navigate","target":"milling-preflight.yaml","mode":"push"}]},"asset":"shared/icons/hammer-drill.png","id":"n23","visible_when":"machine.interface_profile.cnc == true","icon_stack":true},{"kind":"button","text":"Files","layout":{"shrink":0,"grow":1,"basis":0,"min_width":0},"style":{"text_role":"section","background":"raised","foreground":"foreground","radius":8},"a11y":{"label":"Files on the controller"},"events":{"activate":[{"kind":"navigate","target":"jobs.yaml","mode":"push"}]},"asset":"shared/icons/folder.png","id":"home-choose-file","icon_stack":true}],"style":{"background":"transparent"},"layout":{"direction":"row","gap":8,"shrink":0,"basis":56,"min_height":56,"max_height":2000,"grow":1}},{"kind":"container","id":"prow5","children":[{"kind":"button","text":"Job","layout":{"shrink":0,"grow":1,"basis":0,"min_width":0},"style":{"text_role":"section","background":"raised","foreground":"foreground","radius":8},"a11y":{"label":"Current job"},"events":{"activate":[{"kind":"navigate","target":"job.yaml","mode":"push"}]},"asset":"shared/icons/list-details.png","bindings":{"text":"(machine.job.state ?? \"\") == \"running\" && (machine.job.percent.validity ?? \"\") == \"known\" && (machine.job.percent.value ?? null) != null ? concat(\"Job \u00b7 \", text(round(machine.job.percent.value)), \"%\") : (machine.job.state ?? \"\") == \"running\" ? \"Job running\" : (machine.job.state ?? \"\") == \"paused\" ? \"Job paused\" : (machine.job.state ?? \"\") == \"suspended\" ? \"Job suspended\" : (machine.job.state ?? \"\") == \"starting\" ? \"Job starting\" : (machine.job.state ?? \"\") == \"pause_requested\" ? \"Job pausing\" : (machine.job.state ?? \"\") == \"resume_requested\" ? \"Job resuming\" : (machine.job.state ?? \"\") == \"cancelling\" ? \"Job cancelling\" : \"Job\""},"id":"home-current-job","icon_stack":true,"visible_when":"!((machine.job.state ?? \"\") == \"running\" || (machine.job.state ?? \"\") == \"paused\" || (machine.job.state ?? \"\") == \"suspended\" || (machine.job.state ?? \"\") == \"starting\" || (machine.job.state ?? \"\") == \"pause_requested\" || (machine.job.state ?? \"\") == \"resume_requested\" || (machine.job.state ?? \"\") == \"cancelling\")"},{"kind":"button","text":"Job","layout":{"shrink":0,"grow":1,"basis":0,"min_width":0},"style":{"text_role":"section","background":"accent","foreground":"on_accent","radius":8},"a11y":{"label":"Current job"},"events":{"activate":[{"kind":"navigate","target":"job.yaml","mode":"push"}]},"asset":"shared/icons/list-details.png","bindings":{"text":"(machine.job.state ?? \"\") == \"running\" && (machine.job.percent.validity ?? \"\") == \"known\" && (machine.job.percent.value ?? null) != null ? concat(\"Job \u00b7 \", text(round(machine.job.percent.value)), \"%\") : (machine.job.state ?? \"\") == \"running\" ? \"Job running\" : (machine.job.state ?? \"\") == \"paused\" ? \"Job paused\" : (machine.job.state ?? \"\") == \"suspended\" ? \"Job suspended\" : (machine.job.state ?? \"\") == \"starting\" ? \"Job starting\" : (machine.job.state ?? \"\") == \"pause_requested\" ? \"Job pausing\" : (machine.job.state ?? \"\") == \"resume_requested\" ? \"Job resuming\" : (machine.job.state ?? \"\") == \"cancelling\" ? \"Job cancelling\" : \"Job\""},"id":"home-current-job-active","icon_stack":true,"visible_when":"((machine.job.state ?? \"\") == \"running\" || (machine.job.state ?? \"\") == \"paused\" || (machine.job.state ?? \"\") == \"suspended\" || (machine.job.state ?? \"\") == \"starting\" || (machine.job.state ?? \"\") == \"pause_requested\" || (machine.job.state ?? \"\") == \"resume_requested\" || (machine.job.state ?? \"\") == \"cancelling\")"},{"kind":"button","text":"Move","layout":{"shrink":0,"grow":1,"basis":0,"min_width":0},"style":{"text_role":"section","background":"raised","foreground":"foreground","radius":8},"a11y":{"label":"Move axes"},"events":{"activate":[{"kind":"navigate","target":"motion.yaml","mode":"push"}]},"asset":"shared/icons/arrows-move.png","id":"home-move-axes","icon_stack":true}],"style":{"background":"transparent"},"layout":{"direction":"row","gap":8,"shrink":0,"basis":56,"min_height":56,"max_height":2000,"grow":1}}],"layout":{"gap":8,"shrink":0,"grow":2,"basis":120,"min_height":120,"max_height":4008},"style":{"background":"transparent"},"id":"n22"},{"kind":"container","children":[{"kind":"container","id":"prow1","style":{"background":"transparent"},"layout":{"direction":"row","gap":8,"basis":68,"min_height":68,"max_height":94,"grow":1,"shrink":0},"children":[{"kind":"container","children":[{"kind":"text","text":"X position","wrap":"none","layout":{"height":"auto","shrink":0},"style":{"text_role":"caption","foreground":"muted","background":"transparent"},"id":"n29","max_lines":1,"overflow":"ellipsis"},{"kind":"text","text":"\u2014","wrap":"none","layout":{"height":"auto","shrink":0},"style":{"text_role":"body","foreground":"foreground","background":"transparent"},"bindings":{"text":"(machine.axis_slots.X.axis.validity ?? \"\") == \"stale\" ? \"Stale\" : (machine.axis_slots.X.axis.unit ?? \"\") == \"controller_length\" && (machine.axis_slots.X.axis.value ?? null) != null ? \"Unit unknown\" : (machine.axis_slots.X.axis.validity ?? \"\") == \"known\" && (machine.axis_slots.X.axis.value ?? null) != null && (machine.axis_slots.X.axis.unit ?? \"\") != \"\" ? concat(\"\", text(machine.axis_slots.X.axis.value), \" \", machine.axis_slots.X.axis.unit) : \"No reading\""},"id":"n30","max_lines":1,"overflow":"ellipsis"}],"layout":{"gap":1,"padding":{"top":2,"right":6,"bottom":2,"left":6},"shrink":0,"grow":1,"basis":0,"min_width":0,"justify":"center"},"style":{"background":"surface","radius":12},"visible_when":"(at(machine.axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)) ?? null) != null","id":"n28"},{"kind":"container","children":[{"kind":"text","text":"Y position","wrap":"none","layout":{"height":"auto","shrink":0},"style":{"text_role":"caption","foreground":"muted","background":"transparent"},"id":"n32","max_lines":1,"overflow":"ellipsis"},{"kind":"text","text":"\u2014","wrap":"none","layout":{"height":"auto","shrink":0},"style":{"text_role":"body","foreground":"foreground","background":"transparent"},"bindings":{"text":"(machine.axis_slots.Y.axis.validity ?? \"\") == \"stale\" ? \"Stale\" : (machine.axis_slots.Y.axis.unit ?? \"\") == \"controller_length\" && (machine.axis_slots.Y.axis.value ?? null) != null ? \"Unit unknown\" : (machine.axis_slots.Y.axis.validity ?? \"\") == \"known\" && (machine.axis_slots.Y.axis.value ?? null) != null && (machine.axis_slots.Y.axis.unit ?? \"\") != \"\" ? concat(\"\", text(machine.axis_slots.Y.axis.value), \" \", machine.axis_slots.Y.axis.unit) : \"No reading\""},"id":"n33","max_lines":1,"overflow":"ellipsis"}],"layout":{"gap":1,"padding":{"top":2,"right":6,"bottom":2,"left":6},"shrink":0,"grow":1,"basis":0,"min_width":0,"justify":"center"},"style":{"background":"surface","radius":12},"visible_when":"(at(machine.axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)) ?? null) != null && (machine.interface_profile.lathe != true || machine.interface_profile.printer == true || machine.interface_profile.cnc == true || machine.interface_profile.laser == true || machine.interface_profile.plotter == true)","id":"n31"},{"kind":"container","children":[{"kind":"text","text":"Z position","wrap":"none","layout":{"height":"auto","shrink":0},"style":{"text_role":"caption","foreground":"muted","background":"transparent"},"id":"n35","max_lines":1,"overflow":"ellipsis"},{"kind":"text","text":"\u2014","wrap":"none","layout":{"height":"auto","shrink":0},"style":{"text_role":"body","foreground":"foreground","background":"transparent"},"bindings":{"text":"(machine.axis_slots.Z.axis.validity ?? \"\") == \"stale\" ? \"Stale\" : (machine.axis_slots.Z.axis.unit ?? \"\") == \"controller_length\" && (machine.axis_slots.Z.axis.value ?? null) != null ? \"Unit unknown\" : (machine.axis_slots.Z.axis.validity ?? \"\") == \"known\" && (machine.axis_slots.Z.axis.value ?? null) != null && (machine.axis_slots.Z.axis.unit ?? \"\") != \"\" ? concat(\"\", text(machine.axis_slots.Z.axis.value), \" \", machine.axis_slots.Z.axis.unit) : \"No reading\""},"id":"n36","max_lines":1,"overflow":"ellipsis"}],"layout":{"gap":1,"padding":{"top":2,"right":6,"bottom":2,"left":6},"shrink":0,"grow":1,"basis":0,"min_width":0,"justify":"center"},"style":{"background":"surface","radius":12},"visible_when":"(at(machine.axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)) ?? null) != null","id":"n34"}],"visible_when":"((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)) ?? null) != null) || ((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)) ?? null) != null && (machine.interface_profile.lathe != true || machine.interface_profile.printer == true || machine.interface_profile.cnc == true || machine.interface_profile.laser == true || machine.interface_profile.plotter == true)) || ((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)) ?? null) != null)"},{"kind":"container","id":"prow2","style":{"background":"transparent"},"layout":{"direction":"row","gap":8,"basis":68,"min_height":68,"max_height":94,"grow":1,"shrink":0},"children":[{"kind":"container","children":[{"kind":"text","text":"Spindle","wrap":"none","layout":{"height":"auto","shrink":0},"style":{"text_role":"caption","foreground":"muted","background":"transparent"},"id":"n47","max_lines":1,"overflow":"ellipsis"},{"kind":"text","text":"\u2014","wrap":"none","layout":{"height":"auto","shrink":0},"style":{"text_role":"body","foreground":"foreground","background":"transparent"},"bindings":{"text":"((machine.spindle.speed.value) ?? null) == null ? \"No reading\" : (concat(text(machine.spindle.speed.value ?? \"\u2014\"), \" rpm\"))"},"id":"n48","max_lines":1,"overflow":"ellipsis"}],"layout":{"gap":1,"padding":{"top":2,"right":6,"bottom":2,"left":6},"shrink":0,"grow":1,"basis":0,"min_width":0,"justify":"center"},"style":{"background":"surface","radius":12},"visible_when":"machine.interface_profile.spindle == true","id":"n46"}],"visible_when":"(machine.interface_profile.spindle == true)"},{"kind":"container","id":"prow3","style":{"background":"transparent"},"layout":{"direction":"row","gap":8,"basis":68,"min_height":68,"max_height":94,"grow":1,"shrink":0},"children":[{"kind":"container","children":[{"kind":"text","text":"A position","wrap":"none","layout":{"height":"auto","shrink":0},"style":{"text_role":"caption","foreground":"muted","background":"transparent"},"id":"n38","max_lines":1,"overflow":"ellipsis"},{"kind":"text","text":"\u2014","wrap":"none","layout":{"height":"auto","shrink":0},"style":{"text_role":"body","foreground":"foreground","background":"transparent"},"bindings":{"text":"(machine.axis_slots.A.axis.validity ?? \"\") == \"stale\" ? \"Stale\" : (machine.axis_slots.A.axis.unit ?? \"\") == \"controller_length\" && (machine.axis_slots.A.axis.value ?? null) != null ? \"Unit unknown\" : (machine.axis_slots.A.axis.validity ?? \"\") == \"known\" && (machine.axis_slots.A.axis.value ?? null) != null && (machine.axis_slots.A.axis.unit ?? \"\") != \"\" ? concat(\"\", text(machine.axis_slots.A.axis.value), \" \", (machine.axis_slots.A.axis.unit == \"degree\" ? \"\u00b0\" : machine.axis_slots.A.axis.unit)) : \"No reading\""},"id":"n39","max_lines":1,"overflow":"ellipsis"}],"layout":{"gap":1,"padding":{"top":2,"right":6,"bottom":2,"left":6},"shrink":0,"grow":1,"basis":0,"min_width":0,"justify":"center"},"style":{"background":"surface","radius":12},"visible_when":"(machine.axis_slots.A.id ?? \"\") != \"\"","id":"n37"},{"kind":"container","children":[{"kind":"text","text":"B position","wrap":"none","layout":{"height":"auto","shrink":0},"style":{"text_role":"caption","foreground":"muted","background":"transparent"},"id":"n41","max_lines":1,"overflow":"ellipsis"},{"kind":"text","text":"\u2014","wrap":"none","layout":{"height":"auto","shrink":0},"style":{"text_role":"body","foreground":"foreground","background":"transparent"},"bindings":{"text":"(machine.axis_slots.B.axis.validity ?? \"\") == \"stale\" ? \"Stale\" : (machine.axis_slots.B.axis.unit ?? \"\") == \"controller_length\" && (machine.axis_slots.B.axis.value ?? null) != null ? \"Unit unknown\" : (machine.axis_slots.B.axis.validity ?? \"\") == \"known\" && (machine.axis_slots.B.axis.value ?? null) != null && (machine.axis_slots.B.axis.unit ?? \"\") != \"\" ? concat(\"\", text(machine.axis_slots.B.axis.value), \" \", (machine.axis_slots.B.axis.unit == \"degree\" ? \"\u00b0\" : machine.axis_slots.B.axis.unit)) : \"No reading\""},"id":"n42","max_lines":1,"overflow":"ellipsis"}],"layout":{"gap":1,"padding":{"top":2,"right":6,"bottom":2,"left":6},"shrink":0,"grow":1,"basis":0,"min_width":0,"justify":"center"},"style":{"background":"surface","radius":12},"visible_when":"(machine.axis_slots.B.id ?? \"\") != \"\"","id":"n40"},{"kind":"container","children":[{"kind":"text","text":"C position","wrap":"none","layout":{"height":"auto","shrink":0},"style":{"text_role":"caption","foreground":"muted","background":"transparent"},"id":"n44","max_lines":1,"overflow":"ellipsis"},{"kind":"text","text":"\u2014","wrap":"none","layout":{"height":"auto","shrink":0},"style":{"text_role":"body","foreground":"foreground","background":"transparent"},"bindings":{"text":"(machine.axis_slots.C.axis.validity ?? \"\") == \"stale\" ? \"Stale\" : (machine.axis_slots.C.axis.unit ?? \"\") == \"controller_length\" && (machine.axis_slots.C.axis.value ?? null) != null ? \"Unit unknown\" : (machine.axis_slots.C.axis.validity ?? \"\") == \"known\" && (machine.axis_slots.C.axis.value ?? null) != null && (machine.axis_slots.C.axis.unit ?? \"\") != \"\" ? concat(\"\", text(machine.axis_slots.C.axis.value), \" \", (machine.axis_slots.C.axis.unit == \"degree\" ? \"\u00b0\" : machine.axis_slots.C.axis.unit)) : \"No reading\""},"id":"n45","max_lines":1,"overflow":"ellipsis"}],"layout":{"gap":1,"padding":{"top":2,"right":6,"bottom":2,"left":6},"shrink":0,"grow":1,"basis":0,"min_width":0,"justify":"center"},"style":{"background":"surface","radius":12},"visible_when":"(machine.axis_slots.C.id ?? \"\") != \"\"","id":"n43"}],"visible_when":"((machine.axis_slots.A.id ?? \"\") != \"\") || ((machine.axis_slots.B.id ?? \"\") != \"\") || ((machine.axis_slots.C.id ?? \"\") != \"\")"}],"layout":{"gap":8,"shrink":0},"style":{"background":"transparent"},"id":"n27"}],"layout":{"gap":8,"grow":1,"basis":0,"overflow":"scroll"},"id":"n21","style":{"background":"transparent"}}],"layout":{"direction":"row","gap":14,"grow":1,"basis":0,"overflow":"clip"},"id":"n5","style":{"background":"transparent"}},{"kind":"container","children":[{"kind":"button","text":"Settings","layout":{"height":32,"shrink":0,"grow":1,"basis":0},"style":{"text_role":"caption","background":"raised","foreground":"foreground","radius":8},"a11y":{"label":"Interface settings and machine health"},"events":{"activate":[{"kind":"navigate","target":"settings.yaml","mode":"push"}]},"id":"n50","asset":"shared/icons/settings.png"},{"kind":"button","text":"Stop","layout":{"height":32,"shrink":0,"grow":1,"basis":0},"style":{"text_role":"caption","background":"danger_surface","foreground":"error","radius":8},"events":{"activate":[{"kind":"navigate","target":"stop.yaml","mode":"push"}]},"id":"n51","asset":"shared/icons/player-stop.png"}],"layout":{"direction":"row","gap":6,"shrink":0,"height":32},"style":{"background":"transparent"},"id":"n49"}],"layout":{"width":{"percent":100},"height":{"percent":100},"gap":3,"padding":8},"style":{"background":"background"},"id":"n1"}}
+  -
+   when: >-
+    machine.interface_profile.laser == true && machine.interface_profile.printer
+@@ -7816,6 +6770,7 @@
+    style:
+     background: "background"
+    id: "n1"
++ - {"when":"machine.interface_profile.cnc == true && machine.interface_profile.printer != true && machine.interface_profile.laser != true && machine.interface_profile.plotter != true && machine.interface_profile.lathe != true","min_width":1200,"min_height":700,"priority":160,"root":{"kind":"container","children":[{"kind":"container","children":[{"kind":"icon","asset":"shared/icons/home.png","layout":{"width":24,"height":24,"shrink":0},"style":{"foreground":"accent","background":"transparent"},"a11y":{"label":"Universal workspace"},"id":"n3"},{"kind":"text","text":"CNC","wrap":"word","layout":{"height":"auto","shrink":1,"min_width":0},"style":{"text_role":"compact_title","foreground":"foreground","background":"transparent"},"max_lines":2,"overflow":"ellipsis","id":"n4"}],"layout":{"direction":"row","align":"center","justify":"center","gap":6,"height":"auto","shrink":0,"min_height":34,"padding":{"top":0,"right":8,"bottom":0,"left":8}},"style":{"background":"transparent"},"id":"n2"},{"kind":"container","children":[{"kind":"container","children":[{"kind":"container","children":[{"kind":"text","text":"State","wrap":"word","layout":{"height":"auto","shrink":0,"grow":0,"basis":40},"style":{"text_role":"caption","foreground":"muted","background":"transparent"},"id":"n8","text_align":"start"},{"kind":"text","text":"\u2014","wrap":"word","layout":{"height":"auto","shrink":0,"grow":1,"basis":0},"style":{"text_role":"body","foreground":"foreground","background":"transparent"},"bindings":{"text":"(((machine.machine_state ?? \"\") == \"\" || machine.machine_state == \"unknown\" || machine.machine_state == \"Unknown\") ? \"Waiting for status\" : text(machine.machine_state))"},"id":"n9","text_align":"start"}],"layout":{"gap":6,"padding":{"left":6,"right":6,"top":0,"bottom":0},"shrink":0,"direction":"row","align":"center"},"style":{"background":"surface","radius":10},"id":"n7"},{"kind":"container","children":[{"kind":"text","text":"File","wrap":"word","layout":{"height":"auto","shrink":0,"grow":0,"basis":40},"style":{"text_role":"caption","foreground":"muted","background":"transparent"},"id":"n11","text_align":"start"},{"kind":"text","text":"\u2014","wrap":"char","layout":{"shrink":0,"width":202,"height":"auto"},"style":{"text_role":"file_name","foreground":"foreground","background":"transparent"},"bindings":{"text":"(machine.job.path ?? \"\") != \"\" ? text(machine.job.path) : (machine.job.reported_name ?? \"\") != \"\" ? concat((machine.job.elapsed_s.validity ?? \"\") == \"known\" ? \"Reported \u00b7 \" : \"Last report \u00b7 \", machine.job.reported_name) : machine.job.state == \"idle\" ? \"None selected\" : \"Not reported\""},"id":"n12","text_align":"start"}],"layout":{"gap":6,"padding":{"left":6,"right":6,"top":0,"bottom":0},"shrink":0,"direction":"row","align":"center"},"style":{"background":"surface","radius":10},"id":"n10"},{"kind":"container","id":"rail_times","children":[{"kind":"container","children":[{"kind":"container","id":"rail_progress_readout","layout":{"direction":"row","wrap":true,"gap":2,"align":"center","shrink":0},"children":[{"kind":"text","id":"n14","text":"Progress","text_align":"start","wrap":"word","layout":{"height":"auto","basis":88,"grow":1},"style":{"text_role":"caption","foreground":"muted","background":"transparent"}},{"kind":"text","id":"n15","text":"\u2014","text_align":"end","wrap":"word","layout":{"height":"auto","basis":96,"grow":1},"style":{"text_role":"body","foreground":"foreground","background":"transparent"},"bindings":{"text":"(machine.job.percent.validity ?? \"\") == \"known\" && (machine.job.percent.unit ?? \"\") == \"percent\" && (machine.job.percent.value ?? null) != null && machine.job.percent.value >= 0 && machine.job.percent.value <= 100 ? concat(text(machine.job.percent.value), \"%\") : (machine.job.percent.validity ?? \"\") == \"stale\" ? \"Stale\" : \"No reading\""}}]},{"id":"n15-progress","kind":"progress","min":0,"max":100,"value":0,"bindings":{"value":"machine.job.percent.value ?? 0"},"visible_when":"(machine.job.percent.validity ?? \"\") == \"known\" && (machine.job.percent.unit ?? \"\") == \"percent\" && (machine.job.percent.value ?? null) != null && machine.job.percent.value >= 0 && machine.job.percent.value <= 100","layout":{"height":6,"shrink":0,"width":{"percent":100}},"style":{"background":"raised","foreground":"accent","radius":3},"a11y":{"label":"Job progress"}}],"layout":{"gap":2,"padding":2,"shrink":0,"direction":"column","align":"stretch","grow":1,"basis":0,"justify":"center"},"style":{"background":"surface","radius":10},"id":"n13"},{"kind":"time_remaining","id":"rail_countdown","label":"Time left","size":"small","visible_when":"(machine.job.state ?? \"\") == \"running\" && (machine.job.remaining_s.validity ?? \"\") == \"known\" && (machine.job.remaining_s.unit ?? \"\") == \"second\" && (machine.job.remaining_s.value ?? -1) >= 0 && (machine.job.elapsed_s.validity ?? \"\") == \"known\" && (machine.job.elapsed_s.unit ?? \"\") == \"second\" && (machine.job.elapsed_s.value ?? -1) >= 0","layout":{"width":148,"shrink":0,"padding":2}}],"layout":{"direction":"row","height":68,"gap":6,"align":"stretch","shrink":0,"padding":{"top":0,"bottom":0,"left":2,"right":4}}},{"id":"workspace_divider","kind":"divider","size":"small","layout":{"height":1,"shrink":0}},{"kind":"menu_link","text":"Job","icon":"shared/icons/list-details.png","variant":"normal","events":{"activate":[{"kind":"navigate","target":"job.yaml","mode":"push"}]},"id":"n16","layout":{}},{"kind":"menu_link","text":"Coordinates","icon":"shared/icons/focus-2.png","variant":"normal","events":{"activate":[{"kind":"navigate","target":"axis-info.yaml","mode":"push"}]},"id":"n17","layout":{}},{"kind":"menu_link","text":"Motion","icon":"shared/icons/arrows-move.png","variant":"normal","events":{"activate":[{"kind":"navigate","target":"motion.yaml","mode":"push"}]},"id":"n18","layout":{}},{"kind":"menu_link","text":"Settings","icon":"shared/icons/settings.png","variant":"normal","events":{"activate":[{"kind":"navigate","target":"settings.yaml","mode":"push"}]},"id":"n19","layout":{}}],"layout":{"width":260,"shrink":0,"gap":1,"overflow":"scroll"},"style":{"background":"surface","radius":8},"id":"n6"},{"kind":"divider","orientation":"vertical","size":"medium","layout":{"shrink":0},"id":"n20"},{"kind":"container","children":[{"kind":"container","id":"prow1","style":{"background":"transparent"},"layout":{"direction":"row","gap":8,"basis":108,"min_height":108,"max_height":128,"grow":0,"shrink":0},"children":[{"kind":"container","children":[{"kind":"text","text":"X position","wrap":"none","layout":{"height":"auto","shrink":0},"style":{"text_role":"large_caption","foreground":"muted","background":"transparent"},"id":"n29","max_lines":1,"overflow":"ellipsis"},{"kind":"text","text":"\u2014","wrap":"word","layout":{"height":"auto","shrink":0},"style":{"text_role":"large_section","foreground":"foreground","background":"transparent"},"bindings":{"text":"(machine.axis_slots.X.axis.validity ?? \"\") == \"stale\" ? \"Stale\" : (machine.axis_slots.X.axis.unit ?? \"\") == \"controller_length\" && (machine.axis_slots.X.axis.value ?? null) != null ? \"Unit unknown\" : (machine.axis_slots.X.axis.validity ?? \"\") == \"known\" && (machine.axis_slots.X.axis.value ?? null) != null && (machine.axis_slots.X.axis.unit ?? \"\") != \"\" ? concat(\"\", text(machine.axis_slots.X.axis.value), \" \", machine.axis_slots.X.axis.unit) : \"No reading\""},"id":"n30","max_lines":2,"overflow":"ellipsis"}],"layout":{"gap":1,"padding":{"top":8,"right":10,"bottom":8,"left":10},"shrink":0,"grow":1,"basis":0,"min_width":0,"justify":"center"},"style":{"background":"surface","radius":12},"visible_when":"(at(machine.axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)) ?? null) != null","id":"n28"},{"kind":"container","children":[{"kind":"text","text":"Y position","wrap":"none","layout":{"height":"auto","shrink":0},"style":{"text_role":"large_caption","foreground":"muted","background":"transparent"},"id":"n32","max_lines":1,"overflow":"ellipsis"},{"kind":"text","text":"\u2014","wrap":"word","layout":{"height":"auto","shrink":0},"style":{"text_role":"large_section","foreground":"foreground","background":"transparent"},"bindings":{"text":"(machine.axis_slots.Y.axis.validity ?? \"\") == \"stale\" ? \"Stale\" : (machine.axis_slots.Y.axis.unit ?? \"\") == \"controller_length\" && (machine.axis_slots.Y.axis.value ?? null) != null ? \"Unit unknown\" : (machine.axis_slots.Y.axis.validity ?? \"\") == \"known\" && (machine.axis_slots.Y.axis.value ?? null) != null && (machine.axis_slots.Y.axis.unit ?? \"\") != \"\" ? concat(\"\", text(machine.axis_slots.Y.axis.value), \" \", machine.axis_slots.Y.axis.unit) : \"No reading\""},"id":"n33","max_lines":2,"overflow":"ellipsis"}],"layout":{"gap":1,"padding":{"top":8,"right":10,"bottom":8,"left":10},"shrink":0,"grow":1,"basis":0,"min_width":0,"justify":"center"},"style":{"background":"surface","radius":12},"visible_when":"(at(machine.axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)) ?? null) != null && (machine.interface_profile.lathe != true || machine.interface_profile.printer == true || machine.interface_profile.cnc == true || machine.interface_profile.laser == true || machine.interface_profile.plotter == true)","id":"n31"},{"kind":"container","children":[{"kind":"text","text":"Z position","wrap":"none","layout":{"height":"auto","shrink":0},"style":{"text_role":"large_caption","foreground":"muted","background":"transparent"},"id":"n35","max_lines":1,"overflow":"ellipsis"},{"kind":"text","text":"\u2014","wrap":"word","layout":{"height":"auto","shrink":0},"style":{"text_role":"large_section","foreground":"foreground","background":"transparent"},"bindings":{"text":"(machine.axis_slots.Z.axis.validity ?? \"\") == \"stale\" ? \"Stale\" : (machine.axis_slots.Z.axis.unit ?? \"\") == \"controller_length\" && (machine.axis_slots.Z.axis.value ?? null) != null ? \"Unit unknown\" : (machine.axis_slots.Z.axis.validity ?? \"\") == \"known\" && (machine.axis_slots.Z.axis.value ?? null) != null && (machine.axis_slots.Z.axis.unit ?? \"\") != \"\" ? concat(\"\", text(machine.axis_slots.Z.axis.value), \" \", machine.axis_slots.Z.axis.unit) : \"No reading\""},"id":"n36","max_lines":2,"overflow":"ellipsis"}],"layout":{"gap":1,"padding":{"top":8,"right":10,"bottom":8,"left":10},"shrink":0,"grow":1,"basis":0,"min_width":0,"justify":"center"},"style":{"background":"surface","radius":12},"visible_when":"(at(machine.axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)) ?? null) != null","id":"n34"}],"visible_when":"((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)) ?? null) != null) || ((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)) ?? null) != null && (machine.interface_profile.lathe != true || machine.interface_profile.printer == true || machine.interface_profile.cnc == true || machine.interface_profile.laser == true || machine.interface_profile.plotter == true)) || ((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)) ?? null) != null)"},{"kind":"container","children":[{"kind":"container","id":"prow4","children":[{"kind":"button","text":"Prepare","layout":{"shrink":0,"grow":1,"basis":0,"min_width":0},"style":{"text_role":"section","background":"raised","foreground":"foreground","radius":8},"events":{"activate":[{"kind":"navigate","target":"milling-preflight.yaml","mode":"push"}]},"asset":"shared/icons/hammer-drill.png","id":"n23","visible_when":"machine.interface_profile.cnc == true","icon_stack":true},{"kind":"button","text":"Files","layout":{"shrink":0,"grow":1,"basis":0,"min_width":0},"style":{"text_role":"section","background":"raised","foreground":"foreground","radius":8},"a11y":{"label":"Files on the controller"},"events":{"activate":[{"kind":"navigate","target":"jobs.yaml","mode":"push"}]},"asset":"shared/icons/folder.png","id":"home-choose-file","icon_stack":true}],"style":{"background":"transparent"},"layout":{"direction":"row","gap":8,"shrink":0,"basis":56,"min_height":56,"max_height":2000,"grow":1}},{"kind":"container","id":"prow5","children":[{"kind":"button","text":"Job","layout":{"shrink":0,"grow":1,"basis":0,"min_width":0},"style":{"text_role":"section","background":"raised","foreground":"foreground","radius":8},"a11y":{"label":"Current job"},"events":{"activate":[{"kind":"navigate","target":"job.yaml","mode":"push"}]},"asset":"shared/icons/list-details.png","bindings":{"text":"(machine.job.state ?? \"\") == \"running\" && (machine.job.percent.validity ?? \"\") == \"known\" && (machine.job.percent.value ?? null) != null ? concat(\"Job \u00b7 \", text(round(machine.job.percent.value)), \"%\") : (machine.job.state ?? \"\") == \"running\" ? \"Job running\" : (machine.job.state ?? \"\") == \"paused\" ? \"Job paused\" : (machine.job.state ?? \"\") == \"suspended\" ? \"Job suspended\" : (machine.job.state ?? \"\") == \"starting\" ? \"Job starting\" : (machine.job.state ?? \"\") == \"pause_requested\" ? \"Job pausing\" : (machine.job.state ?? \"\") == \"resume_requested\" ? \"Job resuming\" : (machine.job.state ?? \"\") == \"cancelling\" ? \"Job cancelling\" : \"Job\""},"id":"home-current-job","icon_stack":true,"visible_when":"!((machine.job.state ?? \"\") == \"running\" || (machine.job.state ?? \"\") == \"paused\" || (machine.job.state ?? \"\") == \"suspended\" || (machine.job.state ?? \"\") == \"starting\" || (machine.job.state ?? \"\") == \"pause_requested\" || (machine.job.state ?? \"\") == \"resume_requested\" || (machine.job.state ?? \"\") == \"cancelling\")"},{"kind":"button","text":"Job","layout":{"shrink":0,"grow":1,"basis":0,"min_width":0},"style":{"text_role":"section","background":"accent","foreground":"on_accent","radius":8},"a11y":{"label":"Current job"},"events":{"activate":[{"kind":"navigate","target":"job.yaml","mode":"push"}]},"asset":"shared/icons/list-details.png","bindings":{"text":"(machine.job.state ?? \"\") == \"running\" && (machine.job.percent.validity ?? \"\") == \"known\" && (machine.job.percent.value ?? null) != null ? concat(\"Job \u00b7 \", text(round(machine.job.percent.value)), \"%\") : (machine.job.state ?? \"\") == \"running\" ? \"Job running\" : (machine.job.state ?? \"\") == \"paused\" ? \"Job paused\" : (machine.job.state ?? \"\") == \"suspended\" ? \"Job suspended\" : (machine.job.state ?? \"\") == \"starting\" ? \"Job starting\" : (machine.job.state ?? \"\") == \"pause_requested\" ? \"Job pausing\" : (machine.job.state ?? \"\") == \"resume_requested\" ? \"Job resuming\" : (machine.job.state ?? \"\") == \"cancelling\" ? \"Job cancelling\" : \"Job\""},"id":"home-current-job-active","icon_stack":true,"visible_when":"((machine.job.state ?? \"\") == \"running\" || (machine.job.state ?? \"\") == \"paused\" || (machine.job.state ?? \"\") == \"suspended\" || (machine.job.state ?? \"\") == \"starting\" || (machine.job.state ?? \"\") == \"pause_requested\" || (machine.job.state ?? \"\") == \"resume_requested\" || (machine.job.state ?? \"\") == \"cancelling\")"},{"kind":"button","text":"Move","layout":{"shrink":0,"grow":1,"basis":0,"min_width":0},"style":{"text_role":"section","background":"raised","foreground":"foreground","radius":8},"a11y":{"label":"Move axes"},"events":{"activate":[{"kind":"navigate","target":"motion.yaml","mode":"push"}]},"asset":"shared/icons/arrows-move.png","id":"home-move-axes","icon_stack":true}],"style":{"background":"transparent"},"layout":{"direction":"row","gap":8,"shrink":0,"basis":56,"min_height":56,"max_height":2000,"grow":1}}],"layout":{"gap":8,"shrink":0,"grow":2,"basis":120,"min_height":120,"max_height":4008},"style":{"background":"transparent"},"id":"n22"},{"kind":"container","children":[{"kind":"container","id":"prow2","style":{"background":"transparent"},"layout":{"direction":"row","gap":8,"basis":68,"min_height":68,"max_height":94,"grow":1,"shrink":0},"children":[{"kind":"container","children":[{"kind":"text","text":"Spindle","wrap":"none","layout":{"height":"auto","shrink":0},"style":{"text_role":"caption","foreground":"muted","background":"transparent"},"id":"n47","max_lines":1,"overflow":"ellipsis"},{"kind":"text","text":"\u2014","wrap":"none","layout":{"height":"auto","shrink":0},"style":{"text_role":"body","foreground":"foreground","background":"transparent"},"bindings":{"text":"((machine.spindle.speed.value) ?? null) == null ? \"No reading\" : (concat(text(machine.spindle.speed.value ?? \"\u2014\"), \" rpm\"))"},"id":"n48","max_lines":1,"overflow":"ellipsis"}],"layout":{"gap":1,"padding":{"top":2,"right":6,"bottom":2,"left":6},"shrink":0,"grow":1,"basis":0,"min_width":0,"justify":"center"},"style":{"background":"surface","radius":12},"visible_when":"machine.interface_profile.spindle == true","id":"n46"}],"visible_when":"(machine.interface_profile.spindle == true)"},{"kind":"container","id":"prow3","style":{"background":"transparent"},"layout":{"direction":"row","gap":8,"basis":68,"min_height":68,"max_height":94,"grow":1,"shrink":0},"children":[{"kind":"container","children":[{"kind":"text","text":"A position","wrap":"none","layout":{"height":"auto","shrink":0},"style":{"text_role":"caption","foreground":"muted","background":"transparent"},"id":"n38","max_lines":1,"overflow":"ellipsis"},{"kind":"text","text":"\u2014","wrap":"none","layout":{"height":"auto","shrink":0},"style":{"text_role":"body","foreground":"foreground","background":"transparent"},"bindings":{"text":"(machine.axis_slots.A.axis.validity ?? \"\") == \"stale\" ? \"Stale\" : (machine.axis_slots.A.axis.unit ?? \"\") == \"controller_length\" && (machine.axis_slots.A.axis.value ?? null) != null ? \"Unit unknown\" : (machine.axis_slots.A.axis.validity ?? \"\") == \"known\" && (machine.axis_slots.A.axis.value ?? null) != null && (machine.axis_slots.A.axis.unit ?? \"\") != \"\" ? concat(\"\", text(machine.axis_slots.A.axis.value), \" \", (machine.axis_slots.A.axis.unit == \"degree\" ? \"\u00b0\" : machine.axis_slots.A.axis.unit)) : \"No reading\""},"id":"n39","max_lines":1,"overflow":"ellipsis"}],"layout":{"gap":1,"padding":{"top":2,"right":6,"bottom":2,"left":6},"shrink":0,"grow":1,"basis":0,"min_width":0,"justify":"center"},"style":{"background":"surface","radius":12},"visible_when":"(machine.axis_slots.A.id ?? \"\") != \"\"","id":"n37"},{"kind":"container","children":[{"kind":"text","text":"B position","wrap":"none","layout":{"height":"auto","shrink":0},"style":{"text_role":"caption","foreground":"muted","background":"transparent"},"id":"n41","max_lines":1,"overflow":"ellipsis"},{"kind":"text","text":"\u2014","wrap":"none","layout":{"height":"auto","shrink":0},"style":{"text_role":"body","foreground":"foreground","background":"transparent"},"bindings":{"text":"(machine.axis_slots.B.axis.validity ?? \"\") == \"stale\" ? \"Stale\" : (machine.axis_slots.B.axis.unit ?? \"\") == \"controller_length\" && (machine.axis_slots.B.axis.value ?? null) != null ? \"Unit unknown\" : (machine.axis_slots.B.axis.validity ?? \"\") == \"known\" && (machine.axis_slots.B.axis.value ?? null) != null && (machine.axis_slots.B.axis.unit ?? \"\") != \"\" ? concat(\"\", text(machine.axis_slots.B.axis.value), \" \", (machine.axis_slots.B.axis.unit == \"degree\" ? \"\u00b0\" : machine.axis_slots.B.axis.unit)) : \"No reading\""},"id":"n42","max_lines":1,"overflow":"ellipsis"}],"layout":{"gap":1,"padding":{"top":2,"right":6,"bottom":2,"left":6},"shrink":0,"grow":1,"basis":0,"min_width":0,"justify":"center"},"style":{"background":"surface","radius":12},"visible_when":"(machine.axis_slots.B.id ?? \"\") != \"\"","id":"n40"},{"kind":"container","children":[{"kind":"text","text":"C position","wrap":"none","layout":{"height":"auto","shrink":0},"style":{"text_role":"caption","foreground":"muted","background":"transparent"},"id":"n44","max_lines":1,"overflow":"ellipsis"},{"kind":"text","text":"\u2014","wrap":"none","layout":{"height":"auto","shrink":0},"style":{"text_role":"body","foreground":"foreground","background":"transparent"},"bindings":{"text":"(machine.axis_slots.C.axis.validity ?? \"\") == \"stale\" ? \"Stale\" : (machine.axis_slots.C.axis.unit ?? \"\") == \"controller_length\" && (machine.axis_slots.C.axis.value ?? null) != null ? \"Unit unknown\" : (machine.axis_slots.C.axis.validity ?? \"\") == \"known\" && (machine.axis_slots.C.axis.value ?? null) != null && (machine.axis_slots.C.axis.unit ?? \"\") != \"\" ? concat(\"\", text(machine.axis_slots.C.axis.value), \" \", (machine.axis_slots.C.axis.unit == \"degree\" ? \"\u00b0\" : machine.axis_slots.C.axis.unit)) : \"No reading\""},"id":"n45","max_lines":1,"overflow":"ellipsis"}],"layout":{"gap":1,"padding":{"top":2,"right":6,"bottom":2,"left":6},"shrink":0,"grow":1,"basis":0,"min_width":0,"justify":"center"},"style":{"background":"surface","radius":12},"visible_when":"(machine.axis_slots.C.id ?? \"\") != \"\"","id":"n43"}],"visible_when":"((machine.axis_slots.A.id ?? \"\") != \"\") || ((machine.axis_slots.B.id ?? \"\") != \"\") || ((machine.axis_slots.C.id ?? \"\") != \"\")"}],"layout":{"gap":8,"shrink":0},"style":{"background":"transparent"},"id":"n27"}],"layout":{"gap":8,"grow":1,"basis":0,"overflow":"scroll"},"id":"n21","style":{"background":"transparent"}}],"layout":{"direction":"row","gap":14,"grow":1,"basis":0,"overflow":"clip"},"id":"n5","style":{"background":"transparent"}},{"kind":"container","children":[{"kind":"button","text":"Settings","layout":{"height":32,"shrink":0,"grow":1,"basis":0},"style":{"text_role":"caption","background":"raised","foreground":"foreground","radius":8},"a11y":{"label":"Interface settings and machine health"},"events":{"activate":[{"kind":"navigate","target":"settings.yaml","mode":"push"}]},"id":"n50","asset":"shared/icons/settings.png"},{"kind":"button","text":"Stop","layout":{"height":32,"shrink":0,"grow":1,"basis":0},"style":{"text_role":"caption","background":"danger_surface","foreground":"error","radius":8},"events":{"activate":[{"kind":"navigate","target":"stop.yaml","mode":"push"}]},"id":"n51","asset":"shared/icons/player-stop.png"}],"layout":{"direction":"row","gap":6,"shrink":0,"height":32},"style":{"background":"transparent"},"id":"n49"}],"layout":{"width":{"percent":100},"height":{"percent":100},"gap":3,"padding":8},"style":{"background":"background"},"id":"n1"},"shape":"rect"}
+ extensions:
+  smoothie:requires-controller: true
+  smoothie:button-fit: "page"

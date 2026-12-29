@@ -24,7 +24,10 @@ struct FileStamp {
     bool operator==(const FileStamp& other) const { return size == other.size && mtime == other.mtime; }
     bool operator!=(const FileStamp& other) const { return !(*this == other); }
 };
-struct DirectoryEntry { std::string name; bool is_directory = false; FileStamp stamp; };
+// Full tree walks only need names and types. Only a displayed page pays
+// for the size and modification time of each file.
+struct DirectoryEntry { std::string name; bool is_directory = false; };
+struct StampedDirectoryEntry { std::string name; bool is_directory = false; FileStamp stamp; };
 
 enum class ChangeOrigin : uint8_t { editor, llm, mtp, shell, web, import, compiler, fonts, config, sweeper, unknown };
 enum class ChangeKind : uint8_t { written, removed, renamed_from, renamed_to, directory_created, directory_removed, volume_reset };
@@ -36,10 +39,21 @@ struct ChangeEvent { ContentPath path; ChangeKind kind = ChangeKind::written; Ch
 Status check_content_relative(std::string_view relative);
 
 class ContentFiles;
-/** Expected file bytes on the write target's volume. Null bytes require an absent file. */
+/** Bytes and digests are exclusive. With neither, publication requires an absent file. */
+struct ContentDigest {
+    uint64_t generation;
+    uint64_t size;
+    std::array<uint8_t, 32> sha256;
+};
 struct ContentWriteExpectation {
     ContentPath path;
     const std::vector<uint8_t>* bytes = nullptr;
+    // Compare the entire file against bytes[offset..end), e.g. the saved
+    // revision at the end of an undo record. The caller owns the vector.
+    size_t offset = 0;
+    // Large compiled-screen inputs are hashed in chunks. Recheck under the
+    // mutation lock without pinning every source file until publication.
+    std::optional<ContentDigest> digest = std::nullopt;
 };
 // A streaming write into a private temporary file next to the target. Nothing is visible at the
 // target until commit(); destruction without commit() aborts (removes the temporary file).
@@ -53,6 +67,7 @@ class ContentWriteSession {
     uint64_t generation_ = 0;  // volume generation at begin_write; a remount invalidates the session
     ChangeOrigin origin_ = ChangeOrigin::unknown;
     bool failed_ = false;
+    Status append_guarded(const uint8_t* bytes, size_t count);
 public:
     static constexpr uint64_t kUnknownSize = UINT64_MAX;
     ContentWriteSession() = default;
@@ -79,6 +94,8 @@ public:
     virtual ~ContentStore() = default;
     virtual Status read(const ContentPath& path, size_t limit, std::vector<uint8_t>& out) const = 0;
     virtual Status read_range(const ContentPath& path, uint64_t offset, size_t count, std::vector<uint8_t>& out) const = 0;
+    virtual Status read_blocks(const ContentPath& path, const FileStamp& expected,
+                               const std::function<void(const uint8_t*, size_t)>& consume) const = 0;
     virtual Status stat(const ContentPath& path, FileStamp& out) const = 0;
     virtual Status list(const ContentPath& directory, size_t max_entries, std::vector<DirectoryEntry>& out) const = 0;
     virtual Status write_atomic(const ContentPath& path, const std::vector<uint8_t>& bytes, ChangeOrigin origin) = 0;
@@ -114,15 +131,44 @@ public:
     Status read(const ContentPath& path, size_t limit, std::vector<uint8_t>& out) const override;
     Status read_range(const ContentPath& path, uint64_t offset, size_t count, std::vector<uint8_t>& out) const override;
     Status stat(const ContentPath& path, FileStamp& out) const override;
+    Status inspect(const ContentPath& path, FileStamp& out, bool& directory) const;
+    // Recheck the file stamp and read under one volume guard. Null expected
+    // retains ordinary range semantics (short result allowed at EOF).
+    Status read_range_if(const ContentPath& path, uint64_t offset, size_t count,
+                         std::vector<uint8_t>& out, const FileStamp* expected) const;
+    // Sequential scan. The consumer runs under the volume guard, must not re-enter
+    // storage and must discard its partial result on failure.
+    Status read_blocks(const ContentPath& path, const FileStamp& expected,
+                       const std::function<void(const uint8_t*, size_t)>& consume) const override;
+    // Validate the same stamp as read_blocks, but consume only this interval.
+    // Useful for scheduler work that must yield between groups of sectors.
+    Status read_slice(const ContentPath& path, const FileStamp& expected, uint64_t offset, uint64_t count,
+                      const std::function<void(const uint8_t*, size_t)>& consume) const;
+    // Continue a same-volume copy from the session's current offset. The caller
+    // owns publication and must abort the session if a slice fails.
+    Status copy_slice(const ContentPath& source, const FileStamp& expected,
+                      ContentWriteSession& destination, size_t limit) const;
     Status is_directory(const ContentPath& path, bool& out) const;
+    // Fast positive lookup for grouped manifest entries. On false, check
+    // individual paths (FAT aliases, unknown file types or partial listing).
+    bool contains_files(const ContentPath& directory, const std::vector<std::string_view>& sorted_names) const;
     // Sorted by name; "." and ".." omitted. content_too_large when more than max_entries exist.
     Status list(const ContentPath& directory, size_t max_entries, std::vector<DirectoryEntry>& out) const override;
+    // Visit sorted entries starting at index start. A false return stops before
+    // accepting the entry. The visitor runs under the read guard, without re-entry.
+    using PageVisitor = std::function<bool(const StampedDirectoryEntry&)>;
+    Status visit_page(const ContentPath& directory, size_t max_entries, size_t start,
+                      size_t& total, const PageVisitor& accept) const;
+
 
     Status write_atomic(const ContentPath& path, const std::vector<uint8_t>& bytes, ChangeOrigin origin) override;
     Status write_atomic(const ContentPath& path, const uint8_t* bytes, size_t size, ChangeOrigin origin);
     /** Compare every snapshot under the writer lock, before pack invalidation or publication. */
     Status write_atomic_if(const ContentPath& path, const std::vector<uint8_t>& bytes, ChangeOrigin origin,
                            const std::vector<ContentWriteExpectation>& expected) override;
+    Status write_atomic_if(const ContentPath& path, const uint8_t* bytes, size_t size, ChangeOrigin origin,
+                           const std::vector<ContentWriteExpectation>& expected,
+                           std::optional<uint64_t> generation = std::nullopt);
     Status begin_write(const ContentPath& path, uint64_t expected_bytes, ChangeOrigin origin, ContentWriteSession& out);
     // Removes one file or one empty directory.
     Status remove(const ContentPath& path, ChangeOrigin origin) override;
@@ -164,6 +210,9 @@ private:
     uint32_t test_serial_ = 0x5C000001u;
     std::function<void()> on_destroy_;
 
+    using BlockConsumer = std::function<Status(const uint8_t*, size_t)>;
+    Status scan_blocks(const ContentPath& path, const FileStamp& expected, uint64_t start,
+                       uint64_t end, bool write, const BlockConsumer& consume) const;
     Status with_root(ContentRoot root, bool write, const std::function<Status(const std::string&)>& work) const;
     void emit(std::vector<ChangeEvent>&& events);
     // Deletes the compiled packs (files or directories) of a src/ path in every target directory;

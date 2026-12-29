@@ -32,10 +32,10 @@ inline Box grown(const Box &a, int32_t by) {
 // `ink` box (the text runs of the frame being left and of the frame being shown) that touches the padded region, so a
 // run is repainted across its full measured width wherever its glyphs overhang their node. A region covering the
 // whole surface collapses to one whole-surface area. `ink` is clamped to the surface here.
-inline std::vector<Box> bands(const std::vector<Rect> &regions, double width, double height, const std::vector<Box> &ink,
-                              bool full_width) {
-    std::vector<Box> out;
-    for (const auto &r : regions) {
+class Band {
+public:
+    Band() = default;
+    Band(const Rect& r, double width, double height, bool full_width) {
         const double y1 = std::max(0.0, std::floor(r.y) - 2), y2 = std::min(height, std::ceil(r.y + r.height) + 2);
         double x1 = 0, x2 = width;
         if (!full_width) {
@@ -43,14 +43,32 @@ inline std::vector<Box> bands(const std::vector<Rect> &regions, double width, do
             x2 = std::min(width, std::ceil(r.x + r.width) + 2);
         }
         if (!(r.width >= 0) || !(r.height >= 0) || x2 <= x1 || y2 <= y1)
-            continue;
-        Box band{int32_t(x1), int32_t(y1), int32_t(x2) - 1, int32_t(y2) - 1};
-        if (!full_width) {
-            const Box padded = band;
-            for (const auto &box : ink)
-                if (overlaps(padded, box))
-                    band = merged(band, intersection(box, {0, band.y1, int32_t(width) - 1, band.y2}));
-        }
+            return;
+        padded_ = {int32_t(x1), int32_t(y1), int32_t(x2) - 1, int32_t(y2) - 1};
+        area_ = padded_;
+        right_ = int32_t(width) - 1;
+    }
+    // Always compare with the original padding. Widening for old ink must
+    // not make unrelated new text on the same row count as damage.
+    void include(const Box& box) {
+        if (overlaps(padded_, box))
+            area_ = merged(area_, intersection(box, {0, padded_.y1, right_, padded_.y2}));
+    }
+    Box area() const { return area_; }
+private:
+    Box padded_, area_;
+    int32_t right_ = -1;
+};
+
+inline std::vector<Box> bands(const std::vector<Rect> &regions, double width, double height, const std::vector<Box> &ink,
+                              bool full_width) {
+    std::vector<Box> out;
+    for (const auto &r : regions) {
+        Band region(r, width, height, full_width);
+        if (region.area().empty()) continue;
+        if (!full_width)
+            for (const auto &box : ink) region.include(box);
+        const auto band = region.area();
         if (band.x1 <= 0 && band.y1 <= 0 && band.x2 >= int32_t(width) - 1 && band.y2 >= int32_t(height) - 1)
             return {{0, 0, int32_t(width) - 1, int32_t(height) - 1}};
         out.push_back(band);

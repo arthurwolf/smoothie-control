@@ -49,6 +49,27 @@ def esp32_board_ids(profiles_text):
     return {board for board, _w, _h, _r in list_targets.boards(profiles_text)} - UNTARGETED_BOARDS
 
 
+def board_recipe_errors(data):
+    """Require the manifest, physical selector and device to name the same board."""
+    esp = data.get('esp32')
+    if not isinstance(esp, dict) or not isinstance(esp.get('board_id'), str):
+        return []  # schema diagnoses malformed sections
+    board = esp['board_id']
+    errors = []
+    if data.get('id') != 'esp32-s3-' + board or data.get('device') != 'board-' + board:
+        errors.append('target id and device must match board ' + board)
+    if board == 'waveshare-touch-185b':
+        expected = {'route': 'unknown'}
+    else:
+        mode = 'emulate' if board == 'qemu-virtual-360' else 'target --confirmed-board-profile ' + board
+        expected = {'route': 'remote_validate',
+                    'command': 'python3 firmware/tools/remote_validate.py ' + mode +
+                               ' --task-dir "${SC_TASK_DIR:?set SC_TASK_DIR}"'}
+    if data.get('build') != expected:
+        errors.append('incorrect build recipe for ' + board + ', expected ' + str(expected))
+    return errors
+
+
 def load():
     """(manifests, errors); manifests are (path, dict) in file-name order."""
     validator = Draft202012Validator(json.loads(SCHEMA.read_text()))
@@ -72,6 +93,7 @@ def load():
         seen[data.get('id')] = path.name
         if (data.get('platform') == 'esp32-idf') != ('esp32' in data):
             errors.append('%s: the esp32 section is required for, and only for, platform esp32-idf' % path.name)
+        errors.extend(path.name + ": " + error for error in board_recipe_errors(data))
         manifests.append((path, data))
     boards = {m['esp32']['board_id'] for _p, m in manifests if isinstance(m.get('esp32'), dict) and 'board_id' in m['esp32']}
     expected = esp32_board_ids(PROFILES.read_text())

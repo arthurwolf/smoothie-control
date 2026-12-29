@@ -12,7 +12,7 @@ namespace smoothie_control::platform::sd_fonts {
 // does not serialize LVGL calls.
 Status load(const char *root, uint64_t mount_generation = 0);
 // SD-loaded face closest to the requested size, or the compiled-in fallback when not loaded.
-const lv_font_t *face(double size);
+const lv_font_t *face(double size, bool mono = false);
 const lv_font_t *fallback();
 bool loaded();
 // A generation tracks observed mount transitions, not undetected card swaps.

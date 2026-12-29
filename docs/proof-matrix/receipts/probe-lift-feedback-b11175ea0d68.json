@@ -1,0 +1,33 @@
+{
+  "schema": "proof-receipt/v1",
+  "id": "probe-lift-feedback-b11175ea0d68",
+  "case": "control.probe.lift-feedback",
+  "fixture": "machine-channel-lost-after-lift-v1",
+  "criterion": "Lose independent feedback after a successful Z contact and final lift. Keep the stop reason visible, with Apply disabled and no write.",
+  "scope": "source",
+  "run": "ni-build b11175ea0d684070af5d9f1b741f1a7b on ubuntu-vm",
+  "revision": "Input inventory SHA256 1c1ba54ec0d4c18f34fb8614bfd5d0743ad0c5797333b3336bbfd2a52400acd9",
+  "recorded_at": "2026-12-25T18:27:21.156297+00:00",
+  "outcome": "passed",
+  "summary": "Native machine service stopped with no matching feedback after the lift. The stopped snapshot retained the message without Apply or G10.",
+  "assertions": [
+    {
+      "check": "Lose independent feedback after a successful Z contact and final lift. Keep the stop reason visible, with Apply disabled and no write.",
+      "observed": "Native machine service stopped with no matching feedback after the lift. The stopped snapshot retained the message without Apply or G10.",
+      "result": "met"
+    }
+  ],
+  "inputs": {
+    "native/machine/src/internal/service.hpp": "b586c4313fbfed86611d71aab8a60bd43059860b91e6ce7acbbace48e04c2797",
+    "native/machine/src/machine_service.cpp": "8cf9b96f9285488bcb7d7e3db53de3c4d7278159ee0cab1678741b2db553a1a6",
+    "native/machine/src/probe_channel.cpp": "5f3d82484c5a0417fe99cf334393af2807a88fe67ca28727d4a92bb07412aa2e",
+    "native/machine/tests/probe_channel.hpp": "9defa447140765652a7e3cbf4869e7e2bc4481e83dad7049343121732f79ac84"
+  },
+  "evidence": [
+    {
+      "label": "Measured case results",
+      "path": "docs/proof-matrix/observations/probe-lift-feedback-b11175ea0d68.json",
+      "sha256": "ae180712b05c6f701cc35fce257b592701f0b436dc917e842f346c71f74cbc6a"
+    }
+  ]
+}

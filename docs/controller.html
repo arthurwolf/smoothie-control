@@ -1,0 +1,398 @@
+<!doctype html><html lang=en><head>
+<link rel="icon" type="image/png" data-project-favicon href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAZUlEQVR42mNgIBKIW837TwpmoDYYNA7Qz/6PF48cB6CDkeeA0TQwfBxAagFDrAOILrAGjQMIGUxtPHgdgF6w4ML/L8mjYILqcRVYow4YdA4Yublg5JaEo7XhqANGW8WjaWDE944BP9LlXL3kEO4AAAAASUVORK5CYII="><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>SmoothieV2 • Controller subscriptions</title>
+<style>
+body{max-width:900px;margin:auto;padding:5vw;background:#f8f6ef;color:#192f34;font:18px/1.53 system-ui;overflow-wrap:anywhere}
+h1{font: bold clamp(36px,6vw,68px)/1.03 Georgia;margin:.4em 0}h2{border-top:2px solid #153f45;padding-top:.7em;margin-top:1.6em;line-height:1.2}
+summary,a,b,small{color:#006962}summary{cursor:pointer;font-weight:bold}blockquote{margin:12px 0;font-size:14px;max-height:5em;overflow:auto;white-space:pre-wrap;border-left:3px solid #bc6542;padding-left:1em}small{display:block;font:12px monospace}pre{padding:1em;color:#d9f7ee;background:#142e36;font:15px/1.55 monospace;white-space:pre-wrap;border-radius:6px}
+aside{background:#e2eee7;padding:1em;border-left:4px solid teal}td,th{text-align:left;padding:.6em;border-bottom:1px solid #bdcbc6;vertical-align:top}table{border-collapse:collapse;width:100%}strong{color:#a0401e}@media(max-width:550px){body{font-size:16px}td,th{padding:.35em}pre{font-size:13px}}@media print{blockquote{max-height:none}pre{color:black;background:white}}
+</style><style id="review-ref-style-v1">.review-ref{display:inline-block;vertical-align:baseline;white-space:nowrap;font:700 11px/1.45 system-ui,sans-serif;letter-spacing:.035em;color:#263b45;background:#e6eef1;border:1px solid #829ba6;border-radius:4px;padding:1px 4px;margin:0 6px 0 0;text-decoration:none;position:relative;max-width:100%}.review-ref:target{outline:2px solid #dfaa30;outline-offset:2px;background:#fff2b6}.review-ref-row{display:block;margin:0 0 4px}.review-ref-legend{font:12px/1.4 system-ui,sans-serif;color:inherit;margin:6px 0;opacity:.85}.review-ref:focus-visible{outline:2px solid #dfaa30} @media print{.review-ref{color:#000;background:#fff;border-color:#555}}</style></head><body><small>SMOOTHIEV2　 /　 FIRMWARE DESIGN</small><h1>SmoothieV2 Controller subscriptions</h1><p class="review-ref-legend">Review references: say the code beside the item (for example A13). Codes are searchable in this page.</p>
+<details><summary><span class="review-ref" id="ref-C1" data-review-ref="C1" data-review-key="3b2e4874056b4c5190c2aeab" title="Review reference C1">C1</span>23 December 2026 · Original proposal (superseded) · Subscribe on the existing console connection</summary>
+<blockquote tabindex="0">I want you to think about a &quot;controller&quot; module for smoothie v2. the way it&#x27;d work is, it would be an individual module, and it &quot;registers&quot; to listen to different communication channels (websocket, serial, wihch is something modules should be able to do in general I think), and when it receives on a given communication channel a specific command or m-code, it starts &quot;telling&quot; that communication channel about events happening on the board, and &quot;values&quot; that change. and it gets that info from the different modules in somothie by registering with them/monitoring their values. and it sends that data as json (or maybe a more compact binary format?). that way for example, as the machine moves several times per second it sends the current position. or while probing with G30 it sends messages while moving **and** a message when &quot;hitting&quot; the probe. same thing for things like pid auto-tuning, bed levelling, temperature control monitoring, etc. the clients can &quot;control&quot; what they want to listen to/what they care about, or they can just ask for &quot;everything&quot;. and there are 3 different types of things that get communicated: 1. events, 2. values, and 3. something else, I forgot, you figure it out. now I want you to think about how this would be implemented in v2: in a html file under docs/ I want you to show Me a skeleton of the code of this module, and the code changes in some of the other modulse and parts of the smotohie v2 codebase to make all this work. and the &quot;protocol&quot; (mak e proposals). the main goal/idea here, is to allow (optionally) things like smoothie-control to &quot;register&quot; for events and values to be able to better display them in the UI and recat to them, and do stuff like showing nice animations of probing routines, stuff like that.</blockquote><small>/home/arthur/.codex/sessions/2026/12/23/rollout-2026-12-23T00-40-10-01a2a020-6973-7dc0-a8a1-99afd261ea2f.jsonl</small><p><b>Give each routine an operation ID.</b> A position tells Smoothie Control where to draw the tool. A contact event tells it when to mark the surface. The operation tells it why the tool is moving back up, and whether the probe succeeded.</p>
+<aside>Make Controller an optional module. Start silent. Send readable JSON lines only to the client that subscribes. Keep the existing motion and heater code in charge of the machine.</aside>
+<p><a href="#protocol">Wire protocol</a>　 <a href="#code">C++ changes</a>　 <a href="#test">Failure tests</a></p>
+<h2><span class="review-ref" id="ref-H1" data-review-ref="H1" data-review-key="d3bc864471ed45c2582255af" title="Review reference H1">H1</span>One move, three kinds of information</h2>
+<p>Illustrative vertical probe with automatic return, starting at machine Z = 5 mm. Times are relative to the start. The panel subscribes before anyone issues G30.</p>
+<table><tr><th>Time</th><th>Board report</th><th>Panel response</th></tr>
+<tr><td><span class="review-ref" id="ref-T1" data-review-ref="T1" data-review-key="a7f4ee4b7488e42fc59c6830" title="Review reference T1">T1</span>0 ms</td><td>Operation 42 begins seeking</td><td>Show the probe tip and direction.</td></tr>
+<tr><td><span class="review-ref" id="ref-T2" data-review-ref="T2" data-review-key="1c8467e7476f2a18cd8d772d" title="Review reference T2">T2</span>100 ms</td><td>Value · Z = 3 mm</td><td>Interpolate between confirmed samples.</td></tr>
+<tr><td><span class="review-ref" id="ref-T3" data-review-ref="T3" data-review-key="0cd54afef544fecb00b53ed5" title="Review reference T3">T3</span>200 ms</td><td>Value · Z = 1 mm</td><td>Keep moving down.</td></tr>
+<tr><td><span class="review-ref" id="ref-T4" data-review-ref="T4" data-review-key="24502d90abc7500effee42a4" title="Review reference T4">T4</span>243 ms</td><td><strong>Event · probe hit</strong></td><td>Stop interpolation. Flash the contact indicator.</td></tr>
+<tr><td><span class="review-ref" id="ref-T5" data-review-ref="T5" data-review-key="770c3aac6158a09d38900498" title="Review reference T5">T5</span>248 ms</td><td>Operation 42 returns from Z = 0.14 mm</td><td>Mark the stopped position and animate the lift.</td></tr>
+<tr><td><span class="review-ref" id="ref-T6" data-review-ref="T6" data-review-key="fdcb2579407e36dccf9e5972" title="Review reference T6">T6</span>348 ms</td><td>Value · Z = 2.14 mm</td><td>Move the tip. Leave the marker in place.</td></tr>
+<tr><td><span class="review-ref" id="ref-T7" data-review-ref="T7" data-review-key="b00a8d369e74bff099a515cb" title="Review reference T7">T7</span>500 ms</td><td>Operation 42 succeeds at Z = 5 mm</td><td>Show the completed measurement.</td></tr></table>
+<p>The hit means firmware accepted a debounced signal. The stopped position is a subsequent estimate from motor steps. Neither establishes the exact physical point of first contact. The distance printed by G30 is actuator travel, so drawing it as absolute machine Z would put the marker in the wrong place.</p>
+<p>For G30 with Z or L, omit the automatic return. Capture the stopped coordinates before a Z reset. On a miss, the ordinary return can still happen. Keep the failed measurement visible and never draw a contact marker from a reversal alone.</p>
+<h2 id="protocol"><span class="review-ref" id="ref-H2" data-review-ref="H2" data-review-key="e5d883a724a9aa234e66182f" title="Review reference H2">H2</span>A subscription belongs to one connection</h2>
+<p>Proposed console commands, one per line. Start with discovery. The second command replaces the current selection. The remaining lines show alternatives for watching everything, rebuilding the view and stopping reports.</p>
+<pre>controller list
+controller sub 1 10 motion.xyz,probe.hit,probe.run
+controller sub 1 5 *
+controller sync
+controller off</pre>
+<p>After <code>sub</code> come the protocol version, maximum samples per second per value, then comma-separated topic names. Accept 1 to 20 Hz and advertise lower device limits. A wildcard selects every available public topic, including every heater instance. List returns one descriptor per topic with kind, units, fields and rate cap. Keep names stable across boots. Use the existing lowercase command dispatcher so we need no new M-code allocation.</p>
+<h3><span class="review-ref" id="ref-H3" data-review-ref="H3" data-review-key="faa4c3281d306d1bea625759" title="Review reference H3">H3</span>What comes back</h3>
+<p>Example for the selective subscription. Reserve the line prefix <code>@sc </code> for reports. The normal command acknowledgement still belongs to the console. Only a successful subscription reply enables streaming.</p>
+<pre>@sc {"v":1,"sub":7,"hz":10,"topics":["motion.xyz","probe.hit","probe.run"]}
+ok
+@sc {"s":7,"n":1,"ms":0,"sync":"begin"}
+@sc {"s":7,"n":2,"ms":0,"value":"motion.xyz","mm":[12,8,5]}
+@sc {"s":7,"n":3,"ms":0,"op":"probe.run","phase":"idle"}
+@sc {"s":7,"n":4,"ms":0,"sync":"end"}
+@sc {"s":7,"n":5,"ms":20,"op":"probe.run","id":42,"phase":"seek"}
+@sc {"s":7,"n":6,"ms":120,"value":"motion.xyz","mm":[12,8,3]}
+@sc {"s":7,"n":7,"ms":220,"value":"motion.xyz","mm":[12,8,1]}
+@sc {"s":7,"n":8,"ms":263,"event":"probe.hit","id":42}
+@sc {"s":7,"n":9,"ms":268,"op":"probe.run","id":42,"phase":"return","stop_mm":[12,8,0.14]}
+@sc {"s":7,"n":10,"ms":368,"value":"motion.xyz","mm":[12,8,2.14]}
+@sc {"s":7,"n":11,"ms":520,"value":"motion.xyz","mm":[12,8,5]}
+@sc {"s":7,"n":12,"ms":520,"op":"probe.run","id":42,"phase":"done","result":"ok","travel_mm":4.86}</pre>
+<p><code>s</code> identifies the accepted subscription, <code>n</code> counts frames after filtering and <code>ms</code> records monotonic board time at capture. Scope all three to the connection, restart the subscription before counter exhaustion and discard old frames after replacement. Here the move starts 20 ms after the snapshot. Position uses machine X, Y, Z in millimetres. Send changed values at the agreed rate and a final settled sample even if the move ends between ticks.</p>
+<p><b>Values</b> replace older samples. <b>Events</b> occur once and bypass sampling. <b>Operations</b> retain their latest phase and result, including a parent ID for nested probes. Keep the last terminal record per routine until its next start. Use done with result ok, miss, aborted or fault. Preserve the contact flag and stopped coordinates in subsequent snapshots. A late subscriber can restore the marker without replaying the flash.</p>
+<p>Snapshot the selected value and operation cache at one sequence boundary. Queue later changes behind the snapshot. Send null with a reason for unavailable measurements. Reject an unknown topic, unsupported version or excessive rate atomically, for example <code>@sc {"error":"unknown_topic","name":"probe.tip"}</code>. A handled command can still produce ok. Keep the old selection on error.</p>
+<h3><span class="review-ref" id="ref-H4" data-review-ref="H4" data-review-key="66349a2a46a8518297d6271b" title="Review reference H4">H4</span>Serial and WebSocket framing</h3>
+<p>Use UTF-8 with a line feed on both transports. Reassemble lines across reads. Limit output to 256 bytes per line, split discovery and grid snapshots into records, and respect the existing input line limit. Reserve complete lines in the transport writer so a report can never split a command reply. Defer reports during file transfers. Keep ordinary replies and alarms ahead of telemetry. On a shared serial port require one cooperating console client. Expire subscriptions after 30 seconds without <code>controller renew</code>, renewed every 10 seconds, since a bare UART may never signal disconnect.</p>
+<p><strong>One timing constraint.</strong> Ordinary command dispatch can wait behind a running probe. Handle renew, sync and off through a bounded control mailbox at completed-line intake for subscribed consoles, after upload checks. Give these requests a prefixed control reply only, so they cannot acknowledge a pending G-code. Initial list and sub use normal dispatch and can wait. Subscribe before starting a job.</p>
+<p>At 115200 baud with ten bits per byte, 100 bytes at 10 Hz consume about 9% of the theoretical 11520 bytes/s. Ten such topics consume 87%. Start with a per-port byte budget, for example 2500 bytes/s, and report actual limits. If measurements justify binary, negotiate CBOR with integer field keys on a dedicated binary WebSocket stream. Keep serial textual until it has explicit framing and escaping. Raw binary could trigger console control bytes.</p>
+<h2 id="code"><span class="review-ref" id="ref-H5" data-review-ref="H5" data-review-key="f1eee890c34d6171d9aeafdc" title="Review reference H5">H5</span>Where the firmware changes</h2>
+<p>These are C++ sketches against the local SmoothieV2 checkout in <code>serial-module/SmoothieV2</code>, revision <code>be9edb83</code>. Paths start at Firmware. Channel, Topics, Sessions and the observation helpers below are proposed interfaces. The code omits includes, storage implementations and error plumbing.</p>
+<h3><span class="review-ref" id="ref-H6" data-review-ref="H6" data-review-key="04ae218caeeba56a83c5a3ad" title="Review reference H6">H6</span>1 · Let any module address the originating console</h3>
+<p><code>src/Consoles.cpp:275,443,489,534</code> and <code>Hal/network/src/web_socket.cpp:328</code> already converge on process_command_buffer. Reuse that parser. Register a named handler for complete commands, and expose connection lifetime separately. Never let a module compete for incoming bytes.</p>
+<pre>struct Channel { uint16_t slot, generation; };
+
+// Console registry, shared by modules
+Channel attach(OutputStream&amp;, TransportWriter&amp;);
+bool lookup(OutputStream&amp;, Channel&amp;);
+bool try_line(Channel, ByteSpan); // copy or reject
+void on_close(CloseHandler);
+void detach(Channel);
+
+// WebSocket open, receive and teardown
+state.channel = attach(*state.os, state.writer);
+process_command_buffer(rc, state.buffer, state.os,
+    state.line, state.cnt, state.discard);
+// Before set_closed or deletion
+detach(state.channel);</pre>
+<p>Do the same at serial startup and disconnect. Invalidate the generation and discard queued output before releasing the writer. Check generation again on dequeue. Retire a slot before generation wrap. WebSocket teardown can delete its OutputStream at line 373. A saved pointer would eventually target freed storage. Ignore file playback and internal dispatch without a live channel. For provenance, carry the originating token with queued commands and clear it for nested dispatch.</p>
+<h3><span class="review-ref" id="ref-H7" data-review-ref="H7" data-review-key="d2f372cb5918c3ab3d16160e" title="Review reference H7">H7</span>2 · Add src/modules/utils/controller/Controller.cpp</h3>
+<pre>class Controller final : public Module {
+    Sessions sessions;
+public:
+    Controller() : Module("controller") {}
+    static bool create(ConfigReader&amp; cr) {
+        ConfigReader::section_map_t cfg;
+        if (!cr.get_section("controller", cfg) ||
+            !cr.get_bool(cfg, "enable", false)) return true;
+        auto* c = new Controller;
+        return c-&gt;start();
+    }
+    bool start() {
+        if (!sessions.start_worker()) return false;
+        Channels::on_close([this](Channel ch) {
+            sessions.invalidate(ch);
+        });
+        THEDISPATCHER-&gt;add_handler("controller",
+            [this](std::string&amp; args, OutputStream&amp; os) {
+                Channel ch;
+                if (!Channels::lookup(os, ch) ||
+                    !origin_matches(ch)) return false;
+                return sessions.command(ch, args, os);
+            });
+        return true;
+    }
+};
+REGISTER_MODULE(Controller, Controller::create)</pre>
+<p>Use the registration pattern in <code>src/modules/utils/dro/dro.cpp:25</code> and the command signature in <code>src/modules/tools/lathe/Lathe.cpp:142–150</code>. Include the new source in the module build. Enable with <code>enable = true</code> under <code>[controller]</code>. Reserve worker resources before installing callbacks and destroy the instance on failed startup. Freeze the topic catalogue after module configuration, independent of registration order.</p>
+<pre>// Sessions::command, normal command context
+auto request = parse_bounded(args);
+auto selection = topics.validate(request, ch);
+if (!selection.valid()) return reply_error(os, selection);
+auto next = reserve_session(ch, selection);
+if (!next) return reply_busy(os);
+reply_subscription(os, next);
+activate_after_console_ok(ch, next);
+
+// Separate low-priority worker, bounded work per wake
+while (running) {
+    wait_for_record_or_deadline();
+    apply_controls_and_expire();
+    drain_ordered_records_into_cache();
+    for (auto&amp; client : live_sessions) {
+        client.advance_snapshot();
+        client.queue_due_changes(cache);
+        client.flush_with_budget(Channels::try_line);
+    }
+}</pre>
+<p>The command loop calls module hooks after dispatch (<code>src/Consoles.cpp:609–655</code>). A worker that depends on those hooks alone would freeze while ZProbe waits for idle. Use fixed storage, for example four clients, sixteen ordered records each and one replaceable sample per selected value. At 48 bytes per ordered record the four queues alone cost 3072 bytes. Measure stacks, caches and writer buffers separately.</p>
+<h3><span class="review-ref" id="ref-H8" data-review-ref="H8" data-review-key="f1dab4755aecb965f411c2b4" title="Review reference H8">H8</span>3 · Publish values from their owners</h3>
+<pre>// During module configuration
+Topics::value("motion.xyz", MachineXYZ, 20);
+Topics::value(heater_topic(tool_id), HeaterReading, 2);
+
+// Robot, at a safe periodic sampling point
+if (Topics::due("motion.xyz")) {
+    float xyz[3];
+    get_current_machine_position(xyz);
+    Topics::latest("motion.xyz", copy_xyz(xyz));
+}
+
+// TemperatureControl, after updating the control output
+Topics::latest(heater_topic(tool_id),
+    HeaterReading{get_temperature(), target_temperature, o});</pre>
+<p><code>src/robot/Robot.cpp:662</code> converts actuator positions using forward kinematics. Factor out a coherent actuator snapshot, captured in the motion owner, and do the conversion outside interrupt context with stable kinematics. Schedule sampling independently of command completion. Avoid invoking arbitrary module methods from the network worker. Sample once at the highest requested rate, then downsample per client.</p>
+<p><code>TemperatureControl.cpp:482</code> already exposes current temperature, target, output and tool identity through <code>request("get_current_temperature", ...)</code>. Reuse that mapping for the first snapshot in owner context. Publish degrees Celsius, an explicit heater-enabled flag and raw drive output. Convert invalid sensor readings to null and publish a fault event when the fault begins.</p>
+<h3><span class="review-ref" id="ref-H9" data-review-ref="H9" data-review-key="bb7c7664a2950d90ffef4012" title="Review reference H9">H9</span>4 · Capture contact before the return move</h3>
+<pre>// ZProbe.cpp, G30 branch around line 305
+auto run = Topics::begin("probe.run", "seek");
+active_probe.arm(run.id()); // before motion
+
+// Debounced stop branch, lines 181–183
+for (auto&amp; a : Robot::getInstance()-&gt;actuators)
+    a-&gt;stop_moving();
+probe_detected = true;
+active_probe.latch_once(board_tick()); // fixed slot
+
+// run_probe, after wait_for_idle and travel calculation
+active_probe.drain_hit_before_transition();
+run.measure(probe_detected, mm, stopped_xyz());
+
+// run_probe_return, before move_z at line 259
+run.phase("return");
+// Finish in the outer handler after motion and any Z reset
+run.finish(probe_result ? Ok : Miss);</pre>
+<p>Pass a run handle through both helpers. Arm only for the matching move and disarm on every exit. The latch stores the ID and tick in preallocated storage and wakes the worker using the appropriate interrupt-safe primitive. Let the worker consume it once, ordering the hit ahead of return even if both arrive together. Do no allocation, formatting or transport writes in the stop callback. A scope guard ends early exits as aborted or fault, overriding a miss on halt.</p>
+<h3><span class="review-ref" id="ref-H10" data-review-ref="H10" data-review-key="998132119e74f719e9543c87" title="Review reference H10">H10</span>5 · Report the result of each grid point and tuning cycle</h3>
+<pre>// CartGridStrategy.cpp:630–645, after storing measured_z
+grid_run.point(xCount, yCount, xProbe, yProbe, measured_z);
+grid_run.progress(++completed, planned_points);
+// Only after setAdjustFunction(true)
+grid_run.finish(Ok);
+
+// PID_Autotuner.cpp:174, on peakCount increment
+tune.progress(peakCount, requested_cycles);
+tune.event("pid.cycle", peakCount, absMin, absMax);
+// On successful calculation
+tune.finish_with_gains(kp, ki, kd);</pre>
+<p>Create a parent operation around the grid loop. Give each probe a child ID. Emit <code>level.point</code> with the stored correction in millimetres, so the panel can colour the correct cell even on alternating rows. Snapshot completed cells by index. On failure mark the failed cell and leave unvisited cells blank. Apply the same hook at the corresponding DeltaGridStrategy measurement sites.</p>
+<p>For proportional, integral and derivative tuning, associate <code>pid.run</code> with the heater ID. Plot temperature values alongside cycle events. The existing diagnostic at line 184 starts only after several peaks. Publish at the counter itself and allow early convergence. Distinguish calculated gains from gains actually applied or saved.</p>
+<h2 id="test"><span class="review-ref" id="ref-H11" data-review-ref="H11" data-review-key="1b2313ceaf66c41d36322ccd" title="Review reference H11">H11</span>What would prove the design works?</h2>
+<p>On a sequence gap or explicit overflow, freeze the animation, mark the data stale and send sync. Reserve a loss flag outside the queue. If an event cannot fit, report loss before further data. A snapshot repairs current state but cannot reconstruct every missed edge. Disconnect a persistently stalled subscriber. Keep existing polling available for older firmware.</p>
+<ol><li><span class="review-ref" id="ref-L1" data-review-ref="L1" data-review-key="e3601623fff392cbc99f19bb" title="Review reference L1">L1</span>Compare disabled and enabled runs without subscribers. Check identical console output, memory use separately, and worst-case step timing under load.</li>
+<li><span class="review-ref" id="ref-L2" data-review-ref="L2" data-review-key="b7cc9bdf51260954055e8e36" title="Review reference L2">L2</span>Subscribe a serial panel to position and a WebSocket panel to everything. Run a simulated probe. Require multiple samples before command completion, exactly one hit after debounce, then return and completion. Repeat with a miss, halt and no-return variant.</li>
+<li><span class="review-ref" id="ref-L3" data-review-ref="L3" data-review-key="1ce8b4d107cfa08348897324" title="Review reference L3">L3</span>Block the network writer during a grid scan. Confirm serial updates continue, alarms get through and a reused connection receives nothing until it subscribes. Force queue overflow and verify snapshot recovery.</li>
+<li><span class="review-ref" id="ref-L4" data-review-ref="L4" data-review-key="02a5914bd86e4904724a05f5" title="Review reference L4">L4</span>Join during a tuning cycle and during grid traversal. Check restored heater identity, completed cells and active phase. Verify that reconnecting never replays contact or sends a machine command.</li></ol>
+<p>These are proposed acceptance tests. No firmware was built or exercised for this design.</p>
+</details><details open><summary><span class="review-ref" id="ref-C2" data-review-ref="C2" data-review-key="218a6537e5ba0a23f695151d" title="Review reference C2">C2</span>23 December 2026 · Current proposal · Values, events and states</summary><blockquote tabindex="0">oh yeah it was &quot;values&quot; (temperatuer, position), &quot;events&quot; (touch probe touch, temperature reached), and &quot;states&quot; (like &quot;alarm mode&quot;, &quot;moving&quot;, etc). that&#x27;s the logic sepraation/the 3 different types I want the system to handel. update accordingly.</blockquote><small>/home/arthur/.codex/sessions/2026/12/23/rollout-2026-12-23T00-40-10-01a2a020-6973-7dc0-a8a1-99afd261ea2f.jsonl</small><aside><b>Values</b> answer “how much?” <b>Events</b> answer “what just happened?” <b>States</b> answer “what’s true now?” This chapter replaces the original protocol. A run ID groups related messages without introducing another message type.</aside>
+<table><tr><th>Kind</th><th>Examples</th><th>Delivery</th></tr>
+<tr><td><span class="review-ref" id="ref-T8" data-review-ref="T8" data-review-key="2ebc720d0f4a99820d77aadf" title="Review reference T8">T8</span>Value</td><td>Position, temperature, heater target, grid correction</td><td>Snapshot, then rate-limited samples. Keep the newest.</td></tr>
+<tr><td><span class="review-ref" id="ref-T9" data-review-ref="T9" data-review-key="542d7d0259a50eed8d161bd6" title="Review reference T9">T9</span>Event</td><td>Probe touched, temperature reached, tuning cycle completed</td><td>Send each occurrence in order. Never replay on reconnect.</td></tr>
+<tr><td><span class="review-ref" id="ref-T10" data-review-ref="T10" data-review-key="b2d784dda600d589963a1724" title="Review reference T10">T10</span>State</td><td>Alarm active, moving, probe seeking, heater at target</td><td>Snapshot even when false, then every transition immediately. Suppress repeats.</td></tr></table>
+<p>Keep states independent. A machine can be moving while probing and heating. A panel that connects during an alarm must show it immediately, even if it missed the moment the alarm began.</p>
+<aside>Make Controller an optional module. Start silent. Send readable JSON lines only to the client that subscribes. Keep the existing motion and heater code in charge of the machine.</aside>
+<p><a href="#current-protocol">Wire protocol</a>　 <a href="#current-code">C++ changes</a>　 <a href="#current-test">Failure tests</a></p>
+<h2><span class="review-ref" id="ref-H12" data-review-ref="H12" data-review-key="65eb70a63646b24ca256bbd1" title="Review reference H12">H12</span>One move, three kinds of information</h2>
+<p>Illustrative vertical probe with automatic return, starting at machine Z = 5 mm. Times are relative to the start. The panel subscribes before anyone issues G30.</p>
+<table><tr><th>Time</th><th>Board report</th><th>Panel response</th></tr>
+<tr><td><span class="review-ref" id="ref-T11" data-review-ref="T11" data-review-key="0e3aea994da1eb9c2e34ef53" title="Review reference T11">T11</span>0 ms</td><td>State · probe 42 seeking</td><td>Show the probe tip and direction.</td></tr>
+<tr><td><span class="review-ref" id="ref-T12" data-review-ref="T12" data-review-key="f03f6fc365c43959b3268912" title="Review reference T12">T12</span>100 ms</td><td>Value · Z = 3 mm</td><td>Interpolate between confirmed samples.</td></tr>
+<tr><td><span class="review-ref" id="ref-T13" data-review-ref="T13" data-review-key="bdb119cdb784473e31604365" title="Review reference T13">T13</span>200 ms</td><td>Value · Z = 1 mm</td><td>Keep moving down.</td></tr>
+<tr><td><span class="review-ref" id="ref-T14" data-review-ref="T14" data-review-key="4f1e9b9a382656c58309f166" title="Review reference T14">T14</span>243 ms</td><td><strong>Event · probe hit</strong></td><td>Stop interpolation. Flash the contact indicator.</td></tr>
+<tr><td><span class="review-ref" id="ref-T15" data-review-ref="T15" data-review-key="81353e1cc7e84be2c069179c" title="Review reference T15">T15</span>248 ms</td><td>State · probe 42 returning from Z = 0.14 mm</td><td>Mark the stopped position and animate the lift.</td></tr>
+<tr><td><span class="review-ref" id="ref-T16" data-review-ref="T16" data-review-key="91126667f6ead420f0ebcc15" title="Review reference T16">T16</span>348 ms</td><td>Value · Z = 2.14 mm</td><td>Move the tip. Leave the marker in place.</td></tr>
+<tr><td><span class="review-ref" id="ref-T17" data-review-ref="T17" data-review-key="c19544d77676f2c450ee41e6" title="Review reference T17">T17</span>500 ms</td><td>State · probe 42 succeeded at Z = 5 mm</td><td>Show the completed measurement.</td></tr></table>
+<p>The hit means firmware accepted a debounced signal. The stopped position is a subsequent estimate from motor steps. Neither establishes the exact physical point of first contact. The distance printed by G30 is actuator travel, so drawing it as absolute machine Z would put the marker in the wrong place.</p>
+<p>For G30 with Z or L, omit the automatic return. Capture the stopped coordinates before a Z reset. On a miss, the ordinary return can still happen. Keep the failed measurement visible and never draw a contact marker from a reversal alone.</p>
+<h2 id="current-protocol"><span class="review-ref" id="ref-H13" data-review-ref="H13" data-review-key="b47ceb57f91ea8cf0a4ed30f" title="Review reference H13">H13</span>A subscription belongs to one connection</h2>
+<p>Proposed console commands, one per line. Start with discovery. The second command replaces the current selection. The remaining lines show alternatives for watching everything, rebuilding the view and stopping reports.</p>
+<pre>controller list
+controller sub 1 10 motion.xyz,probe.hit,probe.phase,motion.moving,machine.alarm
+controller sub 1 5 *
+controller sync
+controller off</pre>
+<p>After <code>sub</code> come the protocol version, maximum samples per second per value, then comma-separated topic names. Accept 1 to 20 Hz and advertise lower device limits. A wildcard selects every available public topic, including every heater instance. List returns one descriptor per topic with kind, units, fields and rate cap. Keep names stable across boots. Use the existing lowercase command dispatcher so we need no new M-code allocation.</p>
+<h3><span class="review-ref" id="ref-H14" data-review-ref="H14" data-review-key="cc07306e93f48d8213ef1e5d" title="Review reference H14">H14</span>What comes back</h3>
+<p>Example for the selective subscription. Reserve the line prefix <code>@sc </code> for reports. The normal command acknowledgement still belongs to the console. Only a successful subscription reply enables streaming.</p>
+<pre>@sc {"v":1,"sub":7,"hz":10,"topics":["motion.xyz","probe.hit","probe.phase","motion.moving","machine.alarm"]}
+ok
+@sc {"s":7,"n":1,"ms":0,"sync":"begin"}
+@sc {"s":7,"n":2,"ms":0,"value":"motion.xyz","mm":[12,8,5]}
+@sc {"s":7,"n":3,"ms":0,"state":"probe.phase","is":"idle"}
+@sc {"s":7,"ms":0,"state":"machine.alarm","is":false,"n":4}
+@sc {"s":7,"ms":0,"state":"motion.moving","is":false,"n":5}
+@sc {"s":7,"n":6,"ms":0,"sync":"end"}
+@sc {"s":7,"n":7,"ms":20,"state":"probe.phase","id":42,"is":"seek"}
+@sc {"s":7,"ms":20,"state":"motion.moving","is":true,"n":8}
+@sc {"s":7,"n":9,"ms":120,"value":"motion.xyz","mm":[12,8,3]}
+@sc {"s":7,"n":10,"ms":220,"value":"motion.xyz","mm":[12,8,1]}
+@sc {"s":7,"n":11,"ms":263,"event":"probe.hit","id":42}
+@sc {"s":7,"n":12,"ms":268,"state":"probe.phase","id":42,"is":"return","stop_mm":[12,8,0.14],"hit":true}
+@sc {"s":7,"n":13,"ms":368,"value":"motion.xyz","mm":[12,8,2.14]}
+@sc {"s":7,"n":14,"ms":520,"value":"motion.xyz","mm":[12,8,5]}
+@sc {"s":7,"ms":520,"state":"motion.moving","is":false,"n":15}
+@sc {"s":7,"n":16,"ms":520,"state":"probe.phase","id":42,"is":"succeeded","hit":true,"stop_mm":[12,8,0.14]}</pre>
+<p><code>s</code> identifies the accepted subscription, <code>n</code> counts frames after filtering and <code>ms</code> records monotonic board time at capture. Scope all three to the connection, restart the subscription before counter exhaustion and discard old frames after replacement. Here the move starts 20 ms after the snapshot. Position uses machine X, Y, Z in millimetres. Send changed values at the agreed rate and a final settled sample even if the move ends between ticks.</p>
+<p>Subscribe to any mix of topics. For example, <code>controller sub 1 2 machine.alarm,motion.moving</code> delivers every transition even if a move lasts less than half a second. The rate applies only to values. A state-only subscription needs no periodic traffic beyond lease renewal.</p>
+<p>Each state has a boolean or enumerated current setting. Probe phases are idle, seek, return, succeeded, missed, aborted and fault. Retain the terminal phase until the next start. Include the run ID, optional parent ID, hit flag and stopped coordinates when known. A late subscriber can restore the marker without replaying the flash.</p>
+<h3><span class="review-ref" id="ref-H15" data-review-ref="H15" data-review-key="25451da8e54df95ade1d5988" title="Review reference H15">H15</span>Temperature reached versus at target</h3>
+<p>For a heating request, issue one reached event on the first valid crossing from below the requested temperature. Re-arm on a new request. Independently track whether the heater stays near target. As a starting policy enter within 1 °C and leave beyond 2 °C. A later dip clears the state without re-arming the event. Invalidate the state on sensor fault and clear it when heating is disabled.</p>
+<pre>controller sub 1 2 heater.0.temp,heater.0.reached,heater.0.at_target</pre>
+<p>Illustrative updates after the snapshot, followed by a temperature dip. The panel chimes once and switches off its ready indicator at the last frame.</p>
+<pre>@sc {"s":8,"n":5,"ms":1000,"value":"heater.0.temp","C":198,"target_C":200}
+@sc {"s":8,"n":6,"ms":1500,"value":"heater.0.temp","C":200,"target_C":200}
+@sc {"s":8,"n":7,"ms":1500,"event":"heater.0.reached","request":31,"target_C":200}
+@sc {"s":8,"n":8,"ms":1500,"state":"heater.0.at_target","is":true}
+@sc {"s":8,"n":9,"ms":2000,"value":"heater.0.temp","C":197,"target_C":200}
+@sc {"s":8,"n":10,"ms":2000,"state":"heater.0.at_target","is":false}</pre>
+<p>Snapshot the selected value and state cache at one sequence boundary. Queue later changes behind the snapshot. Send null with a reason for unavailable measurements. Reject an unknown topic, unsupported version or excessive rate atomically, for example <code>@sc {"error":"unknown_topic","name":"probe.tip"}</code>. A handled command can still produce ok. Keep the old selection on error.</p>
+<h3><span class="review-ref" id="ref-H16" data-review-ref="H16" data-review-key="5a94a5076352f93e4924eeed" title="Review reference H16">H16</span>Serial and WebSocket framing</h3>
+<p>Use UTF-8 with a line feed on both transports. Reassemble lines across reads. Limit output to 256 bytes per line, split discovery and grid snapshots into records, and respect the existing input line limit. Reserve complete lines in the transport writer so a report can never split a command reply. Defer reports during file transfers. Keep ordinary replies and alarms ahead of telemetry. On a shared serial port require one cooperating console client. Expire subscriptions after 30 seconds without <code>controller renew</code>, renewed every 10 seconds, since a bare UART may never signal disconnect.</p>
+<p><strong>One timing constraint.</strong> Ordinary command dispatch can wait behind a running probe. Handle renew, sync and off through a bounded control mailbox at completed-line intake for subscribed consoles, after upload checks. Give these requests a prefixed control reply only, so they cannot acknowledge a pending G-code. Initial list and sub use normal dispatch and can wait. Subscribe before starting a job.</p>
+<p>At 115200 baud with ten bits per byte, 100 bytes at 10 Hz consume about 9% of the theoretical 11520 bytes/s. Ten such topics consume 87%. Start with a per-port byte budget, for example 2500 bytes/s, and report actual limits. If measurements justify binary, negotiate CBOR with integer field keys on a dedicated binary WebSocket stream. Keep serial textual until it has explicit framing and escaping. Raw binary could trigger console control bytes.</p>
+<h2 id="current-code"><span class="review-ref" id="ref-H17" data-review-ref="H17" data-review-key="86648bbd3ccb457d3c704a8c" title="Review reference H17">H17</span>Where the firmware changes</h2>
+<p>These are C++ sketches against the local SmoothieV2 checkout in <code>serial-module/SmoothieV2</code>, revision <code>be9edb83</code>. Paths start at Firmware. Channel, Topics, Sessions and the observation helpers below are proposed interfaces. The code omits includes, storage implementations and error plumbing.</p>
+<h3><span class="review-ref" id="ref-H18" data-review-ref="H18" data-review-key="a8c28e05031b38c15aea4eb8" title="Review reference H18">H18</span>1 · Let any module address the originating console</h3>
+<p><code>src/Consoles.cpp:275,443,489,534</code> and <code>Hal/network/src/web_socket.cpp:328</code> already converge on process_command_buffer. Reuse that parser. Register a named handler for complete commands, and expose connection lifetime separately. Never let a module compete for incoming bytes.</p>
+<pre>struct Channel { uint16_t slot, generation; };
+
+// Console registry, shared by modules
+Channel attach(OutputStream&amp;, TransportWriter&amp;);
+bool lookup(OutputStream&amp;, Channel&amp;);
+bool try_line(Channel, ByteSpan); // copy or reject
+void on_close(CloseHandler);
+void detach(Channel);
+
+// WebSocket open, receive and teardown
+state.channel = attach(*state.os, state.writer);
+process_command_buffer(rc, state.buffer, state.os,
+    state.line, state.cnt, state.discard);
+// Before set_closed or deletion
+detach(state.channel);</pre>
+<p>Do the same at serial startup and disconnect. Invalidate the generation and discard queued output before releasing the writer. Check generation again on dequeue. Retire a slot before generation wrap. WebSocket teardown can delete its OutputStream at line 373. A saved pointer would eventually target freed storage. Ignore file playback and internal dispatch without a live channel. For provenance, carry the originating token with queued commands and clear it for nested dispatch.</p>
+<h3><span class="review-ref" id="ref-H19" data-review-ref="H19" data-review-key="1acbd37aba63b40233c0c377" title="Review reference H19">H19</span>2 · Add src/modules/utils/controller/Controller.cpp</h3>
+<pre>class Controller final : public Module {
+    Sessions sessions;
+public:
+    Controller() : Module("controller") {}
+    static bool create(ConfigReader&amp; cr) {
+        ConfigReader::section_map_t cfg;
+        if (!cr.get_section("controller", cfg) ||
+            !cr.get_bool(cfg, "enable", false)) return true;
+        auto* c = new Controller;
+        return c-&gt;start();
+    }
+    bool start() {
+        if (!sessions.start_worker()) return false;
+        Channels::on_close([this](Channel ch) {
+            sessions.invalidate(ch);
+        });
+        THEDISPATCHER-&gt;add_handler("controller",
+            [this](std::string&amp; args, OutputStream&amp; os) {
+                Channel ch;
+                if (!Channels::lookup(os, ch) ||
+                    !origin_matches(ch)) return false;
+                return sessions.command(ch, args, os);
+            });
+        return true;
+    }
+};
+REGISTER_MODULE(Controller, Controller::create)</pre>
+<p>Use the registration pattern in <code>src/modules/utils/dro/dro.cpp:25</code> and the command signature in <code>src/modules/tools/lathe/Lathe.cpp:142–150</code>. Include the new source in the module build. Enable with <code>enable = true</code> under <code>[controller]</code>. Reserve worker resources before installing callbacks and destroy the instance on failed startup. Freeze the topic catalogue after module configuration, independent of registration order.</p>
+<pre>// Sessions::command, normal command context
+auto request = parse_bounded(args);
+auto selection = topics.validate(request, ch);
+if (!selection.valid()) return reply_error(os, selection);
+auto next = reserve_session(ch, selection);
+if (!next) return reply_busy(os);
+reply_subscription(os, next);
+activate_after_console_ok(ch, next);
+
+// Separate low-priority worker, bounded work per wake
+while (running) {
+    wait_for_record_or_deadline();
+    apply_controls_and_expire();
+    drain_ordered_records_into_cache();
+    for (auto&amp; client : live_sessions) {
+        client.advance_snapshot();
+        client.queue_due_changes(cache);
+        client.flush_with_budget(Channels::try_line);
+    }
+}</pre>
+<p>The command loop calls module hooks after dispatch (<code>src/Consoles.cpp:609–655</code>). A worker that depends on those hooks alone would freeze while ZProbe waits for idle. Use fixed storage, for example four clients, sixteen ordered records each and one replaceable sample per selected value. At 48 bytes per ordered record the four queues alone cost 3072 bytes. Measure stacks, caches and writer buffers separately.</p>
+<h3><span class="review-ref" id="ref-H20" data-review-ref="H20" data-review-key="7e1a6e78e45ffc1f899ff0b4" title="Review reference H20">H20</span>3 · Publish values from their owners</h3>
+<pre>// During module configuration
+Topics::value("motion.xyz", MachineXYZ, 20);
+Topics::value(heater_topic(tool_id), HeaterReading, 2);
+
+// Robot, at a safe periodic sampling point
+if (Topics::due("motion.xyz")) {
+    float xyz[3];
+    get_current_machine_position(xyz);
+    Topics::latest("motion.xyz", copy_xyz(xyz));
+}
+
+// TemperatureControl, after updating the control output
+Topics::latest(heater_topic(tool_id),
+    HeaterReading{get_temperature(), target_temperature, o});</pre>
+<p><code>src/robot/Robot.cpp:662</code> converts actuator positions using forward kinematics. Factor out a coherent actuator snapshot, captured in the motion owner, and do the conversion outside interrupt context with stable kinematics. Schedule sampling independently of command completion. Avoid invoking arbitrary module methods from the network worker. Sample once at the highest requested rate, then downsample per client.</p>
+<p><code>TemperatureControl.cpp:482</code> already exposes current temperature, target, output and tool identity through <code>request("get_current_temperature", ...)</code>. Reuse that mapping for the first snapshot in owner context. Publish degrees Celsius, an explicit heater-enabled flag and raw drive output. Convert invalid sensor readings to null and publish a fault event when the fault begins.</p>
+<h3><span class="review-ref" id="ref-H21" data-review-ref="H21" data-review-key="51f1eeed0af39def6579c9d8" title="Review reference H21">H21</span>Publish transitions where they happen</h3>
+<p>Robot.cpp:2428–2441 chooses one display label in priority order. A busy conveyor can include a queued move. Track actual stepping separately from that label. Seed both flags from their owners on startup. Update the moving flag at first and last active stepper transitions across all axes, including forced stops. Capture changes in a fixed queue before the worker samples position.</p>
+<pre>// Owner callbacks, with pre-resolved topic handles
+void on_halt_change(bool halted) {
+    alarm.publish_if_changed(halted);
+}
+void on_active_axes_change(unsigned moving_axes) {
+    moving.publish_if_changed(moving_axes != 0);
+}
+
+// Heater owner, every valid control sample while enabled
+if (armed &amp;&amp; previous &lt; target &amp;&amp; actual &gt;= target) {
+    reached.emit(request_id, target);
+    armed = false;
+}
+float error = fabsf(actual - target);
+at_target.publish_if_changed(error &lt;= (at_target.get() ? 2 : 1));
+previous = actual;</pre>
+<p>Use the heater control loop so clients see changes even when nobody is waiting on temperature. The existing wait in TemperatureControl.cpp:459 checks only a particular command. Reset crossing history on target change or invalid data. On reconnect, replace the panel’s state map from the snapshot before enabling event effects.</p>
+<p>The following run helpers publish phase changes as states, progress counts and measurements as values, and individual occurrences as events. The handle only carries identity and context.</p>
+<h3><span class="review-ref" id="ref-H22" data-review-ref="H22" data-review-key="9816a5837c29d71ddda117f2" title="Review reference H22">H22</span>4 · Capture contact before the return move</h3>
+<pre>// ZProbe.cpp, G30 branch around line 305
+auto run = Topics::state_scope("probe.phase", "seek");
+active_probe.arm(run.id()); // before motion
+
+// Debounced stop branch, lines 181–183
+for (auto&amp; a : Robot::getInstance()-&gt;actuators)
+    a-&gt;stop_moving();
+probe_detected = true;
+active_probe.latch_once(board_tick()); // fixed slot
+
+// run_probe, after wait_for_idle and travel calculation
+active_probe.drain_hit_before_transition();
+run.measure(probe_detected, mm, stopped_xyz());
+
+// run_probe_return, before move_z at line 259
+run.phase("return");
+// Finish in the outer handler after motion and any Z reset
+run.finish(probe_result ? Succeeded : Missed);</pre>
+<p>Pass a run handle through both helpers. Arm only for the matching move and disarm on every exit. The latch stores the ID and tick in preallocated storage and wakes the worker using the appropriate interrupt-safe primitive. Let the worker consume it once, ordering the hit ahead of return even if both arrive together. Do no allocation, formatting or transport writes in the stop callback. A scope guard ends early exits as aborted or fault, overriding a miss on halt.</p>
+<h3><span class="review-ref" id="ref-H23" data-review-ref="H23" data-review-key="c1ce274434de4aebc7e26c6e" title="Review reference H23">H23</span>5 · Report the result of each grid point and tuning cycle</h3>
+<pre>// CartGridStrategy.cpp:630–645, after storing measured_z
+grid_run.point(xCount, yCount, xProbe, yProbe, measured_z);
+grid_run.progress(++completed, planned_points);
+// Only after setAdjustFunction(true)
+grid_run.finish(Ok);
+
+// PID_Autotuner.cpp:174, on peakCount increment
+tune.progress(peakCount, requested_cycles);
+tune.event("pid.cycle", peakCount, absMin, absMax);
+// On successful calculation
+tune.finish_with_gains(kp, ki, kd);</pre>
+<p>Create a parent grid phase state around the grid loop. Give each probe a child ID. Emit <code>level.point</code> with the stored correction in millimetres, so the panel can colour the correct cell even on alternating rows. Snapshot completed cells by index. On failure mark the failed cell and leave unvisited cells blank. Apply the same hook at the corresponding DeltaGridStrategy measurement sites.</p>
+<p>For proportional, integral and derivative tuning, associate <code>pid.phase</code> with the heater ID. Plot temperature values alongside cycle events. The existing diagnostic at line 184 starts only after several peaks. Publish at the counter itself and allow early convergence. Distinguish calculated gains from gains actually applied or saved.</p>
+<h2 id="current-test"><span class="review-ref" id="ref-H24" data-review-ref="H24" data-review-key="2522f600f7932896690378f3" title="Review reference H24">H24</span>What would prove the design works?</h2>
+<p>On a sequence gap or explicit overflow, freeze the animation, mark the data stale and send sync. Reserve a loss flag outside the queue. If an event or state transition cannot fit, report loss before further data. A snapshot repairs current state but cannot reconstruct every missed edge. Disconnect a persistently stalled subscriber. Keep existing polling available for older firmware.</p>
+<ol><li><span class="review-ref" id="ref-L5" data-review-ref="L5" data-review-key="31be8777af2cd93b3c48a512" title="Review reference L5">L5</span>Trigger an alarm before connection and verify the initial true state. Clear it and require one false transition. Run a short move between samples and require both moving transitions. Cross the heater target twice on one request and require only one reached event.</li><li><span class="review-ref" id="ref-L6" data-review-ref="L6" data-review-key="befcaac0054a542a4fe8a738" title="Review reference L6">L6</span>Compare disabled and enabled runs without subscribers. Check identical console output, memory use separately, and worst-case step timing under load.</li>
+<li><span class="review-ref" id="ref-L7" data-review-ref="L7" data-review-key="881db171c63acc093f1d6790" title="Review reference L7">L7</span>Subscribe a serial panel to position and a WebSocket panel to everything. Run a simulated probe. Require multiple samples before command completion, exactly one hit after debounce, then return and completion. Repeat with a miss, halt and no-return variant.</li>
+<li><span class="review-ref" id="ref-L8" data-review-ref="L8" data-review-key="0a9354e21182476b31e8a764" title="Review reference L8">L8</span>Block the network writer during a grid scan. Confirm serial updates continue, alarms get through and a reused connection receives nothing until it subscribes. Force queue overflow and verify snapshot recovery.</li>
+<li><span class="review-ref" id="ref-L9" data-review-ref="L9" data-review-key="529d857c4d36ac6f36205c43" title="Review reference L9">L9</span>Join during a tuning cycle and during grid traversal. Check restored heater identity, completed cells and active phase. Verify that reconnecting never replays contact or sends a machine command.</li></ol>
+<p>These are proposed acceptance tests. No firmware was built or exercised for this design.</p>
+</details><script id="review-ref-nav-v1">(()=>{function reveal(){let k=decodeURIComponent(location.hash.slice(1));if(!k.startsWith("ref-"))return;let n=document.getElementById(k);if(!n)return;for(let p=n.parentElement;p;p=p.parentElement)if(p.tagName==="DETAILS")p.open=true;n.scrollIntoView({block:"center"});}window.addEventListener("hashchange",reveal);if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",reveal);else reveal()})();</script></body></html>

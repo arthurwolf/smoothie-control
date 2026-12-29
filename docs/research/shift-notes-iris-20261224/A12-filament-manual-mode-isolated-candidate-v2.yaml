@@ -1,0 +1,3727 @@
+# --- screen notes ---
+# description: "Entry point for printer filament work, leading to preheating and extrusion override."
+# paths:
+#   - "Prusa: Home > [Filament] Filament"
+#   - "Marlin: Info screen > [Menu] Main > [Filament settings] Filament"
+#   - "Printer: Printer dashboard > [Move] Manual movement > [Filament setup] Filament"
+# --- end screen notes ---
+# Edit this YAML directly, including individual size variants.
+schema_version: "0.1"
+id: "machine-v1-common-filament"
+title: "Filament"
+state_defaults: {jog_delivery: ""}
+session_defaults:
+  jog_step: 0.1
+  job_path: ""
+root:
+  kind: "container"
+  children:
+    -
+      kind: "container"
+      children:
+        -
+          kind: "icon"
+          asset: "shared/icons/stack-2.png"
+          layout:
+            width: 24
+            height: 24
+            shrink: 0
+          style:
+            foreground: "accent"
+            background: "transparent"
+          a11y:
+            label: "Filament"
+          id: "n3"
+        -
+          kind: "text"
+          text: "Filament"
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 1
+            min_width: 0
+          style:
+            text_role: "section"
+            foreground: "foreground"
+            background: "transparent"
+          max_lines: 2
+          overflow: "ellipsis"
+          bindings: {text: "((machine.interface_profile.tool_count ?? 0) > 1 && (machine.interface_profile.hotend_output ?? \"\") != \"\") ? concat(\"Filament · \", machine.interface_profile.hotend_output) : \"Filament\""}
+          id: "n4"
+      layout:
+        direction: "row"
+        align: "center"
+        justify: "center"
+        gap: 6
+        height: "auto"
+        shrink: 0
+        min_height: 34
+        padding:
+          top: 0
+          right: 8
+          bottom: 0
+          left: 8
+      style:
+        background: "transparent"
+      id: "n2"
+    - {"kind": "text", "id": "jog_result", "layout": {"height": 18, "shrink": 0}, "style": {"text_role": "caption", "foreground": "foreground", "background": "transparent"}, "bindings": {"text": "screen.jog_delivery == \"pending\" ? \"Sending…\" : screen.jog_delivery == \"acknowledged\" ? \"Filament accepted\" : screen.jog_delivery == \"not_sent\" ? \"Step not sent\" : screen.jog_delivery == \"uncertain\" ? \"Check position\" : \"No step sent\""}, "visible_when": "(screen.jog_delivery ?? \"\") != \"\""}
+    -
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "container"
+              id: "prow1"
+              children:
+                - kind: key_value
+                  id: n9
+                  label: Measured
+                  layout_mode: stacked
+                  layout: {grow: 1, shrink: 0, basis: 0, min_width: 0, padding: 3}
+                  style: {background: surface, radius: 8}
+                  bindings:
+                    value: >-
+                      (machine.interface_profile.hotend_output ?? "") == "" ? "Not mapped" :
+                      (machine.interface_profile.hotend_unit ?? "") != "celsius" ? "Wrong unit" :
+                      ((at(machine.temperatures, machine.interface_profile.hotend_output).unit ?? "") != "" &&
+                      at(machine.temperatures, machine.interface_profile.hotend_output).unit != "celsius") ? "Wrong
+                      unit" : (at(machine.temperatures, machine.interface_profile.hotend_output).unit ?? "") ==
+                      "celsius" && (at(machine.temperatures, machine.interface_profile.hotend_output).validity ?? "") ==
+                      "known" && at(machine.temperatures, machine.interface_profile.hotend_output).value != null ?
+                      concat(text(at(machine.temperatures, machine.interface_profile.hotend_output).value), " °C") :
+                      (at(machine.temperatures, machine.interface_profile.hotend_output).validity ?? "") == "stale" ?
+                      ((at(machine.temperatures, machine.interface_profile.hotend_output).observed_at ?? 0) > 0 &&
+                      (time.ms ?? 0) >= (at(machine.temperatures, machine.interface_profile.hotend_output).observed_at
+                      ?? 0) ? concat("Stale · ", text(floor((time.ms - (at(machine.temperatures,
+                      machine.interface_profile.hotend_output).observed_at ?? 0)) / 1000)), " s") : "Stale") : "No
+                      reading"
+                - kind: key_value
+                  id: n12
+                  label: Reported target
+                  layout_mode: stacked
+                  layout: {grow: 1, shrink: 0, basis: 0, min_width: 0, padding: 3}
+                  style: {background: surface, radius: 8}
+                  bindings:
+                    value: >-
+                      (machine.interface_profile.hotend_output ?? "") == "" ? "Not mapped" :
+                      (machine.interface_profile.hotend_unit ?? "") != "celsius" ? "Wrong unit" : ((at(machine.targets,
+                      machine.interface_profile.hotend_output).unit ?? "") != "" && at(machine.targets,
+                      machine.interface_profile.hotend_output).unit != "celsius") ? "Wrong unit" : (at(machine.targets,
+                      machine.interface_profile.hotend_output).unit ?? "") == "celsius" && (at(machine.targets,
+                      machine.interface_profile.hotend_output).validity ?? "") == "known" && at(machine.targets,
+                      machine.interface_profile.hotend_output).value != null ? concat(text(at(machine.targets,
+                      machine.interface_profile.hotend_output).value), " °C") : (at(machine.targets,
+                      machine.interface_profile.hotend_output).validity ?? "") == "stale" ? ((at(machine.targets,
+                      machine.interface_profile.hotend_output).observed_at ?? 0) > 0 && (time.ms ?? 0) >=
+                      (at(machine.targets, machine.interface_profile.hotend_output).observed_at ?? 0) ? concat("Stale ·
+                      ", text(floor((time.ms - (at(machine.targets, machine.interface_profile.hotend_output).observed_at
+                      ?? 0)) / 1000)), " s") : "Stale") : "No reading"
+              style:
+                background: "transparent"
+              layout:
+                direction: "row"
+                gap: 8
+                basis: 58
+                min_height: 58
+                max_height: 130
+                grow: 1
+                shrink: 0
+          layout:
+            gap: 8
+            shrink: 0
+            grow: 1
+            basis: 58
+            min_height: 58
+            max_height: 130
+          style:
+            background: "transparent"
+          id: "n6"
+        - kind: alert
+          id: n13
+          dismiss_key: filament_blocker_dismissed
+          size: small
+          tone: warning
+          closable: false
+          layout: {height: auto, shrink: 0}
+          visible_when: >-
+            !((machine.capabilities.jog == true && (at(machine.capabilities, "jog.extruder") ?? false) &&
+            (at(machine.capabilities, "jog.extruder.verified") ?? false) &&
+            (at(machine.capabilities, "jog.extruder.ready") ?? false) &&
+            (machine.interface_profile.status ?? "") == "ready" && (machine.interface_profile.extruder ?? false) &&
+            (machine.interface_profile.tool_count ?? 0) == 1 && (machine.interface_profile.hotend_output ?? "") != "" &&
+            (machine.connection_state ?? "") == "connected" && (machine.timestamp ?? 0) > 0 &&
+            (machine.machine_state ?? "") == "Idle" &&
+            (contains(split("idle,selected,complete", ","), machine.job.state ?? "") ||
+             ((machine.job.state ?? "") == "unknown" && (machine.job.path ?? null) == null &&
+              (at(machine.capabilities, "jog.extruder.idle") ?? false)))) ?? false)
+          bindings:
+            text: >-
+              (machine.capabilities.jog ?? false) != true ? "Jog not permitted" :
+              !(at(machine.capabilities, "jog.extruder") ?? false) ?
+              ((machine.interface_profile.extruder ?? false) ? "Controller feed unavailable. See manual loading instructions." : "No extruder configured") :
+              !(at(machine.capabilities, "jog.extruder.verified") ?? false) ? "Verify the controller firmware" :
+              (machine.interface_profile.status ?? "") != "ready" ? "Waiting for machine configuration" :
+              !(machine.interface_profile.extruder ?? false) ? "No extruder configured" :
+              (machine.interface_profile.tool_count ?? 0) != 1 || (machine.interface_profile.hotend_output ?? "") == "" ?
+              "Feed requires one mapped hotend" :
+              !contains(split("idle,selected,complete,unknown", ","), machine.job.state ?? "") ? "Wait for the job to finish" :
+              (machine.connection_state ?? "") != "connected" || (machine.timestamp ?? 0) <= 0 ||
+              (machine.machine_state ?? "") == "" || machine.machine_state == "unknown" || machine.machine_state == "Unknown" ?
+              "Status stale" : machine.machine_state != "Idle" ? "Wait for Idle" :
+              machine.job.state == "unknown" && ((machine.job.path ?? null) != null ||
+              !(at(machine.capabilities, "jog.extruder.idle") ?? false)) ? "Waiting for playback status" : "Feed not ready"
+        - kind: label
+          id: filament_feed_rate
+          text: Feed speed · 1 mm/s
+          tone: foreground
+          role: caption
+          layout: {height: auto, shrink: 0}
+          visible_when: >-
+            (machine.capabilities.jog == true && (at(machine.capabilities, "jog.extruder") ?? false) &&
+            (at(machine.capabilities, "jog.extruder.verified") ?? false) &&
+            (at(machine.capabilities, "jog.extruder.ready") ?? false) &&
+            (machine.interface_profile.status ?? "") == "ready" && (machine.interface_profile.extruder ?? false) &&
+            (machine.interface_profile.tool_count ?? 0) == 1 && (machine.interface_profile.hotend_output ?? "") != "" &&
+            (machine.connection_state ?? "") == "connected" && (machine.timestamp ?? 0) > 0 &&
+            (machine.machine_state ?? "") == "Idle" &&
+            (contains(split("idle,selected,complete", ","), machine.job.state ?? "") ||
+             ((machine.job.state ?? "") == "unknown" && (machine.job.path ?? null) == null &&
+              (at(machine.capabilities, "jog.extruder.idle") ?? false)))) ?? false
+        -
+          kind: "button"
+          text: "Check controller firmware"
+          layout:
+            shrink: 0
+            basis: 46
+            min_height: 46
+            max_height: 96
+            grow: 1
+          style:
+            text_role: "button"
+            background: "raised"
+            foreground: "foreground"
+            radius: 8
+          a11y:
+            disabled_reason: >-
+              Requires the appropriate observed state, connection, capability
+              and host authorization.
+          events:
+            activate:
+              -
+                kind: "machine_request"
+                intent:
+                  kind: "query"
+                  query_kind: "firmware_identity"
+          visible_when: >-
+            (at(machine.capabilities, "jog.extruder") ?? false) &&
+            !(at(machine.capabilities, "jog.extruder.verified") ?? false) &&
+            (!(capabilities.target_pi ?? false) && (machine.connection_state ??
+            "disconnected") == "connected" && at(machine.capabilities,
+            "query.firmware_identity") == true)
+          id: "n14"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Load 1 mm"
+              layout:
+                height: 48
+                shrink: 1
+                grow: 1
+                basis: 126
+                min_width: 0
+              style:
+                text_role: "button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                disabled_reason: "Check controller support, idle state and hotend readings."
+              events:
+                activate:
+                  -
+                    kind: "machine_request"
+                    intent:
+                      kind: "jog"
+                      axis: "E"
+                      delta: 1
+                      feed_rate: 60
+              enabled_when: >-
+                machine.capabilities.jog == true && (at(machine.capabilities, "jog.extruder") ?? false) &&
+                (at(machine.capabilities, "jog.extruder.verified") ?? false) &&
+                (at(machine.capabilities, "jog.extruder.ready") ?? false) &&
+                (machine.interface_profile.status ?? "") == "ready" && (machine.interface_profile.extruder ?? false) &&
+                (machine.interface_profile.tool_count ?? 0) == 1 && (machine.interface_profile.hotend_output ?? "") != "" &&
+                (machine.connection_state ?? "") == "connected" && (machine.timestamp ?? 0) > 0 &&
+                (machine.machine_state ?? "") == "Idle" &&
+                (contains(split("idle,selected,complete", ","), machine.job.state ?? "") ||
+                 ((machine.job.state ?? "") == "unknown" && (machine.job.path ?? null) == null &&
+                  (at(machine.capabilities, "jog.extruder.idle") ?? false))) &&
+                (screen.jog_delivery ?? "") != "pending"
+              id: "filament_load_1"
+              asset: "shared/icons/arrow-down.png"
+            -
+              kind: "button"
+              text: "Unload 1 mm"
+              layout:
+                height: 48
+                shrink: 1
+                grow: 1
+                basis: 126
+                min_width: 0
+              style:
+                text_role: "button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                disabled_reason: "Check controller support, idle state and hotend readings."
+              events:
+                activate:
+                  -
+                    kind: "machine_request"
+                    intent:
+                      kind: "jog"
+                      axis: "E"
+                      delta: -1
+                      feed_rate: 60
+              enabled_when: >-
+                machine.capabilities.jog == true && (at(machine.capabilities, "jog.extruder") ?? false) &&
+                (at(machine.capabilities, "jog.extruder.verified") ?? false) &&
+                (at(machine.capabilities, "jog.extruder.ready") ?? false) &&
+                (machine.interface_profile.status ?? "") == "ready" && (machine.interface_profile.extruder ?? false) &&
+                (machine.interface_profile.tool_count ?? 0) == 1 && (machine.interface_profile.hotend_output ?? "") != "" &&
+                (machine.connection_state ?? "") == "connected" && (machine.timestamp ?? 0) > 0 &&
+                (machine.machine_state ?? "") == "Idle" &&
+                (contains(split("idle,selected,complete", ","), machine.job.state ?? "") ||
+                 ((machine.job.state ?? "") == "unknown" && (machine.job.path ?? null) == null &&
+                  (at(machine.capabilities, "jog.extruder.idle") ?? false))) &&
+                (screen.jog_delivery ?? "") != "pending"
+              id: "filament_unload_1"
+              asset: "shared/icons/arrow-up.png"
+          layout:
+            direction: "row"
+            wrap: true
+            gap: 6
+            shrink: 0
+          visible_when: "(at(machine.capabilities, \"jog.extruder\") ?? null) != false"
+          id: "n15"
+          style:
+            background: "transparent"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Load 5 mm"
+              layout:
+                height: 48
+                shrink: 1
+                grow: 1
+                basis: 126
+                min_width: 0
+              style:
+                text_role: "button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                disabled_reason: "Check controller support, idle state and hotend readings."
+              events:
+                activate:
+                  -
+                    kind: "machine_request"
+                    intent:
+                      kind: "jog"
+                      axis: "E"
+                      delta: 5
+                      feed_rate: 60
+              enabled_when: >-
+                machine.capabilities.jog == true && (at(machine.capabilities, "jog.extruder") ?? false) &&
+                (at(machine.capabilities, "jog.extruder.verified") ?? false) &&
+                (at(machine.capabilities, "jog.extruder.ready") ?? false) &&
+                (machine.interface_profile.status ?? "") == "ready" && (machine.interface_profile.extruder ?? false) &&
+                (machine.interface_profile.tool_count ?? 0) == 1 && (machine.interface_profile.hotend_output ?? "") != "" &&
+                (machine.connection_state ?? "") == "connected" && (machine.timestamp ?? 0) > 0 &&
+                (machine.machine_state ?? "") == "Idle" &&
+                (contains(split("idle,selected,complete", ","), machine.job.state ?? "") ||
+                 ((machine.job.state ?? "") == "unknown" && (machine.job.path ?? null) == null &&
+                  (at(machine.capabilities, "jog.extruder.idle") ?? false))) &&
+                (screen.jog_delivery ?? "") != "pending"
+              id: "filament_load_5"
+              asset: "shared/icons/arrow-down.png"
+            -
+              kind: "button"
+              text: "Unload 5 mm"
+              layout:
+                height: 48
+                shrink: 1
+                grow: 1
+                basis: 126
+                min_width: 0
+              style:
+                text_role: "button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                disabled_reason: "Check controller support, idle state and hotend readings."
+              events:
+                activate:
+                  -
+                    kind: "machine_request"
+                    intent:
+                      kind: "jog"
+                      axis: "E"
+                      delta: -5
+                      feed_rate: 60
+              enabled_when: >-
+                machine.capabilities.jog == true && (at(machine.capabilities, "jog.extruder") ?? false) &&
+                (at(machine.capabilities, "jog.extruder.verified") ?? false) &&
+                (at(machine.capabilities, "jog.extruder.ready") ?? false) &&
+                (machine.interface_profile.status ?? "") == "ready" && (machine.interface_profile.extruder ?? false) &&
+                (machine.interface_profile.tool_count ?? 0) == 1 && (machine.interface_profile.hotend_output ?? "") != "" &&
+                (machine.connection_state ?? "") == "connected" && (machine.timestamp ?? 0) > 0 &&
+                (machine.machine_state ?? "") == "Idle" &&
+                (contains(split("idle,selected,complete", ","), machine.job.state ?? "") ||
+                 ((machine.job.state ?? "") == "unknown" && (machine.job.path ?? null) == null &&
+                  (at(machine.capabilities, "jog.extruder.idle") ?? false))) &&
+                (screen.jog_delivery ?? "") != "pending"
+              id: "filament_unload_5"
+              asset: "shared/icons/arrow-up.png"
+          layout:
+            direction: "row"
+            wrap: true
+            gap: 6
+            shrink: 0
+          visible_when: "(at(machine.capabilities, \"jog.extruder\") ?? null) != false"
+          id: "n18"
+          style:
+            background: "transparent"
+        -
+          kind: "button"
+          text: "Hotend controls"
+          layout:
+            height: 48
+            shrink: 0
+            grow: 1
+            min_height: 48
+            max_height: 52
+          style:
+            text_role: "button"
+            background: "surface"
+            foreground: "foreground"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "navigate"
+                target: "shared/machine-v1/outputs/with-extruder/heater-presets.yaml"
+                mode: "push"
+                arguments:
+                  heater: "hotend"
+          id: "n21"
+          visible_when: "machine.interface_profile.extruder == true"
+          text_align: "center"
+          asset: "shared/icons/temperature-plus.png"
+        -
+          kind: "button"
+          text: "Print flow"
+          layout:
+            height: 48
+            shrink: 0
+            grow: 1
+            min_height: 48
+            max_height: 52
+          style:
+            text_role: "button"
+            background: "surface"
+            foreground: "foreground"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "navigate"
+                target: "shared/machine-v1/overrides/with-extruder/override-overview.yaml"
+                mode: "push"
+                arguments:
+                  override: "flow"
+          id: "n22"
+          visible_when: "machine.interface_profile.extruder == true"
+          text_align: "center"
+          asset: "shared/icons/gauge.png"
+      layout:
+        gap: 4
+        grow: 1
+        basis: 0
+        overflow: "scroll"
+      style:
+        background: "transparent"
+      id: "n5"
+    -
+      kind: "container"
+      children:
+        -
+          kind: "button"
+          text: "Back"
+          layout:
+            height: 40
+            shrink: 0
+            grow: 1
+            basis: 0
+          style:
+            text_role: "button"
+            background: "raised"
+            foreground: "foreground"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "back"
+          id: "n25"
+          asset: "shared/icons/arrow-left.png"
+        -
+          kind: "button"
+          text: "Stop"
+          layout:
+            height: 40
+            shrink: 0
+            grow: 1
+            basis: 0
+          style:
+            text_role: "button"
+            background: "danger_surface"
+            foreground: "error"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "navigate"
+                target: "shared/machine-v1/common/stop.yaml"
+                mode: "push"
+          id: "n26"
+          asset: "shared/icons/player-stop.png"
+      layout:
+        direction: "row"
+        gap: 6
+        shrink: 0
+        height: 40
+      style:
+        background: "transparent"
+      id: "n24"
+  layout:
+    width:
+      percent: 100
+    height:
+      percent: 100
+    gap: 3
+    padding: 8
+  style:
+    background: "background"
+  id: "n1"
+variants:
+  -
+    shape: "rect"
+    min_width: 400
+    min_height: 180
+    max_height: 240
+    priority: 8
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/stack-2.png"
+              layout:
+                width: 24
+                height: 24
+                shrink: 0
+              style:
+                foreground: "accent"
+                background: "transparent"
+              a11y:
+                label: "Filament"
+              id: "n3"
+            -
+              kind: "text"
+              text: "Filament"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 1
+                min_width: 0
+              style:
+                text_role: "title"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 2
+              overflow: "ellipsis"
+              bindings: {text: "((machine.interface_profile.tool_count ?? 0) > 1 && (machine.interface_profile.hotend_output ?? \"\") != \"\") ? concat(\"Filament · \", machine.interface_profile.hotend_output) : \"Filament\""}
+              id: "n4"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 4
+            height: "auto"
+            shrink: 0
+            min_height: 34
+            padding:
+              top: 0
+              right: 8
+              bottom: 0
+              left: 8
+          style:
+            background: "transparent"
+          id: "n2"
+        - {"kind": "text", "id": "jog_result", "layout": {"height": 18, "shrink": 0}, "style": {"text_role": "caption", "foreground": "foreground", "background": "transparent"}, "bindings": {"text": "screen.jog_delivery == \"pending\" ? \"Sending…\" : screen.jog_delivery == \"acknowledged\" ? \"Filament accepted\" : screen.jog_delivery == \"not_sent\" ? \"Step not sent\" : screen.jog_delivery == \"uncertain\" ? \"Check position\" : \"No step sent\""}, "visible_when": "(screen.jog_delivery ?? \"\") != \"\""}
+        -
+          kind: "container"
+          children:
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "container"
+                  id: "prow1"
+                  children:
+                    - kind: key_value
+                      id: n9
+                      label: Measured
+                      layout_mode: stacked
+                      layout: {grow: 1, shrink: 0, basis: 0, min_width: 0, padding: 3}
+                      style: {background: surface, radius: 8}
+                      bindings:
+                        value: >-
+                          (machine.interface_profile.hotend_output ?? "") == "" ? "Not mapped" :
+                          (machine.interface_profile.hotend_unit ?? "") != "celsius" ? "Wrong unit" :
+                          ((at(machine.temperatures, machine.interface_profile.hotend_output).unit ?? "") != "" &&
+                          at(machine.temperatures, machine.interface_profile.hotend_output).unit != "celsius") ? "Wrong
+                          unit" : (at(machine.temperatures, machine.interface_profile.hotend_output).unit ?? "") ==
+                          "celsius" && (at(machine.temperatures, machine.interface_profile.hotend_output).validity ?? "") ==
+                          "known" && at(machine.temperatures, machine.interface_profile.hotend_output).value != null ?
+                          concat(text(at(machine.temperatures, machine.interface_profile.hotend_output).value), " °C") :
+                          (at(machine.temperatures, machine.interface_profile.hotend_output).validity ?? "") == "stale" ?
+                          ((at(machine.temperatures, machine.interface_profile.hotend_output).observed_at ?? 0) > 0 &&
+                          (time.ms ?? 0) >= (at(machine.temperatures, machine.interface_profile.hotend_output).observed_at
+                          ?? 0) ? concat("Stale · ", text(floor((time.ms - (at(machine.temperatures,
+                          machine.interface_profile.hotend_output).observed_at ?? 0)) / 1000)), " s") : "Stale") : "No
+                          reading"
+                    - kind: key_value
+                      id: n12
+                      label: Reported target
+                      layout_mode: stacked
+                      layout: {grow: 1, shrink: 0, basis: 0, min_width: 0, padding: 3}
+                      style: {background: surface, radius: 8}
+                      bindings:
+                        value: >-
+                          (machine.interface_profile.hotend_output ?? "") == "" ? "Not mapped" :
+                          (machine.interface_profile.hotend_unit ?? "") != "celsius" ? "Wrong unit" : ((at(machine.targets,
+                          machine.interface_profile.hotend_output).unit ?? "") != "" && at(machine.targets,
+                          machine.interface_profile.hotend_output).unit != "celsius") ? "Wrong unit" : (at(machine.targets,
+                          machine.interface_profile.hotend_output).unit ?? "") == "celsius" && (at(machine.targets,
+                          machine.interface_profile.hotend_output).validity ?? "") == "known" && at(machine.targets,
+                          machine.interface_profile.hotend_output).value != null ? concat(text(at(machine.targets,
+                          machine.interface_profile.hotend_output).value), " °C") : (at(machine.targets,
+                          machine.interface_profile.hotend_output).validity ?? "") == "stale" ? ((at(machine.targets,
+                          machine.interface_profile.hotend_output).observed_at ?? 0) > 0 && (time.ms ?? 0) >=
+                          (at(machine.targets, machine.interface_profile.hotend_output).observed_at ?? 0) ? concat("Stale ·
+                          ", text(floor((time.ms - (at(machine.targets, machine.interface_profile.hotend_output).observed_at
+                          ?? 0)) / 1000)), " s") : "Stale") : "No reading"
+                  style:
+                    background: "transparent"
+                  layout:
+                    direction: "row"
+                    gap: 4
+                    basis: 48
+                    min_height: 48
+                    max_height: 52
+                    grow: 1
+                    shrink: 0
+              layout:
+                gap: 4
+                shrink: 0
+                grow: 1
+                basis: 48
+                min_height: 48
+                max_height: 52
+              style:
+                background: "transparent"
+              id: "n6"
+            - kind: alert
+              id: n13
+              dismiss_key: filament_blocker_dismissed
+              size: small
+              tone: warning
+              closable: false
+              layout: {height: auto, shrink: 0}
+              visible_when: >-
+                !((machine.capabilities.jog == true && (at(machine.capabilities, "jog.extruder") ?? false) &&
+                (at(machine.capabilities, "jog.extruder.verified") ?? false) &&
+                (at(machine.capabilities, "jog.extruder.ready") ?? false) &&
+                (machine.interface_profile.status ?? "") == "ready" && (machine.interface_profile.extruder ?? false) &&
+                (machine.interface_profile.tool_count ?? 0) == 1 && (machine.interface_profile.hotend_output ?? "") != "" &&
+                (machine.connection_state ?? "") == "connected" && (machine.timestamp ?? 0) > 0 &&
+                (machine.machine_state ?? "") == "Idle" &&
+                (contains(split("idle,selected,complete", ","), machine.job.state ?? "") ||
+                 ((machine.job.state ?? "") == "unknown" && (machine.job.path ?? null) == null &&
+                  (at(machine.capabilities, "jog.extruder.idle") ?? false)))) ?? false)
+              bindings:
+                text: >-
+                  (machine.capabilities.jog ?? false) != true ? "Jog not permitted" :
+                  !(at(machine.capabilities, "jog.extruder") ?? false) ?
+                  ((machine.interface_profile.extruder ?? false) ? "Controller feed unavailable. See manual loading instructions." : "No extruder configured") :
+                  !(at(machine.capabilities, "jog.extruder.verified") ?? false) ? "Verify the controller firmware" :
+                  (machine.interface_profile.status ?? "") != "ready" ? "Waiting for machine configuration" :
+                  !(machine.interface_profile.extruder ?? false) ? "No extruder configured" :
+                  (machine.interface_profile.tool_count ?? 0) != 1 || (machine.interface_profile.hotend_output ?? "") == "" ?
+                  "Feed requires one mapped hotend" :
+                  !contains(split("idle,selected,complete,unknown", ","), machine.job.state ?? "") ? "Wait for the job to finish" :
+                  (machine.connection_state ?? "") != "connected" || (machine.timestamp ?? 0) <= 0 ||
+                  (machine.machine_state ?? "") == "" || machine.machine_state == "unknown" || machine.machine_state == "Unknown" ?
+                  "Status stale" : machine.machine_state != "Idle" ? "Wait for Idle" :
+                  machine.job.state == "unknown" && ((machine.job.path ?? null) != null ||
+                  !(at(machine.capabilities, "jog.extruder.idle") ?? false)) ? "Waiting for playback status" : "Feed not ready"
+            - kind: label
+              id: filament_feed_rate
+              text: Feed speed · 1 mm/s
+              tone: foreground
+              role: caption
+              layout: {height: auto, shrink: 0}
+              visible_when: >-
+                (machine.capabilities.jog == true && (at(machine.capabilities, "jog.extruder") ?? false) &&
+                (at(machine.capabilities, "jog.extruder.verified") ?? false) &&
+                (at(machine.capabilities, "jog.extruder.ready") ?? false) &&
+                (machine.interface_profile.status ?? "") == "ready" && (machine.interface_profile.extruder ?? false) &&
+                (machine.interface_profile.tool_count ?? 0) == 1 && (machine.interface_profile.hotend_output ?? "") != "" &&
+                (machine.connection_state ?? "") == "connected" && (machine.timestamp ?? 0) > 0 &&
+                (machine.machine_state ?? "") == "Idle" &&
+                (contains(split("idle,selected,complete", ","), machine.job.state ?? "") ||
+                 ((machine.job.state ?? "") == "unknown" && (machine.job.path ?? null) == null &&
+                  (at(machine.capabilities, "jog.extruder.idle") ?? false)))) ?? false
+            -
+              kind: "button"
+              text: "Check controller firmware"
+              layout:
+                shrink: 0
+                basis: 34
+                min_height: 34
+                max_height: 52
+                grow: 1
+              style:
+                text_role: "button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                disabled_reason: >-
+                  Requires the appropriate observed state, connection,
+                  capability and host authorization.
+              events:
+                activate:
+                  -
+                    kind: "machine_request"
+                    intent:
+                      kind: "query"
+                      query_kind: "firmware_identity"
+              visible_when: >-
+                (at(machine.capabilities, "jog.extruder") ?? false) &&
+                !(at(machine.capabilities, "jog.extruder.verified") ?? false) &&
+                (!(capabilities.target_pi ?? false) && (machine.connection_state
+                ?? "disconnected") == "connected" && at(machine.capabilities,
+                "query.firmware_identity") == true)
+              id: "n14"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "button"
+                  text: "Load 1 mm"
+                  layout:
+                    height: 48
+                    shrink: 1
+                    grow: 1
+                    basis: 126
+                    min_width: 0
+                  style:
+                    text_role: "button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    disabled_reason: "Check controller support, idle state and hotend readings."
+                  events:
+                    activate:
+                      -
+                        kind: "machine_request"
+                        intent:
+                          kind: "jog"
+                          axis: "E"
+                          delta: 1
+                          feed_rate: 60
+                  enabled_when: >-
+                    machine.capabilities.jog == true && (at(machine.capabilities, "jog.extruder") ?? false) &&
+                    (at(machine.capabilities, "jog.extruder.verified") ?? false) &&
+                    (at(machine.capabilities, "jog.extruder.ready") ?? false) &&
+                    (machine.interface_profile.status ?? "") == "ready" && (machine.interface_profile.extruder ?? false) &&
+                    (machine.interface_profile.tool_count ?? 0) == 1 && (machine.interface_profile.hotend_output ?? "") != "" &&
+                    (machine.connection_state ?? "") == "connected" && (machine.timestamp ?? 0) > 0 &&
+                    (machine.machine_state ?? "") == "Idle" &&
+                    (contains(split("idle,selected,complete", ","), machine.job.state ?? "") ||
+                     ((machine.job.state ?? "") == "unknown" && (machine.job.path ?? null) == null &&
+                      (at(machine.capabilities, "jog.extruder.idle") ?? false))) &&
+                    (screen.jog_delivery ?? "") != "pending"
+                  id: "filament_load_1"
+                  asset: "shared/icons/arrow-down.png"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                -
+                  kind: "button"
+                  text: "Unload 1 mm"
+                  layout:
+                    height: 48
+                    shrink: 1
+                    grow: 1
+                    basis: 126
+                    min_width: 0
+                  style:
+                    text_role: "button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    disabled_reason: "Check controller support, idle state and hotend readings."
+                  events:
+                    activate:
+                      -
+                        kind: "machine_request"
+                        intent:
+                          kind: "jog"
+                          axis: "E"
+                          delta: -1
+                          feed_rate: 60
+                  enabled_when: >-
+                    machine.capabilities.jog == true && (at(machine.capabilities, "jog.extruder") ?? false) &&
+                    (at(machine.capabilities, "jog.extruder.verified") ?? false) &&
+                    (at(machine.capabilities, "jog.extruder.ready") ?? false) &&
+                    (machine.interface_profile.status ?? "") == "ready" && (machine.interface_profile.extruder ?? false) &&
+                    (machine.interface_profile.tool_count ?? 0) == 1 && (machine.interface_profile.hotend_output ?? "") != "" &&
+                    (machine.connection_state ?? "") == "connected" && (machine.timestamp ?? 0) > 0 &&
+                    (machine.machine_state ?? "") == "Idle" &&
+                    (contains(split("idle,selected,complete", ","), machine.job.state ?? "") ||
+                     ((machine.job.state ?? "") == "unknown" && (machine.job.path ?? null) == null &&
+                      (at(machine.capabilities, "jog.extruder.idle") ?? false))) &&
+                    (screen.jog_delivery ?? "") != "pending"
+                  id: "filament_unload_1"
+                  asset: "shared/icons/arrow-up.png"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+              layout:
+                direction: "row"
+                wrap: true
+                gap: 4
+                shrink: 0
+              visible_when: "(at(machine.capabilities, \"jog.extruder\") ?? null) != false"
+              id: "n15"
+              style:
+                background: "transparent"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "button"
+                  text: "Load 5 mm"
+                  layout:
+                    height: 48
+                    shrink: 1
+                    grow: 1
+                    basis: 126
+                    min_width: 0
+                  style:
+                    text_role: "button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    disabled_reason: "Check controller support, idle state and hotend readings."
+                  events:
+                    activate:
+                      -
+                        kind: "machine_request"
+                        intent:
+                          kind: "jog"
+                          axis: "E"
+                          delta: 5
+                          feed_rate: 60
+                  enabled_when: >-
+                    machine.capabilities.jog == true && (at(machine.capabilities, "jog.extruder") ?? false) &&
+                    (at(machine.capabilities, "jog.extruder.verified") ?? false) &&
+                    (at(machine.capabilities, "jog.extruder.ready") ?? false) &&
+                    (machine.interface_profile.status ?? "") == "ready" && (machine.interface_profile.extruder ?? false) &&
+                    (machine.interface_profile.tool_count ?? 0) == 1 && (machine.interface_profile.hotend_output ?? "") != "" &&
+                    (machine.connection_state ?? "") == "connected" && (machine.timestamp ?? 0) > 0 &&
+                    (machine.machine_state ?? "") == "Idle" &&
+                    (contains(split("idle,selected,complete", ","), machine.job.state ?? "") ||
+                     ((machine.job.state ?? "") == "unknown" && (machine.job.path ?? null) == null &&
+                      (at(machine.capabilities, "jog.extruder.idle") ?? false))) &&
+                    (screen.jog_delivery ?? "") != "pending"
+                  id: "filament_load_5"
+                  asset: "shared/icons/arrow-down.png"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                -
+                  kind: "button"
+                  text: "Unload 5 mm"
+                  layout:
+                    height: 48
+                    shrink: 1
+                    grow: 1
+                    basis: 126
+                    min_width: 0
+                  style:
+                    text_role: "button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    disabled_reason: "Check controller support, idle state and hotend readings."
+                  events:
+                    activate:
+                      -
+                        kind: "machine_request"
+                        intent:
+                          kind: "jog"
+                          axis: "E"
+                          delta: -5
+                          feed_rate: 60
+                  enabled_when: >-
+                    machine.capabilities.jog == true && (at(machine.capabilities, "jog.extruder") ?? false) &&
+                    (at(machine.capabilities, "jog.extruder.verified") ?? false) &&
+                    (at(machine.capabilities, "jog.extruder.ready") ?? false) &&
+                    (machine.interface_profile.status ?? "") == "ready" && (machine.interface_profile.extruder ?? false) &&
+                    (machine.interface_profile.tool_count ?? 0) == 1 && (machine.interface_profile.hotend_output ?? "") != "" &&
+                    (machine.connection_state ?? "") == "connected" && (machine.timestamp ?? 0) > 0 &&
+                    (machine.machine_state ?? "") == "Idle" &&
+                    (contains(split("idle,selected,complete", ","), machine.job.state ?? "") ||
+                     ((machine.job.state ?? "") == "unknown" && (machine.job.path ?? null) == null &&
+                      (at(machine.capabilities, "jog.extruder.idle") ?? false))) &&
+                    (screen.jog_delivery ?? "") != "pending"
+                  id: "filament_unload_5"
+                  asset: "shared/icons/arrow-up.png"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+              layout:
+                direction: "row"
+                wrap: true
+                gap: 4
+                shrink: 0
+              visible_when: "(at(machine.capabilities, \"jog.extruder\") ?? null) != false"
+              id: "n18"
+              style:
+                background: "transparent"
+            -
+              kind: "button"
+              text: "Hotend controls"
+              layout:
+                height: 48
+                shrink: 0
+                grow: 1
+                min_height: 48
+                max_height: 52
+              style:
+                text_role: "button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/outputs/with-extruder/heater-presets.yaml"
+                    mode: "push"
+                    arguments:
+                      heater: "hotend"
+              id: "n21"
+              visible_when: "machine.interface_profile.extruder == true"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/temperature-plus.png"
+            -
+              kind: "button"
+              text: "Print flow"
+              layout:
+                height: 48
+                shrink: 0
+                grow: 1
+                min_height: 48
+                max_height: 52
+              style:
+                text_role: "button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/overrides/with-extruder/override-overview.yaml"
+                    mode: "push"
+                    arguments:
+                      override: "flow"
+              id: "n22"
+              visible_when: "machine.interface_profile.extruder == true"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/gauge.png"
+          layout:
+            gap: 4
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n5"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 40
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n25"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/arrow-left.png"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 40
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/common/stop.yaml"
+                    mode: "push"
+              id: "n26"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/player-stop.png"
+          layout:
+            direction: "row"
+            gap: 4
+            shrink: 0
+            height: 40
+          style:
+            background: "transparent"
+          id: "n24"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 3
+        padding: 4
+      style:
+        background: "background"
+      id: "n1"
+  -
+    shape: "rect"
+    min_width: 700
+    min_height: 400
+    priority: 9
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/stack-2.png"
+              layout:
+                width: 34
+                height: 34
+                shrink: 0
+              style:
+                foreground: "accent"
+                background: "transparent"
+              a11y:
+                label: "Filament"
+              id: "n3"
+            -
+              kind: "text"
+              text: "Filament"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 1
+                min_width: 0
+              style:
+                text_role: "medium_section"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 2
+              overflow: "ellipsis"
+              bindings: {text: "((machine.interface_profile.tool_count ?? 0) > 1 && (machine.interface_profile.hotend_output ?? \"\") != \"\") ? concat(\"Filament · \", machine.interface_profile.hotend_output) : \"Filament\""}
+              id: "n4"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 8
+            height: "auto"
+            shrink: 0
+            min_height: 48
+            padding:
+              top: 0
+              right: 8
+              bottom: 0
+              left: 8
+          style:
+            background: "transparent"
+          id: "n2"
+        - {"kind": "text", "id": "jog_result", "layout": {"height": 18, "shrink": 0}, "style": {"text_role": "caption", "foreground": "foreground", "background": "transparent"}, "bindings": {"text": "screen.jog_delivery == \"pending\" ? \"Sending…\" : screen.jog_delivery == \"acknowledged\" ? \"Filament accepted\" : screen.jog_delivery == \"not_sent\" ? \"Step not sent\" : screen.jog_delivery == \"uncertain\" ? \"Check position\" : \"No step sent\""}, "visible_when": "(screen.jog_delivery ?? \"\") != \"\""}
+        -
+          kind: "container"
+          children:
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "container"
+                  id: "prow1"
+                  children:
+                    - kind: key_value
+                      id: n9
+                      label: Measured
+                      layout_mode: stacked
+                      layout: {grow: 1, shrink: 0, basis: 0, min_width: 0, padding: 3}
+                      style: {background: surface, radius: 8}
+                      bindings:
+                        value: >-
+                          (machine.interface_profile.hotend_output ?? "") == "" ? "Not mapped" :
+                          (machine.interface_profile.hotend_unit ?? "") != "celsius" ? "Wrong unit" :
+                          ((at(machine.temperatures, machine.interface_profile.hotend_output).unit ?? "") != "" &&
+                          at(machine.temperatures, machine.interface_profile.hotend_output).unit != "celsius") ? "Wrong
+                          unit" : (at(machine.temperatures, machine.interface_profile.hotend_output).unit ?? "") ==
+                          "celsius" && (at(machine.temperatures, machine.interface_profile.hotend_output).validity ?? "") ==
+                          "known" && at(machine.temperatures, machine.interface_profile.hotend_output).value != null ?
+                          concat(text(at(machine.temperatures, machine.interface_profile.hotend_output).value), " °C") :
+                          (at(machine.temperatures, machine.interface_profile.hotend_output).validity ?? "") == "stale" ?
+                          ((at(machine.temperatures, machine.interface_profile.hotend_output).observed_at ?? 0) > 0 &&
+                          (time.ms ?? 0) >= (at(machine.temperatures, machine.interface_profile.hotend_output).observed_at
+                          ?? 0) ? concat("Stale · ", text(floor((time.ms - (at(machine.temperatures,
+                          machine.interface_profile.hotend_output).observed_at ?? 0)) / 1000)), " s") : "Stale") : "No
+                          reading"
+                    - kind: key_value
+                      id: n12
+                      label: Reported target
+                      layout_mode: stacked
+                      layout: {grow: 1, shrink: 0, basis: 0, min_width: 0, padding: 3}
+                      style: {background: surface, radius: 8}
+                      bindings:
+                        value: >-
+                          (machine.interface_profile.hotend_output ?? "") == "" ? "Not mapped" :
+                          (machine.interface_profile.hotend_unit ?? "") != "celsius" ? "Wrong unit" : ((at(machine.targets,
+                          machine.interface_profile.hotend_output).unit ?? "") != "" && at(machine.targets,
+                          machine.interface_profile.hotend_output).unit != "celsius") ? "Wrong unit" : (at(machine.targets,
+                          machine.interface_profile.hotend_output).unit ?? "") == "celsius" && (at(machine.targets,
+                          machine.interface_profile.hotend_output).validity ?? "") == "known" && at(machine.targets,
+                          machine.interface_profile.hotend_output).value != null ? concat(text(at(machine.targets,
+                          machine.interface_profile.hotend_output).value), " °C") : (at(machine.targets,
+                          machine.interface_profile.hotend_output).validity ?? "") == "stale" ? ((at(machine.targets,
+                          machine.interface_profile.hotend_output).observed_at ?? 0) > 0 && (time.ms ?? 0) >=
+                          (at(machine.targets, machine.interface_profile.hotend_output).observed_at ?? 0) ? concat("Stale ·
+                          ", text(floor((time.ms - (at(machine.targets, machine.interface_profile.hotend_output).observed_at
+                          ?? 0)) / 1000)), " s") : "Stale") : "No reading"
+                  style:
+                    background: "transparent"
+                  layout:
+                    direction: "row"
+                    gap: 11
+                    basis: 86
+                    min_height: 86
+                    max_height: 150
+                    grow: 1
+                    shrink: 0
+              layout:
+                gap: 11
+                shrink: 0
+                grow: 1
+                basis: 86
+                min_height: 86
+                max_height: 150
+              style:
+                background: "transparent"
+              id: "n6"
+            - kind: alert
+              id: n13
+              dismiss_key: filament_blocker_dismissed
+              size: small
+              tone: warning
+              closable: false
+              layout: {height: auto, shrink: 0}
+              visible_when: >-
+                !((machine.capabilities.jog == true && (at(machine.capabilities, "jog.extruder") ?? false) &&
+                (at(machine.capabilities, "jog.extruder.verified") ?? false) &&
+                (at(machine.capabilities, "jog.extruder.ready") ?? false) &&
+                (machine.interface_profile.status ?? "") == "ready" && (machine.interface_profile.extruder ?? false) &&
+                (machine.interface_profile.tool_count ?? 0) == 1 && (machine.interface_profile.hotend_output ?? "") != "" &&
+                (machine.connection_state ?? "") == "connected" && (machine.timestamp ?? 0) > 0 &&
+                (machine.machine_state ?? "") == "Idle" &&
+                (contains(split("idle,selected,complete", ","), machine.job.state ?? "") ||
+                 ((machine.job.state ?? "") == "unknown" && (machine.job.path ?? null) == null &&
+                  (at(machine.capabilities, "jog.extruder.idle") ?? false)))) ?? false)
+              bindings:
+                text: >-
+                  (machine.capabilities.jog ?? false) != true ? "Jog not permitted" :
+                  !(at(machine.capabilities, "jog.extruder") ?? false) ?
+                  ((machine.interface_profile.extruder ?? false) ? "Controller feed unavailable. See manual loading instructions." : "No extruder configured") :
+                  !(at(machine.capabilities, "jog.extruder.verified") ?? false) ? "Verify the controller firmware" :
+                  (machine.interface_profile.status ?? "") != "ready" ? "Waiting for machine configuration" :
+                  !(machine.interface_profile.extruder ?? false) ? "No extruder configured" :
+                  (machine.interface_profile.tool_count ?? 0) != 1 || (machine.interface_profile.hotend_output ?? "") == "" ?
+                  "Feed requires one mapped hotend" :
+                  !contains(split("idle,selected,complete,unknown", ","), machine.job.state ?? "") ? "Wait for the job to finish" :
+                  (machine.connection_state ?? "") != "connected" || (machine.timestamp ?? 0) <= 0 ||
+                  (machine.machine_state ?? "") == "" || machine.machine_state == "unknown" || machine.machine_state == "Unknown" ?
+                  "Status stale" : machine.machine_state != "Idle" ? "Wait for Idle" :
+                  machine.job.state == "unknown" && ((machine.job.path ?? null) != null ||
+                  !(at(machine.capabilities, "jog.extruder.idle") ?? false)) ? "Waiting for playback status" : "Feed not ready"
+            - kind: label
+              id: filament_feed_rate
+              text: Feed speed · 1 mm/s
+              tone: foreground
+              role: caption
+              layout: {height: auto, shrink: 0}
+              visible_when: >-
+                (machine.capabilities.jog == true && (at(machine.capabilities, "jog.extruder") ?? false) &&
+                (at(machine.capabilities, "jog.extruder.verified") ?? false) &&
+                (at(machine.capabilities, "jog.extruder.ready") ?? false) &&
+                (machine.interface_profile.status ?? "") == "ready" && (machine.interface_profile.extruder ?? false) &&
+                (machine.interface_profile.tool_count ?? 0) == 1 && (machine.interface_profile.hotend_output ?? "") != "" &&
+                (machine.connection_state ?? "") == "connected" && (machine.timestamp ?? 0) > 0 &&
+                (machine.machine_state ?? "") == "Idle" &&
+                (contains(split("idle,selected,complete", ","), machine.job.state ?? "") ||
+                 ((machine.job.state ?? "") == "unknown" && (machine.job.path ?? null) == null &&
+                  (at(machine.capabilities, "jog.extruder.idle") ?? false)))) ?? false
+            -
+              kind: "button"
+              text: "Check controller firmware"
+              layout:
+                shrink: 0
+                basis: 64
+                min_height: 64
+                max_height: 104
+                grow: 1
+              style:
+                text_role: "medium_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 11
+              a11y:
+                disabled_reason: >-
+                  Requires the appropriate observed state, connection,
+                  capability and host authorization.
+              events:
+                activate:
+                  -
+                    kind: "machine_request"
+                    intent:
+                      kind: "query"
+                      query_kind: "firmware_identity"
+              visible_when: >-
+                (at(machine.capabilities, "jog.extruder") ?? false) &&
+                !(at(machine.capabilities, "jog.extruder.verified") ?? false) &&
+                (!(capabilities.target_pi ?? false) && (machine.connection_state
+                ?? "disconnected") == "connected" && at(machine.capabilities,
+                "query.firmware_identity") == true)
+              id: "n14"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "button"
+                  text: "Load 1 mm"
+                  layout:
+                    height: 67
+                    shrink: 1
+                    grow: 1
+                    basis: 176
+                    min_width: 0
+                  style:
+                    text_role: "medium_button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 11
+                  a11y:
+                    disabled_reason: "Check controller support, idle state and hotend readings."
+                  events:
+                    activate:
+                      -
+                        kind: "machine_request"
+                        intent:
+                          kind: "jog"
+                          axis: "E"
+                          delta: 1
+                          feed_rate: 60
+                  enabled_when: >-
+                    machine.capabilities.jog == true && (at(machine.capabilities, "jog.extruder") ?? false) &&
+                    (at(machine.capabilities, "jog.extruder.verified") ?? false) &&
+                    (at(machine.capabilities, "jog.extruder.ready") ?? false) &&
+                    (machine.interface_profile.status ?? "") == "ready" && (machine.interface_profile.extruder ?? false) &&
+                    (machine.interface_profile.tool_count ?? 0) == 1 && (machine.interface_profile.hotend_output ?? "") != "" &&
+                    (machine.connection_state ?? "") == "connected" && (machine.timestamp ?? 0) > 0 &&
+                    (machine.machine_state ?? "") == "Idle" &&
+                    (contains(split("idle,selected,complete", ","), machine.job.state ?? "") ||
+                     ((machine.job.state ?? "") == "unknown" && (machine.job.path ?? null) == null &&
+                      (at(machine.capabilities, "jog.extruder.idle") ?? false))) &&
+                    (screen.jog_delivery ?? "") != "pending"
+                  id: "filament_load_1"
+                  asset: "shared/icons/arrow-down.png"
+                -
+                  kind: "button"
+                  text: "Unload 1 mm"
+                  layout:
+                    height: 67
+                    shrink: 1
+                    grow: 1
+                    basis: 176
+                    min_width: 0
+                  style:
+                    text_role: "medium_button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 11
+                  a11y:
+                    disabled_reason: "Check controller support, idle state and hotend readings."
+                  events:
+                    activate:
+                      -
+                        kind: "machine_request"
+                        intent:
+                          kind: "jog"
+                          axis: "E"
+                          delta: -1
+                          feed_rate: 60
+                  enabled_when: >-
+                    machine.capabilities.jog == true && (at(machine.capabilities, "jog.extruder") ?? false) &&
+                    (at(machine.capabilities, "jog.extruder.verified") ?? false) &&
+                    (at(machine.capabilities, "jog.extruder.ready") ?? false) &&
+                    (machine.interface_profile.status ?? "") == "ready" && (machine.interface_profile.extruder ?? false) &&
+                    (machine.interface_profile.tool_count ?? 0) == 1 && (machine.interface_profile.hotend_output ?? "") != "" &&
+                    (machine.connection_state ?? "") == "connected" && (machine.timestamp ?? 0) > 0 &&
+                    (machine.machine_state ?? "") == "Idle" &&
+                    (contains(split("idle,selected,complete", ","), machine.job.state ?? "") ||
+                     ((machine.job.state ?? "") == "unknown" && (machine.job.path ?? null) == null &&
+                      (at(machine.capabilities, "jog.extruder.idle") ?? false))) &&
+                    (screen.jog_delivery ?? "") != "pending"
+                  id: "filament_unload_1"
+                  asset: "shared/icons/arrow-up.png"
+              layout:
+                direction: "row"
+                wrap: true
+                gap: 8
+                shrink: 0
+              visible_when: "(at(machine.capabilities, \"jog.extruder\") ?? null) != false"
+              id: "n15"
+              style:
+                background: "transparent"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "button"
+                  text: "Load 5 mm"
+                  layout:
+                    height: 67
+                    shrink: 1
+                    grow: 1
+                    basis: 176
+                    min_width: 0
+                  style:
+                    text_role: "medium_button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 11
+                  a11y:
+                    disabled_reason: "Check controller support, idle state and hotend readings."
+                  events:
+                    activate:
+                      -
+                        kind: "machine_request"
+                        intent:
+                          kind: "jog"
+                          axis: "E"
+                          delta: 5
+                          feed_rate: 60
+                  enabled_when: >-
+                    machine.capabilities.jog == true && (at(machine.capabilities, "jog.extruder") ?? false) &&
+                    (at(machine.capabilities, "jog.extruder.verified") ?? false) &&
+                    (at(machine.capabilities, "jog.extruder.ready") ?? false) &&
+                    (machine.interface_profile.status ?? "") == "ready" && (machine.interface_profile.extruder ?? false) &&
+                    (machine.interface_profile.tool_count ?? 0) == 1 && (machine.interface_profile.hotend_output ?? "") != "" &&
+                    (machine.connection_state ?? "") == "connected" && (machine.timestamp ?? 0) > 0 &&
+                    (machine.machine_state ?? "") == "Idle" &&
+                    (contains(split("idle,selected,complete", ","), machine.job.state ?? "") ||
+                     ((machine.job.state ?? "") == "unknown" && (machine.job.path ?? null) == null &&
+                      (at(machine.capabilities, "jog.extruder.idle") ?? false))) &&
+                    (screen.jog_delivery ?? "") != "pending"
+                  id: "filament_load_5"
+                  asset: "shared/icons/arrow-down.png"
+                -
+                  kind: "button"
+                  text: "Unload 5 mm"
+                  layout:
+                    height: 67
+                    shrink: 1
+                    grow: 1
+                    basis: 176
+                    min_width: 0
+                  style:
+                    text_role: "medium_button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 11
+                  a11y:
+                    disabled_reason: "Check controller support, idle state and hotend readings."
+                  events:
+                    activate:
+                      -
+                        kind: "machine_request"
+                        intent:
+                          kind: "jog"
+                          axis: "E"
+                          delta: -5
+                          feed_rate: 60
+                  enabled_when: >-
+                    machine.capabilities.jog == true && (at(machine.capabilities, "jog.extruder") ?? false) &&
+                    (at(machine.capabilities, "jog.extruder.verified") ?? false) &&
+                    (at(machine.capabilities, "jog.extruder.ready") ?? false) &&
+                    (machine.interface_profile.status ?? "") == "ready" && (machine.interface_profile.extruder ?? false) &&
+                    (machine.interface_profile.tool_count ?? 0) == 1 && (machine.interface_profile.hotend_output ?? "") != "" &&
+                    (machine.connection_state ?? "") == "connected" && (machine.timestamp ?? 0) > 0 &&
+                    (machine.machine_state ?? "") == "Idle" &&
+                    (contains(split("idle,selected,complete", ","), machine.job.state ?? "") ||
+                     ((machine.job.state ?? "") == "unknown" && (machine.job.path ?? null) == null &&
+                      (at(machine.capabilities, "jog.extruder.idle") ?? false))) &&
+                    (screen.jog_delivery ?? "") != "pending"
+                  id: "filament_unload_5"
+                  asset: "shared/icons/arrow-up.png"
+              layout:
+                direction: "row"
+                wrap: true
+                gap: 8
+                shrink: 0
+              visible_when: "(at(machine.capabilities, \"jog.extruder\") ?? null) != false"
+              id: "n18"
+              style:
+                background: "transparent"
+            -
+              kind: "button"
+              text: "Hotend controls"
+              layout:
+                height: 67
+                shrink: 0
+                grow: 1
+                min_height: 67
+                max_height: 73
+              style:
+                text_role: "medium_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 11
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/outputs/with-extruder/heater-presets.yaml"
+                    mode: "push"
+                    arguments:
+                      heater: "hotend"
+              id: "n21"
+              visible_when: "machine.interface_profile.extruder == true"
+              text_align: "center"
+              asset: "shared/icons/temperature-plus.png"
+            -
+              kind: "button"
+              text: "Print flow"
+              layout:
+                height: 67
+                shrink: 0
+                grow: 1
+                min_height: 67
+                max_height: 73
+              style:
+                text_role: "medium_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 11
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/overrides/with-extruder/override-overview.yaml"
+                    mode: "push"
+                    arguments:
+                      override: "flow"
+              id: "n22"
+              visible_when: "machine.interface_profile.extruder == true"
+              text_align: "center"
+              asset: "shared/icons/gauge.png"
+          layout:
+            gap: 17
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n5"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 56
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "medium_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 11
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n25"
+              asset: "shared/icons/arrow-left.png"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 56
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "medium_button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 11
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/common/stop.yaml"
+                    mode: "push"
+              id: "n26"
+              asset: "shared/icons/player-stop.png"
+          layout:
+            direction: "row"
+            gap: 8
+            shrink: 0
+            height: 56
+          style:
+            background: "transparent"
+          id: "n24"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 4
+        padding: 11
+      style:
+        background: "background"
+      id: "n1"
+  -
+    priority: 10
+    shape: "round"
+    min_width: 320
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/stack-2.png"
+              layout:
+                width: 20
+                height: 20
+                shrink: 0
+              style:
+                foreground: "accent"
+                background: "transparent"
+              a11y:
+                label: "Filament"
+              id: "n3"
+            -
+              kind: "text"
+              text: "Filament"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 1
+                min_width: 0
+              style:
+                text_role: "tiny_title"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 2
+              overflow: "ellipsis"
+              bindings: {text: "((machine.interface_profile.tool_count ?? 0) > 1 && (machine.interface_profile.hotend_output ?? \"\") != \"\") ? concat(\"Filament · \", machine.interface_profile.hotend_output) : \"Filament\""}
+              id: "n4"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 6
+            height: "auto"
+            shrink: 0
+            min_height: 20
+          style:
+            background: "transparent"
+          id: "n2"
+        - {"kind": "text", "id": "jog_result", "layout": {"height": 18, "shrink": 0}, "style": {"text_role": "caption", "foreground": "foreground", "background": "transparent"}, "bindings": {"text": "screen.jog_delivery == \"pending\" ? \"Sending…\" : screen.jog_delivery == \"acknowledged\" ? \"Filament accepted\" : screen.jog_delivery == \"not_sent\" ? \"Step not sent\" : screen.jog_delivery == \"uncertain\" ? \"Check position\" : \"No step sent\""}, "visible_when": "(screen.jog_delivery ?? \"\") != \"\""}
+        -
+          kind: "container"
+          children:
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "container"
+                  id: "prow1"
+                  children:
+                    - kind: key_value
+                      id: n9
+                      label: Measured
+                      layout_mode: stacked
+                      layout: {grow: 1, shrink: 0, basis: 0, min_width: 0, padding: 3}
+                      style: {background: surface, radius: 8}
+                      bindings:
+                        value: >-
+                          (machine.interface_profile.hotend_output ?? "") == "" ? "Not mapped" :
+                          (machine.interface_profile.hotend_unit ?? "") != "celsius" ? "Wrong unit" :
+                          ((at(machine.temperatures, machine.interface_profile.hotend_output).unit ?? "") != "" &&
+                          at(machine.temperatures, machine.interface_profile.hotend_output).unit != "celsius") ? "Wrong
+                          unit" : (at(machine.temperatures, machine.interface_profile.hotend_output).unit ?? "") ==
+                          "celsius" && (at(machine.temperatures, machine.interface_profile.hotend_output).validity ?? "") ==
+                          "known" && at(machine.temperatures, machine.interface_profile.hotend_output).value != null ?
+                          concat(text(at(machine.temperatures, machine.interface_profile.hotend_output).value), " °C") :
+                          (at(machine.temperatures, machine.interface_profile.hotend_output).validity ?? "") == "stale" ?
+                          ((at(machine.temperatures, machine.interface_profile.hotend_output).observed_at ?? 0) > 0 &&
+                          (time.ms ?? 0) >= (at(machine.temperatures, machine.interface_profile.hotend_output).observed_at
+                          ?? 0) ? concat("Stale · ", text(floor((time.ms - (at(machine.temperatures,
+                          machine.interface_profile.hotend_output).observed_at ?? 0)) / 1000)), " s") : "Stale") : "No
+                          reading"
+                    - kind: key_value
+                      id: n12
+                      label: Reported target
+                      layout_mode: stacked
+                      layout: {grow: 1, shrink: 0, basis: 0, min_width: 0, padding: 3}
+                      style: {background: surface, radius: 8}
+                      bindings:
+                        value: >-
+                          (machine.interface_profile.hotend_output ?? "") == "" ? "Not mapped" :
+                          (machine.interface_profile.hotend_unit ?? "") != "celsius" ? "Wrong unit" : ((at(machine.targets,
+                          machine.interface_profile.hotend_output).unit ?? "") != "" && at(machine.targets,
+                          machine.interface_profile.hotend_output).unit != "celsius") ? "Wrong unit" : (at(machine.targets,
+                          machine.interface_profile.hotend_output).unit ?? "") == "celsius" && (at(machine.targets,
+                          machine.interface_profile.hotend_output).validity ?? "") == "known" && at(machine.targets,
+                          machine.interface_profile.hotend_output).value != null ? concat(text(at(machine.targets,
+                          machine.interface_profile.hotend_output).value), " °C") : (at(machine.targets,
+                          machine.interface_profile.hotend_output).validity ?? "") == "stale" ? ((at(machine.targets,
+                          machine.interface_profile.hotend_output).observed_at ?? 0) > 0 && (time.ms ?? 0) >=
+                          (at(machine.targets, machine.interface_profile.hotend_output).observed_at ?? 0) ? concat("Stale ·
+                          ", text(floor((time.ms - (at(machine.targets, machine.interface_profile.hotend_output).observed_at
+                          ?? 0)) / 1000)), " s") : "Stale") : "No reading"
+                  style:
+                    background: "transparent"
+                  layout:
+                    direction: "row"
+                    gap: 4
+                    basis: 48
+                    min_height: 48
+                    max_height: 56
+                    grow: 1
+                    shrink: 0
+              layout:
+                gap: 4
+                shrink: 0
+                grow: 1
+                basis: 48
+                min_height: 48
+                max_height: 56
+              style:
+                background: "transparent"
+              id: "n6"
+            - kind: alert
+              id: n13
+              dismiss_key: filament_blocker_dismissed
+              size: small
+              tone: warning
+              closable: false
+              layout: {height: auto, shrink: 0}
+              visible_when: >-
+                !((machine.capabilities.jog == true && (at(machine.capabilities, "jog.extruder") ?? false) &&
+                (at(machine.capabilities, "jog.extruder.verified") ?? false) &&
+                (at(machine.capabilities, "jog.extruder.ready") ?? false) &&
+                (machine.interface_profile.status ?? "") == "ready" && (machine.interface_profile.extruder ?? false) &&
+                (machine.interface_profile.tool_count ?? 0) == 1 && (machine.interface_profile.hotend_output ?? "") != "" &&
+                (machine.connection_state ?? "") == "connected" && (machine.timestamp ?? 0) > 0 &&
+                (machine.machine_state ?? "") == "Idle" &&
+                (contains(split("idle,selected,complete", ","), machine.job.state ?? "") ||
+                 ((machine.job.state ?? "") == "unknown" && (machine.job.path ?? null) == null &&
+                  (at(machine.capabilities, "jog.extruder.idle") ?? false)))) ?? false)
+              bindings:
+                text: >-
+                  (machine.capabilities.jog ?? false) != true ? "Jog not permitted" :
+                  !(at(machine.capabilities, "jog.extruder") ?? false) ?
+                  ((machine.interface_profile.extruder ?? false) ? "Controller feed unavailable. See manual loading instructions." : "No extruder configured") :
+                  !(at(machine.capabilities, "jog.extruder.verified") ?? false) ? "Verify the controller firmware" :
+                  (machine.interface_profile.status ?? "") != "ready" ? "Waiting for machine configuration" :
+                  !(machine.interface_profile.extruder ?? false) ? "No extruder configured" :
+                  (machine.interface_profile.tool_count ?? 0) != 1 || (machine.interface_profile.hotend_output ?? "") == "" ?
+                  "Feed requires one mapped hotend" :
+                  !contains(split("idle,selected,complete,unknown", ","), machine.job.state ?? "") ? "Wait for the job to finish" :
+                  (machine.connection_state ?? "") != "connected" || (machine.timestamp ?? 0) <= 0 ||
+                  (machine.machine_state ?? "") == "" || machine.machine_state == "unknown" || machine.machine_state == "Unknown" ?
+                  "Status stale" : machine.machine_state != "Idle" ? "Wait for Idle" :
+                  machine.job.state == "unknown" && ((machine.job.path ?? null) != null ||
+                  !(at(machine.capabilities, "jog.extruder.idle") ?? false)) ? "Waiting for playback status" : "Feed not ready"
+            - kind: label
+              id: filament_feed_rate
+              text: Feed speed · 1 mm/s
+              tone: foreground
+              role: caption
+              layout: {height: auto, shrink: 0}
+              visible_when: >-
+                (machine.capabilities.jog == true && (at(machine.capabilities, "jog.extruder") ?? false) &&
+                (at(machine.capabilities, "jog.extruder.verified") ?? false) &&
+                (at(machine.capabilities, "jog.extruder.ready") ?? false) &&
+                (machine.interface_profile.status ?? "") == "ready" && (machine.interface_profile.extruder ?? false) &&
+                (machine.interface_profile.tool_count ?? 0) == 1 && (machine.interface_profile.hotend_output ?? "") != "" &&
+                (machine.connection_state ?? "") == "connected" && (machine.timestamp ?? 0) > 0 &&
+                (machine.machine_state ?? "") == "Idle" &&
+                (contains(split("idle,selected,complete", ","), machine.job.state ?? "") ||
+                 ((machine.job.state ?? "") == "unknown" && (machine.job.path ?? null) == null &&
+                  (at(machine.capabilities, "jog.extruder.idle") ?? false)))) ?? false
+            -
+              kind: "button"
+              text: "Check controller firmware"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 46
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                disabled_reason: >-
+                  Requires the appropriate observed state, connection,
+                  capability and host authorization.
+              events:
+                activate:
+                  -
+                    kind: "machine_request"
+                    intent:
+                      kind: "query"
+                      query_kind: "firmware_identity"
+              visible_when: >-
+                (at(machine.capabilities, "jog.extruder") ?? false) &&
+                !(at(machine.capabilities, "jog.extruder.verified") ?? false) &&
+                (!(capabilities.target_pi ?? false) && (machine.connection_state
+                ?? "disconnected") == "connected" && at(machine.capabilities,
+                "query.firmware_identity") == true)
+              id: "n14"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "button"
+                  text: "Load 1 mm"
+                  layout:
+                    height: 28
+                    shrink: 1
+                    grow: 1
+                    basis: 126
+                    min_width: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    disabled_reason: "Check controller support, idle state and hotend readings."
+                  events:
+                    activate:
+                      -
+                        kind: "machine_request"
+                        intent:
+                          kind: "jog"
+                          axis: "E"
+                          delta: 1
+                          feed_rate: 60
+                  enabled_when: >-
+                    machine.capabilities.jog == true && (at(machine.capabilities, "jog.extruder") ?? false) &&
+                    (at(machine.capabilities, "jog.extruder.verified") ?? false) &&
+                    (at(machine.capabilities, "jog.extruder.ready") ?? false) &&
+                    (machine.interface_profile.status ?? "") == "ready" && (machine.interface_profile.extruder ?? false) &&
+                    (machine.interface_profile.tool_count ?? 0) == 1 && (machine.interface_profile.hotend_output ?? "") != "" &&
+                    (machine.connection_state ?? "") == "connected" && (machine.timestamp ?? 0) > 0 &&
+                    (machine.machine_state ?? "") == "Idle" &&
+                    (contains(split("idle,selected,complete", ","), machine.job.state ?? "") ||
+                     ((machine.job.state ?? "") == "unknown" && (machine.job.path ?? null) == null &&
+                      (at(machine.capabilities, "jog.extruder.idle") ?? false))) &&
+                    (screen.jog_delivery ?? "") != "pending"
+                  id: "filament_load_1"
+                  asset: "shared/icons/arrow-down.png"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                -
+                  kind: "button"
+                  text: "Unload 1 mm"
+                  layout:
+                    height: 28
+                    shrink: 1
+                    grow: 1
+                    basis: 126
+                    min_width: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    disabled_reason: "Check controller support, idle state and hotend readings."
+                  events:
+                    activate:
+                      -
+                        kind: "machine_request"
+                        intent:
+                          kind: "jog"
+                          axis: "E"
+                          delta: -1
+                          feed_rate: 60
+                  enabled_when: >-
+                    machine.capabilities.jog == true && (at(machine.capabilities, "jog.extruder") ?? false) &&
+                    (at(machine.capabilities, "jog.extruder.verified") ?? false) &&
+                    (at(machine.capabilities, "jog.extruder.ready") ?? false) &&
+                    (machine.interface_profile.status ?? "") == "ready" && (machine.interface_profile.extruder ?? false) &&
+                    (machine.interface_profile.tool_count ?? 0) == 1 && (machine.interface_profile.hotend_output ?? "") != "" &&
+                    (machine.connection_state ?? "") == "connected" && (machine.timestamp ?? 0) > 0 &&
+                    (machine.machine_state ?? "") == "Idle" &&
+                    (contains(split("idle,selected,complete", ","), machine.job.state ?? "") ||
+                     ((machine.job.state ?? "") == "unknown" && (machine.job.path ?? null) == null &&
+                      (at(machine.capabilities, "jog.extruder.idle") ?? false))) &&
+                    (screen.jog_delivery ?? "") != "pending"
+                  id: "filament_unload_1"
+                  asset: "shared/icons/arrow-up.png"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+              layout:
+                direction: "row"
+                wrap: true
+                gap: 6
+                shrink: 0
+              visible_when: "(at(machine.capabilities, \"jog.extruder\") ?? null) != false"
+              id: "n15"
+              style:
+                background: "transparent"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "button"
+                  text: "Load 5 mm"
+                  layout:
+                    height: 28
+                    shrink: 1
+                    grow: 1
+                    basis: 126
+                    min_width: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    disabled_reason: "Check controller support, idle state and hotend readings."
+                  events:
+                    activate:
+                      -
+                        kind: "machine_request"
+                        intent:
+                          kind: "jog"
+                          axis: "E"
+                          delta: 5
+                          feed_rate: 60
+                  enabled_when: >-
+                    machine.capabilities.jog == true && (at(machine.capabilities, "jog.extruder") ?? false) &&
+                    (at(machine.capabilities, "jog.extruder.verified") ?? false) &&
+                    (at(machine.capabilities, "jog.extruder.ready") ?? false) &&
+                    (machine.interface_profile.status ?? "") == "ready" && (machine.interface_profile.extruder ?? false) &&
+                    (machine.interface_profile.tool_count ?? 0) == 1 && (machine.interface_profile.hotend_output ?? "") != "" &&
+                    (machine.connection_state ?? "") == "connected" && (machine.timestamp ?? 0) > 0 &&
+                    (machine.machine_state ?? "") == "Idle" &&
+                    (contains(split("idle,selected,complete", ","), machine.job.state ?? "") ||
+                     ((machine.job.state ?? "") == "unknown" && (machine.job.path ?? null) == null &&
+                      (at(machine.capabilities, "jog.extruder.idle") ?? false))) &&
+                    (screen.jog_delivery ?? "") != "pending"
+                  id: "filament_load_5"
+                  asset: "shared/icons/arrow-down.png"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                -
+                  kind: "button"
+                  text: "Unload 5 mm"
+                  layout:
+                    height: 28
+                    shrink: 1
+                    grow: 1
+                    basis: 126
+                    min_width: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    disabled_reason: "Check controller support, idle state and hotend readings."
+                  events:
+                    activate:
+                      -
+                        kind: "machine_request"
+                        intent:
+                          kind: "jog"
+                          axis: "E"
+                          delta: -5
+                          feed_rate: 60
+                  enabled_when: >-
+                    machine.capabilities.jog == true && (at(machine.capabilities, "jog.extruder") ?? false) &&
+                    (at(machine.capabilities, "jog.extruder.verified") ?? false) &&
+                    (at(machine.capabilities, "jog.extruder.ready") ?? false) &&
+                    (machine.interface_profile.status ?? "") == "ready" && (machine.interface_profile.extruder ?? false) &&
+                    (machine.interface_profile.tool_count ?? 0) == 1 && (machine.interface_profile.hotend_output ?? "") != "" &&
+                    (machine.connection_state ?? "") == "connected" && (machine.timestamp ?? 0) > 0 &&
+                    (machine.machine_state ?? "") == "Idle" &&
+                    (contains(split("idle,selected,complete", ","), machine.job.state ?? "") ||
+                     ((machine.job.state ?? "") == "unknown" && (machine.job.path ?? null) == null &&
+                      (at(machine.capabilities, "jog.extruder.idle") ?? false))) &&
+                    (screen.jog_delivery ?? "") != "pending"
+                  id: "filament_unload_5"
+                  asset: "shared/icons/arrow-up.png"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+              layout:
+                direction: "row"
+                wrap: true
+                gap: 6
+                shrink: 0
+              visible_when: "(at(machine.capabilities, \"jog.extruder\") ?? null) != false"
+              id: "n18"
+              style:
+                background: "transparent"
+            -
+              kind: "button"
+              text: "Hotend controls"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                min_height: 28
+                max_height: 52
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/outputs/with-extruder/heater-presets.yaml"
+                    mode: "push"
+                    arguments:
+                      heater: "hotend"
+              id: "n21"
+              visible_when: "machine.interface_profile.extruder == true"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/temperature-plus.png"
+            -
+              kind: "button"
+              text: "Print flow"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                min_height: 28
+                max_height: 52
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/overrides/with-extruder/override-overview.yaml"
+                    mode: "push"
+                    arguments:
+                      override: "flow"
+              id: "n22"
+              visible_when: "machine.interface_profile.extruder == true"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/gauge.png"
+          layout:
+            gap: 8
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n5"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n25"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/arrow-left.png"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/common/stop.yaml"
+                    mode: "push"
+              id: "n26"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/player-stop.png"
+          layout:
+            direction: "row"
+            gap: 6
+            shrink: 0
+            height: 28
+          style:
+            background: "transparent"
+          id: "n24"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 3
+        padding: 3
+      style:
+        background: "background"
+      id: "n1"
+  -
+    max_width: 319
+    priority: 10
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/stack-2.png"
+              layout:
+                width: 20
+                height: 20
+                shrink: 0
+              style:
+                foreground: "accent"
+                background: "transparent"
+              a11y:
+                label: "Filament"
+              id: "n3"
+            -
+              kind: "text"
+              text: "Filament"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 1
+                min_width: 0
+              style:
+                text_role: "tiny_title"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 2
+              overflow: "ellipsis"
+              bindings: {text: "((machine.interface_profile.tool_count ?? 0) > 1 && (machine.interface_profile.hotend_output ?? \"\") != \"\") ? concat(\"Filament · \", machine.interface_profile.hotend_output) : \"Filament\""}
+              id: "n4"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 6
+            height: "auto"
+            shrink: 0
+            min_height: 20
+            padding:
+              top: 0
+              right: 8
+              bottom: 0
+              left: 8
+          style:
+            background: "transparent"
+          id: "n2"
+        - {"kind": "text", "id": "jog_result", "layout": {"height": 18, "shrink": 0}, "style": {"text_role": "caption", "foreground": "foreground", "background": "transparent"}, "bindings": {"text": "screen.jog_delivery == \"pending\" ? \"Sending…\" : screen.jog_delivery == \"acknowledged\" ? \"Filament accepted\" : screen.jog_delivery == \"not_sent\" ? \"Step not sent\" : screen.jog_delivery == \"uncertain\" ? \"Check position\" : \"No step sent\""}, "visible_when": "(screen.jog_delivery ?? \"\") != \"\""}
+        -
+          kind: "container"
+          children:
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "container"
+                  id: "prow1"
+                  children:
+                    - kind: key_value
+                      id: n9
+                      label: Measured
+                      layout_mode: stacked
+                      layout: {grow: 1, shrink: 0, basis: 0, min_width: 0, padding: 3}
+                      style: {background: surface, radius: 8}
+                      bindings:
+                        value: >-
+                          (machine.interface_profile.hotend_output ?? "") == "" ? "Not mapped" :
+                          (machine.interface_profile.hotend_unit ?? "") != "celsius" ? "Wrong unit" :
+                          ((at(machine.temperatures, machine.interface_profile.hotend_output).unit ?? "") != "" &&
+                          at(machine.temperatures, machine.interface_profile.hotend_output).unit != "celsius") ? "Wrong
+                          unit" : (at(machine.temperatures, machine.interface_profile.hotend_output).unit ?? "") ==
+                          "celsius" && (at(machine.temperatures, machine.interface_profile.hotend_output).validity ?? "") ==
+                          "known" && at(machine.temperatures, machine.interface_profile.hotend_output).value != null ?
+                          concat(text(at(machine.temperatures, machine.interface_profile.hotend_output).value), " °C") :
+                          (at(machine.temperatures, machine.interface_profile.hotend_output).validity ?? "") == "stale" ?
+                          ((at(machine.temperatures, machine.interface_profile.hotend_output).observed_at ?? 0) > 0 &&
+                          (time.ms ?? 0) >= (at(machine.temperatures, machine.interface_profile.hotend_output).observed_at
+                          ?? 0) ? concat("Stale · ", text(floor((time.ms - (at(machine.temperatures,
+                          machine.interface_profile.hotend_output).observed_at ?? 0)) / 1000)), " s") : "Stale") : "No
+                          reading"
+                    - kind: key_value
+                      id: n12
+                      label: Reported target
+                      layout_mode: stacked
+                      layout: {grow: 1, shrink: 0, basis: 0, min_width: 0, padding: 3}
+                      style: {background: surface, radius: 8}
+                      bindings:
+                        value: >-
+                          (machine.interface_profile.hotend_output ?? "") == "" ? "Not mapped" :
+                          (machine.interface_profile.hotend_unit ?? "") != "celsius" ? "Wrong unit" : ((at(machine.targets,
+                          machine.interface_profile.hotend_output).unit ?? "") != "" && at(machine.targets,
+                          machine.interface_profile.hotend_output).unit != "celsius") ? "Wrong unit" : (at(machine.targets,
+                          machine.interface_profile.hotend_output).unit ?? "") == "celsius" && (at(machine.targets,
+                          machine.interface_profile.hotend_output).validity ?? "") == "known" && at(machine.targets,
+                          machine.interface_profile.hotend_output).value != null ? concat(text(at(machine.targets,
+                          machine.interface_profile.hotend_output).value), " °C") : (at(machine.targets,
+                          machine.interface_profile.hotend_output).validity ?? "") == "stale" ? ((at(machine.targets,
+                          machine.interface_profile.hotend_output).observed_at ?? 0) > 0 && (time.ms ?? 0) >=
+                          (at(machine.targets, machine.interface_profile.hotend_output).observed_at ?? 0) ? concat("Stale ·
+                          ", text(floor((time.ms - (at(machine.targets, machine.interface_profile.hotend_output).observed_at
+                          ?? 0)) / 1000)), " s") : "Stale") : "No reading"
+                  style:
+                    background: "transparent"
+                  layout:
+                    direction: "column"
+                    gap: 6
+                    basis: 104
+                    min_height: 104
+                    max_height: 160
+                    grow: 1
+                    shrink: 0
+              layout:
+                gap: 4
+                shrink: 0
+                grow: 1
+                basis: 104
+                min_height: 104
+                max_height: 160
+              style:
+                background: "transparent"
+              id: "n6"
+            - kind: alert
+              id: n13
+              dismiss_key: filament_blocker_dismissed
+              size: small
+              tone: warning
+              closable: false
+              layout: {height: auto, shrink: 0}
+              visible_when: >-
+                !((machine.capabilities.jog == true && (at(machine.capabilities, "jog.extruder") ?? false) &&
+                (at(machine.capabilities, "jog.extruder.verified") ?? false) &&
+                (at(machine.capabilities, "jog.extruder.ready") ?? false) &&
+                (machine.interface_profile.status ?? "") == "ready" && (machine.interface_profile.extruder ?? false) &&
+                (machine.interface_profile.tool_count ?? 0) == 1 && (machine.interface_profile.hotend_output ?? "") != "" &&
+                (machine.connection_state ?? "") == "connected" && (machine.timestamp ?? 0) > 0 &&
+                (machine.machine_state ?? "") == "Idle" &&
+                (contains(split("idle,selected,complete", ","), machine.job.state ?? "") ||
+                 ((machine.job.state ?? "") == "unknown" && (machine.job.path ?? null) == null &&
+                  (at(machine.capabilities, "jog.extruder.idle") ?? false)))) ?? false)
+              bindings:
+                text: >-
+                  (machine.capabilities.jog ?? false) != true ? "Jog not permitted" :
+                  !(at(machine.capabilities, "jog.extruder") ?? false) ?
+                  ((machine.interface_profile.extruder ?? false) ? "Controller feed unavailable. See manual loading instructions." : "No extruder configured") :
+                  !(at(machine.capabilities, "jog.extruder.verified") ?? false) ? "Verify the controller firmware" :
+                  (machine.interface_profile.status ?? "") != "ready" ? "Waiting for machine configuration" :
+                  !(machine.interface_profile.extruder ?? false) ? "No extruder configured" :
+                  (machine.interface_profile.tool_count ?? 0) != 1 || (machine.interface_profile.hotend_output ?? "") == "" ?
+                  "Feed requires one mapped hotend" :
+                  !contains(split("idle,selected,complete,unknown", ","), machine.job.state ?? "") ? "Wait for the job to finish" :
+                  (machine.connection_state ?? "") != "connected" || (machine.timestamp ?? 0) <= 0 ||
+                  (machine.machine_state ?? "") == "" || machine.machine_state == "unknown" || machine.machine_state == "Unknown" ?
+                  "Status stale" : machine.machine_state != "Idle" ? "Wait for Idle" :
+                  machine.job.state == "unknown" && ((machine.job.path ?? null) != null ||
+                  !(at(machine.capabilities, "jog.extruder.idle") ?? false)) ? "Waiting for playback status" : "Feed not ready"
+            - kind: label
+              id: filament_feed_rate
+              text: Feed speed · 1 mm/s
+              tone: foreground
+              role: caption
+              layout: {height: auto, shrink: 0}
+              visible_when: >-
+                (machine.capabilities.jog == true && (at(machine.capabilities, "jog.extruder") ?? false) &&
+                (at(machine.capabilities, "jog.extruder.verified") ?? false) &&
+                (at(machine.capabilities, "jog.extruder.ready") ?? false) &&
+                (machine.interface_profile.status ?? "") == "ready" && (machine.interface_profile.extruder ?? false) &&
+                (machine.interface_profile.tool_count ?? 0) == 1 && (machine.interface_profile.hotend_output ?? "") != "" &&
+                (machine.connection_state ?? "") == "connected" && (machine.timestamp ?? 0) > 0 &&
+                (machine.machine_state ?? "") == "Idle" &&
+                (contains(split("idle,selected,complete", ","), machine.job.state ?? "") ||
+                 ((machine.job.state ?? "") == "unknown" && (machine.job.path ?? null) == null &&
+                  (at(machine.capabilities, "jog.extruder.idle") ?? false)))) ?? false
+            -
+              kind: "button"
+              text: "Check controller firmware"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 60
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                disabled_reason: >-
+                  Requires the appropriate observed state, connection,
+                  capability and host authorization.
+              events:
+                activate:
+                  -
+                    kind: "machine_request"
+                    intent:
+                      kind: "query"
+                      query_kind: "firmware_identity"
+              visible_when: >-
+                (at(machine.capabilities, "jog.extruder") ?? false) &&
+                !(at(machine.capabilities, "jog.extruder.verified") ?? false) &&
+                (!(capabilities.target_pi ?? false) && (machine.connection_state
+                ?? "disconnected") == "connected" && at(machine.capabilities,
+                "query.firmware_identity") == true)
+              id: "n14"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "button"
+                  text: "Load 1 mm"
+                  layout:
+                    height: 28
+                    shrink: 1
+                    grow: 1
+                    basis: 126
+                    min_width: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    disabled_reason: "Check controller support, idle state and hotend readings."
+                  events:
+                    activate:
+                      -
+                        kind: "machine_request"
+                        intent:
+                          kind: "jog"
+                          axis: "E"
+                          delta: 1
+                          feed_rate: 60
+                  enabled_when: >-
+                    machine.capabilities.jog == true && (at(machine.capabilities, "jog.extruder") ?? false) &&
+                    (at(machine.capabilities, "jog.extruder.verified") ?? false) &&
+                    (at(machine.capabilities, "jog.extruder.ready") ?? false) &&
+                    (machine.interface_profile.status ?? "") == "ready" && (machine.interface_profile.extruder ?? false) &&
+                    (machine.interface_profile.tool_count ?? 0) == 1 && (machine.interface_profile.hotend_output ?? "") != "" &&
+                    (machine.connection_state ?? "") == "connected" && (machine.timestamp ?? 0) > 0 &&
+                    (machine.machine_state ?? "") == "Idle" &&
+                    (contains(split("idle,selected,complete", ","), machine.job.state ?? "") ||
+                     ((machine.job.state ?? "") == "unknown" && (machine.job.path ?? null) == null &&
+                      (at(machine.capabilities, "jog.extruder.idle") ?? false))) &&
+                    (screen.jog_delivery ?? "") != "pending"
+                  id: "filament_load_1"
+                  asset: "shared/icons/arrow-down.png"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                -
+                  kind: "button"
+                  text: "Unload 1 mm"
+                  layout:
+                    height: 28
+                    shrink: 1
+                    grow: 1
+                    basis: 126
+                    min_width: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    disabled_reason: "Check controller support, idle state and hotend readings."
+                  events:
+                    activate:
+                      -
+                        kind: "machine_request"
+                        intent:
+                          kind: "jog"
+                          axis: "E"
+                          delta: -1
+                          feed_rate: 60
+                  enabled_when: >-
+                    machine.capabilities.jog == true && (at(machine.capabilities, "jog.extruder") ?? false) &&
+                    (at(machine.capabilities, "jog.extruder.verified") ?? false) &&
+                    (at(machine.capabilities, "jog.extruder.ready") ?? false) &&
+                    (machine.interface_profile.status ?? "") == "ready" && (machine.interface_profile.extruder ?? false) &&
+                    (machine.interface_profile.tool_count ?? 0) == 1 && (machine.interface_profile.hotend_output ?? "") != "" &&
+                    (machine.connection_state ?? "") == "connected" && (machine.timestamp ?? 0) > 0 &&
+                    (machine.machine_state ?? "") == "Idle" &&
+                    (contains(split("idle,selected,complete", ","), machine.job.state ?? "") ||
+                     ((machine.job.state ?? "") == "unknown" && (machine.job.path ?? null) == null &&
+                      (at(machine.capabilities, "jog.extruder.idle") ?? false))) &&
+                    (screen.jog_delivery ?? "") != "pending"
+                  id: "filament_unload_1"
+                  asset: "shared/icons/arrow-up.png"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+              layout:
+                direction: "row"
+                wrap: true
+                gap: 6
+                shrink: 0
+              visible_when: "(at(machine.capabilities, \"jog.extruder\") ?? null) != false"
+              id: "n15"
+              style:
+                background: "transparent"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "button"
+                  text: "Load 5 mm"
+                  layout:
+                    height: 28
+                    shrink: 1
+                    grow: 1
+                    basis: 126
+                    min_width: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    disabled_reason: "Check controller support, idle state and hotend readings."
+                  events:
+                    activate:
+                      -
+                        kind: "machine_request"
+                        intent:
+                          kind: "jog"
+                          axis: "E"
+                          delta: 5
+                          feed_rate: 60
+                  enabled_when: >-
+                    machine.capabilities.jog == true && (at(machine.capabilities, "jog.extruder") ?? false) &&
+                    (at(machine.capabilities, "jog.extruder.verified") ?? false) &&
+                    (at(machine.capabilities, "jog.extruder.ready") ?? false) &&
+                    (machine.interface_profile.status ?? "") == "ready" && (machine.interface_profile.extruder ?? false) &&
+                    (machine.interface_profile.tool_count ?? 0) == 1 && (machine.interface_profile.hotend_output ?? "") != "" &&
+                    (machine.connection_state ?? "") == "connected" && (machine.timestamp ?? 0) > 0 &&
+                    (machine.machine_state ?? "") == "Idle" &&
+                    (contains(split("idle,selected,complete", ","), machine.job.state ?? "") ||
+                     ((machine.job.state ?? "") == "unknown" && (machine.job.path ?? null) == null &&
+                      (at(machine.capabilities, "jog.extruder.idle") ?? false))) &&
+                    (screen.jog_delivery ?? "") != "pending"
+                  id: "filament_load_5"
+                  asset: "shared/icons/arrow-down.png"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                -
+                  kind: "button"
+                  text: "Unload 5 mm"
+                  layout:
+                    height: 28
+                    shrink: 1
+                    grow: 1
+                    basis: 126
+                    min_width: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    disabled_reason: "Check controller support, idle state and hotend readings."
+                  events:
+                    activate:
+                      -
+                        kind: "machine_request"
+                        intent:
+                          kind: "jog"
+                          axis: "E"
+                          delta: -5
+                          feed_rate: 60
+                  enabled_when: >-
+                    machine.capabilities.jog == true && (at(machine.capabilities, "jog.extruder") ?? false) &&
+                    (at(machine.capabilities, "jog.extruder.verified") ?? false) &&
+                    (at(machine.capabilities, "jog.extruder.ready") ?? false) &&
+                    (machine.interface_profile.status ?? "") == "ready" && (machine.interface_profile.extruder ?? false) &&
+                    (machine.interface_profile.tool_count ?? 0) == 1 && (machine.interface_profile.hotend_output ?? "") != "" &&
+                    (machine.connection_state ?? "") == "connected" && (machine.timestamp ?? 0) > 0 &&
+                    (machine.machine_state ?? "") == "Idle" &&
+                    (contains(split("idle,selected,complete", ","), machine.job.state ?? "") ||
+                     ((machine.job.state ?? "") == "unknown" && (machine.job.path ?? null) == null &&
+                      (at(machine.capabilities, "jog.extruder.idle") ?? false))) &&
+                    (screen.jog_delivery ?? "") != "pending"
+                  id: "filament_unload_5"
+                  asset: "shared/icons/arrow-up.png"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+              layout:
+                direction: "row"
+                wrap: true
+                gap: 6
+                shrink: 0
+              visible_when: "(at(machine.capabilities, \"jog.extruder\") ?? null) != false"
+              id: "n18"
+              style:
+                background: "transparent"
+            -
+              kind: "button"
+              text: "Hotend controls"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                min_height: 28
+                max_height: 52
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/outputs/with-extruder/heater-presets.yaml"
+                    mode: "push"
+                    arguments:
+                      heater: "hotend"
+              id: "n21"
+              visible_when: "machine.interface_profile.extruder == true"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/temperature-plus.png"
+            -
+              kind: "button"
+              text: "Print flow"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                min_height: 28
+                max_height: 52
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/overrides/with-extruder/override-overview.yaml"
+                    mode: "push"
+                    arguments:
+                      override: "flow"
+              id: "n22"
+              visible_when: "machine.interface_profile.extruder == true"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/gauge.png"
+          layout:
+            gap: 10
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n5"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n25"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/arrow-left.png"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/common/stop.yaml"
+                    mode: "push"
+              id: "n26"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/player-stop.png"
+          layout:
+            direction: "row"
+            gap: 6
+            shrink: 0
+            height: 28
+          style:
+            background: "transparent"
+          id: "n24"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 3
+        padding: 3
+      style:
+        background: "background"
+      id: "n1"
+  -
+    max_height: 159
+    priority: 20
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/stack-2.png"
+              layout:
+                width: 12
+                height: 12
+                shrink: 0
+              style:
+                foreground: "accent"
+                background: "transparent"
+              id: "n2-title-icon"
+            -
+              kind: "text"
+              text: "Filament"
+              wrap: "word"
+              layout:
+                height: 12
+                shrink: 1
+                min_width: 0
+              style:
+                text_role: "tiny_button"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 1
+              overflow: "ellipsis"
+              bindings: {text: "((machine.interface_profile.tool_count ?? 0) > 1 && (machine.interface_profile.hotend_output ?? \"\") != \"\") ? concat(\"Filament · \", machine.interface_profile.hotend_output) : \"Filament\""}
+              id: "n3"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 6
+            height: 12
+            shrink: 0
+            padding:
+              top: 0
+              right: 3
+              bottom: 0
+              left: 3
+          style:
+            background: "transparent"
+          id: "n2"
+        - {"kind": "text", "id": "jog_result", "layout": {"height": 18, "shrink": 0}, "style": {"text_role": "caption", "foreground": "foreground", "background": "transparent"}, "bindings": {"text": "screen.jog_delivery == \"pending\" ? \"Sending…\" : screen.jog_delivery == \"acknowledged\" ? \"Filament accepted\" : screen.jog_delivery == \"not_sent\" ? \"Step not sent\" : screen.jog_delivery == \"uncertain\" ? \"Check position\" : \"No step sent\""}, "visible_when": "(screen.jog_delivery ?? \"\") != \"\""}
+        -
+          kind: "container"
+          children:
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "container"
+                  id: "prow1"
+                  children:
+                    - kind: key_value
+                      id: n8
+                      label: Measured
+                      layout_mode: stacked
+                      layout: {grow: 1, shrink: 0, basis: 0, min_width: 0, padding: 3}
+                      style: {background: surface, radius: 8}
+                      bindings:
+                        value: >-
+                          (machine.interface_profile.hotend_output ?? "") == "" ? "Not mapped" :
+                          (machine.interface_profile.hotend_unit ?? "") != "celsius" ? "Wrong unit" :
+                          ((at(machine.temperatures, machine.interface_profile.hotend_output).unit ?? "") != "" &&
+                          at(machine.temperatures, machine.interface_profile.hotend_output).unit != "celsius") ? "Wrong
+                          unit" : (at(machine.temperatures, machine.interface_profile.hotend_output).unit ?? "") ==
+                          "celsius" && (at(machine.temperatures, machine.interface_profile.hotend_output).validity ?? "") ==
+                          "known" && at(machine.temperatures, machine.interface_profile.hotend_output).value != null ?
+                          concat(text(at(machine.temperatures, machine.interface_profile.hotend_output).value), " °C") :
+                          (at(machine.temperatures, machine.interface_profile.hotend_output).validity ?? "") == "stale" ?
+                          ((at(machine.temperatures, machine.interface_profile.hotend_output).observed_at ?? 0) > 0 &&
+                          (time.ms ?? 0) >= (at(machine.temperatures, machine.interface_profile.hotend_output).observed_at
+                          ?? 0) ? concat("Stale · ", text(floor((time.ms - (at(machine.temperatures,
+                          machine.interface_profile.hotend_output).observed_at ?? 0)) / 1000)), " s") : "Stale") : "No
+                          reading"
+                    - kind: key_value
+                      id: n11
+                      label: Reported target
+                      layout_mode: stacked
+                      layout: {grow: 1, shrink: 0, basis: 0, min_width: 0, padding: 3}
+                      style: {background: surface, radius: 8}
+                      bindings:
+                        value: >-
+                          (machine.interface_profile.hotend_output ?? "") == "" ? "Not mapped" :
+                          (machine.interface_profile.hotend_unit ?? "") != "celsius" ? "Wrong unit" : ((at(machine.targets,
+                          machine.interface_profile.hotend_output).unit ?? "") != "" && at(machine.targets,
+                          machine.interface_profile.hotend_output).unit != "celsius") ? "Wrong unit" : (at(machine.targets,
+                          machine.interface_profile.hotend_output).unit ?? "") == "celsius" && (at(machine.targets,
+                          machine.interface_profile.hotend_output).validity ?? "") == "known" && at(machine.targets,
+                          machine.interface_profile.hotend_output).value != null ? concat(text(at(machine.targets,
+                          machine.interface_profile.hotend_output).value), " °C") : (at(machine.targets,
+                          machine.interface_profile.hotend_output).validity ?? "") == "stale" ? ((at(machine.targets,
+                          machine.interface_profile.hotend_output).observed_at ?? 0) > 0 && (time.ms ?? 0) >=
+                          (at(machine.targets, machine.interface_profile.hotend_output).observed_at ?? 0) ? concat("Stale ·
+                          ", text(floor((time.ms - (at(machine.targets, machine.interface_profile.hotend_output).observed_at
+                          ?? 0)) / 1000)), " s") : "Stale") : "No reading"
+                  style:
+                    background: "transparent"
+                  layout:
+                    direction: "row"
+                    gap: 4
+                    basis: 48
+                    min_height: 48
+                    max_height: 64
+                    grow: 1
+                    shrink: 0
+              layout:
+                gap: 4
+                shrink: 0
+                grow: 1
+                basis: 48
+                min_height: 48
+                max_height: 64
+              style:
+                background: "transparent"
+              id: "n5"
+            - kind: alert
+              id: n12
+              dismiss_key: filament_blocker_dismissed
+              size: small
+              tone: warning
+              closable: false
+              layout: {height: auto, shrink: 0}
+              visible_when: >-
+                !((machine.capabilities.jog == true && (at(machine.capabilities, "jog.extruder") ?? false) &&
+                (at(machine.capabilities, "jog.extruder.verified") ?? false) &&
+                (at(machine.capabilities, "jog.extruder.ready") ?? false) &&
+                (machine.interface_profile.status ?? "") == "ready" && (machine.interface_profile.extruder ?? false) &&
+                (machine.interface_profile.tool_count ?? 0) == 1 && (machine.interface_profile.hotend_output ?? "") != "" &&
+                (machine.connection_state ?? "") == "connected" && (machine.timestamp ?? 0) > 0 &&
+                (machine.machine_state ?? "") == "Idle" &&
+                (contains(split("idle,selected,complete", ","), machine.job.state ?? "") ||
+                 ((machine.job.state ?? "") == "unknown" && (machine.job.path ?? null) == null &&
+                  (at(machine.capabilities, "jog.extruder.idle") ?? false)))) ?? false)
+              bindings:
+                text: >-
+                  (machine.capabilities.jog ?? false) != true ? "Jog not permitted" :
+                  !(at(machine.capabilities, "jog.extruder") ?? false) ?
+                  ((machine.interface_profile.extruder ?? false) ? "Controller feed unavailable. See manual loading instructions." : "No extruder configured") :
+                  !(at(machine.capabilities, "jog.extruder.verified") ?? false) ? "Verify the controller firmware" :
+                  (machine.interface_profile.status ?? "") != "ready" ? "Waiting for machine configuration" :
+                  !(machine.interface_profile.extruder ?? false) ? "No extruder configured" :
+                  (machine.interface_profile.tool_count ?? 0) != 1 || (machine.interface_profile.hotend_output ?? "") == "" ?
+                  "Feed requires one mapped hotend" :
+                  !contains(split("idle,selected,complete,unknown", ","), machine.job.state ?? "") ? "Wait for the job to finish" :
+                  (machine.connection_state ?? "") != "connected" || (machine.timestamp ?? 0) <= 0 ||
+                  (machine.machine_state ?? "") == "" || machine.machine_state == "unknown" || machine.machine_state == "Unknown" ?
+                  "Status stale" : machine.machine_state != "Idle" ? "Wait for Idle" :
+                  machine.job.state == "unknown" && ((machine.job.path ?? null) != null ||
+                  !(at(machine.capabilities, "jog.extruder.idle") ?? false)) ? "Waiting for playback status" : "Feed not ready"
+            - kind: label
+              id: filament_feed_rate
+              text: Feed speed · 1 mm/s
+              tone: foreground
+              role: caption
+              layout: {height: auto, shrink: 0}
+              visible_when: >-
+                (machine.capabilities.jog == true && (at(machine.capabilities, "jog.extruder") ?? false) &&
+                (at(machine.capabilities, "jog.extruder.verified") ?? false) &&
+                (at(machine.capabilities, "jog.extruder.ready") ?? false) &&
+                (machine.interface_profile.status ?? "") == "ready" && (machine.interface_profile.extruder ?? false) &&
+                (machine.interface_profile.tool_count ?? 0) == 1 && (machine.interface_profile.hotend_output ?? "") != "" &&
+                (machine.connection_state ?? "") == "connected" && (machine.timestamp ?? 0) > 0 &&
+                (machine.machine_state ?? "") == "Idle" &&
+                (contains(split("idle,selected,complete", ","), machine.job.state ?? "") ||
+                 ((machine.job.state ?? "") == "unknown" && (machine.job.path ?? null) == null &&
+                  (at(machine.capabilities, "jog.extruder.idle") ?? false)))) ?? false
+            -
+              kind: "button"
+              text: "Check controller firmware"
+              layout:
+                shrink: 0
+                basis: 18
+                min_height: 18
+                max_height: 30
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                disabled_reason: >-
+                  Requires the appropriate observed state, connection,
+                  capability and host authorization.
+              events:
+                activate:
+                  -
+                    kind: "machine_request"
+                    intent:
+                      kind: "query"
+                      query_kind: "firmware_identity"
+              visible_when: >-
+                (at(machine.capabilities, "jog.extruder") ?? false) &&
+                !(at(machine.capabilities, "jog.extruder.verified") ?? false) &&
+                (!(capabilities.target_pi ?? false) && (machine.connection_state
+                ?? "disconnected") == "connected" && at(machine.capabilities,
+                "query.firmware_identity") == true)
+              id: "n13"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "button"
+                  text: "Load 1 mm"
+                  layout:
+                    height: 18
+                    shrink: 1
+                    grow: 1
+                    basis: 126
+                    min_width: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    disabled_reason: "Check controller support, idle state and hotend readings."
+                  events:
+                    activate:
+                      -
+                        kind: "machine_request"
+                        intent:
+                          kind: "jog"
+                          axis: "E"
+                          delta: 1
+                          feed_rate: 60
+                  enabled_when: >-
+                    machine.capabilities.jog == true && (at(machine.capabilities, "jog.extruder") ?? false) &&
+                    (at(machine.capabilities, "jog.extruder.verified") ?? false) &&
+                    (at(machine.capabilities, "jog.extruder.ready") ?? false) &&
+                    (machine.interface_profile.status ?? "") == "ready" && (machine.interface_profile.extruder ?? false) &&
+                    (machine.interface_profile.tool_count ?? 0) == 1 && (machine.interface_profile.hotend_output ?? "") != "" &&
+                    (machine.connection_state ?? "") == "connected" && (machine.timestamp ?? 0) > 0 &&
+                    (machine.machine_state ?? "") == "Idle" &&
+                    (contains(split("idle,selected,complete", ","), machine.job.state ?? "") ||
+                     ((machine.job.state ?? "") == "unknown" && (machine.job.path ?? null) == null &&
+                      (at(machine.capabilities, "jog.extruder.idle") ?? false))) &&
+                    (screen.jog_delivery ?? "") != "pending"
+                  id: "filament_load_1"
+                  asset: "shared/icons/arrow-down.png"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                -
+                  kind: "button"
+                  text: "Unload 1 mm"
+                  layout:
+                    height: 18
+                    shrink: 1
+                    grow: 1
+                    basis: 126
+                    min_width: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    disabled_reason: "Check controller support, idle state and hotend readings."
+                  events:
+                    activate:
+                      -
+                        kind: "machine_request"
+                        intent:
+                          kind: "jog"
+                          axis: "E"
+                          delta: -1
+                          feed_rate: 60
+                  enabled_when: >-
+                    machine.capabilities.jog == true && (at(machine.capabilities, "jog.extruder") ?? false) &&
+                    (at(machine.capabilities, "jog.extruder.verified") ?? false) &&
+                    (at(machine.capabilities, "jog.extruder.ready") ?? false) &&
+                    (machine.interface_profile.status ?? "") == "ready" && (machine.interface_profile.extruder ?? false) &&
+                    (machine.interface_profile.tool_count ?? 0) == 1 && (machine.interface_profile.hotend_output ?? "") != "" &&
+                    (machine.connection_state ?? "") == "connected" && (machine.timestamp ?? 0) > 0 &&
+                    (machine.machine_state ?? "") == "Idle" &&
+                    (contains(split("idle,selected,complete", ","), machine.job.state ?? "") ||
+                     ((machine.job.state ?? "") == "unknown" && (machine.job.path ?? null) == null &&
+                      (at(machine.capabilities, "jog.extruder.idle") ?? false))) &&
+                    (screen.jog_delivery ?? "") != "pending"
+                  id: "filament_unload_1"
+                  asset: "shared/icons/arrow-up.png"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+              layout:
+                direction: "row"
+                wrap: true
+                gap: 6
+                shrink: 0
+              visible_when: "(at(machine.capabilities, \"jog.extruder\") ?? null) != false"
+              id: "n14"
+              style:
+                background: "transparent"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "button"
+                  text: "Load 5 mm"
+                  layout:
+                    height: 18
+                    shrink: 1
+                    grow: 1
+                    basis: 126
+                    min_width: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    disabled_reason: "Check controller support, idle state and hotend readings."
+                  events:
+                    activate:
+                      -
+                        kind: "machine_request"
+                        intent:
+                          kind: "jog"
+                          axis: "E"
+                          delta: 5
+                          feed_rate: 60
+                  enabled_when: >-
+                    machine.capabilities.jog == true && (at(machine.capabilities, "jog.extruder") ?? false) &&
+                    (at(machine.capabilities, "jog.extruder.verified") ?? false) &&
+                    (at(machine.capabilities, "jog.extruder.ready") ?? false) &&
+                    (machine.interface_profile.status ?? "") == "ready" && (machine.interface_profile.extruder ?? false) &&
+                    (machine.interface_profile.tool_count ?? 0) == 1 && (machine.interface_profile.hotend_output ?? "") != "" &&
+                    (machine.connection_state ?? "") == "connected" && (machine.timestamp ?? 0) > 0 &&
+                    (machine.machine_state ?? "") == "Idle" &&
+                    (contains(split("idle,selected,complete", ","), machine.job.state ?? "") ||
+                     ((machine.job.state ?? "") == "unknown" && (machine.job.path ?? null) == null &&
+                      (at(machine.capabilities, "jog.extruder.idle") ?? false))) &&
+                    (screen.jog_delivery ?? "") != "pending"
+                  id: "filament_load_5"
+                  asset: "shared/icons/arrow-down.png"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                -
+                  kind: "button"
+                  text: "Unload 5 mm"
+                  layout:
+                    height: 18
+                    shrink: 1
+                    grow: 1
+                    basis: 126
+                    min_width: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    disabled_reason: "Check controller support, idle state and hotend readings."
+                  events:
+                    activate:
+                      -
+                        kind: "machine_request"
+                        intent:
+                          kind: "jog"
+                          axis: "E"
+                          delta: -5
+                          feed_rate: 60
+                  enabled_when: >-
+                    machine.capabilities.jog == true && (at(machine.capabilities, "jog.extruder") ?? false) &&
+                    (at(machine.capabilities, "jog.extruder.verified") ?? false) &&
+                    (at(machine.capabilities, "jog.extruder.ready") ?? false) &&
+                    (machine.interface_profile.status ?? "") == "ready" && (machine.interface_profile.extruder ?? false) &&
+                    (machine.interface_profile.tool_count ?? 0) == 1 && (machine.interface_profile.hotend_output ?? "") != "" &&
+                    (machine.connection_state ?? "") == "connected" && (machine.timestamp ?? 0) > 0 &&
+                    (machine.machine_state ?? "") == "Idle" &&
+                    (contains(split("idle,selected,complete", ","), machine.job.state ?? "") ||
+                     ((machine.job.state ?? "") == "unknown" && (machine.job.path ?? null) == null &&
+                      (at(machine.capabilities, "jog.extruder.idle") ?? false))) &&
+                    (screen.jog_delivery ?? "") != "pending"
+                  id: "filament_unload_5"
+                  asset: "shared/icons/arrow-up.png"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+              layout:
+                direction: "row"
+                wrap: true
+                gap: 6
+                shrink: 0
+              visible_when: "(at(machine.capabilities, \"jog.extruder\") ?? null) != false"
+              id: "n17"
+              style:
+                background: "transparent"
+            -
+              kind: "button"
+              text: "Hotend controls"
+              layout:
+                shrink: 0
+                basis: 18
+                min_height: 18
+                max_height: 30
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/outputs/with-extruder/heater-presets.yaml"
+                    mode: "push"
+                    arguments:
+                      heater: "hotend"
+              id: "n20"
+              visible_when: "machine.interface_profile.extruder == true"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/temperature-plus.png"
+            -
+              kind: "button"
+              text: "Print flow"
+              layout:
+                shrink: 0
+                basis: 18
+                min_height: 18
+                max_height: 30
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/overrides/with-extruder/override-overview.yaml"
+                    mode: "push"
+                    arguments:
+                      override: "flow"
+              id: "n21"
+              visible_when: "machine.interface_profile.extruder == true"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/gauge.png"
+          layout:
+            gap: 4
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n4"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 18
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n24"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 18
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/common/stop.yaml"
+                    mode: "push"
+              id: "n25"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+          layout:
+            direction: "row"
+            gap: 6
+            shrink: 0
+            height: 18
+          style:
+            background: "transparent"
+          id: "n23"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 1
+        padding: 1
+      style:
+        background: "background"
+      id: "n1"
+  -
+    shape: "rect"
+    min_width: 640
+    max_width: 640
+    min_height: 172
+    max_height: 172
+    priority: 21
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/stack-2.png"
+              layout:
+                width: 18
+                height: 18
+                shrink: 0
+              style:
+                foreground: "accent"
+                background: "transparent"
+              a11y:
+                label: "Filament"
+              id: "n3"
+            -
+              kind: "text"
+              text: "Filament"
+              wrap: "none"
+              layout:
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 1
+              overflow: "ellipsis"
+              bindings: {text: "((machine.interface_profile.tool_count ?? 0) > 1 && (machine.interface_profile.hotend_output ?? \"\") != \"\") ? concat(\"\", machine.interface_profile.hotend_output) : \"Filament\""}
+              id: "n4"
+              text_rotation: -90
+          layout:
+            align: "center"
+            justify: "center"
+            gap: 6
+            padding: 6
+            shrink: 0
+          style:
+            background: "surface"
+            radius: 8
+          id: "n2"
+        - {"kind": "text", "id": "jog_result", "layout": {"width": 18, "shrink": 0}, "style": {"text_role": "caption", "foreground": "foreground", "background": "transparent"}, "bindings": {"text": "screen.jog_delivery == \"pending\" ? \"Sending…\" : screen.jog_delivery == \"acknowledged\" ? \"Filament accepted\" : screen.jog_delivery == \"not_sent\" ? \"Step not sent\" : screen.jog_delivery == \"uncertain\" ? \"Check position\" : \"No step sent\""}, "text_rotation": -90, "visible_when": "(screen.jog_delivery ?? \"\") != \"\""}
+        -
+          kind: "container"
+          children:
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "container"
+                  id: "prow1"
+                  children:
+                    - kind: key_value
+                      id: n9
+                      label: Measured
+                      layout_mode: stacked
+                      layout: {grow: 1, shrink: 0, basis: 0, min_width: 0, padding: 3}
+                      style: {background: surface, radius: 8}
+                      bindings:
+                        value: >-
+                          (machine.interface_profile.hotend_output ?? "") == "" ? "Not mapped" :
+                          (machine.interface_profile.hotend_unit ?? "") != "celsius" ? "Wrong unit" :
+                          ((at(machine.temperatures, machine.interface_profile.hotend_output).unit ?? "") != "" &&
+                          at(machine.temperatures, machine.interface_profile.hotend_output).unit != "celsius") ? "Wrong
+                          unit" : (at(machine.temperatures, machine.interface_profile.hotend_output).unit ?? "") ==
+                          "celsius" && (at(machine.temperatures, machine.interface_profile.hotend_output).validity ?? "") ==
+                          "known" && at(machine.temperatures, machine.interface_profile.hotend_output).value != null ?
+                          concat(text(at(machine.temperatures, machine.interface_profile.hotend_output).value), " °C") :
+                          (at(machine.temperatures, machine.interface_profile.hotend_output).validity ?? "") == "stale" ?
+                          ((at(machine.temperatures, machine.interface_profile.hotend_output).observed_at ?? 0) > 0 &&
+                          (time.ms ?? 0) >= (at(machine.temperatures, machine.interface_profile.hotend_output).observed_at
+                          ?? 0) ? concat("Stale · ", text(floor((time.ms - (at(machine.temperatures,
+                          machine.interface_profile.hotend_output).observed_at ?? 0)) / 1000)), " s") : "Stale") : "No
+                          reading"
+                    - kind: key_value
+                      id: n12
+                      label: Reported target
+                      layout_mode: stacked
+                      layout: {grow: 1, shrink: 0, basis: 0, min_width: 0, padding: 3}
+                      style: {background: surface, radius: 8}
+                      bindings:
+                        value: >-
+                          (machine.interface_profile.hotend_output ?? "") == "" ? "Not mapped" :
+                          (machine.interface_profile.hotend_unit ?? "") != "celsius" ? "Wrong unit" : ((at(machine.targets,
+                          machine.interface_profile.hotend_output).unit ?? "") != "" && at(machine.targets,
+                          machine.interface_profile.hotend_output).unit != "celsius") ? "Wrong unit" : (at(machine.targets,
+                          machine.interface_profile.hotend_output).unit ?? "") == "celsius" && (at(machine.targets,
+                          machine.interface_profile.hotend_output).validity ?? "") == "known" && at(machine.targets,
+                          machine.interface_profile.hotend_output).value != null ? concat(text(at(machine.targets,
+                          machine.interface_profile.hotend_output).value), " °C") : (at(machine.targets,
+                          machine.interface_profile.hotend_output).validity ?? "") == "stale" ? ((at(machine.targets,
+                          machine.interface_profile.hotend_output).observed_at ?? 0) > 0 && (time.ms ?? 0) >=
+                          (at(machine.targets, machine.interface_profile.hotend_output).observed_at ?? 0) ? concat("Stale ·
+                          ", text(floor((time.ms - (at(machine.targets, machine.interface_profile.hotend_output).observed_at
+                          ?? 0)) / 1000)), " s") : "Stale") : "No reading"
+                  style:
+                    background: "transparent"
+                  layout:
+                    direction: "row"
+                    gap: 4
+                    basis: 48
+                    min_height: 48
+                    max_height: 64
+                    grow: 1
+                    shrink: 0
+              layout:
+                gap: 4
+                shrink: 0
+                grow: 1
+                basis: 48
+                min_height: 48
+                max_height: 64
+              style:
+                background: "transparent"
+              id: "n6"
+            - kind: alert
+              id: n13
+              dismiss_key: filament_blocker_dismissed
+              size: small
+              tone: warning
+              closable: false
+              layout: {height: auto, shrink: 0}
+              visible_when: >-
+                !((machine.capabilities.jog == true && (at(machine.capabilities, "jog.extruder") ?? false) &&
+                (at(machine.capabilities, "jog.extruder.verified") ?? false) &&
+                (at(machine.capabilities, "jog.extruder.ready") ?? false) &&
+                (machine.interface_profile.status ?? "") == "ready" && (machine.interface_profile.extruder ?? false) &&
+                (machine.interface_profile.tool_count ?? 0) == 1 && (machine.interface_profile.hotend_output ?? "") != "" &&
+                (machine.connection_state ?? "") == "connected" && (machine.timestamp ?? 0) > 0 &&
+                (machine.machine_state ?? "") == "Idle" &&
+                (contains(split("idle,selected,complete", ","), machine.job.state ?? "") ||
+                 ((machine.job.state ?? "") == "unknown" && (machine.job.path ?? null) == null &&
+                  (at(machine.capabilities, "jog.extruder.idle") ?? false)))) ?? false)
+              bindings:
+                text: >-
+                  (machine.capabilities.jog ?? false) != true ? "Jog not permitted" :
+                  !(at(machine.capabilities, "jog.extruder") ?? false) ?
+                  ((machine.interface_profile.extruder ?? false) ? "Controller feed unavailable. See manual loading instructions." : "No extruder configured") :
+                  !(at(machine.capabilities, "jog.extruder.verified") ?? false) ? "Verify the controller firmware" :
+                  (machine.interface_profile.status ?? "") != "ready" ? "Waiting for machine configuration" :
+                  !(machine.interface_profile.extruder ?? false) ? "No extruder configured" :
+                  (machine.interface_profile.tool_count ?? 0) != 1 || (machine.interface_profile.hotend_output ?? "") == "" ?
+                  "Feed requires one mapped hotend" :
+                  !contains(split("idle,selected,complete,unknown", ","), machine.job.state ?? "") ? "Wait for the job to finish" :
+                  (machine.connection_state ?? "") != "connected" || (machine.timestamp ?? 0) <= 0 ||
+                  (machine.machine_state ?? "") == "" || machine.machine_state == "unknown" || machine.machine_state == "Unknown" ?
+                  "Status stale" : machine.machine_state != "Idle" ? "Wait for Idle" :
+                  machine.job.state == "unknown" && ((machine.job.path ?? null) != null ||
+                  !(at(machine.capabilities, "jog.extruder.idle") ?? false)) ? "Waiting for playback status" : "Feed not ready"
+            - kind: label
+              id: filament_feed_rate
+              text: Feed speed · 1 mm/s
+              tone: foreground
+              role: caption
+              layout: {height: auto, shrink: 0}
+              visible_when: >-
+                (machine.capabilities.jog == true && (at(machine.capabilities, "jog.extruder") ?? false) &&
+                (at(machine.capabilities, "jog.extruder.verified") ?? false) &&
+                (at(machine.capabilities, "jog.extruder.ready") ?? false) &&
+                (machine.interface_profile.status ?? "") == "ready" && (machine.interface_profile.extruder ?? false) &&
+                (machine.interface_profile.tool_count ?? 0) == 1 && (machine.interface_profile.hotend_output ?? "") != "" &&
+                (machine.connection_state ?? "") == "connected" && (machine.timestamp ?? 0) > 0 &&
+                (machine.machine_state ?? "") == "Idle" &&
+                (contains(split("idle,selected,complete", ","), machine.job.state ?? "") ||
+                 ((machine.job.state ?? "") == "unknown" && (machine.job.path ?? null) == null &&
+                  (at(machine.capabilities, "jog.extruder.idle") ?? false)))) ?? false
+            -
+              kind: "button"
+              text: "Check controller firmware"
+              layout:
+                shrink: 0
+                basis: 30
+                min_height: 30
+                max_height: 48
+                grow: 1
+              style:
+                text_role: "button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                disabled_reason: >-
+                  Requires the appropriate observed state, connection,
+                  capability and host authorization.
+              events:
+                activate:
+                  -
+                    kind: "machine_request"
+                    intent:
+                      kind: "query"
+                      query_kind: "firmware_identity"
+              visible_when: >-
+                (at(machine.capabilities, "jog.extruder") ?? false) &&
+                !(at(machine.capabilities, "jog.extruder.verified") ?? false) &&
+                (!(capabilities.target_pi ?? false) && (machine.connection_state
+                ?? "disconnected") == "connected" && at(machine.capabilities,
+                "query.firmware_identity") == true)
+              id: "n14"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "button"
+                  text: "Load 1 mm"
+                  layout:
+                    height: 48
+                    shrink: 1
+                    grow: 1
+                    basis: 126
+                    min_width: 0
+                  style:
+                    text_role: "button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    disabled_reason: "Check controller support, idle state and hotend readings."
+                  events:
+                    activate:
+                      -
+                        kind: "machine_request"
+                        intent:
+                          kind: "jog"
+                          axis: "E"
+                          delta: 1
+                          feed_rate: 60
+                  enabled_when: >-
+                    machine.capabilities.jog == true && (at(machine.capabilities, "jog.extruder") ?? false) &&
+                    (at(machine.capabilities, "jog.extruder.verified") ?? false) &&
+                    (at(machine.capabilities, "jog.extruder.ready") ?? false) &&
+                    (machine.interface_profile.status ?? "") == "ready" && (machine.interface_profile.extruder ?? false) &&
+                    (machine.interface_profile.tool_count ?? 0) == 1 && (machine.interface_profile.hotend_output ?? "") != "" &&
+                    (machine.connection_state ?? "") == "connected" && (machine.timestamp ?? 0) > 0 &&
+                    (machine.machine_state ?? "") == "Idle" &&
+                    (contains(split("idle,selected,complete", ","), machine.job.state ?? "") ||
+                     ((machine.job.state ?? "") == "unknown" && (machine.job.path ?? null) == null &&
+                      (at(machine.capabilities, "jog.extruder.idle") ?? false))) &&
+                    (screen.jog_delivery ?? "") != "pending"
+                  id: "filament_load_1"
+                  asset: "shared/icons/arrow-down.png"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                -
+                  kind: "button"
+                  text: "Unload 1 mm"
+                  layout:
+                    height: 48
+                    shrink: 1
+                    grow: 1
+                    basis: 126
+                    min_width: 0
+                  style:
+                    text_role: "button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    disabled_reason: "Check controller support, idle state and hotend readings."
+                  events:
+                    activate:
+                      -
+                        kind: "machine_request"
+                        intent:
+                          kind: "jog"
+                          axis: "E"
+                          delta: -1
+                          feed_rate: 60
+                  enabled_when: >-
+                    machine.capabilities.jog == true && (at(machine.capabilities, "jog.extruder") ?? false) &&
+                    (at(machine.capabilities, "jog.extruder.verified") ?? false) &&
+                    (at(machine.capabilities, "jog.extruder.ready") ?? false) &&
+                    (machine.interface_profile.status ?? "") == "ready" && (machine.interface_profile.extruder ?? false) &&
+                    (machine.interface_profile.tool_count ?? 0) == 1 && (machine.interface_profile.hotend_output ?? "") != "" &&
+                    (machine.connection_state ?? "") == "connected" && (machine.timestamp ?? 0) > 0 &&
+                    (machine.machine_state ?? "") == "Idle" &&
+                    (contains(split("idle,selected,complete", ","), machine.job.state ?? "") ||
+                     ((machine.job.state ?? "") == "unknown" && (machine.job.path ?? null) == null &&
+                      (at(machine.capabilities, "jog.extruder.idle") ?? false))) &&
+                    (screen.jog_delivery ?? "") != "pending"
+                  id: "filament_unload_1"
+                  asset: "shared/icons/arrow-up.png"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+              layout:
+                direction: "row"
+                wrap: true
+                gap: 6
+                shrink: 0
+              visible_when: "(at(machine.capabilities, \"jog.extruder\") ?? null) != false"
+              id: "n15"
+              style:
+                background: "transparent"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "button"
+                  text: "Load 5 mm"
+                  layout:
+                    height: 48
+                    shrink: 1
+                    grow: 1
+                    basis: 126
+                    min_width: 0
+                  style:
+                    text_role: "button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    disabled_reason: "Check controller support, idle state and hotend readings."
+                  events:
+                    activate:
+                      -
+                        kind: "machine_request"
+                        intent:
+                          kind: "jog"
+                          axis: "E"
+                          delta: 5
+                          feed_rate: 60
+                  enabled_when: >-
+                    machine.capabilities.jog == true && (at(machine.capabilities, "jog.extruder") ?? false) &&
+                    (at(machine.capabilities, "jog.extruder.verified") ?? false) &&
+                    (at(machine.capabilities, "jog.extruder.ready") ?? false) &&
+                    (machine.interface_profile.status ?? "") == "ready" && (machine.interface_profile.extruder ?? false) &&
+                    (machine.interface_profile.tool_count ?? 0) == 1 && (machine.interface_profile.hotend_output ?? "") != "" &&
+                    (machine.connection_state ?? "") == "connected" && (machine.timestamp ?? 0) > 0 &&
+                    (machine.machine_state ?? "") == "Idle" &&
+                    (contains(split("idle,selected,complete", ","), machine.job.state ?? "") ||
+                     ((machine.job.state ?? "") == "unknown" && (machine.job.path ?? null) == null &&
+                      (at(machine.capabilities, "jog.extruder.idle") ?? false))) &&
+                    (screen.jog_delivery ?? "") != "pending"
+                  id: "filament_load_5"
+                  asset: "shared/icons/arrow-down.png"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                -
+                  kind: "button"
+                  text: "Unload 5 mm"
+                  layout:
+                    height: 48
+                    shrink: 1
+                    grow: 1
+                    basis: 126
+                    min_width: 0
+                  style:
+                    text_role: "button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    disabled_reason: "Check controller support, idle state and hotend readings."
+                  events:
+                    activate:
+                      -
+                        kind: "machine_request"
+                        intent:
+                          kind: "jog"
+                          axis: "E"
+                          delta: -5
+                          feed_rate: 60
+                  enabled_when: >-
+                    machine.capabilities.jog == true && (at(machine.capabilities, "jog.extruder") ?? false) &&
+                    (at(machine.capabilities, "jog.extruder.verified") ?? false) &&
+                    (at(machine.capabilities, "jog.extruder.ready") ?? false) &&
+                    (machine.interface_profile.status ?? "") == "ready" && (machine.interface_profile.extruder ?? false) &&
+                    (machine.interface_profile.tool_count ?? 0) == 1 && (machine.interface_profile.hotend_output ?? "") != "" &&
+                    (machine.connection_state ?? "") == "connected" && (machine.timestamp ?? 0) > 0 &&
+                    (machine.machine_state ?? "") == "Idle" &&
+                    (contains(split("idle,selected,complete", ","), machine.job.state ?? "") ||
+                     ((machine.job.state ?? "") == "unknown" && (machine.job.path ?? null) == null &&
+                      (at(machine.capabilities, "jog.extruder.idle") ?? false))) &&
+                    (screen.jog_delivery ?? "") != "pending"
+                  id: "filament_unload_5"
+                  asset: "shared/icons/arrow-up.png"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+              layout:
+                direction: "row"
+                wrap: true
+                gap: 6
+                shrink: 0
+              visible_when: "(at(machine.capabilities, \"jog.extruder\") ?? null) != false"
+              id: "n18"
+              style:
+                background: "transparent"
+            -
+              kind: "button"
+              text: "Hotend controls"
+              layout:
+                height: 48
+                shrink: 0
+                grow: 1
+                min_height: 48
+                max_height: 52
+              style:
+                text_role: "button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/outputs/with-extruder/heater-presets.yaml"
+                    mode: "push"
+                    arguments:
+                      heater: "hotend"
+              id: "n21"
+              visible_when: "machine.interface_profile.extruder == true"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/temperature-plus.png"
+            -
+              kind: "button"
+              text: "Print flow"
+              layout:
+                height: 48
+                shrink: 0
+                grow: 1
+                min_height: 48
+                max_height: 52
+              style:
+                text_role: "button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/overrides/with-extruder/override-overview.yaml"
+                    mode: "push"
+                    arguments:
+                      override: "flow"
+              id: "n22"
+              visible_when: "machine.interface_profile.extruder == true"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/gauge.png"
+          layout:
+            gap: 6
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n5"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                basis: 0
+                grow: 1
+              style:
+                text_role: "button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n25"
+              asset: "shared/icons/arrow-left.png"
+              icon_stack: true
+              wrap: "none"
+              max_lines: 1
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                basis: 0
+                grow: 1
+              style:
+                text_role: "button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/common/stop.yaml"
+                    mode: "push"
+              id: "n26"
+              asset: "shared/icons/player-stop.png"
+              icon_stack: true
+              wrap: "none"
+              max_lines: 1
+          layout:
+            shrink: 0
+            gap: 6
+          style:
+            background: "transparent"
+          id: "n24"
+      layout:
+        direction: "row"
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 8
+        padding: 8
+      style:
+        background: "background"
+      id: "n1"
+requires: "machine.interface_profile.extruder == true"
+extensions:
+  smoothie:button-fit: "page"
+  smoothie-control:short-display-rail:
+    home: "home.yaml"
+    icons: "shared/icons/"
+    machine_status: true

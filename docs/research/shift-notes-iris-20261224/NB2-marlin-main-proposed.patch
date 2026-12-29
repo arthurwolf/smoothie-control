@@ -1,0 +1,287 @@
+--- a/examples/interface-sets/marlin/main.yaml
++++ b/examples/interface-sets/marlin/main.yaml
+@@ -210,6 +210,7 @@
+                 activate:
+                   - kind: back
+               id: n11
++              visible_when: "false"
+               text_align: center
+               asset: shared/icons/arrow-left.png
+           style:
+@@ -546,6 +547,7 @@
+                     activate:
+                       - kind: back
+                   id: n11
++                  visible_when: "false"
+                   wrap: none
+                   max_lines: 1
+                   overflow: ellipsis
+@@ -877,6 +879,7 @@
+                     activate:
+                       - kind: back
+                   id: n11
++                  visible_when: "false"
+                   text_align: center
+                   asset: shared/icons/arrow-left.png
+               style:
+@@ -1196,6 +1199,7 @@
+                   -
+                     kind: "back"
+               id: "n11"
++              visible_when: "false"
+               wrap: "none"
+               max_lines: 1
+               overflow: "ellipsis"
+@@ -1355,235 +1359,7 @@
+           style:
+             background: "transparent"
+           id: "n2"
+-        -
+-          kind: container
+-          children:
+-            - kind: container
+-              id: prow1
+-              children:
+-                - kind: button
+-                  text: Files
+-                  layout:
+-                    shrink: 0
+-                    grow: 1
+-                    basis: 0
+-                    min_width: 0
+-                  style:
+-                    text_role: tiny_button
+-                    background: surface
+-                    foreground: foreground
+-                    radius: 8
+-                  events:
+-                    activate:
+-                      - kind: navigate
+-                        target: shared/machine-v1/jobs/controller-files.yaml
+-                        mode: push
+-                  id: n6
+-                  wrap: none
+-                  max_lines: 1
+-                  overflow: ellipsis
+-                  text_align: start
+-                  asset: shared/icons/folder.png
+-                - kind: button
+-                  text: Temperature
+-                  layout:
+-                    shrink: 0
+-                    grow: 1
+-                    basis: 0
+-                    min_width: 0
+-                  style:
+-                    text_role: tiny_button
+-                    background: surface
+-                    foreground: foreground
+-                    radius: 8
+-                  events:
+-                    activate:
+-                      - kind: navigate
+-                        target: shared/machine-v1/common/temperature-alt.yaml
+-                        mode: push
+-                  id: n7
+-                  visible_when: (machine.interface_profile.extruder == true || machine.interface_profile.heated_bed == true)
+-                  wrap: none
+-                  max_lines: 1
+-                  overflow: ellipsis
+-                  text_align: start
+-                  asset: shared/icons/temperature.png
+-                  icon_stack: false
+-              style:
+-                background: transparent
+-              layout:
+-                direction: column
+-                gap: 4
+-                shrink: 0
+-                basis: 84
+-                min_height: 84
+-                max_height: 2000
+-                grow: 2
+-            - kind: container
+-              id: prow2
+-              children:
+-                - kind: button
+-                  text: Tune
+-                  layout:
+-                    shrink: 0
+-                    grow: 1
+-                    basis: 0
+-                    min_width: 0
+-                  style:
+-                    text_role: tiny_button
+-                    background: surface
+-                    foreground: foreground
+-                    radius: 8
+-                  events:
+-                    activate:
+-                      - kind: navigate
+-                        target: shared/machine-v1/common/tune-alt.yaml
+-                        mode: push
+-                  id: n8
+-                  wrap: none
+-                  max_lines: 1
+-                  overflow: ellipsis
+-                  text_align: start
+-                  asset: shared/icons/adjustments-horizontal.png
+-                  icon_stack: false
+-                - kind: button
+-                  text: Filament settings
+-                  layout:
+-                    shrink: 0
+-                    grow: 1
+-                    basis: 0
+-                    min_width: 0
+-                  style:
+-                    text_role: tiny_button
+-                    background: surface
+-                    foreground: foreground
+-                    radius: 8
+-                  events:
+-                    activate:
+-                      - kind: navigate
+-                        target: shared/machine-v1/common/filament.yaml
+-                        mode: push
+-                  id: n9
+-                  visible_when: machine.interface_profile.extruder == true
+-                  wrap: none
+-                  max_lines: 1
+-                  overflow: ellipsis
+-                  text_align: start
+-                  asset: shared/icons/stack-2.png
+-              style:
+-                background: transparent
+-              layout:
+-                direction: column
+-                gap: 4
+-                shrink: 0
+-                basis: 84
+-                min_height: 84
+-                max_height: 2000
+-                grow: 2
+-            - kind: container
+-              id: prow3
+-              children:
+-                - kind: button
+-                  text: Motion
+-                  layout:
+-                    shrink: 0
+-                    grow: 1
+-                    basis: 0
+-                    min_width: 0
+-                  style:
+-                    text_role: tiny_button
+-                    background: surface
+-                    foreground: foreground
+-                    radius: 8
+-                  events:
+-                    activate:
+-                      - kind: navigate
+-                        target: shared/machine-v1/common/motion-alt.yaml
+-                        mode: push
+-                  id: n10
+-                  wrap: none
+-                  max_lines: 1
+-                  overflow: ellipsis
+-                  text_align: start
+-                  asset: shared/icons/arrows-move.png
+-                  icon_stack: false
+-                - kind: button
+-                  text: Info screen
+-                  layout:
+-                    shrink: 0
+-                    grow: 1
+-                    basis: 0
+-                    min_width: 0
+-                  style:
+-                    text_role: tiny_button
+-                    background: surface
+-                    foreground: foreground
+-                    radius: 8
+-                  events:
+-                    activate:
+-                      - kind: back
+-                  id: n11
+-                  wrap: none
+-                  max_lines: 1
+-                  overflow: ellipsis
+-                  text_align: start
+-                  asset: shared/icons/arrow-left.png
+-                  icon_stack: false
+-              style:
+-                background: transparent
+-              layout:
+-                direction: column
+-                gap: 4
+-                shrink: 0
+-                basis: 84
+-                min_height: 84
+-                max_height: 2000
+-                grow: 2
+-            - kind: container
+-              id: prow4
+-              children:
+-                - kind: button
+-                  text: Configuration
+-                  layout:
+-                    shrink: 0
+-                    grow: 1
+-                    basis: 0
+-                    min_width: 0
+-                  style:
+-                    text_role: tiny_button
+-                    background: surface
+-                    foreground: foreground
+-                    radius: 8
+-                  events:
+-                    activate:
+-                      - kind: navigate
+-                        target: configuration.yaml
+-                        mode: push
+-                  id: n12
+-                  wrap: none
+-                  max_lines: 1
+-                  overflow: ellipsis
+-                  text_align: center
+-                  asset: shared/icons/settings-2.png
+-                  icon_stack: false
+-              style:
+-                background: transparent
+-              layout:
+-                direction: row
+-                gap: 4
+-                shrink: 0
+-                basis: 40
+-                min_height: 40
+-                max_height: 2000
+-                grow: 1
+-          layout:
+-            gap: 4
+-            grow: 1
+-            basis: 0
+-            overflow: scroll
+-          style:
+-            background: transparent
+-          id: n5
++        - {"kind": "container", "children": [{"kind": "button", "text": "Files", "layout": {"shrink": 0, "grow": 1, "basis": 40, "min_height": 40, "max_height": 2000}, "style": {"text_role": "tiny_button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "shared/machine-v1/jobs/controller-files.yaml", "mode": "push"}]}, "id": "n6", "wrap": "none", "max_lines": 1, "overflow": "ellipsis", "text_align": "start", "asset": "shared/icons/folder.png"}, {"kind": "button", "text": "Temperature", "layout": {"shrink": 0, "grow": 1, "basis": 40, "min_height": 40, "max_height": 2000}, "style": {"text_role": "tiny_button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "shared/machine-v1/common/temperature-alt.yaml", "mode": "push"}]}, "id": "n7", "visible_when": "(machine.interface_profile.extruder == true || machine.interface_profile.heated_bed == true)", "wrap": "none", "max_lines": 1, "overflow": "ellipsis", "text_align": "start", "asset": "shared/icons/temperature.png", "icon_stack": false}, {"kind": "button", "text": "Tune", "layout": {"shrink": 0, "grow": 1, "basis": 40, "min_height": 40, "max_height": 2000}, "style": {"text_role": "tiny_button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "shared/machine-v1/common/tune-alt.yaml", "mode": "push"}]}, "id": "n8", "wrap": "none", "max_lines": 1, "overflow": "ellipsis", "text_align": "start", "asset": "shared/icons/adjustments-horizontal.png", "icon_stack": false}, {"kind": "button", "text": "Filament settings", "layout": {"shrink": 0, "grow": 1, "basis": 40, "min_height": 40, "max_height": 2000}, "style": {"text_role": "tiny_button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "shared/machine-v1/common/filament.yaml", "mode": "push"}]}, "id": "n9", "visible_when": "machine.interface_profile.extruder == true", "wrap": "none", "max_lines": 1, "overflow": "ellipsis", "text_align": "start", "asset": "shared/icons/stack-2.png"}, {"kind": "button", "text": "Motion", "layout": {"shrink": 0, "grow": 1, "basis": 40, "min_height": 40, "max_height": 2000}, "style": {"text_role": "tiny_button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "shared/machine-v1/common/motion-alt.yaml", "mode": "push"}]}, "id": "n10", "wrap": "none", "max_lines": 1, "overflow": "ellipsis", "text_align": "start", "asset": "shared/icons/arrows-move.png", "icon_stack": false}, {"kind": "button", "text": "Info screen", "layout": {"shrink": 0, "grow": 1, "basis": 40, "min_height": 40, "max_height": 2000}, "style": {"text_role": "tiny_button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "back"}]}, "id": "n11", "wrap": "none", "max_lines": 1, "overflow": "ellipsis", "text_align": "start", "asset": "shared/icons/arrow-left.png", "icon_stack": false, "visible_when": "false"}, {"kind": "button", "text": "Configuration", "layout": {"shrink": 0, "grow": 1, "basis": 40, "min_height": 40, "max_height": 2000}, "style": {"text_role": "tiny_button", "background": "surface", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "navigate", "target": "configuration.yaml", "mode": "push"}]}, "id": "n12", "wrap": "none", "max_lines": 1, "overflow": "ellipsis", "text_align": "center", "asset": "shared/icons/settings-2.png", "icon_stack": false}], "layout": {"gap": 4, "grow": 1, "basis": 0, "overflow": "scroll"}, "style": {"background": "transparent"}, "id": "n5"}
+         -
+           kind: "container"
+           children:
+@@ -1866,6 +1642,7 @@
+                     activate:
+                       - kind: back
+                   id: n10
++                  visible_when: "false"
+                   wrap: none
+                   max_lines: 1
+                   overflow: ellipsis
+@@ -2192,6 +1969,7 @@
+                     activate:
+                       - kind: back
+                   id: n11
++                  visible_when: "false"
+                   wrap: none
+                   max_lines: 1
+                   overflow: ellipsis

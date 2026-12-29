@@ -1,3 +1,4 @@
+# Historical screen authoring only. Do not run or import. Edit the saved YAML and its size variants directly.
 """Factor repeated operator pages while preserving literal command and input metadata."""
 
 from copy import deepcopy

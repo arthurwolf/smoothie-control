@@ -2,9 +2,8 @@
 #include "internal.hpp"
 #include <array>
 #include <functional>
-// Draw pipeline internals (components-v0.1 sections 3 and 4). Mirrors packages/core/src/render/draw_geometry.ts,
-// path_data.ts, draw_eval.ts and content/{draw_decoder,svg_parser}.ts; only IEEE arithmetic and the deterministic degree
-// functions are used so results are bit-identical to the TypeScript runtime.
+// Draw pipeline internals (components-v0.1 sections 3 and 4).
+// Use deterministic degree functions for native and WebAssembly parity.
 namespace smoothie_control::detail {
 using Pt=Point;
 /** Affine map x' = a*x + c*y + e, y' = b*x + d*y + f. `sim` = rotation + uniform positive scale (then `rot` degrees and `s` apply). */

@@ -1,3 +1,4 @@
+# Historical screen authoring only. Do not run or import. Edit the saved YAML and its size variants directly.
 """Default Tabler icon for each destination screen and each kind of command.
 
 A button without an authored icon receives one from here, so that every

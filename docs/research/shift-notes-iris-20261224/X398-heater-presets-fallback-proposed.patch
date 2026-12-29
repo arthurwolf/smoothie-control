@@ -1,0 +1,486 @@
+--- a/examples/interface-sets/universal-small/heater-presets.yaml
++++ b/examples/interface-sets/universal-small/heater-presets.yaml
+@@ -84,40 +84,40 @@
+   -
+    kind: "container"
+    children:
+-    -
+-     kind: "text"
+-     text: "Waiting for the machine profile."
+-     wrap: "word"
+-     layout: {"height":"auto","shrink":0}
+-     style: {"text_role":"caption","foreground":"foreground","background":"transparent"}
+-     bindings:
+-      text: >-
+-       (machine.interface_profile.status ?? "unknown") == "error" ? "Could not
+-       read the machine profile." : (machine.interface_profile.status ??
+-       "unknown") != "ready" ? "Waiting for the machine profile." : "Not
+-       available on this machine"
+-     id: "unavailable-reason"
+-     text_align: "center"
+-    -
+-     kind: "button"
+-     text: "Available tools"
+-     layout: {"shrink":0,"basis":28,"min_height":28,"max_height":2000,"grow":1}
+-     style: {"text_role":"section","background":"surface","foreground":"foreground","radius":8}
+-     events: {"activate":[{"kind":"navigate","target":"extensions.yaml","mode":"push"}]}
+-     visible_when: "!((machine.interface_profile.status ?? \"unknown\") == \"error\")"
+-     id: "n10"
+-     text_align: "center"
+-     asset: "shared/icons/apps.png"
+-    -
+-     kind: "button"
+-     text: "Machine configuration"
+-     layout: {"shrink":0,"basis":28,"min_height":28,"max_height":2000,"grow":1}
+-     style: {"text_role":"label","background":"surface","foreground":"foreground","radius":8}
+-     events: {"activate":[{"kind":"navigate","target":"discovery.yaml","mode":"push"}]}
+-     visible_when: "(machine.interface_profile.status ?? \"unknown\") == \"error\""
+-     id: "n11"
+-     text_align: "center"
+-     asset: "shared/icons/search.png"
++    - "kind": "empty_state"
++      "id": "unavailable_tools"
++      "size": "small"
++      "layout":
++        "padding": 0
++        "shrink": 1
++        "grow": 1
++        "basis": 0
++      "visible_when": "!((machine.interface_profile.status ?? \"unknown\") == \"error\")"
++      "bindings":
++        "title": "(machine.interface_profile.status ?? \"unknown\") == \"error\" ? \"Could not read the machine profile.\" : (machine.interface_profile.status ?? \"unknown\") != \"ready\" ? \"Waiting for the machine profile.\" : \"Heater unavailable\""
++      "action_text": "Available tools"
++      "events":
++        "action":
++          - "kind": "navigate"
++            "target": "extensions.yaml"
++            "mode": "push"
++    - "kind": "empty_state"
++      "id": "unavailable_config"
++      "size": "small"
++      "layout":
++        "padding": 0
++        "shrink": 1
++        "grow": 1
++        "basis": 0
++      "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"error\""
++      "bindings":
++        "title": "(machine.interface_profile.status ?? \"unknown\") == \"error\" ? \"Could not read the machine profile.\" : (machine.interface_profile.status ?? \"unknown\") != \"ready\" ? \"Waiting for the machine profile.\" : \"Heater unavailable\""
++      "action_text": "Machine configuration"
++      "events":
++        "action":
++          - "kind": "navigate"
++            "target": "discovery.yaml"
++            "mode": "push"
+    layout: {"gap":4,"grow":1,"basis":0,"overflow":"scroll"}
+    style: {"background":"transparent"}
+    id: "n8"
+@@ -2550,49 +2550,40 @@
+     -
+      kind: "container"
+      children:
+-      -
+-       kind: "text"
+-       text: "Waiting for the machine profile."
+-       wrap: "word"
+-       layout: {"height":"auto","shrink":0}
+-       style: {"text_role":"caption","foreground":"foreground","background":"transparent"}
+-       bindings:
+-        text: >-
+-         (machine.interface_profile.status ?? "unknown") == "error" ? "Could not
+-         read the machine profile." : (machine.interface_profile.status ??
+-         "unknown") != "ready" ? "Waiting for the machine profile." : "Not
+-         available on this machine"
+-       id: "unavailable-reason"
+-       text_align: "center"
+-      -
+-       kind: "button"
+-       text: "Available tools"
+-       layout: {"shrink":0,"basis":28,"min_height":28,"max_height":2000,"grow":1}
+-       style: {"text_role":"compact_title","background":"surface","foreground":"foreground","radius":8}
+-       events: {"activate":[{"kind":"navigate","target":"extensions.yaml","mode":"push"}]}
+-       visible_when: "!((machine.interface_profile.status ?? \"unknown\") == \"error\")"
+-       id: "n10"
+-       wrap: "none"
+-       max_lines: 1
+-       overflow: "ellipsis"
+-       text_align: "center"
+-       asset: "shared/icons/apps.png"
+-       extensions:
+-        smoothie:font-size: 18
+-        smoothie:icon-size: 36
+-      -
+-       kind: "button"
+-       text: "Machine configuration"
+-       layout: {"shrink":0,"basis":28,"min_height":28,"max_height":2000,"grow":1}
+-       style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
+-       events: {"activate":[{"kind":"navigate","target":"discovery.yaml","mode":"push"}]}
+-       visible_when: "(machine.interface_profile.status ?? \"unknown\") == \"error\""
+-       id: "n11"
+-       wrap: "none"
+-       max_lines: 1
+-       overflow: "ellipsis"
+-       text_align: "center"
+-       asset: "shared/icons/search.png"
++      - "kind": "empty_state"
++        "id": "unavailable_tools"
++        "size": "small"
++        "layout":
++          "padding": 0
++          "shrink": 1
++          "grow": 1
++          "basis": 0
++        "visible_when": "!((machine.interface_profile.status ?? \"unknown\") == \"error\")"
++        "bindings":
++          "title": "(machine.interface_profile.status ?? \"unknown\") == \"error\" ? \"Could not read the machine profile.\" : (machine.interface_profile.status ?? \"unknown\") != \"ready\" ? \"Waiting for the machine profile.\" : \"Heater unavailable\""
++        "action_text": "Available tools"
++        "events":
++          "action":
++            - "kind": "navigate"
++              "target": "extensions.yaml"
++              "mode": "push"
++      - "kind": "empty_state"
++        "id": "unavailable_config"
++        "size": "small"
++        "layout":
++          "padding": 0
++          "shrink": 1
++          "grow": 1
++          "basis": 0
++        "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"error\""
++        "bindings":
++          "title": "(machine.interface_profile.status ?? \"unknown\") == \"error\" ? \"Could not read the machine profile.\" : (machine.interface_profile.status ?? \"unknown\") != \"ready\" ? \"Waiting for the machine profile.\" : \"Heater unavailable\""
++        "action_text": "Machine configuration"
++        "events":
++          "action":
++            - "kind": "navigate"
++              "target": "discovery.yaml"
++              "mode": "push"
+      layout: {"gap":4,"grow":1,"basis":0,"overflow":"scroll"}
+      style: {"background":"transparent"}
+      id: "n8"
+@@ -2700,46 +2691,40 @@
+     -
+      kind: "container"
+      children:
+-      -
+-       kind: "text"
+-       text: "Waiting for the machine profile."
+-       wrap: "word"
+-       layout: {"height":"auto","shrink":0}
+-       style: {"text_role":"tiny_button","foreground":"foreground","background":"transparent"}
+-       bindings:
+-        text: >-
+-         (machine.interface_profile.status ?? "unknown") == "error" ? "Could not
+-         read the machine profile." : (machine.interface_profile.status ??
+-         "unknown") != "ready" ? "Waiting for the machine profile." : "Not
+-         available on this machine"
+-       id: "unavailable-reason"
+-       text_align: "center"
+-      -
+-       kind: "button"
+-       text: "Available tools"
+-       layout: {"shrink":0,"basis":18,"min_height":18,"max_height":2000,"grow":1}
+-       style: {"text_role":"button","background":"surface","foreground":"foreground","radius":8}
+-       events: {"activate":[{"kind":"navigate","target":"extensions.yaml","mode":"push"}]}
+-       visible_when: "!((machine.interface_profile.status ?? \"unknown\") == \"error\")"
+-       id: "n9"
+-       wrap: "none"
+-       max_lines: 1
+-       overflow: "ellipsis"
+-       text_align: "center"
+-       asset: "shared/icons/apps.png"
+-      -
+-       kind: "button"
+-       text: "Machine configuration"
+-       layout: {"shrink":0,"basis":18,"min_height":18,"max_height":2000,"grow":1}
+-       style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
+-       events: {"activate":[{"kind":"navigate","target":"discovery.yaml","mode":"push"}]}
+-       visible_when: "(machine.interface_profile.status ?? \"unknown\") == \"error\""
+-       id: "n10"
+-       wrap: "none"
+-       max_lines: 1
+-       overflow: "ellipsis"
+-       text_align: "center"
+-       asset: "shared/icons/search.png"
++      - "kind": "empty_state"
++        "id": "unavailable_tools"
++        "size": "small"
++        "layout":
++          "padding": 0
++          "shrink": 1
++          "grow": 1
++          "basis": 0
++        "visible_when": "!((machine.interface_profile.status ?? \"unknown\") == \"error\")"
++        "bindings":
++          "title": "(machine.interface_profile.status ?? \"unknown\") == \"error\" ? \"Could not read the machine profile.\" : (machine.interface_profile.status ?? \"unknown\") != \"ready\" ? \"Waiting for the machine profile.\" : \"Heater unavailable\""
++        "action_text": "Available tools"
++        "events":
++          "action":
++            - "kind": "navigate"
++              "target": "extensions.yaml"
++              "mode": "push"
++      - "kind": "empty_state"
++        "id": "unavailable_config"
++        "size": "small"
++        "layout":
++          "padding": 0
++          "shrink": 1
++          "grow": 1
++          "basis": 0
++        "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"error\""
++        "bindings":
++          "title": "(machine.interface_profile.status ?? \"unknown\") == \"error\" ? \"Could not read the machine profile.\" : (machine.interface_profile.status ?? \"unknown\") != \"ready\" ? \"Waiting for the machine profile.\" : \"Heater unavailable\""
++        "action_text": "Machine configuration"
++        "events":
++          "action":
++            - "kind": "navigate"
++              "target": "discovery.yaml"
++              "mode": "push"
+      layout: {"gap":4,"grow":1,"basis":0,"overflow":"scroll"}
+      style: {"background":"transparent"}
+      id: "n7"
+@@ -2937,45 +2922,40 @@
+         (screen.output_zero_delivery ?? "") != "" &&
+         screen.output_setpoint_delivery != screen.output_zero_delivery)
+        id: "output_delivery_guidance"
+-      -
+-       kind: "text"
+-       text: "Waiting for the machine profile."
+-       wrap: "word"
+-       layout: {"height":"auto","shrink":0}
+-       style: {"text_role":"caption","foreground":"foreground","background":"transparent"}
+-       bindings:
+-        text: >-
+-         (machine.interface_profile.status ?? "unknown") == "error" ? "Profile
+-         read failed" : (machine.interface_profile.status ?? "unknown") !=
+-         "ready" ? "Profile loading" : "Not supported"
+-       id: "unavailable-reason"
+-       text_align: "center"
+-      -
+-       kind: "button"
+-       text: "Tools"
+-       layout: {"shrink":0,"basis":28,"min_height":28,"max_height":2000,"grow":1}
+-       style: {"text_role":"button","background":"surface","foreground":"foreground","radius":8}
+-       a11y: {"label":"Available tools"}
+-       events: {"activate":[{"kind":"navigate","target":"extensions.yaml","mode":"push"}]}
+-       visible_when: "!((machine.interface_profile.status ?? \"unknown\") == \"error\")"
+-       wrap: "none"
+-       max_lines: 1
+-       text_align: "center"
+-       id: "n10"
+-       asset: "shared/icons/apps.png"
+-      -
+-       kind: "button"
+-       text: "Controller"
+-       layout: {"shrink":0,"basis":28,"min_height":28,"max_height":2000,"grow":1}
+-       style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
+-       a11y: {"label":"Controller configuration"}
+-       events: {"activate":[{"kind":"navigate","target":"discovery.yaml","mode":"push"}]}
+-       visible_when: "(machine.interface_profile.status ?? \"unknown\") == \"error\""
+-       wrap: "none"
+-       max_lines: 1
+-       text_align: "center"
+-       id: "n11"
+-       asset: "shared/icons/search.png"
++      - "kind": "empty_state"
++        "id": "unavailable_tools"
++        "size": "small"
++        "layout":
++          "padding": 0
++          "shrink": 1
++          "grow": 1
++          "basis": 0
++        "visible_when": "!((machine.interface_profile.status ?? \"unknown\") == \"error\")"
++        "bindings":
++          "title": "(machine.interface_profile.status ?? \"unknown\") == \"error\" ? \"Profile read failed\" : (machine.interface_profile.status ?? \"unknown\") != \"ready\" ? \"Profile loading\" : \"Heater unavailable\""
++        "action_text": "Available tools"
++        "events":
++          "action":
++            - "kind": "navigate"
++              "target": "extensions.yaml"
++              "mode": "push"
++      - "kind": "empty_state"
++        "id": "unavailable_config"
++        "size": "small"
++        "layout":
++          "padding": 0
++          "shrink": 1
++          "grow": 1
++          "basis": 0
++        "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"error\""
++        "bindings":
++          "title": "(machine.interface_profile.status ?? \"unknown\") == \"error\" ? \"Profile read failed\" : (machine.interface_profile.status ?? \"unknown\") != \"ready\" ? \"Profile loading\" : \"Heater unavailable\""
++        "action_text": "Controller configuration"
++        "events":
++          "action":
++            - "kind": "navigate"
++              "target": "discovery.yaml"
++              "mode": "push"
+      layout: {"gap":1,"grow":1,"basis":0,"overflow":"scroll"}
+      style: {"background":"transparent"}
+      id: "n8"
+@@ -3173,45 +3153,40 @@
+         (screen.output_zero_delivery ?? "") != "" &&
+         screen.output_setpoint_delivery != screen.output_zero_delivery)
+        id: "output_delivery_guidance"
+-      -
+-       kind: "text"
+-       text: "Waiting for the machine profile."
+-       wrap: "word"
+-       layout: {"height":"auto","shrink":0}
+-       style: {"text_role":"caption","foreground":"foreground","background":"transparent"}
+-       bindings:
+-        text: >-
+-         (machine.interface_profile.status ?? "unknown") == "error" ? "Profile
+-         read failed" : (machine.interface_profile.status ?? "unknown") !=
+-         "ready" ? "Profile loading" : "Not supported"
+-       id: "unavailable-reason"
+-       text_align: "center"
+-      -
+-       kind: "button"
+-       text: "Tools"
+-       layout: {"shrink":0,"basis":28,"min_height":28,"max_height":2000,"grow":1}
+-       style: {"text_role":"button","background":"surface","foreground":"foreground","radius":8}
+-       a11y: {"label":"Available tools"}
+-       events: {"activate":[{"kind":"navigate","target":"extensions.yaml","mode":"push"}]}
+-       visible_when: "!((machine.interface_profile.status ?? \"unknown\") == \"error\")"
+-       wrap: "none"
+-       max_lines: 1
+-       text_align: "center"
+-       id: "n10"
+-       asset: "shared/icons/apps.png"
+-      -
+-       kind: "button"
+-       text: "Controller"
+-       layout: {"shrink":0,"basis":28,"min_height":28,"max_height":2000,"grow":1}
+-       style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
+-       a11y: {"label":"Controller configuration"}
+-       events: {"activate":[{"kind":"navigate","target":"discovery.yaml","mode":"push"}]}
+-       visible_when: "(machine.interface_profile.status ?? \"unknown\") == \"error\""
+-       wrap: "none"
+-       max_lines: 1
+-       text_align: "center"
+-       id: "n11"
+-       asset: "shared/icons/search.png"
++      - "kind": "empty_state"
++        "id": "unavailable_tools"
++        "size": "small"
++        "layout":
++          "padding": 0
++          "shrink": 1
++          "grow": 1
++          "basis": 0
++        "visible_when": "!((machine.interface_profile.status ?? \"unknown\") == \"error\")"
++        "bindings":
++          "title": "(machine.interface_profile.status ?? \"unknown\") == \"error\" ? \"Profile read failed\" : (machine.interface_profile.status ?? \"unknown\") != \"ready\" ? \"Profile loading\" : \"Heater unavailable\""
++        "action_text": "Available tools"
++        "events":
++          "action":
++            - "kind": "navigate"
++              "target": "extensions.yaml"
++              "mode": "push"
++      - "kind": "empty_state"
++        "id": "unavailable_config"
++        "size": "small"
++        "layout":
++          "padding": 0
++          "shrink": 1
++          "grow": 1
++          "basis": 0
++        "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"error\""
++        "bindings":
++          "title": "(machine.interface_profile.status ?? \"unknown\") == \"error\" ? \"Profile read failed\" : (machine.interface_profile.status ?? \"unknown\") != \"ready\" ? \"Profile loading\" : \"Heater unavailable\""
++        "action_text": "Controller configuration"
++        "events":
++          "action":
++            - "kind": "navigate"
++              "target": "discovery.yaml"
++              "mode": "push"
+      layout: {"gap":1,"grow":1,"basis":0,"overflow":"scroll"}
+      style: {"background":"transparent"}
+      id: "n8"
+@@ -4445,49 +4420,40 @@
+       -
+        kind: "container"
+        children:
+-        -
+-         kind: "text"
+-         text: "Waiting for the machine profile."
+-         wrap: "word"
+-         layout: {"height":"auto","shrink":0}
+-         style: {"text_role":"caption","foreground":"foreground","background":"transparent"}
+-         bindings:
+-          text: >-
+-           (machine.interface_profile.status ?? "unknown") == "error" ? "Could
+-           not read the machine profile." : (machine.interface_profile.status ??
+-           "unknown") != "ready" ? "Waiting for the machine profile." : "Not
+-           available on this machine"
+-         id: "unavailable-reason"
+-         text_align: "center"
+-        -
+-         kind: "button"
+-         text: "Available tools"
+-         layout: {"shrink":0,"basis":28,"min_height":28,"max_height":2000,"grow":1}
+-         style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
+-         events: {"activate":[{"kind":"navigate","target":"extensions.yaml","mode":"push"}]}
+-         visible_when: "!((machine.interface_profile.status ?? \"unknown\") == \"error\")"
+-         id: "n10"
+-         wrap: "none"
+-         max_lines: 1
+-         overflow: "ellipsis"
+-         text_align: "center"
+-         asset: "shared/icons/apps.png"
+-         extensions:
+-          smoothie:font-size: 11
+-          smoothie:icon-size: 22
+-        -
+-         kind: "button"
+-         text: "Machine configuration"
+-         layout: {"shrink":0,"basis":28,"min_height":28,"max_height":2000,"grow":1}
+-         style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
+-         events: {"activate":[{"kind":"navigate","target":"discovery.yaml","mode":"push"}]}
+-         visible_when: "(machine.interface_profile.status ?? \"unknown\") == \"error\""
+-         id: "n11"
+-         wrap: "none"
+-         max_lines: 1
+-         overflow: "ellipsis"
+-         text_align: "center"
+-         asset: "shared/icons/search.png"
++        - "kind": "empty_state"
++          "id": "unavailable_tools"
++          "size": "small"
++          "layout":
++            "padding": 0
++            "shrink": 1
++            "grow": 1
++            "basis": 0
++          "visible_when": "!((machine.interface_profile.status ?? \"unknown\") == \"error\")"
++          "bindings":
++            "title": "(machine.interface_profile.status ?? \"unknown\") == \"error\" ? \"Could not read the machine profile.\" : (machine.interface_profile.status ?? \"unknown\") != \"ready\" ? \"Waiting for the machine profile.\" : \"Heater unavailable\""
++          "action_text": "Available tools"
++          "events":
++            "action":
++              - "kind": "navigate"
++                "target": "extensions.yaml"
++                "mode": "push"
++        - "kind": "empty_state"
++          "id": "unavailable_config"
++          "size": "small"
++          "layout":
++            "padding": 0
++            "shrink": 1
++            "grow": 1
++            "basis": 0
++          "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"error\""
++          "bindings":
++            "title": "(machine.interface_profile.status ?? \"unknown\") == \"error\" ? \"Could not read the machine profile.\" : (machine.interface_profile.status ?? \"unknown\") != \"ready\" ? \"Waiting for the machine profile.\" : \"Heater unavailable\""
++          "action_text": "Machine configuration"
++          "events":
++            "action":
++              - "kind": "navigate"
++                "target": "discovery.yaml"
++                "mode": "push"
+        layout: {"gap":4,"grow":1,"basis":0,"overflow":"scroll"}
+        style: {"background":"transparent"}
+        id: "n8"

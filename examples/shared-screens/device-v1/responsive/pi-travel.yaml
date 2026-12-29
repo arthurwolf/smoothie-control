@@ -1,0 +1,212 @@
+schema_version: "0.1"
+id: pi-travel
+title: Machine travel
+root:
+  kind: container
+  id: pi_travel_root
+  layout: {direction: column, height: {percent: 100}, width: {percent: 100}, gap: 6, padding: 8}
+  style: {background: background}
+  children:
+    - kind: scroll_area
+      id: pi_travel_body
+      axis: vertical
+      sizing: fill
+      gap: medium
+      a11y: {label: Machine travel}
+      children:
+        - kind: text
+          id: pi_travel_title
+          text: Machine travel
+          layout: {height: auto, shrink: 0}
+          style: {text_role: title, foreground: foreground}
+        - kind: text
+          id: pi_travel_controller
+          text: Controller
+          bindings: {text: 'concat("Profile: ", live.controller_profile.endpoint ?? "Unknown", "  ", live.controller_profile.axes ?? "")'}
+          wrap: word
+          layout: {height: auto, shrink: 0}
+        - kind: text
+          id: pi_travel_status
+          text: Travel settings unavailable
+          bindings: {text: 'live.pi_travel.message ?? "Travel settings unavailable"'}
+          wrap: word
+          layout: {height: auto, shrink: 0}
+        - kind: text
+          id: pi_travel_position
+          text: Machine position unavailable
+          bindings: {text: 'live.pi_travel.position ?? "Machine position unavailable"'}
+          visible_when: '(live.pi_travel.position ?? "") != ""'
+          wrap: word
+          layout: {height: auto, shrink: 0}
+        - kind: text
+          id: pi_travel_summary
+          text: ""
+          bindings: {text: 'live.pi_travel.summary ?? ""'}
+          visible_when: '(live.pi_travel.summary ?? "") != ""'
+          wrap: word
+          layout: {height: auto, shrink: 0}
+        - kind: text
+          id: pi_travel_authority
+          text: Saving limits does not enable motion.
+          wrap: word
+          layout: {height: auto, shrink: 0}
+        - kind: button
+          id: pi_travel_edit
+          text: Edit machine limits
+          visible_when: '(live.pi_travel.writable ?? false) && (screen.travel_revision ?? "") == ""'
+          layout: {height: 46, shrink: 0}
+          style: {background: raised, foreground: foreground, radius: 8}
+          events: {activate: [{kind: set_state, scope: screen, key: travel_revision, value: {expr: live.pi_travel.revision}}]}
+        - kind: alert
+          id: pi_travel_changed
+          text: Reopen Machine travel to edit the latest settings.
+          visible_when: '(screen.travel_revision ?? "") != "" && screen.travel_revision != live.pi_travel.revision'
+          tone: warning
+          size: small
+          closable: false
+          layout: {height: auto, shrink: 0}
+        - kind: container
+          id: pi_travel_draft
+          visible_when: '(live.pi_travel.writable ?? false) && !(live.pi_travel.reviewing ?? false) && (screen.travel_revision ?? "") == live.pi_travel.revision'
+          layout: {direction: column, gap: 6, height: auto, shrink: 0}
+          children:
+            - kind: fieldset
+              id: travel_x
+              visible_when: 'live.pi_travel.x ?? false'
+              legend: "X · mm · mm/min"
+              variant: plain
+              gap: small
+              layout: {padding: 0, height: auto, shrink: 0}
+              children:
+                - {kind: text, id: x_min_label, text: "X minimum (mm)", layout: {height: auto}, style: {text_role: caption, foreground: foreground}}
+                - {kind: text_input, id: x_min, placeholder: "X minimum", max_length: 18, a11y: {label: "X minimum"}, bindings: {value: 'live.pi_travel.saved.x_min ?? ""'}, text_align: center, layout: {height: 44}, style: {text_role: section, background: raised, foreground: foreground}}
+                - {kind: text, id: x_max_label, text: "X maximum (mm)", layout: {height: auto}, style: {text_role: caption, foreground: foreground}}
+                - {kind: text_input, id: x_max, placeholder: "X maximum", max_length: 18, a11y: {label: "X maximum"}, bindings: {value: 'live.pi_travel.saved.x_max ?? ""'}, text_align: center, layout: {height: 44}, style: {text_role: section, background: raised, foreground: foreground}}
+                - {kind: text, id: x_feed_label, text: "X max feed (mm/min)", layout: {height: auto}, style: {text_role: caption, foreground: foreground}}
+                - {kind: text_input, id: x_feed, placeholder: "X max feed", max_length: 18, a11y: {label: "X max feed"}, bindings: {value: 'live.pi_travel.saved.x_feed ?? ""'}, text_align: center, layout: {height: 44}, style: {text_role: section, background: raised, foreground: foreground}}
+            - kind: fieldset
+              id: travel_y
+              visible_when: 'live.pi_travel.y ?? false'
+              legend: "Y · mm · mm/min"
+              variant: plain
+              gap: small
+              layout: {padding: 0, height: auto, shrink: 0}
+              children:
+                - {kind: text, id: y_min_label, text: "Y minimum (mm)", layout: {height: auto}, style: {text_role: caption, foreground: foreground}}
+                - {kind: text_input, id: y_min, placeholder: "Y minimum", max_length: 18, a11y: {label: "Y minimum"}, bindings: {value: 'live.pi_travel.saved.y_min ?? ""'}, text_align: center, layout: {height: 44}, style: {text_role: section, background: raised, foreground: foreground}}
+                - {kind: text, id: y_max_label, text: "Y maximum (mm)", layout: {height: auto}, style: {text_role: caption, foreground: foreground}}
+                - {kind: text_input, id: y_max, placeholder: "Y maximum", max_length: 18, a11y: {label: "Y maximum"}, bindings: {value: 'live.pi_travel.saved.y_max ?? ""'}, text_align: center, layout: {height: 44}, style: {text_role: section, background: raised, foreground: foreground}}
+                - {kind: text, id: y_feed_label, text: "Y max feed (mm/min)", layout: {height: auto}, style: {text_role: caption, foreground: foreground}}
+                - {kind: text_input, id: y_feed, placeholder: "Y max feed", max_length: 18, a11y: {label: "Y max feed"}, bindings: {value: 'live.pi_travel.saved.y_feed ?? ""'}, text_align: center, layout: {height: 44}, style: {text_role: section, background: raised, foreground: foreground}}
+            - kind: fieldset
+              id: travel_z
+              visible_when: 'live.pi_travel.z ?? false'
+              legend: "Z · mm · mm/min"
+              variant: plain
+              gap: small
+              layout: {padding: 0, height: auto, shrink: 0}
+              children:
+                - {kind: text, id: z_min_label, text: "Z minimum (mm)", layout: {height: auto}, style: {text_role: caption, foreground: foreground}}
+                - {kind: text_input, id: z_min, placeholder: "Z minimum", max_length: 18, a11y: {label: "Z minimum"}, bindings: {value: 'live.pi_travel.saved.z_min ?? ""'}, text_align: center, layout: {height: 44}, style: {text_role: section, background: raised, foreground: foreground}}
+                - {kind: text, id: z_max_label, text: "Z maximum (mm)", layout: {height: auto}, style: {text_role: caption, foreground: foreground}}
+                - {kind: text_input, id: z_max, placeholder: "Z maximum", max_length: 18, a11y: {label: "Z maximum"}, bindings: {value: 'live.pi_travel.saved.z_max ?? ""'}, text_align: center, layout: {height: 44}, style: {text_role: section, background: raised, foreground: foreground}}
+                - {kind: text, id: z_feed_label, text: "Z max feed (mm/min)", layout: {height: auto}, style: {text_role: caption, foreground: foreground}}
+                - {kind: text_input, id: z_feed, placeholder: "Z max feed", max_length: 18, a11y: {label: "Z max feed"}, bindings: {value: 'live.pi_travel.saved.z_feed ?? ""'}, text_align: center, layout: {height: 44}, style: {text_role: section, background: raised, foreground: foreground}}
+            - kind: fieldset
+              id: travel_a
+              visible_when: 'live.pi_travel.a ?? false'
+              legend: "A · ° · °/min"
+              variant: plain
+              gap: small
+              layout: {padding: 0, height: auto, shrink: 0}
+              children:
+                - {kind: text, id: a_min_label, text: "A minimum (°)", layout: {height: auto}, style: {text_role: caption, foreground: foreground}}
+                - {kind: text_input, id: a_min, placeholder: "A minimum", max_length: 18, a11y: {label: "A minimum"}, bindings: {value: 'live.pi_travel.saved.a_min ?? ""'}, text_align: center, layout: {height: 44}, style: {text_role: section, background: raised, foreground: foreground}}
+                - {kind: text, id: a_max_label, text: "A maximum (°)", layout: {height: auto}, style: {text_role: caption, foreground: foreground}}
+                - {kind: text_input, id: a_max, placeholder: "A maximum", max_length: 18, a11y: {label: "A maximum"}, bindings: {value: 'live.pi_travel.saved.a_max ?? ""'}, text_align: center, layout: {height: 44}, style: {text_role: section, background: raised, foreground: foreground}}
+                - {kind: text, id: a_feed_label, text: "A max feed (°/min)", layout: {height: auto}, style: {text_role: caption, foreground: foreground}}
+                - {kind: text_input, id: a_feed, placeholder: "A max feed", max_length: 18, a11y: {label: "A max feed"}, bindings: {value: 'live.pi_travel.saved.a_feed ?? ""'}, text_align: center, layout: {height: 44}, style: {text_role: section, background: raised, foreground: foreground}}
+            - kind: fieldset
+              id: travel_b
+              visible_when: 'live.pi_travel.b ?? false'
+              legend: "B · ° · °/min"
+              variant: plain
+              gap: small
+              layout: {padding: 0, height: auto, shrink: 0}
+              children:
+                - {kind: text, id: b_min_label, text: "B minimum (°)", layout: {height: auto}, style: {text_role: caption, foreground: foreground}}
+                - {kind: text_input, id: b_min, placeholder: "B minimum", max_length: 18, a11y: {label: "B minimum"}, bindings: {value: 'live.pi_travel.saved.b_min ?? ""'}, text_align: center, layout: {height: 44}, style: {text_role: section, background: raised, foreground: foreground}}
+                - {kind: text, id: b_max_label, text: "B maximum (°)", layout: {height: auto}, style: {text_role: caption, foreground: foreground}}
+                - {kind: text_input, id: b_max, placeholder: "B maximum", max_length: 18, a11y: {label: "B maximum"}, bindings: {value: 'live.pi_travel.saved.b_max ?? ""'}, text_align: center, layout: {height: 44}, style: {text_role: section, background: raised, foreground: foreground}}
+                - {kind: text, id: b_feed_label, text: "B max feed (°/min)", layout: {height: auto}, style: {text_role: caption, foreground: foreground}}
+                - {kind: text_input, id: b_feed, placeholder: "B max feed", max_length: 18, a11y: {label: "B max feed"}, bindings: {value: 'live.pi_travel.saved.b_feed ?? ""'}, text_align: center, layout: {height: 44}, style: {text_role: section, background: raised, foreground: foreground}}
+            - kind: fieldset
+              id: travel_c
+              visible_when: 'live.pi_travel.c ?? false'
+              legend: "C · ° · °/min"
+              variant: plain
+              gap: small
+              layout: {padding: 0, height: auto, shrink: 0}
+              children:
+                - {kind: text, id: c_min_label, text: "C minimum (°)", layout: {height: auto}, style: {text_role: caption, foreground: foreground}}
+                - {kind: text_input, id: c_min, placeholder: "C minimum", max_length: 18, a11y: {label: "C minimum"}, bindings: {value: 'live.pi_travel.saved.c_min ?? ""'}, text_align: center, layout: {height: 44}, style: {text_role: section, background: raised, foreground: foreground}}
+                - {kind: text, id: c_max_label, text: "C maximum (°)", layout: {height: auto}, style: {text_role: caption, foreground: foreground}}
+                - {kind: text_input, id: c_max, placeholder: "C maximum", max_length: 18, a11y: {label: "C maximum"}, bindings: {value: 'live.pi_travel.saved.c_max ?? ""'}, text_align: center, layout: {height: 44}, style: {text_role: section, background: raised, foreground: foreground}}
+                - {kind: text, id: c_feed_label, text: "C max feed (°/min)", layout: {height: auto}, style: {text_role: caption, foreground: foreground}}
+                - {kind: text_input, id: c_feed, placeholder: "C max feed", max_length: 18, a11y: {label: "C max feed"}, bindings: {value: 'live.pi_travel.saved.c_feed ?? ""'}, text_align: center, layout: {height: 44}, style: {text_role: section, background: raised, foreground: foreground}}
+            - kind: button
+              id: pi_travel_review
+              text: Review limits
+              layout: {height: 46, shrink: 0}
+              style: {background: accent, foreground: on_accent, radius: 8}
+              events:
+                activate:
+                  - kind: set_setting
+                    key: pi_travel.review
+                    value_expr: >-
+                      concat(screen.travel_revision, "\n",
+                      concat(screen.draft_x_min ?? live.pi_travel.saved.x_min ?? "", "\n", screen.draft_x_max ?? live.pi_travel.saved.x_max ?? "", "\n", screen.draft_x_feed ?? live.pi_travel.saved.x_feed ?? "", "\n"),
+                      concat(screen.draft_y_min ?? live.pi_travel.saved.y_min ?? "", "\n", screen.draft_y_max ?? live.pi_travel.saved.y_max ?? "", "\n", screen.draft_y_feed ?? live.pi_travel.saved.y_feed ?? "", "\n"),
+                      concat(screen.draft_z_min ?? live.pi_travel.saved.z_min ?? "", "\n", screen.draft_z_max ?? live.pi_travel.saved.z_max ?? "", "\n", screen.draft_z_feed ?? live.pi_travel.saved.z_feed ?? "", "\n"),
+                      concat(screen.draft_a_min ?? live.pi_travel.saved.a_min ?? "", "\n", screen.draft_a_max ?? live.pi_travel.saved.a_max ?? "", "\n", screen.draft_a_feed ?? live.pi_travel.saved.a_feed ?? "", "\n"),
+                      concat(screen.draft_b_min ?? live.pi_travel.saved.b_min ?? "", "\n", screen.draft_b_max ?? live.pi_travel.saved.b_max ?? "", "\n", screen.draft_b_feed ?? live.pi_travel.saved.b_feed ?? "", "\n"),
+                      concat(screen.draft_c_min ?? live.pi_travel.saved.c_min ?? "", "\n", screen.draft_c_max ?? live.pi_travel.saved.c_max ?? "", "\n", screen.draft_c_feed ?? live.pi_travel.saved.c_feed ?? "", "\n"))
+        - kind: text
+          id: pi_travel_preview
+          visible_when: 'live.pi_travel.reviewing ?? false'
+          text: ""
+          bindings: {text: 'live.pi_travel.preview ?? ""'}
+          wrap: word
+          layout: {height: auto, shrink: 0}
+        - kind: button
+          id: pi_travel_cancel
+          text: Return to edit
+          visible_when: 'live.pi_travel.reviewing ?? false'
+          layout: {height: 46, shrink: 0}
+          style: {background: raised, foreground: foreground, radius: 8}
+          events: {activate: [{kind: set_setting, key: pi_travel.cancel, value: true}]}
+        - kind: button
+          id: pi_travel_save
+          text: Save limits
+          visible_when: 'live.pi_travel.reviewing ?? false'
+          enabled_when: '(screen.travel_revision ?? "") == live.pi_travel.revision'
+          layout: {height: 46, shrink: 0}
+          style: {background: accent, foreground: on_accent, radius: 8}
+          events: {activate: [{kind: set_setting, key: pi_travel.save, value_expr: screen.travel_revision}]}
+    - kind: container
+      id: pi_travel_controls
+      layout: {direction: row, gap: 6, shrink: 0}
+      children:
+        - kind: button
+          id: pi_travel_refresh
+          text: Refresh
+          enabled_when: '!(live.pi_travel.pending ?? true) && !(live.pi_travel.reviewing ?? false)'
+          layout: {height: 46, grow: 1, basis: 0}
+          style: {background: raised, foreground: foreground, radius: 8}
+          events: {activate: [{kind: set_setting, key: pi_travel.refresh, value: true}]}
+        - kind: button
+          id: pi_travel_back
+          text: Back
+          layout: {height: 46, grow: 1, basis: 0}
+          style: {background: accent, foreground: on_accent, radius: 8}
+          events: {activate: [{kind: back}]}

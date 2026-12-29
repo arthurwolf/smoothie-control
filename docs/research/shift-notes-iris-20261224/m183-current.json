@@ -1,0 +1,6117 @@
+{
+  "scope": "Current laser Z step mode and exact-mode toggle only; no jog/Move action activation.",
+  "before": {
+    "examples/shared-screens/machine-v1/motion/jog-axis.yaml": "8dce20926d496138dc6a7038efe3e293d86963ede1ec1c5ff7f39d3ff3618cc7",
+    "examples/interface-sets/universal-small/jog-axis.yaml": "569436b844ad715d20a13c5f37335e0c062003bb3d7a3cc18ef77de8600c7c62",
+    "examples/interface-sets/lathe/jog-axis.yaml": "95bb90a19ec35b17a0b8cb071f9eb8f04e5d1ec2589bee8f1ff4722fc998cde5",
+    "packages/core/generated/engine.mjs": "cb2ddc79715d61ffed5d895b7fe601e30f7f7813e1907af110edfb324f020c8a",
+    "packages/core/generated/screen_compiler.wasm": "2529af88135dd4504c55882b0ebe82024bafd5aae678baeb179755e5175c7273",
+    "packages/core/src/test/runtime_helpers.ts": "3ddbf58826980b4e1b4490bee788ce50e31877fe2db1b458d9383f7c70fce463"
+  },
+  "stable": true,
+  "records": [
+    {
+      "family": "laser",
+      "width": 800,
+      "height": 480,
+      "shape": "rect",
+      "initial": [
+        {
+          "id": "n33.negative.0",
+          "kind": "button",
+          "label": "Jog Z −0.1 mm",
+          "text": "0.1 mm",
+          "bounds": {
+            "height": 72,
+            "width": 394,
+            "x": 3,
+            "y": 47
+          },
+          "clip": {
+            "height": 72,
+            "width": 394,
+            "x": 3,
+            "y": 47
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.positive.0",
+          "kind": "button",
+          "label": "Jog Z +0.1 mm",
+          "text": "0.1 mm",
+          "bounds": {
+            "height": 72,
+            "width": 394,
+            "x": 403,
+            "y": 47
+          },
+          "clip": {
+            "height": 72,
+            "width": 394,
+            "x": 403,
+            "y": 47
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.negative.1",
+          "kind": "button",
+          "label": "Jog Z −1 mm",
+          "text": "1 mm",
+          "bounds": {
+            "height": 72,
+            "width": 394,
+            "x": 3,
+            "y": 125
+          },
+          "clip": {
+            "height": 72,
+            "width": 394,
+            "x": 3,
+            "y": 125
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.positive.1",
+          "kind": "button",
+          "label": "Jog Z +1 mm",
+          "text": "1 mm",
+          "bounds": {
+            "height": 72,
+            "width": 394,
+            "x": 403,
+            "y": 125
+          },
+          "clip": {
+            "height": 72,
+            "width": 394,
+            "x": 403,
+            "y": 125
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.negative.2",
+          "kind": "button",
+          "label": "Jog Z −10 mm",
+          "text": "10 mm",
+          "bounds": {
+            "height": 72,
+            "width": 394,
+            "x": 3,
+            "y": 203
+          },
+          "clip": {
+            "height": 72,
+            "width": 394,
+            "x": 3,
+            "y": 203
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.positive.2",
+          "kind": "button",
+          "label": "Jog Z +10 mm",
+          "text": "10 mm",
+          "bounds": {
+            "height": 72,
+            "width": 394,
+            "x": 403,
+            "y": 203
+          },
+          "clip": {
+            "height": 72,
+            "width": 394,
+            "x": 403,
+            "y": 203
+          },
+          "enabled": true
+        },
+        {
+          "id": "n38",
+          "kind": "button",
+          "label": "Reference Z",
+          "text": "Reference Z",
+          "bounds": {
+            "height": 56,
+            "width": 794,
+            "x": 3,
+            "y": 320
+          },
+          "clip": {
+            "height": 56,
+            "width": 794,
+            "x": 3,
+            "y": 320
+          },
+          "enabled": true
+        },
+        {
+          "id": "jog_distance_mode",
+          "kind": "button",
+          "label": "Enter Z",
+          "text": "Enter Z",
+          "bounds": {
+            "height": 56,
+            "width": 395,
+            "x": 3,
+            "y": 380
+          },
+          "clip": {
+            "height": 56,
+            "width": 395,
+            "x": 3,
+            "y": 380
+          },
+          "enabled": true
+        },
+        {
+          "id": "n68",
+          "kind": "button",
+          "label": "Absolute move",
+          "text": "XY map",
+          "bounds": {
+            "height": 56,
+            "width": 395,
+            "x": 402,
+            "y": 380
+          },
+          "clip": {
+            "height": 56,
+            "width": 395,
+            "x": 402,
+            "y": 380
+          },
+          "enabled": true
+        },
+        {
+          "id": "n66",
+          "kind": "button",
+          "label": "Back",
+          "text": "Back",
+          "bounds": {
+            "height": 28,
+            "width": 394,
+            "x": 3,
+            "y": 439
+          },
+          "clip": {
+            "height": 28,
+            "width": 394,
+            "x": 3,
+            "y": 439
+          },
+          "enabled": true
+        },
+        {
+          "id": "operator-Home",
+          "kind": "button",
+          "label": "Home",
+          "text": "Home",
+          "bounds": {
+            "height": 28,
+            "width": 394,
+            "x": 403,
+            "y": 439
+          },
+          "clip": {
+            "height": 28,
+            "width": 394,
+            "x": 403,
+            "y": 439
+          },
+          "enabled": true
+        }
+      ],
+      "toggleBefore": {
+        "id": "jog_distance_mode",
+        "kind": "button",
+        "label": "Enter Z",
+        "text": "Enter Z",
+        "bounds": {
+          "height": 56,
+          "width": 395,
+          "x": 3,
+          "y": 380
+        },
+        "clip": {
+          "height": 56,
+          "width": 395,
+          "x": 3,
+          "y": 380
+        },
+        "enabled": true
+      },
+      "exact": [
+        {
+          "id": "n7",
+          "kind": "button",
+          "label": "Exact X",
+          "text": "X",
+          "bounds": {
+            "height": 28,
+            "width": 260.671875,
+            "x": 3,
+            "y": 47
+          },
+          "clip": {
+            "height": 28,
+            "width": 260.671875,
+            "x": 3,
+            "y": 47
+          },
+          "enabled": true
+        },
+        {
+          "id": "n9",
+          "kind": "button",
+          "label": "Exact Y",
+          "text": "Y",
+          "bounds": {
+            "height": 28,
+            "width": 260.671875,
+            "x": 269.671875,
+            "y": 47
+          },
+          "clip": {
+            "height": 28,
+            "width": 260.671875,
+            "x": 269.671875,
+            "y": 47
+          },
+          "enabled": true
+        },
+        {
+          "id": "n12",
+          "kind": "button",
+          "label": "Exact Z, current",
+          "text": "Z",
+          "bounds": {
+            "height": 28,
+            "width": 260.65625,
+            "x": 536.34375,
+            "y": 47
+          },
+          "clip": {
+            "height": 28,
+            "width": 260.65625,
+            "x": 536.34375,
+            "y": 47
+          },
+          "enabled": true
+        },
+        {
+          "id": "precise_delta_z",
+          "kind": "number_input",
+          "label": "Z signed distance (mm)",
+          "text": "0",
+          "bounds": {
+            "height": 155,
+            "width": 394,
+            "x": 3,
+            "y": 101
+          },
+          "clip": {
+            "height": 155,
+            "width": 394,
+            "x": 3,
+            "y": 101
+          },
+          "enabled": true
+        },
+        {
+          "id": "n37",
+          "kind": "button",
+          "label": "Move by distance",
+          "text": "Move",
+          "bounds": {
+            "height": 155,
+            "width": 394,
+            "x": 403,
+            "y": 101
+          },
+          "clip": {
+            "height": 155,
+            "width": 394,
+            "x": 403,
+            "y": 101
+          },
+          "enabled": false
+        },
+        {
+          "id": "n38",
+          "kind": "button",
+          "label": "Reference Z",
+          "text": "Reference Z",
+          "bounds": {
+            "height": 56,
+            "width": 794,
+            "x": 3,
+            "y": 260
+          },
+          "clip": {
+            "height": 56,
+            "width": 794,
+            "x": 3,
+            "y": 260
+          },
+          "enabled": true
+        },
+        {
+          "id": "n64",
+          "kind": "button",
+          "label": "Draft preset",
+          "text": "Use +0.1 mm",
+          "bounds": {
+            "height": 56,
+            "width": 794,
+            "x": 3,
+            "y": 320
+          },
+          "clip": {
+            "height": 56,
+            "width": 794,
+            "x": 3,
+            "y": 320
+          },
+          "enabled": true
+        },
+        {
+          "id": "jog_distance_mode",
+          "kind": "button",
+          "label": "Steps Z",
+          "text": "Steps Z",
+          "bounds": {
+            "height": 56,
+            "width": 395,
+            "x": 3,
+            "y": 380
+          },
+          "clip": {
+            "height": 56,
+            "width": 395,
+            "x": 3,
+            "y": 380
+          },
+          "enabled": true
+        },
+        {
+          "id": "n68",
+          "kind": "button",
+          "label": "Absolute move",
+          "text": "XY map",
+          "bounds": {
+            "height": 56,
+            "width": 395,
+            "x": 402,
+            "y": 380
+          },
+          "clip": {
+            "height": 56,
+            "width": 395,
+            "x": 402,
+            "y": 380
+          },
+          "enabled": true
+        },
+        {
+          "id": "n66",
+          "kind": "button",
+          "label": "Back",
+          "text": "Back",
+          "bounds": {
+            "height": 28,
+            "width": 394,
+            "x": 3,
+            "y": 439
+          },
+          "clip": {
+            "height": 28,
+            "width": 394,
+            "x": 3,
+            "y": 439
+          },
+          "enabled": true
+        },
+        {
+          "id": "operator-Home",
+          "kind": "button",
+          "label": "Home",
+          "text": "Home",
+          "bounds": {
+            "height": 28,
+            "width": 394,
+            "x": 403,
+            "y": 439
+          },
+          "clip": {
+            "height": 28,
+            "width": 394,
+            "x": 403,
+            "y": 439
+          },
+          "enabled": true
+        }
+      ],
+      "toggleExact": {
+        "id": "jog_distance_mode",
+        "kind": "button",
+        "label": "Steps Z",
+        "text": "Steps Z",
+        "bounds": {
+          "height": 56,
+          "width": 395,
+          "x": 3,
+          "y": 380
+        },
+        "clip": {
+          "height": 56,
+          "width": 395,
+          "x": 3,
+          "y": 380
+        },
+        "enabled": true
+      },
+      "returned": [
+        {
+          "id": "n33.negative.0",
+          "kind": "button",
+          "label": "Jog Z −0.1 mm",
+          "text": "0.1 mm",
+          "bounds": {
+            "height": 72,
+            "width": 394,
+            "x": 3,
+            "y": 47
+          },
+          "clip": {
+            "height": 72,
+            "width": 394,
+            "x": 3,
+            "y": 47
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.positive.0",
+          "kind": "button",
+          "label": "Jog Z +0.1 mm",
+          "text": "0.1 mm",
+          "bounds": {
+            "height": 72,
+            "width": 394,
+            "x": 403,
+            "y": 47
+          },
+          "clip": {
+            "height": 72,
+            "width": 394,
+            "x": 403,
+            "y": 47
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.negative.1",
+          "kind": "button",
+          "label": "Jog Z −1 mm",
+          "text": "1 mm",
+          "bounds": {
+            "height": 72,
+            "width": 394,
+            "x": 3,
+            "y": 125
+          },
+          "clip": {
+            "height": 72,
+            "width": 394,
+            "x": 3,
+            "y": 125
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.positive.1",
+          "kind": "button",
+          "label": "Jog Z +1 mm",
+          "text": "1 mm",
+          "bounds": {
+            "height": 72,
+            "width": 394,
+            "x": 403,
+            "y": 125
+          },
+          "clip": {
+            "height": 72,
+            "width": 394,
+            "x": 403,
+            "y": 125
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.negative.2",
+          "kind": "button",
+          "label": "Jog Z −10 mm",
+          "text": "10 mm",
+          "bounds": {
+            "height": 72,
+            "width": 394,
+            "x": 3,
+            "y": 203
+          },
+          "clip": {
+            "height": 72,
+            "width": 394,
+            "x": 3,
+            "y": 203
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.positive.2",
+          "kind": "button",
+          "label": "Jog Z +10 mm",
+          "text": "10 mm",
+          "bounds": {
+            "height": 72,
+            "width": 394,
+            "x": 403,
+            "y": 203
+          },
+          "clip": {
+            "height": 72,
+            "width": 394,
+            "x": 403,
+            "y": 203
+          },
+          "enabled": true
+        },
+        {
+          "id": "n38",
+          "kind": "button",
+          "label": "Reference Z",
+          "text": "Reference Z",
+          "bounds": {
+            "height": 56,
+            "width": 794,
+            "x": 3,
+            "y": 320
+          },
+          "clip": {
+            "height": 56,
+            "width": 794,
+            "x": 3,
+            "y": 320
+          },
+          "enabled": true
+        },
+        {
+          "id": "jog_distance_mode",
+          "kind": "button",
+          "label": "Enter Z",
+          "text": "Enter Z",
+          "bounds": {
+            "height": 56,
+            "width": 395,
+            "x": 3,
+            "y": 380
+          },
+          "clip": {
+            "height": 56,
+            "width": 395,
+            "x": 3,
+            "y": 380
+          },
+          "enabled": true
+        },
+        {
+          "id": "n68",
+          "kind": "button",
+          "label": "Absolute move",
+          "text": "XY map",
+          "bounds": {
+            "height": 56,
+            "width": 395,
+            "x": 402,
+            "y": 380
+          },
+          "clip": {
+            "height": 56,
+            "width": 395,
+            "x": 402,
+            "y": 380
+          },
+          "enabled": true
+        },
+        {
+          "id": "n66",
+          "kind": "button",
+          "label": "Back",
+          "text": "Back",
+          "bounds": {
+            "height": 28,
+            "width": 394,
+            "x": 3,
+            "y": 439
+          },
+          "clip": {
+            "height": 28,
+            "width": 394,
+            "x": 3,
+            "y": 439
+          },
+          "enabled": true
+        },
+        {
+          "id": "operator-Home",
+          "kind": "button",
+          "label": "Home",
+          "text": "Home",
+          "bounds": {
+            "height": 28,
+            "width": 394,
+            "x": 403,
+            "y": 439
+          },
+          "clip": {
+            "height": 28,
+            "width": 394,
+            "x": 403,
+            "y": 439
+          },
+          "enabled": true
+        }
+      ],
+      "unintended": 0
+    },
+    {
+      "family": "laser",
+      "width": 1280,
+      "height": 720,
+      "shape": "rect",
+      "initial": [
+        {
+          "id": "n33.negative.0",
+          "kind": "button",
+          "label": "Jog Z −0.1 mm",
+          "text": "0.1 mm",
+          "bounds": {
+            "height": 72,
+            "width": 634,
+            "x": 3,
+            "y": 47
+          },
+          "clip": {
+            "height": 72,
+            "width": 634,
+            "x": 3,
+            "y": 47
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.positive.0",
+          "kind": "button",
+          "label": "Jog Z +0.1 mm",
+          "text": "0.1 mm",
+          "bounds": {
+            "height": 72,
+            "width": 634,
+            "x": 643,
+            "y": 47
+          },
+          "clip": {
+            "height": 72,
+            "width": 634,
+            "x": 643,
+            "y": 47
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.negative.1",
+          "kind": "button",
+          "label": "Jog Z −1 mm",
+          "text": "1 mm",
+          "bounds": {
+            "height": 72,
+            "width": 634,
+            "x": 3,
+            "y": 125
+          },
+          "clip": {
+            "height": 72,
+            "width": 634,
+            "x": 3,
+            "y": 125
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.positive.1",
+          "kind": "button",
+          "label": "Jog Z +1 mm",
+          "text": "1 mm",
+          "bounds": {
+            "height": 72,
+            "width": 634,
+            "x": 643,
+            "y": 125
+          },
+          "clip": {
+            "height": 72,
+            "width": 634,
+            "x": 643,
+            "y": 125
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.negative.2",
+          "kind": "button",
+          "label": "Jog Z −10 mm",
+          "text": "10 mm",
+          "bounds": {
+            "height": 72,
+            "width": 634,
+            "x": 3,
+            "y": 203
+          },
+          "clip": {
+            "height": 72,
+            "width": 634,
+            "x": 3,
+            "y": 203
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.positive.2",
+          "kind": "button",
+          "label": "Jog Z +10 mm",
+          "text": "10 mm",
+          "bounds": {
+            "height": 72,
+            "width": 634,
+            "x": 643,
+            "y": 203
+          },
+          "clip": {
+            "height": 72,
+            "width": 634,
+            "x": 643,
+            "y": 203
+          },
+          "enabled": true
+        },
+        {
+          "id": "n38",
+          "kind": "button",
+          "label": "Reference Z",
+          "text": "Reference Z",
+          "bounds": {
+            "height": 56,
+            "width": 1274,
+            "x": 3,
+            "y": 560
+          },
+          "clip": {
+            "height": 56,
+            "width": 1274,
+            "x": 3,
+            "y": 560
+          },
+          "enabled": true
+        },
+        {
+          "id": "jog_distance_mode",
+          "kind": "button",
+          "label": "Enter Z",
+          "text": "Enter Z",
+          "bounds": {
+            "height": 56,
+            "width": 635,
+            "x": 3,
+            "y": 620
+          },
+          "clip": {
+            "height": 56,
+            "width": 635,
+            "x": 3,
+            "y": 620
+          },
+          "enabled": true
+        },
+        {
+          "id": "n68",
+          "kind": "button",
+          "label": "Absolute move",
+          "text": "XY map",
+          "bounds": {
+            "height": 56,
+            "width": 635,
+            "x": 642,
+            "y": 620
+          },
+          "clip": {
+            "height": 56,
+            "width": 635,
+            "x": 642,
+            "y": 620
+          },
+          "enabled": true
+        },
+        {
+          "id": "n66",
+          "kind": "button",
+          "label": "Back",
+          "text": "Back",
+          "bounds": {
+            "height": 28,
+            "width": 634,
+            "x": 3,
+            "y": 679
+          },
+          "clip": {
+            "height": 28,
+            "width": 634,
+            "x": 3,
+            "y": 679
+          },
+          "enabled": true
+        },
+        {
+          "id": "operator-Home",
+          "kind": "button",
+          "label": "Home",
+          "text": "Home",
+          "bounds": {
+            "height": 28,
+            "width": 634,
+            "x": 643,
+            "y": 679
+          },
+          "clip": {
+            "height": 28,
+            "width": 634,
+            "x": 643,
+            "y": 679
+          },
+          "enabled": true
+        }
+      ],
+      "toggleBefore": {
+        "id": "jog_distance_mode",
+        "kind": "button",
+        "label": "Enter Z",
+        "text": "Enter Z",
+        "bounds": {
+          "height": 56,
+          "width": 635,
+          "x": 3,
+          "y": 620
+        },
+        "clip": {
+          "height": 56,
+          "width": 635,
+          "x": 3,
+          "y": 620
+        },
+        "enabled": true
+      },
+      "exact": [
+        {
+          "id": "n7",
+          "kind": "button",
+          "label": "Exact X",
+          "text": "X",
+          "bounds": {
+            "height": 28,
+            "width": 420.671875,
+            "x": 3,
+            "y": 47
+          },
+          "clip": {
+            "height": 28,
+            "width": 420.671875,
+            "x": 3,
+            "y": 47
+          },
+          "enabled": true
+        },
+        {
+          "id": "n9",
+          "kind": "button",
+          "label": "Exact Y",
+          "text": "Y",
+          "bounds": {
+            "height": 28,
+            "width": 420.671875,
+            "x": 429.671875,
+            "y": 47
+          },
+          "clip": {
+            "height": 28,
+            "width": 420.671875,
+            "x": 429.671875,
+            "y": 47
+          },
+          "enabled": true
+        },
+        {
+          "id": "n12",
+          "kind": "button",
+          "label": "Exact Z, current",
+          "text": "Z",
+          "bounds": {
+            "height": 28,
+            "width": 420.65625,
+            "x": 856.34375,
+            "y": 47
+          },
+          "clip": {
+            "height": 28,
+            "width": 420.65625,
+            "x": 856.34375,
+            "y": 47
+          },
+          "enabled": true
+        },
+        {
+          "id": "precise_delta_z",
+          "kind": "number_input",
+          "label": "Z signed distance (mm)",
+          "text": "0",
+          "bounds": {
+            "height": 160,
+            "width": 634,
+            "x": 3,
+            "y": 101
+          },
+          "clip": {
+            "height": 160,
+            "width": 634,
+            "x": 3,
+            "y": 101
+          },
+          "enabled": true
+        },
+        {
+          "id": "n37",
+          "kind": "button",
+          "label": "Move by distance",
+          "text": "Move",
+          "bounds": {
+            "height": 160,
+            "width": 634,
+            "x": 643,
+            "y": 101
+          },
+          "clip": {
+            "height": 160,
+            "width": 634,
+            "x": 643,
+            "y": 101
+          },
+          "enabled": false
+        },
+        {
+          "id": "n38",
+          "kind": "button",
+          "label": "Reference Z",
+          "text": "Reference Z",
+          "bounds": {
+            "height": 56,
+            "width": 1274,
+            "x": 3,
+            "y": 500
+          },
+          "clip": {
+            "height": 56,
+            "width": 1274,
+            "x": 3,
+            "y": 500
+          },
+          "enabled": true
+        },
+        {
+          "id": "n64",
+          "kind": "button",
+          "label": "Draft preset",
+          "text": "Use +0.1 mm",
+          "bounds": {
+            "height": 56,
+            "width": 1274,
+            "x": 3,
+            "y": 560
+          },
+          "clip": {
+            "height": 56,
+            "width": 1274,
+            "x": 3,
+            "y": 560
+          },
+          "enabled": true
+        },
+        {
+          "id": "jog_distance_mode",
+          "kind": "button",
+          "label": "Steps Z",
+          "text": "Steps Z",
+          "bounds": {
+            "height": 56,
+            "width": 635,
+            "x": 3,
+            "y": 620
+          },
+          "clip": {
+            "height": 56,
+            "width": 635,
+            "x": 3,
+            "y": 620
+          },
+          "enabled": true
+        },
+        {
+          "id": "n68",
+          "kind": "button",
+          "label": "Absolute move",
+          "text": "XY map",
+          "bounds": {
+            "height": 56,
+            "width": 635,
+            "x": 642,
+            "y": 620
+          },
+          "clip": {
+            "height": 56,
+            "width": 635,
+            "x": 642,
+            "y": 620
+          },
+          "enabled": true
+        },
+        {
+          "id": "n66",
+          "kind": "button",
+          "label": "Back",
+          "text": "Back",
+          "bounds": {
+            "height": 28,
+            "width": 634,
+            "x": 3,
+            "y": 679
+          },
+          "clip": {
+            "height": 28,
+            "width": 634,
+            "x": 3,
+            "y": 679
+          },
+          "enabled": true
+        },
+        {
+          "id": "operator-Home",
+          "kind": "button",
+          "label": "Home",
+          "text": "Home",
+          "bounds": {
+            "height": 28,
+            "width": 634,
+            "x": 643,
+            "y": 679
+          },
+          "clip": {
+            "height": 28,
+            "width": 634,
+            "x": 643,
+            "y": 679
+          },
+          "enabled": true
+        }
+      ],
+      "toggleExact": {
+        "id": "jog_distance_mode",
+        "kind": "button",
+        "label": "Steps Z",
+        "text": "Steps Z",
+        "bounds": {
+          "height": 56,
+          "width": 635,
+          "x": 3,
+          "y": 620
+        },
+        "clip": {
+          "height": 56,
+          "width": 635,
+          "x": 3,
+          "y": 620
+        },
+        "enabled": true
+      },
+      "returned": [
+        {
+          "id": "n33.negative.0",
+          "kind": "button",
+          "label": "Jog Z −0.1 mm",
+          "text": "0.1 mm",
+          "bounds": {
+            "height": 72,
+            "width": 634,
+            "x": 3,
+            "y": 47
+          },
+          "clip": {
+            "height": 72,
+            "width": 634,
+            "x": 3,
+            "y": 47
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.positive.0",
+          "kind": "button",
+          "label": "Jog Z +0.1 mm",
+          "text": "0.1 mm",
+          "bounds": {
+            "height": 72,
+            "width": 634,
+            "x": 643,
+            "y": 47
+          },
+          "clip": {
+            "height": 72,
+            "width": 634,
+            "x": 643,
+            "y": 47
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.negative.1",
+          "kind": "button",
+          "label": "Jog Z −1 mm",
+          "text": "1 mm",
+          "bounds": {
+            "height": 72,
+            "width": 634,
+            "x": 3,
+            "y": 125
+          },
+          "clip": {
+            "height": 72,
+            "width": 634,
+            "x": 3,
+            "y": 125
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.positive.1",
+          "kind": "button",
+          "label": "Jog Z +1 mm",
+          "text": "1 mm",
+          "bounds": {
+            "height": 72,
+            "width": 634,
+            "x": 643,
+            "y": 125
+          },
+          "clip": {
+            "height": 72,
+            "width": 634,
+            "x": 643,
+            "y": 125
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.negative.2",
+          "kind": "button",
+          "label": "Jog Z −10 mm",
+          "text": "10 mm",
+          "bounds": {
+            "height": 72,
+            "width": 634,
+            "x": 3,
+            "y": 203
+          },
+          "clip": {
+            "height": 72,
+            "width": 634,
+            "x": 3,
+            "y": 203
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.positive.2",
+          "kind": "button",
+          "label": "Jog Z +10 mm",
+          "text": "10 mm",
+          "bounds": {
+            "height": 72,
+            "width": 634,
+            "x": 643,
+            "y": 203
+          },
+          "clip": {
+            "height": 72,
+            "width": 634,
+            "x": 643,
+            "y": 203
+          },
+          "enabled": true
+        },
+        {
+          "id": "n38",
+          "kind": "button",
+          "label": "Reference Z",
+          "text": "Reference Z",
+          "bounds": {
+            "height": 56,
+            "width": 1274,
+            "x": 3,
+            "y": 560
+          },
+          "clip": {
+            "height": 56,
+            "width": 1274,
+            "x": 3,
+            "y": 560
+          },
+          "enabled": true
+        },
+        {
+          "id": "jog_distance_mode",
+          "kind": "button",
+          "label": "Enter Z",
+          "text": "Enter Z",
+          "bounds": {
+            "height": 56,
+            "width": 635,
+            "x": 3,
+            "y": 620
+          },
+          "clip": {
+            "height": 56,
+            "width": 635,
+            "x": 3,
+            "y": 620
+          },
+          "enabled": true
+        },
+        {
+          "id": "n68",
+          "kind": "button",
+          "label": "Absolute move",
+          "text": "XY map",
+          "bounds": {
+            "height": 56,
+            "width": 635,
+            "x": 642,
+            "y": 620
+          },
+          "clip": {
+            "height": 56,
+            "width": 635,
+            "x": 642,
+            "y": 620
+          },
+          "enabled": true
+        },
+        {
+          "id": "n66",
+          "kind": "button",
+          "label": "Back",
+          "text": "Back",
+          "bounds": {
+            "height": 28,
+            "width": 634,
+            "x": 3,
+            "y": 679
+          },
+          "clip": {
+            "height": 28,
+            "width": 634,
+            "x": 3,
+            "y": 679
+          },
+          "enabled": true
+        },
+        {
+          "id": "operator-Home",
+          "kind": "button",
+          "label": "Home",
+          "text": "Home",
+          "bounds": {
+            "height": 28,
+            "width": 634,
+            "x": 643,
+            "y": 679
+          },
+          "clip": {
+            "height": 28,
+            "width": 634,
+            "x": 643,
+            "y": 679
+          },
+          "enabled": true
+        }
+      ],
+      "unintended": 0
+    },
+    {
+      "family": "laser",
+      "width": 480,
+      "height": 800,
+      "shape": "rect",
+      "initial": [
+        {
+          "id": "n33.negative.0",
+          "kind": "button",
+          "label": "Jog Z −0.1 mm",
+          "text": "0.1 mm",
+          "bounds": {
+            "height": 72,
+            "width": 234,
+            "x": 3,
+            "y": 47
+          },
+          "clip": {
+            "height": 72,
+            "width": 234,
+            "x": 3,
+            "y": 47
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.positive.0",
+          "kind": "button",
+          "label": "Jog Z +0.1 mm",
+          "text": "0.1 mm",
+          "bounds": {
+            "height": 72,
+            "width": 234,
+            "x": 243,
+            "y": 47
+          },
+          "clip": {
+            "height": 72,
+            "width": 234,
+            "x": 243,
+            "y": 47
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.negative.1",
+          "kind": "button",
+          "label": "Jog Z −1 mm",
+          "text": "1 mm",
+          "bounds": {
+            "height": 72,
+            "width": 234,
+            "x": 3,
+            "y": 125
+          },
+          "clip": {
+            "height": 72,
+            "width": 234,
+            "x": 3,
+            "y": 125
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.positive.1",
+          "kind": "button",
+          "label": "Jog Z +1 mm",
+          "text": "1 mm",
+          "bounds": {
+            "height": 72,
+            "width": 234,
+            "x": 243,
+            "y": 125
+          },
+          "clip": {
+            "height": 72,
+            "width": 234,
+            "x": 243,
+            "y": 125
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.negative.2",
+          "kind": "button",
+          "label": "Jog Z −10 mm",
+          "text": "10 mm",
+          "bounds": {
+            "height": 72,
+            "width": 234,
+            "x": 3,
+            "y": 203
+          },
+          "clip": {
+            "height": 72,
+            "width": 234,
+            "x": 3,
+            "y": 203
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.positive.2",
+          "kind": "button",
+          "label": "Jog Z +10 mm",
+          "text": "10 mm",
+          "bounds": {
+            "height": 72,
+            "width": 234,
+            "x": 243,
+            "y": 203
+          },
+          "clip": {
+            "height": 72,
+            "width": 234,
+            "x": 243,
+            "y": 203
+          },
+          "enabled": true
+        },
+        {
+          "id": "n38",
+          "kind": "button",
+          "label": "Reference Z",
+          "text": "Reference Z",
+          "bounds": {
+            "height": 56,
+            "width": 474,
+            "x": 3,
+            "y": 640
+          },
+          "clip": {
+            "height": 56,
+            "width": 474,
+            "x": 3,
+            "y": 640
+          },
+          "enabled": true
+        },
+        {
+          "id": "jog_distance_mode",
+          "kind": "button",
+          "label": "Enter Z",
+          "text": "Enter Z",
+          "bounds": {
+            "height": 56,
+            "width": 235,
+            "x": 3,
+            "y": 700
+          },
+          "clip": {
+            "height": 56,
+            "width": 235,
+            "x": 3,
+            "y": 700
+          },
+          "enabled": true
+        },
+        {
+          "id": "n68",
+          "kind": "button",
+          "label": "Absolute move",
+          "text": "XY map",
+          "bounds": {
+            "height": 56,
+            "width": 235,
+            "x": 242,
+            "y": 700
+          },
+          "clip": {
+            "height": 56,
+            "width": 235,
+            "x": 242,
+            "y": 700
+          },
+          "enabled": true
+        },
+        {
+          "id": "n66",
+          "kind": "button",
+          "label": "Back",
+          "text": "Back",
+          "bounds": {
+            "height": 28,
+            "width": 234,
+            "x": 3,
+            "y": 759
+          },
+          "clip": {
+            "height": 28,
+            "width": 234,
+            "x": 3,
+            "y": 759
+          },
+          "enabled": true
+        },
+        {
+          "id": "operator-Home",
+          "kind": "button",
+          "label": "Home",
+          "text": "Home",
+          "bounds": {
+            "height": 28,
+            "width": 234,
+            "x": 243,
+            "y": 759
+          },
+          "clip": {
+            "height": 28,
+            "width": 234,
+            "x": 243,
+            "y": 759
+          },
+          "enabled": true
+        }
+      ],
+      "toggleBefore": {
+        "id": "jog_distance_mode",
+        "kind": "button",
+        "label": "Enter Z",
+        "text": "Enter Z",
+        "bounds": {
+          "height": 56,
+          "width": 235,
+          "x": 3,
+          "y": 700
+        },
+        "clip": {
+          "height": 56,
+          "width": 235,
+          "x": 3,
+          "y": 700
+        },
+        "enabled": true
+      },
+      "exact": [
+        {
+          "id": "n7",
+          "kind": "button",
+          "label": "Exact X",
+          "text": "X",
+          "bounds": {
+            "height": 28,
+            "width": 154,
+            "x": 3,
+            "y": 47
+          },
+          "clip": {
+            "height": 28,
+            "width": 154,
+            "x": 3,
+            "y": 47
+          },
+          "enabled": true
+        },
+        {
+          "id": "n9",
+          "kind": "button",
+          "label": "Exact Y",
+          "text": "Y",
+          "bounds": {
+            "height": 28,
+            "width": 154,
+            "x": 163,
+            "y": 47
+          },
+          "clip": {
+            "height": 28,
+            "width": 154,
+            "x": 163,
+            "y": 47
+          },
+          "enabled": true
+        },
+        {
+          "id": "n12",
+          "kind": "button",
+          "label": "Exact Z, current",
+          "text": "Z",
+          "bounds": {
+            "height": 28,
+            "width": 154,
+            "x": 323,
+            "y": 47
+          },
+          "clip": {
+            "height": 28,
+            "width": 154,
+            "x": 323,
+            "y": 47
+          },
+          "enabled": true
+        },
+        {
+          "id": "precise_delta_z",
+          "kind": "number_input",
+          "label": "Z signed distance (mm)",
+          "text": "0",
+          "bounds": {
+            "height": 160,
+            "width": 234,
+            "x": 3,
+            "y": 101
+          },
+          "clip": {
+            "height": 160,
+            "width": 234,
+            "x": 3,
+            "y": 101
+          },
+          "enabled": true
+        },
+        {
+          "id": "n37",
+          "kind": "button",
+          "label": "Move by distance",
+          "text": "Move",
+          "bounds": {
+            "height": 160,
+            "width": 234,
+            "x": 243,
+            "y": 101
+          },
+          "clip": {
+            "height": 160,
+            "width": 234,
+            "x": 243,
+            "y": 101
+          },
+          "enabled": false
+        },
+        {
+          "id": "n38",
+          "kind": "button",
+          "label": "Reference Z",
+          "text": "Reference Z",
+          "bounds": {
+            "height": 56,
+            "width": 474,
+            "x": 3,
+            "y": 580
+          },
+          "clip": {
+            "height": 56,
+            "width": 474,
+            "x": 3,
+            "y": 580
+          },
+          "enabled": true
+        },
+        {
+          "id": "n64",
+          "kind": "button",
+          "label": "Draft preset",
+          "text": "Use +0.1 mm",
+          "bounds": {
+            "height": 56,
+            "width": 474,
+            "x": 3,
+            "y": 640
+          },
+          "clip": {
+            "height": 56,
+            "width": 474,
+            "x": 3,
+            "y": 640
+          },
+          "enabled": true
+        },
+        {
+          "id": "jog_distance_mode",
+          "kind": "button",
+          "label": "Steps Z",
+          "text": "Steps Z",
+          "bounds": {
+            "height": 56,
+            "width": 235,
+            "x": 3,
+            "y": 700
+          },
+          "clip": {
+            "height": 56,
+            "width": 235,
+            "x": 3,
+            "y": 700
+          },
+          "enabled": true
+        },
+        {
+          "id": "n68",
+          "kind": "button",
+          "label": "Absolute move",
+          "text": "XY map",
+          "bounds": {
+            "height": 56,
+            "width": 235,
+            "x": 242,
+            "y": 700
+          },
+          "clip": {
+            "height": 56,
+            "width": 235,
+            "x": 242,
+            "y": 700
+          },
+          "enabled": true
+        },
+        {
+          "id": "n66",
+          "kind": "button",
+          "label": "Back",
+          "text": "Back",
+          "bounds": {
+            "height": 28,
+            "width": 234,
+            "x": 3,
+            "y": 759
+          },
+          "clip": {
+            "height": 28,
+            "width": 234,
+            "x": 3,
+            "y": 759
+          },
+          "enabled": true
+        },
+        {
+          "id": "operator-Home",
+          "kind": "button",
+          "label": "Home",
+          "text": "Home",
+          "bounds": {
+            "height": 28,
+            "width": 234,
+            "x": 243,
+            "y": 759
+          },
+          "clip": {
+            "height": 28,
+            "width": 234,
+            "x": 243,
+            "y": 759
+          },
+          "enabled": true
+        }
+      ],
+      "toggleExact": {
+        "id": "jog_distance_mode",
+        "kind": "button",
+        "label": "Steps Z",
+        "text": "Steps Z",
+        "bounds": {
+          "height": 56,
+          "width": 235,
+          "x": 3,
+          "y": 700
+        },
+        "clip": {
+          "height": 56,
+          "width": 235,
+          "x": 3,
+          "y": 700
+        },
+        "enabled": true
+      },
+      "returned": [
+        {
+          "id": "n33.negative.0",
+          "kind": "button",
+          "label": "Jog Z −0.1 mm",
+          "text": "0.1 mm",
+          "bounds": {
+            "height": 72,
+            "width": 234,
+            "x": 3,
+            "y": 47
+          },
+          "clip": {
+            "height": 72,
+            "width": 234,
+            "x": 3,
+            "y": 47
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.positive.0",
+          "kind": "button",
+          "label": "Jog Z +0.1 mm",
+          "text": "0.1 mm",
+          "bounds": {
+            "height": 72,
+            "width": 234,
+            "x": 243,
+            "y": 47
+          },
+          "clip": {
+            "height": 72,
+            "width": 234,
+            "x": 243,
+            "y": 47
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.negative.1",
+          "kind": "button",
+          "label": "Jog Z −1 mm",
+          "text": "1 mm",
+          "bounds": {
+            "height": 72,
+            "width": 234,
+            "x": 3,
+            "y": 125
+          },
+          "clip": {
+            "height": 72,
+            "width": 234,
+            "x": 3,
+            "y": 125
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.positive.1",
+          "kind": "button",
+          "label": "Jog Z +1 mm",
+          "text": "1 mm",
+          "bounds": {
+            "height": 72,
+            "width": 234,
+            "x": 243,
+            "y": 125
+          },
+          "clip": {
+            "height": 72,
+            "width": 234,
+            "x": 243,
+            "y": 125
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.negative.2",
+          "kind": "button",
+          "label": "Jog Z −10 mm",
+          "text": "10 mm",
+          "bounds": {
+            "height": 72,
+            "width": 234,
+            "x": 3,
+            "y": 203
+          },
+          "clip": {
+            "height": 72,
+            "width": 234,
+            "x": 3,
+            "y": 203
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.positive.2",
+          "kind": "button",
+          "label": "Jog Z +10 mm",
+          "text": "10 mm",
+          "bounds": {
+            "height": 72,
+            "width": 234,
+            "x": 243,
+            "y": 203
+          },
+          "clip": {
+            "height": 72,
+            "width": 234,
+            "x": 243,
+            "y": 203
+          },
+          "enabled": true
+        },
+        {
+          "id": "n38",
+          "kind": "button",
+          "label": "Reference Z",
+          "text": "Reference Z",
+          "bounds": {
+            "height": 56,
+            "width": 474,
+            "x": 3,
+            "y": 640
+          },
+          "clip": {
+            "height": 56,
+            "width": 474,
+            "x": 3,
+            "y": 640
+          },
+          "enabled": true
+        },
+        {
+          "id": "jog_distance_mode",
+          "kind": "button",
+          "label": "Enter Z",
+          "text": "Enter Z",
+          "bounds": {
+            "height": 56,
+            "width": 235,
+            "x": 3,
+            "y": 700
+          },
+          "clip": {
+            "height": 56,
+            "width": 235,
+            "x": 3,
+            "y": 700
+          },
+          "enabled": true
+        },
+        {
+          "id": "n68",
+          "kind": "button",
+          "label": "Absolute move",
+          "text": "XY map",
+          "bounds": {
+            "height": 56,
+            "width": 235,
+            "x": 242,
+            "y": 700
+          },
+          "clip": {
+            "height": 56,
+            "width": 235,
+            "x": 242,
+            "y": 700
+          },
+          "enabled": true
+        },
+        {
+          "id": "n66",
+          "kind": "button",
+          "label": "Back",
+          "text": "Back",
+          "bounds": {
+            "height": 28,
+            "width": 234,
+            "x": 3,
+            "y": 759
+          },
+          "clip": {
+            "height": 28,
+            "width": 234,
+            "x": 3,
+            "y": 759
+          },
+          "enabled": true
+        },
+        {
+          "id": "operator-Home",
+          "kind": "button",
+          "label": "Home",
+          "text": "Home",
+          "bounds": {
+            "height": 28,
+            "width": 234,
+            "x": 243,
+            "y": 759
+          },
+          "clip": {
+            "height": 28,
+            "width": 234,
+            "x": 243,
+            "y": 759
+          },
+          "enabled": true
+        }
+      ],
+      "unintended": 0
+    },
+    {
+      "family": "laser",
+      "width": 320,
+      "height": 240,
+      "shape": "rect",
+      "initial": [
+        {
+          "id": "n33.negative.0",
+          "kind": "button",
+          "label": "Jog Z −0.1 mm",
+          "text": "0.1 mm",
+          "bounds": {
+            "height": 40,
+            "width": 154,
+            "x": 3,
+            "y": 53
+          },
+          "clip": {
+            "height": 40,
+            "width": 154,
+            "x": 3,
+            "y": 53
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.positive.0",
+          "kind": "button",
+          "label": "Jog Z +0.1 mm",
+          "text": "0.1 mm",
+          "bounds": {
+            "height": 40,
+            "width": 154,
+            "x": 163,
+            "y": 53
+          },
+          "clip": {
+            "height": 40,
+            "width": 154,
+            "x": 163,
+            "y": 53
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.negative.1",
+          "kind": "button",
+          "label": "Jog Z −1 mm",
+          "text": "1 mm",
+          "bounds": {
+            "height": 40,
+            "width": 154,
+            "x": 3,
+            "y": 99
+          },
+          "clip": {
+            "height": 40,
+            "width": 154,
+            "x": 3,
+            "y": 99
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.positive.1",
+          "kind": "button",
+          "label": "Jog Z +1 mm",
+          "text": "1 mm",
+          "bounds": {
+            "height": 40,
+            "width": 154,
+            "x": 163,
+            "y": 99
+          },
+          "clip": {
+            "height": 40,
+            "width": 154,
+            "x": 163,
+            "y": 99
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.negative.2",
+          "kind": "button",
+          "label": "Jog Z −10 mm",
+          "text": "10 mm",
+          "bounds": {
+            "height": 40,
+            "width": 154,
+            "x": 3,
+            "y": 145
+          },
+          "clip": {
+            "height": 40,
+            "width": 154,
+            "x": 3,
+            "y": 145
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.positive.2",
+          "kind": "button",
+          "label": "Jog Z +10 mm",
+          "text": "10 mm",
+          "bounds": {
+            "height": 40,
+            "width": 154,
+            "x": 163,
+            "y": 145
+          },
+          "clip": {
+            "height": 40,
+            "width": 154,
+            "x": 163,
+            "y": 145
+          },
+          "enabled": true
+        },
+        {
+          "id": "n38",
+          "kind": "button",
+          "label": "Reference Z",
+          "text": "Reference Z",
+          "bounds": {
+            "height": 28,
+            "width": 314,
+            "x": 3,
+            "y": 189
+          },
+          "clip": {
+            "height": 1,
+            "width": 314,
+            "x": 3,
+            "y": 189
+          },
+          "enabled": true
+        },
+        {
+          "id": "jog_distance_mode",
+          "kind": "button",
+          "label": "Enter Z",
+          "text": "Enter Z",
+          "bounds": {
+            "height": 28,
+            "width": 155,
+            "x": 3,
+            "y": 221
+          },
+          "clip": {
+            "height": 0,
+            "width": 155,
+            "x": 3,
+            "y": 221
+          },
+          "enabled": true
+        },
+        {
+          "id": "n68",
+          "kind": "button",
+          "label": "Absolute move",
+          "text": "XY map",
+          "bounds": {
+            "height": 28,
+            "width": 155,
+            "x": 162,
+            "y": 221
+          },
+          "clip": {
+            "height": 0,
+            "width": 155,
+            "x": 162,
+            "y": 221
+          },
+          "enabled": true
+        },
+        {
+          "id": "n66",
+          "kind": "button",
+          "label": "Back",
+          "text": "Back",
+          "bounds": {
+            "height": 28,
+            "width": 154,
+            "x": 3,
+            "y": 199
+          },
+          "clip": {
+            "height": 28,
+            "width": 154,
+            "x": 3,
+            "y": 199
+          },
+          "enabled": true
+        },
+        {
+          "id": "operator-Home",
+          "kind": "button",
+          "label": "Home",
+          "text": "Home",
+          "bounds": {
+            "height": 28,
+            "width": 154,
+            "x": 163,
+            "y": 199
+          },
+          "clip": {
+            "height": 28,
+            "width": 154,
+            "x": 163,
+            "y": 199
+          },
+          "enabled": true
+        }
+      ],
+      "toggleBefore": {
+        "id": "jog_distance_mode",
+        "kind": "button",
+        "label": "Enter Z",
+        "text": "Enter Z",
+        "bounds": {
+          "height": 28,
+          "width": 155,
+          "x": 3,
+          "y": 162
+        },
+        "clip": {
+          "height": 28,
+          "width": 155,
+          "x": 3,
+          "y": 162
+        },
+        "enabled": true
+      },
+      "exact": [
+        {
+          "id": "n7",
+          "kind": "button",
+          "label": "Exact X",
+          "text": "X",
+          "bounds": {
+            "height": 28,
+            "width": 100.671875,
+            "x": 3,
+            "y": 0
+          },
+          "clip": {
+            "height": 0,
+            "width": 100.671875,
+            "x": 3,
+            "y": 53
+          },
+          "enabled": true
+        },
+        {
+          "id": "n9",
+          "kind": "button",
+          "label": "Exact Y",
+          "text": "Y",
+          "bounds": {
+            "height": 28,
+            "width": 100.671875,
+            "x": 109.671875,
+            "y": 0
+          },
+          "clip": {
+            "height": 0,
+            "width": 100.671875,
+            "x": 109.671875,
+            "y": 53
+          },
+          "enabled": true
+        },
+        {
+          "id": "n12",
+          "kind": "button",
+          "label": "Exact Z, current",
+          "text": "Z",
+          "bounds": {
+            "height": 28,
+            "width": 100.65625,
+            "x": 216.34375,
+            "y": 0
+          },
+          "clip": {
+            "height": 0,
+            "width": 100.65625,
+            "x": 216.34375,
+            "y": 53
+          },
+          "enabled": true
+        },
+        {
+          "id": "precise_delta_z",
+          "kind": "number_input",
+          "label": "Z signed distance (mm)",
+          "text": "0",
+          "bounds": {
+            "height": 40,
+            "width": 154,
+            "x": 3,
+            "y": 54
+          },
+          "clip": {
+            "height": 40,
+            "width": 154,
+            "x": 3,
+            "y": 54
+          },
+          "enabled": true
+        },
+        {
+          "id": "n37",
+          "kind": "button",
+          "label": "Move by distance",
+          "text": "Move",
+          "bounds": {
+            "height": 40,
+            "width": 154,
+            "x": 163,
+            "y": 54
+          },
+          "clip": {
+            "height": 40,
+            "width": 154,
+            "x": 163,
+            "y": 54
+          },
+          "enabled": false
+        },
+        {
+          "id": "n38",
+          "kind": "button",
+          "label": "Reference Z",
+          "text": "Reference Z",
+          "bounds": {
+            "height": 28,
+            "width": 314,
+            "x": 3,
+            "y": 98
+          },
+          "clip": {
+            "height": 28,
+            "width": 314,
+            "x": 3,
+            "y": 98
+          },
+          "enabled": true
+        },
+        {
+          "id": "n64",
+          "kind": "button",
+          "label": "Draft preset",
+          "text": "Use +0.1 mm",
+          "bounds": {
+            "height": 28,
+            "width": 314,
+            "x": 3,
+            "y": 130
+          },
+          "clip": {
+            "height": 28,
+            "width": 314,
+            "x": 3,
+            "y": 130
+          },
+          "enabled": true
+        },
+        {
+          "id": "jog_distance_mode",
+          "kind": "button",
+          "label": "Steps Z",
+          "text": "Steps Z",
+          "bounds": {
+            "height": 28,
+            "width": 155,
+            "x": 3,
+            "y": 162
+          },
+          "clip": {
+            "height": 28,
+            "width": 155,
+            "x": 3,
+            "y": 162
+          },
+          "enabled": true
+        },
+        {
+          "id": "n68",
+          "kind": "button",
+          "label": "Absolute move",
+          "text": "XY map",
+          "bounds": {
+            "height": 28,
+            "width": 155,
+            "x": 162,
+            "y": 162
+          },
+          "clip": {
+            "height": 28,
+            "width": 155,
+            "x": 162,
+            "y": 162
+          },
+          "enabled": true
+        },
+        {
+          "id": "n66",
+          "kind": "button",
+          "label": "Back",
+          "text": "Back",
+          "bounds": {
+            "height": 28,
+            "width": 154,
+            "x": 3,
+            "y": 199
+          },
+          "clip": {
+            "height": 28,
+            "width": 154,
+            "x": 3,
+            "y": 199
+          },
+          "enabled": true
+        },
+        {
+          "id": "operator-Home",
+          "kind": "button",
+          "label": "Home",
+          "text": "Home",
+          "bounds": {
+            "height": 28,
+            "width": 154,
+            "x": 163,
+            "y": 199
+          },
+          "clip": {
+            "height": 28,
+            "width": 154,
+            "x": 163,
+            "y": 199
+          },
+          "enabled": true
+        }
+      ],
+      "toggleExact": {
+        "id": "jog_distance_mode",
+        "kind": "button",
+        "label": "Steps Z",
+        "text": "Steps Z",
+        "bounds": {
+          "height": 28,
+          "width": 155,
+          "x": 3,
+          "y": 162
+        },
+        "clip": {
+          "height": 28,
+          "width": 155,
+          "x": 3,
+          "y": 162
+        },
+        "enabled": true
+      },
+      "returned": [
+        {
+          "id": "n33.negative.0",
+          "kind": "button",
+          "label": "Jog Z −0.1 mm",
+          "text": "0.1 mm",
+          "bounds": {
+            "height": 40,
+            "width": 154,
+            "x": 3,
+            "y": 0
+          },
+          "clip": {
+            "height": 0,
+            "width": 154,
+            "x": 3,
+            "y": 53
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.positive.0",
+          "kind": "button",
+          "label": "Jog Z +0.1 mm",
+          "text": "0.1 mm",
+          "bounds": {
+            "height": 40,
+            "width": 154,
+            "x": 163,
+            "y": 0
+          },
+          "clip": {
+            "height": 0,
+            "width": 154,
+            "x": 163,
+            "y": 53
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.negative.1",
+          "kind": "button",
+          "label": "Jog Z −1 mm",
+          "text": "1 mm",
+          "bounds": {
+            "height": 40,
+            "width": 154,
+            "x": 3,
+            "y": 46
+          },
+          "clip": {
+            "height": 33,
+            "width": 154,
+            "x": 3,
+            "y": 53
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.positive.1",
+          "kind": "button",
+          "label": "Jog Z +1 mm",
+          "text": "1 mm",
+          "bounds": {
+            "height": 40,
+            "width": 154,
+            "x": 163,
+            "y": 46
+          },
+          "clip": {
+            "height": 33,
+            "width": 154,
+            "x": 163,
+            "y": 53
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.negative.2",
+          "kind": "button",
+          "label": "Jog Z −10 mm",
+          "text": "10 mm",
+          "bounds": {
+            "height": 40,
+            "width": 154,
+            "x": 3,
+            "y": 92
+          },
+          "clip": {
+            "height": 40,
+            "width": 154,
+            "x": 3,
+            "y": 92
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.positive.2",
+          "kind": "button",
+          "label": "Jog Z +10 mm",
+          "text": "10 mm",
+          "bounds": {
+            "height": 40,
+            "width": 154,
+            "x": 163,
+            "y": 92
+          },
+          "clip": {
+            "height": 40,
+            "width": 154,
+            "x": 163,
+            "y": 92
+          },
+          "enabled": true
+        },
+        {
+          "id": "n38",
+          "kind": "button",
+          "label": "Reference Z",
+          "text": "Reference Z",
+          "bounds": {
+            "height": 28,
+            "width": 314,
+            "x": 3,
+            "y": 136
+          },
+          "clip": {
+            "height": 28,
+            "width": 314,
+            "x": 3,
+            "y": 136
+          },
+          "enabled": true
+        },
+        {
+          "id": "jog_distance_mode",
+          "kind": "button",
+          "label": "Enter Z",
+          "text": "Enter Z",
+          "bounds": {
+            "height": 28,
+            "width": 155,
+            "x": 3,
+            "y": 168
+          },
+          "clip": {
+            "height": 22,
+            "width": 155,
+            "x": 3,
+            "y": 168
+          },
+          "enabled": true
+        },
+        {
+          "id": "n68",
+          "kind": "button",
+          "label": "Absolute move",
+          "text": "XY map",
+          "bounds": {
+            "height": 28,
+            "width": 155,
+            "x": 162,
+            "y": 168
+          },
+          "clip": {
+            "height": 22,
+            "width": 155,
+            "x": 162,
+            "y": 168
+          },
+          "enabled": true
+        },
+        {
+          "id": "n66",
+          "kind": "button",
+          "label": "Back",
+          "text": "Back",
+          "bounds": {
+            "height": 28,
+            "width": 154,
+            "x": 3,
+            "y": 199
+          },
+          "clip": {
+            "height": 28,
+            "width": 154,
+            "x": 3,
+            "y": 199
+          },
+          "enabled": true
+        },
+        {
+          "id": "operator-Home",
+          "kind": "button",
+          "label": "Home",
+          "text": "Home",
+          "bounds": {
+            "height": 28,
+            "width": 154,
+            "x": 163,
+            "y": 199
+          },
+          "clip": {
+            "height": 28,
+            "width": 154,
+            "x": 163,
+            "y": 199
+          },
+          "enabled": true
+        }
+      ],
+      "unintended": 0
+    },
+    {
+      "family": "laser",
+      "width": 256,
+      "height": 144,
+      "shape": "rect",
+      "initial": [
+        {
+          "id": "n32.negative.0",
+          "kind": "button",
+          "label": "Jog Z −0.1 mm",
+          "text": "0.1 mm",
+          "bounds": {
+            "height": 40,
+            "width": 124,
+            "x": 1,
+            "y": 39
+          },
+          "clip": {
+            "height": 40,
+            "width": 124,
+            "x": 1,
+            "y": 39
+          },
+          "enabled": true
+        },
+        {
+          "id": "n32.positive.0",
+          "kind": "button",
+          "label": "Jog Z +0.1 mm",
+          "text": "0.1 mm",
+          "bounds": {
+            "height": 40,
+            "width": 124,
+            "x": 131,
+            "y": 39
+          },
+          "clip": {
+            "height": 40,
+            "width": 124,
+            "x": 131,
+            "y": 39
+          },
+          "enabled": true
+        },
+        {
+          "id": "n32.negative.1",
+          "kind": "button",
+          "label": "Jog Z −1 mm",
+          "text": "1 mm",
+          "bounds": {
+            "height": 40,
+            "width": 124,
+            "x": 1,
+            "y": 85
+          },
+          "clip": {
+            "height": 14,
+            "width": 124,
+            "x": 1,
+            "y": 85
+          },
+          "enabled": true
+        },
+        {
+          "id": "n32.positive.1",
+          "kind": "button",
+          "label": "Jog Z +1 mm",
+          "text": "1 mm",
+          "bounds": {
+            "height": 40,
+            "width": 124,
+            "x": 131,
+            "y": 85
+          },
+          "clip": {
+            "height": 14,
+            "width": 124,
+            "x": 131,
+            "y": 85
+          },
+          "enabled": true
+        },
+        {
+          "id": "n32.negative.2",
+          "kind": "button",
+          "label": "Jog Z −10 mm",
+          "text": "10 mm",
+          "bounds": {
+            "height": 40,
+            "width": 124,
+            "x": 1,
+            "y": 131
+          },
+          "clip": {
+            "height": 0,
+            "width": 124,
+            "x": 1,
+            "y": 131
+          },
+          "enabled": true
+        },
+        {
+          "id": "n32.positive.2",
+          "kind": "button",
+          "label": "Jog Z +10 mm",
+          "text": "10 mm",
+          "bounds": {
+            "height": 40,
+            "width": 124,
+            "x": 131,
+            "y": 131
+          },
+          "clip": {
+            "height": 0,
+            "width": 124,
+            "x": 131,
+            "y": 131
+          },
+          "enabled": true
+        },
+        {
+          "id": "n37",
+          "kind": "button",
+          "label": "Reference Z",
+          "text": "Reference Z",
+          "bounds": {
+            "height": 18,
+            "width": 254,
+            "x": 1,
+            "y": 175
+          },
+          "clip": {
+            "height": 0,
+            "width": 254,
+            "x": 1,
+            "y": 175
+          },
+          "enabled": true
+        },
+        {
+          "id": "jog_distance_mode",
+          "kind": "button",
+          "label": "Enter Z",
+          "text": "Enter Z",
+          "bounds": {
+            "height": 18,
+            "width": 125,
+            "x": 1,
+            "y": 106
+          },
+          "clip": {
+            "height": 18,
+            "width": 125,
+            "x": 1,
+            "y": 106
+          },
+          "enabled": true
+        },
+        {
+          "id": "n67",
+          "kind": "button",
+          "label": "Absolute move",
+          "text": "XY map",
+          "bounds": {
+            "height": 18,
+            "width": 125,
+            "x": 130,
+            "y": 106
+          },
+          "clip": {
+            "height": 18,
+            "width": 125,
+            "x": 130,
+            "y": 106
+          },
+          "enabled": true
+        },
+        {
+          "id": "n65",
+          "kind": "button",
+          "label": "Back",
+          "text": "Back",
+          "bounds": {
+            "height": 18,
+            "width": 124,
+            "x": 1,
+            "y": 125
+          },
+          "clip": {
+            "height": 18,
+            "width": 124,
+            "x": 1,
+            "y": 125
+          },
+          "enabled": true
+        },
+        {
+          "id": "operator-Home",
+          "kind": "button",
+          "label": "Home",
+          "text": "Home",
+          "bounds": {
+            "height": 18,
+            "width": 124,
+            "x": 131,
+            "y": 125
+          },
+          "clip": {
+            "height": 18,
+            "width": 124,
+            "x": 131,
+            "y": 125
+          },
+          "enabled": true
+        }
+      ],
+      "toggleBefore": {
+        "id": "jog_distance_mode",
+        "kind": "button",
+        "label": "Enter Z",
+        "text": "Enter Z",
+        "bounds": {
+          "height": 18,
+          "width": 125,
+          "x": 1,
+          "y": 106
+        },
+        "clip": {
+          "height": 18,
+          "width": 125,
+          "x": 1,
+          "y": 106
+        },
+        "enabled": true
+      },
+      "exact": [
+        {
+          "id": "n6",
+          "kind": "button",
+          "label": "Exact X",
+          "text": "X",
+          "bounds": {
+            "height": 18,
+            "width": 80.671875,
+            "x": 1,
+            "y": 39
+          },
+          "clip": {
+            "height": 18,
+            "width": 80.671875,
+            "x": 1,
+            "y": 39
+          },
+          "enabled": true
+        },
+        {
+          "id": "n8",
+          "kind": "button",
+          "label": "Exact Y",
+          "text": "Y",
+          "bounds": {
+            "height": 18,
+            "width": 80.671875,
+            "x": 87.671875,
+            "y": 39
+          },
+          "clip": {
+            "height": 18,
+            "width": 80.671875,
+            "x": 87.671875,
+            "y": 39
+          },
+          "enabled": true
+        },
+        {
+          "id": "n11",
+          "kind": "button",
+          "label": "Exact Z, current",
+          "text": "Z",
+          "bounds": {
+            "height": 18,
+            "width": 80.65625,
+            "x": 174.34375,
+            "y": 39
+          },
+          "clip": {
+            "height": 18,
+            "width": 80.65625,
+            "x": 174.34375,
+            "y": 39
+          },
+          "enabled": true
+        },
+        {
+          "id": "precise_delta_z",
+          "kind": "number_input",
+          "label": "Z signed distance (mm)",
+          "text": "0",
+          "bounds": {
+            "height": 40,
+            "width": 124,
+            "x": 1,
+            "y": 83
+          },
+          "clip": {
+            "height": 16,
+            "width": 124,
+            "x": 1,
+            "y": 83
+          },
+          "enabled": true
+        },
+        {
+          "id": "n36",
+          "kind": "button",
+          "label": "Move by distance",
+          "text": "Move",
+          "bounds": {
+            "height": 40,
+            "width": 124,
+            "x": 131,
+            "y": 83
+          },
+          "clip": {
+            "height": 16,
+            "width": 124,
+            "x": 131,
+            "y": 83
+          },
+          "enabled": false
+        },
+        {
+          "id": "n37",
+          "kind": "button",
+          "label": "Reference Z",
+          "text": "Reference Z",
+          "bounds": {
+            "height": 18,
+            "width": 254,
+            "x": 1,
+            "y": 127
+          },
+          "clip": {
+            "height": 0,
+            "width": 254,
+            "x": 1,
+            "y": 127
+          },
+          "enabled": true
+        },
+        {
+          "id": "n63",
+          "kind": "button",
+          "label": "Draft preset",
+          "text": "Use +0.1 mm",
+          "bounds": {
+            "height": 18,
+            "width": 254,
+            "x": 1,
+            "y": 149
+          },
+          "clip": {
+            "height": 0,
+            "width": 254,
+            "x": 1,
+            "y": 149
+          },
+          "enabled": true
+        },
+        {
+          "id": "jog_distance_mode",
+          "kind": "button",
+          "label": "Steps Z",
+          "text": "Steps Z",
+          "bounds": {
+            "height": 18,
+            "width": 125,
+            "x": 1,
+            "y": 106
+          },
+          "clip": {
+            "height": 18,
+            "width": 125,
+            "x": 1,
+            "y": 106
+          },
+          "enabled": true
+        },
+        {
+          "id": "n67",
+          "kind": "button",
+          "label": "Absolute move",
+          "text": "XY map",
+          "bounds": {
+            "height": 18,
+            "width": 125,
+            "x": 130,
+            "y": 106
+          },
+          "clip": {
+            "height": 18,
+            "width": 125,
+            "x": 130,
+            "y": 106
+          },
+          "enabled": true
+        },
+        {
+          "id": "n65",
+          "kind": "button",
+          "label": "Back",
+          "text": "Back",
+          "bounds": {
+            "height": 18,
+            "width": 124,
+            "x": 1,
+            "y": 125
+          },
+          "clip": {
+            "height": 18,
+            "width": 124,
+            "x": 1,
+            "y": 125
+          },
+          "enabled": true
+        },
+        {
+          "id": "operator-Home",
+          "kind": "button",
+          "label": "Home",
+          "text": "Home",
+          "bounds": {
+            "height": 18,
+            "width": 124,
+            "x": 131,
+            "y": 125
+          },
+          "clip": {
+            "height": 18,
+            "width": 124,
+            "x": 131,
+            "y": 125
+          },
+          "enabled": true
+        }
+      ],
+      "toggleExact": {
+        "id": "jog_distance_mode",
+        "kind": "button",
+        "label": "Steps Z",
+        "text": "Steps Z",
+        "bounds": {
+          "height": 18,
+          "width": 125,
+          "x": 1,
+          "y": 106
+        },
+        "clip": {
+          "height": 18,
+          "width": 125,
+          "x": 1,
+          "y": 106
+        },
+        "enabled": true
+      },
+      "returned": [
+        {
+          "id": "n32.negative.0",
+          "kind": "button",
+          "label": "Jog Z −0.1 mm",
+          "text": "0.1 mm",
+          "bounds": {
+            "height": 40,
+            "width": 124,
+            "x": 1,
+            "y": 39
+          },
+          "clip": {
+            "height": 40,
+            "width": 124,
+            "x": 1,
+            "y": 39
+          },
+          "enabled": true
+        },
+        {
+          "id": "n32.positive.0",
+          "kind": "button",
+          "label": "Jog Z +0.1 mm",
+          "text": "0.1 mm",
+          "bounds": {
+            "height": 40,
+            "width": 124,
+            "x": 131,
+            "y": 39
+          },
+          "clip": {
+            "height": 40,
+            "width": 124,
+            "x": 131,
+            "y": 39
+          },
+          "enabled": true
+        },
+        {
+          "id": "n32.negative.1",
+          "kind": "button",
+          "label": "Jog Z −1 mm",
+          "text": "1 mm",
+          "bounds": {
+            "height": 40,
+            "width": 124,
+            "x": 1,
+            "y": 85
+          },
+          "clip": {
+            "height": 14,
+            "width": 124,
+            "x": 1,
+            "y": 85
+          },
+          "enabled": true
+        },
+        {
+          "id": "n32.positive.1",
+          "kind": "button",
+          "label": "Jog Z +1 mm",
+          "text": "1 mm",
+          "bounds": {
+            "height": 40,
+            "width": 124,
+            "x": 131,
+            "y": 85
+          },
+          "clip": {
+            "height": 14,
+            "width": 124,
+            "x": 131,
+            "y": 85
+          },
+          "enabled": true
+        },
+        {
+          "id": "n32.negative.2",
+          "kind": "button",
+          "label": "Jog Z −10 mm",
+          "text": "10 mm",
+          "bounds": {
+            "height": 40,
+            "width": 124,
+            "x": 1,
+            "y": 131
+          },
+          "clip": {
+            "height": 0,
+            "width": 124,
+            "x": 1,
+            "y": 131
+          },
+          "enabled": true
+        },
+        {
+          "id": "n32.positive.2",
+          "kind": "button",
+          "label": "Jog Z +10 mm",
+          "text": "10 mm",
+          "bounds": {
+            "height": 40,
+            "width": 124,
+            "x": 131,
+            "y": 131
+          },
+          "clip": {
+            "height": 0,
+            "width": 124,
+            "x": 131,
+            "y": 131
+          },
+          "enabled": true
+        },
+        {
+          "id": "n37",
+          "kind": "button",
+          "label": "Reference Z",
+          "text": "Reference Z",
+          "bounds": {
+            "height": 18,
+            "width": 254,
+            "x": 1,
+            "y": 175
+          },
+          "clip": {
+            "height": 0,
+            "width": 254,
+            "x": 1,
+            "y": 175
+          },
+          "enabled": true
+        },
+        {
+          "id": "jog_distance_mode",
+          "kind": "button",
+          "label": "Enter Z",
+          "text": "Enter Z",
+          "bounds": {
+            "height": 18,
+            "width": 125,
+            "x": 1,
+            "y": 106
+          },
+          "clip": {
+            "height": 18,
+            "width": 125,
+            "x": 1,
+            "y": 106
+          },
+          "enabled": true
+        },
+        {
+          "id": "n67",
+          "kind": "button",
+          "label": "Absolute move",
+          "text": "XY map",
+          "bounds": {
+            "height": 18,
+            "width": 125,
+            "x": 130,
+            "y": 106
+          },
+          "clip": {
+            "height": 18,
+            "width": 125,
+            "x": 130,
+            "y": 106
+          },
+          "enabled": true
+        },
+        {
+          "id": "n65",
+          "kind": "button",
+          "label": "Back",
+          "text": "Back",
+          "bounds": {
+            "height": 18,
+            "width": 124,
+            "x": 1,
+            "y": 125
+          },
+          "clip": {
+            "height": 18,
+            "width": 124,
+            "x": 1,
+            "y": 125
+          },
+          "enabled": true
+        },
+        {
+          "id": "operator-Home",
+          "kind": "button",
+          "label": "Home",
+          "text": "Home",
+          "bounds": {
+            "height": 18,
+            "width": 124,
+            "x": 131,
+            "y": 125
+          },
+          "clip": {
+            "height": 18,
+            "width": 124,
+            "x": 131,
+            "y": 125
+          },
+          "enabled": true
+        }
+      ],
+      "unintended": 0
+    },
+    {
+      "family": "laser",
+      "width": 640,
+      "height": 172,
+      "shape": "rect",
+      "initial": [
+        {
+          "id": "jog_distance_mode",
+          "kind": "button",
+          "label": "Enter Z",
+          "text": "Enter Z",
+          "bounds": {
+            "height": 89,
+            "width": 104,
+            "x": 70,
+            "y": 8
+          },
+          "clip": {
+            "height": 89,
+            "width": 104,
+            "x": 70,
+            "y": 8
+          },
+          "enabled": true
+        },
+        {
+          "id": "n68",
+          "kind": "button",
+          "label": "Absolute move",
+          "text": "XY map",
+          "bounds": {
+            "height": 61,
+            "width": 104,
+            "x": 70,
+            "y": 103
+          },
+          "clip": {
+            "height": 61,
+            "width": 104,
+            "x": 70,
+            "y": 103
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.negative.0",
+          "kind": "button",
+          "label": "Jog Z −0.1 mm",
+          "text": "0.1 mm",
+          "bounds": {
+            "height": 40,
+            "width": 189,
+            "x": 180,
+            "y": 14
+          },
+          "clip": {
+            "height": 40,
+            "width": 189,
+            "x": 180,
+            "y": 14
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.positive.0",
+          "kind": "button",
+          "label": "Jog Z +0.1 mm",
+          "text": "0.1 mm",
+          "bounds": {
+            "height": 40,
+            "width": 189,
+            "x": 375,
+            "y": 14
+          },
+          "clip": {
+            "height": 40,
+            "width": 189,
+            "x": 375,
+            "y": 14
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.negative.1",
+          "kind": "button",
+          "label": "Jog Z −1 mm",
+          "text": "1 mm",
+          "bounds": {
+            "height": 40,
+            "width": 189,
+            "x": 180,
+            "y": 60
+          },
+          "clip": {
+            "height": 40,
+            "width": 189,
+            "x": 180,
+            "y": 60
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.positive.1",
+          "kind": "button",
+          "label": "Jog Z +1 mm",
+          "text": "1 mm",
+          "bounds": {
+            "height": 40,
+            "width": 189,
+            "x": 375,
+            "y": 60
+          },
+          "clip": {
+            "height": 40,
+            "width": 189,
+            "x": 375,
+            "y": 60
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.negative.2",
+          "kind": "button",
+          "label": "Jog Z −10 mm",
+          "text": "10 mm",
+          "bounds": {
+            "height": 40,
+            "width": 189,
+            "x": 180,
+            "y": 106
+          },
+          "clip": {
+            "height": 40,
+            "width": 189,
+            "x": 180,
+            "y": 106
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.positive.2",
+          "kind": "button",
+          "label": "Jog Z +10 mm",
+          "text": "10 mm",
+          "bounds": {
+            "height": 40,
+            "width": 189,
+            "x": 375,
+            "y": 106
+          },
+          "clip": {
+            "height": 40,
+            "width": 189,
+            "x": 375,
+            "y": 106
+          },
+          "enabled": true
+        },
+        {
+          "id": "n38",
+          "kind": "button",
+          "label": "Reference Z",
+          "text": "Reference Z",
+          "bounds": {
+            "height": 28,
+            "width": 384,
+            "x": 180,
+            "y": 150
+          },
+          "clip": {
+            "height": 8,
+            "width": 384,
+            "x": 180,
+            "y": 150
+          },
+          "enabled": true
+        },
+        {
+          "id": "n66",
+          "kind": "button",
+          "label": "Back",
+          "text": "Back",
+          "bounds": {
+            "height": 75,
+            "width": 60,
+            "x": 572,
+            "y": 8
+          },
+          "clip": {
+            "height": 75,
+            "width": 60,
+            "x": 572,
+            "y": 8
+          },
+          "enabled": true
+        },
+        {
+          "id": "operator-Home",
+          "kind": "button",
+          "label": "Home",
+          "text": "Home",
+          "bounds": {
+            "height": 75,
+            "width": 60,
+            "x": 572,
+            "y": 89
+          },
+          "clip": {
+            "height": 75,
+            "width": 60,
+            "x": 572,
+            "y": 89
+          },
+          "enabled": true
+        }
+      ],
+      "toggleBefore": {
+        "id": "jog_distance_mode",
+        "kind": "button",
+        "label": "Enter Z",
+        "text": "Enter Z",
+        "bounds": {
+          "height": 89,
+          "width": 104,
+          "x": 70,
+          "y": 8
+        },
+        "clip": {
+          "height": 89,
+          "width": 104,
+          "x": 70,
+          "y": 8
+        },
+        "enabled": true
+      },
+      "exact": [
+        {
+          "id": "jog_distance_mode",
+          "kind": "button",
+          "label": "Steps Z",
+          "text": "Steps Z",
+          "bounds": {
+            "height": 89,
+            "width": 104,
+            "x": 70,
+            "y": 8
+          },
+          "clip": {
+            "height": 89,
+            "width": 104,
+            "x": 70,
+            "y": 8
+          },
+          "enabled": true
+        },
+        {
+          "id": "n68",
+          "kind": "button",
+          "label": "Absolute move",
+          "text": "XY map",
+          "bounds": {
+            "height": 61,
+            "width": 104,
+            "x": 70,
+            "y": 103
+          },
+          "clip": {
+            "height": 61,
+            "width": 104,
+            "x": 70,
+            "y": 103
+          },
+          "enabled": true
+        },
+        {
+          "id": "n7",
+          "kind": "button",
+          "label": "Exact X",
+          "text": "X",
+          "bounds": {
+            "height": 28,
+            "width": 124,
+            "x": 180,
+            "y": 8
+          },
+          "clip": {
+            "height": 28,
+            "width": 124,
+            "x": 180,
+            "y": 8
+          },
+          "enabled": true
+        },
+        {
+          "id": "n9",
+          "kind": "button",
+          "label": "Exact Y",
+          "text": "Y",
+          "bounds": {
+            "height": 28,
+            "width": 124,
+            "x": 310,
+            "y": 8
+          },
+          "clip": {
+            "height": 28,
+            "width": 124,
+            "x": 310,
+            "y": 8
+          },
+          "enabled": true
+        },
+        {
+          "id": "n12",
+          "kind": "button",
+          "label": "Exact Z, current",
+          "text": "Z",
+          "bounds": {
+            "height": 28,
+            "width": 124,
+            "x": 440,
+            "y": 8
+          },
+          "clip": {
+            "height": 28,
+            "width": 124,
+            "x": 440,
+            "y": 8
+          },
+          "enabled": true
+        },
+        {
+          "id": "precise_delta_z",
+          "kind": "number_input",
+          "label": "Z signed distance (mm)",
+          "text": "0",
+          "bounds": {
+            "height": 52,
+            "width": 131,
+            "x": 296,
+            "y": 40
+          },
+          "clip": {
+            "height": 52,
+            "width": 131,
+            "x": 296,
+            "y": 40
+          },
+          "enabled": true
+        },
+        {
+          "id": "n37",
+          "kind": "button",
+          "label": "Move by distance",
+          "text": "Move",
+          "bounds": {
+            "height": 52,
+            "width": 131,
+            "x": 433,
+            "y": 40
+          },
+          "clip": {
+            "height": 52,
+            "width": 131,
+            "x": 433,
+            "y": 40
+          },
+          "enabled": false
+        },
+        {
+          "id": "n38",
+          "kind": "button",
+          "label": "Reference Z",
+          "text": "Reference Z",
+          "bounds": {
+            "height": 32,
+            "width": 384,
+            "x": 180,
+            "y": 96
+          },
+          "clip": {
+            "height": 32,
+            "width": 384,
+            "x": 180,
+            "y": 96
+          },
+          "enabled": true
+        },
+        {
+          "id": "n64",
+          "kind": "button",
+          "label": "Draft preset",
+          "text": "Use +0.1 mm",
+          "bounds": {
+            "height": 32,
+            "width": 384,
+            "x": 180,
+            "y": 132
+          },
+          "clip": {
+            "height": 32,
+            "width": 384,
+            "x": 180,
+            "y": 132
+          },
+          "enabled": true
+        },
+        {
+          "id": "n66",
+          "kind": "button",
+          "label": "Back",
+          "text": "Back",
+          "bounds": {
+            "height": 75,
+            "width": 60,
+            "x": 572,
+            "y": 8
+          },
+          "clip": {
+            "height": 75,
+            "width": 60,
+            "x": 572,
+            "y": 8
+          },
+          "enabled": true
+        },
+        {
+          "id": "operator-Home",
+          "kind": "button",
+          "label": "Home",
+          "text": "Home",
+          "bounds": {
+            "height": 75,
+            "width": 60,
+            "x": 572,
+            "y": 89
+          },
+          "clip": {
+            "height": 75,
+            "width": 60,
+            "x": 572,
+            "y": 89
+          },
+          "enabled": true
+        }
+      ],
+      "toggleExact": {
+        "id": "jog_distance_mode",
+        "kind": "button",
+        "label": "Steps Z",
+        "text": "Steps Z",
+        "bounds": {
+          "height": 89,
+          "width": 104,
+          "x": 70,
+          "y": 8
+        },
+        "clip": {
+          "height": 89,
+          "width": 104,
+          "x": 70,
+          "y": 8
+        },
+        "enabled": true
+      },
+      "returned": [
+        {
+          "id": "jog_distance_mode",
+          "kind": "button",
+          "label": "Enter Z",
+          "text": "Enter Z",
+          "bounds": {
+            "height": 89,
+            "width": 104,
+            "x": 70,
+            "y": 8
+          },
+          "clip": {
+            "height": 89,
+            "width": 104,
+            "x": 70,
+            "y": 8
+          },
+          "enabled": true
+        },
+        {
+          "id": "n68",
+          "kind": "button",
+          "label": "Absolute move",
+          "text": "XY map",
+          "bounds": {
+            "height": 61,
+            "width": 104,
+            "x": 70,
+            "y": 103
+          },
+          "clip": {
+            "height": 61,
+            "width": 104,
+            "x": 70,
+            "y": 103
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.negative.0",
+          "kind": "button",
+          "label": "Jog Z −0.1 mm",
+          "text": "0.1 mm",
+          "bounds": {
+            "height": 40,
+            "width": 189,
+            "x": 180,
+            "y": 14
+          },
+          "clip": {
+            "height": 40,
+            "width": 189,
+            "x": 180,
+            "y": 14
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.positive.0",
+          "kind": "button",
+          "label": "Jog Z +0.1 mm",
+          "text": "0.1 mm",
+          "bounds": {
+            "height": 40,
+            "width": 189,
+            "x": 375,
+            "y": 14
+          },
+          "clip": {
+            "height": 40,
+            "width": 189,
+            "x": 375,
+            "y": 14
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.negative.1",
+          "kind": "button",
+          "label": "Jog Z −1 mm",
+          "text": "1 mm",
+          "bounds": {
+            "height": 40,
+            "width": 189,
+            "x": 180,
+            "y": 60
+          },
+          "clip": {
+            "height": 40,
+            "width": 189,
+            "x": 180,
+            "y": 60
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.positive.1",
+          "kind": "button",
+          "label": "Jog Z +1 mm",
+          "text": "1 mm",
+          "bounds": {
+            "height": 40,
+            "width": 189,
+            "x": 375,
+            "y": 60
+          },
+          "clip": {
+            "height": 40,
+            "width": 189,
+            "x": 375,
+            "y": 60
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.negative.2",
+          "kind": "button",
+          "label": "Jog Z −10 mm",
+          "text": "10 mm",
+          "bounds": {
+            "height": 40,
+            "width": 189,
+            "x": 180,
+            "y": 106
+          },
+          "clip": {
+            "height": 40,
+            "width": 189,
+            "x": 180,
+            "y": 106
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.positive.2",
+          "kind": "button",
+          "label": "Jog Z +10 mm",
+          "text": "10 mm",
+          "bounds": {
+            "height": 40,
+            "width": 189,
+            "x": 375,
+            "y": 106
+          },
+          "clip": {
+            "height": 40,
+            "width": 189,
+            "x": 375,
+            "y": 106
+          },
+          "enabled": true
+        },
+        {
+          "id": "n38",
+          "kind": "button",
+          "label": "Reference Z",
+          "text": "Reference Z",
+          "bounds": {
+            "height": 28,
+            "width": 384,
+            "x": 180,
+            "y": 150
+          },
+          "clip": {
+            "height": 8,
+            "width": 384,
+            "x": 180,
+            "y": 150
+          },
+          "enabled": true
+        },
+        {
+          "id": "n66",
+          "kind": "button",
+          "label": "Back",
+          "text": "Back",
+          "bounds": {
+            "height": 75,
+            "width": 60,
+            "x": 572,
+            "y": 8
+          },
+          "clip": {
+            "height": 75,
+            "width": 60,
+            "x": 572,
+            "y": 8
+          },
+          "enabled": true
+        },
+        {
+          "id": "operator-Home",
+          "kind": "button",
+          "label": "Home",
+          "text": "Home",
+          "bounds": {
+            "height": 75,
+            "width": 60,
+            "x": 572,
+            "y": 89
+          },
+          "clip": {
+            "height": 75,
+            "width": 60,
+            "x": 572,
+            "y": 89
+          },
+          "enabled": true
+        }
+      ],
+      "unintended": 0
+    },
+    {
+      "family": "laser",
+      "width": 172,
+      "height": 640,
+      "shape": "rect",
+      "initial": [
+        {
+          "id": "n33.negative.0",
+          "kind": "button",
+          "label": "Jog Z −0.1 mm",
+          "text": "0.1 mm",
+          "bounds": {
+            "height": 72,
+            "width": 80,
+            "x": 3,
+            "y": 47
+          },
+          "clip": {
+            "height": 72,
+            "width": 80,
+            "x": 3,
+            "y": 47
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.positive.0",
+          "kind": "button",
+          "label": "Jog Z +0.1 mm",
+          "text": "0.1 mm",
+          "bounds": {
+            "height": 72,
+            "width": 80,
+            "x": 89,
+            "y": 47
+          },
+          "clip": {
+            "height": 72,
+            "width": 80,
+            "x": 89,
+            "y": 47
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.negative.1",
+          "kind": "button",
+          "label": "Jog Z −1 mm",
+          "text": "1 mm",
+          "bounds": {
+            "height": 72,
+            "width": 80,
+            "x": 3,
+            "y": 125
+          },
+          "clip": {
+            "height": 72,
+            "width": 80,
+            "x": 3,
+            "y": 125
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.positive.1",
+          "kind": "button",
+          "label": "Jog Z +1 mm",
+          "text": "1 mm",
+          "bounds": {
+            "height": 72,
+            "width": 80,
+            "x": 89,
+            "y": 125
+          },
+          "clip": {
+            "height": 72,
+            "width": 80,
+            "x": 89,
+            "y": 125
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.negative.2",
+          "kind": "button",
+          "label": "Jog Z −10 mm",
+          "text": "10 mm",
+          "bounds": {
+            "height": 72,
+            "width": 80,
+            "x": 3,
+            "y": 203
+          },
+          "clip": {
+            "height": 72,
+            "width": 80,
+            "x": 3,
+            "y": 203
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.positive.2",
+          "kind": "button",
+          "label": "Jog Z +10 mm",
+          "text": "10 mm",
+          "bounds": {
+            "height": 72,
+            "width": 80,
+            "x": 89,
+            "y": 203
+          },
+          "clip": {
+            "height": 72,
+            "width": 80,
+            "x": 89,
+            "y": 203
+          },
+          "enabled": true
+        },
+        {
+          "id": "n38",
+          "kind": "button",
+          "label": "Reference Z",
+          "text": "Reference Z",
+          "bounds": {
+            "height": 56,
+            "width": 166,
+            "x": 3,
+            "y": 480
+          },
+          "clip": {
+            "height": 56,
+            "width": 166,
+            "x": 3,
+            "y": 480
+          },
+          "enabled": true
+        },
+        {
+          "id": "jog_distance_mode",
+          "kind": "button",
+          "label": "Enter Z",
+          "text": "Enter Z",
+          "bounds": {
+            "height": 56,
+            "width": 81,
+            "x": 3,
+            "y": 540
+          },
+          "clip": {
+            "height": 56,
+            "width": 81,
+            "x": 3,
+            "y": 540
+          },
+          "enabled": true
+        },
+        {
+          "id": "n68",
+          "kind": "button",
+          "label": "Absolute move",
+          "text": "XY map",
+          "bounds": {
+            "height": 56,
+            "width": 81,
+            "x": 88,
+            "y": 540
+          },
+          "clip": {
+            "height": 56,
+            "width": 81,
+            "x": 88,
+            "y": 540
+          },
+          "enabled": true
+        },
+        {
+          "id": "n66",
+          "kind": "button",
+          "label": "Back",
+          "text": "Back",
+          "bounds": {
+            "height": 28,
+            "width": 80,
+            "x": 3,
+            "y": 599
+          },
+          "clip": {
+            "height": 28,
+            "width": 80,
+            "x": 3,
+            "y": 599
+          },
+          "enabled": true
+        },
+        {
+          "id": "operator-Home",
+          "kind": "button",
+          "label": "Home",
+          "text": "Home",
+          "bounds": {
+            "height": 28,
+            "width": 80,
+            "x": 89,
+            "y": 599
+          },
+          "clip": {
+            "height": 28,
+            "width": 80,
+            "x": 89,
+            "y": 599
+          },
+          "enabled": true
+        }
+      ],
+      "toggleBefore": {
+        "id": "jog_distance_mode",
+        "kind": "button",
+        "label": "Enter Z",
+        "text": "Enter Z",
+        "bounds": {
+          "height": 56,
+          "width": 81,
+          "x": 3,
+          "y": 540
+        },
+        "clip": {
+          "height": 56,
+          "width": 81,
+          "x": 3,
+          "y": 540
+        },
+        "enabled": true
+      },
+      "exact": [
+        {
+          "id": "n7",
+          "kind": "button",
+          "label": "Exact X",
+          "text": "X",
+          "bounds": {
+            "height": 28,
+            "width": 51.34375,
+            "x": 3,
+            "y": 47
+          },
+          "clip": {
+            "height": 28,
+            "width": 51.34375,
+            "x": 3,
+            "y": 47
+          },
+          "enabled": true
+        },
+        {
+          "id": "n9",
+          "kind": "button",
+          "label": "Exact Y",
+          "text": "Y",
+          "bounds": {
+            "height": 28,
+            "width": 51.328125,
+            "x": 60.34375,
+            "y": 47
+          },
+          "clip": {
+            "height": 28,
+            "width": 51.328125,
+            "x": 60.34375,
+            "y": 47
+          },
+          "enabled": true
+        },
+        {
+          "id": "n12",
+          "kind": "button",
+          "label": "Exact Z, current",
+          "text": "Z",
+          "bounds": {
+            "height": 28,
+            "width": 51.328125,
+            "x": 117.671875,
+            "y": 47
+          },
+          "clip": {
+            "height": 28,
+            "width": 51.328125,
+            "x": 117.671875,
+            "y": 47
+          },
+          "enabled": true
+        },
+        {
+          "id": "precise_delta_z",
+          "kind": "number_input",
+          "label": "Z signed distance (mm)",
+          "text": "0",
+          "bounds": {
+            "height": 160,
+            "width": 80,
+            "x": 3,
+            "y": 101
+          },
+          "clip": {
+            "height": 160,
+            "width": 80,
+            "x": 3,
+            "y": 101
+          },
+          "enabled": true
+        },
+        {
+          "id": "n37",
+          "kind": "button",
+          "label": "Move by distance",
+          "text": "Move",
+          "bounds": {
+            "height": 160,
+            "width": 80,
+            "x": 89,
+            "y": 101
+          },
+          "clip": {
+            "height": 160,
+            "width": 80,
+            "x": 89,
+            "y": 101
+          },
+          "enabled": false
+        },
+        {
+          "id": "n38",
+          "kind": "button",
+          "label": "Reference Z",
+          "text": "Reference Z",
+          "bounds": {
+            "height": 56,
+            "width": 166,
+            "x": 3,
+            "y": 420
+          },
+          "clip": {
+            "height": 56,
+            "width": 166,
+            "x": 3,
+            "y": 420
+          },
+          "enabled": true
+        },
+        {
+          "id": "n64",
+          "kind": "button",
+          "label": "Draft preset",
+          "text": "Use +0.1 mm",
+          "bounds": {
+            "height": 56,
+            "width": 166,
+            "x": 3,
+            "y": 480
+          },
+          "clip": {
+            "height": 56,
+            "width": 166,
+            "x": 3,
+            "y": 480
+          },
+          "enabled": true
+        },
+        {
+          "id": "jog_distance_mode",
+          "kind": "button",
+          "label": "Steps Z",
+          "text": "Steps Z",
+          "bounds": {
+            "height": 56,
+            "width": 81,
+            "x": 3,
+            "y": 540
+          },
+          "clip": {
+            "height": 56,
+            "width": 81,
+            "x": 3,
+            "y": 540
+          },
+          "enabled": true
+        },
+        {
+          "id": "n68",
+          "kind": "button",
+          "label": "Absolute move",
+          "text": "XY map",
+          "bounds": {
+            "height": 56,
+            "width": 81,
+            "x": 88,
+            "y": 540
+          },
+          "clip": {
+            "height": 56,
+            "width": 81,
+            "x": 88,
+            "y": 540
+          },
+          "enabled": true
+        },
+        {
+          "id": "n66",
+          "kind": "button",
+          "label": "Back",
+          "text": "Back",
+          "bounds": {
+            "height": 28,
+            "width": 80,
+            "x": 3,
+            "y": 599
+          },
+          "clip": {
+            "height": 28,
+            "width": 80,
+            "x": 3,
+            "y": 599
+          },
+          "enabled": true
+        },
+        {
+          "id": "operator-Home",
+          "kind": "button",
+          "label": "Home",
+          "text": "Home",
+          "bounds": {
+            "height": 28,
+            "width": 80,
+            "x": 89,
+            "y": 599
+          },
+          "clip": {
+            "height": 28,
+            "width": 80,
+            "x": 89,
+            "y": 599
+          },
+          "enabled": true
+        }
+      ],
+      "toggleExact": {
+        "id": "jog_distance_mode",
+        "kind": "button",
+        "label": "Steps Z",
+        "text": "Steps Z",
+        "bounds": {
+          "height": 56,
+          "width": 81,
+          "x": 3,
+          "y": 540
+        },
+        "clip": {
+          "height": 56,
+          "width": 81,
+          "x": 3,
+          "y": 540
+        },
+        "enabled": true
+      },
+      "returned": [
+        {
+          "id": "n33.negative.0",
+          "kind": "button",
+          "label": "Jog Z −0.1 mm",
+          "text": "0.1 mm",
+          "bounds": {
+            "height": 72,
+            "width": 80,
+            "x": 3,
+            "y": 47
+          },
+          "clip": {
+            "height": 72,
+            "width": 80,
+            "x": 3,
+            "y": 47
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.positive.0",
+          "kind": "button",
+          "label": "Jog Z +0.1 mm",
+          "text": "0.1 mm",
+          "bounds": {
+            "height": 72,
+            "width": 80,
+            "x": 89,
+            "y": 47
+          },
+          "clip": {
+            "height": 72,
+            "width": 80,
+            "x": 89,
+            "y": 47
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.negative.1",
+          "kind": "button",
+          "label": "Jog Z −1 mm",
+          "text": "1 mm",
+          "bounds": {
+            "height": 72,
+            "width": 80,
+            "x": 3,
+            "y": 125
+          },
+          "clip": {
+            "height": 72,
+            "width": 80,
+            "x": 3,
+            "y": 125
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.positive.1",
+          "kind": "button",
+          "label": "Jog Z +1 mm",
+          "text": "1 mm",
+          "bounds": {
+            "height": 72,
+            "width": 80,
+            "x": 89,
+            "y": 125
+          },
+          "clip": {
+            "height": 72,
+            "width": 80,
+            "x": 89,
+            "y": 125
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.negative.2",
+          "kind": "button",
+          "label": "Jog Z −10 mm",
+          "text": "10 mm",
+          "bounds": {
+            "height": 72,
+            "width": 80,
+            "x": 3,
+            "y": 203
+          },
+          "clip": {
+            "height": 72,
+            "width": 80,
+            "x": 3,
+            "y": 203
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.positive.2",
+          "kind": "button",
+          "label": "Jog Z +10 mm",
+          "text": "10 mm",
+          "bounds": {
+            "height": 72,
+            "width": 80,
+            "x": 89,
+            "y": 203
+          },
+          "clip": {
+            "height": 72,
+            "width": 80,
+            "x": 89,
+            "y": 203
+          },
+          "enabled": true
+        },
+        {
+          "id": "n38",
+          "kind": "button",
+          "label": "Reference Z",
+          "text": "Reference Z",
+          "bounds": {
+            "height": 56,
+            "width": 166,
+            "x": 3,
+            "y": 480
+          },
+          "clip": {
+            "height": 56,
+            "width": 166,
+            "x": 3,
+            "y": 480
+          },
+          "enabled": true
+        },
+        {
+          "id": "jog_distance_mode",
+          "kind": "button",
+          "label": "Enter Z",
+          "text": "Enter Z",
+          "bounds": {
+            "height": 56,
+            "width": 81,
+            "x": 3,
+            "y": 540
+          },
+          "clip": {
+            "height": 56,
+            "width": 81,
+            "x": 3,
+            "y": 540
+          },
+          "enabled": true
+        },
+        {
+          "id": "n68",
+          "kind": "button",
+          "label": "Absolute move",
+          "text": "XY map",
+          "bounds": {
+            "height": 56,
+            "width": 81,
+            "x": 88,
+            "y": 540
+          },
+          "clip": {
+            "height": 56,
+            "width": 81,
+            "x": 88,
+            "y": 540
+          },
+          "enabled": true
+        },
+        {
+          "id": "n66",
+          "kind": "button",
+          "label": "Back",
+          "text": "Back",
+          "bounds": {
+            "height": 28,
+            "width": 80,
+            "x": 3,
+            "y": 599
+          },
+          "clip": {
+            "height": 28,
+            "width": 80,
+            "x": 3,
+            "y": 599
+          },
+          "enabled": true
+        },
+        {
+          "id": "operator-Home",
+          "kind": "button",
+          "label": "Home",
+          "text": "Home",
+          "bounds": {
+            "height": 28,
+            "width": 80,
+            "x": 89,
+            "y": 599
+          },
+          "clip": {
+            "height": 28,
+            "width": 80,
+            "x": 89,
+            "y": 599
+          },
+          "enabled": true
+        }
+      ],
+      "unintended": 0
+    },
+    {
+      "family": "laser",
+      "width": 360,
+      "height": 360,
+      "shape": "round",
+      "initial": [
+        {
+          "id": "n33.negative.0",
+          "kind": "button",
+          "label": "Jog Z −0.1 mm",
+          "text": "0.1 mm",
+          "bounds": {
+            "height": 46.109375,
+            "width": 127.96875,
+            "x": 49.03125,
+            "y": 68.234375
+          },
+          "clip": {
+            "height": 46.109375,
+            "width": 127.96875,
+            "x": 49.03125,
+            "y": 68.234375
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.positive.0",
+          "kind": "button",
+          "label": "Jog Z +0.1 mm",
+          "text": "0.1 mm",
+          "bounds": {
+            "height": 46.109375,
+            "width": 127.96875,
+            "x": 183,
+            "y": 68.234375
+          },
+          "clip": {
+            "height": 46.109375,
+            "width": 127.96875,
+            "x": 183,
+            "y": 68.234375
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.negative.1",
+          "kind": "button",
+          "label": "Jog Z −1 mm",
+          "text": "1 mm",
+          "bounds": {
+            "height": 46.109375,
+            "width": 127.96875,
+            "x": 49.03125,
+            "y": 120.34375
+          },
+          "clip": {
+            "height": 46.109375,
+            "width": 127.96875,
+            "x": 49.03125,
+            "y": 120.34375
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.positive.1",
+          "kind": "button",
+          "label": "Jog Z +1 mm",
+          "text": "1 mm",
+          "bounds": {
+            "height": 46.109375,
+            "width": 127.96875,
+            "x": 183,
+            "y": 120.34375
+          },
+          "clip": {
+            "height": 46.109375,
+            "width": 127.96875,
+            "x": 183,
+            "y": 120.34375
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.negative.2",
+          "kind": "button",
+          "label": "Jog Z −10 mm",
+          "text": "10 mm",
+          "bounds": {
+            "height": 46.109375,
+            "width": 127.96875,
+            "x": 49.03125,
+            "y": 172.453125
+          },
+          "clip": {
+            "height": 46.109375,
+            "width": 127.96875,
+            "x": 49.03125,
+            "y": 172.453125
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.positive.2",
+          "kind": "button",
+          "label": "Jog Z +10 mm",
+          "text": "10 mm",
+          "bounds": {
+            "height": 46.109375,
+            "width": 127.96875,
+            "x": 183,
+            "y": 172.453125
+          },
+          "clip": {
+            "height": 46.109375,
+            "width": 127.96875,
+            "x": 183,
+            "y": 172.453125
+          },
+          "enabled": true
+        },
+        {
+          "id": "n38",
+          "kind": "button",
+          "label": "Reference Z",
+          "text": "Reference Z",
+          "bounds": {
+            "height": 34.109375,
+            "width": 261.9375,
+            "x": 49.03125,
+            "y": 222.5625
+          },
+          "clip": {
+            "height": 34.109375,
+            "width": 261.9375,
+            "x": 49.03125,
+            "y": 222.5625
+          },
+          "enabled": true
+        },
+        {
+          "id": "jog_distance_mode",
+          "kind": "button",
+          "label": "Enter Z",
+          "text": "Enter Z",
+          "bounds": {
+            "height": 34.09375,
+            "width": 128.96875,
+            "x": 49.03125,
+            "y": 260.671875
+          },
+          "clip": {
+            "height": 34.09375,
+            "width": 128.96875,
+            "x": 49.03125,
+            "y": 260.671875
+          },
+          "enabled": true
+        },
+        {
+          "id": "n68",
+          "kind": "button",
+          "label": "Absolute move",
+          "text": "XY map",
+          "bounds": {
+            "height": 34.09375,
+            "width": 128.96875,
+            "x": 182,
+            "y": 260.671875
+          },
+          "clip": {
+            "height": 34.09375,
+            "width": 128.96875,
+            "x": 182,
+            "y": 260.671875
+          },
+          "enabled": true
+        },
+        {
+          "id": "n66",
+          "kind": "button",
+          "label": "Back",
+          "text": "Back",
+          "bounds": {
+            "height": 28,
+            "width": 93.359375,
+            "x": 83.640625,
+            "y": 297.765625
+          },
+          "clip": {
+            "height": 28,
+            "width": 93.359375,
+            "x": 83.640625,
+            "y": 297.765625
+          },
+          "enabled": true
+        },
+        {
+          "id": "operator-Home",
+          "kind": "button",
+          "label": "Home",
+          "text": "Home",
+          "bounds": {
+            "height": 28,
+            "width": 93.359375,
+            "x": 183,
+            "y": 297.765625
+          },
+          "clip": {
+            "height": 28,
+            "width": 93.359375,
+            "x": 183,
+            "y": 297.765625
+          },
+          "enabled": true
+        }
+      ],
+      "toggleBefore": {
+        "id": "jog_distance_mode",
+        "kind": "button",
+        "label": "Enter Z",
+        "text": "Enter Z",
+        "bounds": {
+          "height": 34.09375,
+          "width": 128.96875,
+          "x": 49.03125,
+          "y": 260.671875
+        },
+        "clip": {
+          "height": 34.09375,
+          "width": 128.96875,
+          "x": 49.03125,
+          "y": 260.671875
+        },
+        "enabled": true
+      },
+      "exact": [
+        {
+          "id": "n7",
+          "kind": "button",
+          "label": "Exact X",
+          "text": "X",
+          "bounds": {
+            "height": 28,
+            "width": 83.3125,
+            "x": 49.03125,
+            "y": 68.234375
+          },
+          "clip": {
+            "height": 28,
+            "width": 83.3125,
+            "x": 49.03125,
+            "y": 68.234375
+          },
+          "enabled": true
+        },
+        {
+          "id": "n9",
+          "kind": "button",
+          "label": "Exact Y",
+          "text": "Y",
+          "bounds": {
+            "height": 28,
+            "width": 83.3125,
+            "x": 138.34375,
+            "y": 68.234375
+          },
+          "clip": {
+            "height": 28,
+            "width": 83.3125,
+            "x": 138.34375,
+            "y": 68.234375
+          },
+          "enabled": true
+        },
+        {
+          "id": "n12",
+          "kind": "button",
+          "label": "Exact Z, current",
+          "text": "Z",
+          "bounds": {
+            "height": 28,
+            "width": 83.3125,
+            "x": 227.65625,
+            "y": 68.234375
+          },
+          "clip": {
+            "height": 28,
+            "width": 83.3125,
+            "x": 227.65625,
+            "y": 68.234375
+          },
+          "enabled": true
+        },
+        {
+          "id": "precise_delta_z",
+          "kind": "number_input",
+          "label": "Z signed distance (mm)",
+          "text": "0",
+          "bounds": {
+            "height": 58.28125,
+            "width": 127.96875,
+            "x": 49.03125,
+            "y": 122.25
+          },
+          "clip": {
+            "height": 58.28125,
+            "width": 127.96875,
+            "x": 49.03125,
+            "y": 122.25
+          },
+          "enabled": true
+        },
+        {
+          "id": "n37",
+          "kind": "button",
+          "label": "Move by distance",
+          "text": "Move",
+          "bounds": {
+            "height": 58.28125,
+            "width": 127.96875,
+            "x": 183,
+            "y": 122.25
+          },
+          "clip": {
+            "height": 58.28125,
+            "width": 127.96875,
+            "x": 183,
+            "y": 122.25
+          },
+          "enabled": false
+        },
+        {
+          "id": "n38",
+          "kind": "button",
+          "label": "Reference Z",
+          "text": "Reference Z",
+          "bounds": {
+            "height": 34.078125,
+            "width": 261.9375,
+            "x": 49.03125,
+            "y": 184.53125
+          },
+          "clip": {
+            "height": 34.078125,
+            "width": 261.9375,
+            "x": 49.03125,
+            "y": 184.53125
+          },
+          "enabled": true
+        },
+        {
+          "id": "n64",
+          "kind": "button",
+          "label": "Draft preset",
+          "text": "Use +0.1 mm",
+          "bounds": {
+            "height": 34.078125,
+            "width": 261.9375,
+            "x": 49.03125,
+            "y": 222.609375
+          },
+          "clip": {
+            "height": 34.078125,
+            "width": 261.9375,
+            "x": 49.03125,
+            "y": 222.609375
+          },
+          "enabled": true
+        },
+        {
+          "id": "jog_distance_mode",
+          "kind": "button",
+          "label": "Steps Z",
+          "text": "Steps Z",
+          "bounds": {
+            "height": 34.078125,
+            "width": 128.96875,
+            "x": 49.03125,
+            "y": 260.6875
+          },
+          "clip": {
+            "height": 34.078125,
+            "width": 128.96875,
+            "x": 49.03125,
+            "y": 260.6875
+          },
+          "enabled": true
+        },
+        {
+          "id": "n68",
+          "kind": "button",
+          "label": "Absolute move",
+          "text": "XY map",
+          "bounds": {
+            "height": 34.078125,
+            "width": 128.96875,
+            "x": 182,
+            "y": 260.6875
+          },
+          "clip": {
+            "height": 34.078125,
+            "width": 128.96875,
+            "x": 182,
+            "y": 260.6875
+          },
+          "enabled": true
+        },
+        {
+          "id": "n66",
+          "kind": "button",
+          "label": "Back",
+          "text": "Back",
+          "bounds": {
+            "height": 28,
+            "width": 93.359375,
+            "x": 83.640625,
+            "y": 297.765625
+          },
+          "clip": {
+            "height": 28,
+            "width": 93.359375,
+            "x": 83.640625,
+            "y": 297.765625
+          },
+          "enabled": true
+        },
+        {
+          "id": "operator-Home",
+          "kind": "button",
+          "label": "Home",
+          "text": "Home",
+          "bounds": {
+            "height": 28,
+            "width": 93.359375,
+            "x": 183,
+            "y": 297.765625
+          },
+          "clip": {
+            "height": 28,
+            "width": 93.359375,
+            "x": 183,
+            "y": 297.765625
+          },
+          "enabled": true
+        }
+      ],
+      "toggleExact": {
+        "id": "jog_distance_mode",
+        "kind": "button",
+        "label": "Steps Z",
+        "text": "Steps Z",
+        "bounds": {
+          "height": 34.078125,
+          "width": 128.96875,
+          "x": 49.03125,
+          "y": 260.6875
+        },
+        "clip": {
+          "height": 34.078125,
+          "width": 128.96875,
+          "x": 49.03125,
+          "y": 260.6875
+        },
+        "enabled": true
+      },
+      "returned": [
+        {
+          "id": "n33.negative.0",
+          "kind": "button",
+          "label": "Jog Z −0.1 mm",
+          "text": "0.1 mm",
+          "bounds": {
+            "height": 46.109375,
+            "width": 127.96875,
+            "x": 49.03125,
+            "y": 68.234375
+          },
+          "clip": {
+            "height": 46.109375,
+            "width": 127.96875,
+            "x": 49.03125,
+            "y": 68.234375
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.positive.0",
+          "kind": "button",
+          "label": "Jog Z +0.1 mm",
+          "text": "0.1 mm",
+          "bounds": {
+            "height": 46.109375,
+            "width": 127.96875,
+            "x": 183,
+            "y": 68.234375
+          },
+          "clip": {
+            "height": 46.109375,
+            "width": 127.96875,
+            "x": 183,
+            "y": 68.234375
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.negative.1",
+          "kind": "button",
+          "label": "Jog Z −1 mm",
+          "text": "1 mm",
+          "bounds": {
+            "height": 46.109375,
+            "width": 127.96875,
+            "x": 49.03125,
+            "y": 120.34375
+          },
+          "clip": {
+            "height": 46.109375,
+            "width": 127.96875,
+            "x": 49.03125,
+            "y": 120.34375
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.positive.1",
+          "kind": "button",
+          "label": "Jog Z +1 mm",
+          "text": "1 mm",
+          "bounds": {
+            "height": 46.109375,
+            "width": 127.96875,
+            "x": 183,
+            "y": 120.34375
+          },
+          "clip": {
+            "height": 46.109375,
+            "width": 127.96875,
+            "x": 183,
+            "y": 120.34375
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.negative.2",
+          "kind": "button",
+          "label": "Jog Z −10 mm",
+          "text": "10 mm",
+          "bounds": {
+            "height": 46.109375,
+            "width": 127.96875,
+            "x": 49.03125,
+            "y": 172.453125
+          },
+          "clip": {
+            "height": 46.109375,
+            "width": 127.96875,
+            "x": 49.03125,
+            "y": 172.453125
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.positive.2",
+          "kind": "button",
+          "label": "Jog Z +10 mm",
+          "text": "10 mm",
+          "bounds": {
+            "height": 46.109375,
+            "width": 127.96875,
+            "x": 183,
+            "y": 172.453125
+          },
+          "clip": {
+            "height": 46.109375,
+            "width": 127.96875,
+            "x": 183,
+            "y": 172.453125
+          },
+          "enabled": true
+        },
+        {
+          "id": "n38",
+          "kind": "button",
+          "label": "Reference Z",
+          "text": "Reference Z",
+          "bounds": {
+            "height": 34.109375,
+            "width": 261.9375,
+            "x": 49.03125,
+            "y": 222.5625
+          },
+          "clip": {
+            "height": 34.109375,
+            "width": 261.9375,
+            "x": 49.03125,
+            "y": 222.5625
+          },
+          "enabled": true
+        },
+        {
+          "id": "jog_distance_mode",
+          "kind": "button",
+          "label": "Enter Z",
+          "text": "Enter Z",
+          "bounds": {
+            "height": 34.09375,
+            "width": 128.96875,
+            "x": 49.03125,
+            "y": 260.671875
+          },
+          "clip": {
+            "height": 34.09375,
+            "width": 128.96875,
+            "x": 49.03125,
+            "y": 260.671875
+          },
+          "enabled": true
+        },
+        {
+          "id": "n68",
+          "kind": "button",
+          "label": "Absolute move",
+          "text": "XY map",
+          "bounds": {
+            "height": 34.09375,
+            "width": 128.96875,
+            "x": 182,
+            "y": 260.671875
+          },
+          "clip": {
+            "height": 34.09375,
+            "width": 128.96875,
+            "x": 182,
+            "y": 260.671875
+          },
+          "enabled": true
+        },
+        {
+          "id": "n66",
+          "kind": "button",
+          "label": "Back",
+          "text": "Back",
+          "bounds": {
+            "height": 28,
+            "width": 93.359375,
+            "x": 83.640625,
+            "y": 297.765625
+          },
+          "clip": {
+            "height": 28,
+            "width": 93.359375,
+            "x": 83.640625,
+            "y": 297.765625
+          },
+          "enabled": true
+        },
+        {
+          "id": "operator-Home",
+          "kind": "button",
+          "label": "Home",
+          "text": "Home",
+          "bounds": {
+            "height": 28,
+            "width": 93.359375,
+            "x": 183,
+            "y": 297.765625
+          },
+          "clip": {
+            "height": 28,
+            "width": 93.359375,
+            "x": 183,
+            "y": 297.765625
+          },
+          "enabled": true
+        }
+      ],
+      "unintended": 0
+    },
+    {
+      "family": "laser",
+      "width": 240,
+      "height": 240,
+      "shape": "round",
+      "initial": [
+        {
+          "id": "n33.negative.0",
+          "kind": "button",
+          "label": "Jog Z −0.1 mm",
+          "text": "0.1 mm",
+          "bounds": {
+            "height": 40,
+            "width": 94.03125,
+            "x": 22.96875,
+            "y": 67.171875
+          },
+          "clip": {
+            "height": 40,
+            "width": 94.03125,
+            "x": 22.96875,
+            "y": 67.171875
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.positive.0",
+          "kind": "button",
+          "label": "Jog Z +0.1 mm",
+          "text": "0.1 mm",
+          "bounds": {
+            "height": 40,
+            "width": 94.015625,
+            "x": 123,
+            "y": 67.171875
+          },
+          "clip": {
+            "height": 40,
+            "width": 94.015625,
+            "x": 123,
+            "y": 67.171875
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.negative.1",
+          "kind": "button",
+          "label": "Jog Z −1 mm",
+          "text": "1 mm",
+          "bounds": {
+            "height": 40,
+            "width": 94.03125,
+            "x": 22.96875,
+            "y": 113.171875
+          },
+          "clip": {
+            "height": 40,
+            "width": 94.03125,
+            "x": 22.96875,
+            "y": 113.171875
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.positive.1",
+          "kind": "button",
+          "label": "Jog Z +1 mm",
+          "text": "1 mm",
+          "bounds": {
+            "height": 40,
+            "width": 94.015625,
+            "x": 123,
+            "y": 113.171875
+          },
+          "clip": {
+            "height": 40,
+            "width": 94.015625,
+            "x": 123,
+            "y": 113.171875
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.negative.2",
+          "kind": "button",
+          "label": "Jog Z −10 mm",
+          "text": "10 mm",
+          "bounds": {
+            "height": 40,
+            "width": 94.03125,
+            "x": 22.96875,
+            "y": 159.171875
+          },
+          "clip": {
+            "height": 16.671875,
+            "width": 94.03125,
+            "x": 22.96875,
+            "y": 159.171875
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.positive.2",
+          "kind": "button",
+          "label": "Jog Z +10 mm",
+          "text": "10 mm",
+          "bounds": {
+            "height": 40,
+            "width": 94.015625,
+            "x": 123,
+            "y": 159.171875
+          },
+          "clip": {
+            "height": 16.671875,
+            "width": 94.015625,
+            "x": 123,
+            "y": 159.171875
+          },
+          "enabled": true
+        },
+        {
+          "id": "n38",
+          "kind": "button",
+          "label": "Reference Z",
+          "text": "Reference Z",
+          "bounds": {
+            "height": 28,
+            "width": 194.046875,
+            "x": 22.96875,
+            "y": 203.171875
+          },
+          "clip": {
+            "height": 0,
+            "width": 194.046875,
+            "x": 22.96875,
+            "y": 203.171875
+          },
+          "enabled": true
+        },
+        {
+          "id": "jog_distance_mode",
+          "kind": "button",
+          "label": "Enter Z",
+          "text": "Enter Z",
+          "bounds": {
+            "height": 28,
+            "width": 95.03125,
+            "x": 22.96875,
+            "y": 235.171875
+          },
+          "clip": {
+            "height": 0,
+            "width": 95.03125,
+            "x": 22.96875,
+            "y": 235.171875
+          },
+          "enabled": true
+        },
+        {
+          "id": "n68",
+          "kind": "button",
+          "label": "Absolute move",
+          "text": "XY map",
+          "bounds": {
+            "height": 28,
+            "width": 95.015625,
+            "x": 122,
+            "y": 235.171875
+          },
+          "clip": {
+            "height": 0,
+            "width": 95.015625,
+            "x": 122,
+            "y": 235.171875
+          },
+          "enabled": true
+        },
+        {
+          "id": "n66",
+          "kind": "button",
+          "label": "Back",
+          "text": "Back",
+          "bounds": {
+            "height": 28,
+            "width": 66.1875,
+            "x": 50.8125,
+            "y": 184.828125
+          },
+          "clip": {
+            "height": 28,
+            "width": 66.1875,
+            "x": 50.8125,
+            "y": 184.828125
+          },
+          "enabled": true
+        },
+        {
+          "id": "operator-Home",
+          "kind": "button",
+          "label": "Home",
+          "text": "Home",
+          "bounds": {
+            "height": 28,
+            "width": 66.171875,
+            "x": 123,
+            "y": 184.828125
+          },
+          "clip": {
+            "height": 28,
+            "width": 66.171875,
+            "x": 123,
+            "y": 184.828125
+          },
+          "enabled": true
+        }
+      ],
+      "toggleBefore": {
+        "id": "jog_distance_mode",
+        "kind": "button",
+        "label": "Enter Z",
+        "text": "Enter Z",
+        "bounds": {
+          "height": 28,
+          "width": 95.03125,
+          "x": 22.96875,
+          "y": 147.84375
+        },
+        "clip": {
+          "height": 28,
+          "width": 95.03125,
+          "x": 22.96875,
+          "y": 147.84375
+        },
+        "enabled": true
+      },
+      "exact": [
+        {
+          "id": "n7",
+          "kind": "button",
+          "label": "Exact X",
+          "text": "X",
+          "bounds": {
+            "height": 28,
+            "width": 60.6875,
+            "x": 22.96875,
+            "y": -14.15625
+          },
+          "clip": {
+            "height": 0,
+            "width": 60.6875,
+            "x": 22.96875,
+            "y": 67.171875
+          },
+          "enabled": true
+        },
+        {
+          "id": "n9",
+          "kind": "button",
+          "label": "Exact Y",
+          "text": "Y",
+          "bounds": {
+            "height": 28,
+            "width": 60.6875,
+            "x": 89.65625,
+            "y": -14.15625
+          },
+          "clip": {
+            "height": 0,
+            "width": 60.6875,
+            "x": 89.65625,
+            "y": 67.171875
+          },
+          "enabled": true
+        },
+        {
+          "id": "n12",
+          "kind": "button",
+          "label": "Exact Z, current",
+          "text": "Z",
+          "bounds": {
+            "height": 28,
+            "width": 60.671875,
+            "x": 156.34375,
+            "y": -14.15625
+          },
+          "clip": {
+            "height": 0,
+            "width": 60.671875,
+            "x": 156.34375,
+            "y": 67.171875
+          },
+          "enabled": true
+        },
+        {
+          "id": "precise_delta_z",
+          "kind": "number_input",
+          "label": "Z signed distance (mm)",
+          "text": "0",
+          "bounds": {
+            "height": 40,
+            "width": 94.03125,
+            "x": 22.96875,
+            "y": 39.84375
+          },
+          "clip": {
+            "height": 12.671875,
+            "width": 94.03125,
+            "x": 22.96875,
+            "y": 67.171875
+          },
+          "enabled": true
+        },
+        {
+          "id": "n37",
+          "kind": "button",
+          "label": "Move by distance",
+          "text": "Move",
+          "bounds": {
+            "height": 40,
+            "width": 94.015625,
+            "x": 123,
+            "y": 39.84375
+          },
+          "clip": {
+            "height": 12.671875,
+            "width": 94.015625,
+            "x": 123,
+            "y": 67.171875
+          },
+          "enabled": false
+        },
+        {
+          "id": "n38",
+          "kind": "button",
+          "label": "Reference Z",
+          "text": "Reference Z",
+          "bounds": {
+            "height": 28,
+            "width": 194.046875,
+            "x": 22.96875,
+            "y": 83.84375
+          },
+          "clip": {
+            "height": 28,
+            "width": 194.046875,
+            "x": 22.96875,
+            "y": 83.84375
+          },
+          "enabled": true
+        },
+        {
+          "id": "n64",
+          "kind": "button",
+          "label": "Draft preset",
+          "text": "Use +0.1 mm",
+          "bounds": {
+            "height": 28,
+            "width": 194.046875,
+            "x": 22.96875,
+            "y": 115.84375
+          },
+          "clip": {
+            "height": 28,
+            "width": 194.046875,
+            "x": 22.96875,
+            "y": 115.84375
+          },
+          "enabled": true
+        },
+        {
+          "id": "jog_distance_mode",
+          "kind": "button",
+          "label": "Steps Z",
+          "text": "Steps Z",
+          "bounds": {
+            "height": 28,
+            "width": 95.03125,
+            "x": 22.96875,
+            "y": 147.84375
+          },
+          "clip": {
+            "height": 28,
+            "width": 95.03125,
+            "x": 22.96875,
+            "y": 147.84375
+          },
+          "enabled": true
+        },
+        {
+          "id": "n68",
+          "kind": "button",
+          "label": "Absolute move",
+          "text": "XY map",
+          "bounds": {
+            "height": 28,
+            "width": 95.015625,
+            "x": 122,
+            "y": 147.84375
+          },
+          "clip": {
+            "height": 28,
+            "width": 95.015625,
+            "x": 122,
+            "y": 147.84375
+          },
+          "enabled": true
+        },
+        {
+          "id": "n66",
+          "kind": "button",
+          "label": "Back",
+          "text": "Back",
+          "bounds": {
+            "height": 28,
+            "width": 66.1875,
+            "x": 50.8125,
+            "y": 184.828125
+          },
+          "clip": {
+            "height": 28,
+            "width": 66.1875,
+            "x": 50.8125,
+            "y": 184.828125
+          },
+          "enabled": true
+        },
+        {
+          "id": "operator-Home",
+          "kind": "button",
+          "label": "Home",
+          "text": "Home",
+          "bounds": {
+            "height": 28,
+            "width": 66.171875,
+            "x": 123,
+            "y": 184.828125
+          },
+          "clip": {
+            "height": 28,
+            "width": 66.171875,
+            "x": 123,
+            "y": 184.828125
+          },
+          "enabled": true
+        }
+      ],
+      "toggleExact": {
+        "id": "jog_distance_mode",
+        "kind": "button",
+        "label": "Steps Z",
+        "text": "Steps Z",
+        "bounds": {
+          "height": 28,
+          "width": 95.03125,
+          "x": 22.96875,
+          "y": 147.84375
+        },
+        "clip": {
+          "height": 28,
+          "width": 95.03125,
+          "x": 22.96875,
+          "y": 147.84375
+        },
+        "enabled": true
+      },
+      "returned": [
+        {
+          "id": "n33.negative.0",
+          "kind": "button",
+          "label": "Jog Z −0.1 mm",
+          "text": "0.1 mm",
+          "bounds": {
+            "height": 40,
+            "width": 94.03125,
+            "x": 22.96875,
+            "y": -14.15625
+          },
+          "clip": {
+            "height": 0,
+            "width": 94.03125,
+            "x": 22.96875,
+            "y": 67.171875
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.positive.0",
+          "kind": "button",
+          "label": "Jog Z +0.1 mm",
+          "text": "0.1 mm",
+          "bounds": {
+            "height": 40,
+            "width": 94.015625,
+            "x": 123,
+            "y": -14.15625
+          },
+          "clip": {
+            "height": 0,
+            "width": 94.015625,
+            "x": 123,
+            "y": 67.171875
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.negative.1",
+          "kind": "button",
+          "label": "Jog Z −1 mm",
+          "text": "1 mm",
+          "bounds": {
+            "height": 40,
+            "width": 94.03125,
+            "x": 22.96875,
+            "y": 31.84375
+          },
+          "clip": {
+            "height": 4.671875,
+            "width": 94.03125,
+            "x": 22.96875,
+            "y": 67.171875
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.positive.1",
+          "kind": "button",
+          "label": "Jog Z +1 mm",
+          "text": "1 mm",
+          "bounds": {
+            "height": 40,
+            "width": 94.015625,
+            "x": 123,
+            "y": 31.84375
+          },
+          "clip": {
+            "height": 4.671875,
+            "width": 94.015625,
+            "x": 123,
+            "y": 67.171875
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.negative.2",
+          "kind": "button",
+          "label": "Jog Z −10 mm",
+          "text": "10 mm",
+          "bounds": {
+            "height": 40,
+            "width": 94.03125,
+            "x": 22.96875,
+            "y": 77.84375
+          },
+          "clip": {
+            "height": 40,
+            "width": 94.03125,
+            "x": 22.96875,
+            "y": 77.84375
+          },
+          "enabled": true
+        },
+        {
+          "id": "n33.positive.2",
+          "kind": "button",
+          "label": "Jog Z +10 mm",
+          "text": "10 mm",
+          "bounds": {
+            "height": 40,
+            "width": 94.015625,
+            "x": 123,
+            "y": 77.84375
+          },
+          "clip": {
+            "height": 40,
+            "width": 94.015625,
+            "x": 123,
+            "y": 77.84375
+          },
+          "enabled": true
+        },
+        {
+          "id": "n38",
+          "kind": "button",
+          "label": "Reference Z",
+          "text": "Reference Z",
+          "bounds": {
+            "height": 28,
+            "width": 194.046875,
+            "x": 22.96875,
+            "y": 121.84375
+          },
+          "clip": {
+            "height": 28,
+            "width": 194.046875,
+            "x": 22.96875,
+            "y": 121.84375
+          },
+          "enabled": true
+        },
+        {
+          "id": "jog_distance_mode",
+          "kind": "button",
+          "label": "Enter Z",
+          "text": "Enter Z",
+          "bounds": {
+            "height": 28,
+            "width": 95.03125,
+            "x": 22.96875,
+            "y": 153.84375
+          },
+          "clip": {
+            "height": 22,
+            "width": 95.03125,
+            "x": 22.96875,
+            "y": 153.84375
+          },
+          "enabled": true
+        },
+        {
+          "id": "n68",
+          "kind": "button",
+          "label": "Absolute move",
+          "text": "XY map",
+          "bounds": {
+            "height": 28,
+            "width": 95.015625,
+            "x": 122,
+            "y": 153.84375
+          },
+          "clip": {
+            "height": 22,
+            "width": 95.015625,
+            "x": 122,
+            "y": 153.84375
+          },
+          "enabled": true
+        },
+        {
+          "id": "n66",
+          "kind": "button",
+          "label": "Back",
+          "text": "Back",
+          "bounds": {
+            "height": 28,
+            "width": 66.1875,
+            "x": 50.8125,
+            "y": 184.828125
+          },
+          "clip": {
+            "height": 28,
+            "width": 66.1875,
+            "x": 50.8125,
+            "y": 184.828125
+          },
+          "enabled": true
+        },
+        {
+          "id": "operator-Home",
+          "kind": "button",
+          "label": "Home",
+          "text": "Home",
+          "bounds": {
+            "height": 28,
+            "width": 66.171875,
+            "x": 123,
+            "y": 184.828125
+          },
+          "clip": {
+            "height": 28,
+            "width": 66.171875,
+            "x": 123,
+            "y": 184.828125
+          },
+          "enabled": true
+        }
+      ],
+      "unintended": 0
+    }
+  ],
+  "errors": []
+}

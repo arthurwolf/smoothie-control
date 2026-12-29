@@ -18,7 +18,7 @@ root:
           layout: {direction: "row", align: "center", gap: 8, height: 38, shrink: 0}
           style: {background: "transparent"}
           id: "standard-12"
-        - {kind: "text", text: "DEMO · No machine commands", layout: {height: 18, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+        - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 18, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "small"}, {kind: "text", id: "demo_notice", text: "No machine commands", style: {text_role: "caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
       layout: {direction: "column", gap: 3, shrink: 0}
       style: {background: "transparent"}
       id: "standard-11"
@@ -28,26 +28,40 @@ root:
         -
           kind: "container"
           children:
-            - kind: "slider"
-              id: "demo_adjust_fan"
-              label: "Fan"
-              unit: "%"
-              size: "medium"
-              variant: "tonal"
-              min: 0
-              max: 100
-              step: 5
-              bind: "range_demo_adjust_fan"
-              bindings: {"value": "session.fan ?? 100"}
-              events: {"change": [{"kind": "set_state", "scope": "session", "key": "fan", "value": {"expr": "screen.range_demo_adjust_fan"}}]}
+            - kind: "container"
+              id: "demo_adjust_fan_row"
+              layout: {direction: "row", align: "stretch", gap: 4, grow: 0, height: 56, shrink: 0}
+              children:
+                - kind: slider
+                  id: "demo_adjust_fan"
+                  label: "Fan target"
+                  unit: "%"
+                  size: "medium"
+                  variant: "tonal"
+                  min: 0
+                  max: 100
+                  step: 5
+                  bind: "range_demo_adjust_fan"
+                  bindings: {"value": "session.fan ?? 100"}
+                  events: {"change": [{"kind": "set_state", "scope": "session", "key": "fan", "value": {"expr": "screen.range_demo_adjust_fan"}}]}
+                  show_value: false
+                  layout: {"grow": 1, "basis": 0, "min_width": 0}
+                - kind: text
+                  id: "demo_adjust_fan_reading"
+                  bindings: {"text": "unit((session.fan ?? 100),\"%\",0)"}
+                  text_align: "center"
+                  wrap: "none"
+                  max_lines: 1
+                  layout: {"width": {"percent": 23}, "min_width": 56, "max_width": 168, "shrink": 0}
+                  style: {"background": "raised", "foreground": "foreground", "text_role": "mono", "radius": 8, "border_color": "border", "border_width": 1}
           layout: {direction: "column", gap: 8, shrink: 0}
           style: {background: "transparent"}
           id: "standard-14"
         -
           kind: "container"
           children:
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}, text: "Fan off", layout: {height: 60, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "set_state", scope: "session", key: "fan", value: 0}]}, a11y: {label: "Fan off"}, asset: "icons/windmill.png", id: "standard-18"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}, text: "Fan full", layout: {height: 60, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "set_state", scope: "session", key: "fan", value: 100}]}, a11y: {label: "Fan full"}, asset: "icons/windmill.png", id: "standard-19"}
+            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}, text: "Fan off", layout: {height: 60, shrink: 0, grow: 1, basis: 0}, events: {activate: [{kind: "set_state", scope: "session", key: "fan", value: 0}]}, a11y: {label: "Fan off"}, asset: "icons/windmill.png", id: "standard-18"}
+            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}, text: "Fan full", layout: {height: 60, shrink: 0, grow: 1, basis: 0}, events: {activate: [{kind: "set_state", scope: "session", key: "fan", value: 100}]}, a11y: {label: "Fan full"}, asset: "icons/windmill.png", id: "standard-19"}
           layout: {direction: "row", wrap: true, gap: 12, height: 60, shrink: 0}
           style: {background: "transparent"}
           id: "standard-17"
@@ -57,7 +71,13 @@ root:
     -
       kind: "container"
       children:
-        - {kind: "text", text: "Printer controls", layout: {height: 36, shrink: 0, grow: 3, basis: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "standard-21"}
+        - kind: label
+          id: standard-21
+          role: caption
+          tone: foreground
+          layout: {height: 36, shrink: 0, grow: 3, basis: 0}
+          bindings:
+            text: '(session.fan ?? null) == null ? "Default target · 5% steps" : "Session target · 5% steps"'
         -
           kind: "button"
           asset: "icons/arrow-left.png"
@@ -111,7 +131,7 @@ variants:
                   layout: {direction: "row", align: "center", gap: 8, height: 38, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-23"
-                - {kind: "text", text: "DEMO · No machine commands", layout: {height: 18, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+                - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 18, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "small"}, {kind: "text", id: "demo_notice", text: "No machine commands", style: {text_role: "caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
               layout: {direction: "column", gap: 3, shrink: 0}
               style: {background: "transparent"}
               id: "wide-22"
@@ -121,18 +141,32 @@ variants:
                 -
                   kind: "container"
                   children:
-                    - kind: "slider"
-                      id: "demo_adjust_fan"
-                      label: "Fan"
-                      unit: "%"
-                      size: "medium"
-                      variant: "tonal"
-                      min: 0
-                      max: 100
-                      step: 5
-                      bind: "range_demo_adjust_fan"
-                      bindings: {"value": "session.fan ?? 100"}
-                      events: {"change": [{"kind": "set_state", "scope": "session", "key": "fan", "value": {"expr": "screen.range_demo_adjust_fan"}}]}
+                    - kind: "container"
+                      id: "demo_adjust_fan_row"
+                      layout: {direction: "row", align: "stretch", gap: 4, grow: 0, height: 56, shrink: 0}
+                      children:
+                        - kind: slider
+                          id: "demo_adjust_fan"
+                          label: "Fan target"
+                          unit: "%"
+                          size: "medium"
+                          variant: "tonal"
+                          min: 0
+                          max: 100
+                          step: 5
+                          bind: "range_demo_adjust_fan"
+                          bindings: {"value": "session.fan ?? 100"}
+                          events: {"change": [{"kind": "set_state", "scope": "session", "key": "fan", "value": {"expr": "screen.range_demo_adjust_fan"}}]}
+                          show_value: false
+                          layout: {"grow": 1, "basis": 0, "min_width": 0}
+                        - kind: text
+                          id: "demo_adjust_fan_reading"
+                          bindings: {"text": "unit((session.fan ?? 100),\"%\",0)"}
+                          text_align: "center"
+                          wrap: "none"
+                          max_lines: 1
+                          layout: {"width": {"percent": 23}, "min_width": 56, "max_width": 168, "shrink": 0}
+                          style: {"background": "raised", "foreground": "foreground", "text_role": "mono", "radius": 8, "border_color": "border", "border_width": 1}
                   layout: {direction: "column", gap: 8, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-25"
@@ -143,7 +177,7 @@ variants:
                       kind: "button"
                       style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 10}
                       text: "Fan off"
-                      layout: {height: 60, shrink: 0, basis: {percent: 48}}
+                      layout: {height: 60, shrink: 0, grow: 1, basis: 0}
                       events: {activate: [{kind: "set_state", scope: "session", key: "fan", value: 0}]}
                       a11y: {label: "Fan off"}
                       asset: "icons/windmill.png"
@@ -155,7 +189,7 @@ variants:
                       kind: "button"
                       style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 10}
                       text: "Fan full"
-                      layout: {height: 60, shrink: 0, basis: {percent: 48}}
+                      layout: {height: 60, shrink: 0, grow: 1, basis: 0}
                       events: {activate: [{kind: "set_state", scope: "session", key: "fan", value: 100}]}
                       a11y: {label: "Fan full"}
                       asset: "icons/windmill.png"
@@ -172,7 +206,13 @@ variants:
             -
               kind: "container"
               children:
-                - {kind: "text", text: "Printer controls", layout: {height: 36, shrink: 0, grow: 3, basis: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "wide-32"}
+                - kind: label
+                  id: wide-32
+                  role: caption
+                  tone: foreground
+                  layout: {height: 36, shrink: 0, grow: 3, basis: 0}
+                  bindings:
+                    text: '(session.fan ?? null) == null ? "Default target · 5% steps" : "Session target · 5% steps"'
                 -
                   kind: "button"
                   asset: "icons/arrow-left.png"
@@ -239,7 +279,7 @@ variants:
                   layout: {direction: "row", align: "center", gap: 11.2, height: 53.2, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-23"
-                - {kind: "text", text: "DEMO · No machine commands", layout: {height: 25.2, shrink: 0}, style: {text_role: "medium_caption", foreground: "muted", background: "transparent"}, id: "n3"}
+                - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 25.2, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "medium"}, {kind: "text", id: "demo_notice", text: "No machine commands", style: {text_role: "medium_caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
               layout: {direction: "column", gap: 4.2, shrink: 0}
               style: {background: "transparent"}
               id: "wide-22"
@@ -249,18 +289,32 @@ variants:
                 -
                   kind: "container"
                   children:
-                    - kind: "slider"
-                      id: "demo_adjust_fan"
-                      label: "Fan"
-                      unit: "%"
-                      size: "medium"
-                      variant: "tonal"
-                      min: 0
-                      max: 100
-                      step: 5
-                      bind: "range_demo_adjust_fan"
-                      bindings: {"value": "session.fan ?? 100"}
-                      events: {"change": [{"kind": "set_state", "scope": "session", "key": "fan", "value": {"expr": "screen.range_demo_adjust_fan"}}]}
+                    - kind: "container"
+                      id: "demo_adjust_fan_row"
+                      layout: {direction: "row", align: "stretch", gap: 4, grow: 0, height: 56, shrink: 0}
+                      children:
+                        - kind: slider
+                          id: "demo_adjust_fan"
+                          label: "Fan target"
+                          unit: "%"
+                          size: "medium"
+                          variant: "tonal"
+                          min: 0
+                          max: 100
+                          step: 5
+                          bind: "range_demo_adjust_fan"
+                          bindings: {"value": "session.fan ?? 100"}
+                          events: {"change": [{"kind": "set_state", "scope": "session", "key": "fan", "value": {"expr": "screen.range_demo_adjust_fan"}}]}
+                          show_value: false
+                          layout: {"grow": 1, "basis": 0, "min_width": 0}
+                        - kind: text
+                          id: "demo_adjust_fan_reading"
+                          bindings: {"text": "unit((session.fan ?? 100),\"%\",0)"}
+                          text_align: "center"
+                          wrap: "none"
+                          max_lines: 1
+                          layout: {"width": {"percent": 23}, "min_width": 56, "max_width": 168, "shrink": 0}
+                          style: {"background": "raised", "foreground": "foreground", "text_role": "mono", "radius": 8, "border_color": "border", "border_width": 1}
                   layout: {direction: "column", gap: 11.2, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-25"
@@ -271,7 +325,7 @@ variants:
                       kind: "button"
                       style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 14.0}
                       text: "Fan off"
-                      layout: {height: 84.0, shrink: 0, basis: {percent: 48}}
+                      layout: {height: 84.0, shrink: 0, grow: 1, basis: 0}
                       events: {activate: [{kind: "set_state", scope: "session", key: "fan", value: 0}]}
                       a11y: {label: "Fan off"}
                       asset: "icons/windmill.png"
@@ -283,7 +337,7 @@ variants:
                       kind: "button"
                       style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 14.0}
                       text: "Fan full"
-                      layout: {height: 84.0, shrink: 0, basis: {percent: 48}}
+                      layout: {height: 84.0, shrink: 0, grow: 1, basis: 0}
                       events: {activate: [{kind: "set_state", scope: "session", key: "fan", value: 100}]}
                       a11y: {label: "Fan full"}
                       asset: "icons/windmill.png"
@@ -300,7 +354,13 @@ variants:
             -
               kind: "container"
               children:
-                - {kind: "text", text: "Printer controls", layout: {height: 50.4, shrink: 0, grow: 3, basis: 0.0}, style: {text_role: "medium_caption", foreground: "muted", background: "transparent"}, id: "wide-32"}
+                - kind: label
+                  id: wide-32
+                  role: caption
+                  tone: foreground
+                  layout: {height: 50.4, shrink: 0, grow: 3, basis: 0.0}
+                  bindings:
+                    text: '(session.fan ?? null) == null ? "Default target · 5% steps" : "Session target · 5% steps"'
                 -
                   kind: "button"
                   asset: "icons/arrow-left.png"
@@ -367,7 +427,7 @@ variants:
                   layout: {direction: "row", align: "center", gap: 14.4, height: 68.4, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-23"
-                - {kind: "text", text: "DEMO · No machine commands", layout: {height: 32.4, shrink: 0}, style: {text_role: "large_caption", foreground: "muted", background: "transparent"}, id: "n3"}
+                - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 32.4, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "medium"}, {kind: "text", id: "demo_notice", text: "No machine commands", style: {text_role: "large_caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
               layout: {direction: "column", gap: 5.4, shrink: 0}
               style: {background: "transparent"}
               id: "wide-22"
@@ -377,18 +437,32 @@ variants:
                 -
                   kind: "container"
                   children:
-                    - kind: "slider"
-                      id: "demo_adjust_fan"
-                      label: "Fan"
-                      unit: "%"
-                      size: "medium"
-                      variant: "tonal"
-                      min: 0
-                      max: 100
-                      step: 5
-                      bind: "range_demo_adjust_fan"
-                      bindings: {"value": "session.fan ?? 100"}
-                      events: {"change": [{"kind": "set_state", "scope": "session", "key": "fan", "value": {"expr": "screen.range_demo_adjust_fan"}}]}
+                    - kind: "container"
+                      id: "demo_adjust_fan_row"
+                      layout: {direction: "row", align: "stretch", gap: 4, grow: 0, height: 56, shrink: 0}
+                      children:
+                        - kind: slider
+                          id: "demo_adjust_fan"
+                          label: "Fan target"
+                          unit: "%"
+                          size: "medium"
+                          variant: "tonal"
+                          min: 0
+                          max: 100
+                          step: 5
+                          bind: "range_demo_adjust_fan"
+                          bindings: {"value": "session.fan ?? 100"}
+                          events: {"change": [{"kind": "set_state", "scope": "session", "key": "fan", "value": {"expr": "screen.range_demo_adjust_fan"}}]}
+                          show_value: false
+                          layout: {"grow": 1, "basis": 0, "min_width": 0}
+                        - kind: text
+                          id: "demo_adjust_fan_reading"
+                          bindings: {"text": "unit((session.fan ?? 100),\"%\",0)"}
+                          text_align: "center"
+                          wrap: "none"
+                          max_lines: 1
+                          layout: {"width": {"percent": 23}, "min_width": 56, "max_width": 168, "shrink": 0}
+                          style: {"background": "raised", "foreground": "foreground", "text_role": "mono", "radius": 8, "border_color": "border", "border_width": 1}
                   layout: {direction: "column", gap: 14.4, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-25"
@@ -399,7 +473,7 @@ variants:
                       kind: "button"
                       style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 18.0}
                       text: "Fan off"
-                      layout: {height: 108.0, shrink: 0, basis: {percent: 48}}
+                      layout: {height: 108.0, shrink: 0, grow: 1, basis: 0}
                       events: {activate: [{kind: "set_state", scope: "session", key: "fan", value: 0}]}
                       a11y: {label: "Fan off"}
                       asset: "icons/windmill.png"
@@ -411,7 +485,7 @@ variants:
                       kind: "button"
                       style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 18.0}
                       text: "Fan full"
-                      layout: {height: 108.0, shrink: 0, basis: {percent: 48}}
+                      layout: {height: 108.0, shrink: 0, grow: 1, basis: 0}
                       events: {activate: [{kind: "set_state", scope: "session", key: "fan", value: 100}]}
                       a11y: {label: "Fan full"}
                       asset: "icons/windmill.png"
@@ -428,7 +502,13 @@ variants:
             -
               kind: "container"
               children:
-                - {kind: "text", text: "Printer controls", layout: {height: 64.8, shrink: 0, grow: 3, basis: 0.0}, style: {text_role: "large_caption", foreground: "muted", background: "transparent"}, id: "wide-32"}
+                - kind: label
+                  id: wide-32
+                  role: caption
+                  tone: foreground
+                  layout: {height: 64.8, shrink: 0, grow: 3, basis: 0.0}
+                  bindings:
+                    text: '(session.fan ?? null) == null ? "Default target · 5% steps" : "Session target · 5% steps"'
                 -
                   kind: "button"
                   asset: "icons/arrow-left.png"
@@ -495,7 +575,7 @@ variants:
                   layout: {direction: "row", align: "center", gap: 20.0, height: 95.0, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-23"
-                - {kind: "text", text: "DEMO · No machine commands", layout: {height: 45.0, shrink: 0}, style: {text_role: "huge_caption", foreground: "muted", background: "transparent"}, id: "n3"}
+                - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 45.0, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "medium"}, {kind: "text", id: "demo_notice", text: "No machine commands", style: {text_role: "huge_caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
               layout: {direction: "column", gap: 7.5, shrink: 0}
               style: {background: "transparent"}
               id: "wide-22"
@@ -505,26 +585,40 @@ variants:
                 -
                   kind: "container"
                   children:
-                    - kind: "slider"
-                      id: "demo_adjust_fan"
-                      label: "Fan"
-                      unit: "%"
-                      size: "medium"
-                      variant: "tonal"
-                      min: 0
-                      max: 100
-                      step: 5
-                      bind: "range_demo_adjust_fan"
-                      bindings: {"value": "session.fan ?? 100"}
-                      events: {"change": [{"kind": "set_state", "scope": "session", "key": "fan", "value": {"expr": "screen.range_demo_adjust_fan"}}]}
+                    - kind: "container"
+                      id: "demo_adjust_fan_row"
+                      layout: {direction: "row", align: "stretch", gap: 4, grow: 0, height: 56, shrink: 0}
+                      children:
+                        - kind: slider
+                          id: "demo_adjust_fan"
+                          label: "Fan target"
+                          unit: "%"
+                          size: "medium"
+                          variant: "tonal"
+                          min: 0
+                          max: 100
+                          step: 5
+                          bind: "range_demo_adjust_fan"
+                          bindings: {"value": "session.fan ?? 100"}
+                          events: {"change": [{"kind": "set_state", "scope": "session", "key": "fan", "value": {"expr": "screen.range_demo_adjust_fan"}}]}
+                          show_value: false
+                          layout: {"grow": 1, "basis": 0, "min_width": 0}
+                        - kind: text
+                          id: "demo_adjust_fan_reading"
+                          bindings: {"text": "unit((session.fan ?? 100),\"%\",0)"}
+                          text_align: "center"
+                          wrap: "none"
+                          max_lines: 1
+                          layout: {"width": {"percent": 23}, "min_width": 56, "max_width": 168, "shrink": 0}
+                          style: {"background": "raised", "foreground": "foreground", "text_role": "mono", "radius": 8, "border_color": "border", "border_width": 1}
                   layout: {direction: "column", gap: 20.0, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-25"
                 -
                   kind: "container"
                   children:
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "huge_button", radius: 25.0}, text: "Fan off", layout: {height: 150.0, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "set_state", scope: "session", key: "fan", value: 0}]}, a11y: {label: "Fan off"}, asset: "icons/windmill.png", id: "wide-29"}
-                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "huge_button", radius: 25.0}, text: "Fan full", layout: {height: 150.0, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "set_state", scope: "session", key: "fan", value: 100}]}, a11y: {label: "Fan full"}, asset: "icons/windmill.png", id: "wide-30"}
+                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "huge_button", radius: 25.0}, text: "Fan off", layout: {height: 150.0, shrink: 0, grow: 1, basis: 0}, events: {activate: [{kind: "set_state", scope: "session", key: "fan", value: 0}]}, a11y: {label: "Fan off"}, asset: "icons/windmill.png", id: "wide-29"}
+                    - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "huge_button", radius: 25.0}, text: "Fan full", layout: {height: 150.0, shrink: 0, grow: 1, basis: 0}, events: {activate: [{kind: "set_state", scope: "session", key: "fan", value: 100}]}, a11y: {label: "Fan full"}, asset: "icons/windmill.png", id: "wide-30"}
                   layout: {direction: "row", wrap: true, gap: 30.0, height: 150.0, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-28"
@@ -534,7 +628,13 @@ variants:
             -
               kind: "container"
               children:
-                - {kind: "text", text: "Printer controls", layout: {height: 90.0, shrink: 0, grow: 3, basis: 0.0}, style: {text_role: "huge_caption", foreground: "muted", background: "transparent"}, id: "wide-32"}
+                - kind: label
+                  id: wide-32
+                  role: caption
+                  tone: foreground
+                  layout: {height: 90.0, shrink: 0, grow: 3, basis: 0.0}
+                  bindings:
+                    text: '(session.fan ?? null) == null ? "Default target · 5% steps" : "Session target · 5% steps"'
                 -
                   kind: "button"
                   asset: "icons/arrow-left.png"
@@ -580,27 +680,45 @@ variants:
               layout: {direction: "row", align: "center", gap: 8, height: 26, shrink: 0}
               style: {background: "transparent"}
               id: "compact-12"
-            - {kind: "text", text: "Demo: no commands", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+            - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 16, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "small"}, {kind: "text", id: "demo_notice", text: "No commands", style: {text_role: "caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
           id: "compact-11"
         -
           kind: "container"
           children:
-            - kind: "slider"
-              id: "demo_adjust_fan"
-              label: "Fan"
-              unit: "%"
-              size: "small"
-              variant: "tonal"
-              min: 0
-              max: 100
-              step: 5
-              bind: "range_demo_adjust_fan"
-              bindings: {"value": "session.fan ?? 100"}
-              events: {"change": [{"kind": "set_state", "scope": "session", "key": "fan", "value": {"expr": "screen.range_demo_adjust_fan"}}]}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "compact_title", radius: 6}, text: "Fan off", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "set_state", scope: "session", key: "fan", value: 0}]}, a11y: {label: "Fan off"}, asset: "icons/windmill.png", id: "compact-15"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "compact_title", radius: 6}, text: "Fan full", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "set_state", scope: "session", key: "fan", value: 100}]}, a11y: {label: "Fan full"}, asset: "icons/windmill.png", id: "compact-16"}
+            - kind: "container"
+              id: "demo_adjust_fan_row"
+              layout: {direction: "row", align: "stretch", gap: 4, grow: 0, height: 40, shrink: 0}
+              children:
+                - kind: slider
+                  id: "demo_adjust_fan"
+                  label: "Target"
+                  unit: "%"
+                  size: "small"
+                  variant: "tonal"
+                  min: 0
+                  max: 100
+                  step: 5
+                  bind: "range_demo_adjust_fan"
+                  bindings: {"value": "session.fan ?? 100"}
+                  events: {"change": [{"kind": "set_state", "scope": "session", "key": "fan", "value": {"expr": "screen.range_demo_adjust_fan"}}]}
+                  show_value: false
+                  layout: {"grow": 1, "basis": 0, "min_width": 0}
+                - kind: text
+                  id: "demo_adjust_fan_reading"
+                  bindings: {"text": "unit((session.fan ?? 100),\"%\",0)"}
+                  text_align: "center"
+                  wrap: "none"
+                  max_lines: 1
+                  layout: {"width": {"percent": 23}, "min_width": 56, "max_width": 168, "shrink": 0}
+                  style: {"background": "raised", "foreground": "foreground", "text_role": "mono", "radius": 8, "border_color": "border", "border_width": 1}
+            - kind: "container"
+              id: "demo_fan_shortcuts"
+              layout: {direction: "row", wrap: true, gap: 6, shrink: 0}
+              children:
+                - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "compact_title", radius: 6}, text: "Fan off", layout: {height: 44, shrink: 1, grow: 1, basis: 116}, events: {activate: [{kind: "set_state", scope: "session", key: "fan", value: 0}]}, a11y: {label: "Fan off"}, asset: "icons/windmill.png", id: "compact-15"}
+                - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "compact_title", radius: 6}, text: "Fan full", layout: {height: 44, shrink: 1, grow: 1, basis: 116}, events: {activate: [{kind: "set_state", scope: "session", key: "fan", value: 100}]}, a11y: {label: "Fan full"}, asset: "icons/windmill.png", id: "compact-16"}
           layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll"}
           style: {background: "transparent"}
           id: "n4"
@@ -638,27 +756,45 @@ variants:
               layout: {direction: "row", align: "center", gap: 8, height: 26, shrink: 0}
               style: {background: "transparent"}
               id: "compact-12"
-            - {kind: "text", text: "Demo: no commands", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+            - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 16, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "small"}, {kind: "text", id: "demo_notice", text: "No commands", style: {text_role: "caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
           id: "compact-11"
         -
           kind: "container"
           children:
-            - kind: "slider"
-              id: "demo_adjust_fan"
-              label: "Fan"
-              unit: "%"
-              size: "small"
-              variant: "tonal"
-              min: 0
-              max: 100
-              step: 5
-              bind: "range_demo_adjust_fan"
-              bindings: {"value": "session.fan ?? 100"}
-              events: {"change": [{"kind": "set_state", "scope": "session", "key": "fan", "value": {"expr": "screen.range_demo_adjust_fan"}}]}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Fan off", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "set_state", scope: "session", key: "fan", value: 0}]}, a11y: {label: "Fan off"}, asset: "icons/windmill.png", id: "compact-15", wrap: "word", max_lines: 2, overflow: "ellipsis"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Fan full", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "set_state", scope: "session", key: "fan", value: 100}]}, a11y: {label: "Fan full"}, asset: "icons/windmill.png", id: "compact-16", wrap: "word", max_lines: 2, overflow: "ellipsis"}
+            - kind: "container"
+              id: "demo_adjust_fan_row"
+              layout: {direction: "row", align: "stretch", gap: 4, grow: 0, height: 40, shrink: 0}
+              children:
+                - kind: slider
+                  id: "demo_adjust_fan"
+                  label: "Target"
+                  unit: "%"
+                  size: "small"
+                  variant: "tonal"
+                  min: 0
+                  max: 100
+                  step: 5
+                  bind: "range_demo_adjust_fan"
+                  bindings: {"value": "session.fan ?? 100"}
+                  events: {"change": [{"kind": "set_state", "scope": "session", "key": "fan", "value": {"expr": "screen.range_demo_adjust_fan"}}]}
+                  show_value: false
+                  layout: {"grow": 1, "basis": 0, "min_width": 0}
+                - kind: text
+                  id: "demo_adjust_fan_reading"
+                  bindings: {"text": "unit((session.fan ?? 100),\"%\",0)"}
+                  text_align: "center"
+                  wrap: "none"
+                  max_lines: 1
+                  layout: {"width": {"percent": 23}, "min_width": 56, "max_width": 168, "shrink": 0}
+                  style: {"background": "raised", "foreground": "foreground", "text_role": "mono", "radius": 8, "border_color": "border", "border_width": 1}
+            - kind: "container"
+              id: "demo_fan_shortcuts"
+              layout: {direction: "row", wrap: true, gap: 6, shrink: 0}
+              children:
+                - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Fan off", layout: {height: 44, shrink: 1, grow: 1, basis: 116}, events: {activate: [{kind: "set_state", scope: "session", key: "fan", value: 0}]}, a11y: {label: "Fan off"}, asset: "icons/windmill.png", id: "compact-15", wrap: "word", max_lines: 2, overflow: "ellipsis"}
+                - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Fan full", layout: {height: 44, shrink: 1, grow: 1, basis: 116}, events: {activate: [{kind: "set_state", scope: "session", key: "fan", value: 100}]}, a11y: {label: "Fan full"}, asset: "icons/windmill.png", id: "compact-16", wrap: "word", max_lines: 2, overflow: "ellipsis"}
           layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll"}
           style: {background: "transparent"}
           id: "n4"
@@ -695,31 +831,49 @@ variants:
           children:
             -
               kind: "container"
-              children: [{kind: "icon", asset: "icons/windmill.png", layout: {width: 18, height: 18, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "windmill"}, id: "compact-13"}, {kind: "text", text: "Part cooling fan", layout: {height: 26, shrink: 0, grow: 1, basis: 0}, style: {text_role: "compact_title", foreground: "foreground", background: "transparent"}, id: "n2"}]
+              children: [{kind: "icon", asset: "icons/windmill.png", layout: {width: 18, height: 18, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "windmill"}, id: "compact-13"}, {kind: "text", text: "Part fan", a11y: {label: "Part cooling fan"}, wrap: "none", max_lines: 1, layout: {height: 26, shrink: 0, grow: 1, basis: 0}, style: {text_role: "compact_title", foreground: "foreground", background: "transparent"}, id: "n2"}]
               layout: {direction: "row", align: "center", gap: 8, height: 26, shrink: 0}
               style: {background: "transparent"}
               id: "compact-12"
-            - {kind: "text", text: "Demo: no commands", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+            - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 16, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "small"}, {kind: "text", id: "demo_notice", text: "No commands", style: {text_role: "caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
           id: "compact-11"
         -
           kind: "container"
           children:
-            - kind: "slider"
-              id: "demo_adjust_fan"
-              label: "Fan"
-              unit: "%"
-              size: "small"
-              variant: "tonal"
-              min: 0
-              max: 100
-              step: 5
-              bind: "range_demo_adjust_fan"
-              bindings: {"value": "session.fan ?? 100"}
-              events: {"change": [{"kind": "set_state", "scope": "session", "key": "fan", "value": {"expr": "screen.range_demo_adjust_fan"}}]}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Fan off", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "set_state", scope: "session", key: "fan", value: 0}]}, a11y: {label: "Fan off"}, asset: "icons/windmill.png", id: "compact-15"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Fan full", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "set_state", scope: "session", key: "fan", value: 100}]}, a11y: {label: "Fan full"}, asset: "icons/windmill.png", id: "compact-16"}
+            - kind: "container"
+              id: "demo_adjust_fan_row"
+              layout: {direction: "row", align: "stretch", gap: 4, grow: 0, height: 40, shrink: 0}
+              children:
+                - kind: slider
+                  id: "demo_adjust_fan"
+                  label: "Target"
+                  unit: "%"
+                  size: "small"
+                  variant: "tonal"
+                  min: 0
+                  max: 100
+                  step: 5
+                  bind: "range_demo_adjust_fan"
+                  bindings: {"value": "session.fan ?? 100"}
+                  events: {"change": [{"kind": "set_state", "scope": "session", "key": "fan", "value": {"expr": "screen.range_demo_adjust_fan"}}]}
+                  show_value: false
+                  layout: {"grow": 1, "basis": 0, "min_width": 0}
+                - kind: text
+                  id: "demo_adjust_fan_reading"
+                  bindings: {"text": "unit((session.fan ?? 100),\"%\",0)"}
+                  text_align: "center"
+                  wrap: "none"
+                  max_lines: 1
+                  layout: {"width": {"percent": 23}, "min_width": 56, "max_width": 168, "shrink": 0}
+                  style: {"background": "raised", "foreground": "foreground", "text_role": "mono", "radius": 8, "border_color": "border", "border_width": 1}
+            - kind: "container"
+              id: "demo_fan_shortcuts"
+              layout: {direction: "row", wrap: true, gap: 6, shrink: 0}
+              children:
+                - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Fan off", layout: {height: 44, shrink: 1, grow: 1, basis: 116}, events: {activate: [{kind: "set_state", scope: "session", key: "fan", value: 0}]}, a11y: {label: "Fan off"}, asset: "icons/windmill.png", id: "compact-15"}
+                - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Fan full", layout: {height: 44, shrink: 1, grow: 1, basis: 116}, events: {activate: [{kind: "set_state", scope: "session", key: "fan", value: 100}]}, a11y: {label: "Fan full"}, asset: "icons/windmill.png", id: "compact-16"}
           layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll"}
           style: {background: "transparent"}
           id: "n4"
@@ -754,52 +908,57 @@ variants:
             -
               kind: "container"
               children: [{kind: "icon", asset: "icons/windmill.png", layout: {width: 12, height: 12, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "windmill"}, id: "compact-13"}, {kind: "text", text: "Part cooling fan", layout: {height: 20, shrink: 0, grow: 1, basis: 0}, style: {text_role: "tiny_title", foreground: "foreground", background: "transparent"}, id: "n2"}]
-              layout: {direction: "row", align: "center", gap: 4, height: 20, shrink: 0}
+              layout: {direction: "row", align: "center", gap: 4, height: 20, grow: 1, basis: 0, min_width: 0}
               style: {background: "transparent"}
               id: "compact-12"
-            - {kind: "text", text: "DEMO · No machine commands", layout: {height: 14, shrink: 0}, style: {text_role: "micro", foreground: "muted", background: "transparent"}, id: "n3"}
-          layout: {direction: "column", gap: 0, shrink: 0}
+            - {kind: "text", text: "DEMO · No commands", layout: {height: 16, width: 106, shrink: 0}, style: {text_role: "micro", foreground: "muted", background: "transparent"}, id: "n3"}
+          layout: {direction: "row", align: "center", gap: 2, shrink: 0}
           style: {background: "transparent"}
           id: "compact-11"
         -
           kind: "container"
           children:
-            - kind: "slider"
-              id: "demo_adjust_fan"
-              label: "Fan"
-              unit: "%"
-              size: "small"
-              variant: "tonal"
-              min: 0
-              max: 100
-              step: 5
-              bind: "range_demo_adjust_fan"
-              bindings: {"value": "session.fan ?? 100"}
-              events: {"change": [{"kind": "set_state", "scope": "session", "key": "fan", "value": {"expr": "screen.range_demo_adjust_fan"}}]}
-            -
-              kind: "button"
-              style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}
-              text: "Fan off"
-              layout: {height: 32, shrink: 0}
-              events: {activate: [{kind: "set_state", scope: "session", key: "fan", value: 0}]}
-              a11y: {label: "Fan off"}
-              asset: "icons/windmill.png"
-              id: "compact-15"
-              extensions:
-                smoothie:font-size: 11
-                smoothie:icon-size: 14
-            -
-              kind: "button"
-              style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}
-              text: "Fan full"
-              layout: {height: 32, shrink: 0}
-              events: {activate: [{kind: "set_state", scope: "session", key: "fan", value: 100}]}
-              a11y: {label: "Fan full"}
-              asset: "icons/windmill.png"
-              id: "compact-16"
-              extensions:
-                smoothie:font-size: 11
-                smoothie:icon-size: 14
+            - kind: "container"
+              id: "demo_adjust_fan_row"
+              layout: {direction: "row", align: "stretch", gap: 4, grow: 0, height: 40, shrink: 0}
+              children:
+                - kind: slider
+                  id: "demo_adjust_fan"
+                  label: "Target"
+                  unit: "%"
+                  size: "small"
+                  variant: "tonal"
+                  min: 0
+                  max: 100
+                  step: 5
+                  bind: "range_demo_adjust_fan"
+                  bindings: {"value": "session.fan ?? 100"}
+                  events: {"change": [{"kind": "set_state", "scope": "session", "key": "fan", "value": {"expr": "screen.range_demo_adjust_fan"}}]}
+                  show_value: false
+                  layout: {"grow": 1, "basis": 0, "min_width": 0}
+                - kind: text
+                  id: "demo_adjust_fan_reading"
+                  bindings: {"text": "unit((session.fan ?? 100),\"%\",0)"}
+                  text_align: "center"
+                  wrap: "none"
+                  max_lines: 1
+                  layout: {"width": {"percent": 23}, "min_width": 56, "max_width": 168, "shrink": 0}
+                  style: {"background": "raised", "foreground": "foreground", "text_role": "mono", "radius": 8, "border_color": "border", "border_width": 1}
+            - kind: button_group
+              id: fan_presets
+              label: Fan presets
+              bind: fan_choice
+              selectable: false
+              size: small
+              variant: outlined
+              items: [{key: "off", text: "Off 0%"}, {key: "full", text: "Full 100%"}]
+              layout: {height: 34, shrink: 0}
+              events:
+                select:
+                  - kind: set_state
+                    scope: session
+                    key: fan
+                    value: {expr: 'screen.fan_choice == "off" ? 0 : (screen.fan_choice == "full" ? 100 : session.fan)'}
           layout: {direction: "column", grow: 1, gap: 4, overflow: "scroll"}
           style: {background: "transparent"}
           id: "n4"
@@ -849,7 +1008,7 @@ variants:
               layout: {direction: "row", align: "center", gap: 4, height: 16, shrink: 0, justify: "center"}
               style: {background: "transparent"}
               id: "compact-12"
-            - {kind: "text", text: "Demo target · %", layout: {height: 14, shrink: 0}, style: {text_role: "micro", foreground: "muted", background: "transparent"}, id: "n3"}
+            - {kind: "text", text: "Target · 5% steps", layout: {height: 14, shrink: 0}, style: {text_role: "micro", foreground: "muted", background: "transparent"}, id: "n3"}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
           id: "compact-11"
@@ -859,17 +1018,20 @@ variants:
             -
               kind: "number_input"
               style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}
-              value: 100
               min: 0
               max: 100
               step: 5
               layout: {height: 28, shrink: 0}
-              a11y: {label: "Fan percent"}
+              a11y: {label: "Fan target percent"}
               id: "demo_adjust_fan"
               bindings: {value: "session.fan ?? 100"}
               events: {change: [{kind: "set_state", scope: "session", key: "fan", value: {expr: "screen.draft_demo_adjust_fan"}}]}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}, text: "Fan off", layout: {height: 32, shrink: 0}, events: {activate: [{kind: "set_state", scope: "session", key: "fan", value: 0}]}, a11y: {label: "Fan off"}, id: "compact-15"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}, text: "Fan full", layout: {height: 32, shrink: 0}, events: {activate: [{kind: "set_state", scope: "session", key: "fan", value: 100}]}, a11y: {label: "Fan full"}, id: "compact-16"}
+            - kind: "container"
+              id: "demo_fan_shortcuts"
+              layout: {direction: "row", wrap: true, gap: 4, shrink: 0}
+              children:
+                - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}, text: "Fan off", layout: {height: 32, shrink: 1, grow: 1, basis: 65}, events: {activate: [{kind: "set_state", scope: "session", key: "fan", value: 0}]}, a11y: {label: "Fan off"}, id: "compact-15"}
+                - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}, text: "Fan full", layout: {height: 32, shrink: 1, grow: 1, basis: 65}, events: {activate: [{kind: "set_state", scope: "session", key: "fan", value: 100}]}, a11y: {label: "Fan full"}, id: "compact-16"}
           layout: {direction: "column", grow: 1, gap: 4, overflow: "scroll"}
           style: {background: "transparent"}
           id: "n4"

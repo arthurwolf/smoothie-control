@@ -1,0 +1,182 @@
+--- a/examples/interface-sets/universal-small/connection.yaml
++++ b/examples/interface-sets/universal-small/connection.yaml
+@@ -68,7 +68,7 @@
+         -
+           kind: network_status
+           id: "n6"
+-          label: Controller link
++          label: Controller
+           size: small
+           bindings:
+             link: 'machine.connection_state ?? "unknown"'
+@@ -92,9 +92,7 @@
+             foreground: muted
+             background: transparent
+           bindings:
+-            text: >-
+-              ((machine.machine_state ?? "") == "" || machine.machine_state == "unknown" || machine.machine_state == "Unknown")
+-                ? "Machine status not reported" : concat("Machine · ", text(machine.machine_state))
++            text: "(machine.status_observed_at ?? 0) <= 0 || (machine.timestamp ?? 0) < (machine.status_observed_at ?? 0) || (machine.machine_state ?? \"\") == \"\" || machine.machine_state == \"unknown\" || machine.machine_state == \"Unknown\" ? \"Machine status not reported\" : concat(\"Last reported · \", text(machine.machine_state))"
+           visible_when: '(machine.connection_state ?? "unknown") == "connected"'
+         -
+           kind: "text"
+@@ -429,7 +427,7 @@
+             -
+               kind: network_status
+               id: "n6"
+-              label: Controller link
++              label: Controller
+               size: small
+               bindings:
+                 link: 'machine.connection_state ?? "unknown"'
+@@ -453,9 +451,7 @@
+                 foreground: muted
+                 background: transparent
+               bindings:
+-                text: >-
+-                  ((machine.machine_state ?? "") == "" || machine.machine_state == "unknown" || machine.machine_state == "Unknown")
+-                    ? "Machine status not reported" : concat("Machine · ", text(machine.machine_state))
++                text: "(machine.status_observed_at ?? 0) <= 0 || (machine.timestamp ?? 0) < (machine.status_observed_at ?? 0) || (machine.machine_state ?? \"\") == \"\" || machine.machine_state == \"unknown\" || machine.machine_state == \"Unknown\" ? \"Machine status not reported\" : concat(\"Last reported · \", text(machine.machine_state))"
+               visible_when: '(machine.connection_state ?? "unknown") == "connected"'
+             -
+               kind: "text"
+@@ -823,7 +819,7 @@
+             -
+               kind: network_status
+               id: "n5"
+-              label: Controller link
++              label: Controller
+               size: small
+               bindings:
+                 link: 'machine.connection_state ?? "unknown"'
+@@ -847,9 +843,7 @@
+                 foreground: muted
+                 background: transparent
+               bindings:
+-                text: >-
+-                  ((machine.machine_state ?? "") == "" || machine.machine_state == "unknown" || machine.machine_state == "Unknown")
+-                    ? "Machine status not reported" : concat("Machine · ", text(machine.machine_state))
++                text: "(machine.status_observed_at ?? 0) <= 0 || (machine.timestamp ?? 0) < (machine.status_observed_at ?? 0) || (machine.machine_state ?? \"\") == \"\" || machine.machine_state == \"unknown\" || machine.machine_state == \"Unknown\" ? \"Machine status not reported\" : concat(\"Last reported · \", text(machine.machine_state))"
+               visible_when: '(machine.connection_state ?? "unknown") == "connected"'
+             -
+               kind: "text"
+@@ -1216,7 +1210,7 @@
+             -
+               kind: network_status
+               id: "n6"
+-              label: Controller link
++              label: Controller
+               size: small
+               bindings:
+                 link: 'machine.connection_state ?? "unknown"'
+@@ -1240,9 +1234,7 @@
+                 foreground: muted
+                 background: transparent
+               bindings:
+-                text: >-
+-                  ((machine.machine_state ?? "") == "" || machine.machine_state == "unknown" || machine.machine_state == "Unknown")
+-                    ? "Machine status not reported" : concat("Machine · ", text(machine.machine_state))
++                text: "(machine.status_observed_at ?? 0) <= 0 || (machine.timestamp ?? 0) < (machine.status_observed_at ?? 0) || (machine.machine_state ?? \"\") == \"\" || machine.machine_state == \"unknown\" || machine.machine_state == \"Unknown\" ? \"Machine status not reported\" : concat(\"Last reported · \", text(machine.machine_state))"
+               visible_when: '(machine.connection_state ?? "unknown") == "connected"'
+             -
+               kind: "text"
+@@ -1596,7 +1588,7 @@
+             -
+               kind: network_status
+               id: "n6"
+-              label: Controller link
++              label: Controller
+               size: small
+               bindings:
+                 link: 'machine.connection_state ?? "unknown"'
+@@ -1620,9 +1612,7 @@
+                 foreground: muted
+                 background: transparent
+               bindings:
+-                text: >-
+-                  ((machine.machine_state ?? "") == "" || machine.machine_state == "unknown" || machine.machine_state == "Unknown")
+-                    ? "Machine status not reported" : concat("Machine · ", text(machine.machine_state))
++                text: "(machine.status_observed_at ?? 0) <= 0 || (machine.timestamp ?? 0) < (machine.status_observed_at ?? 0) || (machine.machine_state ?? \"\") == \"\" || machine.machine_state == \"unknown\" || machine.machine_state == \"Unknown\" ? \"Machine status not reported\" : concat(\"Last reported · \", text(machine.machine_state))"
+               visible_when: '(machine.connection_state ?? "unknown") == "connected"'
+             -
+               kind: "text"
+@@ -1971,7 +1961,7 @@
+             -
+               kind: network_status
+               id: "n6"
+-              label: Controller link
++              label: Controller
+               size: small
+               bindings:
+                 link: 'machine.connection_state ?? "unknown"'
+@@ -1995,9 +1985,7 @@
+                 foreground: muted
+                 background: transparent
+               bindings:
+-                text: >-
+-                  ((machine.machine_state ?? "") == "" || machine.machine_state == "unknown" || machine.machine_state == "Unknown")
+-                    ? "Machine status not reported" : concat("Machine · ", text(machine.machine_state))
++                text: "(machine.status_observed_at ?? 0) <= 0 || (machine.timestamp ?? 0) < (machine.status_observed_at ?? 0) || (machine.machine_state ?? \"\") == \"\" || machine.machine_state == \"unknown\" || machine.machine_state == \"Unknown\" ? \"Machine status not reported\" : concat(\"Last reported · \", text(machine.machine_state))"
+               visible_when: '(machine.connection_state ?? "unknown") == "connected"'
+             -
+               kind: "container"
+@@ -2347,7 +2335,7 @@
+             -
+               kind: network_status
+               id: "n6"
+-              label: Controller link
++              label: Controller
+               size: small
+               bindings:
+                 link: 'machine.connection_state ?? "unknown"'
+@@ -2371,9 +2359,7 @@
+                 foreground: muted
+                 background: transparent
+               bindings:
+-                text: >-
+-                  ((machine.machine_state ?? "") == "" || machine.machine_state == "unknown" || machine.machine_state == "Unknown")
+-                    ? "Machine status not reported" : concat("Machine · ", text(machine.machine_state))
++                text: "(machine.status_observed_at ?? 0) <= 0 || (machine.timestamp ?? 0) < (machine.status_observed_at ?? 0) || (machine.machine_state ?? \"\") == \"\" || machine.machine_state == \"unknown\" || machine.machine_state == \"Unknown\" ? \"Machine status not reported\" : concat(\"Last reported · \", text(machine.machine_state))"
+               visible_when: '(machine.connection_state ?? "unknown") == "connected"'
+             -
+               kind: "container"
+@@ -2721,7 +2707,7 @@
+             -
+               kind: network_status
+               id: "n6"
+-              label: Controller link
++              label: Controller
+               size: small
+               bindings:
+                 link: 'machine.connection_state ?? "unknown"'
+@@ -2745,9 +2731,7 @@
+                 foreground: muted
+                 background: transparent
+               bindings:
+-                text: >-
+-                  ((machine.machine_state ?? "") == "" || machine.machine_state == "unknown" || machine.machine_state == "Unknown")
+-                    ? "Machine status not reported" : concat("Machine · ", text(machine.machine_state))
++                text: "(machine.status_observed_at ?? 0) <= 0 || (machine.timestamp ?? 0) < (machine.status_observed_at ?? 0) || (machine.machine_state ?? \"\") == \"\" || machine.machine_state == \"unknown\" || machine.machine_state == \"Unknown\" ? \"Machine status not reported\" : concat(\"Last reported · \", text(machine.machine_state))"
+               visible_when: '(machine.connection_state ?? "unknown") == "connected"'
+             -
+               kind: "text"
+@@ -3108,7 +3092,7 @@
+             -
+               kind: network_status
+               id: "n6"
+-              label: Controller link
++              label: Controller
+               size: small
+               bindings:
+                 link: 'machine.connection_state ?? "unknown"'
+@@ -3132,9 +3116,7 @@
+                 foreground: muted
+                 background: transparent
+               bindings:
+-                text: >-
+-                  ((machine.machine_state ?? "") == "" || machine.machine_state == "unknown" || machine.machine_state == "Unknown")
+-                    ? "Machine status not reported" : concat("Machine · ", text(machine.machine_state))
++                text: "(machine.status_observed_at ?? 0) <= 0 || (machine.timestamp ?? 0) < (machine.status_observed_at ?? 0) || (machine.machine_state ?? \"\") == \"\" || machine.machine_state == \"unknown\" || machine.machine_state == \"Unknown\" ? \"Machine status not reported\" : concat(\"Last reported · \", text(machine.machine_state))"
+               visible_when: '(machine.connection_state ?? "unknown") == "connected"'
+             -
+               kind: "text"

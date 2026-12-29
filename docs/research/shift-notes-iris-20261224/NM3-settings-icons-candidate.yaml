@@ -1,0 +1,2195 @@
+# --- screen notes ---
+# description: "Settings and information hub (machine health, connection, interface, network, display, input)."
+# paths:
+#   - "Universal workspace > [Settings] Settings and information"
+#   - "Universal workspace > [Job] Job > [Settings] Settings and information"
+#   - "Universal workspace > [Coordinates] Axis positions > [Settings] Settings and information"
+# --- end screen notes ---
+# Edit this YAML directly, including individual size variants.
+schema_version: "0.1"
+id: "universal-large-settings"
+title: "Settings and information"
+session_defaults:
+  jog_step: 0.1
+  job_path: ""
+root:
+  kind: "container"
+  children:
+    -
+      kind: "container"
+      children:
+        -
+          kind: "icon"
+          asset: "shared/icons/settings.png"
+          layout:
+            width: 24
+            height: 24
+            shrink: 0
+          style:
+            foreground: "accent"
+            background: "transparent"
+          a11y:
+            label: "Settings and information"
+          id: "n3"
+        -
+          kind: "text"
+          text: "Settings and information"
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 1
+            min_width: 116
+          style:
+            text_role: "compact_title"
+            foreground: "foreground"
+            background: "transparent"
+          max_lines: 3
+          overflow: "ellipsis"
+          id: "n4"
+          short_text: "Settings"
+      layout:
+        direction: "row"
+        align: "center"
+        justify: "center"
+        gap: 6
+        height: "auto"
+        shrink: 0
+        min_height: 34
+        padding:
+          top: 0
+          right: 8
+          bottom: 0
+          left: 8
+      style:
+        background: "transparent"
+      id: "n2"
+    -
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  text: "State"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                    grow: 0
+                    basis: 40
+                  style:
+                    text_role: "caption"
+                    foreground: "muted"
+                    background: "transparent"
+                  id: "n8"
+                  text_align: "start"
+                -
+                  kind: "text"
+                  text: "—"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "body"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: >-
+                      (((machine.machine_state ?? "") == "" ||
+                      machine.machine_state == "unknown" ||
+                      machine.machine_state == "Unknown") ? "Waiting for status"
+                      : text(machine.machine_state))
+                  id: "n9"
+                  text_align: "start"
+              layout:
+                gap: 6
+                padding:
+                  left: 6
+                  right: 6
+                  top: 0
+                  bottom: 0
+                shrink: 0
+                direction: "row"
+                align: "center"
+              style:
+                background: "surface"
+                radius: 10
+              id: "n7"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  text: "File"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                    grow: 0
+                    basis: 40
+                  style:
+                    text_role: "caption"
+                    foreground: "muted"
+                    background: "transparent"
+                  id: "n11"
+                  text_align: "start"
+                -
+                  kind: "text"
+                  text: "—"
+                  wrap: "char"
+                  layout:
+                    shrink: 0
+                    width: 202
+                    height: "auto"
+                  style:
+                    {"text_role":"file_name","foreground":"foreground","background":"transparent"}
+                  bindings:
+                    text: >-
+                      (machine.job.path ?? "") != "" ? text(machine.job.path) :
+                      (machine.job.reported_name ?? "") != "" ?
+                      concat((machine.job.elapsed_s.validity ?? "") == "known" ?
+                      "Reported · " : "Last report · ",
+                      machine.job.reported_name) : machine.job.state == "idle" ?
+                      "None selected" : "Not reported"
+                  id: "n12"
+                  text_align: "start"
+              layout:
+                gap: 6
+                padding:
+                  left: 6
+                  right: 6
+                  top: 0
+                  bottom: 0
+                shrink: 0
+                direction: "row"
+                align: "center"
+              style:
+                background: "surface"
+                radius: 10
+              id: "n10"
+            -
+              kind: "container"
+              id: "rail_times"
+              children:
+                -
+                  kind: "container"
+                  children:
+                    - kind: container
+                      id: rail_progress_readout
+                      layout: {direction: row, wrap: true, gap: 2, align: center, shrink: 0}
+                      children:
+                        - kind: text
+                          id: "n14"
+                          text: "Progress"
+                          text_align: start
+                          wrap: word
+                          layout: {height: auto, basis: 88, grow: 1}
+                          style: {text_role: caption, foreground: muted, background: transparent}
+                        - kind: text
+                          id: "n15"
+                          text: "—"
+                          text_align: end
+                          wrap: word
+                          layout: {height: auto, basis: 96, grow: 1}
+                          style: {text_role: body, foreground: foreground, background: transparent}
+                          bindings:
+                            text: '(machine.job.percent.validity ?? "") == "known" && (machine.job.percent.unit ?? "") == "percent" && (machine.job.percent.value ?? null) != null && machine.job.percent.value >= 0 && machine.job.percent.value <= 100 ? concat(text(machine.job.percent.value), "%") : (machine.job.percent.validity ?? "") == "stale" ? "Stale" : "No reading"'
+                    -
+                      id: "n15-progress"
+                      kind: "progress"
+                      min: 0
+                      max: 100
+                      value: 0
+                      bindings:
+                        value: "machine.job.percent.value ?? 0"
+                      visible_when: >-
+                        (machine.job.percent.validity ?? "") == "known" &&
+                        (machine.job.percent.unit ?? "") == "percent" &&
+                        (machine.job.percent.value ?? null) != null && machine.job.percent.value
+                        >= 0 && machine.job.percent.value <= 100
+                      layout:
+                        height: 6
+                        shrink: 0
+                        width: {"percent": 100}
+                      style:
+                        background: "raised"
+                        foreground: "accent"
+                        radius: 3
+                      a11y:
+                        label: "Job progress"
+                  layout:
+                    gap: 2
+                    padding: 2
+                    shrink: 0
+                    direction: "column"
+                    align: "stretch"
+                    grow: 1
+                    basis: 0
+                    justify: "center"
+                  style:
+                    background: "surface"
+                    radius: 10
+                  id: "n13"
+                -
+                  kind: "time_remaining"
+                  id: "rail_countdown"
+                  label: "Time left"
+                  size: "small"
+                  visible_when: >-
+                    (machine.job.state ?? "") == "running" &&
+                    (machine.job.remaining_s.validity ?? "") == "known" &&
+                    (machine.job.remaining_s.unit ?? "") == "second" &&
+                    (machine.job.remaining_s.value ?? -1) >= 0 &&
+                    (machine.job.elapsed_s.validity ?? "") == "known" &&
+                    (machine.job.elapsed_s.unit ?? "") == "second" &&
+                    (machine.job.elapsed_s.value ?? -1) >= 0
+                  layout:
+                    width: 148
+                    shrink: 0
+                    padding: 2
+              layout:
+                direction: "row"
+                height: 68
+                gap: 6
+                align: "stretch"
+                shrink: 0
+                padding:
+                  top: 0
+                  bottom: 0
+                  left: 2
+                  right: 4
+            -
+              id: "workspace_divider"
+              kind: "divider"
+              size: "small"
+              layout:
+                height: 1
+                shrink: 0
+            -
+              kind: "menu_link"
+              text: "Job"
+              icon: "shared/icons/list-details.png"
+              variant: "normal"
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "job.yaml"
+                    mode: "push"
+              id: "n16"
+              layout: {}
+            -
+              kind: "menu_link"
+              text: "Coordinates"
+              icon: "shared/icons/focus-2.png"
+              variant: "normal"
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "axis-info.yaml"
+                    mode: "push"
+              id: "n17"
+              layout: {}
+            -
+              kind: "menu_link"
+              text: "Motion"
+              icon: "shared/icons/arrows-move.png"
+              variant: "normal"
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "motion.yaml"
+                    mode: "push"
+              id: "n18"
+              layout: {}
+            -
+              kind: "menu_link"
+              text: "Settings"
+              icon: "shared/icons/settings.png"
+              variant: "current"
+              events:
+                activate: []
+              id: "n19"
+              layout: {}
+          layout:
+            width: 260
+            shrink: 0
+            gap: 1
+            overflow: "scroll"
+          style:
+            background: "surface"
+            radius: 8
+          id: "n6"
+        -
+          kind: "divider"
+          orientation: "vertical"
+          size: "medium"
+          layout:
+            shrink: 0
+          id: "n20"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "text"
+              text: "Connection and health"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "body"
+                foreground: "foreground"
+                background: "transparent"
+              id: "n22"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "button"
+                  text: "Health"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    label: "Machine health"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "health-center.yaml"
+                        mode: "push"
+                  id: "n24"
+                  text_align: "start"
+                  asset: "shared/icons/heartbeat.png"
+                -
+                  kind: "button"
+                  text: "Connection"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "connection.yaml"
+                        mode: "push"
+                  id: "n25"
+                  text_align: "start"
+                  asset: "shared/icons/plug-connected.png"
+              layout:
+                direction: "row"
+                gap: 6
+                shrink: 0
+                basis: 46
+                min_height: 46
+                max_height: 96
+                grow: 1
+              id: "n23"
+              style:
+                background: "transparent"
+            -
+              kind: "text"
+              text: "Panel and network"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "body"
+                foreground: "foreground"
+                background: "transparent"
+              id: "n26"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "button"
+                  text: "Interface"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    label: "Choose interface"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/device-v1/responsive/interfaces.yaml"
+                        mode: "push"
+                  id: "n28"
+                  text_align: "start"
+                  asset: "shared/icons/layout-grid.png"
+                -
+                  kind: "button"
+                  text: "Wi-Fi"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    label: "Wi-Fi setup"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/device-v1/responsive/wifi.yaml"
+                        mode: "push"
+                  id: "n29"
+                  text_align: "start"
+                  asset: "shared/icons/wifi.png"
+              layout:
+                direction: "row"
+                gap: 6
+                shrink: 0
+                basis: 46
+                min_height: 46
+                max_height: 96
+                grow: 1
+              id: "n27"
+              style:
+                background: "transparent"
+            -
+              kind: "button"
+              text: "Display and sound"
+              layout:
+                shrink: 0
+                basis: 46
+                min_height: 46
+                max_height: 96
+                grow: 1
+              style:
+                text_role: "button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/device-v1/responsive/display-settings.yaml"
+                    mode: "push"
+              id: "n30"
+              text_align: "start"
+              asset: "shared/icons/brightness.png"
+            -
+              kind: "button"
+              text: "Input capabilities"
+              layout:
+                shrink: 0
+                basis: 46
+                min_height: 46
+                max_height: 96
+                grow: 1
+              style:
+                text_role: "button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/device-v1/responsive/input-capabilities.yaml"
+                    mode: "push"
+              id: "n31"
+              text_align: "start"
+              asset: "shared/icons/keyboard.png"
+            -
+              kind: "button"
+              text: "Ethernet"
+              layout:
+                shrink: 0
+                basis: 46
+                min_height: 46
+                max_height: 96
+                grow: 1
+              style:
+                text_role: "button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/device-v1/responsive/ethernet.yaml"
+                    mode: "push"
+              id: "ethernet-settings"
+              visible_when: "capabilities.target_pi ?? false"
+              text_align: "start"
+              asset: "shared/icons/network.png"
+            -
+              kind: "button"
+              text: "Raspberry Pi Login"
+              layout:
+                shrink: 0
+                basis: 46
+                min_height: 46
+                max_height: 96
+                grow: 1
+              style:
+                text_role: "button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/device-v1/responsive/raspberry-login.yaml"
+                    mode: "push"
+              id: "raspberry-login-settings"
+              visible_when: "capabilities.target_pi ?? false"
+              text_align: "start"
+              asset: "shared/icons/key.png"
+            -
+              kind: "button"
+              text: "Special presses"
+              layout:
+                shrink: 0
+                basis: 46
+                min_height: 46
+                max_height: 96
+                grow: 1
+              style:
+                text_role: "button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/gestures-v1/settings.yaml"
+                    mode: "push"
+              id: "n32"
+              text_align: "start"
+              asset: "shared/icons/click.png"
+            -
+              kind: "text"
+              text: "Service and reference"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "body"
+                foreground: "foreground"
+                background: "transparent"
+              id: "n33"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "button"
+                  text: "All tasks"
+                  layout:
+                    height: 48
+                    shrink: 0
+                  style:
+                    text_role: "button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "workspace-guide.yaml"
+                        mode: "push"
+                  id: "n35"
+                  text_align: "start"
+                  asset: "shared/icons/list-check.png"
+              layout:
+                gap: 6
+                padding: 0
+                shrink: 0
+              style:
+                background: "surface"
+                radius: 12
+              id: "n34"
+            -
+              kind: "button"
+              text: "Detect machine"
+              layout:
+                shrink: 0
+                basis: 46
+                min_height: 46
+                max_height: 96
+                grow: 1
+              style:
+                text_role: "button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "discovery.yaml"
+                    mode: "push"
+              id: "n37"
+              text_align: "start"
+              asset: "shared/icons/search.png"
+            -
+              kind: "button"
+              text: "Interface preferences"
+              layout:
+                shrink: 0
+                basis: 46
+                min_height: 46
+                max_height: 96
+                grow: 1
+              style:
+                text_role: "button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "preferences.yaml"
+                    mode: "push"
+              id: "n38"
+              text_align: "start"
+              asset: "shared/icons/adjustments-alt.png"
+            -
+              kind: "button"
+              text: "Tools and coordinates"
+              layout:
+                shrink: 0
+                basis: 46
+                min_height: 46
+                max_height: 96
+                grow: 1
+              style:
+                text_role: "button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "machine-settings.yaml"
+                    mode: "push"
+              id: "n39"
+              text_align: "start"
+              asset: "shared/icons/settings-2.png"
+            -
+              kind: "button"
+              text: "Manual console"
+              layout:
+                shrink: 0
+                basis: 46
+                min_height: 46
+                max_height: 96
+                grow: 1
+              style:
+                text_role: "button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "console.yaml"
+                    mode: "push"
+              id: "n40"
+              text_align: "start"
+              asset: "shared/icons/terminal-2.png"
+            -
+              kind: "button"
+              text: "Diagnostics"
+              layout:
+                shrink: 0
+                basis: 46
+                min_height: 46
+                max_height: 96
+                grow: 1
+              style:
+                text_role: "button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "diagnostics.yaml"
+                    mode: "push"
+              id: "n41"
+              text_align: "start"
+              asset: "shared/icons/stethoscope.png"
+          layout:
+            gap: 8
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          id: "n21"
+          style:
+            background: "transparent"
+      layout:
+        direction: "row"
+        gap: 14
+        grow: 1
+        basis: 0
+        overflow: "clip"
+      id: "n5"
+      style:
+        background: "transparent"
+    -
+      kind: "container"
+      children:
+        -
+          kind: "button"
+          text: "Back"
+          layout:
+            height: 40
+            shrink: 0
+            grow: 1
+            basis: 0
+          style:
+            text_role: "button"
+            background: "raised"
+            foreground: "foreground"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "back"
+          id: "n44"
+          asset: "shared/icons/arrow-left.png"
+        -
+          kind: "button"
+          text: "Stop"
+          layout:
+            height: 40
+            shrink: 0
+            grow: 1
+            basis: 0
+          style:
+            text_role: "button"
+            background: "danger_surface"
+            foreground: "error"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "navigate"
+                target: "stop.yaml"
+                mode: "push"
+          id: "n45"
+          asset: "shared/icons/player-stop.png"
+      layout:
+        direction: "row"
+        gap: 6
+        shrink: 0
+        height: 40
+      style:
+        background: "transparent"
+      id: "n43"
+  layout:
+    width:
+      percent: 100
+    height:
+      percent: 100
+    gap: 3
+    padding: 8
+  style:
+    background: "background"
+  id: "n1"
+variants:
+  -
+    shape: "rect"
+    min_width: 700
+    min_height: 400
+    priority: 4
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/settings.png"
+              layout:
+                width: 24
+                height: 24
+                shrink: 0
+              style:
+                foreground: "accent"
+                background: "transparent"
+              a11y:
+                label: "Settings and information"
+              id: "n3"
+            -
+              kind: "text"
+              text: "Settings and information"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 1
+                min_width: 162
+              style:
+                text_role: "compact_title"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 3
+              overflow: "ellipsis"
+              id: "n4"
+              short_text: "Settings"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 6
+            height: "auto"
+            shrink: 0
+            min_height: 34
+            padding:
+              top: 0
+              right: 8
+              bottom: 0
+              left: 8
+          style:
+            background: "transparent"
+          id: "n2"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "container"
+                  children:
+                    -
+                      kind: "text"
+                      text: "State"
+                      wrap: "word"
+                      layout:
+                        height: "auto"
+                        shrink: 0
+                        grow: 0
+                        basis: 40
+                      style:
+                        text_role: "caption"
+                        foreground: "muted"
+                        background: "transparent"
+                      id: "n8"
+                      text_align: "start"
+                    -
+                      kind: "text"
+                      text: "—"
+                      wrap: "word"
+                      layout:
+                        height: "auto"
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                      style:
+                        text_role: "body"
+                        foreground: "foreground"
+                        background: "transparent"
+                      bindings:
+                        text: >-
+                          (((machine.machine_state ?? "") == "" ||
+                          machine.machine_state == "unknown" ||
+                          machine.machine_state == "Unknown") ? "Waiting for
+                          status" : text(machine.machine_state))
+                      id: "n9"
+                      text_align: "start"
+                  layout:
+                    gap: 6
+                    padding:
+                      left: 6
+                      right: 6
+                      top: 0
+                      bottom: 0
+                    shrink: 0
+                    direction: "row"
+                    align: "center"
+                  style:
+                    background: "surface"
+                    radius: 14
+                  id: "n7"
+                -
+                  kind: "container"
+                  children:
+                    -
+                      kind: "text"
+                      text: "File"
+                      wrap: "word"
+                      layout:
+                        height: "auto"
+                        shrink: 0
+                        grow: 0
+                        basis: 40
+                      style:
+                        text_role: "caption"
+                        foreground: "muted"
+                        background: "transparent"
+                      id: "n11"
+                      text_align: "start"
+                    -
+                      kind: "text"
+                      text: "—"
+                      wrap: "char"
+                      layout:
+                        shrink: 0
+                        width: 202
+                        height: "auto"
+                      style:
+                        {"text_role":"file_name","foreground":"foreground","background":"transparent"}
+                      bindings:
+                        text: >-
+                          (machine.job.path ?? "") != "" ?
+                          text(machine.job.path) : (machine.job.reported_name ??
+                          "") != "" ? concat((machine.job.elapsed_s.validity ??
+                          "") == "known" ? "Reported · " : "Last report · ",
+                          machine.job.reported_name) : machine.job.state ==
+                          "idle" ? "None selected" : "Not reported"
+                      id: "n12"
+                      text_align: "start"
+                  layout:
+                    gap: 6
+                    padding:
+                      left: 6
+                      right: 6
+                      top: 0
+                      bottom: 0
+                    shrink: 0
+                    direction: "row"
+                    align: "center"
+                  style:
+                    background: "surface"
+                    radius: 14
+                  id: "n10"
+                -
+                  kind: "container"
+                  id: "rail_times"
+                  children:
+                    -
+                      kind: "container"
+                      children:
+                        - kind: container
+                          id: rail_progress_readout
+                          layout: {direction: row, wrap: true, gap: 2, align: center, shrink: 0}
+                          children:
+                            - kind: text
+                              id: "n14"
+                              text: "Progress"
+                              text_align: start
+                              wrap: word
+                              layout: {height: auto, basis: 88, grow: 1}
+                              style: {text_role: caption, foreground: muted, background: transparent}
+                            - kind: text
+                              id: "n15"
+                              text: "—"
+                              text_align: end
+                              wrap: word
+                              layout: {height: auto, basis: 96, grow: 1}
+                              style: {text_role: body, foreground: foreground, background: transparent}
+                              bindings:
+                                text: '(machine.job.percent.validity ?? "") == "known" && (machine.job.percent.unit ?? "") == "percent" && (machine.job.percent.value ?? null) != null && machine.job.percent.value >= 0 && machine.job.percent.value <= 100 ? concat(text(machine.job.percent.value), "%") : (machine.job.percent.validity ?? "") == "stale" ? "Stale" : "No reading"'
+                        -
+                          id: "n15-progress"
+                          kind: "progress"
+                          min: 0
+                          max: 100
+                          value: 0
+                          bindings:
+                            value: "machine.job.percent.value ?? 0"
+                          visible_when: >-
+                            (machine.job.percent.validity ?? "") == "known" &&
+                            (machine.job.percent.unit ?? "") == "percent" &&
+                            (machine.job.percent.value ?? null) != null && machine.job.percent.value
+                            >= 0 && machine.job.percent.value <= 100
+                          layout:
+                            height: 6
+                            shrink: 0
+                            width: {"percent": 100}
+                          style:
+                            background: "raised"
+                            foreground: "accent"
+                            radius: 3
+                          a11y:
+                            label: "Job progress"
+                      layout:
+                        gap: 2
+                        padding: 2
+                        shrink: 0
+                        direction: "column"
+                        align: "stretch"
+                        grow: 1
+                        basis: 0
+                        justify: "center"
+                      style:
+                        background: "surface"
+                        radius: 14
+                      id: "n13"
+                    -
+                      kind: "time_remaining"
+                      id: "rail_countdown"
+                      label: "Time left"
+                      size: "small"
+                      visible_when: >-
+                        (machine.job.state ?? "") == "running" &&
+                        (machine.job.remaining_s.validity ?? "") == "known" &&
+                        (machine.job.remaining_s.unit ?? "") == "second" &&
+                        (machine.job.remaining_s.value ?? -1) >= 0 &&
+                        (machine.job.elapsed_s.validity ?? "") == "known" &&
+                        (machine.job.elapsed_s.unit ?? "") == "second" &&
+                        (machine.job.elapsed_s.value ?? -1) >= 0
+                      layout:
+                        width: 148
+                        shrink: 0
+                        padding: 2
+                  layout:
+                    direction: "row"
+                    height: 68
+                    gap: 6
+                    align: "stretch"
+                    shrink: 0
+                    padding:
+                      top: 0
+                      bottom: 0
+                      left: 2
+                      right: 4
+                -
+                  id: "workspace_divider"
+                  kind: "divider"
+                  size: "small"
+                  layout:
+                    height: 1
+                    shrink: 0
+                -
+                  kind: "menu_link"
+                  text: "Job"
+                  icon: "shared/icons/list-details.png"
+                  variant: "normal"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "job.yaml"
+                        mode: "push"
+                  id: "n16"
+                  layout: {}
+                -
+                  kind: "menu_link"
+                  text: "Coordinates"
+                  icon: "shared/icons/focus-2.png"
+                  variant: "normal"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "axis-info.yaml"
+                        mode: "push"
+                  id: "n17"
+                  layout: {}
+                -
+                  kind: "menu_link"
+                  text: "Motion"
+                  icon: "shared/icons/arrows-move.png"
+                  variant: "normal"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "motion.yaml"
+                        mode: "push"
+                  id: "n18"
+                  layout: {}
+                -
+                  kind: "menu_link"
+                  text: "Settings"
+                  icon: "shared/icons/settings.png"
+                  variant: "current"
+                  events:
+                    activate: []
+                  id: "n19"
+                  layout: {}
+              layout:
+                width: 260
+                shrink: 0
+                gap: 1
+                overflow: "scroll"
+              style:
+                background: "surface"
+                radius: 11
+              id: "n6"
+            -
+              kind: "divider"
+              orientation: "vertical"
+              size: "medium"
+              layout:
+                shrink: 0
+              id: "n20"
+            -
+              kind: "scroll_area"
+              children:
+                -
+                  kind: "container"
+                  id: "settings_groups"
+                  children:
+                    -
+                      kind: "container"
+                      id: "panel_links"
+                      a11y:
+                        role: "group"
+                        label: "Panel and connection"
+                      layout:
+                        direction: "column"
+                        align: "stretch"
+                        gap: 4
+                        shrink: 0
+                      children:
+                        -
+                          kind: "text"
+                          id: "panel_links.title"
+                          text: "Panel and connection"
+                          style:
+                            text_role: "section"
+                            foreground: "foreground"
+                        -
+                          kind: "container"
+                          children:
+                            -
+                              kind: "button"
+                              text: "Health"
+                              layout:
+                                shrink: 0
+                                grow: 1
+                                basis: 0
+                                height: 48
+                              style:
+                                text_role: "button"
+                                background: "surface_variant"
+                                foreground: "foreground"
+                                radius: 11
+                              a11y:
+                                label: "Machine health"
+                              events:
+                                activate:
+                                  -
+                                    kind: "navigate"
+                                    target: "health-center.yaml"
+                                    mode: "push"
+                              id: "n24"
+                              text_align: "start"
+                              asset: "shared/icons/heartbeat.png"
+                            -
+                              kind: "button"
+                              text: "Connection"
+                              layout:
+                                shrink: 0
+                                grow: 1
+                                basis: 0
+                                height: 48
+                              style:
+                                text_role: "button"
+                                background: "surface_variant"
+                                foreground: "foreground"
+                                radius: 11
+                              events:
+                                activate:
+                                  -
+                                    kind: "navigate"
+                                    target: "connection.yaml"
+                                    mode: "push"
+                              id: "n25"
+                              text_align: "start"
+                              asset: "shared/icons/plug-connected.png"
+                          layout:
+                            direction: "row"
+                            gap: 5
+                            height: 48
+                            shrink: 0
+                          id: "n23"
+                          style:
+                            background: "transparent"
+                        -
+                          kind: "container"
+                          children:
+                            -
+                              kind: "button"
+                              text: "Interface"
+                              layout:
+                                shrink: 0
+                                grow: 1
+                                basis: 0
+                                height: 48
+                              style:
+                                text_role: "button"
+                                background: "surface_variant"
+                                foreground: "foreground"
+                                radius: 11
+                              a11y:
+                                label: "Choose interface"
+                              events:
+                                activate:
+                                  -
+                                    kind: "navigate"
+                                    target: "shared/device-v1/responsive/interfaces.yaml"
+                                    mode: "push"
+                              id: "n28"
+                              text_align: "start"
+                              asset: "shared/icons/layout-grid.png"
+                            -
+                              kind: "button"
+                              text: "Wi-Fi"
+                              layout:
+                                shrink: 0
+                                grow: 1
+                                basis: 0
+                                height: 48
+                              style:
+                                text_role: "button"
+                                background: "surface_variant"
+                                foreground: "foreground"
+                                radius: 11
+                              a11y:
+                                label: "Wi-Fi setup"
+                              events:
+                                activate:
+                                  -
+                                    kind: "navigate"
+                                    target: "shared/device-v1/responsive/wifi.yaml"
+                                    mode: "push"
+                              id: "n29"
+                              text_align: "start"
+                              asset: "shared/icons/wifi.png"
+                          layout:
+                            direction: "row"
+                            gap: 5
+                            height: 48
+                            shrink: 0
+                          id: "n27"
+                          style:
+                            background: "transparent"
+                        -
+                          kind: "button"
+                          text: "Display and sound"
+                          layout:
+                            height: 48
+                            shrink: 0
+                          style:
+                            text_role: "button"
+                            background: "surface_variant"
+                            foreground: "foreground"
+                            radius: 11
+                          events:
+                            activate:
+                              -
+                                kind: "navigate"
+                                target: "shared/device-v1/responsive/display-settings.yaml"
+                                mode: "push"
+                          id: "n30"
+                          text_align: "start"
+                          asset: "shared/icons/brightness.png"
+                        -
+                          kind: "button"
+                          text: "Input capabilities"
+                          layout:
+                            height: 48
+                            shrink: 0
+                          style:
+                            text_role: "button"
+                            background: "surface_variant"
+                            foreground: "foreground"
+                            radius: 11
+                          events:
+                            activate:
+                              -
+                                kind: "navigate"
+                                target: "shared/device-v1/responsive/input-capabilities.yaml"
+                                mode: "push"
+                          id: "n31"
+                          text_align: "start"
+                          asset: "shared/icons/keyboard.png"
+                        -
+                          kind: "button"
+                          text: "Ethernet"
+                          layout:
+                            height: 48
+                            shrink: 0
+                          style:
+                            text_role: "button"
+                            background: "surface_variant"
+                            foreground: "foreground"
+                            radius: 11
+                          events:
+                            activate:
+                              -
+                                kind: "navigate"
+                                target: "shared/device-v1/responsive/ethernet.yaml"
+                                mode: "push"
+                          id: "ethernet-settings"
+                          visible_when: "capabilities.target_pi ?? false"
+                          text_align: "start"
+                          asset: "shared/icons/network.png"
+                        -
+                          kind: "button"
+                          text: "Raspberry Pi Login"
+                          layout:
+                            height: 48
+                            shrink: 0
+                          style:
+                            text_role: "button"
+                            background: "surface_variant"
+                            foreground: "foreground"
+                            radius: 11
+                          events:
+                            activate:
+                              -
+                                kind: "navigate"
+                                target: "shared/device-v1/responsive/raspberry-login.yaml"
+                                mode: "push"
+                          id: "raspberry-login-settings"
+                          visible_when: "capabilities.target_pi ?? false"
+                          text_align: "start"
+                          asset: "shared/icons/key.png"
+                        -
+                          kind: "button"
+                          text: "Special presses"
+                          layout:
+                            height: 48
+                            shrink: 0
+                          style:
+                            text_role: "button"
+                            background: "surface_variant"
+                            foreground: "foreground"
+                            radius: 11
+                          events:
+                            activate:
+                              -
+                                kind: "navigate"
+                                target: "shared/gestures-v1/settings.yaml"
+                                mode: "push"
+                          id: "n32"
+                          text_align: "start"
+                          asset: "shared/icons/click.png"
+                    -
+                      kind: "container"
+                      id: "machine_links"
+                      a11y:
+                        role: "group"
+                        label: "Machine and tools"
+                      layout:
+                        direction: "column"
+                        align: "stretch"
+                        gap: 4
+                        shrink: 0
+                      children:
+                        -
+                          kind: "text"
+                          id: "machine_links.title"
+                          text: "Machine and tools"
+                          style:
+                            text_role: "section"
+                            foreground: "foreground"
+                        -
+                          kind: "container"
+                          children:
+                            -
+                              kind: "button"
+                              text: "All tasks"
+                              layout:
+                                height: 48
+                                shrink: 0
+                              style:
+                                text_role: "button"
+                                background: "surface_variant"
+                                foreground: "foreground"
+                                radius: 11
+                              events:
+                                activate:
+                                  -
+                                    kind: "navigate"
+                                    target: "workspace-guide.yaml"
+                                    mode: "push"
+                              id: "n35"
+                              text_align: "start"
+                              asset: "shared/icons/list-check.png"
+                          layout:
+                            gap: 8
+                            padding: 0
+                            shrink: 0
+                          style:
+                            background: "surface"
+                            radius: 17
+                          id: "n34"
+                        -
+                          kind: "button"
+                          text: "Detect machine"
+                          layout:
+                            height: 48
+                            shrink: 0
+                          style:
+                            text_role: "button"
+                            background: "surface_variant"
+                            foreground: "foreground"
+                            radius: 11
+                          events:
+                            activate:
+                              -
+                                kind: "navigate"
+                                target: "discovery.yaml"
+                                mode: "push"
+                          id: "n37"
+                          text_align: "start"
+                          asset: "shared/icons/search.png"
+                        -
+                          kind: "button"
+                          text: "Interface preferences"
+                          layout:
+                            height: 48
+                            shrink: 0
+                          style:
+                            text_role: "button"
+                            background: "surface_variant"
+                            foreground: "foreground"
+                            radius: 11
+                          events:
+                            activate:
+                              -
+                                kind: "navigate"
+                                target: "preferences.yaml"
+                                mode: "push"
+                          id: "n38"
+                          text_align: "start"
+                          asset: "shared/icons/adjustments-alt.png"
+                        -
+                          kind: "button"
+                          text: "Tools and coordinates"
+                          layout:
+                            height: 48
+                            shrink: 0
+                          style:
+                            text_role: "button"
+                            background: "surface_variant"
+                            foreground: "foreground"
+                            radius: 11
+                          events:
+                            activate:
+                              -
+                                kind: "navigate"
+                                target: "machine-settings.yaml"
+                                mode: "push"
+                          id: "n39"
+                          text_align: "start"
+                          asset: "shared/icons/settings-2.png"
+                        -
+                          kind: "button"
+                          text: "Manual console"
+                          layout:
+                            height: 48
+                            shrink: 0
+                          style:
+                            text_role: "button"
+                            background: "surface_variant"
+                            foreground: "foreground"
+                            radius: 11
+                          events:
+                            activate:
+                              -
+                                kind: "navigate"
+                                target: "console.yaml"
+                                mode: "push"
+                          id: "n40"
+                          text_align: "start"
+                          asset: "shared/icons/terminal-2.png"
+                        -
+                          kind: "button"
+                          text: "Diagnostics"
+                          layout:
+                            height: 48
+                            shrink: 0
+                          style:
+                            text_role: "button"
+                            background: "surface_variant"
+                            foreground: "foreground"
+                            radius: 11
+                          events:
+                            activate:
+                              -
+                                kind: "navigate"
+                                target: "diagnostics.yaml"
+                                mode: "push"
+                          id: "n41"
+                          text_align: "start"
+                          asset: "shared/icons/stethoscope.png"
+                  layout:
+                    direction: "column"
+                    gap: 10
+                    shrink: 0
+              layout:
+                gap: 11
+                grow: 1
+                basis: 0
+                overflow: "scroll"
+              id: "n21"
+              style:
+                background: "transparent"
+              fade: false
+              a11y:
+                label: "Settings and information"
+          layout:
+            direction: "row"
+            gap: 14
+            grow: 1
+            basis: 0
+            overflow: "clip"
+          id: "n5"
+          style:
+            background: "transparent"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 56
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "medium_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 11
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n44"
+              asset: "shared/icons/arrow-left.png"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 56
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "medium_button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 11
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "stop.yaml"
+                    mode: "push"
+              id: "n45"
+              asset: "shared/icons/player-stop.png"
+          layout:
+            direction: "row"
+            gap: 8
+            shrink: 0
+            height: 56
+          style:
+            background: "transparent"
+          id: "n43"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 3
+        padding: 8
+      style:
+        background: "background"
+      id: "n1"
+  -
+    max_width: 699
+    min_width: 320
+    priority: 5
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/settings.png"
+              layout:
+                width: 24
+                height: 24
+                shrink: 0
+              style:
+                foreground: "accent"
+                background: "transparent"
+              a11y:
+                label: "Settings and information"
+              id: "n3"
+            -
+              kind: "text"
+              text: "Settings and information"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 1
+                min_width: 116
+              style:
+                text_role: "compact_title"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 3
+              overflow: "ellipsis"
+              id: "n4"
+              short_text: "Settings"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 6
+            height: "auto"
+            shrink: 0
+            min_height: 34
+            padding:
+              top: 0
+              right: 8
+              bottom: 0
+              left: 8
+          style:
+            background: "transparent"
+          id: "n2"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "text"
+              text: "Connection and health"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "body"
+                foreground: "foreground"
+                background: "transparent"
+              id: "n6"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "button"
+                  text: "Health"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    label: "Machine health"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "health-center.yaml"
+                        mode: "push"
+                  id: "n8"
+                  text_align: "start"
+                  asset: "shared/icons/heartbeat.png"
+                -
+                  kind: "button"
+                  text: "Connection"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "connection.yaml"
+                        mode: "push"
+                  id: "n9"
+                  text_align: "start"
+                  asset: "shared/icons/plug-connected.png"
+              layout:
+                direction: "row"
+                gap: 6
+                shrink: 0
+                basis: 46
+                min_height: 46
+                max_height: 96
+                grow: 1
+              id: "n7"
+              style:
+                background: "transparent"
+            -
+              kind: "text"
+              text: "Panel and network"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "body"
+                foreground: "foreground"
+                background: "transparent"
+              id: "n10"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "button"
+                  text: "Interface"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    label: "Choose interface"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/device-v1/responsive/interfaces.yaml"
+                        mode: "push"
+                  id: "n12"
+                  text_align: "start"
+                  asset: "shared/icons/layout-grid.png"
+                -
+                  kind: "button"
+                  text: "Wi-Fi"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    label: "Wi-Fi setup"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/device-v1/responsive/wifi.yaml"
+                        mode: "push"
+                  id: "n13"
+                  text_align: "start"
+                  asset: "shared/icons/wifi.png"
+              layout:
+                direction: "row"
+                gap: 6
+                shrink: 0
+                basis: 46
+                min_height: 46
+                max_height: 96
+                grow: 1
+              id: "n11"
+              style:
+                background: "transparent"
+            -
+              kind: "button"
+              text: "Display and sound"
+              layout:
+                shrink: 0
+                basis: 46
+                min_height: 46
+                max_height: 96
+                grow: 1
+              style:
+                text_role: "button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/device-v1/responsive/display-settings.yaml"
+                    mode: "push"
+              id: "n14"
+              text_align: "start"
+              asset: "shared/icons/brightness.png"
+            -
+              kind: "button"
+              text: "Input capabilities"
+              layout:
+                shrink: 0
+                basis: 46
+                min_height: 46
+                max_height: 96
+                grow: 1
+              style:
+                text_role: "button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/device-v1/responsive/input-capabilities.yaml"
+                    mode: "push"
+              id: "n15"
+              text_align: "start"
+              asset: "shared/icons/keyboard.png"
+            -
+              kind: "button"
+              text: "Ethernet"
+              layout:
+                shrink: 0
+                basis: 46
+                min_height: 46
+                max_height: 96
+                grow: 1
+              style:
+                text_role: "button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/device-v1/responsive/ethernet.yaml"
+                    mode: "push"
+              id: "ethernet-settings"
+              visible_when: "capabilities.target_pi ?? false"
+              text_align: "start"
+              asset: "shared/icons/network.png"
+            -
+              kind: "button"
+              text: "Raspberry Pi Login"
+              layout:
+                shrink: 0
+                basis: 46
+                min_height: 46
+                max_height: 96
+                grow: 1
+              style:
+                text_role: "button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/device-v1/responsive/raspberry-login.yaml"
+                    mode: "push"
+              id: "raspberry-login-settings"
+              visible_when: "capabilities.target_pi ?? false"
+              text_align: "start"
+              asset: "shared/icons/key.png"
+            -
+              kind: "button"
+              text: "Special presses"
+              layout:
+                shrink: 0
+                basis: 46
+                min_height: 46
+                max_height: 96
+                grow: 1
+              style:
+                text_role: "button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/gestures-v1/settings.yaml"
+                    mode: "push"
+              id: "n16"
+              text_align: "start"
+              asset: "shared/icons/click.png"
+            -
+              kind: "text"
+              text: "Service and reference"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "body"
+                foreground: "foreground"
+                background: "transparent"
+              id: "n17"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "button"
+                  text: "All tasks"
+                  layout:
+                    height: 48
+                    shrink: 0
+                  style:
+                    text_role: "button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "workspace-guide.yaml"
+                        mode: "push"
+                  id: "n19"
+                  text_align: "start"
+                  asset: "shared/icons/list-check.png"
+              layout:
+                gap: 6
+                padding: 0
+                shrink: 0
+              style:
+                background: "surface"
+                radius: 12
+              id: "n18"
+            -
+              kind: "button"
+              text: "Detect machine"
+              layout:
+                shrink: 0
+                basis: 46
+                min_height: 46
+                max_height: 96
+                grow: 1
+              style:
+                text_role: "button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "discovery.yaml"
+                    mode: "push"
+              id: "n21"
+              text_align: "start"
+              asset: "shared/icons/search.png"
+            -
+              kind: "button"
+              text: "Interface preferences"
+              layout:
+                shrink: 0
+                basis: 46
+                min_height: 46
+                max_height: 96
+                grow: 1
+              style:
+                text_role: "button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "preferences.yaml"
+                    mode: "push"
+              id: "n22"
+              text_align: "start"
+              asset: "shared/icons/adjustments-alt.png"
+            -
+              kind: "button"
+              text: "Tools and coordinates"
+              layout:
+                shrink: 0
+                basis: 46
+                min_height: 46
+                max_height: 96
+                grow: 1
+              style:
+                text_role: "button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "machine-settings.yaml"
+                    mode: "push"
+              id: "n23"
+              text_align: "start"
+              asset: "shared/icons/settings-2.png"
+            -
+              kind: "button"
+              text: "Manual console"
+              layout:
+                shrink: 0
+                basis: 46
+                min_height: 46
+                max_height: 96
+                grow: 1
+              style:
+                text_role: "button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "console.yaml"
+                    mode: "push"
+              id: "n24"
+              text_align: "start"
+              asset: "shared/icons/terminal-2.png"
+            -
+              kind: "button"
+              text: "Diagnostics"
+              layout:
+                shrink: 0
+                basis: 46
+                min_height: 46
+                max_height: 96
+                grow: 1
+              style:
+                text_role: "button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "diagnostics.yaml"
+                    mode: "push"
+              id: "n25"
+              text_align: "start"
+              asset: "shared/icons/stethoscope.png"
+          layout:
+            gap: 6
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n5"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 40
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n28"
+              asset: "shared/icons/arrow-left.png"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 40
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "stop.yaml"
+                    mode: "push"
+              id: "n29"
+              asset: "shared/icons/player-stop.png"
+          layout:
+            direction: "row"
+            gap: 6
+            shrink: 0
+            height: 40
+          style:
+            background: "transparent"
+          id: "n27"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 3
+        padding: 8
+      style:
+        background: "background"
+      id: "n1"
+extensions:
+  smoothie:button-fit: "page"
+  smoothie-control:short-display-rail:
+    home: "home.yaml"
+    icons: "shared/icons/"
+    machine_status: true

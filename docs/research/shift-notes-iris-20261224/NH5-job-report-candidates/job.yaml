@@ -1,0 +1,2550 @@
+# --- screen notes ---
+# description: "The current job's state and progress with pause, resume and cancel."
+# paths:
+#   - "Universal workspace > [Job] Job"
+#   - "Universal workspace > [Coordinates] Axis positions > [Job] Job"
+#   - "Universal workspace > [Motion] Manual movement > [Job] Job"
+# --- end screen notes ---
+# Edit this YAML directly, including individual size variants.
+schema_version: "0.1"
+id: "universal-large-job"
+title: "Job"
+session_defaults:
+ jog_step: 0.1
+ job_path: ""
+root:
+ kind: "container"
+ children:
+  -
+   kind: "container"
+   children:
+    -
+     kind: "icon"
+     asset: "shared/icons/list-details.png"
+     layout:
+      width: 24
+      height: 24
+      shrink: 0
+     style:
+      foreground: "accent"
+      background: "transparent"
+     a11y:
+      label: "Job"
+     id: "n3"
+    -
+     kind: "text"
+     text: "Job"
+     wrap: "word"
+     layout:
+      height: "auto"
+      shrink: 1
+      min_width: 0
+     style:
+      text_role: "compact_title"
+      foreground: "foreground"
+      background: "transparent"
+     max_lines: 2
+     overflow: "ellipsis"
+     bindings:
+      text: >-
+       (machine.timestamp ?? 0) <= 0 ? "Job" : at(split(machine.machine_state ??
+       "", ":"), 0) == "Hold" ? "Feed hold" : machine.job.state == "running" ?
+       "Job running" : machine.job.state == "paused" ? "Job paused" : "Job"
+     id: "n4"
+   layout:
+    direction: "row"
+    align: "center"
+    justify: "center"
+    gap: 6
+    height: "auto"
+    shrink: 0
+    min_height: 34
+    padding:
+     top: 0
+     right: 8
+     bottom: 0
+     left: 8
+   style:
+    background: "transparent"
+   id: "n2"
+  -
+   kind: "text"
+   text: "Playback request"
+   wrap: "none"
+   layout:
+    height: "auto"
+    shrink: 0
+   style:
+    text_role: "caption"
+    foreground: "muted"
+    background: "transparent"
+   id: "playback_request_feedback"
+   overflow: "ellipsis"
+   visible_when: "machine.job.state == \"running\" || machine.job.state == \"paused\" || (machine.job.state != \"complete\" && (screen.playback_delivery.delivery ?? \"\") != \"\")"
+   bindings:
+    text: "(machine.job.state != \"complete\" && (screen.playback_delivery.delivery ?? \"\") != \"\" && !((screen.playback_delivery.action ?? \"\") == \"Pause\" && machine.job.state == \"paused\") && !((screen.playback_delivery.action ?? \"\") == \"Resume\" && machine.job.state == \"running\")) ? concat(screen.playback_delivery.action, screen.playback_delivery.delivery == \"pending\" ? \" · sending\" : screen.playback_delivery.delivery == \"not_sent\" ? \" not sent\" : screen.playback_delivery.delivery == \"acknowledged\" ? \" requested · awaiting confirmation\" : \" not confirmed\") : at(split(machine.machine_state ?? \"\", \":\"), 0) == \"Hold\" ? (machine.job.state == \"paused\" ? \"Feed hold · file paused\" : machine.job.state == \"running\" ? \"Feed hold · file active\" : \"Feed hold\") : (machine.job.progress.validity ?? \"unknown\") == \"stale\" ? \"File position · Stale\" : (machine.job.progress.validity ?? \"unknown\") == \"known\" && (machine.job.progress.value ?? null) != null ? concat(\"File · \", text(machine.job.progress.value), (machine.job.total.validity ?? \"unknown\") == \"known\" && (machine.job.total.value ?? null) != null ? concat(\" / \", text(machine.job.total.value)) : \"\", \" B\") : \"File position · No reading\""
+  -
+   kind: "container"
+   children:
+    -
+     kind: "container"
+     children:
+      -
+       kind: "container"
+       children:
+        -
+         kind: "text"
+         text: "State"
+         wrap: "word"
+         layout:
+          height: "auto"
+          shrink: 0
+          grow: 0
+          basis: 40
+         style:
+          text_role: "caption"
+          foreground: "muted"
+          background: "transparent"
+         id: "n9"
+         text_align: "start"
+        -
+         kind: "text"
+         text: "—"
+         wrap: "word"
+         layout:
+          height: "auto"
+          shrink: 0
+          grow: 1
+          basis: 0
+         style:
+          text_role: "body"
+          foreground: "foreground"
+          background: "transparent"
+         bindings:
+          text: >-
+           (((machine.machine_state ?? "") == "" || machine.machine_state ==
+           "unknown" || machine.machine_state == "Unknown") ? "Waiting for
+           status" : text(machine.machine_state))
+         id: "n10"
+         text_align: "start"
+       layout:
+        gap: 6
+        padding:
+         left: 6
+         right: 6
+         top: 0
+         bottom: 0
+        shrink: 0
+        direction: "row"
+        align: "center"
+       style:
+        background: "surface"
+        radius: 10
+       id: "n8"
+      -
+       kind: "container"
+       children:
+        -
+         kind: "text"
+         text: "File"
+         wrap: "word"
+         layout:
+          height: "auto"
+          shrink: 0
+          grow: 0
+          basis: 40
+         style:
+          text_role: "caption"
+          foreground: "muted"
+          background: "transparent"
+         id: "n12"
+         text_align: "start"
+        -
+         kind: "text"
+         text: "—"
+         wrap: "char"
+         layout:
+          shrink: 0
+          width: 202
+          height: "auto"
+         style:
+          {"text_role":"file_name","foreground":"foreground","background":"transparent"}
+         bindings:
+          text: >-
+           (machine.job.path ?? "") != "" ? text(machine.job.path) :
+           (machine.job.reported_name ?? "") != "" ?
+           concat((machine.job.elapsed_s.validity ?? "") == "known" ? "Reported
+           · " : "Last report · ", machine.job.reported_name) :
+           machine.job.state == "idle" ? "None selected" : "Not reported"
+         id: "n13"
+         text_align: "start"
+       layout:
+        gap: 6
+        padding:
+         left: 6
+         right: 6
+         top: 0
+         bottom: 0
+        shrink: 0
+        direction: "row"
+        align: "center"
+       style:
+        background: "surface"
+        radius: 10
+       id: "n11"
+      -
+       kind: "container"
+       id: "rail_times"
+       children:
+        -
+         kind: "container"
+         children:
+          - kind: container
+            id: rail_progress_readout
+            layout: {direction: row, wrap: true, gap: 2, align: center, shrink: 0}
+            children:
+              - kind: text
+                id: "n15"
+                text: "Progress"
+                text_align: start
+                wrap: word
+                layout: {height: auto, basis: 88, grow: 1}
+                style: {text_role: caption, foreground: muted, background: transparent}
+              - kind: text
+                id: "n16"
+                text: "—"
+                text_align: end
+                wrap: word
+                layout: {height: auto, basis: 96, grow: 1}
+                style: {text_role: body, foreground: foreground, background: transparent}
+                bindings:
+                  {"text":"(machine.timestamp ?? 0) > 0 && (machine.job.percent.validity ?? \"\") == \"known\" && (machine.job.percent.unit ?? \"\") == \"percent\" && (machine.job.percent.value ?? null) != null && machine.job.percent.value >= 0 && machine.job.percent.value <= 100 ? concat(text(machine.job.percent.value), \"%\") : (machine.job.percent.validity ?? \"\") == \"stale\" ? \"Stale\" : \"No reading\""}
+          -
+           id: "n16-progress"
+           kind: "progress"
+           min: 0
+           max: 100
+           value: 0
+           bindings:
+            value: "machine.job.percent.value ?? 0"
+           visible_when: "(machine.timestamp ?? 0) > 0 && (machine.job.percent.validity ?? \"\") == \"known\" && (machine.job.percent.unit ?? \"\") == \"percent\" && (machine.job.percent.value ?? null) != null && machine.job.percent.value >= 0 && machine.job.percent.value <= 100"
+           layout:
+            height: 6
+            shrink: 0
+            width: {"percent": 100}
+           style:
+            background: "raised"
+            foreground: "accent"
+            radius: 3
+           a11y:
+            label: "Job progress"
+         layout:
+          gap: 2
+          padding: 2
+          shrink: 0
+          direction: "column"
+          align: "stretch"
+          grow: 1
+          basis: 0
+          justify: "center"
+         style:
+          background: "surface"
+          radius: 10
+         id: "n14"
+        -
+         kind: "time_remaining"
+         id: "rail_countdown"
+         label: "Time left"
+         size: "small"
+         visible_when: >-
+          (machine.job.state ?? "") == "running" &&
+          (machine.job.remaining_s.validity ?? "") == "known" &&
+          (machine.job.remaining_s.unit ?? "") == "second" &&
+          (machine.job.remaining_s.value ?? -1) >= 0 &&
+          (machine.job.elapsed_s.validity ?? "") == "known" &&
+          (machine.job.elapsed_s.unit ?? "") == "second" &&
+          (machine.job.elapsed_s.value ?? -1) >= 0
+         layout:
+          width: 148
+          shrink: 0
+          padding: 2
+       layout:
+        direction: "row"
+        height: 68
+        gap: 6
+        align: "stretch"
+        shrink: 0
+        padding:
+         top: 0
+         bottom: 0
+         left: 2
+         right: 4
+      -
+       id: "workspace_divider"
+       kind: "divider"
+       size: "small"
+       layout:
+        height: 1
+        shrink: 0
+      -
+       kind: "menu_link"
+       text: "Job"
+       icon: "shared/icons/list-details.png"
+       variant: "current"
+       events:
+        activate: []
+       id: "n17"
+       layout: {}
+      -
+       kind: "menu_link"
+       text: "Coordinates"
+       icon: "shared/icons/focus-2.png"
+       variant: "normal"
+       events:
+        activate:
+         -
+          kind: "navigate"
+          target: "axis-info.yaml"
+          mode: "push"
+       id: "n18"
+       layout: {}
+      -
+       kind: "menu_link"
+       text: "Motion"
+       icon: "shared/icons/arrows-move.png"
+       variant: "normal"
+       events:
+        activate:
+         -
+          kind: "navigate"
+          target: "motion.yaml"
+          mode: "push"
+       id: "n19"
+       layout: {}
+      -
+       kind: "menu_link"
+       text: "Settings"
+       icon: "shared/icons/settings.png"
+       variant: "normal"
+       events:
+        activate:
+         -
+          kind: "navigate"
+          target: "settings.yaml"
+          mode: "push"
+       id: "n20"
+       layout: {}
+     layout:
+      width: 260
+      shrink: 0
+      gap: 1
+      overflow: "scroll"
+     style:
+      background: "surface"
+      radius: 8
+     id: "n7"
+    -
+     kind: "divider"
+     orientation: "vertical"
+     size: "medium"
+     layout:
+      shrink: 0
+     id: "n21"
+    -
+     kind: "container"
+     children:
+      -
+       kind: "text"
+       text: "Waiting for controller"
+       wrap: "word"
+       layout:
+        height: "auto"
+        shrink: 0
+       style:
+        text_role: "caption"
+        foreground: "muted"
+        background: "transparent"
+       visible_when: >-
+        (((machine.timestamp ?? 0) > 0) && (machine.job.state ==
+        "pause_requested" || machine.job.state == "resume_requested")) &&
+        (screen.playback_delivery.delivery ?? "") == ""
+       bindings:
+        text: >-
+         machine.job.state == "pause_requested" ? "Pause requested · awaiting
+         confirmation" : "Resume requested · awaiting confirmation"
+       id: "n23"
+      -
+       kind: "container"
+       children:
+        -
+         {"kind":"text","text":"No job running","wrap":"word","layout":{"height":"auto","shrink":0},"style":{"text_role":"section","foreground":"foreground","background":"transparent"},"id":"n25","bindings":{"text":"(machine.job.state ?? \"\") == \"idle\" ? \"No job running\" : \"Job status unavailable\""}}
+        -
+         kind: "button"
+         text: "Choose file"
+         layout:
+          height: 48
+          shrink: 0
+         style:
+          text_role: "button"
+          background: "surface"
+          foreground: "foreground"
+          radius: 8
+         events:
+          activate:
+           -
+            kind: "navigate"
+            target: "jobs.yaml"
+            mode: "push"
+            arguments:
+             file_mode: "pick"
+         id: "n27"
+         text_align: "start"
+         asset: "shared/icons/folder.png"
+       layout:
+        gap: 6
+        padding: 8
+        shrink: 0
+       style:
+        background: "surface"
+        radius: 12
+       visible_when: >-
+        !((machine.job.path ?? "") != "") && ((machine.timestamp ?? 0) > 0 &&
+        ((machine.job.state ?? "") == "idle" || (((machine.job.state ??
+        "unknown") == "unknown") && (machine.machine_state ?? "") == "Idle")))
+       id: "n24"
+      -
+       kind: "container"
+       children:
+        -
+         kind: "container"
+         children:
+          -
+           kind: "container"
+           children:
+            -
+             kind: "text"
+             text: "Job state unknown"
+             wrap: "word"
+             layout:
+              height: "auto"
+              shrink: 0
+             style:
+              text_role: "section"
+              foreground: "foreground"
+              background: "transparent"
+             bindings:
+              text: >-
+               !((machine.timestamp ?? 0) > 0) ? "Waiting for job status" :
+               ((machine.job.state ?? "unknown") == "unknown") &&
+               (machine.machine_state ?? "") == "Run" ? "Machine running · file
+               not confirmed" : ((machine.job.state ?? "unknown") == "unknown")
+               ? "Job status unavailable" : concat("Job · ", (machine.job.state
+               == "idle" ? "Idle" : machine.job.state == "selected" ? "File
+               selected" : machine.job.state == "starting" ? "Starting" :
+               machine.job.state == "running" ? "Running" : machine.job.state ==
+               "pause_requested" ? "Pausing" : machine.job.state == "paused" ?
+               "Paused" : machine.job.state == "resume_requested" ? "Resuming" :
+               machine.job.state == "suspended" ? "Suspended" :
+               machine.job.state == "cancelling" ? "Cancelling" :
+               machine.job.state == "complete" ? "Complete" : machine.job.state
+               == "failed" ? "Failed" : "Not reported"))
+             id: "n45"
+            -
+             kind: "text"
+             text: "Job state not reported"
+             wrap: "word"
+             layout:
+              height: "auto"
+              shrink: 0
+             style:
+              text_role: "caption"
+              foreground: "muted"
+              background: "transparent"
+             bindings:
+              text: >-
+               (screen.status_refresh_delivery ?? "") == "pending" ? "Checking
+               job state…" : (screen.status_refresh_delivery ?? "") ==
+               "not_sent" ? "Refresh not sent" : (screen.status_refresh_delivery
+               ?? "") == "uncertain" ? "No reply to refresh" :
+               (screen.status_refresh_delivery ?? "") == "acknowledged" ? "Job
+               state still not reported" : "Job state not reported"
+             id: "n46"
+             visible_when: "(screen.status_refresh_delivery ?? \"\") != \"\""
+           layout:
+            grow: 2
+            basis: 280
+            shrink: 1
+            gap: 3
+           id: "n44"
+           style:
+            background: "transparent"
+          -
+           kind: "button"
+           text: "Refresh"
+           layout:
+            height: 48
+            shrink: 1
+            grow: 1
+            basis: 180
+           style:
+            text_role: "button"
+            background: "raised"
+            foreground: "foreground"
+            radius: 8
+           a11y:
+            label: "Refresh observations"
+            disabled_reason: "Wait for the current refresh."
+           events:
+            activate:
+             -
+              kind: "machine_request"
+              intent:
+               kind: "refresh_status"
+           enabled_when: "(screen.status_refresh_delivery ?? \"\") != \"pending\""
+           id: "n47"
+           asset: "shared/icons/refresh.png"
+           bindings:
+            text: >-
+             (screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" :
+             (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply"
+             : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent"
+             : "Refresh"
+         layout:
+          direction: "row"
+          wrap: true
+          align: "center"
+          gap: 4
+          shrink: 0
+         id: "n43"
+         style:
+          background: "transparent"
+        -
+         kind: "button"
+         text: "Job report"
+         layout:
+          height: 48
+          shrink: 0
+         style:
+          text_role: "button"
+          background: "raised"
+          foreground: "accent"
+          radius: 8
+          border_color: "border"
+          border_width: 1
+         events:
+          activate:
+           -
+            kind: "navigate"
+            target: "job-recovery.yaml"
+            mode: "push"
+            arguments:
+             return_to: "job"
+         id: "n48"
+         asset: "shared/icons/restore.png"
+       layout:
+        gap: 6
+        padding: 4
+        shrink: 0
+       style:
+        background: "surface"
+        radius: 12
+       visible_when: >-
+        ((!(((machine.timestamp ?? 0) > 0) && machine.job.state != "unknown" &&
+        machine.job.state != null) || (!((machine.job.path ?? "") != "") &&
+        (((machine.timestamp ?? 0) > 0) && machine.job.state != "unknown" &&
+        machine.job.state != null) && !(((machine.timestamp ?? 0) > 0) &&
+        (machine.job.state == "running" || machine.job.state == "paused")) &&
+        machine.job.state != "idle" && machine.job.state != "selected")) &&
+        machine.job.state != "complete") && !((machine.timestamp ?? 0) > 0 &&
+        ((machine.job.state ?? "") == "idle" || (((machine.job.state ??
+        "unknown") == "unknown") && (machine.machine_state ?? "") == "Idle")))
+        && !(((machine.timestamp ?? 0) > 0) && ((machine.job.state ?? "") ==
+        "running" || (machine.job.state ?? "") == "paused" || (machine.job.state
+        ?? "") == "suspended" || (machine.job.state ?? "") == "starting" ||
+        (machine.job.state ?? "") == "pause_requested" || (machine.job.state ??
+        "") == "resume_requested" || (machine.job.state ?? "") == "cancelling"))
+       id: "n42"
+      -
+       kind: "container"
+       children:
+        -
+         kind: "text"
+         text: "File selected"
+         wrap: "word"
+         layout:
+          height: "auto"
+          shrink: 0
+         style:
+          text_role: "section"
+          foreground: "foreground"
+          background: "transparent"
+         id: "n50"
+        -
+         kind: "button"
+         text: "Review before start"
+         layout:
+          height: 48
+          shrink: 0
+         style:
+          text_role: "button"
+          background: "surface"
+          foreground: "foreground"
+          radius: 8
+         events:
+          activate:
+           -
+            kind: "navigate"
+            target: "job-review.yaml"
+            mode: "push"
+         id: "n52"
+         text_align: "start"
+         asset: "shared/icons/file-check.png"
+       layout:
+        gap: 6
+        padding: 8
+        shrink: 0
+       style:
+        background: "surface"
+        radius: 12
+       visible_when: "((machine.timestamp ?? 0) > 0) && machine.job.state == \"selected\""
+       id: "n49"
+      -
+       kind: "container"
+       children:
+        -
+         kind: "container"
+         children:
+          -
+           kind: "container"
+           children:
+            -
+             kind: "text"
+             text: "Program complete"
+             wrap: "word"
+             layout:
+              height: "auto"
+              shrink: 0
+             style:
+              text_role: "section"
+              foreground: "foreground"
+              background: "transparent"
+             id: "n56"
+           layout:
+            grow: 2
+            basis: 280
+            shrink: 1
+            gap: 2
+           id: "n55"
+           style:
+            background: "transparent"
+          -
+           kind: "button"
+           text: "Machine observations"
+           layout:
+            height: 48
+            shrink: 1
+            grow: 1
+            basis: 180
+           style:
+            text_role: "button"
+            background: "surface"
+            foreground: "foreground"
+            radius: 8
+           events:
+            activate:
+             -
+              kind: "navigate"
+              target: "status.yaml"
+              mode: "push"
+           id: "n58"
+           text_align: "start"
+           asset: "shared/icons/activity.png"
+         layout:
+          direction: "row"
+          wrap: true
+          align: "center"
+          gap: 4
+          shrink: 0
+         id: "n54"
+         style:
+          background: "transparent"
+        -
+         kind: "button"
+         text: "Choose next file"
+         layout:
+          height: 48
+          shrink: 0
+         style:
+          text_role: "button"
+          background: "surface"
+          foreground: "foreground"
+          radius: 8
+         events:
+          activate:
+           -
+            kind: "navigate"
+            target: "jobs.yaml"
+            mode: "push"
+            arguments:
+             file_mode: "pick"
+         id: "n59"
+         text_align: "start"
+         asset: "shared/icons/folder.png"
+        -
+         kind: "text"
+         text: "Completed file unavailable"
+         wrap: "word"
+         layout:
+          height: "auto"
+          shrink: 0
+         style:
+          {"text_role":"file_name","foreground":"foreground","background":"transparent"}
+         bindings:
+          text: >-
+           (machine.job.path ?? "") != "" ? concat("Completed file: ",
+           text(machine.job.path)) : "Completed file unavailable"
+         id: "n60"
+       layout:
+        gap: 6
+        padding: 4
+        shrink: 0
+       style:
+        background: "surface"
+        radius: 12
+       visible_when: "machine.job.state == \"complete\" && ((machine.timestamp ?? 0) > 0)"
+       id: "n53"
+      -
+       kind: "container"
+       children:
+        -
+         kind: "container"
+         children:
+          -
+           kind: "container"
+           children:
+            -
+             kind: "text"
+             text: "Completion unconfirmed"
+             wrap: "word"
+             layout:
+              height: "auto"
+              shrink: 0
+             style:
+              text_role: "section"
+              foreground: "foreground"
+              background: "transparent"
+             id: "n64"
+            -
+             kind: "text"
+             text: "Last report is stale"
+             wrap: "word"
+             layout:
+              height: "auto"
+              shrink: 0
+             style:
+              text_role: "caption"
+              foreground: "muted"
+              background: "transparent"
+             bindings:
+              text: >-
+               (screen.status_refresh_delivery ?? "") == "pending" ? "Checking
+               job state…" : (screen.status_refresh_delivery ?? "") ==
+               "not_sent" ? "Refresh not sent" : (screen.status_refresh_delivery
+               ?? "") == "uncertain" ? "No reply to refresh" :
+               (screen.status_refresh_delivery ?? "") == "acknowledged" ? "Job
+               state still not reported" : "Last report is stale"
+             id: "n65"
+           layout:
+            grow: 2
+            basis: 280
+            shrink: 1
+            gap: 3
+           id: "n63"
+           style:
+            background: "transparent"
+          -
+           kind: "button"
+           text: "Refresh"
+           layout:
+            height: 48
+            shrink: 1
+            grow: 1
+            basis: 180
+           style:
+            text_role: "button"
+            background: "raised"
+            foreground: "foreground"
+            radius: 8
+           a11y:
+            label: "Refresh observations"
+            disabled_reason: "Wait for the current refresh."
+           events:
+            activate:
+             -
+              kind: "machine_request"
+              intent:
+               kind: "refresh_status"
+           enabled_when: "(screen.status_refresh_delivery ?? \"\") != \"pending\""
+           id: "n66"
+           asset: "shared/icons/refresh.png"
+           bindings:
+            text: >-
+             (screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" :
+             (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply"
+             : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent"
+             : "Refresh"
+         layout:
+          direction: "row"
+          wrap: true
+          align: "center"
+          gap: 4
+          shrink: 0
+         id: "n62"
+         style:
+          background: "transparent"
+       layout:
+        gap: 6
+        padding: 4
+        shrink: 0
+       style:
+        background: "surface"
+        radius: 12
+       visible_when: "machine.job.state == \"complete\" && !((machine.timestamp ?? 0) > 0)"
+       id: "n61"
+      -
+       kind: "container"
+       children:
+        -
+         kind: "container"
+         children:
+          -
+           kind: "text"
+           text: "No selected job"
+           wrap: "word"
+           layout:
+            height: "auto"
+            shrink: 0
+           style:
+            {"text_role":"file_name","foreground":"foreground","background":"transparent"}
+           bindings:
+            {"text":"(machine.job.path ?? \"\") != \"\" ? text(machine.job.path) : (machine.job.reported_name ?? \"\") != \"\" ? concat((machine.job.elapsed_s.validity ?? \"\") == \"known\" ? \"Reported · \" : \"Last report · \", machine.job.reported_name) : machine.job.state == \"idle\" ? \"None selected\" : (machine.job.state ?? \"\") == \"paused\" ? \"File name not reported\" : \"File name not reported\""}
+           max_lines: 2
+           overflow: "ellipsis"
+           id: "n69"
+          -
+           kind: "text"
+           text: "Not reported"
+           wrap: "word"
+           layout:
+            height: "auto"
+            shrink: 0
+           style:
+            text_role: "caption"
+            foreground: "accent"
+            background: "transparent"
+           bindings:
+            text: >-
+             (machine.job.state == "idle" ? "Idle" : machine.job.state ==
+             "selected" ? "File selected" : machine.job.state == "starting" ?
+             "Starting" : machine.job.state == "running" ? "Running" :
+             machine.job.state == "pause_requested" ? "Pausing" :
+             machine.job.state == "paused" ? "Paused" : machine.job.state ==
+             "resume_requested" ? "Resuming" : machine.job.state == "suspended"
+             ? "Suspended" : machine.job.state == "cancelling" ? "Cancelling" :
+             machine.job.state == "complete" ? "Complete" : machine.job.state ==
+             "failed" ? "Failed" : "Not reported")
+           id: "n70"
+         layout:
+          gap: 3
+          padding:
+           top: 4
+           bottom: 4
+           left: 8
+           right: 8
+          shrink: 0
+         style:
+          background: "surface"
+          radius: 12
+         id: "n68"
+        -
+         kind: "container"
+         children:
+          -
+           kind: "container"
+           children:
+            -
+             kind: "text"
+             text: "Progress"
+             wrap: "none"
+             layout:
+              height: "auto"
+              shrink: 0
+             style:
+              text_role: "caption"
+              foreground: "muted"
+              background: "transparent"
+             id: "n85"
+             max_lines: 1
+             overflow: "ellipsis"
+            -
+             kind: "text"
+             text: "—"
+             wrap: "none"
+             layout:
+              height: "auto"
+              shrink: 0
+             style:
+              text_role: "compact_title"
+              foreground: "foreground"
+              background: "transparent"
+             bindings:
+              {"text":"(machine.timestamp ?? 0) > 0 && (machine.job.percent.validity ?? \"\") == \"known\" && (machine.job.percent.unit ?? \"\") == \"percent\" && (machine.job.percent.value ?? null) != null && machine.job.percent.value >= 0 && machine.job.percent.value <= 100 ? concat(text(machine.job.percent.value), \" %\") : (machine.job.percent.validity ?? \"\") == \"stale\" ? \"Stale\" : \"No reading\""}
+             id: "n86"
+             max_lines: 1
+             overflow: "ellipsis"
+            -
+             id: "n86-progress"
+             kind: "progress"
+             min: 0
+             max: 100
+             value: 0
+             bindings:
+              value: "machine.job.percent.value ?? 0"
+             visible_when: "(machine.timestamp ?? 0) > 0 && (machine.job.percent.validity ?? \"\") == \"known\" && (machine.job.percent.unit ?? \"\") == \"percent\" && (machine.job.percent.value ?? null) != null && machine.job.percent.value >= 0 && machine.job.percent.value <= 100"
+             layout:
+              height: 5
+              shrink: 0
+             style:
+              background: "raised"
+              foreground: "accent"
+              radius: 3
+             a11y:
+              label: "Job progress"
+           layout:
+            gap: 1
+            padding:
+             top: 2.0
+             bottom: 2.0
+             left: 8
+             right: 8
+            shrink: 0
+            grow: 1
+            basis: 0
+            min_width: 0
+            justify: "center"
+           style:
+            background: "surface"
+            radius: 12
+           id: "n84"
+           visible_when: "(machine.timestamp ?? 0) > 0"
+          -
+           kind: "container"
+           children:
+            -
+             kind: "text"
+             text: "Elapsed"
+             wrap: "none"
+             layout:
+              height: "auto"
+              shrink: 0
+             style:
+              text_role: "caption"
+              foreground: "muted"
+              background: "transparent"
+             id: "n88"
+             max_lines: 1
+             overflow: "ellipsis"
+            -
+             kind: "clock"
+             id: "n89"
+             label: "Elapsed"
+             size: "small"
+             mode: "text"
+             bindings:
+              {"time":"(machine.job.elapsed_s.validity ?? \"\") == \"known\" && (machine.job.elapsed_s.unit ?? \"\") == \"second\" && (machine.job.elapsed_s.value ?? -1) >= 0 ? concat(text(floor(machine.job.elapsed_s.value / 60)), \":\", mod(floor(machine.job.elapsed_s.value), 60) < 10 ? \"0\" : \"\", text(mod(floor(machine.job.elapsed_s.value), 60))) : (machine.job.elapsed_s.validity ?? \"\") == \"stale\" ? \"Stale\" : \"No reading\""}
+             layout:
+              shrink: 0
+           layout:
+            gap: 1
+            padding:
+             top: 2
+             bottom: 2
+             left: 8
+             right: 8
+            shrink: 0
+            grow: 1
+            basis: 0
+            min_width: 0
+            justify: "center"
+           style:
+            background: "surface"
+            radius: 12
+           id: "n87"
+           visible_when: "(machine.job.elapsed_s.validity ?? \"\") != \"\" && !((machine.job.state ?? \"\") == \"running\" && (machine.job.remaining_s.validity ?? \"\") == \"known\" && (machine.job.remaining_s.unit ?? \"\") == \"second\" && (machine.job.remaining_s.value ?? -1) >= 0 && (machine.job.elapsed_s.validity ?? \"\") == \"known\" && (machine.job.elapsed_s.unit ?? \"\") == \"second\" && (machine.job.elapsed_s.value ?? -1) >= 0)"
+          -
+           kind: "container"
+           children:
+            -
+             kind: "text"
+             text: "Est. left"
+             wrap: "none"
+             layout:
+              height: "auto"
+              shrink: 0
+             style:
+              text_role: "caption"
+              foreground: "muted"
+              background: "transparent"
+             id: "n91"
+             max_lines: 1
+             overflow: "ellipsis"
+            -
+             kind: "text"
+             text: "—"
+             wrap: "none"
+             layout:
+              height: "auto"
+              shrink: 0
+             style:
+              text_role: "compact_title"
+              foreground: "foreground"
+              background: "transparent"
+             bindings:
+              {"text":"(machine.job.remaining_s.validity ?? \"\") == \"known\" && (machine.job.remaining_s.unit ?? \"\") == \"second\" && (machine.job.remaining_s.value ?? -1) >= 0 ? concat(text(floor(machine.job.remaining_s.value / 60)), \":\", mod(floor(machine.job.remaining_s.value), 60) < 10 ? \"0\" : \"\", text(mod(floor(machine.job.remaining_s.value), 60))) : (machine.job.remaining_s.validity ?? \"\") == \"stale\" ? \"Stale\" : \"No reading\""}
+             id: "n92"
+             max_lines: 1
+             overflow: "ellipsis"
+           layout:
+            gap: 3
+            padding:
+             top: 4
+             bottom: 4
+             left: 8
+             right: 8
+            shrink: 0
+            grow: 1
+            basis: 0
+            min_width: 0
+            justify: "center"
+           style:
+            background: "surface"
+            radius: 12
+           id: "n90"
+           visible_when: "(machine.job.remaining_s.validity ?? \"\") != \"\" && !((machine.job.state ?? \"\") == \"running\" && (machine.job.remaining_s.validity ?? \"\") == \"known\" && (machine.job.remaining_s.unit ?? \"\") == \"second\" && (machine.job.remaining_s.value ?? -1) >= 0 && (machine.job.elapsed_s.validity ?? \"\") == \"known\" && (machine.job.elapsed_s.unit ?? \"\") == \"second\" && (machine.job.elapsed_s.value ?? -1) >= 0)"
+          -
+           {"kind":"time_remaining","id":"job_countdown","label":"Est. left","visible_when":"(machine.job.state ?? \"\") == \"running\" && (machine.job.remaining_s.validity ?? \"\") == \"known\" && (machine.job.remaining_s.unit ?? \"\") == \"second\" && (machine.job.remaining_s.value ?? -1) >= 0 && (machine.job.elapsed_s.validity ?? \"\") == \"known\" && (machine.job.elapsed_s.unit ?? \"\") == \"second\" && (machine.job.elapsed_s.value ?? -1) >= 0","layout":{"grow":1,"basis":0,"justify":"center"},"bindings":{"remaining":"machine.job.remaining_s.value","elapsed":"machine.job.elapsed_s.value"}}
+         layout:
+          direction: "row"
+          wrap: false
+          gap: 6
+          shrink: 0
+          grow: 1
+         style:
+          background: "transparent"
+         id: "n83"
+        -
+         kind: "container"
+         children:
+          -
+           {"kind":"text","id":"locked-job-pause","text":"Pause unavailable","wrap":"word","layout":{"height":"auto","shrink":0},"style":{"text_role":"body","foreground":"muted","background":"transparent"},"visible_when":"(machine.timestamp ?? 0) > 0 && ((machine.job.state == \"running\" && !(at(machine.capabilities, \"job.pause\") ?? false)) || (machine.job.state == \"paused\" && ((machine.job.path ?? \"\") == \"\" || !(at(machine.capabilities, \"job.resume\") ?? false))))","bindings":{"text":"machine.job.state == \"paused\" ? ((machine.job.path ?? \"\") == \"\" ? \"Resume needs a reported file\" : \"Resume unavailable\") : \"Pause unavailable\""}}
+          -
+           kind: "toolbar"
+           children:
+            -
+             kind: "button"
+             text: "Pause"
+             layout:
+              height: 48
+              shrink: 0
+              grow: 1
+              basis: 0
+              min_width: 0
+              min_height: 48
+              padding: 2
+             style:
+              text_role: "button"
+              background: "raised"
+              foreground: "foreground"
+              radius: 8
+             a11y:
+              disabled_reason: "Pause requires a running job and controller pause support."
+             events:
+              activate:
+               -
+                kind: "machine_request"
+                intent:
+                 kind: "job_pause"
+             id: "operator_pause"
+             enabled_when: >-
+              (true) && at(machine.capabilities, "job.pause") == true &&
+              machine.job.state == "running" &&
+              (screen.playback_delivery.delivery ?? "") != "pending"
+             asset: "shared/icons/player-pause.png"
+             visible_when: "machine.job.state == \"running\" || machine.job.state == \"pause_requested\""
+            -
+             kind: "button"
+             text: "Resume"
+             layout:
+              height: 48
+              shrink: 0
+              grow: 1
+              basis: 0
+              min_width: 0
+              min_height: 48
+              padding: 2
+             style:
+              text_role: "button"
+              background: "accent"
+              foreground: "on_accent"
+              radius: 8
+             a11y:
+              disabled_reason: "Resume requires a paused job with a reported file and controller resume support."
+             events:
+              activate:
+               -
+                kind: "machine_request"
+                intent:
+                 kind: "job_resume"
+             enabled_when: >-
+              (true) && at(machine.capabilities, "job.resume") == true &&
+              machine.job.state == "paused" && (machine.job.path ?? "") != "" &&
+              (screen.playback_delivery.delivery ?? "") != "pending"
+             id: "n74"
+             asset: "shared/icons/player-play.png"
+             visible_when: "machine.job.state == \"paused\" || machine.job.state == \"resume_requested\""
+            -
+             kind: "button"
+             text: "Tune"
+             layout:
+              height: 48
+              shrink: 0
+              grow: 1
+              basis: 0
+              min_width: 0
+              min_height: 48
+              padding: 2
+             style:
+              text_role: "button"
+              background: "surface"
+              foreground: "foreground"
+              radius: 8
+             events:
+              activate:
+               -
+                kind: "navigate"
+                target: "tune.yaml"
+                mode: "push"
+             id: "n76"
+             asset: "shared/icons/adjustments-horizontal.png"
+           layout:
+            height: 48
+            padding: 0
+           id: "n72"
+           variant: "text"
+           size: "small"
+           a11y:
+            label: "Playback and tuning"
+          -
+           kind: "button"
+           text: "Cancel job…"
+           layout:
+            height: 48
+            shrink: 0
+           style:
+            text_role: "button"
+            background: "danger_surface"
+            foreground: "error"
+            radius: 8
+           events:
+            activate:
+             -
+              kind: "navigate"
+              target: "cancel-confirm.yaml"
+              mode: "push"
+           id: "n75"
+           asset: "shared/icons/circle-x.png"
+         layout:
+          gap: 6
+          padding: 8
+          shrink: 0
+         style:
+          background: "surface"
+          radius: 12
+         id: "n71"
+        -
+         kind: "button"
+         text: "Turning monitor"
+         layout:
+          height: 48
+          shrink: 0
+         style:
+          text_role: "button"
+          background: "surface"
+          foreground: "foreground"
+          radius: 8
+         events:
+          activate:
+           -
+            kind: "navigate"
+            target: "run-lathe.yaml"
+            mode: "push"
+         visible_when: "machine.interface_profile.lathe == true"
+         id: "n78"
+         text_align: "start"
+         asset: "shared/icons/eye.png"
+        -
+         kind: "button"
+         text: "Drawing monitor"
+         layout:
+          height: 48
+          shrink: 0
+         style:
+          text_role: "button"
+          background: "surface"
+          foreground: "foreground"
+          radius: 8
+         events:
+          activate:
+           -
+            kind: "navigate"
+            target: "run-plotter.yaml"
+            mode: "push"
+         visible_when: "machine.interface_profile.plotter == true"
+         id: "n79"
+         text_align: "start"
+         asset: "shared/icons/eye.png"
+        -
+         kind: "button"
+         text: "Laser monitor"
+         layout:
+          height: 48
+          shrink: 0
+         style:
+          text_role: "button"
+          background: "surface"
+          foreground: "foreground"
+          radius: 8
+         events:
+          activate:
+           -
+            kind: "navigate"
+            target: "run-laser.yaml"
+            mode: "push"
+         visible_when: "machine.interface_profile.laser == true"
+         id: "n80"
+         text_align: "start"
+         asset: "shared/icons/eye.png"
+        -
+         kind: "button"
+         text: "Machining monitor"
+         layout:
+          height: 48
+          shrink: 0
+         style:
+          text_role: "button"
+          background: "surface"
+          foreground: "foreground"
+          radius: 8
+         events:
+          activate:
+           -
+            kind: "navigate"
+            target: "run-cnc.yaml"
+            mode: "push"
+         visible_when: "machine.interface_profile.cnc == true"
+         id: "n81"
+         text_align: "start"
+         asset: "shared/icons/eye.png"
+        -
+         kind: "button"
+         text: "Print monitor"
+         layout:
+          height: 48
+          shrink: 0
+         style:
+          text_role: "button"
+          background: "surface"
+          foreground: "foreground"
+          radius: 8
+         events:
+          activate:
+           -
+            kind: "navigate"
+            target: "run-printer.yaml"
+            mode: "push"
+         visible_when: "machine.interface_profile.printer == true"
+         id: "n82"
+         text_align: "start"
+         asset: "shared/icons/eye.png"
+        -
+         kind: "button"
+         text: "Job report"
+         layout:
+          height: 48
+          shrink: 0
+         style:
+          text_role: "button"
+          background: "surface"
+          foreground: "foreground"
+          radius: 8
+         events:
+          activate:
+           -
+            kind: "navigate"
+            target: "job-recovery.yaml"
+            mode: "push"
+            arguments:
+             return_to: "job"
+         id: "n93"
+         text_align: "start"
+         asset: "shared/icons/restore.png"
+        -
+         kind: "button"
+         text: "Detailed timing"
+         layout:
+          height: 48
+          shrink: 0
+         style:
+          text_role: "button"
+          background: "surface"
+          foreground: "foreground"
+          radius: 8
+         events:
+          activate:
+           -
+            kind: "navigate"
+            target: "live-job-time.yaml"
+            mode: "push"
+         id: "n94"
+         text_align: "start"
+         asset: "shared/icons/clock.png"
+       layout:
+        gap: 6
+        shrink: 0
+       visible_when: >-
+        ((machine.timestamp ?? 0) > 0) && ((machine.job.state ?? "") ==
+        "running" || (machine.job.state ?? "") == "paused" || (machine.job.state
+        ?? "") == "suspended" || (machine.job.state ?? "") == "starting" ||
+        (machine.job.state ?? "") == "pause_requested" || (machine.job.state ??
+        "") == "resume_requested" || (machine.job.state ?? "") == "cancelling")
+        || (((machine.timestamp ?? 0) > 0) && machine.job.state != "unknown" &&
+        machine.job.state != null && (machine.job.path ?? "") != "" &&
+        machine.job.state != "complete")
+       id: "n67"
+       style:
+        background: "transparent"
+     layout:
+      gap: 6
+      grow: 1
+      basis: 0
+      overflow: "scroll"
+     id: "n22"
+     style:
+      background: "transparent"
+   layout:
+    direction: "row"
+    gap: 14
+    grow: 1
+    basis: 0
+    overflow: "clip"
+   id: "n6"
+   style:
+    background: "transparent"
+  -
+   kind: "container"
+   children:
+    -
+     kind: "button"
+     text: "Back"
+     layout:
+      height: 40
+      shrink: 0
+      grow: 1
+      basis: 0
+     style:
+      text_role: "button"
+      background: "raised"
+      foreground: "foreground"
+      radius: 8
+     events:
+      activate:
+       -
+        kind: "back"
+     id: "n98"
+     asset: "shared/icons/arrow-left.png"
+    -
+     kind: "button"
+     text: "Stop"
+     layout:
+      height: 40
+      shrink: 0
+      grow: 1
+      basis: 0
+     style:
+      text_role: "button"
+      background: "danger_surface"
+      foreground: "error"
+      radius: 8
+     events:
+      activate:
+       -
+        kind: "navigate"
+        target: "stop.yaml"
+        mode: "push"
+     id: "n99"
+     asset: "shared/icons/player-stop.png"
+   layout:
+    direction: "row"
+    gap: 6
+    shrink: 0
+    height: 40
+   style:
+    background: "transparent"
+   id: "n97"
+ layout:
+  width:
+   percent: 100
+  height:
+   percent: 100
+  gap: 3
+  padding: 8
+ style:
+  background: "background"
+ id: "n1"
+variants:
+ -
+  max_width: 699
+  min_width: 320
+  priority: 5
+  root:
+   kind: "container"
+   children:
+    -
+     kind: "container"
+     children:
+      -
+       kind: "icon"
+       asset: "shared/icons/list-details.png"
+       layout:
+        width: 24
+        height: 24
+        shrink: 0
+       style:
+        foreground: "accent"
+        background: "transparent"
+       a11y:
+        label: "Job"
+       id: "n3"
+      -
+       kind: "text"
+       text: "Job"
+       wrap: "word"
+       layout:
+        height: "auto"
+        shrink: 1
+        min_width: 0
+       style:
+        text_role: "section"
+        foreground: "foreground"
+        background: "transparent"
+       max_lines: 2
+       overflow: "ellipsis"
+       bindings:
+        text: >-
+         (machine.timestamp ?? 0) <= 0 ? "Job" : at(split(machine.machine_state
+         ?? "", ":"), 0) == "Hold" ? "Feed hold" : machine.job.state ==
+         "running" ? "Job running" : machine.job.state == "paused" ? "Job
+         paused" : "Job"
+       id: "n4"
+     layout:
+      direction: "row"
+      align: "center"
+      justify: "center"
+      gap: 6
+      height: "auto"
+      shrink: 0
+      min_height: 34
+      padding:
+       top: 0
+       right: 8
+       bottom: 0
+       left: 8
+     style:
+      background: "transparent"
+     id: "n2"
+    -
+     kind: "text"
+     text: "Playback request"
+     wrap: "none"
+     layout:
+      height: "auto"
+      shrink: 0
+     style:
+      text_role: "caption"
+      foreground: "muted"
+      background: "transparent"
+     id: "playback_request_feedback"
+     overflow: "ellipsis"
+     visible_when: "machine.job.state == \"running\" || machine.job.state == \"paused\" || (machine.job.state != \"complete\" && (screen.playback_delivery.delivery ?? \"\") != \"\")"
+     bindings:
+      text: "(machine.job.state != \"complete\" && (screen.playback_delivery.delivery ?? \"\") != \"\" && !((screen.playback_delivery.action ?? \"\") == \"Pause\" && machine.job.state == \"paused\") && !((screen.playback_delivery.action ?? \"\") == \"Resume\" && machine.job.state == \"running\")) ? concat(screen.playback_delivery.action, screen.playback_delivery.delivery == \"pending\" ? \" · sending\" : screen.playback_delivery.delivery == \"not_sent\" ? \" not sent\" : screen.playback_delivery.delivery == \"acknowledged\" ? \" requested · awaiting confirmation\" : \" not confirmed\") : at(split(machine.machine_state ?? \"\", \":\"), 0) == \"Hold\" ? (machine.job.state == \"paused\" ? \"Feed hold · file paused\" : machine.job.state == \"running\" ? \"Feed hold · file active\" : \"Feed hold\") : (machine.job.progress.validity ?? \"unknown\") == \"stale\" ? \"File position · Stale\" : (machine.job.progress.validity ?? \"unknown\") == \"known\" && (machine.job.progress.value ?? null) != null ? concat(\"File · \", text(machine.job.progress.value), (machine.job.total.validity ?? \"unknown\") == \"known\" && (machine.job.total.value ?? null) != null ? concat(\" / \", text(machine.job.total.value)) : \"\", \" B\") : \"File position · No reading\""
+    -
+     kind: "container"
+     children:
+      -
+       kind: "text"
+       text: "Waiting for controller"
+       wrap: "word"
+       layout:
+        height: "auto"
+        shrink: 0
+       style:
+        text_role: "caption"
+        foreground: "muted"
+        background: "transparent"
+       visible_when: >-
+        (((machine.timestamp ?? 0) > 0) && (machine.job.state ==
+        "pause_requested" || machine.job.state == "resume_requested")) &&
+        (screen.playback_delivery.delivery ?? "") == ""
+       bindings:
+        text: >-
+         machine.job.state == "pause_requested" ? "Pause requested · awaiting
+         confirmation" : "Resume requested · awaiting confirmation"
+       id: "n7"
+      -
+       kind: "container"
+       children:
+        -
+         {"kind":"text","text":"No job running","wrap":"word","layout":{"height":"auto","shrink":0},"style":{"text_role":"section","foreground":"foreground","background":"transparent"},"id":"n9","bindings":{"text":"(machine.job.state ?? \"\") == \"idle\" ? \"No job running\" : \"Job status unavailable\""}}
+        -
+         kind: "button"
+         text: "Choose file"
+         layout:
+          height: 48
+          shrink: 0
+         style:
+          text_role: "button"
+          background: "surface"
+          foreground: "foreground"
+          radius: 8
+         events:
+          activate:
+           -
+            kind: "navigate"
+            target: "jobs.yaml"
+            mode: "push"
+            arguments:
+             file_mode: "pick"
+         id: "n11"
+         text_align: "start"
+         asset: "shared/icons/folder.png"
+       layout:
+        gap: 6
+        padding: 8
+        shrink: 0
+       style:
+        background: "surface"
+        radius: 12
+       visible_when: >-
+        !((machine.job.path ?? "") != "") && ((machine.timestamp ?? 0) > 0 &&
+        ((machine.job.state ?? "") == "idle" || (((machine.job.state ??
+        "unknown") == "unknown") && (machine.machine_state ?? "") == "Idle")))
+       id: "n8"
+      -
+       kind: "container"
+       children:
+        -
+         kind: "container"
+         children:
+          -
+           kind: "container"
+           children:
+            -
+             kind: "text"
+             text: "Job state unknown"
+             wrap: "word"
+             layout:
+              height: "auto"
+              shrink: 0
+             style:
+              text_role: "section"
+              foreground: "foreground"
+              background: "transparent"
+             bindings:
+              text: >-
+               !((machine.timestamp ?? 0) > 0) ? "Waiting for job status" :
+               ((machine.job.state ?? "unknown") == "unknown") &&
+               (machine.machine_state ?? "") == "Run" ? "Machine running · file
+               not confirmed" : ((machine.job.state ?? "unknown") == "unknown")
+               ? "Job status unavailable" : concat("Job · ", (machine.job.state
+               == "idle" ? "Idle" : machine.job.state == "selected" ? "File
+               selected" : machine.job.state == "starting" ? "Starting" :
+               machine.job.state == "running" ? "Running" : machine.job.state ==
+               "pause_requested" ? "Pausing" : machine.job.state == "paused" ?
+               "Paused" : machine.job.state == "resume_requested" ? "Resuming" :
+               machine.job.state == "suspended" ? "Suspended" :
+               machine.job.state == "cancelling" ? "Cancelling" :
+               machine.job.state == "complete" ? "Complete" : machine.job.state
+               == "failed" ? "Failed" : "Not reported"))
+             id: "n29"
+            -
+             kind: "text"
+             text: "Job state not reported"
+             wrap: "word"
+             layout:
+              height: "auto"
+              shrink: 0
+             style:
+              text_role: "caption"
+              foreground: "muted"
+              background: "transparent"
+             bindings:
+              text: >-
+               (screen.status_refresh_delivery ?? "") == "pending" ? "Checking
+               job state…" : (screen.status_refresh_delivery ?? "") ==
+               "not_sent" ? "Refresh not sent" : (screen.status_refresh_delivery
+               ?? "") == "uncertain" ? "No reply to refresh" :
+               (screen.status_refresh_delivery ?? "") == "acknowledged" ? "Job
+               state still not reported" : "Job state not reported"
+             id: "n30"
+             visible_when: "(screen.status_refresh_delivery ?? \"\") != \"\""
+           layout:
+            grow: 2
+            basis: 280
+            shrink: 1
+            gap: 3
+           id: "n28"
+           style:
+            background: "transparent"
+          -
+           kind: "button"
+           text: "Refresh"
+           layout:
+            height: 48
+            shrink: 1
+            grow: 1
+            basis: 180
+           style:
+            text_role: "button"
+            background: "raised"
+            foreground: "foreground"
+            radius: 8
+           a11y:
+            label: "Refresh observations"
+            disabled_reason: "Wait for the current refresh."
+           events:
+            activate:
+             -
+              kind: "machine_request"
+              intent:
+               kind: "refresh_status"
+           enabled_when: "(screen.status_refresh_delivery ?? \"\") != \"pending\""
+           id: "n31"
+           asset: "shared/icons/refresh.png"
+           bindings:
+            text: >-
+             (screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" :
+             (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply"
+             : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent"
+             : "Refresh"
+         layout:
+          direction: "row"
+          wrap: true
+          align: "center"
+          gap: 4
+          shrink: 0
+         id: "n27"
+         style:
+          background: "transparent"
+        -
+         kind: "button"
+         text: "Job report"
+         layout:
+          height: 48
+          shrink: 0
+         style:
+          text_role: "button"
+          background: "raised"
+          foreground: "accent"
+          radius: 8
+          border_color: "border"
+          border_width: 1
+         events:
+          activate:
+           -
+            kind: "navigate"
+            target: "job-recovery.yaml"
+            mode: "push"
+            arguments:
+             return_to: "job"
+         id: "n32"
+         asset: "shared/icons/restore.png"
+       layout:
+        gap: 6
+        padding: 4
+        shrink: 0
+       style:
+        background: "surface"
+        radius: 12
+       visible_when: >-
+        ((!(((machine.timestamp ?? 0) > 0) && machine.job.state != "unknown" &&
+        machine.job.state != null) || (!((machine.job.path ?? "") != "") &&
+        (((machine.timestamp ?? 0) > 0) && machine.job.state != "unknown" &&
+        machine.job.state != null) && !(((machine.timestamp ?? 0) > 0) &&
+        (machine.job.state == "running" || machine.job.state == "paused")) &&
+        machine.job.state != "idle" && machine.job.state != "selected")) &&
+        machine.job.state != "complete") && !((machine.timestamp ?? 0) > 0 &&
+        ((machine.job.state ?? "") == "idle" || (((machine.job.state ??
+        "unknown") == "unknown") && (machine.machine_state ?? "") == "Idle")))
+        && !(((machine.timestamp ?? 0) > 0) && ((machine.job.state ?? "") ==
+        "running" || (machine.job.state ?? "") == "paused" || (machine.job.state
+        ?? "") == "suspended" || (machine.job.state ?? "") == "starting" ||
+        (machine.job.state ?? "") == "pause_requested" || (machine.job.state ??
+        "") == "resume_requested" || (machine.job.state ?? "") == "cancelling"))
+       id: "n26"
+      -
+       kind: "container"
+       children:
+        -
+         kind: "text"
+         text: "File selected"
+         wrap: "word"
+         layout:
+          height: "auto"
+          shrink: 0
+         style:
+          text_role: "section"
+          foreground: "foreground"
+          background: "transparent"
+         id: "n34"
+        -
+         kind: "button"
+         text: "Review before start"
+         layout:
+          height: 48
+          shrink: 0
+         style:
+          text_role: "button"
+          background: "surface"
+          foreground: "foreground"
+          radius: 8
+         events:
+          activate:
+           -
+            kind: "navigate"
+            target: "job-review.yaml"
+            mode: "push"
+         id: "n36"
+         text_align: "start"
+         asset: "shared/icons/file-check.png"
+       layout:
+        gap: 6
+        padding: 8
+        shrink: 0
+       style:
+        background: "surface"
+        radius: 12
+       visible_when: "((machine.timestamp ?? 0) > 0) && machine.job.state == \"selected\""
+       id: "n33"
+      -
+       kind: "container"
+       children:
+        -
+         kind: "container"
+         children:
+          -
+           kind: "container"
+           children:
+            -
+             kind: "text"
+             text: "Program complete"
+             wrap: "word"
+             layout:
+              height: "auto"
+              shrink: 0
+             style:
+              text_role: "section"
+              foreground: "foreground"
+              background: "transparent"
+             id: "n40"
+           layout:
+            grow: 2
+            basis: 280
+            shrink: 1
+            gap: 2
+           id: "n39"
+           style:
+            background: "transparent"
+          -
+           kind: "button"
+           text: "Machine observations"
+           layout:
+            height: 48
+            shrink: 1
+            grow: 1
+            basis: 180
+           style:
+            text_role: "button"
+            background: "surface"
+            foreground: "foreground"
+            radius: 8
+           events:
+            activate:
+             -
+              kind: "navigate"
+              target: "status.yaml"
+              mode: "push"
+           id: "n42"
+           text_align: "start"
+           asset: "shared/icons/activity.png"
+         layout:
+          direction: "row"
+          wrap: true
+          align: "center"
+          gap: 4
+          shrink: 0
+         id: "n38"
+         style:
+          background: "transparent"
+        -
+         kind: "button"
+         text: "Choose next file"
+         layout:
+          height: 48
+          shrink: 0
+         style:
+          text_role: "button"
+          background: "surface"
+          foreground: "foreground"
+          radius: 8
+         events:
+          activate:
+           -
+            kind: "navigate"
+            target: "jobs.yaml"
+            mode: "push"
+            arguments:
+             file_mode: "pick"
+         id: "n43"
+         text_align: "start"
+         asset: "shared/icons/folder.png"
+        -
+         kind: "text"
+         text: "Completed file unavailable"
+         wrap: "word"
+         layout:
+          height: "auto"
+          shrink: 0
+         style:
+          {"text_role":"file_name","foreground":"foreground","background":"transparent"}
+         bindings:
+          text: >-
+           (machine.job.path ?? "") != "" ? concat("Completed file: ",
+           text(machine.job.path)) : "Completed file unavailable"
+         id: "n44"
+       layout:
+        gap: 6
+        padding: 4
+        shrink: 0
+       style:
+        background: "surface"
+        radius: 12
+       visible_when: "machine.job.state == \"complete\" && ((machine.timestamp ?? 0) > 0)"
+       id: "n37"
+      -
+       kind: "container"
+       children:
+        -
+         kind: "container"
+         children:
+          -
+           kind: "container"
+           children:
+            -
+             kind: "text"
+             text: "Completion unconfirmed"
+             wrap: "word"
+             layout:
+              height: "auto"
+              shrink: 0
+             style:
+              text_role: "section"
+              foreground: "foreground"
+              background: "transparent"
+             id: "n48"
+            -
+             kind: "text"
+             text: "Last report is stale"
+             wrap: "word"
+             layout:
+              height: "auto"
+              shrink: 0
+             style:
+              text_role: "caption"
+              foreground: "muted"
+              background: "transparent"
+             bindings:
+              text: >-
+               (screen.status_refresh_delivery ?? "") == "pending" ? "Checking
+               job state…" : (screen.status_refresh_delivery ?? "") ==
+               "not_sent" ? "Refresh not sent" : (screen.status_refresh_delivery
+               ?? "") == "uncertain" ? "No reply to refresh" :
+               (screen.status_refresh_delivery ?? "") == "acknowledged" ? "Job
+               state still not reported" : "Last report is stale"
+             id: "n49"
+           layout:
+            grow: 2
+            basis: 280
+            shrink: 1
+            gap: 3
+           id: "n47"
+           style:
+            background: "transparent"
+          -
+           kind: "button"
+           text: "Refresh"
+           layout:
+            height: 48
+            shrink: 1
+            grow: 1
+            basis: 180
+           style:
+            text_role: "button"
+            background: "raised"
+            foreground: "foreground"
+            radius: 8
+           a11y:
+            label: "Refresh observations"
+            disabled_reason: "Wait for the current refresh."
+           events:
+            activate:
+             -
+              kind: "machine_request"
+              intent:
+               kind: "refresh_status"
+           enabled_when: "(screen.status_refresh_delivery ?? \"\") != \"pending\""
+           id: "n50"
+           asset: "shared/icons/refresh.png"
+           bindings:
+            text: >-
+             (screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" :
+             (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply"
+             : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent"
+             : "Refresh"
+         layout:
+          direction: "row"
+          wrap: true
+          align: "center"
+          gap: 4
+          shrink: 0
+         id: "n46"
+         style:
+          background: "transparent"
+       layout:
+        gap: 6
+        padding: 4
+        shrink: 0
+       style:
+        background: "surface"
+        radius: 12
+       visible_when: "machine.job.state == \"complete\" && !((machine.timestamp ?? 0) > 0)"
+       id: "n45"
+      -
+       kind: "container"
+       children:
+        -
+         kind: "container"
+         children:
+          -
+           kind: "text"
+           text: "No selected job"
+           wrap: "word"
+           layout:
+            height: "auto"
+            shrink: 0
+           style:
+            {"text_role":"file_name","foreground":"foreground","background":"transparent"}
+           bindings:
+            {"text":"(machine.job.path ?? \"\") != \"\" ? text(machine.job.path) : (machine.job.reported_name ?? \"\") != \"\" ? concat((machine.job.elapsed_s.validity ?? \"\") == \"known\" ? \"Reported · \" : \"Last report · \", machine.job.reported_name) : machine.job.state == \"idle\" ? \"None selected\" : (machine.job.state ?? \"\") == \"paused\" ? \"File name not reported\" : \"File name not reported\""}
+           max_lines: 2
+           overflow: "ellipsis"
+           id: "n53"
+          -
+           kind: "text"
+           text: "Not reported"
+           wrap: "word"
+           layout:
+            height: "auto"
+            shrink: 0
+           style:
+            text_role: "caption"
+            foreground: "accent"
+            background: "transparent"
+           bindings:
+            text: >-
+             (machine.job.state == "idle" ? "Idle" : machine.job.state ==
+             "selected" ? "File selected" : machine.job.state == "starting" ?
+             "Starting" : machine.job.state == "running" ? "Running" :
+             machine.job.state == "pause_requested" ? "Pausing" :
+             machine.job.state == "paused" ? "Paused" : machine.job.state ==
+             "resume_requested" ? "Resuming" : machine.job.state == "suspended"
+             ? "Suspended" : machine.job.state == "cancelling" ? "Cancelling" :
+             machine.job.state == "complete" ? "Complete" : machine.job.state ==
+             "failed" ? "Failed" : "Not reported")
+           id: "n54"
+         layout:
+          gap: 3
+          padding:
+           top: 4
+           bottom: 4
+           left: 8
+           right: 8
+          shrink: 0
+         style:
+          background: "surface"
+          radius: 12
+         id: "n52"
+        -
+         kind: "container"
+         children:
+          -
+           kind: "container"
+           children:
+            -
+             kind: "text"
+             text: "Progress"
+             wrap: "none"
+             layout:
+              height: "auto"
+              shrink: 0
+             style:
+              text_role: "caption"
+              foreground: "muted"
+              background: "transparent"
+             id: "n69"
+             max_lines: 1
+             overflow: "ellipsis"
+            -
+             kind: "text"
+             text: "—"
+             wrap: "none"
+             layout:
+              height: "auto"
+              shrink: 0
+             style:
+              text_role: "mono"
+              foreground: "foreground"
+              background: "transparent"
+             bindings:
+              {"text":"(machine.timestamp ?? 0) > 0 && (machine.job.percent.validity ?? \"\") == \"known\" && (machine.job.percent.unit ?? \"\") == \"percent\" && (machine.job.percent.value ?? null) != null && machine.job.percent.value >= 0 && machine.job.percent.value <= 100 ? concat(text(machine.job.percent.value), \" %\") : (machine.job.percent.validity ?? \"\") == \"stale\" ? \"Stale\" : \"No reading\""}
+             id: "n70"
+             max_lines: 1
+             overflow: "ellipsis"
+            -
+             id: "n70-progress"
+             kind: "progress"
+             min: 0
+             max: 100
+             value: 0
+             bindings:
+              value: "machine.job.percent.value ?? 0"
+             visible_when: "(machine.timestamp ?? 0) > 0 && (machine.job.percent.validity ?? \"\") == \"known\" && (machine.job.percent.unit ?? \"\") == \"percent\" && (machine.job.percent.value ?? null) != null && machine.job.percent.value >= 0 && machine.job.percent.value <= 100"
+             layout:
+              height: 5
+              shrink: 0
+             style:
+              background: "raised"
+              foreground: "accent"
+              radius: 3
+             a11y:
+              label: "Job progress"
+           layout:
+            gap: 1
+            padding:
+             top: 2.0
+             bottom: 2.0
+             left: 8
+             right: 8
+            shrink: 0
+            grow: 1
+            basis: 0
+            min_width: 0
+            justify: "center"
+           style:
+            background: "surface"
+            radius: 12
+           id: "n68"
+          -
+           kind: "container"
+           children:
+            -
+             kind: "text"
+             text: "Elapsed"
+             wrap: "none"
+             layout:
+              height: "auto"
+              shrink: 0
+             style:
+              text_role: "caption"
+              foreground: "muted"
+              background: "transparent"
+             id: "n72"
+             max_lines: 1
+             overflow: "ellipsis"
+            -
+             kind: "clock"
+             id: "n73"
+             label: "Elapsed"
+             size: "small"
+             mode: "text"
+             bindings:
+              {"time":"(machine.job.elapsed_s.validity ?? \"\") == \"known\" && (machine.job.elapsed_s.unit ?? \"\") == \"second\" && (machine.job.elapsed_s.value ?? -1) >= 0 ? concat(text(floor(machine.job.elapsed_s.value / 60)), \"m \", mod(floor(machine.job.elapsed_s.value), 60) < 10 ? \"0\" : \"\", text(mod(floor(machine.job.elapsed_s.value), 60)), \"s\") : (machine.job.elapsed_s.validity ?? \"\") == \"stale\" ? \"Stale\" : \"No reading\""}
+             layout:
+              shrink: 0
+           layout:
+            gap: 1
+            padding:
+             top: 2
+             bottom: 2
+             left: 8
+             right: 8
+            shrink: 0
+            grow: 1
+            basis: 0
+            min_width: 0
+            justify: "center"
+           style:
+            background: "surface"
+            radius: 12
+           id: "n71"
+           visible_when: "(machine.job.elapsed_s.validity ?? \"\") != \"\" && !((machine.job.state ?? \"\") == \"running\" && (machine.job.remaining_s.validity ?? \"\") == \"known\" && (machine.job.remaining_s.unit ?? \"\") == \"second\" && (machine.job.remaining_s.value ?? -1) >= 0 && (machine.job.elapsed_s.validity ?? \"\") == \"known\" && (machine.job.elapsed_s.unit ?? \"\") == \"second\" && (machine.job.elapsed_s.value ?? -1) >= 0)"
+          -
+           kind: "container"
+           children:
+            -
+             kind: "text"
+             text: "Est. left"
+             wrap: "none"
+             layout:
+              height: "auto"
+              shrink: 0
+             style:
+              text_role: "caption"
+              foreground: "muted"
+              background: "transparent"
+             id: "n75"
+             max_lines: 1
+             overflow: "ellipsis"
+            -
+             kind: "text"
+             text: "—"
+             wrap: "none"
+             layout:
+              height: "auto"
+              shrink: 0
+             style:
+              text_role: "mono"
+              foreground: "foreground"
+              background: "transparent"
+             bindings:
+              {"text":"(machine.job.remaining_s.validity ?? \"\") == \"known\" && (machine.job.remaining_s.unit ?? \"\") == \"second\" && (machine.job.remaining_s.value ?? -1) >= 0 ? concat(text(floor(machine.job.remaining_s.value / 60)), \"m \", mod(floor(machine.job.remaining_s.value), 60) < 10 ? \"0\" : \"\", text(mod(floor(machine.job.remaining_s.value), 60)), \"s\") : (machine.job.remaining_s.validity ?? \"\") == \"stale\" ? \"Stale\" : \"No reading\""}
+             id: "n76"
+             max_lines: 1
+             overflow: "ellipsis"
+           layout:
+            gap: 3
+            padding:
+             top: 4
+             bottom: 4
+             left: 8
+             right: 8
+            shrink: 0
+            grow: 1
+            basis: 0
+            min_width: 0
+            justify: "center"
+           style:
+            background: "surface"
+            radius: 12
+           id: "n74"
+           visible_when: "(machine.job.remaining_s.validity ?? \"\") != \"\" && !((machine.job.state ?? \"\") == \"running\" && (machine.job.remaining_s.validity ?? \"\") == \"known\" && (machine.job.remaining_s.unit ?? \"\") == \"second\" && (machine.job.remaining_s.value ?? -1) >= 0 && (machine.job.elapsed_s.validity ?? \"\") == \"known\" && (machine.job.elapsed_s.unit ?? \"\") == \"second\" && (machine.job.elapsed_s.value ?? -1) >= 0)"
+          -
+           {"kind":"time_remaining","id":"job_countdown","label":"Est. left","visible_when":"(machine.job.state ?? \"\") == \"running\" && (machine.job.remaining_s.validity ?? \"\") == \"known\" && (machine.job.remaining_s.unit ?? \"\") == \"second\" && (machine.job.remaining_s.value ?? -1) >= 0 && (machine.job.elapsed_s.validity ?? \"\") == \"known\" && (machine.job.elapsed_s.unit ?? \"\") == \"second\" && (machine.job.elapsed_s.value ?? -1) >= 0","layout":{"grow":1,"basis":0,"justify":"center"},"bindings":{"remaining":"machine.job.remaining_s.value","elapsed":"machine.job.elapsed_s.value"}}
+         layout:
+          direction: "row"
+          wrap: false
+          gap: 6
+          shrink: 0
+          grow: 1
+         style:
+          background: "transparent"
+         id: "n67"
+        -
+         kind: "container"
+         children:
+          -
+           {"kind":"text","id":"locked-job-pause","text":"Pause unavailable","wrap":"word","layout":{"height":"auto","shrink":0},"style":{"text_role":"body","foreground":"muted","background":"transparent"},"visible_when":"(machine.timestamp ?? 0) > 0 && ((machine.job.state == \"running\" && !(at(machine.capabilities, \"job.pause\") ?? false)) || (machine.job.state == \"paused\" && ((machine.job.path ?? \"\") == \"\" || !(at(machine.capabilities, \"job.resume\") ?? false))))","bindings":{"text":"machine.job.state == \"paused\" ? ((machine.job.path ?? \"\") == \"\" ? \"Resume needs a reported file\" : \"Resume unavailable\") : \"Pause unavailable\""}}
+          -
+           kind: "toolbar"
+           children:
+            -
+             kind: "button"
+             text: "Pause"
+             layout:
+              height: 48
+              shrink: 0
+              grow: 1
+              basis: 0
+              min_width: 0
+              min_height: 48
+              padding: 2
+             style:
+              text_role: "button"
+              background: "raised"
+              foreground: "foreground"
+              radius: 8
+             a11y:
+              disabled_reason: "Pause requires a running job and controller pause support."
+             events:
+              activate:
+               -
+                kind: "machine_request"
+                intent:
+                 kind: "job_pause"
+             id: "operator_pause"
+             enabled_when: >-
+              (true) && at(machine.capabilities, "job.pause") == true &&
+              machine.job.state == "running" &&
+              (screen.playback_delivery.delivery ?? "") != "pending"
+             asset: "shared/icons/player-pause.png"
+             visible_when: "machine.job.state == \"running\" || machine.job.state == \"pause_requested\""
+            -
+             kind: "button"
+             text: "Resume"
+             layout:
+              height: 48
+              shrink: 0
+              grow: 1
+              basis: 0
+              min_width: 0
+              min_height: 48
+              padding: 2
+             style:
+              text_role: "button"
+              background: "accent"
+              foreground: "on_accent"
+              radius: 8
+             a11y:
+              disabled_reason: "Resume requires a paused job with a reported file and controller resume support."
+             events:
+              activate:
+               -
+                kind: "machine_request"
+                intent:
+                 kind: "job_resume"
+             enabled_when: >-
+              (true) && at(machine.capabilities, "job.resume") == true &&
+              machine.job.state == "paused" && (machine.job.path ?? "") != "" &&
+              (screen.playback_delivery.delivery ?? "") != "pending"
+             id: "n58"
+             asset: "shared/icons/player-play.png"
+             visible_when: "machine.job.state == \"paused\" || machine.job.state == \"resume_requested\""
+            -
+             kind: "button"
+             text: "Tune"
+             layout:
+              height: 48
+              shrink: 0
+              grow: 1
+              basis: 0
+              min_width: 0
+              min_height: 48
+              padding: 2
+             style:
+              text_role: "button"
+              background: "surface"
+              foreground: "foreground"
+              radius: 8
+             events:
+              activate:
+               -
+                kind: "navigate"
+                target: "tune.yaml"
+                mode: "push"
+             id: "n60"
+             asset: "shared/icons/adjustments-horizontal.png"
+           layout:
+            height: 48
+            padding: 0
+           id: "n56"
+           variant: "text"
+           size: "small"
+           a11y:
+            label: "Playback and tuning"
+          -
+           kind: "button"
+           text: "Cancel job…"
+           layout:
+            height: 48
+            shrink: 0
+           style:
+            text_role: "button"
+            background: "danger_surface"
+            foreground: "error"
+            radius: 8
+           events:
+            activate:
+             -
+              kind: "navigate"
+              target: "cancel-confirm.yaml"
+              mode: "push"
+           id: "n59"
+           asset: "shared/icons/circle-x.png"
+         layout:
+          gap: 6
+          padding: 8
+          shrink: 0
+         style:
+          background: "surface"
+          radius: 12
+         id: "n55"
+        -
+         kind: "button"
+         text: "Turning monitor"
+         layout:
+          height: 48
+          shrink: 0
+         style:
+          text_role: "button"
+          background: "surface"
+          foreground: "foreground"
+          radius: 8
+         events:
+          activate:
+           -
+            kind: "navigate"
+            target: "run-lathe.yaml"
+            mode: "push"
+         visible_when: "machine.interface_profile.lathe == true"
+         id: "n62"
+         text_align: "start"
+         asset: "shared/icons/eye.png"
+        -
+         kind: "button"
+         text: "Drawing monitor"
+         layout:
+          height: 48
+          shrink: 0
+         style:
+          text_role: "button"
+          background: "surface"
+          foreground: "foreground"
+          radius: 8
+         events:
+          activate:
+           -
+            kind: "navigate"
+            target: "run-plotter.yaml"
+            mode: "push"
+         visible_when: "machine.interface_profile.plotter == true"
+         id: "n63"
+         text_align: "start"
+         asset: "shared/icons/eye.png"
+        -
+         kind: "button"
+         text: "Laser monitor"
+         layout:
+          height: 48
+          shrink: 0
+         style:
+          text_role: "button"
+          background: "surface"
+          foreground: "foreground"
+          radius: 8
+         events:
+          activate:
+           -
+            kind: "navigate"
+            target: "run-laser.yaml"
+            mode: "push"
+         visible_when: "machine.interface_profile.laser == true"
+         id: "n64"
+         text_align: "start"
+         asset: "shared/icons/eye.png"
+        -
+         kind: "button"
+         text: "Machining monitor"
+         layout:
+          height: 48
+          shrink: 0
+         style:
+          text_role: "button"
+          background: "surface"
+          foreground: "foreground"
+          radius: 8
+         events:
+          activate:
+           -
+            kind: "navigate"
+            target: "run-cnc.yaml"
+            mode: "push"
+         visible_when: "machine.interface_profile.cnc == true"
+         id: "n65"
+         text_align: "start"
+         asset: "shared/icons/eye.png"
+        -
+         kind: "button"
+         text: "Print monitor"
+         layout:
+          height: 48
+          shrink: 0
+         style:
+          text_role: "button"
+          background: "surface"
+          foreground: "foreground"
+          radius: 8
+         events:
+          activate:
+           -
+            kind: "navigate"
+            target: "run-printer.yaml"
+            mode: "push"
+         visible_when: "machine.interface_profile.printer == true"
+         id: "n66"
+         text_align: "start"
+         asset: "shared/icons/eye.png"
+        -
+         kind: "button"
+         text: "Job report"
+         layout:
+          height: 48
+          shrink: 0
+         style:
+          text_role: "button"
+          background: "surface"
+          foreground: "foreground"
+          radius: 8
+         events:
+          activate:
+           -
+            kind: "navigate"
+            target: "job-recovery.yaml"
+            mode: "push"
+            arguments:
+             return_to: "job"
+         id: "n77"
+         text_align: "start"
+         asset: "shared/icons/restore.png"
+        -
+         kind: "button"
+         text: "Detailed timing"
+         layout:
+          height: 48
+          shrink: 0
+         style:
+          text_role: "button"
+          background: "surface"
+          foreground: "foreground"
+          radius: 8
+         events:
+          activate:
+           -
+            kind: "navigate"
+            target: "live-job-time.yaml"
+            mode: "push"
+         id: "n78"
+         text_align: "start"
+         asset: "shared/icons/clock.png"
+       layout:
+        gap: 6
+        shrink: 0
+       visible_when: >-
+        ((machine.timestamp ?? 0) > 0) && ((machine.job.state ?? "") ==
+        "running" || (machine.job.state ?? "") == "paused" || (machine.job.state
+        ?? "") == "suspended" || (machine.job.state ?? "") == "starting" ||
+        (machine.job.state ?? "") == "pause_requested" || (machine.job.state ??
+        "") == "resume_requested" || (machine.job.state ?? "") == "cancelling")
+        || (((machine.timestamp ?? 0) > 0) && machine.job.state != "unknown" &&
+        machine.job.state != null && (machine.job.path ?? "") != "" &&
+        machine.job.state != "complete")
+       id: "n51"
+       style:
+        background: "transparent"
+     layout:
+      gap: 12
+      grow: 1
+      basis: 0
+      overflow: "scroll"
+     style:
+      background: "transparent"
+     id: "n6"
+    -
+     kind: "container"
+     children:
+      -
+       kind: "button"
+       text: "Back"
+       layout:
+        height: 40
+        shrink: 0
+        grow: 1
+        basis: 0
+       style:
+        text_role: "button"
+        background: "raised"
+        foreground: "foreground"
+        radius: 8
+       events:
+        activate:
+         -
+          kind: "back"
+       id: "n82"
+       asset: "shared/icons/arrow-left.png"
+      -
+       kind: "button"
+       text: "Stop"
+       layout:
+        height: 40
+        shrink: 0
+        grow: 1
+        basis: 0
+       style:
+        text_role: "button"
+        background: "danger_surface"
+        foreground: "error"
+        radius: 8
+       events:
+        activate:
+         -
+          kind: "navigate"
+          target: "stop.yaml"
+          mode: "push"
+       id: "n83"
+       asset: "shared/icons/player-stop.png"
+     layout:
+      direction: "row"
+      gap: 6
+      shrink: 0
+      height: 40
+     style:
+      background: "transparent"
+     id: "n81"
+   layout:
+    width:
+     percent: 100
+    height:
+     percent: 100
+    gap: 3
+    padding: 8
+   style:
+    background: "background"
+   id: "n1"
+state_defaults:
+ playback_delivery: {}
+ status_refresh_delivery: ""
+extensions:
+ smoothie:button-fit: "page"
+ smoothie-control:short-display-rail:
+  home: "home.yaml"
+  icons: "shared/icons/"
+  machine_status: true

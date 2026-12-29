@@ -2,7 +2,7 @@
  <dialog ref="dialog" class="controller-recovery" aria-labelledby="controller-recovery-title" @cancel.prevent>
   <h1 id="controller-recovery-title">Connect to the controller</h1>
   <p role="status">{{ message }}</p>
-  <p v-if="!connecting && (shell.error || shell.snapshot?.error)" role="alert">{{ shell.error ?? shell.snapshot?.error?.message }}</p>
+  <p v-if="!connecting && (shell.error || shell.current_error)" role="alert">{{ shell.error ?? shell.current_error?.message }}</p>
   <ConnectionSetup v-if="setup_opened" recovery/>
  </dialog>
 </template>

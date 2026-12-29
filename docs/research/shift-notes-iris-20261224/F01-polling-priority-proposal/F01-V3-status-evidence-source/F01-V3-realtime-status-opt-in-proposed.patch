@@ -1,0 +1,189 @@
+--- a/native/machine/src/internal/service.hpp
++++ b/native/machine/src/internal/service.hpp
+@@ -66,7 +66,7 @@
+ public:
+  std::optional<std::string> due(std::uint64_t now,std::uint64_t interval,const std::vector<std::string>& queries);
+  // Automatic scheduling only: preserve explicit query/refresh eligibility.
+- std::vector<std::string> automatic_queries(const std::vector<std::string>& eligible,bool supported,bool playback_pending,bool fresh_idle,bool halted);
++ std::vector<std::string> automatic_queries(const std::vector<std::string>& eligible,bool supported,bool playback_pending,bool fresh_idle,bool halted,bool realtime_status=false);
+  // Record actual typed playback submission before its ACK or asynchronous
+  // completion can clear the transient job state before the next tick.
+  void note_playback_submission(){unresolved_playback_=true;}
+--- a/native/machine/src/polling_scheduler.cpp
++++ b/native/machine/src/polling_scheduler.cpp
+@@ -1,7 +1,7 @@
+ #include "internal/service.hpp"
+ #include <algorithm>
+ namespace smoothie_control::machine_detail {
+-std::vector<std::string> PollingScheduler::automatic_queries(const std::vector<std::string>& eligible,bool supported,bool playback_pending,bool fresh_idle,bool halted){
++std::vector<std::string> PollingScheduler::automatic_queries(const std::vector<std::string>& eligible,bool supported,bool playback_pending,bool fresh_idle,bool halted,bool realtime_status){
+  // A delayed or missing report cannot settle an already requested playback.
+  unresolved_playback_=supported&&(playback_pending||(unresolved_playback_&&!fresh_idle));
+  const bool prioritize=unresolved_playback_&&!halted;
+@@ -11,13 +11,15 @@
+  prioritized_playback_=prioritize;
+  if(!prioritize)return eligible;
+  std::vector<std::string> ordered;
+- for(const std::string query:{"job_time","job_progress","status"}){
+-  if(std::find(eligible.begin(),eligible.end(),query)!=eligible.end())ordered.push_back(query);
++ const bool realtime=realtime_status&&std::find(eligible.begin(),eligible.end(),"status")!=eligible.end();
++ const std::vector<std::string> first=realtime?std::vector<std::string>{"job_time","status","job_progress"}:std::vector<std::string>{"job_time","job_progress","status"};
++ for(const auto& query:first){
++  if(std::find(eligible.begin(),eligible.end(),query)!=eligible.end())ordered.push_back(realtime&&query=="status"?"status_realtime":query);
+  }
+  for(const auto& query:eligible){
+   // G28.6 is read-only but shares the queued firmware dispatcher. No
+   // automatic homing poll until fresh typed observations settle playback.
+-  if(query!="homing"&&std::find(ordered.begin(),ordered.end(),query)==ordered.end())ordered.push_back(query);
++  if(query!="homing"&&!(realtime&&query=="status")&&std::find(ordered.begin(),ordered.end(),query)==ordered.end())ordered.push_back(query);
+  }
+  return ordered;
+ }
+--- a/native/machine/src/telemetry_store.cpp
++++ b/native/machine/src/telemetry_store.cpp
+@@ -147,10 +147,31 @@
+   snapshot.timestamp=now;
+   return true;
+  }
+- if(kind=="status"&&!line.empty()&&(config_.profile.firmware_generation==MachineProfile::Generation::v2||(line.size()>2&&line.front()=='<'&&line.back()=='>'))){
++ const bool realtime=kind=="status_realtime";
++ if(realtime&&(!capability(config_.profile,"protocol.realtime_status_no_ack")||config_.profile.firmware_generation!=MachineProfile::Generation::v2||command_transport(config_.profile).kind!=TransportConfig::Kind::websocket))return false;
++ if((kind=="status"||realtime)&&!line.empty()&&(config_.profile.firmware_generation==MachineProfile::Generation::v2||(line.size()>2&&line.front()=='<'&&line.back()=='>'))){
++  // The opted-in V2 realtime response is exactly a bracketed status frame,
++  // not an ordinary textual reply or acknowledgement.
++  if(realtime&&(line.size()<3||line.front()!='<'||line.back()!='>'||line.substr(1,line.size()-2).find_first_of("<>")!=std::string::npos))return false;
+   if(config_.profile.firmware_generation==MachineProfile::Generation::v1&&line.substr(1,line.size()-2).find_first_of("<>")!=std::string::npos)return false;
+   const auto payload=line.front()=='<'&&line.back()=='>'?std::string_view(line).substr(1,line.size()-2):std::string_view(line);
+   const auto fields=split(payload,'|');if(fields.size()>service_limits(config_).max_fields||fields.empty())return false;const auto state_parts=split(fields[0],':');const std::set<std::string> valid{"Idle","Run","Hold","Home","Alarm","Sleep","Jog","Door","Check"};if(!valid.count(state_parts[0])||state_parts.size()>2)return false;if(state_parts.size()==2){if(state_parts[1].empty())return false;for(char c:state_parts[1])if(c<'0'||c>'9')return false;}
++  if(realtime){
++   // An alarm arriving while this status-only request is outstanding is
++   // stronger evidence than a possibly older non-alarm response. Retain it
++   // and retire the ambiguous stream rather than clearing the alarm.
++   if(alarm_active()&&state_parts[0]!="Alarm")return false;
++   // Require the two coordinate fields that identify the qualified firmware's
++   // status frame, but do NOT turn them into coordinate or modal authority.
++   for(const auto* prefix:{"MPos:","WPos:"}){
++    std::size_t count=0;std::string encoded;
++    for(const auto& field:fields)if(starts(field,prefix)){++count;encoded=field;}
++    if(count!=1)return false;
++    const auto values=split(std::string_view(encoded).substr(5),',');
++    if(values.size()<3||values.size()>6)return false;
++    for(const auto& v:values){const auto parsed=parse_decimal(v);if(!parsed.ok||!std::isfinite(parsed.value))return false;}
++   }
++  }
+   // Smoothieware reports Run for every move, jogs included: while our own jog is in flight and no file job runs, that Run is a Jog; any other state ends it.
+   {const auto& js=snapshot.job.state;const bool file_job_busy=js=="running"||js=="starting"||js=="pause_requested"||js=="resume_requested"||js=="cancelling"||js=="suspended"||js=="paused";
+    snapshot.machine_state=(fields[0]=="Run"&&own_jog_active&&!file_job_busy)?std::string("Jog"):fields[0];if(fields[0]!="Run")own_jog_active=false;}
+@@ -159,6 +180,15 @@
+   snapshot.timestamp=now;status_observed_at=now;
+   // Retain both coordinate frames from this response only.
+   snapshot.status_work_axes.clear();snapshot.status_machine_axes.clear();
++  if(realtime){
++   // A fresh machine mode is genuine status evidence, but this operation has
++   // no $G dependency. Revoke prior wire coordinate/override samples instead
++   // of manufacturing a fresh pose, modal context, or output measurement.
++   const auto age=[](std::map<std::string,Measurement>& samples){for(auto& item:samples)if(item.second.validity==Validity::known)item.second.validity=Validity::stale;};
++   age(snapshot.axes);age(machine_axes);
++   for(const auto* key:{"override.feed","laser.power","spindle.speed"})if(!host_keys.count(key))extras.erase(key);
++   return true;
++  }
+   for(const auto& coordinate_kind:{"WPos:","MPos:"}){std::size_t count=0;std::string encoded;for(const auto& field:fields)if(starts(field,coordinate_kind)){count++;encoded=field;}if(count!=1)continue;auto values=split(std::string_view(encoded).substr(5),',');auto& axes=std::string(coordinate_kind)=="WPos:"?snapshot.axes:machine_axes;for(const auto& axis:config_.profile.axis_map){const auto offset=std::string("XYZABC").find(axis.second);if(offset>=values.size())continue;auto number=parse_decimal(values[offset]);if(number.ok){auto observed=coordinate(number.value,axis.first,axis.second,std::string(coordinate_kind)=="MPos:",now);axes[axis.first]=observed;auto& sample=std::string(coordinate_kind)=="WPos:"?snapshot.status_work_axes:snapshot.status_machine_axes;sample[axis.first]=observed;}}}
+   const auto single=[&](const std::string& prefix)->std::optional<std::string>{std::optional<std::string> value;std::size_t count=0;for(const auto& field:fields)if(starts(field,prefix)){value=field.substr(prefix.size());++count;}return count==1?value:std::nullopt;};
+   // These observations belong to one status frame. Keep independent host
+--- a/native/machine/src/protocol/response_assembler.cpp
++++ b/native/machine/src/protocol/response_assembler.cpp
+@@ -35,6 +35,15 @@
+  bytes_+=line.size()+1;if(bytes_>max_bytes_)return {true,false,Result<JsonValue>::failure(error("receive_overflow","Response exceeds configured bound"))};
+  // Unsolicited job events update telemetry without satisfying the outstanding read.
+  const bool job_event=line=="File selected"||line=="Suspended"||line=="Done printing file"||line=="Done printing file.";
++ if(kind_=="status_realtime"){
++  // On the qualified V2 WebSocket a bare ? replies with one <...> line
++  // and NO ok. Async alarm/job notifications are never its terminal reply.
++  const bool alarm_event=line=="!!"||line=="Entering Alarm/Halt state"||starts(line,"ok Emergency Stop Requested")||starts(line,"ALARM:")||starts(line,"error:Alarm lock");
++  if(job_event||alarm_event||line.empty())return {};
++  if(generation==MachineProfile::Generation::v2&&observation&&line.size()>2&&line.front()=='<'&&line.back()=='>')
++   return {true,false,Result<JsonValue>::success(JsonValue::Object{{"operation",kind_},{"observed",true}})};
++  return {true,false,Result<JsonValue>::failure(error("malformed_realtime_status","Unexpected realtime status reply; command stream retired"))};
++ }
+  if(kind_=="console_command"&&!job_event){
+   // Keep the tail, including the final acknowledgement, on a UTF-8 boundary.
+   if(!console_reply_.empty())console_reply_+='\n';
+--- a/native/machine/src/machine_service.cpp
++++ b/native/machine/src/machine_service.cpp
+@@ -304,6 +304,18 @@
+    initial_greeting_=false;
+    if(line=="Welcome to Smoothie"&&(!command||!command->mutating)){greeting_ack_pending_=true;continue;}
+   }
++  const bool realtime_opt_in=config_.profile.firmware_generation==MachineProfile::Generation::v2&&command_transport(config_.profile).kind==TransportConfig::Kind::websocket&&capability(config_.profile,"protocol.realtime_status_no_ack");
++  const bool bracket_status=!line.empty()&&(line.front()=='<'||line.back()=='>');
++  // Qualified V2 textual status has NO brackets. A late/unsolicited bracket
++  // must not supply status evidence for a later normal query. A software halt
++  // can preempt this read; consume neither old evidence nor its terminal as
++  // an acknowledgement of the halt. Explicit opaque console/config/list
++  // response text remains governed by their original parser contract.
++  if(realtime_opt_in&&bracket_status&&(!command||command->response_kind!="status_realtime")){
++   if(command&&op->parent&&op->parent->intent.kind==MachineIntent::Kind::stop)continue;
++   const bool opaque=command&&(command->response_kind=="console_command"||command->response_kind=="machine_config"||command->response_kind=="job_list");
++   if(!opaque){fault(error("malformed_response","Unsolicited realtime status; command stream retired"));return;}
++  }
+   const bool manual_config=command&&command->response_kind=="machine_config"&&capability(config_.profile,"query.machine_config.manual_idle");
+   if((manual_config||!command||(command->response_kind!="job_list"&&command->response_kind!="machine_config"))&&(line=="start"||starts(line,"Welcome to Smoothie")||starts(line,"Smoothie v"))){fault(error("controller_restarted","Startup report retired command ownership"));return;}
+   // Only an outstanding search or a verbose register dump can own a
+@@ -326,6 +338,13 @@
+   const bool ls_alarm=command&&command->response_kind=="job_list"&&starts(command->text,"ls /sd")&&alarm_line;
+   const bool idle_reported=telemetry_.playback_idle_observed_at.has_value();
+   auto* contact=command&&command->response_kind=="endstops"?&op->pending_probe:nullptr;
++  const bool realtime_command=command&&command->response_kind=="status_realtime";
++  // The private panel confirms the write before reading. Reject an early or
++  // unowned bracket, never confer status authority on it. Keep async events
++  // in their established parser even when a realtime query is outstanding.
++  if(realtime_command&&bracket_status&&(!realtime_opt_in||op->parent||!op->receipt_received||op->cancelled||op->preempted)){
++   fault(error("malformed_response","Realtime status arrived without a confirmed current query"));return;
++  }
+   const bool observed=command&&(command->response_kind=="job_list"||command->response_kind=="machine_config")&&!ls_alarm?false:telemetry_.observe(line,command?command->response_kind:"",now_,contact);
+   dirty_=dirty_||observed||(contact&&contact->seen);
+   if(!op||!op->wire_key||!command)continue;
+@@ -382,7 +401,7 @@
+    telemetry_.invalidate_modal_state();
+    dirty_=true;
+   }
+-  if(reply.result&&!reply.result->ok&&reply.result->error.code=="receive_overflow"){fault(reply.result->error);return;}
++  if(reply.result&&!reply.result->ok&&(reply.result->error.code=="receive_overflow"||realtime_command)){fault(reply.result->error);return;}
+   if(command->response_kind=="job_list"&&reply.result&&reply.result->ok){
+    MachineJobListing listing;listing.complete=op->response.listing_complete();
+    if(op->parent&&!op->parent->intent.prefix.empty())listing.prefix=op->parent->intent.prefix;
+@@ -402,7 +421,7 @@
+    }else{const auto source=telemetry_.snapshot.interface_profile.source;telemetry_.snapshot.interface_profile=MachineInterfaceProfile{};telemetry_.snapshot.interface_profile.status="error";telemetry_.snapshot.interface_profile.source=source;}
+    dirty_=true;
+   }
+-  if(reply.acknowledged||(reply.result&&reply.result->ok))op->delivery=DeliveryState::acknowledged;
++  if(reply.acknowledged||(!realtime_command&&reply.result&&reply.result->ok))op->delivery=DeliveryState::acknowledged;
+   if(command->response_kind=="firmware_identity"&&capability(config_.profile,"query.firmware_identity.require_match")){
+    const auto* fields=reply.result&&reply.result->ok?std::get_if<JsonValue::Object>(&reply.result->value.data):nullptr;
+    const auto* version=fields&&fields->count("firmware_version")?
+@@ -606,11 +625,23 @@
+  const bool playback_pending=telemetry_.playback_disputed||playback=="starting"||playback=="running"||playback=="pause_requested"||playback=="paused"||playback=="resume_requested"||playback=="suspended"||playback=="cancelling";
+  // stale(now_) above retires expired status and idle observations. Requiring
+  // both positive fresh observations avoids inferring idle from Not playing.
+- const auto kinds=polling_.automatic_queries(query_kinds(),supported,playback_pending,telemetry_.configuration_read_idle(),telemetry_.alarm_active());
++ const bool realtime=supported&&command_transport(config_.profile).kind==TransportConfig::Kind::websocket&&capability(config_.profile,"query.status")&&capability(config_.profile,"protocol.realtime_status_no_ack");
++ const auto kinds=polling_.automatic_queries(query_kinds(),supported,playback_pending,telemetry_.configuration_read_idle(),telemetry_.alarm_active(),realtime);
+  auto poll_interval=interval.value_or(config_.telemetry_policy.poll_interval_ms);
+  // One slot per poll: a full rotation through every query kind must fit inside the stale window, or the oldest readings (status included) expire between polls.
+  if(poll_interval!=0){poll_interval=std::min<std::uint64_t>(poll_interval,std::max<std::uint64_t>(100,config_.telemetry_policy.stale_after_ms/(kinds.size()+1)));}
+- auto query=polling_.due(now_,poll_interval,kinds);if(!query||arbiter_.has_query(*query))return;MachineIntent intent;intent.kind=MachineIntent::Kind::query;intent.query_kind=*query;auto command=serialize(config_,intent,telemetry_.export_snapshot(),reported_firmware_version_);if(command.ok)arbiter_.enqueue(operation({},std::move(command.value)));
++ auto query=polling_.due(now_,poll_interval,kinds);if(!query||arbiter_.has_query(*query))return;
++ const bool realtime_query=*query=="status_realtime";
++ if(realtime_query&&!realtime)return;
++ MachineIntent intent;intent.kind=MachineIntent::Kind::query;intent.query_kind=realtime_query?"status":*query;
++ auto command=serialize(config_,intent,telemetry_.export_snapshot(),reported_firmware_version_);
++ if(command.ok){
++  // Resolve and validate the ordinary typed status capability first. Only the
++  // internal automatic slot may use the qualified no-ACK state-only command;
++  // it never becomes an explicit user action or coordinate authority.
++  if(realtime_query)command.value={WireCommand{"?","status_realtime","Observed machine mode only; no coordinate authority",false}};
++  arbiter_.enqueue(operation({},std::move(command.value)));
++ }
+ }
+ }
+ namespace smoothie_control {

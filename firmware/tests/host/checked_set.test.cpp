@@ -30,6 +30,23 @@ void pack_paths_and_format_events() {
     CHECK(CheckedSet::classify(written("data/screens/compiled/FORMAT")).kind == CheckedSet::Effect::Kind::clear_root);
     CHECK(CheckedSet::classify(written("data/screens/compiled/FORMAT.old")).kind == CheckedSet::Effect::Kind::none);
 }
+void format_cache_drops_inflight_and_failed_checks() {
+    CheckedSet checks;
+    unsigned reads = 0;
+    auto read = [&] { ++reads; return true; };
+    CHECK(!checks.verify_format(SD, 1, "expected", [&] {
+        checks.invalidate(written("data/screens/compiled/FORMAT"));
+        return true;
+    }));
+    CHECK(!checks.verify_format(SD, 1, "expected", [] { return false; }));
+    CHECK(checks.verify_format(SD, 1, "expected", read));
+    CHECK(checks.verify_format(SD, 1, "expected", read));
+    CHECK(reads == 1);
+    checks.invalidate(written("data/screens/compiled/FORMAT", FLASH));
+    CHECK(checks.verify_format(SD, 1, "expected", read) && reads == 1);
+    CHECK(checks.verify_format(SD, 2, "expected", read) && reads == 2);
+    CHECK(checks.verify_format(SD, 2, "different", read) && reads == 3);
+}
 void mark_then_contains() {
     CheckedSet set;
     CHECK(!set.contains(SD, 1, k("cnc/home.yaml")));
@@ -234,6 +251,7 @@ void affected_by_matches_invalidate_rules() {
 
 int main() {
     pack_paths_and_format_events();
+    format_cache_drops_inflight_and_failed_checks();
     mark_then_contains();
     different_generation_is_not_contained();
     written_event_erases_only_that_key();

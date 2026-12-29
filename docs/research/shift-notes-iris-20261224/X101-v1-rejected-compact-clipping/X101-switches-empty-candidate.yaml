@@ -1,0 +1,449 @@
+# --- screen notes ---
+# description: "One row per mapped on/off output (lights, coolant, vacuum, air assist)."
+# paths:
+#   - "CNC operating modes > [Job] Job > [Tune] Tune job > [Switches] Switches"
+# --- end screen notes ---
+# Edit this YAML directly, including individual size variants.
+schema_version: "0.1"
+id: "cnc-switches"
+title: "Switches"
+state_defaults: {output_requests: {}}
+session_defaults:
+  jog_step: 0.1
+  job_path: ""
+root:
+  kind: "container"
+  children:
+    -
+      kind: "container"
+      children:
+        -
+          kind: "icon"
+          asset: "shared/icons/toggle-left.png"
+          layout:
+            width: 24
+            height: 24
+            shrink: 0
+          style:
+            foreground: "accent"
+            background: "transparent"
+          a11y:
+            label: "Switches"
+          id: "n3"
+        -
+          kind: "text"
+          text: "Switches"
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 1
+            min_width: 0
+          style:
+            text_role: "section"
+            foreground: "foreground"
+            background: "transparent"
+          max_lines: 2
+          overflow: "ellipsis"
+          id: "n4"
+      layout:
+        direction: "row"
+        align: "center"
+        justify: "center"
+        gap: 6
+        height: "auto"
+        shrink: 0
+        min_height: 26
+        padding:
+          top: 0
+          right: 8
+          bottom: 0
+          left: 8
+      style:
+        background: "transparent"
+      id: "n2"
+    -
+      {"kind": "container", "children": [{"kind": "label", "id": "unmapped_outputs", "role": "body", "layout": {"height": "auto", "shrink": 0}, "bindings": {"text": "machine.devices.unmapped_count == 1 ? \"1 unmapped output\" : concat(text(machine.devices.unmapped_count), \" unmapped outputs\")"}, "visible_when": "(machine.devices.unmapped_count ?? 0) > 0"}, {"kind": "container", "id": "switch_rows", "children": [{"kind": "alert", "id": "locked-set-output", "dismiss_key": "locked_set_output_dismissed", "text": "Output control unavailable", "size": "small", "tone": "warning", "closable": false, "layout": {"height": "auto", "shrink": 0}, "visible_when": "(machine.timestamp ?? 0) > 0 && (machine.capabilities.set_output ?? false) != true"}, {"kind": "card", "variant": "outlined", "padding": "small", "id": "switch_row", "children": [{"kind": "text", "text": "Switch", "wrap": "word", "layout": {"shrink": 1, "grow": 1, "basis": 68, "min_width": 0, "height": "auto"}, "style": {"text_role": "body", "foreground": "foreground", "background": "transparent"}, "id": "switch_name", "bindings": {"text": "$item.label"}}, {"id": "output_status", "visible_when": "(at(screen.output_requests, concat(\"id:\", $item.id)) ?? \"\") != \"\" || !((at(machine.outputs, $item.id).unit ?? \"\") == \"switch\" && ($item.unit ?? \"\") == \"switch\" &&\n  ($item.validity ?? \"\") == \"known\" && ($item.value ?? -1) >= 0)", "kind": "container", "style": {"background": "transparent"}, "layout": {"basis": 94, "shrink": 0, "align": "center", "justify": "center"}, "children": [{"kind": "tag", "id": "switch_stale", "text": "Stale", "size": "small", "visible_when": "$item.validity == \"stale\""}, {"kind": "tag", "id": "switch_unavailable", "size": "small", "visible_when": "($item.validity ?? \"\") != \"stale\" && !((at(machine.outputs, $item.id).unit ?? \"\") == \"switch\" && ($item.unit ?? \"\") == \"switch\" &&\n  ($item.validity ?? \"\") == \"known\" && ($item.value ?? -1) >= 0)", "bindings": {"text": "($item.validity ?? \"\") != \"known\" || ($item.value ?? null) == null ? \"No reading\" : $item.value < 0 ? \"Invalid reading\" : \"Unit mismatch\""}}, {"id": "output_result", "visible_when": "(at(screen.output_requests, concat(\"id:\", $item.id)) ?? \"\") != \"\"", "kind": "text", "text_align": "center", "layout": {"width": 94, "shrink": 0, "height": 20}, "style": {"text_role": "caption", "foreground": "foreground", "background": "transparent"}, "bindings": {"text": "at(screen.output_requests, concat(\"id:\", $item.id)) == \"pending\" ? \"Sending…\" : at(screen.output_requests, concat(\"id:\", $item.id)) == \"acknowledged\" ? \"Accepted\" : at(screen.output_requests, concat(\"id:\", $item.id)) == \"not_sent\" ? \"Not sent\" : at(screen.output_requests, concat(\"id:\", $item.id)) == \"uncertain\" ? \"Unconfirmed\" : \"\""}}]}, {"kind": "button", "text": "Off", "layout": {"width": 64, "height": 48, "shrink": 0}, "style": {"text_role": "button", "background": "raised", "foreground": "foreground", "radius": 8}, "events": {"activate": [{"kind": "machine_request", "intent": {"kind": "set_output", "output_id": {"expr": "$item.id"}, "value": 0, "unit": "switch"}}]}, "id": "switch_off", "visible_when": "!((at(machine.outputs, $item.id).unit ?? \"\") == \"switch\" && $item.validity == \"known\" && ($item.value ?? -1) >= 0)", "enabled_when": "($item.controllable == true && $item.unit == \"switch\" && machine.capabilities.set_output == true && machine.connection_state == \"connected\") ?? false", "asset": "shared/icons/power.png"}, {"kind": "switch", "id": "switch_switch", "label": "On/off", "size": "small", "spacing": "compact", "layout": {"min_width": 56, "shrink": 0}, "visible_when": "$item.unit == \"switch\" && (at(machine.outputs, $item.id).unit ?? \"\") == \"switch\" && $item.validity == \"known\" && ($item.value ?? -1) >= 0", "bindings": {"value": "((at(machine.outputs, $item.id).unit ?? \"\") == \"switch\" && $item.validity == \"known\" && ($item.value ?? -1) >= 0) && ($item.value ?? 0) > 0", "disabled": "!((($item.controllable == true && $item.unit == \"switch\" && machine.capabilities.set_output == true && machine.connection_state == \"connected\") ?? false) && ((at(machine.outputs, $item.id).unit ?? \"\") == \"switch\" && $item.validity == \"known\" && ($item.value ?? -1) >= 0))"}, "events": {"change": [{"kind": "machine_request", "intent": {"kind": "set_output", "output_id": {"expr": "$item.id"}, "value": {"expr": "((($item.value ?? 0) > 0) ?? false) ? 0 : 1"}, "unit": "switch"}}]}, "a11y": {"label": "Switch on or off"}}], "layout": {"direction": "row", "wrap": true, "gap": 3, "align": "center", "shrink": 0, "padding": 4}, "repeat": {"items": "machine.devices.switch", "max": 16}, "style": {"background": "surface", "radius": 8}}], "layout": {"gap": 6, "shrink": 0}, "style": {"background": "transparent"}}, {"id": "device_list_status", "kind": "empty_state", "size": "small", "layout": {"padding": 0, "shrink": 0}, "visible_when": "!(((len(machine.devices.switch) ?? 0) > 0))", "bindings": {"title": "(machine.interface_profile.status ?? \"\") == \"loading\" ? \"Reading configuration…\" : (machine.interface_profile.status ?? \"\") == \"error\" ? \"Cannot read configuration\" : (machine.interface_profile.status ?? \"\") == \"ready\" ? \"No switches available\" : \"Configuration unavailable\""}}], "layout": {"gap": 12, "grow": 1, "basis": 0, "overflow": "scroll"}, "style": {"background": "transparent"}, "id": "n5"}
+    -
+      kind: "container"
+      children:
+        -
+          kind: "button"
+          text: "Back"
+          layout:
+            height: 40
+            shrink: 0
+            grow: 1
+            basis: 0
+          style:
+            text_role: "button"
+            background: "raised"
+            foreground: "foreground"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "back"
+          id: "n14"
+          asset: "shared/icons/arrow-left.png"
+        -
+          kind: "button"
+          text: "Stop"
+          layout:
+            height: 40
+            shrink: 0
+            grow: 1
+            basis: 0
+          style:
+            text_role: "button"
+            background: "danger_surface"
+            foreground: "error"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "navigate"
+                target: "shared/machine-v1/common/stop.yaml"
+                mode: "push"
+          id: "n15"
+          asset: "shared/icons/player-stop.png"
+      layout:
+        direction: "row"
+        gap: 6
+        shrink: 0
+        height: 40
+      style:
+        background: "transparent"
+      id: "n13"
+  layout:
+    width:
+      percent: 100
+    height:
+      percent: 100
+    gap: 3
+    padding: {top: 2, bottom: 2, left: 3, right: 3}
+  style:
+    background: "background"
+  id: "n1"
+variants:
+  -
+    priority: 10
+    shape: "round"
+    min_width: 320
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/toggle-left.png"
+              layout:
+                width: 20
+                height: 20
+                shrink: 0
+              style:
+                foreground: "accent"
+                background: "transparent"
+              a11y:
+                label: "Switches"
+              id: "n3"
+            -
+              kind: "text"
+              text: "Switches"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 1
+                min_width: 0
+              style:
+                text_role: "tiny_title"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 2
+              overflow: "ellipsis"
+              id: "n4"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 6
+            height: "auto"
+            shrink: 0
+            min_height: 20
+          style:
+            background: "transparent"
+          id: "n2"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "label"
+              id: "unmapped_outputs"
+              role: "caption"
+              layout:
+                height: "auto"
+                shrink: 0
+              bindings:
+                text: >-
+                  machine.devices.unmapped_count == 1 ? "1 unmapped output" :
+                  concat(text(machine.devices.unmapped_count), " unmapped outputs")
+              visible_when: "(machine.devices.unmapped_count ?? 0) > 0"
+            -
+              kind: "container"
+              id: "switch_rows"
+              children:
+                -
+                  kind: "alert"
+                  id: "locked-set-output"
+                  dismiss_key: "locked_set_output_dismissed"
+                  text: "Output control unavailable"
+                  size: "small"
+                  tone: "warning"
+                  closable: false
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  visible_when: >-
+                    (machine.timestamp ?? 0) > 0 &&
+                    (machine.capabilities.set_output ?? false) != true
+                -
+                  kind: "card"
+                  variant: "outlined"
+                  padding: "small"
+                  id: "switch_row"
+                  children:
+                    -
+                      kind: "text"
+                      text: "Switch"
+                      wrap: "word"
+                      layout:
+                        height: "auto"
+                        shrink: 1
+                        grow: 1
+                        basis: 56
+                        min_width: 0
+                      style:
+                        text_role: "caption"
+                        foreground: "foreground"
+                        background: "transparent"
+                      id: "switch_name"
+                      bindings:
+                        text: "$item.label"
+                    - id: "output_status"
+                      visible_when: >-
+                        (at(screen.output_requests, concat("id:", $item.id)) ?? "") != "" ||
+                        !((at(machine.outputs, $item.id).unit ?? "") == "switch" && ($item.unit ?? "") == "switch" &&
+                          ($item.validity ?? "") == "known" && ($item.value ?? -1) >= 0)
+                      kind: "container"
+                      style: {background: "transparent"}
+                      layout: {basis: 86, shrink: 0, align: "center", justify: "center"}
+                      children:
+                        -
+                          kind: "tag"
+                          id: "switch_stale"
+                          text: "Stale"
+                          size: "small"
+                          visible_when: "$item.validity == \"stale\""
+                        -
+                          kind: "tag"
+                          id: "switch_unavailable"
+                          size: "small"
+                          visible_when: >-
+                            ($item.validity ?? "") != "stale" &&
+                            !((at(machine.outputs, $item.id).unit ?? "") == "switch" && ($item.unit ?? "") == "switch" &&
+                              ($item.validity ?? "") == "known" && ($item.value ?? -1) >= 0)
+                          bindings:
+                            text: >-
+                              ($item.validity ?? "") != "known" || ($item.value ?? null) == null ?
+                              "No reading" :
+                              $item.value < 0 ? "Invalid reading" : "Unit mismatch"
+                        - id: "output_result"
+                          visible_when: '(at(screen.output_requests, concat("id:", $item.id)) ?? "") != ""'
+                          kind: "text"
+                          text_align: center
+                          layout: {width: 86, shrink: 0, height: 20}
+                          style: {text_role: "caption", foreground: "foreground", background: "transparent"}
+                          bindings:
+                            text: >-
+                              at(screen.output_requests, concat("id:", $item.id)) == "pending" ? "Sending…" :
+                              at(screen.output_requests, concat("id:", $item.id)) == "acknowledged" ? "Accepted" :
+                              at(screen.output_requests, concat("id:", $item.id)) == "not_sent" ? "Not sent" :
+                              at(screen.output_requests, concat("id:", $item.id)) == "uncertain" ? "Unconfirmed" : ""
+                    -
+                      kind: "button"
+                      text: "Off"
+                      layout:
+                        width: 56
+                        height: 36
+                        shrink: 0
+                      style:
+                        text_role: "tiny_button"
+                        background: "raised"
+                        foreground: "foreground"
+                        radius: 8
+                      events:
+                        activate:
+                          -
+                            kind: "machine_request"
+                            intent:
+                              kind: "set_output"
+                              output_id:
+                                expr: "$item.id"
+                              value: 0
+                              unit: "switch"
+                      id: "switch_off"
+                      visible_when: "!((at(machine.outputs, $item.id).unit ?? \"\") == \"switch\" && $item.validity == \"known\" && ($item.value ?? -1) >= 0)"
+                      enabled_when: >-
+                        ($item.controllable == true && $item.unit == "switch" &&
+                        machine.capabilities.set_output == true &&
+                        machine.connection_state == "connected") ?? false
+                      wrap: "none"
+                      max_lines: 1
+                      overflow: "ellipsis"
+                      asset: "shared/icons/power.png"
+                    -
+                      kind: "switch"
+                      id: "switch_switch"
+                      label: "On/off"
+                      size: "small"
+                      spacing: "compact"
+                      layout:
+                        min_width: 56
+                        shrink: 0
+                      visible_when: "$item.unit == \"switch\" && (at(machine.outputs, $item.id).unit ?? \"\") == \"switch\" && $item.validity == \"known\" && ($item.value ?? -1) >= 0"
+                      bindings:
+                        value: >-
+                          ((at(machine.outputs, $item.id).unit ?? "") == "switch" && $item.validity == "known" && ($item.value ?? -1) >=
+                          0) && ($item.value ?? 0) > 0
+                        disabled: >-
+                          !((($item.controllable == true && $item.unit ==
+                          "switch" && machine.capabilities.set_output == true &&
+                          machine.connection_state == "connected") ?? false) &&
+                          ((at(machine.outputs, $item.id).unit ?? "") == "switch" && $item.validity == "known" && ($item.value ?? -1) >=
+                          0))
+                      events:
+                        change:
+                          -
+                            kind: "machine_request"
+                            intent:
+                              kind: "set_output"
+                              output_id:
+                                expr: "$item.id"
+                              value:
+                                expr: "((($item.value ?? 0) > 0) ?? false) ? 0 : 1"
+                              unit: "switch"
+                      a11y:
+                        label: "Switch on or off"
+                  layout:
+                    direction: "row"
+                    wrap: true
+                    gap: 8
+                    align: "center"
+                    shrink: 0
+                  repeat:
+                    items: "machine.devices.switch"
+                    max: 16
+                  style:
+                    background: "transparent"
+              layout:
+                gap: 10
+                shrink: 0
+              style:
+                background: "transparent"
+            -
+              id: "device_list_status"
+              kind: "empty_state"
+              size: "medium"
+              layout:
+                padding: 6
+                shrink: 0
+              visible_when: "!(((len(machine.devices.switch) ?? 0) > 0))"
+              bindings:
+                title: >-
+                  (machine.interface_profile.status ?? "") == "loading" ?
+                  "Reading configuration…" : (machine.interface_profile.status
+                  ?? "") == "error" ? "Cannot read configuration" :
+                  (machine.interface_profile.status ?? "") == "ready" ? "No
+                  switches available" : "Configuration unavailable"
+          layout:
+            gap: 4
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n5"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n14"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/arrow-left.png"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/common/stop.yaml"
+                    mode: "push"
+              id: "n15"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/player-stop.png"
+          layout:
+            direction: "row"
+            gap: 6
+            shrink: 0
+            height: 28
+          style:
+            background: "transparent"
+          id: "n13"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 3
+        padding: 3
+      style:
+        background: "background"
+      id: "n1"
+extensions:
+  smoothie:button-fit: "page"
+  smoothie-control:short-display-rail:
+    home: "home.yaml"
+    icons: "shared/icons/"
+    machine_status: true

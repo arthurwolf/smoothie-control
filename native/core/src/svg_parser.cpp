@@ -3,7 +3,7 @@
 #include <cstring>
 #include <cctype>
 // Bounded SVG subset (components-v0.1 section 3.1) converted to the authored draw vocabulary.
-// Mirrors packages/core/src/content/svg_parser.ts. No exceptions: every step reports through `fail_` and an empty optional.
+// No exceptions: every step reports through `fail_` and an empty optional.
 namespace smoothie_control::detail {
 namespace {
 struct Element {std::string name;std::vector<std::pair<std::string,std::string>> attrs;std::vector<Element> children;std::string text;std::size_t offset=0;

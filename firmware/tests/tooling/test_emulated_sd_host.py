@@ -9,9 +9,33 @@ import threading
 import unittest
 
 from firmware.tools.emulated_sd_host import (
-    SdHost, OPEN, CLOSE, READ, WRITE, UNLINK, RENAME, MKDIR, RMDIR,
+    GuestStream, SdHost, LIST, SPACE, OPEN, CLOSE, READ, WRITE, UNLINK, RENAME, MKDIR, RMDIR, FETCH, REPLY_PAGE_BYTES,
     F_WRONLY, F_RDWR, F_APPEND, F_CREAT, F_TRUNC,
 )
+
+
+class GuestStreamTests(unittest.TestCase):
+    def test_invalid_length_does_not_buffer_an_unbounded_frame(self):
+        stream = GuestStream()
+        with self.assertRaises(OSError) as caught:
+            stream.feed(b'\x03' + struct.pack('<I', 0xffffffff), self.fail)
+        self.assertEqual(caught.exception.errno, errno.EMSGSIZE)
+
+    def test_fragmented_card_frames_preserve_debug_bytes_and_request_order(self):
+        requests = [b'\x03\x00\x01', bytes(range(256))]
+        wire = b'first\x03\0\0\0\0'
+        for request in requests:
+            wire += b'\x03' + struct.pack('<I', len(request)) + request
+        wire += b'last'
+        for size in range(1, len(wire) + 1):
+            with self.subTest(size=size):
+                stream = GuestStream()
+                received = []
+                debug = b''.join(stream.feed(wire[i:i+size], received.append)
+                                 for i in range(0, len(wire), size))
+                self.assertEqual(received, requests)
+                self.assertEqual(debug, b'firstlast')
+                self.assertFalse(stream.pending)
 
 
 class EmulatedSdHandles(unittest.TestCase):
@@ -21,6 +45,46 @@ class EmulatedSdHandles(unittest.TestCase):
         self.root = Path(self.directory.name)
         (self.root / 'fixture').write_bytes(b'card')
         self.host = SdHost(self.root)
+        self.addCleanup(self.host.disconnect)
+
+    def test_disconnect_releases_file_handles_and_unread_pages(self):
+        (self.root / 'file').write_bytes(bytes(1024))
+        handle, _ = self.host.handle(OPEN, '/file', 0, 0, b'')
+        descriptor = self.host.files[handle]
+        self.host.respond(struct.pack('<BIIII', READ, 0, handle, 1024, 0))
+        self.assertTrue(self.host.pending_reply)
+        self.host.disconnect()
+        self.assertFalse(self.host.pending_reply)
+        self.assertFalse(self.host.files)
+        self.assertFalse(self.host.file_flags)
+        with self.assertRaises(OSError) as caught:
+            os.fstat(descriptor)
+        self.assertEqual(caught.exception.errno, errno.EBADF)
+
+    def test_invalid_frame_never_changes_the_card(self):
+        for request in (
+            bytes(16),
+            struct.pack('<BIIII', UNLINK, 12, 0, 0, 0) + b'/fixture',
+            struct.pack('<BIIII', OPEN, 2, F_CREAT, 0, 0) + b'/\xff',
+            struct.pack('<BIIII', READ, 0, 0, 0xffffffff, 0),
+        ):
+            self.assertEqual(self.host.respond(request), struct.pack('<iI', -errno.EINVAL, 0))
+        self.assertEqual((self.root / 'fixture').read_bytes(), b'card')
+        self.assertEqual(len(list(self.root.iterdir())), 1)
+
+    def test_listing_and_free_space_follow_external_edits(self):
+        nested = self.root / 'a'
+        nested.mkdir()
+        (nested / 'file').write_bytes(bytes(1020))
+        (self.root / 'é').write_bytes(b'')
+        (self.root / 'loop').symlink_to(nested, target_is_directory=True)
+        self.assertEqual(self.host.handle(LIST, '/', 0, 0, b''),
+                         (0, b'\x01a\0\x00fixture\0\x01loop\0\x00\xc3\xa9\0'))
+        self.assertEqual(self.host.handle(SPACE, '/', 0, 0, b''),
+                         (0, struct.pack('<II', self.host.capacity, self.host.capacity - 1)))
+        (nested / 'file').unlink()
+        self.assertEqual(self.host.used_kib(), 0)
+        self.assertEqual(self.host.handle(LIST, '/a', 0, 0, b''), (0, b''))
 
     def test_sequential_opens_remain_readable_after_handle_range_wraps(self):
         for _ in range(200):
@@ -156,6 +220,25 @@ class EmulatedSdHandles(unittest.TestCase):
         self.assertEqual(struct.unpack('<iI', third[:8]), (0, 64))
         self.assertEqual(third[8:], content[192:])
         self.assertEqual(self.host.respond(request(16)), struct.pack('<iI', -errno.EINVAL, 0))
+
+    def test_card_pages_restart_and_release_the_buffer_at_the_boundary(self):
+        for size in (96, 97, 192, 193, 4096):
+            with self.subTest(size=size):
+                data = bytes(index % 251 for index in range(size))
+                (self.root / 'pages').write_bytes(data)
+                handle, _ = self.host.handle(OPEN, '/pages', 0, 0, b'')
+                try:
+                    first = struct.pack('<BIIII', READ, 0, handle, size, 0)
+                    fetch = struct.pack('<BIIII', FETCH, 0, 0, 0, 0)
+                    for start in range(0, size, REPLY_PAGE_BYTES):
+                        part = data[start:start + REPLY_PAGE_BYTES]
+                        reply = self.host.respond(fetch if start else first)
+                        length = len(part) if start else size
+                        self.assertEqual(reply, struct.pack('<iI', 0, length) + part)
+                    self.assertFalse(self.host.pending_reply)
+                    self.assertEqual(self.host.respond(fetch), struct.pack('<iI', -errno.EINVAL, 0))
+                finally:
+                    self.host.handle(CLOSE, '', handle, 0, b'')
 
     def test_new_operation_discards_unfinished_reply(self):
         (self.root / 'large').write_bytes(bytes(range(256)))

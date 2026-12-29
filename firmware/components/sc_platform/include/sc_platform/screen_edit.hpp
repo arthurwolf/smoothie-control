@@ -47,6 +47,10 @@ public:
     void set_customizer(CustomizeHook hook) { customize_ = std::move(hook); }
     // Applies one customization (increment/reorder) to the YAML at path, origin editor.
     Result<EditOutcome> customize(const ContentPath& path, const ScreenCustomization& customization, Operation& operation);
+    // A worker may transform the screen while the user is editing the file.
+    // Publish only against the exact bytes that the worker received.
+    Result<EditOutcome> publish_customization(const ContentPath& path, const Bytes& previous, Bytes next,
+                                              Operation& operation);
     // Replaces a YAML source. When restore_on_failure is set and compilation fails, the backup is
     // written back and the compile failure is returned.
     Result<EditOutcome> replace_source(const ContentPath& path, Bytes yaml, ChangeOrigin origin, bool restore_on_failure,
@@ -91,6 +95,8 @@ private:
     CustomizeHook customize_;
     Status check_target(const ContentPath& path) const;
     Result<ContentPath> base_undo_path(const ContentPath& path, std::string_view edit_id) const;
+    Result<std::optional<ScreenParameterIdentity>> override_identity(const ContentPath& path, const Bytes& base,
+        const std::map<std::string,std::string>& arguments) const;
     Result<std::pair<ContentPath,Bytes>> prepare_override(const ContentPath& path, const Bytes& base,
         const Bytes& candidate, const std::map<std::string,std::string>& arguments) const;
     Result<EditOutcome> write(const ContentPath& path, const Bytes& previous, Bytes next, ChangeOrigin origin,

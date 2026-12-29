@@ -118,7 +118,8 @@ inline void place(SceneResult& scene, const ScreenDefinition& screen, const Them
         // Check the untranslated caption so changing locale cannot promote a footer action.
         const auto& b = n.bounds;
         const auto& label = source->text;
-        if ((label == "Back" || label == "Home" || label == "Setup" || label == "Stop" || label == "Refresh")
+        if ((label == "Back" || label == "Home" || label == "Setup" || label == "Stop" ||
+             label == "Stop…" || label == "Send stop" || label == "Refresh")
             && b.y + b.height > scene.frame.viewport.height * .87) continue;
         const double px = std::max({6., std::ceil(.055 * b.width), n.inset.left, n.inset.right});
         const double py = std::max({4., std::ceil(.12 * b.height), n.inset.top, n.inset.bottom});
@@ -130,6 +131,33 @@ inline void place(SceneResult& scene, const ScreenDefinition& screen, const Them
         if (token == theme.text.end()) token = theme.text.find("body");
         if (token != theme.text.end())
             fit_group(entry.second, entry.first, token->second.size, button_icon_size(theme, entry.first).first, measure);
+    }
+    // Step controls put the amount first on a short row. Reuse the fitted
+    // pair's outer edges and gap, including the fallback for compact panels.
+    for (auto& n : scene.frame.nodes) {
+        if (n.kind != PrimitiveKind::button || !n.text) continue;
+        const auto def = scene.definitions.find(n.id);
+        if (def == scene.definitions.end() || !def->second) continue;
+        const auto& extensions = def->second->widget->extensions;
+        const auto it = extensions.find("smoothie:step-sign");
+        if (it == extensions.end()) continue;
+        const auto* sign = std::get_if<std::string>(&it->second.data);
+        if (!sign || (*sign != "+" && *sign != "−")) continue;
+        // The resolved caption may change with the selected jog increment.
+        if (!def->second->a11y.label) {
+            const auto& caption = *n.text;
+            const bool axis = caption.size() > 2 && caption[1] == ' ' &&
+                std::string_view("XYZABC").find(caption[0]) != std::string_view::npos;
+            n.a11y.label = axis ? caption.substr(0, 2) + *sign + caption.substr(2) : *sign + " " + caption;
+        }
+        if (!n.icon_box || !n.label_box) continue;
+        auto& icon = *n.icon_box;
+        auto& label = *n.label_box;
+        if (icon.x + icon.width <= label.x) {
+            const double left = icon.x;
+            icon.x = label.x + label.width - icon.width;
+            label.x = left;
+        }
     }
 }
 }

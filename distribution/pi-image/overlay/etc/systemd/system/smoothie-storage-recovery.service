@@ -1,0 +1,13 @@
+[Unit]
+Description=Show the Raspberry Pi storage fault without opening a controller
+After=data.mount systemd-udev-settle.service
+Conflicts=smoothie-control.service desktop.service
+
+[Service]
+Type=exec
+User=smoothie
+Group=smoothie
+SupplementaryGroups=video render input
+ExecStart=/usr/libexec/smoothie-control-start --storage-unavailable
+Restart=on-failure
+RestartSec=5

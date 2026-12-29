@@ -1,0 +1,430 @@
+--- a/examples/interface-sets/universal-small/probe.yaml
++++ b/examples/interface-sets/universal-small/probe.yaml
+@@ -136,6 +136,15 @@
+                 text: '(((machine.work_offset.validity ?? "") == "known" && machine.work_offset.value >= 1 && machine.work_offset.value <= 9 && trunc(machine.work_offset.value) == machine.work_offset.value) ?? false) ? concat("Active system: ", (machine.work_offset.value <= 6 ? concat("G", text(53 + machine.work_offset.value)) : concat("G59.", text(machine.work_offset.value - 6)))) : "Active system: Unavailable"'
+               id: n8
+               text_align: center
++            - kind: text
++              id: probe_last_check
++              text: "Not checked"
++              wrap: word
++              layout: {height: auto, shrink: 0}
++              style: {text_role: caption, foreground: foreground, background: transparent}
++              bindings:
++                text: '(screen.status_refresh_reply.epoch ?? -1) != (machine.connection_epoch ?? -2) ? "Not checked" : time.ms - screen.status_refresh_reply.at < 1000 ? "Checked now" : concat("Checked ", text(floor((time.ms - screen.status_refresh_reply.at) / 1000)), "s ago")'
++              text_align: center
+         - kind: button
+           text: Inspect work systems
+           layout:
+@@ -181,7 +190,7 @@
+           id: n10
+           asset: shared/icons/refresh.png
+           bindings:
+-            text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : "Refresh"'
++            text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : (screen.status_refresh_delivery ?? "") == "acknowledged" && (screen.status_refresh_reply.epoch ?? -1) == (machine.connection_epoch ?? -2) ? "Refreshed" : "Refresh"'
+           text_align: center
+         - kind: button
+           text: Select work system
+@@ -398,6 +407,15 @@
+                     text: '(((machine.work_offset.validity ?? "") == "known" && machine.work_offset.value >= 1 && machine.work_offset.value <= 9 && trunc(machine.work_offset.value) == machine.work_offset.value) ?? false) ? concat("Active system: ", (machine.work_offset.value <= 6 ? concat("G", text(53 + machine.work_offset.value)) : concat("G59.", text(machine.work_offset.value - 6)))) : "Active system: Unavailable"'
+                   id: n8
+                   text_align: center
++                - kind: text
++                  id: probe_last_check
++                  text: "Not checked"
++                  wrap: word
++                  layout: {height: auto, shrink: 0}
++                  style: {text_role: caption, foreground: foreground, background: transparent}
++                  bindings:
++                    text: '(screen.status_refresh_reply.epoch ?? -1) != (machine.connection_epoch ?? -2) ? "Not checked" : time.ms - screen.status_refresh_reply.at < 1000 ? "Checked now" : concat("Checked ", text(floor((time.ms - screen.status_refresh_reply.at) / 1000)), "s ago")'
++                  text_align: center
+             - kind: button
+               text: Inspect work systems
+               layout:
+@@ -449,7 +467,7 @@
+               overflow: ellipsis
+               asset: shared/icons/refresh.png
+               bindings:
+-                text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : "Refresh"'
++                text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : (screen.status_refresh_delivery ?? "") == "acknowledged" && (screen.status_refresh_reply.epoch ?? -1) == (machine.connection_epoch ?? -2) ? "Refreshed" : "Refresh"'
+               text_align: center
+             - kind: button
+               text: Select work system
+@@ -665,6 +683,15 @@
+                     text: '(((machine.work_offset.validity ?? "") == "known" && machine.work_offset.value >= 1 && machine.work_offset.value <= 9 && trunc(machine.work_offset.value) == machine.work_offset.value) ?? false) ? concat("Active system: ", (machine.work_offset.value <= 6 ? concat("G", text(53 + machine.work_offset.value)) : concat("G59.", text(machine.work_offset.value - 6)))) : "Active system: Unavailable"'
+                   id: n8
+                   text_align: center
++                - kind: text
++                  id: probe_last_check
++                  text: "Not checked"
++                  wrap: word
++                  layout: {height: auto, shrink: 0}
++                  style: {text_role: caption, foreground: foreground, background: transparent}
++                  bindings:
++                    text: '(screen.status_refresh_reply.epoch ?? -1) != (machine.connection_epoch ?? -2) ? "Not checked" : time.ms - screen.status_refresh_reply.at < 1000 ? "Checked now" : concat("Checked ", text(floor((time.ms - screen.status_refresh_reply.at) / 1000)), "s ago")'
++                  text_align: center
+             - kind: button
+               text: Inspect work systems
+               layout:
+@@ -716,7 +743,7 @@
+               overflow: ellipsis
+               asset: shared/icons/refresh.png
+               bindings:
+-                text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : "Refresh"'
++                text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : (screen.status_refresh_delivery ?? "") == "acknowledged" && (screen.status_refresh_reply.epoch ?? -1) == (machine.connection_epoch ?? -2) ? "Refreshed" : "Refresh"'
+               text_align: center
+             - kind: button
+               text: Select work system
+@@ -942,6 +969,15 @@
+                     text: '(((machine.work_offset.validity ?? "") == "known" && machine.work_offset.value >= 1 && machine.work_offset.value <= 9 && trunc(machine.work_offset.value) == machine.work_offset.value) ?? false) ? concat("Active system: ", (machine.work_offset.value <= 6 ? concat("G", text(53 + machine.work_offset.value)) : concat("G59.", text(machine.work_offset.value - 6)))) : "Active system: Unavailable"'
+                   id: n7
+                   text_align: center
++                - kind: text
++                  id: probe_last_check
++                  text: "Not checked"
++                  wrap: word
++                  layout: {height: auto, shrink: 0}
++                  style: {text_role: caption, foreground: foreground, background: transparent}
++                  bindings:
++                    text: '(screen.status_refresh_reply.epoch ?? -1) != (machine.connection_epoch ?? -2) ? "Not checked" : time.ms - screen.status_refresh_reply.at < 1000 ? "Checked now" : concat("Checked ", text(floor((time.ms - screen.status_refresh_reply.at) / 1000)), "s ago")'
++                  text_align: center
+             - kind: button
+               text: Inspect work systems
+               layout:
+@@ -992,7 +1028,7 @@
+               max_lines: 1
+               overflow: ellipsis
+               bindings:
+-                text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : "Refresh"'
++                text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : (screen.status_refresh_delivery ?? "") == "acknowledged" && (screen.status_refresh_reply.epoch ?? -1) == (machine.connection_epoch ?? -2) ? "Refreshed" : "Refresh"'
+               text_align: center
+             - kind: button
+               text: Select work system
+@@ -1219,6 +1255,15 @@
+                     text: '(((machine.work_offset.validity ?? "") == "known" && machine.work_offset.value >= 1 && machine.work_offset.value <= 9 && trunc(machine.work_offset.value) == machine.work_offset.value) ?? false) ? concat("Active system: ", (machine.work_offset.value <= 6 ? concat("G", text(53 + machine.work_offset.value)) : concat("G59.", text(machine.work_offset.value - 6)))) : "Active system: Unavailable"'
+                   id: n8
+                   text_align: center
++                - kind: text
++                  id: probe_last_check
++                  text: "Not checked"
++                  wrap: word
++                  layout: {height: auto, shrink: 0}
++                  style: {text_role: caption, foreground: foreground, background: transparent}
++                  bindings:
++                    text: '(screen.status_refresh_reply.epoch ?? -1) != (machine.connection_epoch ?? -2) ? "Not checked" : time.ms - screen.status_refresh_reply.at < 1000 ? "Checked now" : concat("Checked ", text(floor((time.ms - screen.status_refresh_reply.at) / 1000)), "s ago")'
++                  text_align: center
+             - kind: button
+               text: Inspect work systems
+               layout:
+@@ -1270,7 +1315,7 @@
+               overflow: ellipsis
+               asset: shared/icons/refresh.png
+               bindings:
+-                text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : "Refresh"'
++                text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : (screen.status_refresh_delivery ?? "") == "acknowledged" && (screen.status_refresh_reply.epoch ?? -1) == (machine.connection_epoch ?? -2) ? "Refreshed" : "Refresh"'
+               text_align: center
+             - kind: button
+               text: Select work system
+@@ -1494,6 +1539,15 @@
+                     text: '(((machine.work_offset.validity ?? "") == "known" && machine.work_offset.value >= 1 && machine.work_offset.value <= 9 && trunc(machine.work_offset.value) == machine.work_offset.value) ?? false) ? concat("Active system: ", (machine.work_offset.value <= 6 ? concat("G", text(53 + machine.work_offset.value)) : concat("G59.", text(machine.work_offset.value - 6)))) : "Active system: Unavailable"'
+                   id: n8
+                   text_align: center
++                - kind: text
++                  id: probe_last_check
++                  text: "Not checked"
++                  wrap: word
++                  layout: {height: auto, shrink: 0}
++                  style: {text_role: caption, foreground: foreground, background: transparent}
++                  bindings:
++                    text: '(screen.status_refresh_reply.epoch ?? -1) != (machine.connection_epoch ?? -2) ? "Not checked" : time.ms - screen.status_refresh_reply.at < 1000 ? "Checked now" : concat("Checked ", text(floor((time.ms - screen.status_refresh_reply.at) / 1000)), "s ago")'
++                  text_align: center
+             - kind: button
+               text: Inspect work systems
+               layout:
+@@ -1545,7 +1599,7 @@
+               overflow: ellipsis
+               asset: shared/icons/refresh.png
+               bindings:
+-                text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : "Refresh"'
++                text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : (screen.status_refresh_delivery ?? "") == "acknowledged" && (screen.status_refresh_reply.epoch ?? -1) == (machine.connection_epoch ?? -2) ? "Refreshed" : "Refresh"'
+               text_align: center
+             - kind: button
+               text: Select work system
+@@ -1648,5 +1702,7 @@
+     home: "home.yaml"
+     icons: "shared/icons/"
+     machine_status: true
++animate: {fps: 1}
+ state_defaults:
+   status_refresh_delivery: ""
++  status_refresh_reply: {epoch: -1, at: 0}
+--- a/examples/interface-sets/universal-large/probe.yaml
++++ b/examples/interface-sets/universal-large/probe.yaml
+@@ -372,6 +372,15 @@
+                     text: '(((machine.work_offset.validity ?? "") == "known" && machine.work_offset.value >= 1 && machine.work_offset.value <= 9 && trunc(machine.work_offset.value) == machine.work_offset.value) ?? false) ? concat("Active system: ", (machine.work_offset.value <= 6 ? concat("G", text(53 + machine.work_offset.value)) : concat("G59.", text(machine.work_offset.value - 6)))) : "Active system: Unavailable"'
+                   id: n24
+                   text_align: center
++                - kind: text
++                  id: probe_last_check
++                  text: "Not checked"
++                  wrap: word
++                  layout: {height: auto, shrink: 0}
++                  style: {text_role: caption, foreground: foreground, background: transparent}
++                  bindings:
++                    text: '(screen.status_refresh_reply.epoch ?? -1) != (machine.connection_epoch ?? -2) ? "Not checked" : time.ms - screen.status_refresh_reply.at < 1000 ? "Checked now" : concat("Checked ", text(floor((time.ms - screen.status_refresh_reply.at) / 1000)), "s ago")'
++                  text_align: center
+             - kind: button
+               text: Inspect work systems
+               layout:
+@@ -417,7 +426,7 @@
+               id: n26
+               asset: shared/icons/refresh.png
+               bindings:
+-                text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : "Refresh"'
++                text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : (screen.status_refresh_delivery ?? "") == "acknowledged" && (screen.status_refresh_reply.epoch ?? -1) == (machine.connection_epoch ?? -2) ? "Refreshed" : "Refresh"'
+               text_align: center
+             - kind: button
+               text: Select work system
+@@ -885,6 +894,15 @@
+                         text: '(((machine.work_offset.validity ?? "") == "known" && machine.work_offset.value >= 1 && machine.work_offset.value <= 9 && trunc(machine.work_offset.value) == machine.work_offset.value) ?? false) ? concat("Active system: ", (machine.work_offset.value <= 6 ? concat("G", text(53 + machine.work_offset.value)) : concat("G59.", text(machine.work_offset.value - 6)))) : "Active system: Unavailable"'
+                       id: n24
+                       text_align: center
++                    - kind: text
++                      id: probe_last_check
++                      text: "Not checked"
++                      wrap: word
++                      layout: {height: auto, shrink: 0}
++                      style: {text_role: caption, foreground: foreground, background: transparent}
++                      bindings:
++                        text: '(screen.status_refresh_reply.epoch ?? -1) != (machine.connection_epoch ?? -2) ? "Not checked" : time.ms - screen.status_refresh_reply.at < 1000 ? "Checked now" : concat("Checked ", text(floor((time.ms - screen.status_refresh_reply.at) / 1000)), "s ago")'
++                      text_align: center
+                 - kind: button
+                   text: Inspect work systems
+                   layout:
+@@ -930,7 +948,7 @@
+                   id: n26
+                   asset: shared/icons/refresh.png
+                   bindings:
+-                    text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : "Refresh"'
++                    text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : (screen.status_refresh_delivery ?? "") == "acknowledged" && (screen.status_refresh_reply.epoch ?? -1) == (machine.connection_epoch ?? -2) ? "Refreshed" : "Refresh"'
+                   text_align: center
+                 - kind: button
+                   text: Select work system
+@@ -1160,6 +1178,15 @@
+                     text: '(((machine.work_offset.validity ?? "") == "known" && machine.work_offset.value >= 1 && machine.work_offset.value <= 9 && trunc(machine.work_offset.value) == machine.work_offset.value) ?? false) ? concat("Active system: ", (machine.work_offset.value <= 6 ? concat("G", text(53 + machine.work_offset.value)) : concat("G59.", text(machine.work_offset.value - 6)))) : "Active system: Unavailable"'
+                   id: n8
+                   text_align: center
++                - kind: text
++                  id: probe_last_check
++                  text: "Not checked"
++                  wrap: word
++                  layout: {height: auto, shrink: 0}
++                  style: {text_role: caption, foreground: foreground, background: transparent}
++                  bindings:
++                    text: '(screen.status_refresh_reply.epoch ?? -1) != (machine.connection_epoch ?? -2) ? "Not checked" : time.ms - screen.status_refresh_reply.at < 1000 ? "Checked now" : concat("Checked ", text(floor((time.ms - screen.status_refresh_reply.at) / 1000)), "s ago")'
++                  text_align: center
+             - kind: button
+               text: Inspect work systems
+               layout:
+@@ -1205,7 +1232,7 @@
+               id: n10
+               asset: shared/icons/refresh.png
+               bindings:
+-                text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : "Refresh"'
++                text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : (screen.status_refresh_delivery ?? "") == "acknowledged" && (screen.status_refresh_reply.epoch ?? -1) == (machine.connection_epoch ?? -2) ? "Refreshed" : "Refresh"'
+               text_align: center
+             - kind: button
+               text: Select work system
+@@ -1305,5 +1332,7 @@
+     home: "home.yaml"
+     icons: "shared/icons/"
+     machine_status: true
++animate: {fps: 1}
+ state_defaults:
+   status_refresh_delivery: ""
++  status_refresh_reply: {epoch: -1, at: 0}
+--- a/examples/shared-screens/machine-v1/common/probe.yaml
++++ b/examples/shared-screens/machine-v1/common/probe.yaml
+@@ -137,6 +137,15 @@
+               id: n8
+               text_align: center
+             - kind: text
++              id: probe_last_check
++              text: "Not checked"
++              wrap: word
++              layout: {height: auto, shrink: 0}
++              style: {text_role: caption, foreground: foreground, background: transparent}
++              bindings:
++                text: '(screen.status_refresh_reply.epoch ?? -1) != (machine.connection_epoch ?? -2) ? "Not checked" : time.ms - screen.status_refresh_reply.at < 1000 ? "Checked now" : concat("Checked ", text(floor((time.ms - screen.status_refresh_reply.at) / 1000)), "s ago")'
++              text_align: center
++            - kind: text
+               id: pi_probe_storage
+               text: Session only
+               visible_when: '(capabilities.target_pi ?? false) && (settings.probe.status ?? "") != ""'
+@@ -191,7 +200,7 @@
+           id: n10
+           asset: shared/icons/refresh.png
+           bindings:
+-            text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : "Refresh"'
++            text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : (screen.status_refresh_delivery ?? "") == "acknowledged" && (screen.status_refresh_reply.epoch ?? -1) == (machine.connection_epoch ?? -2) ? "Refreshed" : "Refresh"'
+           text_align: center
+         - kind: button
+           text: Select work system
+@@ -415,6 +424,15 @@
+                   id: n8
+                   text_align: center
+                 - kind: text
++                  id: probe_last_check
++                  text: "Not checked"
++                  wrap: word
++                  layout: {height: auto, shrink: 0}
++                  style: {text_role: caption, foreground: foreground, background: transparent}
++                  bindings:
++                    text: '(screen.status_refresh_reply.epoch ?? -1) != (machine.connection_epoch ?? -2) ? "Not checked" : time.ms - screen.status_refresh_reply.at < 1000 ? "Checked now" : concat("Checked ", text(floor((time.ms - screen.status_refresh_reply.at) / 1000)), "s ago")'
++                  text_align: center
++                - kind: text
+                   id: pi_probe_storage
+                   text: Session only
+                   visible_when: '(capabilities.target_pi ?? false) && (settings.probe.status ?? "") != ""'
+@@ -469,7 +487,7 @@
+               id: n10
+               asset: shared/icons/refresh.png
+               bindings:
+-                text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : "Refresh"'
++                text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : (screen.status_refresh_delivery ?? "") == "acknowledged" && (screen.status_refresh_reply.epoch ?? -1) == (machine.connection_epoch ?? -2) ? "Refreshed" : "Refresh"'
+               text_align: center
+             - kind: button
+               text: Select work system
+@@ -686,6 +704,15 @@
+                   id: n8
+                   text_align: center
+                 - kind: text
++                  id: probe_last_check
++                  text: "Not checked"
++                  wrap: word
++                  layout: {height: auto, shrink: 0}
++                  style: {text_role: caption, foreground: foreground, background: transparent}
++                  bindings:
++                    text: '(screen.status_refresh_reply.epoch ?? -1) != (machine.connection_epoch ?? -2) ? "Not checked" : time.ms - screen.status_refresh_reply.at < 1000 ? "Checked now" : concat("Checked ", text(floor((time.ms - screen.status_refresh_reply.at) / 1000)), "s ago")'
++                  text_align: center
++                - kind: text
+                   id: pi_probe_storage
+                   text: Session only
+                   visible_when: '(capabilities.target_pi ?? false) && (settings.probe.status ?? "") != ""'
+@@ -746,7 +773,7 @@
+               overflow: ellipsis
+               asset: shared/icons/refresh.png
+               bindings:
+-                text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : "Refresh"'
++                text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : (screen.status_refresh_delivery ?? "") == "acknowledged" && (screen.status_refresh_reply.epoch ?? -1) == (machine.connection_epoch ?? -2) ? "Refreshed" : "Refresh"'
+               text_align: center
+             - kind: button
+               text: Select work system
+@@ -963,6 +990,15 @@
+                   id: n8
+                   text_align: center
+                 - kind: text
++                  id: probe_last_check
++                  text: "Not checked"
++                  wrap: word
++                  layout: {height: auto, shrink: 0}
++                  style: {text_role: caption, foreground: foreground, background: transparent}
++                  bindings:
++                    text: '(screen.status_refresh_reply.epoch ?? -1) != (machine.connection_epoch ?? -2) ? "Not checked" : time.ms - screen.status_refresh_reply.at < 1000 ? "Checked now" : concat("Checked ", text(floor((time.ms - screen.status_refresh_reply.at) / 1000)), "s ago")'
++                  text_align: center
++                - kind: text
+                   id: pi_probe_storage
+                   text: Session only
+                   visible_when: '(capabilities.target_pi ?? false) && (settings.probe.status ?? "") != ""'
+@@ -1023,7 +1059,7 @@
+               overflow: ellipsis
+               asset: shared/icons/refresh.png
+               bindings:
+-                text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : "Refresh"'
++                text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : (screen.status_refresh_delivery ?? "") == "acknowledged" && (screen.status_refresh_reply.epoch ?? -1) == (machine.connection_epoch ?? -2) ? "Refreshed" : "Refresh"'
+               text_align: center
+             - kind: button
+               text: Select work system
+@@ -1250,6 +1286,15 @@
+                   id: n7
+                   text_align: center
+                 - kind: text
++                  id: probe_last_check
++                  text: "Not checked"
++                  wrap: word
++                  layout: {height: auto, shrink: 0}
++                  style: {text_role: caption, foreground: foreground, background: transparent}
++                  bindings:
++                    text: '(screen.status_refresh_reply.epoch ?? -1) != (machine.connection_epoch ?? -2) ? "Not checked" : time.ms - screen.status_refresh_reply.at < 1000 ? "Checked now" : concat("Checked ", text(floor((time.ms - screen.status_refresh_reply.at) / 1000)), "s ago")'
++                  text_align: center
++                - kind: text
+                   id: pi_probe_storage
+                   text: Session only
+                   visible_when: '(capabilities.target_pi ?? false) && (settings.probe.status ?? "") != ""'
+@@ -1309,7 +1354,7 @@
+               max_lines: 1
+               overflow: ellipsis
+               bindings:
+-                text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : "Refresh"'
++                text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : (screen.status_refresh_delivery ?? "") == "acknowledged" && (screen.status_refresh_reply.epoch ?? -1) == (machine.connection_epoch ?? -2) ? "Refreshed" : "Refresh"'
+               text_align: center
+             - kind: button
+               text: Select work system
+@@ -1537,6 +1582,15 @@
+                   id: n8
+                   text_align: center
+                 - kind: text
++                  id: probe_last_check
++                  text: "Not checked"
++                  wrap: word
++                  layout: {height: auto, shrink: 0}
++                  style: {text_role: caption, foreground: foreground, background: transparent}
++                  bindings:
++                    text: '(screen.status_refresh_reply.epoch ?? -1) != (machine.connection_epoch ?? -2) ? "Not checked" : time.ms - screen.status_refresh_reply.at < 1000 ? "Checked now" : concat("Checked ", text(floor((time.ms - screen.status_refresh_reply.at) / 1000)), "s ago")'
++                  text_align: center
++                - kind: text
+                   id: pi_probe_storage
+                   text: Session only
+                   visible_when: '(capabilities.target_pi ?? false) && (settings.probe.status ?? "") != ""'
+@@ -1597,7 +1651,7 @@
+               overflow: ellipsis
+               asset: shared/icons/refresh.png
+               bindings:
+-                text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : "Refresh"'
++                text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : (screen.status_refresh_delivery ?? "") == "acknowledged" && (screen.status_refresh_reply.epoch ?? -1) == (machine.connection_epoch ?? -2) ? "Refreshed" : "Refresh"'
+               text_align: center
+             - kind: button
+               text: Select work system
+@@ -1822,6 +1876,15 @@
+                   id: n8
+                   text_align: center
+                 - kind: text
++                  id: probe_last_check
++                  text: "Not checked"
++                  wrap: word
++                  layout: {height: auto, shrink: 0}
++                  style: {text_role: caption, foreground: foreground, background: transparent}
++                  bindings:
++                    text: '(screen.status_refresh_reply.epoch ?? -1) != (machine.connection_epoch ?? -2) ? "Not checked" : time.ms - screen.status_refresh_reply.at < 1000 ? "Checked now" : concat("Checked ", text(floor((time.ms - screen.status_refresh_reply.at) / 1000)), "s ago")'
++                  text_align: center
++                - kind: text
+                   id: pi_probe_storage
+                   text: Session only
+                   visible_when: '(capabilities.target_pi ?? false) && (settings.probe.status ?? "") != ""'
+@@ -1882,7 +1945,7 @@
+               overflow: ellipsis
+               asset: shared/icons/refresh.png
+               bindings:
+-                text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : "Refresh"'
++                text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : (screen.status_refresh_delivery ?? "") == "acknowledged" && (screen.status_refresh_reply.epoch ?? -1) == (machine.connection_epoch ?? -2) ? "Refreshed" : "Refresh"'
+               text_align: center
+             - kind: button
+               text: Select work system
+@@ -1985,5 +2048,7 @@
+     home: "home.yaml"
+     icons: "shared/icons/"
+     machine_status: true
++animate: {fps: 1}
+ state_defaults:
+   status_refresh_delivery: ""
++  status_refresh_reply: {epoch: -1, at: 0}

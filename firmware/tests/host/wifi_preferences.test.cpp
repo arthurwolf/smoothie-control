@@ -23,6 +23,12 @@ int main() {
     malformed = record; malformed[1] = 2;
     CHECK(!decode_wifi_preferences(malformed, decoded).ok());
     CHECK(!encode_wifi_preferences({true, std::string(33, 'x'), ""}, record).ok());
-    CHECK(!encode_wifi_preferences({true, "test", std::string(64, 'x')}, record).ok());
+    CHECK(encode_wifi_preferences({true, "test", std::string(64, 'a')}, record).ok());
+    CHECK(decode_wifi_preferences(record, decoded).ok());
+    CHECK(decoded.password == std::string(64, 'a'));
+    auto oversized = record; oversized[3] = 65; oversized.push_back('a');
+    CHECK(!decode_wifi_preferences(oversized, decoded).ok());
+    CHECK(decoded.password == std::string(64, 'a'));
+    CHECK(!encode_wifi_preferences({true, "test", std::string(65, 'x')}, record).ok());
     std::cout << "{\"type\":\"result\",\"suite\":\"wifi_preferences\",\"checks\":" << checks << ",\"status\":\"passed\"}\n";
 }

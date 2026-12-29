@@ -11,7 +11,7 @@ extern char** environ;
 
 namespace smoothie_control::linux_host {
 namespace {
-JsonValue::Object run_program_command(std::vector<std::string> command, JsonValue::Object failure, std::string duration) {
+JsonValue::Object run_panel_command(std::vector<std::string> command, JsonValue::Object failure, std::string duration) {
     using Object = JsonValue::Object;
     std::vector<std::string> timeout_args{"/usr/bin/timeout", "--kill-after=1", std::move(duration)};
     std::vector<char*> arguments;
@@ -62,26 +62,45 @@ JsonValue::Object run_program_command(std::vector<std::string> command, JsonValu
 }
 }
 
-bool ProgramCommand::review(const std::string& library, const std::string& filename) {
+bool PanelCommand::review(const std::string& library, const std::string& filename) {
     return start({"/usr/bin/smoothie-review-program", "--library", library, "--", filename},
                  {{"filename", filename}, {"type", "error"}, {"message", "Program review unavailable"}}, "30");
 }
 
-bool ProgramCommand::scan_media() {
+bool PanelCommand::scan_media() {
     return start({"/usr/bin/smoothie-import-program", "--list-mounted"},
                  {{"type", "error"}, {"message", "Mounted programs unavailable"}}, "30");
 }
 
-bool ProgramCommand::import_media(const std::string& selection) {
+bool PanelCommand::import_media(const std::string& selection) {
     return start({"/usr/bin/smoothie-import-program", "--import-mounted-selection=" + selection},
                  {{"type", "error"}, {"message", "Import result unavailable. Check the library before retrying."}},
                  "120");
 }
 
-bool ProgramCommand::start(std::vector<std::string> command, JsonValue::Object failure, std::string duration) {
+bool PanelCommand::diagnostics() {
+    return start({"/usr/libexec/smoothie-diagnostics-page"},
+                 {{"status", "Diagnostics unavailable. Try Refresh again."}}, "15");
+}
+
+bool PanelCommand::startup(std::string_view action) {
+    JsonValue::Object failure{{"error", "Startup setting unconfirmed. Check again."}};
+    if (action == "pi_startup.poweroff")
+        return start({"/usr/bin/sudo", "-n", "/usr/libexec/smoothie-panel-poweroff"},
+                     {{"error", "Shutdown unconfirmed. Keep power connected."}}, "10");
+    if (action == "pi_startup.exit")
+        return start({"/usr/bin/smoothie-exit-to-desktop"},
+                     {{"error", "Desktop switch unconfirmed. Check the display."}}, "10");
+    const char* mode = action == "pi_startup.check" ? "--status" :
+                       action == "pi_startup.desktop" ? "desktop" :
+                       action == "pi_startup.panel" ? "smoothie-control" : nullptr;
+    return mode && start({"/usr/bin/smoothie-boot-default", mode}, std::move(failure), "10");
+}
+
+bool PanelCommand::start(std::vector<std::string> command, JsonValue::Object failure, std::string duration) {
     if (request_.valid()) return false;
     try {
-        request_ = std::async(std::launch::async, run_program_command, std::move(command),
+        request_ = std::async(std::launch::async, run_panel_command, std::move(command),
                               std::move(failure), std::move(duration));
     } catch (const std::system_error&) {
         return false;
@@ -89,7 +108,7 @@ bool ProgramCommand::start(std::vector<std::string> command, JsonValue::Object f
     return true;
 }
 
-std::optional<JsonValue::Object> ProgramCommand::take_result() {
+std::optional<JsonValue::Object> PanelCommand::take_result() {
     if (!request_.valid() || request_.wait_for(std::chrono::seconds(0)) != std::future_status::ready)
         return std::nullopt;
     return request_.get();

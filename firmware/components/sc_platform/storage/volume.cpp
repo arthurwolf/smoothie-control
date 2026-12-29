@@ -21,22 +21,20 @@ Status storage_error(const char *operation) {
                                                              : "storage_io_error",
                            std::string(operation) + ": " + std::to_string(code));
 }
-std::string hex(const uint8_t *bytes, size_t n) {
-    static const char alphabet[] = "0123456789abcdef";
-    std::string s;
-    s.reserve(n * 2);
-    for (size_t i = 0; i < n; ++i) {
-        s += alphabet[bytes[i] >> 4];
-        s += alphabet[bytes[i] & 15];
-    }
-    return s;
-}
 } // namespace
+std::string format_sha256(const std::array<uint8_t, 32>& digest) {
+    static constexpr char alphabet[] = "0123456789abcdef";
+    std::string text(digest.size() * 2, '\0');
+    for (size_t i = 0; i < digest.size(); ++i) {
+        text[2*i] = alphabet[digest[i] >> 4];
+        text[2*i+1] = alphabet[digest[i] & 15];
+    }
+    return text;
+}
 std::string sha256_hex(const uint8_t *p, size_t n) {
-    uint8_t d[32]{};
-    if (mbedtls_sha256(p, n, d, 0) != 0)
-        return {};
-    return hex(d, 32);
+    std::array<uint8_t, 32> digest{};
+    if (mbedtls_sha256(p, n, digest.data(), 0) != 0) return {};
+    return format_sha256(digest);
 }
 Status Volume::note(Status status) const {
     std::optional<StorageState> next;
@@ -232,15 +230,17 @@ static bool root_file_name(const std::string &name) {
         return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '.' || c == '-' || c == '_';
     });
 }
-Status Volume::read_root_file(const std::string &name, size_t limit, std::vector<uint8_t> &out) {
+Status Volume::read_root_file(const std::string &name, size_t limit, std::vector<uint8_t> &out, bool* fallback) {
     std::lock_guard<std::mutex> lock(mutex_);
     out.clear();
+    if (fallback) *fallback = false;
     if (!root_file_name(name))
         return Status::failure("storage_path_invalid", "Root file name");
     if (state_ != StorageState::ready)
         return Status::failure("storage_unavailable", "SD not ready");
-    const auto base = mount_path_ + "/" + name;
-    for (const auto &path : {base, base + ".tmp"}) {
+    auto path = mount_path_ + "/" + name;
+    for (unsigned attempt = 0; attempt < 2; ++attempt) {
+        if (attempt) path += ".tmp";
         struct stat st{};
         if (stat(path.c_str(), &st) != 0) {
             if (errno == ENOENT)
@@ -266,6 +266,7 @@ Status Volume::read_root_file(const std::string &name, size_t limit, std::vector
             out.clear();
             return Status::failure("content_truncated", "Root file ended early");
         }
+        if (fallback) *fallback = attempt != 0;
         return {};
     }
     return Status::failure("storage_path_missing", "Root file absent");

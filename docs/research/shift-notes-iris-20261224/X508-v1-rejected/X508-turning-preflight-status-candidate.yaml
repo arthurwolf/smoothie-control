@@ -1,0 +1,2389 @@
+# --- screen notes ---
+# description: "Preparation menu for a lathe job, covering setup, tool, origin and file choice."
+# paths:
+#   - "Machine dashboard > [Tasks] Turning preparation"
+#   - "Machine dashboard > [Tasks] Choose operation > [Turning] Turning preparation"
+#   - "Machine dashboard > [Settings] Settings and information > [All tasks] All tasks > [Preparation library] Turning preparation"
+# --- end screen notes ---
+# Edit this YAML directly, including individual size variants.
+schema_version: "0.1"
+id: "universal-turning-preflight"
+title: "Turning preparation"
+session_defaults:
+  jog_step: 0.1
+  job_path: ""
+root:
+  kind: "container"
+  children:
+    -
+      kind: "container"
+      children:
+        -
+          kind: "icon"
+          asset: "shared/icons/cylinder.png"
+          layout:
+            width: 24
+            height: 24
+            shrink: 0
+          style:
+            foreground: "accent"
+            background: "transparent"
+          a11y:
+            label: "Turning preparation"
+          id: "n3"
+        -
+          kind: "text"
+          text: "Turning preparation"
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 1
+            min_width: 0
+          style:
+            text_role: "compact_title"
+            foreground: "foreground"
+            background: "transparent"
+          max_lines: 2
+          overflow: "ellipsis"
+          id: "n4"
+          short_text: "Turning prep"
+      layout:
+        direction: "row"
+        align: "center"
+        justify: "center"
+        gap: 6
+        height: "auto"
+        shrink: 0
+        min_height: 34
+        padding:
+          top: 0
+          right: 8
+          bottom: 0
+          left: 8
+      style:
+        background: "transparent"
+      id: "n2"
+    -
+      kind: "container"
+      children:
+        - "kind": "text"
+          "id": "prepare-machine-unknown"
+          "text": "Machine type not detected"
+          "wrap": "word"
+          "layout":
+            "height": "auto"
+            "shrink": 0
+          "style":
+            "text_role": "body"
+            "foreground": "foreground"
+            "background": "transparent"
+          "visible_when": "(machine.interface_profile.status ?? \"unknown\") != \"ready\" && (machine.interface_profile.status ?? \"unknown\") != \"error\""
+          "bindings":
+            "text": "(machine.interface_profile.status ?? \"unknown\") == \"loading\" ? \"Reading configuration\u2026\" : \"Machine type not detected\""
+        - "kind": "alert"
+          "id": "prepare-machine-error"
+          "size": "small"
+          "tone": "warning"
+          "closable": false
+          "text": "Cannot read configuration"
+          "layout":
+            "height": "auto"
+            "shrink": 0
+          "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"error\""
+        -
+          kind: "button"
+          id: "prepare-detect"
+          text: "Detect machine"
+          asset: "shared/icons/search.png"
+          text_align: "center"
+          visible_when: "(machine.interface_profile.status ?? \"unknown\") != \"ready\""
+          layout:
+            basis: 46
+            min_height: 46
+            max_height: 92
+            grow: 1
+            shrink: 0
+          style:
+            text_role: "section"
+            background: "raised"
+            foreground: "foreground"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "navigate"
+                target: "discovery.yaml"
+                mode: "push"
+        -
+          kind: "button"
+          text: "Turning setup"
+          layout:
+            shrink: 0
+            basis: 46
+            min_height: 46
+            max_height: 2000
+            grow: 1
+          style:
+            text_role: "button"
+            background: "surface"
+            foreground: "foreground"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "navigate"
+                target: "turning.yaml"
+                mode: "push"
+          id: "n6"
+          visible_when: "machine.interface_profile.lathe == true"
+          text_align: "center"
+          asset: "shared/icons/cylinder.png"
+          icon_stack: true
+        -
+          kind: "button"
+          text: "Tool selection"
+          layout:
+            shrink: 0
+            basis: 46
+            min_height: 46
+            max_height: 2000
+            grow: 1
+          style:
+            text_role: "button"
+            background: "surface"
+            foreground: "foreground"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "navigate"
+                target: "shared/machine-v1/motion/tools.yaml"
+                mode: "push"
+          id: "n7"
+          text_align: "center"
+          asset: "shared/icons/tools.png"
+          icon_stack: true
+        -
+          kind: "button"
+          text: "Select work system"
+          layout:
+            shrink: 0
+            basis: 46
+            min_height: 46
+            max_height: 2000
+            grow: 1
+          style:
+            text_role: "button"
+            background: "surface"
+            foreground: "foreground"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "navigate"
+                target: "shared/machine-v1/motion/work-offset.yaml"
+                mode: "push"
+          id: "n8"
+          text_align: "center"
+          asset: "shared/icons/target.png"
+          icon_stack: true
+        -
+          kind: "button"
+          text: "Choose file"
+          layout:
+            shrink: 0
+            basis: 46
+            min_height: 46
+            max_height: 2000
+            grow: 1
+          style:
+            text_role: "button"
+            background: "surface"
+            foreground: "foreground"
+            radius: 8
+          a11y:
+            label: "Choose file and return"
+          events:
+            activate:
+              -
+                kind: "navigate"
+                target: "shared/machine-v1/jobs/controller-files.yaml"
+                mode: "push"
+                arguments:
+                 file_mode: "pick"
+          id: "n9"
+          text_align: "center"
+          asset: "shared/icons/folder.png"
+          icon_stack: true
+      layout:
+        gap: 12
+        grow: 1
+        basis: 0
+        overflow: "scroll"
+      style:
+        background: "transparent"
+      id: "n5"
+    -
+      kind: "container"
+      children:
+        -
+          kind: "button"
+          text: "Back"
+          layout:
+            height: 40
+            shrink: 0
+            grow: 1
+            basis: 0
+          style:
+            text_role: "button"
+            background: "raised"
+            foreground: "foreground"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "back"
+          id: "n11"
+          asset: "shared/icons/arrow-left.png"
+        -
+          kind: "button"
+          text: "Stop"
+          layout:
+            height: 40
+            shrink: 0
+            grow: 1
+            basis: 0
+          style:
+            text_role: "button"
+            background: "danger_surface"
+            foreground: "error"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "navigate"
+                target: "shared/machine-v1/common/stop.yaml"
+                mode: "push"
+          id: "n12"
+          asset: "shared/icons/player-stop.png"
+      layout:
+        direction: "row"
+        gap: 6
+        shrink: 0
+        height: 40
+      style:
+        background: "transparent"
+      id: "n10"
+  layout:
+    width:
+      percent: 100
+    height:
+      percent: 100
+    gap: 3
+    padding: 8
+  style:
+    background: "background"
+  id: "n1"
+variants:
+  -
+    shape: "rect"
+    min_width: 700
+    min_height: 400
+    priority: 9
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/cylinder.png"
+              layout:
+                width: 34
+                height: 34
+                shrink: 0
+              style:
+                foreground: "accent"
+                background: "transparent"
+              a11y:
+                label: "Turning preparation"
+              id: "n3"
+            -
+              kind: "text"
+              text: "Turning preparation"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 1
+                min_width: 0
+              style:
+                text_role: "medium_compact_title"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 2
+              overflow: "ellipsis"
+              id: "n4"
+              short_text: "Turning prep"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 8
+            height: "auto"
+            shrink: 0
+            min_height: 48
+            padding:
+              top: 0
+              right: 8
+              bottom: 0
+              left: 8
+          style:
+            background: "transparent"
+          id: "n2"
+        -
+          kind: "container"
+          children:
+            - "kind": "text"
+              "id": "prepare-machine-unknown"
+              "text": "Machine type not detected"
+              "wrap": "word"
+              "layout":
+                "height": "auto"
+                "shrink": 0
+              "style":
+                "text_role": "body"
+                "foreground": "foreground"
+                "background": "transparent"
+              "visible_when": "(machine.interface_profile.status ?? \"unknown\") != \"ready\" && (machine.interface_profile.status ?? \"unknown\") != \"error\""
+              "bindings":
+                "text": "(machine.interface_profile.status ?? \"unknown\") == \"loading\" ? \"Reading configuration\u2026\" : \"Machine type not detected\""
+            - "kind": "alert"
+              "id": "prepare-machine-error"
+              "size": "small"
+              "tone": "warning"
+              "closable": false
+              "text": "Cannot read configuration"
+              "layout":
+                "height": "auto"
+                "shrink": 0
+              "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"error\""
+            -
+              kind: "button"
+              id: "prepare-detect"
+              text: "Detect machine"
+              asset: "shared/icons/search.png"
+              text_align: "center"
+              visible_when: "(machine.interface_profile.status ?? \"unknown\") != \"ready\""
+              layout:
+                basis: 46
+                min_height: 46
+                max_height: 92
+                grow: 1
+                shrink: 0
+              style:
+                text_role: "section"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "discovery.yaml"
+                    mode: "push"
+            -
+              kind: "container"
+              id: "prow1"
+              children:
+                -
+                  kind: "button"
+                  text: "Turning setup"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    text_role: "medium_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 11
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "turning.yaml"
+                        mode: "push"
+                  id: "n6"
+                  visible_when: "machine.interface_profile.lathe == true"
+                  text_align: "center"
+                  asset: "shared/icons/cylinder.png"
+                  icon_stack: true
+                -
+                  kind: "button"
+                  text: "Tool selection"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    text_role: "medium_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 11
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/motion/tools.yaml"
+                        mode: "push"
+                  id: "n7"
+                  text_align: "center"
+                  asset: "shared/icons/tools.png"
+                  icon_stack: true
+              style:
+                background: "transparent"
+              layout:
+                direction: "row"
+                gap: 17
+                shrink: 0
+                basis: 64
+                min_height: 64
+                max_height: 2000
+                grow: 1
+            -
+              kind: "container"
+              id: "prow2"
+              children:
+                -
+                  kind: "button"
+                  text: "Select work system"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    text_role: "medium_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 11
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/motion/work-offset.yaml"
+                        mode: "push"
+                  id: "n8"
+                  text_align: "center"
+                  asset: "shared/icons/target.png"
+                  icon_stack: true
+                -
+                  kind: "button"
+                  text: "Choose file"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    text_role: "medium_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 11
+                  a11y:
+                    label: "Choose file and return"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/jobs/controller-files.yaml"
+                        mode: "push"
+                        arguments:
+                         file_mode: "pick"
+                  id: "n9"
+                  text_align: "center"
+                  asset: "shared/icons/folder.png"
+                  icon_stack: true
+              style:
+                background: "transparent"
+              layout:
+                direction: "row"
+                gap: 17
+                shrink: 0
+                basis: 64
+                min_height: 64
+                max_height: 2000
+                grow: 1
+          layout:
+            gap: 17
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n5"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 56
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "medium_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 11
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n11"
+              asset: "shared/icons/arrow-left.png"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 56
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "medium_button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 11
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/common/stop.yaml"
+                    mode: "push"
+              id: "n12"
+              asset: "shared/icons/player-stop.png"
+          layout:
+            direction: "row"
+            gap: 8
+            shrink: 0
+            height: 56
+          style:
+            background: "transparent"
+          id: "n10"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 4
+        padding: 11
+      style:
+        background: "background"
+      id: "n1"
+  -
+    priority: 10
+    shape: "round"
+    min_width: 320
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/cylinder.png"
+              layout:
+                width: 20
+                height: 20
+                shrink: 0
+              style:
+                foreground: "accent"
+                background: "transparent"
+              a11y:
+                label: "Turning preparation"
+              id: "n3"
+            -
+              kind: "text"
+              text: "Turning preparation"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 1
+                min_width: 0
+              style:
+                text_role: "tiny_title"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 2
+              overflow: "ellipsis"
+              id: "n4"
+              short_text: "Turning prep"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 6
+            height: "auto"
+            shrink: 0
+            min_height: 20
+          style:
+            background: "transparent"
+          id: "n2"
+        -
+          kind: "container"
+          children:
+            - "kind": "text"
+              "id": "prepare-machine-unknown"
+              "text": "Machine type not detected"
+              "wrap": "word"
+              "layout":
+                "height": "auto"
+                "shrink": 0
+              "style":
+                "text_role": "body"
+                "foreground": "foreground"
+                "background": "transparent"
+              "visible_when": "(machine.interface_profile.status ?? \"unknown\") != \"ready\" && (machine.interface_profile.status ?? \"unknown\") != \"error\""
+              "bindings":
+                "text": "(machine.interface_profile.status ?? \"unknown\") == \"loading\" ? \"Reading configuration\u2026\" : \"Machine type not detected\""
+            - "kind": "alert"
+              "id": "prepare-machine-error"
+              "size": "small"
+              "tone": "warning"
+              "closable": false
+              "text": "Cannot read configuration"
+              "layout":
+                "height": "auto"
+                "shrink": 0
+              "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"error\""
+            -
+              kind: "button"
+              id: "prepare-detect"
+              text: "Detect machine"
+              asset: "shared/icons/search.png"
+              text_align: "center"
+              visible_when: "(machine.interface_profile.status ?? \"unknown\") != \"ready\""
+              layout:
+                basis: 46
+                min_height: 46
+                max_height: 92
+                grow: 1
+                shrink: 0
+              style:
+                text_role: "section"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "discovery.yaml"
+                    mode: "push"
+            -
+              kind: "button"
+              text: "Turning setup"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 2000
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "turning.yaml"
+                    mode: "push"
+              id: "n6"
+              visible_when: "machine.interface_profile.lathe == true"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/cylinder.png"
+            -
+              kind: "button"
+              text: "Tool selection"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 2000
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/motion/tools.yaml"
+                    mode: "push"
+              id: "n7"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/tools.png"
+            -
+              kind: "button"
+              text: "Select work system"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 2000
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/motion/work-offset.yaml"
+                    mode: "push"
+              id: "n8"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/target.png"
+            -
+              kind: "button"
+              text: "Choose file"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 2000
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                label: "Choose file and return"
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/jobs/controller-files.yaml"
+                    mode: "push"
+                    arguments:
+                     file_mode: "pick"
+              id: "n9"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/folder.png"
+          layout:
+            gap: 4
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n5"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n11"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/arrow-left.png"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/common/stop.yaml"
+                    mode: "push"
+              id: "n12"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/player-stop.png"
+          layout:
+            direction: "row"
+            gap: 6
+            shrink: 0
+            height: 28
+          style:
+            background: "transparent"
+          id: "n10"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 3
+        padding: 3
+      style:
+        background: "background"
+      id: "n1"
+  -
+    max_width: 319
+    priority: 10
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "text"
+              text: "Turning preparation"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 1
+                min_width: 0
+              style:
+                text_role: "tiny_title"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 2
+              overflow: "ellipsis"
+              id: "n4"
+              short_text: "Turning prep"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 6
+            height: "auto"
+            shrink: 0
+            min_height: 20
+            padding:
+              top: 0
+              right: 8
+              bottom: 0
+              left: 8
+          style:
+            background: "transparent"
+          id: "n2"
+        -
+          kind: "container"
+          children:
+            - "kind": "text"
+              "id": "prepare-machine-unknown"
+              "text": "Machine type not detected"
+              "wrap": "word"
+              "layout":
+                "height": "auto"
+                "shrink": 0
+              "style":
+                "text_role": "caption"
+                "foreground": "foreground"
+                "background": "transparent"
+              "visible_when": "(machine.interface_profile.status ?? \"unknown\") != \"ready\" && (machine.interface_profile.status ?? \"unknown\") != \"error\""
+              "bindings":
+                "text": "(machine.interface_profile.status ?? \"unknown\") == \"loading\" ? \"Reading configuration\u2026\" : \"Machine type not detected\""
+            - "kind": "alert"
+              "id": "prepare-machine-error"
+              "size": "small"
+              "tone": "warning"
+              "closable": false
+              "text": "Cannot read configuration"
+              "layout":
+                "height": "auto"
+                "shrink": 0
+              "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"error\""
+            -
+              kind: "button"
+              id: "prepare-detect"
+              text: "Detect machine"
+              asset: "shared/icons/search.png"
+              text_align: "center"
+              visible_when: "(machine.interface_profile.status ?? \"unknown\") != \"ready\""
+              layout:
+                basis: 28
+                min_height: 28
+                max_height: 56
+                grow: 1
+                shrink: 0
+              style:
+                text_role: "caption"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "discovery.yaml"
+                    mode: "push"
+            -
+              kind: "button"
+              text: "Turning setup"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 2000
+                grow: 1
+              style:
+                text_role: "button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "turning.yaml"
+                    mode: "push"
+              id: "n6"
+              visible_when: "machine.interface_profile.lathe == true"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "center"
+              asset: "shared/icons/cylinder.png"
+            -
+              kind: "button"
+              text: "Tool selection"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 2000
+                grow: 1
+              style:
+                text_role: "button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/motion/tools.yaml"
+                    mode: "push"
+              id: "n7"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "center"
+              asset: "shared/icons/tools.png"
+            -
+              kind: "button"
+              text: "Select work system"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 2000
+                grow: 1
+              style:
+                text_role: "button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/motion/work-offset.yaml"
+                    mode: "push"
+              id: "n8"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "center"
+              asset: "shared/icons/target.png"
+            -
+              kind: "button"
+              text: "Choose file"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 2000
+                grow: 1
+              style:
+                text_role: "button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                label: "Choose file and return"
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/jobs/controller-files.yaml"
+                    mode: "push"
+                    arguments:
+                     file_mode: "pick"
+              id: "n9"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "center"
+              asset: "shared/icons/folder.png"
+          layout:
+            gap: 4
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n5"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n11"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/arrow-left.png"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/common/stop.yaml"
+                    mode: "push"
+              id: "n12"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/player-stop.png"
+          layout:
+            direction: "row"
+            gap: 6
+            shrink: 0
+            height: 28
+          style:
+            background: "transparent"
+          id: "n10"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 3
+        padding: 3
+      style:
+        background: "background"
+      id: "n1"
+  -
+    max_height: 159
+    priority: 20
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/cylinder.png"
+              layout:
+                width: 12
+                height: 12
+                shrink: 0
+              style:
+                foreground: "accent"
+                background: "transparent"
+              id: "n2-title-icon"
+            -
+              kind: "text"
+              text: "Turning preparation"
+              wrap: "word"
+              layout:
+                height: 12
+                shrink: 1
+                min_width: 0
+              style:
+                text_role: "tiny_button"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 1
+              overflow: "ellipsis"
+              id: "n3"
+              short_text: "Turning prep"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 6
+            height: 12
+            shrink: 0
+            padding:
+              top: 0
+              right: 3
+              bottom: 0
+              left: 3
+          style:
+            background: "transparent"
+          id: "n2"
+        -
+          kind: "container"
+          children:
+            - "kind": "text"
+              "id": "prepare-machine-unknown"
+              "text": "Machine type not detected"
+              "wrap": "word"
+              "layout":
+                "height": "auto"
+                "shrink": 0
+              "style":
+                "text_role": "caption"
+                "foreground": "foreground"
+                "background": "transparent"
+              "visible_when": "(machine.interface_profile.status ?? \"unknown\") != \"ready\" && (machine.interface_profile.status ?? \"unknown\") != \"error\""
+              "bindings":
+                "text": "(machine.interface_profile.status ?? \"unknown\") == \"loading\" ? \"Reading configuration\u2026\" : \"Machine type not detected\""
+            - "kind": "alert"
+              "id": "prepare-machine-error"
+              "size": "small"
+              "tone": "warning"
+              "closable": false
+              "text": "Cannot read configuration"
+              "layout":
+                "height": "auto"
+                "shrink": 0
+              "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"error\""
+            -
+              kind: "button"
+              id: "prepare-detect"
+              text: "Detect machine"
+              asset: "shared/icons/search.png"
+              text_align: "center"
+              visible_when: "(machine.interface_profile.status ?? \"unknown\") != \"ready\""
+              layout:
+                basis: 28
+                min_height: 28
+                max_height: 56
+                grow: 1
+                shrink: 0
+              style:
+                text_role: "caption"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "discovery.yaml"
+                    mode: "push"
+            -
+              kind: "container"
+              id: "prow1"
+              children:
+                -
+                  kind: "button"
+                  text: "Turning setup"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "turning.yaml"
+                        mode: "push"
+                  id: "n5"
+                  visible_when: "machine.interface_profile.lathe == true"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "center"
+                  asset: "shared/icons/cylinder.png"
+                  icon_stack: true
+                -
+                  kind: "button"
+                  text: "Tool selection"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/motion/tools.yaml"
+                        mode: "push"
+                  id: "n6"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "center"
+                  asset: "shared/icons/tools.png"
+                  icon_stack: true
+              style:
+                background: "transparent"
+              layout:
+                direction: "row"
+                gap: 4
+                shrink: 0
+                basis: 22
+                min_height: 22
+                max_height: 2000
+                grow: 1
+            -
+              kind: "container"
+              id: "prow2"
+              children:
+                -
+                  kind: "button"
+                  text: "Work system"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/motion/work-offset.yaml"
+                        mode: "push"
+                  id: "n7"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/target.png"
+                  a11y:
+                    label: "Select work system"
+                -
+                  kind: "button"
+                  text: "Choose file"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    label: "Choose file and return"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/jobs/controller-files.yaml"
+                        mode: "push"
+                        arguments:
+                         file_mode: "pick"
+                  id: "n8"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/folder.png"
+              style:
+                background: "transparent"
+              layout:
+                direction: "row"
+                gap: 4
+                shrink: 0
+                basis: 22
+                min_height: 22
+                max_height: 2000
+                grow: 1
+          layout:
+            gap: 4
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n4"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 18
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n10"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 18
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/common/stop.yaml"
+                    mode: "push"
+              id: "n11"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+          layout:
+            direction: "row"
+            gap: 6
+            shrink: 0
+            height: 18
+          style:
+            background: "transparent"
+          id: "n9"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 1
+        padding: 1
+      style:
+        background: "background"
+      id: "n1"
+  -
+    shape: "rect"
+    min_height: 160
+    max_height: 240
+    priority: 25
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/cylinder.png"
+              layout:
+                width: 20
+                height: 20
+                shrink: 0
+              style:
+                foreground: "accent"
+                background: "transparent"
+              a11y:
+                label: "Turning preparation"
+              id: "n3"
+            -
+              kind: "text"
+              text: "Turning preparation"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 1
+                min_width: 0
+              style:
+                text_role: "tiny_title"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 2
+              overflow: "ellipsis"
+              id: "n4"
+              short_text: "Turning prep"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 6
+            height: "auto"
+            shrink: 0
+            min_height: 20
+            padding:
+              top: 0
+              right: 8
+              bottom: 0
+              left: 8
+          style:
+            background: "transparent"
+          id: "n2"
+        -
+          kind: "container"
+          children:
+            - "kind": "text"
+              "id": "prepare-machine-unknown"
+              "text": "Machine type not detected"
+              "wrap": "word"
+              "layout":
+                "height": "auto"
+                "shrink": 0
+              "style":
+                "text_role": "caption"
+                "foreground": "foreground"
+                "background": "transparent"
+              "visible_when": "(machine.interface_profile.status ?? \"unknown\") != \"ready\" && (machine.interface_profile.status ?? \"unknown\") != \"error\""
+              "bindings":
+                "text": "(machine.interface_profile.status ?? \"unknown\") == \"loading\" ? \"Reading configuration\u2026\" : \"Machine type not detected\""
+            - "kind": "alert"
+              "id": "prepare-machine-error"
+              "size": "small"
+              "tone": "warning"
+              "closable": false
+              "text": "Cannot read configuration"
+              "layout":
+                "height": "auto"
+                "shrink": 0
+              "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"error\""
+            -
+              kind: "button"
+              id: "prepare-detect"
+              text: "Detect machine"
+              asset: "shared/icons/search.png"
+              text_align: "center"
+              visible_when: "(machine.interface_profile.status ?? \"unknown\") != \"ready\""
+              layout:
+                basis: 28
+                min_height: 28
+                max_height: 56
+                grow: 1
+                shrink: 0
+              style:
+                text_role: "caption"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "discovery.yaml"
+                    mode: "push"
+            -
+              kind: "container"
+              id: "prow1"
+              children:
+                -
+                  kind: "button"
+                  text: "Turning setup"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "turning.yaml"
+                        mode: "push"
+                  id: "n6"
+                  visible_when: "machine.interface_profile.lathe == true"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/cylinder.png"
+                -
+                  kind: "button"
+                  text: "Tool selection"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/motion/tools.yaml"
+                        mode: "push"
+                  id: "n7"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/tools.png"
+              style:
+                background: "transparent"
+              layout:
+                direction: "row"
+                gap: 4
+                shrink: 0
+                basis: 34
+                min_height: 34
+                max_height: 2000
+                grow: 1
+            -
+              kind: "container"
+              id: "prow2"
+              children:
+                -
+                  kind: "button"
+                  text: "Select work system"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/motion/work-offset.yaml"
+                        mode: "push"
+                  id: "n8"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/target.png"
+                -
+                  kind: "button"
+                  text: "Choose file"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    label: "Choose file and return"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/jobs/controller-files.yaml"
+                        mode: "push"
+                        arguments:
+                         file_mode: "pick"
+                  id: "n9"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/folder.png"
+              style:
+                background: "transparent"
+              layout:
+                direction: "row"
+                gap: 4
+                shrink: 0
+                basis: 34
+                min_height: 34
+                max_height: 2000
+                grow: 1
+          layout:
+            gap: 4
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n5"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n11"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/arrow-left.png"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/common/stop.yaml"
+                    mode: "push"
+              id: "n12"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/player-stop.png"
+          layout:
+            direction: "row"
+            gap: 6
+            shrink: 0
+            height: 28
+          style:
+            background: "transparent"
+          id: "n10"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 3
+        padding: 3
+      style:
+        background: "background"
+      id: "n1"
+  -
+    max_width: 319
+    priority: 40
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "text"
+              text: "Lathe prep"
+              wrap: "none"
+              layout:
+                height: "auto"
+                shrink: 1
+                min_width: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 1
+              overflow: "ellipsis"
+              id: "n4"
+              a11y:
+                label: "Turning preparation"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 6
+            height: "auto"
+            shrink: 0
+            min_height: 14
+          style:
+            background: "transparent"
+          id: "n2"
+        -
+          kind: "container"
+          children:
+            - "kind": "text"
+              "id": "prepare-machine-unknown"
+              "text": "Machine type not detected"
+              "wrap": "word"
+              "layout":
+                "height": "auto"
+                "shrink": 0
+              "style":
+                "text_role": "caption"
+                "foreground": "foreground"
+                "background": "transparent"
+              "visible_when": "(machine.interface_profile.status ?? \"unknown\") != \"ready\" && (machine.interface_profile.status ?? \"unknown\") != \"error\""
+              "bindings":
+                "text": "(machine.interface_profile.status ?? \"unknown\") == \"loading\" ? \"Reading configuration\u2026\" : \"Machine type not detected\""
+            - "kind": "alert"
+              "id": "prepare-machine-error"
+              "size": "small"
+              "tone": "warning"
+              "closable": false
+              "text": "Cannot read configuration"
+              "layout":
+                "height": "auto"
+                "shrink": 0
+              "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"error\""
+            -
+              kind: "button"
+              id: "prepare-detect"
+              text: "Detect machine"
+              asset: "shared/icons/search.png"
+              text_align: "center"
+              visible_when: "(machine.interface_profile.status ?? \"unknown\") != \"ready\""
+              layout:
+                basis: 28
+                min_height: 28
+                max_height: 56
+                grow: 1
+                shrink: 0
+              style:
+                text_role: "caption"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "discovery.yaml"
+                    mode: "push"
+            -
+              kind: "button"
+              text: "Turning setup"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 2000
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "turning.yaml"
+                    mode: "push"
+              id: "n6"
+              visible_when: "machine.interface_profile.lathe == true"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/cylinder.png"
+            -
+              kind: "button"
+              text: "Tool selection"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 2000
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/motion/tools.yaml"
+                    mode: "push"
+              id: "n7"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/tools.png"
+            -
+              kind: "button"
+              text: "Select work system"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 2000
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/motion/work-offset.yaml"
+                    mode: "push"
+              id: "n8"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/target.png"
+            -
+              kind: "button"
+              text: "Choose file"
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 2000
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                label: "Choose file and return"
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/jobs/controller-files.yaml"
+                    mode: "push"
+                    arguments:
+                     file_mode: "pick"
+              id: "n9"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              text_align: "start"
+              asset: "shared/icons/folder.png"
+          layout:
+            gap: 4
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n5"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 22
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "caption"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n11"
+              wrap: "none"
+              max_lines: 1
+              text_align: "center"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 22
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "caption"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/common/stop.yaml"
+                    mode: "push"
+              id: "n12"
+              wrap: "none"
+              max_lines: 1
+              text_align: "center"
+          layout:
+            direction: "row"
+            gap: 2
+            shrink: 0
+            height: 22
+          style:
+            background: "transparent"
+          id: "n10"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 0
+        padding:
+          top: 10
+          right: 0
+          bottom: 4
+          left: 0
+      style:
+        background: "background"
+      id: "n1"
+    shape: "round"
+    min_height: 160
+    max_height: 319
+  -
+    shape: "rect"
+    min_width: 640
+    max_width: 640
+    min_height: 172
+    max_height: 172
+    priority: 42
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/cylinder.png"
+              layout:
+                width: 18
+                height: 18
+                shrink: 0
+              style:
+                foreground: "accent"
+                background: "transparent"
+              a11y:
+                label: "Turning preparation"
+              id: "n3"
+            -
+              kind: "text"
+              text: "Turning prep"
+              wrap: "none"
+              layout:
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 1
+              overflow: "ellipsis"
+              id: "n4"
+              text_rotation: -90
+          layout:
+            align: "center"
+            justify: "center"
+            gap: 6
+            padding: 6
+            shrink: 0
+          style:
+            background: "surface"
+            radius: 8
+          id: "n2"
+        -
+          kind: "container"
+          children:
+            - "kind": "text"
+              "id": "prepare-machine-unknown"
+              "text": "Machine type not detected"
+              "wrap": "word"
+              "layout":
+                "height": "auto"
+                "shrink": 0
+              "style":
+                "text_role": "caption"
+                "foreground": "foreground"
+                "background": "transparent"
+              "visible_when": "(machine.interface_profile.status ?? \"unknown\") != \"ready\" && (machine.interface_profile.status ?? \"unknown\") != \"error\""
+              "bindings":
+                "text": "(machine.interface_profile.status ?? \"unknown\") == \"loading\" ? \"Reading configuration\u2026\" : \"Machine type not detected\""
+            - "kind": "alert"
+              "id": "prepare-machine-error"
+              "size": "small"
+              "tone": "warning"
+              "closable": false
+              "text": "Cannot read configuration"
+              "layout":
+                "height": "auto"
+                "shrink": 0
+              "visible_when": "(machine.interface_profile.status ?? \"unknown\") == \"error\""
+            -
+              kind: "button"
+              id: "prepare-detect"
+              text: "Detect machine"
+              asset: "shared/icons/search.png"
+              text_align: "center"
+              visible_when: "(machine.interface_profile.status ?? \"unknown\") != \"ready\""
+              layout:
+                basis: 28
+                min_height: 28
+                max_height: 56
+                grow: 1
+                shrink: 0
+              style:
+                text_role: "caption"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "discovery.yaml"
+                    mode: "push"
+            -
+              kind: "container"
+              id: "prow1"
+              children:
+                -
+                  kind: "button"
+                  text: "Turning setup"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "turning.yaml"
+                        mode: "push"
+                  id: "n6"
+                  visible_when: "machine.interface_profile.lathe == true"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "center"
+                  asset: "shared/icons/cylinder.png"
+                  icon_stack: true
+                  extensions:
+                    smoothie:font-size: 11
+                    smoothie:icon-size: 22
+                -
+                  kind: "button"
+                  text: "Tool selection"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/motion/tools.yaml"
+                        mode: "push"
+                  id: "n7"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "center"
+                  asset: "shared/icons/tools.png"
+                  icon_stack: true
+                  extensions:
+                    smoothie:font-size: 11
+                    smoothie:icon-size: 22
+              style:
+                background: "transparent"
+              layout:
+                direction: "row"
+                gap: 4
+                shrink: 0
+                basis: 30
+                min_height: 30
+                max_height: 2000
+                grow: 1
+            -
+              kind: "container"
+              id: "prow2"
+              children:
+                -
+                  kind: "button"
+                  text: "Work system"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/motion/work-offset.yaml"
+                        mode: "push"
+                  id: "n8"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/target.png"
+                  extensions:
+                    smoothie:font-size: 11
+                    smoothie:icon-size: 22
+                  a11y:
+                    label: "Select work system"
+                -
+                  kind: "button"
+                  text: "Choose file"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    text_role: "tiny_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    label: "Choose file and return"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "shared/machine-v1/jobs/controller-files.yaml"
+                        mode: "push"
+                        arguments:
+                         file_mode: "pick"
+                  id: "n9"
+                  wrap: "none"
+                  max_lines: 1
+                  overflow: "ellipsis"
+                  text_align: "start"
+                  asset: "shared/icons/folder.png"
+                  extensions:
+                    smoothie:font-size: 11
+                    smoothie:icon-size: 22
+              style:
+                background: "transparent"
+              layout:
+                direction: "row"
+                gap: 4
+                shrink: 0
+                basis: 30
+                min_height: 30
+                max_height: 2000
+                grow: 1
+          layout:
+            gap: 4
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n5"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                basis: 0
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n11"
+              asset: "shared/icons/arrow-left.png"
+              icon_stack: true
+              wrap: "none"
+              max_lines: 1
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                basis: 0
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/common/stop.yaml"
+                    mode: "push"
+              id: "n12"
+              asset: "shared/icons/player-stop.png"
+              icon_stack: true
+              wrap: "none"
+              max_lines: 1
+          layout:
+            shrink: 0
+            gap: 6
+          style:
+            background: "transparent"
+          id: "n10"
+      layout:
+        direction: "row"
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 8
+        padding: 8
+      style:
+        background: "background"
+      id: "n1"
+on_enter:
+  -
+    kind: "set_state"
+    scope: "session"
+    key: "last_preparation"
+    value:
+      expr: >-
+        concat("lathe:", text(machine.session_id ?? -1), ":",
+        text(machine.connection_epoch ?? 0))
+requires: "machine.interface_profile.lathe == true"
+extensions:
+  smoothie:button-fit: "page"
+  smoothie-control:short-display-rail:
+    home: "home.yaml"
+    icons: "shared/icons/"
+    machine_status: true

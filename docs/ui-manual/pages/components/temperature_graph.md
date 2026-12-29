@@ -26,6 +26,313 @@ a11y: {label: Hotend temperature history}
 
 This is a node fragment. Put it in a screen's `root` or in the `children` of a container or another library component. Library props are written directly on the node next to `kind`.
 
+## Screenshots
+
+7 pictures of the real web renderer, each with the YAML it was made from. They show the `temperature_graph` component with different settings, themes, panel shapes and neighbours.
+
+{% endraw %}
+<div class="shot-list">
+<section class="shot" id="shot-three_sizes_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/temperature_graph/three_sizes_light.png' | relative_url }}" alt="The three sizes of a hotend history: Small is a 96 px strip, medium is the default 144 px plot and large is a 220 px plot with thicker curves. All three read the same history, which rises to the 210 degree target and then holds." loading="lazy" width="508" height="628"><figcaption>light theme, 420 x 540 panel</figcaption></figure>
+<div class="shot-code"><h3>The three sizes of a hotend history</h3><p>Small is a 96 px strip, medium is the default 144 px plot and large is a 220 px plot with thicker curves. All three read the same history, which rises to the 210 degree target and then holds.</p><pre><code class="language-yaml">state_defaults:
+  hotend_hist:
+    - 24
+    - 29
+    - 36
+    - 48
+    - 66
+    - 91
+    - 120
+    - 151
+    - 180
+    - 201
+    - 208
+    - 206
+    - 211
+    - 209
+    - 210
+    - 208
+    - 212
+    - 210
+    - 209
+    - 210
+content:
+  - id: tg_small
+    kind: temperature_graph
+    series_key: hotend_hist
+    size: small
+    min: 0
+    max: 300
+    a11y: {label: Small hotend history}
+  - id: tg_medium
+    kind: temperature_graph
+    series_key: hotend_hist
+    size: medium
+    min: 0
+    max: 300
+    a11y: {label: Medium hotend history}
+  - id: tg_large
+    kind: temperature_graph
+    series_key: hotend_hist
+    size: large
+    min: 0
+    max: 300
+    fill: true
+    a11y: {label: Large hotend history}</code></pre></div>
+</section>
+<section class="shot" id="shot-bed_target_limit_cyber">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/temperature_graph/bed_target_limit_cyber.png' | relative_url }}" alt="Bed history with a target curve and a limit line: The green measured curve settles onto the dashed target near 60 degrees, while the red limit line at 110 marks the highest the bed may reach. The area under the curve is tinted." loading="lazy" width="508" height="388"><figcaption>cyberpunk-dark theme, 420 x 300 panel</figcaption></figure>
+<div class="shot-code"><h3>Bed history with a target curve and a limit line</h3><p>The green measured curve settles onto the dashed target near 60 degrees, while the red limit line at 110 marks the highest the bed may reach. The area under the curve is tinted.</p><pre><code class="language-yaml">state_defaults:
+  bed_hist:
+    - 22
+    - 28
+    - 36
+    - 44
+    - 51
+    - 57
+    - 60
+    - 62
+    - 61
+    - 60
+    - 60
+    - 59
+    - 60
+    - 61
+    - 60
+    - 60
+    - 60
+    - 59
+    - 60
+    - 60
+  bed_target:
+    - 60
+    - 60
+    - 60
+    - 60
+    - 60
+    - 60
+    - 60
+    - 60
+    - 60
+    - 60
+    - 60
+    - 60
+    - 60
+    - 60
+    - 60
+    - 60
+    - 60
+    - 60
+    - 60
+    - 60
+content:
+  - id: bed_graph
+    kind: temperature_graph
+    series_key: bed_hist
+    target_series_key: bed_target
+    min: 0
+    max: 120
+    limit: 110
+    fill: true
+    tone: success
+    variant: tonal
+    size: medium
+    a11y: {label: Bed temperature history with target}</code></pre></div>
+</section>
+<section class="shot" id="shot-round_bed_outlined_material">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/temperature_graph/round_bed_outlined_material.png' | relative_url }}" alt="Bed history on a round panel without the latest reading: On a round panel the plot sits in the widest chord and the latest reading is turned off so no text is cut by the rim. The outlined frame keeps the plot readable on the dark material theme." loading="lazy" width="388" height="388"><figcaption>material-dark theme, 300 x 300 round panel</figcaption></figure>
+<div class="shot-code"><h3>Bed history on a round panel without the latest reading</h3><p>On a round panel the plot sits in the widest chord and the latest reading is turned off so no text is cut by the rim. The outlined frame keeps the plot readable on the dark material theme.</p><pre><code class="language-yaml">state_defaults:
+  round_bed_hist:
+    - 22
+    - 28
+    - 36
+    - 44
+    - 51
+    - 57
+    - 60
+    - 62
+    - 61
+    - 60
+    - 60
+    - 59
+    - 60
+    - 61
+    - 60
+    - 60
+    - 60
+    - 59
+    - 60
+    - 60
+content:
+  - id: round_bed_graph
+    kind: temperature_graph
+    series_key: round_bed_hist
+    min: 0
+    max: 120
+    size: medium
+    variant: outlined
+    show_latest: false
+    tone: success
+    a11y: {label: Round panel bed history}</code></pre></div>
+</section>
+<section class="shot" id="shot-panel_context_portrait_blueprint">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/temperature_graph/panel_context_portrait_blueprint.png' | relative_url }}" alt="Hotend reading and history on a portrait panel: The temperature view shows the live reading and target in large digits, and the small graph below it shows the same hotend history as a strip. Both sit in one column on a 260 by 420 portrait screen." loading="lazy" width="348" height="508"><figcaption>blueprint-dark theme, 260 x 420 panel</figcaption></figure>
+<div class="shot-code"><h3>Hotend reading and history on a portrait panel</h3><p>The temperature view shows the live reading and target in large digits, and the small graph below it shows the same hotend history as a strip. Both sit in one column on a 260 by 420 portrait screen.</p><pre><code class="language-yaml">state_defaults:
+  panel_hotend_hist:
+    - 24
+    - 29
+    - 36
+    - 48
+    - 66
+    - 91
+    - 120
+    - 151
+    - 180
+    - 201
+    - 208
+    - 206
+    - 211
+    - 209
+    - 210
+    - 208
+    - 212
+    - 210
+    - 209
+    - 210
+container: {padding: 12, gap: 8, justify: center}
+content:
+  - id: panel_hotend_now
+    kind: temperature_view
+    label: Hotend
+    value: 209
+    target: 210
+    size: medium
+    a11y: {label: Hotend temperature}
+  - id: panel_hotend_graph
+    kind: temperature_graph
+    series_key: panel_hotend_hist
+    size: small
+    min: 0
+    max: 300
+    samples: 20
+    a11y: {label: Hotend history}
+  - id: panel_hotend_caption
+    kind: text
+    text: Last 20 readings
+    wrap: none
+    layout: {shrink: 0}</code></pre></div>
+</section>
+<section class="shot" id="shot-filled_fahrenheit_warning">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/temperature_graph/filled_fahrenheit_warning.png' | relative_url }}" alt="Fahrenheit history on a filled card with a warning tone: The same plot in degrees Fahrenheit, on a solid surface card. The label after the latest reading is F, and the warning tone colours the curve amber as it settles near the 400 degree mark." loading="lazy" width="508" height="348"><figcaption>light theme, 420 x 260 panel</figcaption></figure>
+<div class="shot-code"><h3>Fahrenheit history on a filled card with a warning tone</h3><p>The same plot in degrees Fahrenheit, on a solid surface card. The label after the latest reading is F, and the warning tone colours the curve amber as it settles near the 400 degree mark.</p><pre><code class="language-yaml">state_defaults:
+  f_hotend_hist:
+    - 75
+    - 110
+    - 150
+    - 200
+    - 260
+    - 310
+    - 350
+    - 380
+    - 395
+    - 400
+    - 402
+    - 398
+    - 401
+    - 400
+    - 399
+    - 402
+    - 401
+    - 400
+    - 400
+    - 401
+content:
+  - id: f_hotend_graph
+    kind: temperature_graph
+    series_key: f_hotend_hist
+    min: 0
+    max: 500
+    unit: fahrenheit
+    variant: filled
+    tone: warning
+    size: medium
+    a11y: {label: Hotend history in Fahrenheit}</code></pre></div>
+</section>
+<section class="shot" id="shot-text_overshoot_error_no_unit">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/temperature_graph/text_overshoot_error_no_unit.png' | relative_url }}" alt="Overshoot above the limit with no unit label and no grid: The measured curve overshoots the red limit line at 125 and runs above the top edge of the plot, where it is clamped. With grid and unit off, only the curve, the limit and the latest reading in the corner remain." loading="lazy" width="468" height="308"><figcaption>material-dark theme, 380 x 220 panel</figcaption></figure>
+<div class="shot-code"><h3>Overshoot above the limit with no unit label and no grid</h3><p>The measured curve overshoots the red limit line at 125 and runs above the top edge of the plot, where it is clamped. With grid and unit off, only the curve, the limit and the latest reading in the corner remain.</p><pre><code class="language-yaml">state_defaults:
+  overshoot_hist:
+    - 20
+    - 35
+    - 55
+    - 80
+    - 105
+    - 122
+    - 131
+    - 126
+    - 119
+    - 115
+    - 113
+    - 116
+    - 118
+    - 117
+    - 116
+    - 115
+    - 116
+    - 117
+    - 116
+    - 116
+content:
+  - id: overshoot_graph
+    kind: temperature_graph
+    series_key: overshoot_hist
+    min: 0
+    max: 150
+    limit: 125
+    grid: false
+    unit: none
+    variant: text
+    tone: error
+    size: medium
+    a11y: {label: Bed overshoot history}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport_strip_cyber">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/temperature_graph/small_viewport_strip_cyber.png' | relative_url }}" alt="Small graph on a compact 160 by 120 panel: At the small size the plot is a 96 px strip that fills a compact panel edge to edge. The curve levels off near 105 degrees, and the corner shows the latest reading." loading="lazy" width="248" height="208"><figcaption>cyberpunk-dark theme, 160 x 120 panel</figcaption></figure>
+<div class="shot-code"><h3>Small graph on a compact 160 by 120 panel</h3><p>At the small size the plot is a 96 px strip that fills a compact panel edge to edge. The curve levels off near 105 degrees, and the corner shows the latest reading.</p><pre><code class="language-yaml">state_defaults:
+  compact_hist:
+    - 30
+    - 45
+    - 60
+    - 78
+    - 95
+    - 101
+    - 104
+    - 105
+    - 104
+    - 105
+    - 106
+    - 105
+    - 104
+    - 105
+    - 105
+    - 104
+    - 105
+    - 105
+    - 104
+    - 105
+content:
+  - id: compact_graph
+    kind: temperature_graph
+    series_key: compact_hist
+    min: 0
+    max: 150
+    size: small
+    variant: text
+    a11y: {label: Compact hotend history}</code></pre></div>
+</section>
+</div>
+{% raw %}
+
 ## Props
 
 | Prop | Type | Default | Bindable | Description |

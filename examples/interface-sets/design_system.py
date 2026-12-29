@@ -1,3 +1,4 @@
+# Historical screen authoring only. Do not run or import. Edit the saved YAML and its size variants directly.
 """Shared, evidence-informed task authoring. This module never performs I/O.
 
 Screen content is real observation or a clearly named operator instruction. Navigation
@@ -5,7 +6,7 @@ never starts a machine routine. Machine actions stay with the typed existing scr
 """
 from copy import deepcopy
 import json
-from final_text import job_tile_text
+from final_text import job_tile_text, reported_filename
 
 
 def job_quantity(expr, unit):
@@ -18,12 +19,6 @@ def job_quantity(expr, unit):
         return (f'{expr} >= 1000000 ? concat(fmt({expr} / 1000000, 1), " MB") : '
                 f'{expr} >= 1000 ? concat(fmt({expr} / 1000, 1), " kB") : concat(text({expr}), " B")')
     return f'concat(text({expr}), {json.dumps(unit)})'
-
-
-def reported_filename():
-    """A missing filename does not imply idle playback."""
-    return ('(machine.job.path ?? "") != "" ? text(machine.job.path) : '
-            'machine.job.state == "idle" ? "None selected" : "Not reported"')
 
 
 def _rotary_configured(axis):
@@ -58,7 +53,10 @@ def _kit(h):
             if expr == 'machine.job.percent.value':
                 validity = '(' + validity + ' ?? "unknown")'
             binding = f'({validity} ?? "unknown") == "known" && {expr} != null ? {job_quantity(expr, unit)} : "No reading"'
-        return panel([label(name), label('—', 'mono' if unit else 'section', 'foreground', binding)])
+        card = panel([label(name), label('—', 'mono' if unit else 'section', 'foreground', binding)])
+        if expr == 'machine.probe':
+            card['visible_when'] = 'machine.interface_profile.probe == true'
+        return card
     def section(title, subtitle, children):
         return panel([label(title,'section','foreground'),label(subtitle,'caption')]+children)
     def link(title, target, description='', feature=None):
@@ -78,6 +76,7 @@ def alarm_report(details=False):
     count='(len(machine.alarm_messages) ?? -1)'
     present=r'join(machine.alarm_messages, "\n\n")' if details else f'concat("Reported alarms: ", text({count}))'
     return (f'{count} > 0 ? {present} : '
+            'substr(lower(machine.machine_state ?? ""), 0, 5) == "alarm" ? "Alarm · cause unknown" : '
             f'{count} < 0 || (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? "") == "" || '
             'machine.machine_state == "Unknown" || machine.machine_state == "unknown" ? '
             '"Alarm status unavailable" : "No alarms reported"')
@@ -877,8 +876,10 @@ def _functional_pages(family,pages,titles,parents,h):
     for index in range(1,10):
         code=str(53+index) if index<=6 else f'59.{index-6}';suffix=code.replace('.','-')
         key='coordinate-g'+suffix;name='G'+code
-        # These details share one parameterized root; only the commands need literal indices.
+        # Only G54 through G59 share the system parameter. Extended offsets have fixed routes.
         active_system = f'({h["offset_known"]}) && (machine.work_offset.value <= 6 ? concat("G", text(53 + machine.work_offset.value)) : concat("G59.", text(machine.work_offset.value - 6))) == parameters.system'
+        if index > 6:
+            active_system = f'({h["offset_known"]}) && machine.work_offset.value == {index}'
         axis_cards=[]
         for axis in 'xyz':
             reading=h['axis_reading'](axis,space='work_axes',required_state=active_system)
@@ -1030,17 +1031,24 @@ def playback_delivery_status(helpers):
     _,label,*_=_kit(helpers)
     feedback=label('Playback request','caption')
     feedback['id']='playback_request_feedback'
-    # Once the controller reports the requested state, that state is the headline and this line goes.
+    # Keep one line above the controls even before the first tap.
+    feedback.update(wrap='none',overflow='ellipsis')
     feedback['visible_when']=(
+        'machine.job.state == "running" || machine.job.state == "paused" || '
+        '(machine.job.state != "complete" && (screen.playback_delivery.delivery ?? "") != "")')
+    show_delivery=(
         'machine.job.state != "complete" && (screen.playback_delivery.delivery ?? "") != "" && '
         '!((screen.playback_delivery.action ?? "") == "Pause" && machine.job.state == "paused") && '
         '!((screen.playback_delivery.action ?? "") == "Resume" && machine.job.state == "running")')
     feedback['bindings']={'text':(
+        f'({show_delivery}) ? '
         'concat(screen.playback_delivery.action, '
         'screen.playback_delivery.delivery == "pending" ? " request pending." : '
         'screen.playback_delivery.delivery == "not_sent" ? " was not sent." : '
         'screen.playback_delivery.delivery == "acknowledged" ? " acknowledged. Check job state." : '
-        '" outcome unknown. Check job state.")')}
+        '" outcome unknown. Check job state.") : '
+        'at(split(machine.machine_state ?? "", ":"), 0) == "Hold" ? '
+        '(machine.job.state == "paused" ? "Feed hold · file paused" : machine.job.state == "running" ? "Feed hold · file active" : "Feed hold") : " "')}
     return feedback
 
 
@@ -1060,7 +1068,7 @@ def _job_states(family,pages,h):
     for card in measurements['children']:
         card['layout'].update(basis=116,min_width=0)
     measurements['visible_when']=running
-    observed_controls=[measurements,label('File name not reported','caption','foreground')]
+    observed_controls=[measurements,label('File name not reported','caption','foreground',reported_filename('"File name not reported"'))]
     pause=h['req']('Pause','job_pause')
     pause['id']='operator_pause_observed'
     pause['visible_when']=running+' && at(machine.capabilities, "job.pause") == true'

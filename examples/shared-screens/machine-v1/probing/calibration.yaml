@@ -1,0 +1,608 @@
+schema_version: "0.1"
+id: "probe-calibration"
+title: "Calibration"
+root:
+  kind: "container"
+  layout:
+    gap: 4
+    padding: 4
+  children:
+    -
+      kind: "text"
+      text: "Calibration"
+      wrap: "word"
+      layout:
+        height: "auto"
+        shrink: 0
+      style:
+        text_role: "section"
+        foreground: "foreground"
+      id: "root_0"
+    -
+      kind: "container"
+      layout:
+        grow: 2
+        basis: 0
+        gap: 5
+        overflow: "scroll"
+      children:
+        -
+          kind: "container"
+          layout:
+            direction: "row"
+            gap: 4
+            height: 50
+            shrink: 0
+          children:
+            -
+              kind: "button"
+              text: "Probe length"
+              layout:
+                height: 48
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                label: "Probe length"
+              events:
+                activate:
+                  -
+                    kind: "set_state"
+                    scope: "session"
+                    key: "probe_routine"
+                    value: "probe_length"
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/probing/probe_length.yaml"
+                    mode: "push"
+              id: "root_1_0_0"
+            -
+              kind: "canvas"
+              id: "picture_probe_length"
+              view_box:
+                - 0
+                - 0
+                - 52
+                - 44
+              fit: "meet"
+              layout:
+                width: 52
+                shrink: 0
+              draw:
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 5
+                      y: 30
+                    -
+                      x: 25
+                      y: 23
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 25
+                      y: 23
+                    -
+                      x: 48
+                      y: 30
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 48
+                      y: 30
+                    -
+                      x: 28
+                      y: 38
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 28
+                      y: 38
+                    -
+                      x: 5
+                      y: 30
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 26
+                      y: 6
+                    -
+                      x: 26
+                      y: 20
+                  width: 2
+                  color: "accent"
+                -
+                  kind: "circle"
+                  x: 26
+                  y: 20
+                  radius: 3.5
+                  fill: "#ee365d"
+              a11y:
+                label: "surface"
+          visible_when: >-
+            machine.interface_profile.probe == true && at(machine.capabilities,
+            "probing.probe_length") == true
+          id: "root_1_0"
+        -
+          kind: "container"
+          layout:
+            direction: "row"
+            gap: 4
+            height: 50
+            shrink: 0
+          children:
+            -
+              kind: "button"
+              text: "Effective radius"
+              layout:
+                height: 48
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                label: "Effective radius"
+              events:
+                activate:
+                  -
+                    kind: "set_state"
+                    scope: "session"
+                    key: "probe_routine"
+                    value: "effective_radius"
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/probing/effective_radius.yaml"
+                    mode: "push"
+              id: "root_1_1_0"
+            -
+              kind: "canvas"
+              id: "picture_effective_radius"
+              view_box:
+                - 0
+                - 0
+                - 52
+                - 44
+              fit: "meet"
+              layout:
+                width: 52
+                shrink: 0
+              draw:
+                -
+                  kind: "circle"
+                  x: 26
+                  y: 22
+                  radius: 15
+                  fill: "accent"
+                -
+                  kind: "circle"
+                  x: 26
+                  y: 22
+                  radius: 11
+                  fill: "background"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 7
+                      y: 1
+                    -
+                      x: 7
+                      y: 9
+                  width: 2
+                  color: "accent"
+                -
+                  kind: "circle"
+                  x: 7
+                  y: 9
+                  radius: 3.5
+                  fill: "#ee365d"
+              a11y:
+                label: "bore"
+          visible_when: >-
+            machine.interface_profile.probe == true && at(machine.capabilities,
+            "probing.effective_radius") == true
+          id: "root_1_1"
+        -
+          kind: "container"
+          layout:
+            direction: "row"
+            gap: 4
+            height: 50
+            shrink: 0
+          children:
+            -
+              kind: "button"
+              text: "Eccentricity"
+              layout:
+                height: 48
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                label: "Eccentricity"
+              events:
+                activate:
+                  -
+                    kind: "set_state"
+                    scope: "session"
+                    key: "probe_routine"
+                    value: "eccentricity"
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/probing/eccentricity.yaml"
+                    mode: "push"
+              id: "root_1_2_0"
+            -
+              kind: "canvas"
+              id: "picture_eccentricity"
+              view_box:
+                - 0
+                - 0
+                - 52
+                - 44
+              fit: "meet"
+              layout:
+                width: 52
+                shrink: 0
+              draw:
+                -
+                  kind: "circle"
+                  x: 26
+                  y: 22
+                  radius: 15
+                  fill: "accent"
+                -
+                  kind: "circle"
+                  x: 26
+                  y: 22
+                  radius: 11
+                  fill: "background"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 7
+                      y: 1
+                    -
+                      x: 7
+                      y: 9
+                  width: 2
+                  color: "accent"
+                -
+                  kind: "circle"
+                  x: 7
+                  y: 9
+                  radius: 3.5
+                  fill: "#ee365d"
+              a11y:
+                label: "bore"
+          visible_when: >-
+            machine.interface_profile.probe == true && at(machine.capabilities,
+            "probing.eccentricity") == true
+          id: "root_1_2"
+        -
+          kind: "container"
+          layout:
+            direction: "row"
+            gap: 4
+            height: 50
+            shrink: 0
+          children:
+            -
+              kind: "button"
+              text: "Directional calibration"
+              layout:
+                height: 48
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                label: "Directional calibration"
+              events:
+                activate:
+                  -
+                    kind: "set_state"
+                    scope: "session"
+                    key: "probe_routine"
+                    value: "directional_calibration"
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/probing/directional_calibration.yaml"
+                    mode: "push"
+              id: "root_1_3_0"
+            -
+              kind: "canvas"
+              id: "picture_directional_calibration"
+              view_box:
+                - 0
+                - 0
+                - 52
+                - 44
+              fit: "meet"
+              layout:
+                width: 52
+                shrink: 0
+              draw:
+                -
+                  kind: "circle"
+                  x: 26
+                  y: 22
+                  radius: 15
+                  fill: "accent"
+                -
+                  kind: "circle"
+                  x: 26
+                  y: 22
+                  radius: 11
+                  fill: "background"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 7
+                      y: 1
+                    -
+                      x: 7
+                      y: 9
+                  width: 2
+                  color: "accent"
+                -
+                  kind: "circle"
+                  x: 7
+                  y: 9
+                  radius: 3.5
+                  fill: "#ee365d"
+              a11y:
+                label: "bore"
+          visible_when: >-
+            machine.interface_profile.probe == true && at(machine.capabilities,
+            "probing.directional_calibration") == true
+          id: "root_1_3"
+        -
+          kind: "container"
+          layout:
+            direction: "row"
+            gap: 4
+            height: 50
+            shrink: 0
+          children:
+            -
+              kind: "button"
+              text: "Repeatability"
+              layout:
+                height: 48
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                label: "Repeatability"
+              events:
+                activate:
+                  -
+                    kind: "set_state"
+                    scope: "session"
+                    key: "probe_routine"
+                    value: "repeatability"
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/probing/repeatability.yaml"
+                    mode: "push"
+              id: "root_1_4_0"
+            -
+              kind: "canvas"
+              id: "picture_repeatability"
+              view_box:
+                - 0
+                - 0
+                - 52
+                - 44
+              fit: "meet"
+              layout:
+                width: 52
+                shrink: 0
+              draw:
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 5
+                      y: 30
+                    -
+                      x: 25
+                      y: 23
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 25
+                      y: 23
+                    -
+                      x: 48
+                      y: 30
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 48
+                      y: 30
+                    -
+                      x: 28
+                      y: 38
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 28
+                      y: 38
+                    -
+                      x: 5
+                      y: 30
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 26
+                      y: 6
+                    -
+                      x: 26
+                      y: 20
+                  width: 2
+                  color: "accent"
+                -
+                  kind: "circle"
+                  x: 26
+                  y: 20
+                  radius: 3.5
+                  fill: "#ee365d"
+              a11y:
+                label: "surface"
+          visible_when: >-
+            machine.interface_profile.probe == true && at(machine.capabilities,
+            "probing.repeatability") == true
+          id: "root_1_4"
+        -
+          kind: "container"
+          layout:
+            direction: "row"
+            gap: 4
+            height: 50
+            shrink: 0
+          children:
+            -
+              kind: "button"
+              text: "Reference sphere"
+              layout:
+                height: 48
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                label: "Reference sphere"
+              events:
+                activate:
+                  -
+                    kind: "set_state"
+                    scope: "session"
+                    key: "probe_routine"
+                    value: "reference_sphere"
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/probing/reference_sphere.yaml"
+                    mode: "push"
+              id: "root_1_5_0"
+            -
+              kind: "canvas"
+              id: "picture_reference_sphere"
+              view_box:
+                - 0
+                - 0
+                - 52
+                - 44
+              fit: "meet"
+              layout:
+                width: 52
+                shrink: 0
+              draw:
+                -
+                  kind: "circle"
+                  x: 26
+                  y: 22
+                  radius: 15
+                  fill: "accent"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 26
+                      y: 6
+                    -
+                      x: 26
+                      y: 20
+                  width: 2
+                  color: "accent"
+                -
+                  kind: "circle"
+                  x: 26
+                  y: 20
+                  radius: 3.5
+                  fill: "#ee365d"
+              a11y:
+                label: "sphere"
+          visible_when: >-
+            machine.interface_profile.probe == true && at(machine.capabilities,
+            "probing.reference_sphere") == true
+          id: "root_1_5"
+      visible_when: >-
+        machine.interface_profile.probe == true && at(machine.capabilities,
+        "probing.calibration") == true
+      id: "root_1"
+    -
+      kind: "button"
+      text: "Back"
+      layout:
+        height: 48
+        shrink: 0
+      style:
+        text_role: "button"
+        background: "raised"
+        foreground: "foreground"
+        radius: 8
+      a11y:
+        label: "Back"
+      events:
+        activate:
+          -
+            kind: "back"
+      id: "root_2"
+  id: "root"
+requires: 'machine.interface_profile.probe == true && at(machine.capabilities, "probing.calibration") == true'

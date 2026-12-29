@@ -1,0 +1,162 @@
+--- a/examples/interface-sets/lathe/motion.yaml
++++ b/examples/interface-sets/lathe/motion.yaml
+@@ -364,6 +364,7 @@
+          style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
+          a11y: {"label":"Jog X"}
+          events: {"activate":[{"kind":"navigate","target":"jog-axis.yaml","mode":"push","arguments":{"axis":"x"}}]}
++         bindings: {text: "((machine.interface_profile.lathe == true && !((machine.interface_profile.printer ?? false) || (machine.interface_profile.cnc ?? false) || (machine.interface_profile.laser ?? false) || (machine.interface_profile.plotter ?? false))) ?? false) ? \"X Radial\" : \"X\""}
+          id: "n6"
+          visible_when: >-
+           (at(machine.axes, ((machine.configured_axes ?? null) == null ? "x" :
+@@ -372,7 +373,6 @@
+          max_lines: 1
+          overflow: "ellipsis"
+          text_align: "start"
+-         asset: "shared/icons/arrows-move.png"
+         -
+          kind: "button"
+          text: "Y"
+@@ -400,6 +400,7 @@
+          style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
+          a11y: {"label":"Jog Z"}
+          events: {"activate":[{"kind":"navigate","target":"jog-axis.yaml","mode":"push","arguments":{"axis":"z"}}]}
++         bindings: {text: "((machine.interface_profile.lathe == true && !((machine.interface_profile.printer ?? false) || (machine.interface_profile.cnc ?? false) || (machine.interface_profile.laser ?? false) || (machine.interface_profile.plotter ?? false))) ?? false) ? \"Z Long.\" : \"Z\""}
+          id: "n8"
+          visible_when: >-
+           (at(machine.axes, ((machine.configured_axes ?? null) == null ? "z" :
+@@ -408,7 +409,6 @@
+          max_lines: 1
+          overflow: "ellipsis"
+          text_align: "start"
+-         asset: "shared/icons/arrows-move.png"
+        layout: {"direction":"row","gap":4,"shrink":0,"basis":28,"min_height":28,"max_height":46,"grow":1}
+        id: "n5"
+        style: {"background":"transparent"}
+@@ -644,6 +644,7 @@
+          style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
+          a11y: {"label":"Jog X"}
+          events: {"activate":[{"kind":"navigate","target":"jog-axis.yaml","mode":"push","arguments":{"axis":"x"}}]}
++         bindings: {text: "((machine.interface_profile.lathe == true && !((machine.interface_profile.printer ?? false) || (machine.interface_profile.cnc ?? false) || (machine.interface_profile.laser ?? false) || (machine.interface_profile.plotter ?? false))) ?? false) ? \"X Radial\" : \"X\""}
+          id: "n6"
+          visible_when: >-
+           (at(machine.axes, ((machine.configured_axes ?? null) == null ? "x" :
+@@ -652,7 +653,6 @@
+          max_lines: 1
+          overflow: "ellipsis"
+          text_align: "start"
+-         asset: "shared/icons/arrows-move.png"
+          extensions:
+           smoothie:font-size: 11
+           smoothie:icon-size: 14
+@@ -686,6 +686,7 @@
+          style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
+          a11y: {"label":"Jog Z"}
+          events: {"activate":[{"kind":"navigate","target":"jog-axis.yaml","mode":"push","arguments":{"axis":"z"}}]}
++         bindings: {text: "((machine.interface_profile.lathe == true && !((machine.interface_profile.printer ?? false) || (machine.interface_profile.cnc ?? false) || (machine.interface_profile.laser ?? false) || (machine.interface_profile.plotter ?? false))) ?? false) ? \"Z Long.\" : \"Z\""}
+          id: "n8"
+          visible_when: >-
+           (at(machine.axes, ((machine.configured_axes ?? null) == null ? "z" :
+@@ -694,7 +695,6 @@
+          max_lines: 1
+          overflow: "ellipsis"
+          text_align: "start"
+-         asset: "shared/icons/arrows-move.png"
+          extensions:
+           smoothie:font-size: 11
+           smoothie:icon-size: 14
+@@ -954,6 +954,7 @@
+          style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
+          a11y: {"label":"Jog X"}
+          events: {"activate":[{"kind":"navigate","target":"jog-axis.yaml","mode":"push","arguments":{"axis":"x"}}]}
++         bindings: {text: "((machine.interface_profile.lathe == true && !((machine.interface_profile.printer ?? false) || (machine.interface_profile.cnc ?? false) || (machine.interface_profile.laser ?? false) || (machine.interface_profile.plotter ?? false))) ?? false) ? \"X Radial\" : \"X\""}
+          id: "n6"
+          visible_when: >-
+           (at(machine.axes, ((machine.configured_axes ?? null) == null ? "x" :
+@@ -962,7 +963,6 @@
+          max_lines: 1
+          overflow: "ellipsis"
+          text_align: "start"
+-         asset: "shared/icons/arrows-move.png"
+         -
+          kind: "button"
+          text: "Y"
+@@ -990,6 +990,7 @@
+          style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
+          a11y: {"label":"Jog Z"}
+          events: {"activate":[{"kind":"navigate","target":"jog-axis.yaml","mode":"push","arguments":{"axis":"z"}}]}
++         bindings: {text: "((machine.interface_profile.lathe == true && !((machine.interface_profile.printer ?? false) || (machine.interface_profile.cnc ?? false) || (machine.interface_profile.laser ?? false) || (machine.interface_profile.plotter ?? false))) ?? false) ? \"Z Long.\" : \"Z\""}
+          id: "n8"
+          visible_when: >-
+           (at(machine.axes, ((machine.configured_axes ?? null) == null ? "z" :
+@@ -998,7 +999,6 @@
+          max_lines: 1
+          overflow: "ellipsis"
+          text_align: "start"
+-         asset: "shared/icons/arrows-move.png"
+        layout: {"direction":"row","gap":4,"shrink":0,"basis":18,"min_height":18,"max_height":30,"grow":1}
+        id: "n5"
+        style: {"background":"transparent"}
+@@ -3419,6 +3419,7 @@
+          style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
+          a11y: {"label":"Jog X"}
+          events: {"activate":[{"kind":"navigate","target":"jog-axis.yaml","mode":"push","arguments":{"axis":"x"}}]}
++         bindings: {text: "((machine.interface_profile.lathe == true && !((machine.interface_profile.printer ?? false) || (machine.interface_profile.cnc ?? false) || (machine.interface_profile.laser ?? false) || (machine.interface_profile.plotter ?? false))) ?? false) ? \"X Radial\" : \"X\""}
+          id: "n6"
+          visible_when: >-
+           (at(machine.axes, ((machine.configured_axes ?? null) == null ? "x" :
+@@ -3427,7 +3428,6 @@
+          max_lines: 1
+          overflow: "ellipsis"
+          text_align: "start"
+-         asset: "shared/icons/arrows-move.png"
+         -
+          kind: "button"
+          text: "Y"
+@@ -3455,6 +3455,7 @@
+          style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
+          a11y: {"label":"Jog Z"}
+          events: {"activate":[{"kind":"navigate","target":"jog-axis.yaml","mode":"push","arguments":{"axis":"z"}}]}
++         bindings: {text: "((machine.interface_profile.lathe == true && !((machine.interface_profile.printer ?? false) || (machine.interface_profile.cnc ?? false) || (machine.interface_profile.laser ?? false) || (machine.interface_profile.plotter ?? false))) ?? false) ? \"Z Long.\" : \"Z\""}
+          id: "n8"
+          visible_when: >-
+           (at(machine.axes, ((machine.configured_axes ?? null) == null ? "z" :
+@@ -3463,7 +3464,6 @@
+          max_lines: 1
+          overflow: "ellipsis"
+          text_align: "start"
+-         asset: "shared/icons/arrows-move.png"
+        layout: {"direction":"row","gap":4,"shrink":0,"basis":28,"min_height":28,"max_height":52,"grow":1}
+        id: "n5"
+        style: {"background":"transparent"}
+@@ -3738,6 +3738,7 @@
+            style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
+            a11y: {"label":"Jog X"}
+            events: {"activate":[{"kind":"navigate","target":"jog-axis.yaml","mode":"push","arguments":{"axis":"x"}}]}
++           bindings: {text: "((machine.interface_profile.lathe == true && !((machine.interface_profile.printer ?? false) || (machine.interface_profile.cnc ?? false) || (machine.interface_profile.laser ?? false) || (machine.interface_profile.plotter ?? false))) ?? false) ? \"X Radial\" : \"X\""}
+            id: "n6"
+            visible_when: >-
+             (at(machine.axes, ((machine.configured_axes ?? null) == null ? "x" :
+@@ -3746,7 +3747,6 @@
+            max_lines: 1
+            overflow: "ellipsis"
+            text_align: "start"
+-           asset: "shared/icons/arrows-move.png"
+           -
+            kind: "button"
+            text: "Y"
+@@ -3774,6 +3774,7 @@
+            style: {"text_role":"tiny_button","background":"surface","foreground":"foreground","radius":8}
+            a11y: {"label":"Jog Z"}
+            events: {"activate":[{"kind":"navigate","target":"jog-axis.yaml","mode":"push","arguments":{"axis":"z"}}]}
++           bindings: {text: "((machine.interface_profile.lathe == true && !((machine.interface_profile.printer ?? false) || (machine.interface_profile.cnc ?? false) || (machine.interface_profile.laser ?? false) || (machine.interface_profile.plotter ?? false))) ?? false) ? \"Z Longitudinal\" : \"Z\""}
+            id: "n8"
+            visible_when: >-
+             (at(machine.axes, ((machine.configured_axes ?? null) == null ? "z" :
+@@ -3782,7 +3783,6 @@
+            max_lines: 1
+            overflow: "ellipsis"
+            text_align: "start"
+-           asset: "shared/icons/arrows-move.png"
+          layout: {"direction":"row","gap":4,"shrink":0,"basis":28,"min_height":28,"max_height":44,"grow":1}
+          id: "n5"
+          style: {"background":"transparent"}

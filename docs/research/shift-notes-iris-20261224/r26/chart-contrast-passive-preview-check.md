@@ -1,0 +1,16 @@
+# R26-CHART-CONTRAST — one chart segment may fade into the lane
+
+**Static source finding, not a rendered failure.** The developer Data lab's existing `job_timeline` includes a secondary information segment (lane 1, 24–52 in its fictional chart). The soft style renders it at 60% opacity. The retro theme sets the information color to teal (`#008080`) and its lane background to white (`#ffffff`). An ordinary source-derived sRGB alpha blend gives roughly `#66b3b3`, or **2.42:1** contrast against the lane. For comparison the same calculation in blueprint-dark gives **4.08:1**. A 3:1 graphic contrast target is a diagnostic screen-design check, not a formal accessibility verdict.
+
+This is a concrete reason to inspect the existing secondary timeline segment at small sizes; it is not a machine-state claim. The lab is standalone authored developer content and the fixture uses only its artificial existing data, with no real/controller input.
+
+[Exact source hashes, computed ratios and six staged frames](chart-contrast-passive-preview-stage.json). The component contract explicitly defines `tone_5` from `info`, lane from `surface_variant`, `soft.opacity = 0.6`, and draws the corresponding rounded segment. Both themes currently override only the timeline grid foreground, not these two parts. The actual renderer's blending, resolved theme and visible pixels remain unknown.
+
+## Acceptance plan — not run
+
+- Use the exact existing developer-lab YAML, component contract and theme files hashed in the fixture, including the current retro theme working-tree revision. Do not alter them or use production session inputs. No machine or external operation.
+- Use the same static chart data at 256×144 rectangular, 360×360 round, and 800×480 rectangular source preview sizes. Use retro and blueprint-dark for each size. Record whether the existing component's whole area is reachable through passive preview scrolling; distinguish clipping from color rendering, and if a geometry is unsupported mark it unavailable.
+- Confirm actual resolved theme, tone and `soft` opacity from rendered scene evidence. Capture component and full viewport. Measure a representative interior pixel of the information segment and an unobstructed adjacent lane pixel; exclude text, grid lines, antialiasing and now-marker pixels. Record source, screenshot hashes, exact coordinates and actual measured ratio. If this diagnostic fails, create a separate matched before/after proposal with other tones, variants and themes preserved; do not call a source estimate a verified visual proposal.
+- Inspect actual legibility and the ability to distinguish the information segment from its lane. No fake screenshots or claim of a completed original proposal or navigation story.
+
+Ownership and scope: current project panes include the broad UI #3 and UI #2 fixes agents, probing, speed, and RasPi; no specific timeline chart/theme owner identified from visible pane titles. This is an isolated source-only review appendix and does not mutate anything those agents own. Existing R26 main and R31 staged captures, SD and power passive cases, and the current proof manifest have no corresponding developer-lab tone-5 contrast case. Reviewers should coordinate with the UI agents before any production change, and preserve Windmill as a separate review consumer if appropriate.

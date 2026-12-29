@@ -1,0 +1,944 @@
+--- a/examples/interface-sets/universal/preflight-center.yaml
++++ b/examples/interface-sets/universal/preflight-center.yaml
+@@ -65,62 +65,35 @@
+     -
+       kind: "container"
+       children:
+-        -
+-          kind: "text"
+-          text: "Waiting for the machine profile."
+-          wrap: "word"
+-          layout:
+-            height: "auto"
+-            shrink: 0
+-          style:
+-            text_role: "section"
+-            foreground: "accent"
+-            background: "transparent"
+-          bindings:
+-            text: >-
+-              (machine.interface_profile.status ?? "unknown") == "error" ? "The
+-              machine profile could not be read." :
+-              (machine.interface_profile.status ?? "unknown") == "ready" ? "No
+-              operations reported" : "Waiting for the machine profile."
+-          visible_when: >-
+-            !(((machine.interface_profile.status ?? "unknown") == "ready") &&
+-            ((machine.interface_profile.printer ?? false) == true ||
+-            (machine.interface_profile.cnc ?? false) == true ||
+-            (machine.interface_profile.laser ?? false) == true ||
+-            (machine.interface_profile.plotter ?? false) == true ||
+-            (machine.interface_profile.lathe ?? false) == true))
+-          id: "n6"
+-          text_align: "center"
+-        -
+-          kind: "button"
+-          text: "Available tools"
+-          layout:
+-            shrink: 0
+-            basis: 44
+-            min_height: 44
+-            max_height: 160
+-            grow: 1
+-          style:
+-            text_role: "compact_title"
+-            background: "surface"
+-            foreground: "foreground"
+-            radius: 8
+-          events:
+-            activate:
+-              -
+-                kind: "navigate"
+-                target: "shared/machine-v1/extensions.yaml"
+-                mode: "push"
+-          visible_when: >-
+-            ((machine.interface_profile.status ?? "unknown") == "ready") &&
+-            !((machine.interface_profile.printer ?? false) == true ||
+-            (machine.interface_profile.cnc ?? false) == true ||
+-            (machine.interface_profile.laser ?? false) == true ||
+-            (machine.interface_profile.plotter ?? false) == true ||
+-            (machine.interface_profile.lathe ?? false) == true)
+-          id: "n7"
+-          text_align: "center"
+-          asset: "shared/icons/apps.png"
++        - "kind": "text"
++          "text": "Waiting for the machine profile."
++          "wrap": "word"
++          "layout":
++            "height": "auto"
++            "shrink": 0
++          "style":
++            "text_role": "section"
++            "foreground": "accent"
++            "background": "transparent"
++          "bindings":
++            "text": "(machine.interface_profile.status ?? \"unknown\") == \"error\" ? \"The machine profile could not be read.\" : (machine.interface_profile.status ?? \"unknown\") == \"ready\" ? \"No operations reported\" : \"Waiting for the machine profile.\""
++          "visible_when": "(machine.interface_profile.status ?? \"unknown\") != \"ready\""
++          "id": "n6"
++          "text_align": "center"
++        - "kind": "empty_state"
++          "id": "operation_empty"
++          "title": "No operations reported"
++          "size": "small"
++          "layout":
++            "padding": 0
++            "shrink": 0
++          "visible_when": "((machine.interface_profile.status ?? \"unknown\") == \"ready\") && !((machine.interface_profile.printer ?? false) == true || (machine.interface_profile.cnc ?? false) == true || (machine.interface_profile.laser ?? false) == true || (machine.interface_profile.plotter ?? false) == true || (machine.interface_profile.lathe ?? false) == true)"
++          "action_text": "Available tools"
++          "events":
++            "action":
++              - "kind": "navigate"
++                "target": "shared/machine-v1/extensions.yaml"
++                "mode": "push"
+         -
+           kind: "button"
+           text: "Print preparation"
+@@ -385,62 +358,35 @@
+         -
+           kind: "container"
+           children:
+-            -
+-              kind: "text"
+-              text: "Waiting for the machine profile."
+-              wrap: "word"
+-              layout:
+-                height: "auto"
+-                shrink: 0
+-              style:
+-                text_role: "medium_section"
+-                foreground: "accent"
+-                background: "transparent"
+-              bindings:
+-                text: >-
+-                  (machine.interface_profile.status ?? "unknown") == "error" ?
+-                  "The machine profile could not be read." :
+-                  (machine.interface_profile.status ?? "unknown") == "ready" ?
+-                  "No operations reported" : "Waiting for the machine profile."
+-              visible_when: >-
+-                !(((machine.interface_profile.status ?? "unknown") == "ready")
+-                && ((machine.interface_profile.printer ?? false) == true ||
+-                (machine.interface_profile.cnc ?? false) == true ||
+-                (machine.interface_profile.laser ?? false) == true ||
+-                (machine.interface_profile.plotter ?? false) == true ||
+-                (machine.interface_profile.lathe ?? false) == true))
+-              id: "n6"
+-              text_align: "center"
+-            -
+-              kind: "button"
+-              text: "Available tools"
+-              layout:
+-                shrink: 0
+-                basis: 60
+-                min_height: 60
+-                max_height: 420
+-                grow: 1
+-              style:
+-                text_role: "medium_button"
+-                background: "surface"
+-                foreground: "foreground"
+-                radius: 11
+-              events:
+-                activate:
+-                  -
+-                    kind: "navigate"
+-                    target: "shared/machine-v1/extensions.yaml"
+-                    mode: "push"
+-              visible_when: >-
+-                ((machine.interface_profile.status ?? "unknown") == "ready") &&
+-                !((machine.interface_profile.printer ?? false) == true ||
+-                (machine.interface_profile.cnc ?? false) == true ||
+-                (machine.interface_profile.laser ?? false) == true ||
+-                (machine.interface_profile.plotter ?? false) == true ||
+-                (machine.interface_profile.lathe ?? false) == true)
+-              id: "n7"
+-              text_align: "center"
+-              asset: "shared/icons/apps.png"
++            - "kind": "text"
++              "text": "Waiting for the machine profile."
++              "wrap": "word"
++              "layout":
++                "height": "auto"
++                "shrink": 0
++              "style":
++                "text_role": "medium_section"
++                "foreground": "accent"
++                "background": "transparent"
++              "bindings":
++                "text": "(machine.interface_profile.status ?? \"unknown\") == \"error\" ? \"The machine profile could not be read.\" : (machine.interface_profile.status ?? \"unknown\") == \"ready\" ? \"No operations reported\" : \"Waiting for the machine profile.\""
++              "visible_when": "(machine.interface_profile.status ?? \"unknown\") != \"ready\""
++              "id": "n6"
++              "text_align": "center"
++            - "kind": "empty_state"
++              "id": "operation_empty"
++              "title": "No operations reported"
++              "size": "small"
++              "layout":
++                "padding": 0
++                "shrink": 0
++              "visible_when": "((machine.interface_profile.status ?? \"unknown\") == \"ready\") && !((machine.interface_profile.printer ?? false) == true || (machine.interface_profile.cnc ?? false) == true || (machine.interface_profile.laser ?? false) == true || (machine.interface_profile.plotter ?? false) == true || (machine.interface_profile.lathe ?? false) == true)"
++              "action_text": "Available tools"
++              "events":
++                "action":
++                  - "kind": "navigate"
++                    "target": "shared/machine-v1/extensions.yaml"
++                    "mode": "push"
+             -
+               kind: "button"
+               text: "Print preparation"
+@@ -689,66 +635,35 @@
+         -
+           kind: "container"
+           children:
+-            -
+-              kind: "text"
+-              text: "Waiting for the machine profile."
+-              wrap: "word"
+-              layout:
+-                height: "auto"
+-                shrink: 0
+-              style:
+-                text_role: "caption"
+-                foreground: "accent"
+-                background: "transparent"
+-              bindings:
+-                text: >-
+-                  (machine.interface_profile.status ?? "unknown") == "error" ?
+-                  "The machine profile could not be read." :
+-                  (machine.interface_profile.status ?? "unknown") == "ready" ?
+-                  "No operations reported" : "Waiting for the machine profile."
+-              visible_when: >-
+-                !(((machine.interface_profile.status ?? "unknown") == "ready")
+-                && ((machine.interface_profile.printer ?? false) == true ||
+-                (machine.interface_profile.cnc ?? false) == true ||
+-                (machine.interface_profile.laser ?? false) == true ||
+-                (machine.interface_profile.plotter ?? false) == true ||
+-                (machine.interface_profile.lathe ?? false) == true))
+-              id: "n6"
+-              text_align: "center"
+-            -
+-              kind: "button"
+-              text: "Available tools"
+-              layout:
+-                shrink: 0
+-                basis: 52
+-                min_height: 52
+-                max_height: 112
+-                grow: 1
+-              style:
+-                text_role: "tiny_button"
+-                background: "surface"
+-                foreground: "foreground"
+-                radius: 8
+-              events:
+-                activate:
+-                  -
+-                    kind: "navigate"
+-                    target: "shared/machine-v1/extensions.yaml"
+-                    mode: "push"
+-              visible_when: >-
+-                ((machine.interface_profile.status ?? "unknown") == "ready") &&
+-                !((machine.interface_profile.printer ?? false) == true ||
+-                (machine.interface_profile.cnc ?? false) == true ||
+-                (machine.interface_profile.laser ?? false) == true ||
+-                (machine.interface_profile.plotter ?? false) == true ||
+-                (machine.interface_profile.lathe ?? false) == true)
+-              id: "n7"
+-              wrap: "none"
+-              max_lines: 1
+-              overflow: "ellipsis"
+-              text_align: "center"
+-              asset: "shared/icons/apps.png"
+-              icon_stack: true
++            - "kind": "text"
++              "text": "Waiting for the machine profile."
++              "wrap": "word"
++              "layout":
++                "height": "auto"
++                "shrink": 0
++              "style":
++                "text_role": "caption"
++                "foreground": "accent"
++                "background": "transparent"
++              "bindings":
++                "text": "(machine.interface_profile.status ?? \"unknown\") == \"error\" ? \"The machine profile could not be read.\" : (machine.interface_profile.status ?? \"unknown\") == \"ready\" ? \"No operations reported\" : \"Waiting for the machine profile.\""
++              "visible_when": "(machine.interface_profile.status ?? \"unknown\") != \"ready\""
++              "id": "n6"
++              "text_align": "center"
++            - "kind": "empty_state"
++              "id": "operation_empty"
++              "title": "No operations reported"
++              "size": "small"
++              "layout":
++                "padding": 0
++                "shrink": 0
++              "visible_when": "((machine.interface_profile.status ?? \"unknown\") == \"ready\") && !((machine.interface_profile.printer ?? false) == true || (machine.interface_profile.cnc ?? false) == true || (machine.interface_profile.laser ?? false) == true || (machine.interface_profile.plotter ?? false) == true || (machine.interface_profile.lathe ?? false) == true)"
++              "action_text": "Available tools"
++              "events":
++                "action":
++                  - "kind": "navigate"
++                    "target": "shared/machine-v1/extensions.yaml"
++                    "mode": "push"
+             -
+               kind: "button"
+               text: "Print preparation"
+@@ -1033,65 +948,35 @@
+         -
+           kind: "container"
+           children:
+-            -
+-              kind: "text"
+-              text: "Waiting for the machine profile."
+-              wrap: "word"
+-              layout:
+-                height: "auto"
+-                shrink: 0
+-              style:
+-                text_role: "tiny_button"
+-                foreground: "accent"
+-                background: "transparent"
+-              bindings:
+-                text: >-
+-                  (machine.interface_profile.status ?? "unknown") == "error" ?
+-                  "The machine profile could not be read." :
+-                  (machine.interface_profile.status ?? "unknown") == "ready" ?
+-                  "No operations reported" : "Waiting for the machine profile."
+-              visible_when: >-
+-                !(((machine.interface_profile.status ?? "unknown") == "ready")
+-                && ((machine.interface_profile.printer ?? false) == true ||
+-                (machine.interface_profile.cnc ?? false) == true ||
+-                (machine.interface_profile.laser ?? false) == true ||
+-                (machine.interface_profile.plotter ?? false) == true ||
+-                (machine.interface_profile.lathe ?? false) == true))
+-              id: "n5"
+-              text_align: "center"
+-            -
+-              kind: "button"
+-              text: "Available tools"
+-              layout:
+-                shrink: 0
+-                basis: 18
+-                min_height: 18
+-                max_height: 30
+-                grow: 1
+-              style:
+-                text_role: "tiny_button"
+-                background: "surface"
+-                foreground: "foreground"
+-                radius: 8
+-              events:
+-                activate:
+-                  -
+-                    kind: "navigate"
+-                    target: "shared/machine-v1/extensions.yaml"
+-                    mode: "push"
+-              visible_when: >-
+-                ((machine.interface_profile.status ?? "unknown") == "ready") &&
+-                !((machine.interface_profile.printer ?? false) == true ||
+-                (machine.interface_profile.cnc ?? false) == true ||
+-                (machine.interface_profile.laser ?? false) == true ||
+-                (machine.interface_profile.plotter ?? false) == true ||
+-                (machine.interface_profile.lathe ?? false) == true)
+-              id: "n6"
+-              wrap: "none"
+-              max_lines: 1
+-              overflow: "ellipsis"
+-              text_align: "center"
+-              asset: "shared/icons/apps.png"
++            - "kind": "text"
++              "text": "Waiting for the machine profile."
++              "wrap": "word"
++              "layout":
++                "height": "auto"
++                "shrink": 0
++              "style":
++                "text_role": "tiny_button"
++                "foreground": "accent"
++                "background": "transparent"
++              "bindings":
++                "text": "(machine.interface_profile.status ?? \"unknown\") == \"error\" ? \"The machine profile could not be read.\" : (machine.interface_profile.status ?? \"unknown\") == \"ready\" ? \"No operations reported\" : \"Waiting for the machine profile.\""
++              "visible_when": "(machine.interface_profile.status ?? \"unknown\") != \"ready\""
++              "id": "n5"
++              "text_align": "center"
++            - "kind": "empty_state"
++              "id": "operation_empty"
++              "title": "No operations reported"
++              "size": "small"
++              "layout":
++                "padding": 0
++                "shrink": 0
++              "visible_when": "((machine.interface_profile.status ?? \"unknown\") == \"ready\") && !((machine.interface_profile.printer ?? false) == true || (machine.interface_profile.cnc ?? false) == true || (machine.interface_profile.laser ?? false) == true || (machine.interface_profile.plotter ?? false) == true || (machine.interface_profile.lathe ?? false) == true)"
++              "action_text": "Available tools"
++              "events":
++                "action":
++                  - "kind": "navigate"
++                    "target": "shared/machine-v1/extensions.yaml"
++                    "mode": "push"
+             -
+               kind: "button"
+               text: "Print preparation"
+@@ -1374,65 +1259,35 @@
+         -
+           kind: "container"
+           children:
+-            -
+-              kind: "text"
+-              text: "Waiting for the machine profile."
+-              wrap: "word"
+-              layout:
+-                height: "auto"
+-                shrink: 0
+-              style:
+-                text_role: "caption"
+-                foreground: "accent"
+-                background: "transparent"
+-              bindings:
+-                text: >-
+-                  (machine.interface_profile.status ?? "unknown") == "error" ?
+-                  "The machine profile could not be read." :
+-                  (machine.interface_profile.status ?? "unknown") == "ready" ?
+-                  "No operations reported" : "Waiting for the machine profile."
+-              visible_when: >-
+-                !(((machine.interface_profile.status ?? "unknown") == "ready")
+-                && ((machine.interface_profile.printer ?? false) == true ||
+-                (machine.interface_profile.cnc ?? false) == true ||
+-                (machine.interface_profile.laser ?? false) == true ||
+-                (machine.interface_profile.plotter ?? false) == true ||
+-                (machine.interface_profile.lathe ?? false) == true))
+-              id: "n6"
+-              text_align: "center"
+-            -
+-              kind: "button"
+-              text: "Available tools"
+-              layout:
+-                shrink: 0
+-                basis: 18
+-                min_height: 18
+-                max_height: 52
+-                grow: 1
+-              style:
+-                text_role: "tiny_button"
+-                background: "surface"
+-                foreground: "foreground"
+-                radius: 8
+-              events:
+-                activate:
+-                  -
+-                    kind: "navigate"
+-                    target: "shared/machine-v1/extensions.yaml"
+-                    mode: "push"
+-              visible_when: >-
+-                ((machine.interface_profile.status ?? "unknown") == "ready") &&
+-                !((machine.interface_profile.printer ?? false) == true ||
+-                (machine.interface_profile.cnc ?? false) == true ||
+-                (machine.interface_profile.laser ?? false) == true ||
+-                (machine.interface_profile.plotter ?? false) == true ||
+-                (machine.interface_profile.lathe ?? false) == true)
+-              id: "n7"
+-              wrap: "none"
+-              max_lines: 1
+-              overflow: "ellipsis"
+-              text_align: "center"
+-              asset: "shared/icons/apps.png"
++            - "kind": "text"
++              "text": "Waiting for the machine profile."
++              "wrap": "word"
++              "layout":
++                "height": "auto"
++                "shrink": 0
++              "style":
++                "text_role": "caption"
++                "foreground": "accent"
++                "background": "transparent"
++              "bindings":
++                "text": "(machine.interface_profile.status ?? \"unknown\") == \"error\" ? \"The machine profile could not be read.\" : (machine.interface_profile.status ?? \"unknown\") == \"ready\" ? \"No operations reported\" : \"Waiting for the machine profile.\""
++              "visible_when": "(machine.interface_profile.status ?? \"unknown\") != \"ready\""
++              "id": "n6"
++              "text_align": "center"
++            - "kind": "empty_state"
++              "id": "operation_empty"
++              "title": "No operations reported"
++              "size": "small"
++              "layout":
++                "padding": 0
++                "shrink": 0
++              "visible_when": "((machine.interface_profile.status ?? \"unknown\") == \"ready\") && !((machine.interface_profile.printer ?? false) == true || (machine.interface_profile.cnc ?? false) == true || (machine.interface_profile.laser ?? false) == true || (machine.interface_profile.plotter ?? false) == true || (machine.interface_profile.lathe ?? false) == true)"
++              "action_text": "Available tools"
++              "events":
++                "action":
++                  - "kind": "navigate"
++                    "target": "shared/machine-v1/extensions.yaml"
++                    "mode": "push"
+             -
+               kind: "button"
+               text: "Print preparation"
+@@ -1709,65 +1564,35 @@
+         -
+           kind: "container"
+           children:
+-            -
+-              kind: "text"
+-              text: "Waiting for the machine profile."
+-              wrap: "word"
+-              layout:
+-                height: "auto"
+-                shrink: 0
+-              style:
+-                text_role: "caption"
+-                foreground: "accent"
+-                background: "transparent"
+-              bindings:
+-                text: >-
+-                  (machine.interface_profile.status ?? "unknown") == "error" ?
+-                  "The machine profile could not be read." :
+-                  (machine.interface_profile.status ?? "unknown") == "ready" ?
+-                  "No operations reported" : "Waiting for the machine profile."
+-              visible_when: >-
+-                !(((machine.interface_profile.status ?? "unknown") == "ready")
+-                && ((machine.interface_profile.printer ?? false) == true ||
+-                (machine.interface_profile.cnc ?? false) == true ||
+-                (machine.interface_profile.laser ?? false) == true ||
+-                (machine.interface_profile.plotter ?? false) == true ||
+-                (machine.interface_profile.lathe ?? false) == true))
+-              id: "n6"
+-              text_align: "center"
+-            -
+-              kind: "button"
+-              text: "Available tools"
+-              layout:
+-                shrink: 0
+-                basis: 28
+-                min_height: 28
+-                max_height: 40
+-                grow: 1
+-              style:
+-                text_role: "tiny_button"
+-                background: "surface"
+-                foreground: "foreground"
+-                radius: 8
+-              events:
+-                activate:
+-                  -
+-                    kind: "navigate"
+-                    target: "shared/machine-v1/extensions.yaml"
+-                    mode: "push"
+-              visible_when: >-
+-                ((machine.interface_profile.status ?? "unknown") == "ready") &&
+-                !((machine.interface_profile.printer ?? false) == true ||
+-                (machine.interface_profile.cnc ?? false) == true ||
+-                (machine.interface_profile.laser ?? false) == true ||
+-                (machine.interface_profile.plotter ?? false) == true ||
+-                (machine.interface_profile.lathe ?? false) == true)
+-              id: "n7"
+-              wrap: "none"
+-              max_lines: 1
+-              overflow: "ellipsis"
+-              text_align: "center"
+-              asset: "shared/icons/apps.png"
++            - "kind": "text"
++              "text": "Waiting for the machine profile."
++              "wrap": "word"
++              "layout":
++                "height": "auto"
++                "shrink": 0
++              "style":
++                "text_role": "caption"
++                "foreground": "accent"
++                "background": "transparent"
++              "bindings":
++                "text": "(machine.interface_profile.status ?? \"unknown\") == \"error\" ? \"The machine profile could not be read.\" : (machine.interface_profile.status ?? \"unknown\") == \"ready\" ? \"No operations reported\" : \"Waiting for the machine profile.\""
++              "visible_when": "(machine.interface_profile.status ?? \"unknown\") != \"ready\""
++              "id": "n6"
++              "text_align": "center"
++            - "kind": "empty_state"
++              "id": "operation_empty"
++              "title": "No operations reported"
++              "size": "small"
++              "layout":
++                "padding": 0
++                "shrink": 0
++              "visible_when": "((machine.interface_profile.status ?? \"unknown\") == \"ready\") && !((machine.interface_profile.printer ?? false) == true || (machine.interface_profile.cnc ?? false) == true || (machine.interface_profile.laser ?? false) == true || (machine.interface_profile.plotter ?? false) == true || (machine.interface_profile.lathe ?? false) == true)"
++              "action_text": "Available tools"
++              "events":
++                "action":
++                  - "kind": "navigate"
++                    "target": "shared/machine-v1/extensions.yaml"
++                    "mode": "push"
+             -
+               kind: "button"
+               text: "Print preparation"
+@@ -2041,64 +1866,35 @@
+         -
+           kind: "container"
+           children:
+-            -
+-              kind: "text"
+-              text: "Waiting for the machine profile."
+-              wrap: "word"
+-              layout:
+-                height: "auto"
+-                shrink: 0
+-              style:
+-                text_role: "caption"
+-                foreground: "accent"
+-                background: "transparent"
+-              bindings:
+-                text: >-
+-                  (machine.interface_profile.status ?? "unknown") == "error" ?
+-                  "The machine profile could not be read." :
+-                  (machine.interface_profile.status ?? "unknown") == "ready" ?
+-                  "No operations reported" : "Waiting for the machine profile."
+-              visible_when: >-
+-                !(((machine.interface_profile.status ?? "unknown") == "ready")
+-                && ((machine.interface_profile.printer ?? false) == true ||
+-                (machine.interface_profile.cnc ?? false) == true ||
+-                (machine.interface_profile.laser ?? false) == true ||
+-                (machine.interface_profile.plotter ?? false) == true ||
+-                (machine.interface_profile.lathe ?? false) == true))
+-              id: "n6"
+-              text_align: "center"
+-            -
+-              kind: "button"
+-              text: "Available tools"
+-              layout:
+-                shrink: 0
+-                basis: 28
+-                min_height: 28
+-                max_height: 40
+-                grow: 1
+-              style:
+-                text_role: "tiny_button"
+-                background: "surface"
+-                foreground: "foreground"
+-                radius: 8
+-              events:
+-                activate:
+-                  -
+-                    kind: "navigate"
+-                    target: "shared/machine-v1/extensions.yaml"
+-                    mode: "push"
+-              visible_when: >-
+-                ((machine.interface_profile.status ?? "unknown") == "ready") &&
+-                !((machine.interface_profile.printer ?? false) == true ||
+-                (machine.interface_profile.cnc ?? false) == true ||
+-                (machine.interface_profile.laser ?? false) == true ||
+-                (machine.interface_profile.plotter ?? false) == true ||
+-                (machine.interface_profile.lathe ?? false) == true)
+-              id: "n7"
+-              wrap: "none"
+-              max_lines: 1
+-              text_align: "center"
+-              asset: "shared/icons/apps.png"
++            - "kind": "text"
++              "text": "Waiting for the machine profile."
++              "wrap": "word"
++              "layout":
++                "height": "auto"
++                "shrink": 0
++              "style":
++                "text_role": "caption"
++                "foreground": "accent"
++                "background": "transparent"
++              "bindings":
++                "text": "(machine.interface_profile.status ?? \"unknown\") == \"error\" ? \"The machine profile could not be read.\" : (machine.interface_profile.status ?? \"unknown\") == \"ready\" ? \"No operations reported\" : \"Waiting for the machine profile.\""
++              "visible_when": "(machine.interface_profile.status ?? \"unknown\") != \"ready\""
++              "id": "n6"
++              "text_align": "center"
++            - "kind": "empty_state"
++              "id": "operation_empty"
++              "title": "No operations reported"
++              "size": "small"
++              "layout":
++                "padding": 0
++                "shrink": 0
++              "visible_when": "((machine.interface_profile.status ?? \"unknown\") == \"ready\") && !((machine.interface_profile.printer ?? false) == true || (machine.interface_profile.cnc ?? false) == true || (machine.interface_profile.laser ?? false) == true || (machine.interface_profile.plotter ?? false) == true || (machine.interface_profile.lathe ?? false) == true)"
++              "action_text": "Available tools"
++              "events":
++                "action":
++                  - "kind": "navigate"
++                    "target": "shared/machine-v1/extensions.yaml"
++                    "mode": "push"
+             -
+               kind: "button"
+               text: "Print preparation"
+@@ -2373,64 +2169,35 @@
+         -
+           kind: "container"
+           children:
+-            -
+-              kind: "text"
+-              text: "Waiting for the machine profile."
+-              wrap: "word"
+-              layout:
+-                height: 28
+-                shrink: 0
+-              style:
+-                text_role: "caption"
+-                foreground: "accent"
+-                background: "transparent"
+-              bindings:
+-                text: >-
+-                  (machine.interface_profile.status ?? "unknown") == "error" ?
+-                  "The machine profile could not be read." :
+-                  (machine.interface_profile.status ?? "unknown") == "ready" ?
+-                  "No operations reported" : "Waiting for the machine profile."
+-              visible_when: >-
+-                !(((machine.interface_profile.status ?? "unknown") == "ready")
+-                && ((machine.interface_profile.printer ?? false) == true ||
+-                (machine.interface_profile.cnc ?? false) == true ||
+-                (machine.interface_profile.laser ?? false) == true ||
+-                (machine.interface_profile.plotter ?? false) == true ||
+-                (machine.interface_profile.lathe ?? false) == true))
+-              id: "n6"
+-              text_align: "center"
+-            -
+-              kind: "button"
+-              text: "Available tools"
+-              layout:
+-                shrink: 0
+-                basis: 28
+-                min_height: 28
+-                max_height: 40
+-                grow: 1
+-              style:
+-                text_role: "caption"
+-                background: "surface"
+-                foreground: "foreground"
+-                radius: 8
+-              events:
+-                activate:
+-                  -
+-                    kind: "navigate"
+-                    target: "shared/machine-v1/extensions.yaml"
+-                    mode: "push"
+-              visible_when: >-
+-                ((machine.interface_profile.status ?? "unknown") == "ready") &&
+-                !((machine.interface_profile.printer ?? false) == true ||
+-                (machine.interface_profile.cnc ?? false) == true ||
+-                (machine.interface_profile.laser ?? false) == true ||
+-                (machine.interface_profile.plotter ?? false) == true ||
+-                (machine.interface_profile.lathe ?? false) == true)
+-              id: "n7"
+-              wrap: "none"
+-              max_lines: 1
+-              text_align: "center"
+-              asset: "shared/icons/apps.png"
++            - "kind": "text"
++              "text": "Waiting for the machine profile."
++              "wrap": "word"
++              "layout":
++                "height": 28
++                "shrink": 0
++              "style":
++                "text_role": "caption"
++                "foreground": "accent"
++                "background": "transparent"
++              "bindings":
++                "text": "(machine.interface_profile.status ?? \"unknown\") == \"error\" ? \"The machine profile could not be read.\" : (machine.interface_profile.status ?? \"unknown\") == \"ready\" ? \"No operations reported\" : \"Waiting for the machine profile.\""
++              "visible_when": "(machine.interface_profile.status ?? \"unknown\") != \"ready\""
++              "id": "n6"
++              "text_align": "center"
++            - "kind": "empty_state"
++              "id": "operation_empty"
++              "title": "No operations reported"
++              "size": "small"
++              "layout":
++                "padding": 0
++                "shrink": 0
++              "visible_when": "((machine.interface_profile.status ?? \"unknown\") == \"ready\") && !((machine.interface_profile.printer ?? false) == true || (machine.interface_profile.cnc ?? false) == true || (machine.interface_profile.laser ?? false) == true || (machine.interface_profile.plotter ?? false) == true || (machine.interface_profile.lathe ?? false) == true)"
++              "action_text": "Available tools"
++              "events":
++                "action":
++                  - "kind": "navigate"
++                    "target": "shared/machine-v1/extensions.yaml"
++                    "mode": "push"
+             -
+               kind: "button"
+               text: "Print setup"
+@@ -2701,64 +2468,35 @@
+         -
+           kind: "container"
+           children:
+-            -
+-              kind: "text"
+-              text: "Waiting for the machine profile."
+-              wrap: "word"
+-              layout:
+-                height: "auto"
+-                shrink: 0
+-              style:
+-                text_role: "caption"
+-                foreground: "accent"
+-                background: "transparent"
+-              bindings:
+-                text: >-
+-                  (machine.interface_profile.status ?? "unknown") == "error" ?
+-                  "The machine profile could not be read." :
+-                  (machine.interface_profile.status ?? "unknown") == "ready" ?
+-                  "No operations reported" : "Waiting for the machine profile."
+-              visible_when: >-
+-                !(((machine.interface_profile.status ?? "unknown") == "ready")
+-                && ((machine.interface_profile.printer ?? false) == true ||
+-                (machine.interface_profile.cnc ?? false) == true ||
+-                (machine.interface_profile.laser ?? false) == true ||
+-                (machine.interface_profile.plotter ?? false) == true ||
+-                (machine.interface_profile.lathe ?? false) == true))
+-              id: "n6"
+-              text_align: "center"
+-            -
+-              kind: "button"
+-              text: "Available tools"
+-              layout:
+-                shrink: 0
+-                basis: 28
+-                min_height: 28
+-                max_height: 88
+-                grow: 1
+-              style:
+-                text_role: "button"
+-                background: "surface"
+-                foreground: "foreground"
+-                radius: 8
+-              events:
+-                activate:
+-                  -
+-                    kind: "navigate"
+-                    target: "shared/machine-v1/extensions.yaml"
+-                    mode: "push"
+-              visible_when: >-
+-                ((machine.interface_profile.status ?? "unknown") == "ready") &&
+-                !((machine.interface_profile.printer ?? false) == true ||
+-                (machine.interface_profile.cnc ?? false) == true ||
+-                (machine.interface_profile.laser ?? false) == true ||
+-                (machine.interface_profile.plotter ?? false) == true ||
+-                (machine.interface_profile.lathe ?? false) == true)
+-              id: "n7"
+-              wrap: "none"
+-              max_lines: 1
+-              text_align: "center"
+-              asset: "shared/icons/apps.png"
++            - "kind": "text"
++              "text": "Waiting for the machine profile."
++              "wrap": "word"
++              "layout":
++                "height": "auto"
++                "shrink": 0
++              "style":
++                "text_role": "caption"
++                "foreground": "accent"
++                "background": "transparent"
++              "bindings":
++                "text": "(machine.interface_profile.status ?? \"unknown\") == \"error\" ? \"The machine profile could not be read.\" : (machine.interface_profile.status ?? \"unknown\") == \"ready\" ? \"No operations reported\" : \"Waiting for the machine profile.\""
++              "visible_when": "(machine.interface_profile.status ?? \"unknown\") != \"ready\""
++              "id": "n6"
++              "text_align": "center"
++            - "kind": "empty_state"
++              "id": "operation_empty"
++              "title": "No operations reported"
++              "size": "small"
++              "layout":
++                "padding": 0
++                "shrink": 0
++              "visible_when": "((machine.interface_profile.status ?? \"unknown\") == \"ready\") && !((machine.interface_profile.printer ?? false) == true || (machine.interface_profile.cnc ?? false) == true || (machine.interface_profile.laser ?? false) == true || (machine.interface_profile.plotter ?? false) == true || (machine.interface_profile.lathe ?? false) == true)"
++              "action_text": "Available tools"
++              "events":
++                "action":
++                  - "kind": "navigate"
++                    "target": "shared/machine-v1/extensions.yaml"
++                    "mode": "push"
+             -
+               kind: "button"
+               text: "Print preparation"
+@@ -3032,65 +2770,35 @@
+         -
+           kind: "container"
+           children:
+-            -
+-              kind: "text"
+-              text: "Waiting for the machine profile."
+-              wrap: "word"
+-              layout:
+-                height: "auto"
+-                shrink: 0
+-              style:
+-                text_role: "caption"
+-                foreground: "accent"
+-                background: "transparent"
+-              bindings:
+-                text: >-
+-                  (machine.interface_profile.status ?? "unknown") == "error" ?
+-                  "The machine profile could not be read." :
+-                  (machine.interface_profile.status ?? "unknown") == "ready" ?
+-                  "No operations reported" : "Waiting for the machine profile."
+-              visible_when: >-
+-                !(((machine.interface_profile.status ?? "unknown") == "ready")
+-                && ((machine.interface_profile.printer ?? false) == true ||
+-                (machine.interface_profile.cnc ?? false) == true ||
+-                (machine.interface_profile.laser ?? false) == true ||
+-                (machine.interface_profile.plotter ?? false) == true ||
+-                (machine.interface_profile.lathe ?? false) == true))
+-              id: "n6"
+-              text_align: "center"
+-            -
+-              kind: "button"
+-              text: "Available tools"
+-              layout:
+-                shrink: 0
+-                basis: 28
+-                min_height: 28
+-                max_height: 44
+-                grow: 1
+-              style:
+-                text_role: "tiny_button"
+-                background: "surface"
+-                foreground: "foreground"
+-                radius: 8
+-              events:
+-                activate:
+-                  -
+-                    kind: "navigate"
+-                    target: "shared/machine-v1/extensions.yaml"
+-                    mode: "push"
+-              visible_when: >-
+-                ((machine.interface_profile.status ?? "unknown") == "ready") &&
+-                !((machine.interface_profile.printer ?? false) == true ||
+-                (machine.interface_profile.cnc ?? false) == true ||
+-                (machine.interface_profile.laser ?? false) == true ||
+-                (machine.interface_profile.plotter ?? false) == true ||
+-                (machine.interface_profile.lathe ?? false) == true)
+-              id: "n7"
+-              wrap: "none"
+-              max_lines: 1
+-              overflow: "ellipsis"
+-              text_align: "center"
+-              asset: "shared/icons/apps.png"
++            - "kind": "text"
++              "text": "Waiting for the machine profile."
++              "wrap": "word"
++              "layout":
++                "height": "auto"
++                "shrink": 0
++              "style":
++                "text_role": "caption"
++                "foreground": "accent"
++                "background": "transparent"
++              "bindings":
++                "text": "(machine.interface_profile.status ?? \"unknown\") == \"error\" ? \"The machine profile could not be read.\" : (machine.interface_profile.status ?? \"unknown\") == \"ready\" ? \"No operations reported\" : \"Waiting for the machine profile.\""
++              "visible_when": "(machine.interface_profile.status ?? \"unknown\") != \"ready\""
++              "id": "n6"
++              "text_align": "center"
++            - "kind": "empty_state"
++              "id": "operation_empty"
++              "title": "No operations reported"
++              "size": "small"
++              "layout":
++                "padding": 0
++                "shrink": 0
++              "visible_when": "((machine.interface_profile.status ?? \"unknown\") == \"ready\") && !((machine.interface_profile.printer ?? false) == true || (machine.interface_profile.cnc ?? false) == true || (machine.interface_profile.laser ?? false) == true || (machine.interface_profile.plotter ?? false) == true || (machine.interface_profile.lathe ?? false) == true)"
++              "action_text": "Available tools"
++              "events":
++                "action":
++                  - "kind": "navigate"
++                    "target": "shared/machine-v1/extensions.yaml"
++                    "mode": "push"
+             -
+               kind: "button"
+               text: "Print preparation"

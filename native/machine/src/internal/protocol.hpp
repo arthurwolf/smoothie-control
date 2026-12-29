@@ -40,12 +40,24 @@ public:
  bool buffered() const{return !pending_.empty()||!line_.empty()||carriage_return_;}
 };
 class ResponseAssembler {
+ JsonValue::Object probe_fields_;
  std::string config_text_,directory_;
+ std::string console_reply_;
+ // V2 ls counts the entire folder, even when only a prefix is retained.
+ std::uint32_t listed_files_=0,listed_directories_=0,listed_bytes_=0;
+ bool file_summary_seen_=false;
  std::optional<std::string> firmware_version_;
+ std::string prefix_;
+ void retain(JobEntry);
  std::optional<std::pair<std::string,std::uint64_t>> opened_file_;
+ std::string deleted_reply_;
  std::string kind_;std::size_t bytes_=0,max_bytes_=65536,max_entries_=256;bool listing_=false,listing_ended_=false,listing_complete_=true,selected_=false,observed_=false;std::vector<JobEntry> entries_;std::optional<ScError> error_;
 public:
- explicit ResponseAssembler(std::string kind="",std::size_t max_bytes=65536,std::size_t max_entries=256,std::string wire=""):kind_(std::move(kind)),max_bytes_(max_bytes),max_entries_(max_entries){
+ explicit ResponseAssembler(std::string kind="",std::size_t max_bytes=65536,std::size_t max_entries=256,std::string wire="",std::string prefix=""):prefix_(std::move(prefix)),kind_(std::move(kind)),max_bytes_(max_bytes),max_entries_(max_entries){
+  if(kind_=="job_delete"&&starts(wire,"rm \"")){
+   if(wire.back()=='\n')wire.pop_back();
+   if(wire.size()>5&&wire.back()=='"')deleted_reply_="deleted "+wire.substr(4,wire.size()-5);
+  }
   if(kind_=="job_list"&&starts(wire,"ls /sd")){
    if(wire.back()=='\n')wire.pop_back();
    directory_=wire.substr(3);

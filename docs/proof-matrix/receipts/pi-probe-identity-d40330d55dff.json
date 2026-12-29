@@ -1,0 +1,37 @@
+{
+  "schema": "proof-receipt/v1",
+  "id": "pi-probe-identity-d40330d55dff",
+  "case": "control.pi.inputs.probe-identity",
+  "criterion": "Reject probe preference edits after a storage or tool identity change",
+  "scope": "source",
+  "fixture": "pi-probe-identity-v1",
+  "inputs": {
+    "native/host-linux/src/pi_record_write.hpp": "f2e305d264a95eff6d33b33264a8731389a4c6d6bb2b25dfc55cbcf3305d5274",
+    "native/host-linux/src/pi_probe_preferences.hpp": "40315d6aa52fd1e822424b82611e1a3198101378f42928d1d184c2065f1612c0",
+    "native/host-linux/src/pi_probe_preferences.cpp": "41a809eda4fd26f5505199341bb6ba7407b2c1631875ab40f2d5e1b020ec6406",
+    "native/host-linux/src/controller_identity.hpp": "14d0e971630a0f4981cf60f685e04146936ebfa5683ff2fafd3e581d79376f8f",
+    "native/host-linux/src/pi_probe_owner.hpp": "09f8b55033815aaa0ec01a7b20614b7032742fff48f15895ff8c09c1b1f64800",
+    "native/host-linux/tests/pi_probe_preferences_test.cpp": "c872a36a10f0c8c98e1607c4633aa562561bacf123052ac654b09f720b566402",
+    "contracts/native/include/smoothie_control/contracts.hpp": "6e490a930a538f98b84b7e97ed7e47c4c2ca7e506d1230014289c8868504685f",
+    "native/core/include/smoothie_control/probe_settings.hpp": "8702c48373c1e32a1cbf5230068c59206e25684f11afa146280d60f57664c4a8"
+  },
+  "run": "2026-12-29 · Linux dispatcher d40330d55dff4653ac951922d0463d31",
+  "revision": "02671f8370dd96519791f82ea52f69fc077007588f0172b116114181002205f1",
+  "recorded_at": "2026-12-29T04:42:52.783136+00:00",
+  "outcome": "failed",
+  "summary": "The in-memory owner switch retained all three writes. After the disk gate opened, the first save did not finish in time, leaving two saves queued.",
+  "assertions": [
+    {
+      "check": "Reject probe preference edits after a storage or tool identity change",
+      "observed": "The in-memory owner switch retained all three writes. After the disk gate opened, the first save did not finish in time, leaving two saves queued.",
+      "result": "not-met"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "docs/proof-matrix/pi-probe-identity-d40330d55dff.json",
+      "sha256": "b60d4e9e1b60c86254ef06997bc9d0bb6c2fa59caf07c48d17ce45b49c8b02eb",
+      "label": "Linux host replay and tested source hashes"
+    }
+  ]
+}

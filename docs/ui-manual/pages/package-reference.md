@@ -21,7 +21,7 @@ Unknown ordinary fields are rejected.
 | `files` | no | array |
 | `theme` | no | string; min characters 1; max characters 1024; pattern constrained (see schema download) |
 | `required_capabilities` | no | array; max items 4096; items: string; min characters 1; max characters 16384 |
-| `required_content` | no | array; max items 256; items: string; min characters 1; max characters 1024 |
+| `required_content` | no | array; max items 384; items: string; min characters 1; max characters 1024 |
 | `plugins` | no | array; max items 4096; items: object; max properties 256 |
 
 ## package.plugins item

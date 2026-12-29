@@ -19,71 +19,58 @@ root:
           layout: {direction: "row", align: "center", gap: 8, height: 38, shrink: 0}
           style: {background: "transparent"}
           id: "standard-12"
-        - {kind: "text", text: "DEMO · No machine commands", layout: {height: 18, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+        - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 18, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "small"}, {kind: "text", id: "demo_notice", text: "No machine commands", style: {text_role: "caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
       layout: {direction: "column", gap: 3, shrink: 0}
       style: {background: "transparent"}
       id: "standard-11"
     -
       kind: "container"
       children:
-        - {kind: "text", text: "Selected corner", layout: {height: "auto", min_height: 32, shrink: 0}, bindings: {text: "session.corner ?? \"Front left\""}, style: {background: "transparent", foreground: "foreground", text_role: "section"}, id: "binding-e4245bc72c64daa8"}
+        - kind: empty_state
+          id: missing_corner
+          size: small
+          title: "No corner selected"
+          action_text: "Choose corner"
+          layout: {shrink: 0}
+          visible_when: '!((session.corner ?? "") == "Rear left" || (session.corner ?? "") == "Rear right" || (session.corner ?? "") == "Front left" || (session.corner ?? "") == "Front right")'
+          events:
+            action:
+              - {kind: navigate, target: "leveling.yaml", mode: replace, if: 'parameters.return_path == "menu"'}
+              - {kind: back, if: 'parameters.return_path == "history"'}
+        - kind: heading
+          id: "binding-e4245bc72c64daa8"
+          level: h2
+          layout: {shrink: 0}
+          visible_when: '(session.corner ?? "") == "Rear left" || (session.corner ?? "") == "Rear right" || (session.corner ?? "") == "Front left" || (session.corner ?? "") == "Front right"'
+          bindings: {text: "session.corner"}
+        - kind: tag
+          id: corner_status
+          size: small
+          layout: {shrink: 0}
+          visible_when: '(session.corner ?? "") == "Rear left" || (session.corner ?? "") == "Rear right" || (session.corner ?? "") == "Front left" || (session.corner ?? "") == "Front right"'
+          bindings:
+            text: '((session.corner ?? "") == "Rear left" && (session.checked_rear_left ?? false)) || ((session.corner ?? "") == "Rear right" && (session.checked_rear_right ?? false)) || ((session.corner ?? "") == "Front left" && (session.checked_front_left ?? false)) || ((session.corner ?? "") == "Front right" && (session.checked_front_right ?? false)) ? "Checked" : "Not checked"'
         -
           kind: "container"
           children:
             -
               kind: "button"
               style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}
-              text: "Mark corner checked"
+              text: "Check corner"
               layout: {height: 60, shrink: 0, basis: {percent: 48}, grow: 1}
               events:
                 activate:
-                  - {kind: "set_state", scope: "session", key: "status", value: "Simulated bed corner checked"}
-                  - {kind: "set_state", scope: "screen", key: "confirmed", value: true}
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "checked_rear_left"
-                    value:
-                      expr: >-
-                        (session.corner ?? "Front left") == "Rear left" ||
-                        (session.checked_rear_left ?? false)
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "checked_rear_right"
-                    value:
-                      expr: >-
-                        (session.corner ?? "Front left") == "Rear right" ||
-                        (session.checked_rear_right ?? false)
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "checked_front_left"
-                    value:
-                      expr: >-
-                        (session.corner ?? "Front left") == "Front left" ||
-                        (session.checked_front_left ?? false)
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "checked_front_right"
-                    value:
-                      expr: >-
-                        (session.corner ?? "Front left") == "Front right" ||
-                        (session.checked_front_right ?? false)
+                  - {kind: set_state, scope: session, key: status, value: "Simulated bed corner checked", if: '((session.corner ?? "") == "Rear left" && !(session.checked_rear_left ?? false)) || ((session.corner ?? "") == "Rear right" && !(session.checked_rear_right ?? false)) || ((session.corner ?? "") == "Front left" && !(session.checked_front_left ?? false)) || ((session.corner ?? "") == "Front right" && !(session.checked_front_right ?? false))'}
+                  - {kind: set_state, scope: screen, key: confirmed, value: true, if: '((session.corner ?? "") == "Rear left" && !(session.checked_rear_left ?? false)) || ((session.corner ?? "") == "Rear right" && !(session.checked_rear_right ?? false)) || ((session.corner ?? "") == "Front left" && !(session.checked_front_left ?? false)) || ((session.corner ?? "") == "Front right" && !(session.checked_front_right ?? false))'}
+                  - {kind: set_state, scope: session, key: checked_rear_left, value: true, if: '(session.corner ?? "") == "Rear left" && !(session.checked_rear_left ?? false)'}
+                  - {kind: set_state, scope: session, key: checked_rear_right, value: true, if: '(session.corner ?? "") == "Rear right" && !(session.checked_rear_right ?? false)'}
+                  - {kind: set_state, scope: session, key: checked_front_left, value: true, if: '(session.corner ?? "") == "Front left" && !(session.checked_front_left ?? false)'}
+                  - {kind: set_state, scope: session, key: checked_front_right, value: true, if: '(session.corner ?? "") == "Front right" && !(session.checked_front_right ?? false)'}
               a11y: {}
               asset: "icons/adjustments-horizontal.png"
               id: "leveling_confirmation"
-              bindings:
-                text: >-
-                  (((session.corner ?? "Front left") == "Rear left" &&
-                  (session.checked_rear_left ?? false)) || ((session.corner ??
-                  "Front left") == "Rear right" && (session.checked_rear_right
-                  ?? false)) || ((session.corner ?? "Front left") == "Front
-                  left" && (session.checked_front_left ?? false)) ||
-                  ((session.corner ?? "Front left") == "Front right" &&
-                  (session.checked_front_right ?? false))) ? "Corner checked" :
-                  "Check corner"
+              visible_when: '(session.corner ?? "") == "Rear left" || (session.corner ?? "") == "Rear right" || (session.corner ?? "") == "Front left" || (session.corner ?? "") == "Front right"'
+              enabled_when: '((session.corner ?? "") == "Rear left" && !(session.checked_rear_left ?? false)) || ((session.corner ?? "") == "Rear right" && !(session.checked_rear_right ?? false)) || ((session.corner ?? "") == "Front left" && !(session.checked_front_left ?? false)) || ((session.corner ?? "") == "Front right" && !(session.checked_front_right ?? false))'
             -
               kind: "button"
               style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}
@@ -93,6 +80,7 @@ root:
               a11y: {label: "Choose next corner"}
               asset: "icons/border-all.png"
               id: "standard-17"
+              visible_when: '(session.corner ?? "") == "Rear left" || (session.corner ?? "") == "Rear right" || (session.corner ?? "") == "Front left" || (session.corner ?? "") == "Front right"'
             - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}, text: "Example mesh", layout: {height: 60, shrink: 0, basis: {percent: 48}, grow: 1}, events: {activate: [{kind: "navigate", target: "mesh.yaml", mode: "push", arguments: {return_path: "corner"}}]}, a11y: {label: "View mesh"}, asset: "icons/grid-dots.png", id: "standard-18"}
           layout: {direction: "row", wrap: true, gap: 12, height: 132, shrink: 0}
           style: {background: "transparent"}
@@ -103,7 +91,6 @@ root:
     -
       kind: "container"
       children:
-        - {kind: "text", text: "Printer controls", layout: {height: 36, shrink: 0, grow: 3, basis: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "standard-20"}
         -
           kind: "button"
           asset: "icons/arrow-left.png"
@@ -157,72 +144,58 @@ variants:
                   layout: {direction: "row", align: "center", gap: 8, height: 38, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-23"
-                - {kind: "text", text: "DEMO · No machine commands", layout: {height: 18, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+                - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 18, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "small"}, {kind: "text", id: "demo_notice", text: "No machine commands", style: {text_role: "caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
               layout: {direction: "column", gap: 3, shrink: 0}
               style: {background: "transparent"}
               id: "wide-22"
             -
               kind: "container"
               children:
-                - {kind: "text", text: "Selected corner", layout: {height: "auto", min_height: 32, shrink: 0}, bindings: {text: "session.corner ?? \"Front left\""}, style: {background: "transparent", foreground: "foreground", text_role: "section"}, id: "binding-e4245bc72c64daa8"}
+                - kind: empty_state
+                  id: missing_corner
+                  size: small
+                  title: "No corner selected"
+                  action_text: "Choose corner"
+                  layout: {shrink: 0}
+                  visible_when: '!((session.corner ?? "") == "Rear left" || (session.corner ?? "") == "Rear right" || (session.corner ?? "") == "Front left" || (session.corner ?? "") == "Front right")'
+                  events:
+                    action:
+                      - {kind: navigate, target: "leveling.yaml", mode: replace, if: 'parameters.return_path == "menu"'}
+                      - {kind: back, if: 'parameters.return_path == "history"'}
+                - kind: heading
+                  id: "binding-e4245bc72c64daa8"
+                  level: h2
+                  layout: {shrink: 0}
+                  visible_when: '(session.corner ?? "") == "Rear left" || (session.corner ?? "") == "Rear right" || (session.corner ?? "") == "Front left" || (session.corner ?? "") == "Front right"'
+                  bindings: {text: "session.corner"}
+                - kind: tag
+                  id: corner_status
+                  size: small
+                  layout: {shrink: 0}
+                  visible_when: '(session.corner ?? "") == "Rear left" || (session.corner ?? "") == "Rear right" || (session.corner ?? "") == "Front left" || (session.corner ?? "") == "Front right"'
+                  bindings:
+                    text: '((session.corner ?? "") == "Rear left" && (session.checked_rear_left ?? false)) || ((session.corner ?? "") == "Rear right" && (session.checked_rear_right ?? false)) || ((session.corner ?? "") == "Front left" && (session.checked_front_left ?? false)) || ((session.corner ?? "") == "Front right" && (session.checked_front_right ?? false)) ? "Checked" : "Not checked"'
                 -
                   kind: "container"
                   children:
                     -
                       kind: "button"
                       style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}
-                      text: "Mark corner checked"
+                      text: "Check corner"
                       layout: {height: 60, shrink: 0, basis: {percent: 48}, grow: 1}
                       events:
                         activate:
-                          - {kind: "set_state", scope: "session", key: "status", value: "Simulated bed corner checked"}
-                          - {kind: "set_state", scope: "screen", key: "confirmed", value: true}
-                          -
-                            kind: "set_state"
-                            scope: "session"
-                            key: "checked_rear_left"
-                            value:
-                              expr: >-
-                                (session.corner ?? "Front left") == "Rear left"
-                                || (session.checked_rear_left ?? false)
-                          -
-                            kind: "set_state"
-                            scope: "session"
-                            key: "checked_rear_right"
-                            value:
-                              expr: >-
-                                (session.corner ?? "Front left") == "Rear right"
-                                || (session.checked_rear_right ?? false)
-                          -
-                            kind: "set_state"
-                            scope: "session"
-                            key: "checked_front_left"
-                            value:
-                              expr: >-
-                                (session.corner ?? "Front left") == "Front left"
-                                || (session.checked_front_left ?? false)
-                          -
-                            kind: "set_state"
-                            scope: "session"
-                            key: "checked_front_right"
-                            value:
-                              expr: >-
-                                (session.corner ?? "Front left") == "Front
-                                right" || (session.checked_front_right ?? false)
+                          - {kind: set_state, scope: session, key: status, value: "Simulated bed corner checked", if: '((session.corner ?? "") == "Rear left" && !(session.checked_rear_left ?? false)) || ((session.corner ?? "") == "Rear right" && !(session.checked_rear_right ?? false)) || ((session.corner ?? "") == "Front left" && !(session.checked_front_left ?? false)) || ((session.corner ?? "") == "Front right" && !(session.checked_front_right ?? false))'}
+                          - {kind: set_state, scope: screen, key: confirmed, value: true, if: '((session.corner ?? "") == "Rear left" && !(session.checked_rear_left ?? false)) || ((session.corner ?? "") == "Rear right" && !(session.checked_rear_right ?? false)) || ((session.corner ?? "") == "Front left" && !(session.checked_front_left ?? false)) || ((session.corner ?? "") == "Front right" && !(session.checked_front_right ?? false))'}
+                          - {kind: set_state, scope: session, key: checked_rear_left, value: true, if: '(session.corner ?? "") == "Rear left" && !(session.checked_rear_left ?? false)'}
+                          - {kind: set_state, scope: session, key: checked_rear_right, value: true, if: '(session.corner ?? "") == "Rear right" && !(session.checked_rear_right ?? false)'}
+                          - {kind: set_state, scope: session, key: checked_front_left, value: true, if: '(session.corner ?? "") == "Front left" && !(session.checked_front_left ?? false)'}
+                          - {kind: set_state, scope: session, key: checked_front_right, value: true, if: '(session.corner ?? "") == "Front right" && !(session.checked_front_right ?? false)'}
                       a11y: {}
                       asset: "icons/adjustments-horizontal.png"
                       id: "leveling_confirmation"
-                      bindings:
-                        text: >-
-                          (((session.corner ?? "Front left") == "Rear left" &&
-                          (session.checked_rear_left ?? false)) ||
-                          ((session.corner ?? "Front left") == "Rear right" &&
-                          (session.checked_rear_right ?? false)) ||
-                          ((session.corner ?? "Front left") == "Front left" &&
-                          (session.checked_front_left ?? false)) ||
-                          ((session.corner ?? "Front left") == "Front right" &&
-                          (session.checked_front_right ?? false))) ? "Corner
-                          checked" : "Check corner"
+                      visible_when: '(session.corner ?? "") == "Rear left" || (session.corner ?? "") == "Rear right" || (session.corner ?? "") == "Front left" || (session.corner ?? "") == "Front right"'
+                      enabled_when: '((session.corner ?? "") == "Rear left" && !(session.checked_rear_left ?? false)) || ((session.corner ?? "") == "Rear right" && !(session.checked_rear_right ?? false)) || ((session.corner ?? "") == "Front left" && !(session.checked_front_left ?? false)) || ((session.corner ?? "") == "Front right" && !(session.checked_front_right ?? false))'
                     -
                       kind: "button"
                       style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 10}
@@ -232,6 +205,7 @@ variants:
                       a11y: {label: "Choose next corner"}
                       asset: "icons/border-all.png"
                       id: "wide-28"
+                      visible_when: '(session.corner ?? "") == "Rear left" || (session.corner ?? "") == "Rear right" || (session.corner ?? "") == "Front left" || (session.corner ?? "") == "Front right"'
                       extensions:
                         smoothie:font-size: 23
                         smoothie:icon-size: 23
@@ -245,7 +219,6 @@ variants:
             -
               kind: "container"
               children:
-                - {kind: "text", text: "Printer controls", layout: {height: 36, shrink: 0, grow: 3, basis: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "wide-31"}
                 -
                   kind: "button"
                   asset: "icons/arrow-left.png"
@@ -314,72 +287,58 @@ variants:
                   layout: {direction: "row", align: "center", gap: 11.2, height: 53.2, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-23"
-                - {kind: "text", text: "DEMO · No machine commands", layout: {height: 25.2, shrink: 0}, style: {text_role: "medium_caption", foreground: "muted", background: "transparent"}, id: "n3"}
+                - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 25.2, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "medium"}, {kind: "text", id: "demo_notice", text: "No machine commands", style: {text_role: "medium_caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
               layout: {direction: "column", gap: 4.2, shrink: 0}
               style: {background: "transparent"}
               id: "wide-22"
             -
               kind: "container"
               children:
-                - {kind: "text", text: "Selected corner", layout: {height: "auto", min_height: 44.8, shrink: 0}, bindings: {text: "session.corner ?? \"Front left\""}, style: {background: "transparent", foreground: "foreground", text_role: "medium_section"}, id: "binding-e4245bc72c64daa8"}
+                - kind: empty_state
+                  id: missing_corner
+                  size: small
+                  title: "No corner selected"
+                  action_text: "Choose corner"
+                  layout: {shrink: 0}
+                  visible_when: '!((session.corner ?? "") == "Rear left" || (session.corner ?? "") == "Rear right" || (session.corner ?? "") == "Front left" || (session.corner ?? "") == "Front right")'
+                  events:
+                    action:
+                      - {kind: navigate, target: "leveling.yaml", mode: replace, if: 'parameters.return_path == "menu"'}
+                      - {kind: back, if: 'parameters.return_path == "history"'}
+                - kind: heading
+                  id: "binding-e4245bc72c64daa8"
+                  level: h2
+                  layout: {shrink: 0}
+                  visible_when: '(session.corner ?? "") == "Rear left" || (session.corner ?? "") == "Rear right" || (session.corner ?? "") == "Front left" || (session.corner ?? "") == "Front right"'
+                  bindings: {text: "session.corner"}
+                - kind: tag
+                  id: corner_status
+                  size: small
+                  layout: {shrink: 0}
+                  visible_when: '(session.corner ?? "") == "Rear left" || (session.corner ?? "") == "Rear right" || (session.corner ?? "") == "Front left" || (session.corner ?? "") == "Front right"'
+                  bindings:
+                    text: '((session.corner ?? "") == "Rear left" && (session.checked_rear_left ?? false)) || ((session.corner ?? "") == "Rear right" && (session.checked_rear_right ?? false)) || ((session.corner ?? "") == "Front left" && (session.checked_front_left ?? false)) || ((session.corner ?? "") == "Front right" && (session.checked_front_right ?? false)) ? "Checked" : "Not checked"'
                 -
                   kind: "container"
                   children:
                     -
                       kind: "button"
                       style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 14.0}
-                      text: "Mark corner checked"
+                      text: "Check corner"
                       layout: {height: 84.0, shrink: 0, basis: {percent: 48}, grow: 1}
                       events:
                         activate:
-                          - {kind: "set_state", scope: "session", key: "status", value: "Simulated bed corner checked"}
-                          - {kind: "set_state", scope: "screen", key: "confirmed", value: true}
-                          -
-                            kind: "set_state"
-                            scope: "session"
-                            key: "checked_rear_left"
-                            value:
-                              expr: >-
-                                (session.corner ?? "Front left") == "Rear left"
-                                || (session.checked_rear_left ?? false)
-                          -
-                            kind: "set_state"
-                            scope: "session"
-                            key: "checked_rear_right"
-                            value:
-                              expr: >-
-                                (session.corner ?? "Front left") == "Rear right"
-                                || (session.checked_rear_right ?? false)
-                          -
-                            kind: "set_state"
-                            scope: "session"
-                            key: "checked_front_left"
-                            value:
-                              expr: >-
-                                (session.corner ?? "Front left") == "Front left"
-                                || (session.checked_front_left ?? false)
-                          -
-                            kind: "set_state"
-                            scope: "session"
-                            key: "checked_front_right"
-                            value:
-                              expr: >-
-                                (session.corner ?? "Front left") == "Front
-                                right" || (session.checked_front_right ?? false)
+                          - {kind: set_state, scope: session, key: status, value: "Simulated bed corner checked", if: '((session.corner ?? "") == "Rear left" && !(session.checked_rear_left ?? false)) || ((session.corner ?? "") == "Rear right" && !(session.checked_rear_right ?? false)) || ((session.corner ?? "") == "Front left" && !(session.checked_front_left ?? false)) || ((session.corner ?? "") == "Front right" && !(session.checked_front_right ?? false))'}
+                          - {kind: set_state, scope: screen, key: confirmed, value: true, if: '((session.corner ?? "") == "Rear left" && !(session.checked_rear_left ?? false)) || ((session.corner ?? "") == "Rear right" && !(session.checked_rear_right ?? false)) || ((session.corner ?? "") == "Front left" && !(session.checked_front_left ?? false)) || ((session.corner ?? "") == "Front right" && !(session.checked_front_right ?? false))'}
+                          - {kind: set_state, scope: session, key: checked_rear_left, value: true, if: '(session.corner ?? "") == "Rear left" && !(session.checked_rear_left ?? false)'}
+                          - {kind: set_state, scope: session, key: checked_rear_right, value: true, if: '(session.corner ?? "") == "Rear right" && !(session.checked_rear_right ?? false)'}
+                          - {kind: set_state, scope: session, key: checked_front_left, value: true, if: '(session.corner ?? "") == "Front left" && !(session.checked_front_left ?? false)'}
+                          - {kind: set_state, scope: session, key: checked_front_right, value: true, if: '(session.corner ?? "") == "Front right" && !(session.checked_front_right ?? false)'}
                       a11y: {}
                       asset: "icons/adjustments-horizontal.png"
                       id: "leveling_confirmation"
-                      bindings:
-                        text: >-
-                          (((session.corner ?? "Front left") == "Rear left" &&
-                          (session.checked_rear_left ?? false)) ||
-                          ((session.corner ?? "Front left") == "Rear right" &&
-                          (session.checked_rear_right ?? false)) ||
-                          ((session.corner ?? "Front left") == "Front left" &&
-                          (session.checked_front_left ?? false)) ||
-                          ((session.corner ?? "Front left") == "Front right" &&
-                          (session.checked_front_right ?? false))) ? "Corner
-                          checked" : "Check corner"
+                      visible_when: '(session.corner ?? "") == "Rear left" || (session.corner ?? "") == "Rear right" || (session.corner ?? "") == "Front left" || (session.corner ?? "") == "Front right"'
+                      enabled_when: '((session.corner ?? "") == "Rear left" && !(session.checked_rear_left ?? false)) || ((session.corner ?? "") == "Rear right" && !(session.checked_rear_right ?? false)) || ((session.corner ?? "") == "Front left" && !(session.checked_front_left ?? false)) || ((session.corner ?? "") == "Front right" && !(session.checked_front_right ?? false))'
                     -
                       kind: "button"
                       style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 14.0}
@@ -389,6 +348,7 @@ variants:
                       a11y: {label: "Choose next corner"}
                       asset: "icons/border-all.png"
                       id: "wide-28"
+                      visible_when: '(session.corner ?? "") == "Rear left" || (session.corner ?? "") == "Rear right" || (session.corner ?? "") == "Front left" || (session.corner ?? "") == "Front right"'
                       extensions:
                         smoothie:font-size: 29
                         smoothie:icon-size: 42
@@ -402,7 +362,6 @@ variants:
             -
               kind: "container"
               children:
-                - {kind: "text", text: "Printer controls", layout: {height: 50.4, shrink: 0, grow: 3, basis: 0.0}, style: {text_role: "medium_caption", foreground: "muted", background: "transparent"}, id: "wide-31"}
                 -
                   kind: "button"
                   asset: "icons/arrow-left.png"
@@ -471,72 +430,58 @@ variants:
                   layout: {direction: "row", align: "center", gap: 14.4, height: 68.4, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-23"
-                - {kind: "text", text: "DEMO · No machine commands", layout: {height: 32.4, shrink: 0}, style: {text_role: "large_caption", foreground: "muted", background: "transparent"}, id: "n3"}
+                - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 32.4, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "medium"}, {kind: "text", id: "demo_notice", text: "No machine commands", style: {text_role: "large_caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
               layout: {direction: "column", gap: 5.4, shrink: 0}
               style: {background: "transparent"}
               id: "wide-22"
             -
               kind: "container"
               children:
-                - {kind: "text", text: "Selected corner", layout: {height: "auto", min_height: 57.6, shrink: 0}, bindings: {text: "session.corner ?? \"Front left\""}, style: {background: "transparent", foreground: "foreground", text_role: "large_section"}, id: "binding-e4245bc72c64daa8"}
+                - kind: empty_state
+                  id: missing_corner
+                  size: small
+                  title: "No corner selected"
+                  action_text: "Choose corner"
+                  layout: {shrink: 0}
+                  visible_when: '!((session.corner ?? "") == "Rear left" || (session.corner ?? "") == "Rear right" || (session.corner ?? "") == "Front left" || (session.corner ?? "") == "Front right")'
+                  events:
+                    action:
+                      - {kind: navigate, target: "leveling.yaml", mode: replace, if: 'parameters.return_path == "menu"'}
+                      - {kind: back, if: 'parameters.return_path == "history"'}
+                - kind: heading
+                  id: "binding-e4245bc72c64daa8"
+                  level: h2
+                  layout: {shrink: 0}
+                  visible_when: '(session.corner ?? "") == "Rear left" || (session.corner ?? "") == "Rear right" || (session.corner ?? "") == "Front left" || (session.corner ?? "") == "Front right"'
+                  bindings: {text: "session.corner"}
+                - kind: tag
+                  id: corner_status
+                  size: small
+                  layout: {shrink: 0}
+                  visible_when: '(session.corner ?? "") == "Rear left" || (session.corner ?? "") == "Rear right" || (session.corner ?? "") == "Front left" || (session.corner ?? "") == "Front right"'
+                  bindings:
+                    text: '((session.corner ?? "") == "Rear left" && (session.checked_rear_left ?? false)) || ((session.corner ?? "") == "Rear right" && (session.checked_rear_right ?? false)) || ((session.corner ?? "") == "Front left" && (session.checked_front_left ?? false)) || ((session.corner ?? "") == "Front right" && (session.checked_front_right ?? false)) ? "Checked" : "Not checked"'
                 -
                   kind: "container"
                   children:
                     -
                       kind: "button"
                       style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 18.0}
-                      text: "Mark corner checked"
+                      text: "Check corner"
                       layout: {height: 108.0, shrink: 0, basis: {percent: 48}, grow: 1}
                       events:
                         activate:
-                          - {kind: "set_state", scope: "session", key: "status", value: "Simulated bed corner checked"}
-                          - {kind: "set_state", scope: "screen", key: "confirmed", value: true}
-                          -
-                            kind: "set_state"
-                            scope: "session"
-                            key: "checked_rear_left"
-                            value:
-                              expr: >-
-                                (session.corner ?? "Front left") == "Rear left"
-                                || (session.checked_rear_left ?? false)
-                          -
-                            kind: "set_state"
-                            scope: "session"
-                            key: "checked_rear_right"
-                            value:
-                              expr: >-
-                                (session.corner ?? "Front left") == "Rear right"
-                                || (session.checked_rear_right ?? false)
-                          -
-                            kind: "set_state"
-                            scope: "session"
-                            key: "checked_front_left"
-                            value:
-                              expr: >-
-                                (session.corner ?? "Front left") == "Front left"
-                                || (session.checked_front_left ?? false)
-                          -
-                            kind: "set_state"
-                            scope: "session"
-                            key: "checked_front_right"
-                            value:
-                              expr: >-
-                                (session.corner ?? "Front left") == "Front
-                                right" || (session.checked_front_right ?? false)
+                          - {kind: set_state, scope: session, key: status, value: "Simulated bed corner checked", if: '((session.corner ?? "") == "Rear left" && !(session.checked_rear_left ?? false)) || ((session.corner ?? "") == "Rear right" && !(session.checked_rear_right ?? false)) || ((session.corner ?? "") == "Front left" && !(session.checked_front_left ?? false)) || ((session.corner ?? "") == "Front right" && !(session.checked_front_right ?? false))'}
+                          - {kind: set_state, scope: screen, key: confirmed, value: true, if: '((session.corner ?? "") == "Rear left" && !(session.checked_rear_left ?? false)) || ((session.corner ?? "") == "Rear right" && !(session.checked_rear_right ?? false)) || ((session.corner ?? "") == "Front left" && !(session.checked_front_left ?? false)) || ((session.corner ?? "") == "Front right" && !(session.checked_front_right ?? false))'}
+                          - {kind: set_state, scope: session, key: checked_rear_left, value: true, if: '(session.corner ?? "") == "Rear left" && !(session.checked_rear_left ?? false)'}
+                          - {kind: set_state, scope: session, key: checked_rear_right, value: true, if: '(session.corner ?? "") == "Rear right" && !(session.checked_rear_right ?? false)'}
+                          - {kind: set_state, scope: session, key: checked_front_left, value: true, if: '(session.corner ?? "") == "Front left" && !(session.checked_front_left ?? false)'}
+                          - {kind: set_state, scope: session, key: checked_front_right, value: true, if: '(session.corner ?? "") == "Front right" && !(session.checked_front_right ?? false)'}
                       a11y: {}
                       asset: "icons/adjustments-horizontal.png"
                       id: "leveling_confirmation"
-                      bindings:
-                        text: >-
-                          (((session.corner ?? "Front left") == "Rear left" &&
-                          (session.checked_rear_left ?? false)) ||
-                          ((session.corner ?? "Front left") == "Rear right" &&
-                          (session.checked_rear_right ?? false)) ||
-                          ((session.corner ?? "Front left") == "Front left" &&
-                          (session.checked_front_left ?? false)) ||
-                          ((session.corner ?? "Front left") == "Front right" &&
-                          (session.checked_front_right ?? false))) ? "Corner
-                          checked" : "Check corner"
+                      visible_when: '(session.corner ?? "") == "Rear left" || (session.corner ?? "") == "Rear right" || (session.corner ?? "") == "Front left" || (session.corner ?? "") == "Front right"'
+                      enabled_when: '((session.corner ?? "") == "Rear left" && !(session.checked_rear_left ?? false)) || ((session.corner ?? "") == "Rear right" && !(session.checked_rear_right ?? false)) || ((session.corner ?? "") == "Front left" && !(session.checked_front_left ?? false)) || ((session.corner ?? "") == "Front right" && !(session.checked_front_right ?? false))'
                     -
                       kind: "button"
                       style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 18.0}
@@ -546,6 +491,7 @@ variants:
                       a11y: {label: "Choose next corner"}
                       asset: "icons/border-all.png"
                       id: "wide-28"
+                      visible_when: '(session.corner ?? "") == "Rear left" || (session.corner ?? "") == "Rear right" || (session.corner ?? "") == "Front left" || (session.corner ?? "") == "Front right"'
                       extensions:
                         smoothie:font-size: 29
                         smoothie:icon-size: 42
@@ -559,7 +505,6 @@ variants:
             -
               kind: "container"
               children:
-                - {kind: "text", text: "Printer controls", layout: {height: 64.8, shrink: 0, grow: 3, basis: 0.0}, style: {text_role: "large_caption", foreground: "muted", background: "transparent"}, id: "wide-31"}
                 -
                   kind: "button"
                   asset: "icons/arrow-left.png"
@@ -628,72 +573,58 @@ variants:
                   layout: {direction: "row", align: "center", gap: 20.0, height: 95.0, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-23"
-                - {kind: "text", text: "DEMO · No machine commands", layout: {height: 45.0, shrink: 0}, style: {text_role: "huge_caption", foreground: "muted", background: "transparent"}, id: "n3"}
+                - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 45.0, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "medium"}, {kind: "text", id: "demo_notice", text: "No machine commands", style: {text_role: "huge_caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
               layout: {direction: "column", gap: 7.5, shrink: 0}
               style: {background: "transparent"}
               id: "wide-22"
             -
               kind: "container"
               children:
-                - {kind: "text", text: "Selected corner", layout: {height: "auto", min_height: 80.0, shrink: 0}, bindings: {text: "session.corner ?? \"Front left\""}, style: {background: "transparent", foreground: "foreground", text_role: "huge_section"}, id: "binding-e4245bc72c64daa8"}
+                - kind: empty_state
+                  id: missing_corner
+                  size: small
+                  title: "No corner selected"
+                  action_text: "Choose corner"
+                  layout: {shrink: 0}
+                  visible_when: '!((session.corner ?? "") == "Rear left" || (session.corner ?? "") == "Rear right" || (session.corner ?? "") == "Front left" || (session.corner ?? "") == "Front right")'
+                  events:
+                    action:
+                      - {kind: navigate, target: "leveling.yaml", mode: replace, if: 'parameters.return_path == "menu"'}
+                      - {kind: back, if: 'parameters.return_path == "history"'}
+                - kind: heading
+                  id: "binding-e4245bc72c64daa8"
+                  level: h2
+                  layout: {shrink: 0}
+                  visible_when: '(session.corner ?? "") == "Rear left" || (session.corner ?? "") == "Rear right" || (session.corner ?? "") == "Front left" || (session.corner ?? "") == "Front right"'
+                  bindings: {text: "session.corner"}
+                - kind: tag
+                  id: corner_status
+                  size: small
+                  layout: {shrink: 0}
+                  visible_when: '(session.corner ?? "") == "Rear left" || (session.corner ?? "") == "Rear right" || (session.corner ?? "") == "Front left" || (session.corner ?? "") == "Front right"'
+                  bindings:
+                    text: '((session.corner ?? "") == "Rear left" && (session.checked_rear_left ?? false)) || ((session.corner ?? "") == "Rear right" && (session.checked_rear_right ?? false)) || ((session.corner ?? "") == "Front left" && (session.checked_front_left ?? false)) || ((session.corner ?? "") == "Front right" && (session.checked_front_right ?? false)) ? "Checked" : "Not checked"'
                 -
                   kind: "container"
                   children:
                     -
                       kind: "button"
                       style: {background: "raised", foreground: "foreground", text_role: "huge_button", radius: 25.0}
-                      text: "Mark corner checked"
+                      text: "Check corner"
                       layout: {height: 150.0, shrink: 0, basis: {percent: 48}, grow: 1}
                       events:
                         activate:
-                          - {kind: "set_state", scope: "session", key: "status", value: "Simulated bed corner checked"}
-                          - {kind: "set_state", scope: "screen", key: "confirmed", value: true}
-                          -
-                            kind: "set_state"
-                            scope: "session"
-                            key: "checked_rear_left"
-                            value:
-                              expr: >-
-                                (session.corner ?? "Front left") == "Rear left"
-                                || (session.checked_rear_left ?? false)
-                          -
-                            kind: "set_state"
-                            scope: "session"
-                            key: "checked_rear_right"
-                            value:
-                              expr: >-
-                                (session.corner ?? "Front left") == "Rear right"
-                                || (session.checked_rear_right ?? false)
-                          -
-                            kind: "set_state"
-                            scope: "session"
-                            key: "checked_front_left"
-                            value:
-                              expr: >-
-                                (session.corner ?? "Front left") == "Front left"
-                                || (session.checked_front_left ?? false)
-                          -
-                            kind: "set_state"
-                            scope: "session"
-                            key: "checked_front_right"
-                            value:
-                              expr: >-
-                                (session.corner ?? "Front left") == "Front
-                                right" || (session.checked_front_right ?? false)
+                          - {kind: set_state, scope: session, key: status, value: "Simulated bed corner checked", if: '((session.corner ?? "") == "Rear left" && !(session.checked_rear_left ?? false)) || ((session.corner ?? "") == "Rear right" && !(session.checked_rear_right ?? false)) || ((session.corner ?? "") == "Front left" && !(session.checked_front_left ?? false)) || ((session.corner ?? "") == "Front right" && !(session.checked_front_right ?? false))'}
+                          - {kind: set_state, scope: screen, key: confirmed, value: true, if: '((session.corner ?? "") == "Rear left" && !(session.checked_rear_left ?? false)) || ((session.corner ?? "") == "Rear right" && !(session.checked_rear_right ?? false)) || ((session.corner ?? "") == "Front left" && !(session.checked_front_left ?? false)) || ((session.corner ?? "") == "Front right" && !(session.checked_front_right ?? false))'}
+                          - {kind: set_state, scope: session, key: checked_rear_left, value: true, if: '(session.corner ?? "") == "Rear left" && !(session.checked_rear_left ?? false)'}
+                          - {kind: set_state, scope: session, key: checked_rear_right, value: true, if: '(session.corner ?? "") == "Rear right" && !(session.checked_rear_right ?? false)'}
+                          - {kind: set_state, scope: session, key: checked_front_left, value: true, if: '(session.corner ?? "") == "Front left" && !(session.checked_front_left ?? false)'}
+                          - {kind: set_state, scope: session, key: checked_front_right, value: true, if: '(session.corner ?? "") == "Front right" && !(session.checked_front_right ?? false)'}
                       a11y: {}
                       asset: "icons/adjustments-horizontal.png"
                       id: "leveling_confirmation"
-                      bindings:
-                        text: >-
-                          (((session.corner ?? "Front left") == "Rear left" &&
-                          (session.checked_rear_left ?? false)) ||
-                          ((session.corner ?? "Front left") == "Rear right" &&
-                          (session.checked_rear_right ?? false)) ||
-                          ((session.corner ?? "Front left") == "Front left" &&
-                          (session.checked_front_left ?? false)) ||
-                          ((session.corner ?? "Front left") == "Front right" &&
-                          (session.checked_front_right ?? false))) ? "Corner
-                          checked" : "Check corner"
+                      visible_when: '(session.corner ?? "") == "Rear left" || (session.corner ?? "") == "Rear right" || (session.corner ?? "") == "Front left" || (session.corner ?? "") == "Front right"'
+                      enabled_when: '((session.corner ?? "") == "Rear left" && !(session.checked_rear_left ?? false)) || ((session.corner ?? "") == "Rear right" && !(session.checked_rear_right ?? false)) || ((session.corner ?? "") == "Front left" && !(session.checked_front_left ?? false)) || ((session.corner ?? "") == "Front right" && !(session.checked_front_right ?? false))'
                     -
                       kind: "button"
                       style: {background: "raised", foreground: "foreground", text_role: "huge_button", radius: 25.0}
@@ -703,6 +634,7 @@ variants:
                       a11y: {label: "Choose next corner"}
                       asset: "icons/border-all.png"
                       id: "wide-28"
+                      visible_when: '(session.corner ?? "") == "Rear left" || (session.corner ?? "") == "Rear right" || (session.corner ?? "") == "Front left" || (session.corner ?? "") == "Front right"'
                     - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "huge_button", radius: 25.0}, text: "Example mesh", layout: {height: 150.0, shrink: 0, basis: {percent: 48}, grow: 1}, events: {activate: [{kind: "navigate", target: "mesh.yaml", mode: "push", arguments: {return_path: "corner"}}]}, a11y: {label: "View mesh"}, asset: "icons/grid-dots.png", id: "wide-29"}
                   layout: {direction: "row", wrap: true, gap: 30.0, height: 330.0, shrink: 0}
                   style: {background: "transparent"}
@@ -713,7 +645,6 @@ variants:
             -
               kind: "container"
               children:
-                - {kind: "text", text: "Printer controls", layout: {height: 90.0, shrink: 0, grow: 3, basis: 0.0}, style: {text_role: "huge_caption", foreground: "muted", background: "transparent"}, id: "wide-31"}
                 -
                   kind: "button"
                   asset: "icons/arrow-left.png"
@@ -759,68 +690,55 @@ variants:
               layout: {direction: "row", align: "center", gap: 8, height: 26, shrink: 0}
               style: {background: "transparent"}
               id: "compact-12"
-            - {kind: "text", text: "Demo: no commands", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+            - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 16, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "small"}, {kind: "text", id: "demo_notice", text: "No commands", style: {text_role: "caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
           id: "compact-11"
         -
           kind: "container"
           children:
-            - {kind: "text", text: "Selected corner", layout: {height: "auto", min_height: 24, shrink: 0}, bindings: {text: "session.corner ?? \"Front left\""}, style: {background: "transparent", foreground: "foreground", text_role: "compact_title"}, id: "binding-e4245bc72c64daa8"}
+            - kind: empty_state
+              id: missing_corner
+              size: small
+              title: "No corner selected"
+              action_text: "Choose corner"
+              layout: {shrink: 0}
+              visible_when: '!((session.corner ?? "") == "Rear left" || (session.corner ?? "") == "Rear right" || (session.corner ?? "") == "Front left" || (session.corner ?? "") == "Front right")'
+              events:
+                action:
+                  - {kind: navigate, target: "leveling.yaml", mode: replace, if: 'parameters.return_path == "menu"'}
+                  - {kind: back, if: 'parameters.return_path == "history"'}
+            - kind: heading
+              id: "binding-e4245bc72c64daa8"
+              level: h3
+              layout: {shrink: 0}
+              visible_when: '(session.corner ?? "") == "Rear left" || (session.corner ?? "") == "Rear right" || (session.corner ?? "") == "Front left" || (session.corner ?? "") == "Front right"'
+              bindings: {text: "session.corner"}
+            - kind: tag
+              id: corner_status
+              size: small
+              layout: {shrink: 0}
+              visible_when: '(session.corner ?? "") == "Rear left" || (session.corner ?? "") == "Rear right" || (session.corner ?? "") == "Front left" || (session.corner ?? "") == "Front right"'
+              bindings:
+                text: '((session.corner ?? "") == "Rear left" && (session.checked_rear_left ?? false)) || ((session.corner ?? "") == "Rear right" && (session.checked_rear_right ?? false)) || ((session.corner ?? "") == "Front left" && (session.checked_front_left ?? false)) || ((session.corner ?? "") == "Front right" && (session.checked_front_right ?? false)) ? "Checked" : "Not checked"'
             -
               kind: "button"
               style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}
-              text: "Mark corner checked"
+              text: "Check corner"
               layout: {height: 44, shrink: 0}
               events:
                 activate:
-                  - {kind: "set_state", scope: "session", key: "status", value: "Simulated bed corner checked"}
-                  - {kind: "set_state", scope: "screen", key: "confirmed", value: true}
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "checked_rear_left"
-                    value:
-                      expr: >-
-                        (session.corner ?? "Front left") == "Rear left" ||
-                        (session.checked_rear_left ?? false)
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "checked_rear_right"
-                    value:
-                      expr: >-
-                        (session.corner ?? "Front left") == "Rear right" ||
-                        (session.checked_rear_right ?? false)
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "checked_front_left"
-                    value:
-                      expr: >-
-                        (session.corner ?? "Front left") == "Front left" ||
-                        (session.checked_front_left ?? false)
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "checked_front_right"
-                    value:
-                      expr: >-
-                        (session.corner ?? "Front left") == "Front right" ||
-                        (session.checked_front_right ?? false)
+                  - {kind: set_state, scope: session, key: status, value: "Simulated bed corner checked", if: '((session.corner ?? "") == "Rear left" && !(session.checked_rear_left ?? false)) || ((session.corner ?? "") == "Rear right" && !(session.checked_rear_right ?? false)) || ((session.corner ?? "") == "Front left" && !(session.checked_front_left ?? false)) || ((session.corner ?? "") == "Front right" && !(session.checked_front_right ?? false))'}
+                  - {kind: set_state, scope: screen, key: confirmed, value: true, if: '((session.corner ?? "") == "Rear left" && !(session.checked_rear_left ?? false)) || ((session.corner ?? "") == "Rear right" && !(session.checked_rear_right ?? false)) || ((session.corner ?? "") == "Front left" && !(session.checked_front_left ?? false)) || ((session.corner ?? "") == "Front right" && !(session.checked_front_right ?? false))'}
+                  - {kind: set_state, scope: session, key: checked_rear_left, value: true, if: '(session.corner ?? "") == "Rear left" && !(session.checked_rear_left ?? false)'}
+                  - {kind: set_state, scope: session, key: checked_rear_right, value: true, if: '(session.corner ?? "") == "Rear right" && !(session.checked_rear_right ?? false)'}
+                  - {kind: set_state, scope: session, key: checked_front_left, value: true, if: '(session.corner ?? "") == "Front left" && !(session.checked_front_left ?? false)'}
+                  - {kind: set_state, scope: session, key: checked_front_right, value: true, if: '(session.corner ?? "") == "Front right" && !(session.checked_front_right ?? false)'}
               a11y: {}
               asset: "icons/adjustments-horizontal.png"
               id: "leveling_confirmation"
-              bindings:
-                text: >-
-                  (((session.corner ?? "Front left") == "Rear left" &&
-                  (session.checked_rear_left ?? false)) || ((session.corner ??
-                  "Front left") == "Rear right" && (session.checked_rear_right
-                  ?? false)) || ((session.corner ?? "Front left") == "Front
-                  left" && (session.checked_front_left ?? false)) ||
-                  ((session.corner ?? "Front left") == "Front right" &&
-                  (session.checked_front_right ?? false))) ? "Corner checked" :
-                  "Check corner"
+              visible_when: '(session.corner ?? "") == "Rear left" || (session.corner ?? "") == "Rear right" || (session.corner ?? "") == "Front left" || (session.corner ?? "") == "Front right"'
+              enabled_when: '((session.corner ?? "") == "Rear left" && !(session.checked_rear_left ?? false)) || ((session.corner ?? "") == "Rear right" && !(session.checked_rear_right ?? false)) || ((session.corner ?? "") == "Front left" && !(session.checked_front_left ?? false)) || ((session.corner ?? "") == "Front right" && !(session.checked_front_right ?? false))'
             -
               kind: "button"
               style: {background: "raised", foreground: "foreground", text_role: "compact_title", radius: 6}
@@ -830,6 +748,7 @@ variants:
               a11y: {label: "Choose next corner"}
               asset: "icons/border-all.png"
               id: "compact-16"
+              visible_when: '(session.corner ?? "") == "Rear left" || (session.corner ?? "") == "Rear right" || (session.corner ?? "") == "Front left" || (session.corner ?? "") == "Front right"'
             - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Example mesh", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "mesh.yaml", mode: "push", arguments: {return_path: "corner"}}]}, a11y: {label: "View mesh"}, asset: "icons/grid-dots.png", id: "compact-17"}
           layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll"}
           style: {background: "transparent"}
@@ -868,67 +787,54 @@ variants:
               layout: {direction: "row", align: "center", gap: 8, height: 26, shrink: 0}
               style: {background: "transparent"}
               id: "compact-12"
-            - {kind: "text", text: "Demo: no commands", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+            - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 16, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "small"}, {kind: "text", id: "demo_notice", text: "No commands", style: {text_role: "caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
           id: "compact-11"
         -
           kind: "container"
           children:
-            - {kind: "text", text: "Selected corner", layout: {height: "auto", min_height: 24, shrink: 0}, bindings: {text: "session.corner ?? \"Front left\""}, style: {background: "transparent", foreground: "foreground", text_role: "compact_title"}, id: "binding-e4245bc72c64daa8"}
+            - kind: empty_state
+              id: missing_corner
+              size: small
+              title: "No corner selected"
+              action_text: "Choose corner"
+              layout: {shrink: 0}
+              visible_when: '!((session.corner ?? "") == "Rear left" || (session.corner ?? "") == "Rear right" || (session.corner ?? "") == "Front left" || (session.corner ?? "") == "Front right")'
+              events:
+                action:
+                  - {kind: navigate, target: "leveling.yaml", mode: replace, if: 'parameters.return_path == "menu"'}
+                  - {kind: back, if: 'parameters.return_path == "history"'}
+            - kind: heading
+              id: "binding-e4245bc72c64daa8"
+              level: h3
+              layout: {shrink: 0}
+              visible_when: '(session.corner ?? "") == "Rear left" || (session.corner ?? "") == "Rear right" || (session.corner ?? "") == "Front left" || (session.corner ?? "") == "Front right"'
+              bindings: {text: "session.corner"}
+            - kind: tag
+              id: corner_status
+              size: small
+              layout: {shrink: 0}
+              visible_when: '(session.corner ?? "") == "Rear left" || (session.corner ?? "") == "Rear right" || (session.corner ?? "") == "Front left" || (session.corner ?? "") == "Front right"'
+              bindings:
+                text: '((session.corner ?? "") == "Rear left" && (session.checked_rear_left ?? false)) || ((session.corner ?? "") == "Rear right" && (session.checked_rear_right ?? false)) || ((session.corner ?? "") == "Front left" && (session.checked_front_left ?? false)) || ((session.corner ?? "") == "Front right" && (session.checked_front_right ?? false)) ? "Checked" : "Not checked"'
             -
               kind: "button"
               style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}
-              text: "Mark corner checked"
+              text: "Check corner"
               layout: {height: 44, shrink: 0}
               events:
                 activate:
-                  - {kind: "set_state", scope: "session", key: "status", value: "Simulated bed corner checked"}
-                  - {kind: "set_state", scope: "screen", key: "confirmed", value: true}
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "checked_rear_left"
-                    value:
-                      expr: >-
-                        (session.corner ?? "Front left") == "Rear left" ||
-                        (session.checked_rear_left ?? false)
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "checked_rear_right"
-                    value:
-                      expr: >-
-                        (session.corner ?? "Front left") == "Rear right" ||
-                        (session.checked_rear_right ?? false)
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "checked_front_left"
-                    value:
-                      expr: >-
-                        (session.corner ?? "Front left") == "Front left" ||
-                        (session.checked_front_left ?? false)
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "checked_front_right"
-                    value:
-                      expr: >-
-                        (session.corner ?? "Front left") == "Front right" ||
-                        (session.checked_front_right ?? false)
+                  - {kind: set_state, scope: session, key: status, value: "Simulated bed corner checked", if: '((session.corner ?? "") == "Rear left" && !(session.checked_rear_left ?? false)) || ((session.corner ?? "") == "Rear right" && !(session.checked_rear_right ?? false)) || ((session.corner ?? "") == "Front left" && !(session.checked_front_left ?? false)) || ((session.corner ?? "") == "Front right" && !(session.checked_front_right ?? false))'}
+                  - {kind: set_state, scope: screen, key: confirmed, value: true, if: '((session.corner ?? "") == "Rear left" && !(session.checked_rear_left ?? false)) || ((session.corner ?? "") == "Rear right" && !(session.checked_rear_right ?? false)) || ((session.corner ?? "") == "Front left" && !(session.checked_front_left ?? false)) || ((session.corner ?? "") == "Front right" && !(session.checked_front_right ?? false))'}
+                  - {kind: set_state, scope: session, key: checked_rear_left, value: true, if: '(session.corner ?? "") == "Rear left" && !(session.checked_rear_left ?? false)'}
+                  - {kind: set_state, scope: session, key: checked_rear_right, value: true, if: '(session.corner ?? "") == "Rear right" && !(session.checked_rear_right ?? false)'}
+                  - {kind: set_state, scope: session, key: checked_front_left, value: true, if: '(session.corner ?? "") == "Front left" && !(session.checked_front_left ?? false)'}
+                  - {kind: set_state, scope: session, key: checked_front_right, value: true, if: '(session.corner ?? "") == "Front right" && !(session.checked_front_right ?? false)'}
               a11y: {}
               id: "leveling_confirmation"
-              bindings:
-                text: >-
-                  (((session.corner ?? "Front left") == "Rear left" &&
-                  (session.checked_rear_left ?? false)) || ((session.corner ??
-                  "Front left") == "Rear right" && (session.checked_rear_right
-                  ?? false)) || ((session.corner ?? "Front left") == "Front
-                  left" && (session.checked_front_left ?? false)) ||
-                  ((session.corner ?? "Front left") == "Front right" &&
-                  (session.checked_front_right ?? false))) ? "Corner checked" :
-                  "Check corner"
+              visible_when: '(session.corner ?? "") == "Rear left" || (session.corner ?? "") == "Rear right" || (session.corner ?? "") == "Front left" || (session.corner ?? "") == "Front right"'
+              enabled_when: '((session.corner ?? "") == "Rear left" && !(session.checked_rear_left ?? false)) || ((session.corner ?? "") == "Rear right" && !(session.checked_rear_right ?? false)) || ((session.corner ?? "") == "Front left" && !(session.checked_front_left ?? false)) || ((session.corner ?? "") == "Front right" && !(session.checked_front_right ?? false))'
               wrap: "word"
               max_lines: 2
               overflow: "ellipsis"
@@ -940,6 +846,7 @@ variants:
               events: {activate: [{kind: "navigate", target: "leveling.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
               a11y: {label: "Choose next corner"}
               id: "compact-16"
+              visible_when: '(session.corner ?? "") == "Rear left" || (session.corner ?? "") == "Rear right" || (session.corner ?? "") == "Front left" || (session.corner ?? "") == "Front right"'
               wrap: "word"
               max_lines: 2
               overflow: "ellipsis"
@@ -984,68 +891,55 @@ variants:
               layout: {direction: "row", align: "center", gap: 8, height: 26, shrink: 0}
               style: {background: "transparent"}
               id: "compact-12"
-            - {kind: "text", text: "Demo: no commands", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+            - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 16, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "small"}, {kind: "text", id: "demo_notice", text: "No commands", style: {text_role: "caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
           id: "compact-11"
         -
           kind: "container"
           children:
-            - {kind: "text", text: "Selected corner", layout: {height: "auto", min_height: 24, shrink: 0}, bindings: {text: "session.corner ?? \"Front left\""}, style: {background: "transparent", foreground: "foreground", text_role: "compact_title"}, id: "binding-e4245bc72c64daa8"}
+            - kind: empty_state
+              id: missing_corner
+              size: small
+              title: "No corner selected"
+              action_text: "Choose corner"
+              layout: {shrink: 0}
+              visible_when: '!((session.corner ?? "") == "Rear left" || (session.corner ?? "") == "Rear right" || (session.corner ?? "") == "Front left" || (session.corner ?? "") == "Front right")'
+              events:
+                action:
+                  - {kind: navigate, target: "leveling.yaml", mode: replace, if: 'parameters.return_path == "menu"'}
+                  - {kind: back, if: 'parameters.return_path == "history"'}
+            - kind: heading
+              id: "binding-e4245bc72c64daa8"
+              level: h3
+              layout: {shrink: 0}
+              visible_when: '(session.corner ?? "") == "Rear left" || (session.corner ?? "") == "Rear right" || (session.corner ?? "") == "Front left" || (session.corner ?? "") == "Front right"'
+              bindings: {text: "session.corner"}
+            - kind: tag
+              id: corner_status
+              size: small
+              layout: {shrink: 0}
+              visible_when: '(session.corner ?? "") == "Rear left" || (session.corner ?? "") == "Rear right" || (session.corner ?? "") == "Front left" || (session.corner ?? "") == "Front right"'
+              bindings:
+                text: '((session.corner ?? "") == "Rear left" && (session.checked_rear_left ?? false)) || ((session.corner ?? "") == "Rear right" && (session.checked_rear_right ?? false)) || ((session.corner ?? "") == "Front left" && (session.checked_front_left ?? false)) || ((session.corner ?? "") == "Front right" && (session.checked_front_right ?? false)) ? "Checked" : "Not checked"'
             -
               kind: "button"
               style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}
-              text: "Mark corner checked"
+              text: "Check corner"
               layout: {height: 44, shrink: 0}
               events:
                 activate:
-                  - {kind: "set_state", scope: "session", key: "status", value: "Simulated bed corner checked"}
-                  - {kind: "set_state", scope: "screen", key: "confirmed", value: true}
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "checked_rear_left"
-                    value:
-                      expr: >-
-                        (session.corner ?? "Front left") == "Rear left" ||
-                        (session.checked_rear_left ?? false)
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "checked_rear_right"
-                    value:
-                      expr: >-
-                        (session.corner ?? "Front left") == "Rear right" ||
-                        (session.checked_rear_right ?? false)
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "checked_front_left"
-                    value:
-                      expr: >-
-                        (session.corner ?? "Front left") == "Front left" ||
-                        (session.checked_front_left ?? false)
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "checked_front_right"
-                    value:
-                      expr: >-
-                        (session.corner ?? "Front left") == "Front right" ||
-                        (session.checked_front_right ?? false)
+                  - {kind: set_state, scope: session, key: status, value: "Simulated bed corner checked", if: '((session.corner ?? "") == "Rear left" && !(session.checked_rear_left ?? false)) || ((session.corner ?? "") == "Rear right" && !(session.checked_rear_right ?? false)) || ((session.corner ?? "") == "Front left" && !(session.checked_front_left ?? false)) || ((session.corner ?? "") == "Front right" && !(session.checked_front_right ?? false))'}
+                  - {kind: set_state, scope: screen, key: confirmed, value: true, if: '((session.corner ?? "") == "Rear left" && !(session.checked_rear_left ?? false)) || ((session.corner ?? "") == "Rear right" && !(session.checked_rear_right ?? false)) || ((session.corner ?? "") == "Front left" && !(session.checked_front_left ?? false)) || ((session.corner ?? "") == "Front right" && !(session.checked_front_right ?? false))'}
+                  - {kind: set_state, scope: session, key: checked_rear_left, value: true, if: '(session.corner ?? "") == "Rear left" && !(session.checked_rear_left ?? false)'}
+                  - {kind: set_state, scope: session, key: checked_rear_right, value: true, if: '(session.corner ?? "") == "Rear right" && !(session.checked_rear_right ?? false)'}
+                  - {kind: set_state, scope: session, key: checked_front_left, value: true, if: '(session.corner ?? "") == "Front left" && !(session.checked_front_left ?? false)'}
+                  - {kind: set_state, scope: session, key: checked_front_right, value: true, if: '(session.corner ?? "") == "Front right" && !(session.checked_front_right ?? false)'}
               a11y: {}
               asset: "icons/adjustments-horizontal.png"
               id: "leveling_confirmation"
-              bindings:
-                text: >-
-                  (((session.corner ?? "Front left") == "Rear left" &&
-                  (session.checked_rear_left ?? false)) || ((session.corner ??
-                  "Front left") == "Rear right" && (session.checked_rear_right
-                  ?? false)) || ((session.corner ?? "Front left") == "Front
-                  left" && (session.checked_front_left ?? false)) ||
-                  ((session.corner ?? "Front left") == "Front right" &&
-                  (session.checked_front_right ?? false))) ? "Corner checked" :
-                  "Check corner"
+              visible_when: '(session.corner ?? "") == "Rear left" || (session.corner ?? "") == "Rear right" || (session.corner ?? "") == "Front left" || (session.corner ?? "") == "Front right"'
+              enabled_when: '((session.corner ?? "") == "Rear left" && !(session.checked_rear_left ?? false)) || ((session.corner ?? "") == "Rear right" && !(session.checked_rear_right ?? false)) || ((session.corner ?? "") == "Front left" && !(session.checked_front_left ?? false)) || ((session.corner ?? "") == "Front right" && !(session.checked_front_right ?? false))'
             -
               kind: "button"
               style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}
@@ -1055,6 +949,7 @@ variants:
               a11y: {label: "Choose next corner"}
               asset: "icons/border-all.png"
               id: "compact-16"
+              visible_when: '(session.corner ?? "") == "Rear left" || (session.corner ?? "") == "Rear right" || (session.corner ?? "") == "Front left" || (session.corner ?? "") == "Front right"'
             - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Example mesh", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "mesh.yaml", mode: "push", arguments: {return_path: "corner"}}]}, a11y: {label: "View mesh"}, asset: "icons/grid-dots.png", id: "compact-17"}
           layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll"}
           style: {background: "transparent"}
@@ -1100,61 +995,48 @@ variants:
         -
           kind: "container"
           children:
-            - {kind: "text", text: "Selected corner", layout: {height: "auto", min_height: 16, shrink: 0}, bindings: {text: "concat(session.corner ?? \"Front left\", \" · Paper should drag lightly\")"}, style: {background: "transparent", foreground: "foreground", text_role: "caption"}, id: "binding-e4245bc72c64daa8"}
+            - kind: empty_state
+              id: missing_corner
+              size: small
+              title: "No corner selected"
+              action_text: "Choose corner"
+              layout: {shrink: 0}
+              visible_when: '!((session.corner ?? "") == "Rear left" || (session.corner ?? "") == "Rear right" || (session.corner ?? "") == "Front left" || (session.corner ?? "") == "Front right")'
+              events:
+                action:
+                  - {kind: navigate, target: "leveling.yaml", mode: replace, if: 'parameters.return_path == "menu"'}
+                  - {kind: back, if: 'parameters.return_path == "history"'}
+            - kind: heading
+              id: "binding-e4245bc72c64daa8"
+              level: h3
+              layout: {shrink: 0}
+              visible_when: '(session.corner ?? "") == "Rear left" || (session.corner ?? "") == "Rear right" || (session.corner ?? "") == "Front left" || (session.corner ?? "") == "Front right"'
+              bindings: {text: "session.corner"}
+            - kind: tag
+              id: corner_status
+              size: small
+              layout: {shrink: 0}
+              visible_when: '(session.corner ?? "") == "Rear left" || (session.corner ?? "") == "Rear right" || (session.corner ?? "") == "Front left" || (session.corner ?? "") == "Front right"'
+              bindings:
+                text: '((session.corner ?? "") == "Rear left" && (session.checked_rear_left ?? false)) || ((session.corner ?? "") == "Rear right" && (session.checked_rear_right ?? false)) || ((session.corner ?? "") == "Front left" && (session.checked_front_left ?? false)) || ((session.corner ?? "") == "Front right" && (session.checked_front_right ?? false)) ? "Checked" : "Not checked"'
             -
               kind: "button"
               style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}
-              text: "Mark corner checked"
+              text: "Check corner"
               layout: {height: 32, shrink: 0}
               events:
                 activate:
-                  - {kind: "set_state", scope: "session", key: "status", value: "Simulated bed corner checked"}
-                  - {kind: "set_state", scope: "screen", key: "confirmed", value: true}
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "checked_rear_left"
-                    value:
-                      expr: >-
-                        (session.corner ?? "Front left") == "Rear left" ||
-                        (session.checked_rear_left ?? false)
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "checked_rear_right"
-                    value:
-                      expr: >-
-                        (session.corner ?? "Front left") == "Rear right" ||
-                        (session.checked_rear_right ?? false)
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "checked_front_left"
-                    value:
-                      expr: >-
-                        (session.corner ?? "Front left") == "Front left" ||
-                        (session.checked_front_left ?? false)
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "checked_front_right"
-                    value:
-                      expr: >-
-                        (session.corner ?? "Front left") == "Front right" ||
-                        (session.checked_front_right ?? false)
+                  - {kind: set_state, scope: session, key: status, value: "Simulated bed corner checked", if: '((session.corner ?? "") == "Rear left" && !(session.checked_rear_left ?? false)) || ((session.corner ?? "") == "Rear right" && !(session.checked_rear_right ?? false)) || ((session.corner ?? "") == "Front left" && !(session.checked_front_left ?? false)) || ((session.corner ?? "") == "Front right" && !(session.checked_front_right ?? false))'}
+                  - {kind: set_state, scope: screen, key: confirmed, value: true, if: '((session.corner ?? "") == "Rear left" && !(session.checked_rear_left ?? false)) || ((session.corner ?? "") == "Rear right" && !(session.checked_rear_right ?? false)) || ((session.corner ?? "") == "Front left" && !(session.checked_front_left ?? false)) || ((session.corner ?? "") == "Front right" && !(session.checked_front_right ?? false))'}
+                  - {kind: set_state, scope: session, key: checked_rear_left, value: true, if: '(session.corner ?? "") == "Rear left" && !(session.checked_rear_left ?? false)'}
+                  - {kind: set_state, scope: session, key: checked_rear_right, value: true, if: '(session.corner ?? "") == "Rear right" && !(session.checked_rear_right ?? false)'}
+                  - {kind: set_state, scope: session, key: checked_front_left, value: true, if: '(session.corner ?? "") == "Front left" && !(session.checked_front_left ?? false)'}
+                  - {kind: set_state, scope: session, key: checked_front_right, value: true, if: '(session.corner ?? "") == "Front right" && !(session.checked_front_right ?? false)'}
               a11y: {}
               asset: "icons/adjustments-horizontal.png"
               id: "leveling_confirmation"
-              bindings:
-                text: >-
-                  (((session.corner ?? "Front left") == "Rear left" &&
-                  (session.checked_rear_left ?? false)) || ((session.corner ??
-                  "Front left") == "Rear right" && (session.checked_rear_right
-                  ?? false)) || ((session.corner ?? "Front left") == "Front
-                  left" && (session.checked_front_left ?? false)) ||
-                  ((session.corner ?? "Front left") == "Front right" &&
-                  (session.checked_front_right ?? false))) ? "Corner checked" :
-                  "Check corner"
+              visible_when: '(session.corner ?? "") == "Rear left" || (session.corner ?? "") == "Rear right" || (session.corner ?? "") == "Front left" || (session.corner ?? "") == "Front right"'
+              enabled_when: '((session.corner ?? "") == "Rear left" && !(session.checked_rear_left ?? false)) || ((session.corner ?? "") == "Rear right" && !(session.checked_rear_right ?? false)) || ((session.corner ?? "") == "Front left" && !(session.checked_front_left ?? false)) || ((session.corner ?? "") == "Front right" && !(session.checked_front_right ?? false))'
             -
               kind: "button"
               style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}
@@ -1164,6 +1046,7 @@ variants:
               a11y: {label: "Choose next corner"}
               asset: "icons/border-all.png"
               id: "compact-16"
+              visible_when: '(session.corner ?? "") == "Rear left" || (session.corner ?? "") == "Rear right" || (session.corner ?? "") == "Front left" || (session.corner ?? "") == "Front right"'
               extensions:
                 smoothie:font-size: 11
                 smoothie:icon-size: 14
@@ -1213,7 +1096,7 @@ variants:
           children:
             -
               kind: "container"
-              children: [{kind: "text", text: "Adjust corner", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "foreground", background: "transparent"}, id: "n2", a11y: {label: "Demo corner adjustment. No machine commands."}, wrap: "none", max_lines: 1, bindings: {text: "session.corner ?? \"Front left\""}}]
+              children: [{kind: "text", text: "Adjust corner", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "foreground", background: "transparent"}, id: "n2", a11y: {label: "Demo corner adjustment. No machine commands."}, wrap: "none", max_lines: 1, bindings: {text: '(session.corner ?? "") == "Rear left" || (session.corner ?? "") == "Rear right" || (session.corner ?? "") == "Front left" || (session.corner ?? "") == "Front right" ? session.corner : "Adjust corner"'}}]
               layout: {direction: "row", align: "center", gap: 4, height: 16, shrink: 0, justify: "center"}
               style: {background: "transparent"}
               id: "compact-12"
@@ -1224,6 +1107,24 @@ variants:
         -
           kind: "container"
           children:
+            - kind: empty_state
+              id: missing_corner
+              size: small
+              title: "No corner selected"
+              action_text: "Choose corner"
+              layout: {shrink: 0}
+              visible_when: '!((session.corner ?? "") == "Rear left" || (session.corner ?? "") == "Rear right" || (session.corner ?? "") == "Front left" || (session.corner ?? "") == "Front right")'
+              events:
+                action:
+                  - {kind: navigate, target: "leveling.yaml", mode: replace, if: 'parameters.return_path == "menu"'}
+                  - {kind: back, if: 'parameters.return_path == "history"'}
+            - kind: tag
+              id: corner_status
+              size: small
+              layout: {shrink: 0}
+              visible_when: '(session.corner ?? "") == "Rear left" || (session.corner ?? "") == "Rear right" || (session.corner ?? "") == "Front left" || (session.corner ?? "") == "Front right"'
+              bindings:
+                text: '((session.corner ?? "") == "Rear left" && (session.checked_rear_left ?? false)) || ((session.corner ?? "") == "Rear right" && (session.checked_rear_right ?? false)) || ((session.corner ?? "") == "Front left" && (session.checked_front_left ?? false)) || ((session.corner ?? "") == "Front right" && (session.checked_front_right ?? false)) ? "Checked" : "Not checked"'
             -
               kind: "button"
               style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}
@@ -1231,52 +1132,16 @@ variants:
               layout: {height: 32, shrink: 0}
               events:
                 activate:
-                  - {kind: "set_state", scope: "session", key: "status", value: "Simulated bed corner checked"}
-                  - {kind: "set_state", scope: "screen", key: "confirmed", value: true}
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "checked_rear_left"
-                    value:
-                      expr: >-
-                        (session.corner ?? "Front left") == "Rear left" ||
-                        (session.checked_rear_left ?? false)
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "checked_rear_right"
-                    value:
-                      expr: >-
-                        (session.corner ?? "Front left") == "Rear right" ||
-                        (session.checked_rear_right ?? false)
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "checked_front_left"
-                    value:
-                      expr: >-
-                        (session.corner ?? "Front left") == "Front left" ||
-                        (session.checked_front_left ?? false)
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "checked_front_right"
-                    value:
-                      expr: >-
-                        (session.corner ?? "Front left") == "Front right" ||
-                        (session.checked_front_right ?? false)
+                  - {kind: set_state, scope: session, key: status, value: "Simulated bed corner checked", if: '((session.corner ?? "") == "Rear left" && !(session.checked_rear_left ?? false)) || ((session.corner ?? "") == "Rear right" && !(session.checked_rear_right ?? false)) || ((session.corner ?? "") == "Front left" && !(session.checked_front_left ?? false)) || ((session.corner ?? "") == "Front right" && !(session.checked_front_right ?? false))'}
+                  - {kind: set_state, scope: screen, key: confirmed, value: true, if: '((session.corner ?? "") == "Rear left" && !(session.checked_rear_left ?? false)) || ((session.corner ?? "") == "Rear right" && !(session.checked_rear_right ?? false)) || ((session.corner ?? "") == "Front left" && !(session.checked_front_left ?? false)) || ((session.corner ?? "") == "Front right" && !(session.checked_front_right ?? false))'}
+                  - {kind: set_state, scope: session, key: checked_rear_left, value: true, if: '(session.corner ?? "") == "Rear left" && !(session.checked_rear_left ?? false)'}
+                  - {kind: set_state, scope: session, key: checked_rear_right, value: true, if: '(session.corner ?? "") == "Rear right" && !(session.checked_rear_right ?? false)'}
+                  - {kind: set_state, scope: session, key: checked_front_left, value: true, if: '(session.corner ?? "") == "Front left" && !(session.checked_front_left ?? false)'}
+                  - {kind: set_state, scope: session, key: checked_front_right, value: true, if: '(session.corner ?? "") == "Front right" && !(session.checked_front_right ?? false)'}
               a11y: {}
               id: "leveling_confirmation"
-              bindings:
-                text: >-
-                  (((session.corner ?? "Front left") == "Rear left" &&
-                  (session.checked_rear_left ?? false)) || ((session.corner ??
-                  "Front left") == "Rear right" && (session.checked_rear_right
-                  ?? false)) || ((session.corner ?? "Front left") == "Front
-                  left" && (session.checked_front_left ?? false)) ||
-                  ((session.corner ?? "Front left") == "Front right" &&
-                  (session.checked_front_right ?? false))) ? "Corner checked" :
-                  "Check corner"
+              visible_when: '(session.corner ?? "") == "Rear left" || (session.corner ?? "") == "Rear right" || (session.corner ?? "") == "Front left" || (session.corner ?? "") == "Front right"'
+              enabled_when: '((session.corner ?? "") == "Rear left" && !(session.checked_rear_left ?? false)) || ((session.corner ?? "") == "Rear right" && !(session.checked_rear_right ?? false)) || ((session.corner ?? "") == "Front left" && !(session.checked_front_left ?? false)) || ((session.corner ?? "") == "Front right" && !(session.checked_front_right ?? false))'
             -
               kind: "button"
               style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}
@@ -1285,6 +1150,7 @@ variants:
               events: {activate: [{kind: "navigate", target: "leveling.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
               a11y: {label: "Choose next corner"}
               id: "compact-16"
+              visible_when: '(session.corner ?? "") == "Rear left" || (session.corner ?? "") == "Rear right" || (session.corner ?? "") == "Front left" || (session.corner ?? "") == "Front right"'
             - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}, text: "Example mesh", layout: {height: 32, shrink: 0}, events: {activate: [{kind: "navigate", target: "mesh.yaml", mode: "push", arguments: {return_path: "corner"}}]}, a11y: {label: "View mesh"}, id: "compact-17"}
           layout: {direction: "column", grow: 1, gap: 4, overflow: "scroll"}
           style: {background: "transparent"}

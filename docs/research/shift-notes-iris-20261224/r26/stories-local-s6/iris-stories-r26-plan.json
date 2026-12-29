@@ -1,0 +1,143 @@
+[
+  {
+    "id": "printer-gesture-help-small",
+    "family": "printer",
+    "preset": "144p",
+    "title": "Reach read-only gesture help from tiny panel, inspect readability",
+    "fixture": "read-only-utility-navigation",
+    "profile": {
+      "mode": "idle",
+      "status": "Idle",
+      "modal": "G54",
+      "axes": [
+        "X",
+        "Y",
+        "Z"
+      ],
+      "probe": false,
+      "homing": "",
+      "endstops": "",
+      "extra": "",
+      "temp": "T:24 /0 B:22 /0",
+      "config": "",
+      "outputs": []
+    },
+    "route": [],
+    "actions": [
+      {
+        "kind": "nav",
+        "path": "settings.yaml",
+        "label": "Settings",
+        "param": null,
+        "edge": {
+          "from": "home.yaml",
+          "to": "settings.yaml",
+          "action": "settings.yaml",
+          "node_ids": [
+            "n16"
+          ],
+          "source": "examples/interface-sets/printer/home.yaml",
+          "source_sha256": "f35fd0f5a8d0823792b00249414826674fc7c3048a161f300ee6dd63cd8d5989",
+          "target_source": "examples/interface-sets/printer/settings.yaml",
+          "target_sha256": "472a684e988520b8baf219d04f513622905fff23fa8e57c70e2cfca3f24a1c2e",
+          "param": null,
+          "label": "Settings"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "shared/gestures-v1/settings.yaml",
+        "label": "Special presses",
+        "param": null,
+        "edge": {
+          "from": "settings.yaml",
+          "to": "shared/gestures-v1/settings.yaml",
+          "action": "shared/gestures-v1/settings.yaml",
+          "node_ids": [
+            "n13"
+          ],
+          "source": "examples/interface-sets/printer/settings.yaml",
+          "source_sha256": "472a684e988520b8baf219d04f513622905fff23fa8e57c70e2cfca3f24a1c2e",
+          "target_source": "examples/shared-screens/gestures-v1/settings.yaml",
+          "target_sha256": "5efa119e476f5ef0450b8bec3c53865c5e1f950f361a972618464e0e4ea1440e",
+          "param": null,
+          "label": "Special presses"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "shared/gestures-v1/gesture-help.yaml",
+        "label": "Help",
+        "param": null,
+        "edge": {
+          "from": "shared/gestures-v1/settings.yaml",
+          "to": "shared/gestures-v1/gesture-help.yaml",
+          "action": "shared/gestures-v1/gesture-help.yaml",
+          "node_ids": [
+            "gesture_settings_help",
+            "gesture_settings_help.destination"
+          ],
+          "source": "examples/shared-screens/gestures-v1/settings.yaml",
+          "source_sha256": "5efa119e476f5ef0450b8bec3c53865c5e1f950f361a972618464e0e4ea1440e",
+          "target_source": "examples/shared-screens/gestures-v1/gesture-help.yaml",
+          "target_sha256": "73b6318b59055f55cd87904a2b2a879fb6f75ff2e8f633ba905df84bd06f18c4",
+          "param": null,
+          "label": null
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "Special presses"
+        ],
+        "path": "shared/gestures-v1/gesture-help.yaml",
+        "source": "examples/shared-screens/gestures-v1/gesture-help.yaml",
+        "source_sha256": "73b6318b59055f55cd87904a2b2a879fb6f75ff2e8f633ba905df84bd06f18c4"
+      }
+    ],
+    "returns": [
+      {
+        "from": "shared/gestures-v1/gesture-help.yaml",
+        "to": "shared/gestures-v1/settings.yaml",
+        "action": "back",
+        "node_ids": [
+          "gesture_help_close"
+        ],
+        "source": "examples/shared-screens/gestures-v1/gesture-help.yaml",
+        "source_sha256": "73b6318b59055f55cd87904a2b2a879fb6f75ff2e8f633ba905df84bd06f18c4",
+        "target_source": "examples/shared-screens/gestures-v1/settings.yaml",
+        "target_sha256": "5efa119e476f5ef0450b8bec3c53865c5e1f950f361a972618464e0e4ea1440e",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "shared/gestures-v1/settings.yaml",
+        "to": "settings.yaml",
+        "action": "back",
+        "node_ids": [
+          "gesture_settings_close"
+        ],
+        "source": "examples/shared-screens/gestures-v1/settings.yaml",
+        "source_sha256": "5efa119e476f5ef0450b8bec3c53865c5e1f950f361a972618464e0e4ea1440e",
+        "target_source": "examples/interface-sets/printer/settings.yaml",
+        "target_sha256": "472a684e988520b8baf219d04f513622905fff23fa8e57c70e2cfca3f24a1c2e",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "settings.yaml",
+        "to": "home.yaml",
+        "action": "back",
+        "node_ids": [
+          "n24"
+        ],
+        "source": "examples/interface-sets/printer/settings.yaml",
+        "source_sha256": "472a684e988520b8baf219d04f513622905fff23fa8e57c70e2cfca3f24a1c2e",
+        "target_source": "examples/interface-sets/printer/home.yaml",
+        "target_sha256": "f35fd0f5a8d0823792b00249414826674fc7c3048a161f300ee6dd63cd8d5989",
+        "param": null,
+        "label": "Back"
+      }
+    ]
+  }
+]

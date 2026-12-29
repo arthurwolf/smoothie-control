@@ -7,6 +7,7 @@ import type { BrowserTransportEnvironment, TransportContext, RawTransport, Seria
 /** Only process-local picker-issued tokens can select a serial port. */
 export class TransportRegistry {
  private ports=new Map<string,SerialPortFacade>();private transport?:RawTransport;private disposed=false;private serial_disconnect?:EventListener;private retiring=new Set<Promise<void>>();
+ refresh_probe_observation?:(queued_ms?:number)=>Promise<void>;
  constructor(private readonly environment:BrowserTransportEnvironment,private readonly context:TransportContext,private readonly token:()=>string){}
  async pick_serial_port():Promise<Result<string>>{
   if(this.disposed||!this.environment.secure_context||!this.environment.serial)return failure('serial_unavailable','Web Serial requires a supported browser and secure context.',false);
@@ -29,7 +30,7 @@ export class TransportRegistry {
    const owned_context:TransportContext={...this.context,emit:event=>{const accepted=this.context.emit(event);if(event.kind==='transport_closed'&&this.transport===transport){this.transport=undefined;this.remove_disconnect();this.retire(transport,event.key);}return accepted;}};
    if(config.kind==='serial'){const port=config.port_id?this.ports.get(config.port_id):undefined;if(!port){this.error(effect.key,'serial_permission_required','Choose a serial port explicitly in connection setup.');return;}transport=new SerialTransport(port,owned_context);
     this.serial_disconnect=event=>{if(Object.is(event.target,port)){void transport.close(effect.key).catch(error=>this.error(effect.key,'serial_disconnect',boundary_error(error,'Close disconnected port').message));}};this.environment.serial?.addEventListener('disconnect',this.serial_disconnect);
-   }else if(config.kind==='http')transport=new HttpTransport(this.environment,owned_context);else transport=new WebsocketTransport(this.environment,owned_context);
+   }else if(config.kind==='http')transport=new HttpTransport(this.environment,owned_context);else transport=new WebsocketTransport(this.environment,owned_context,this.refresh_probe_observation);
    this.transport=transport;const result=await transport.open(effect.key,config);if(!result.ok){this.context.emit({kind:'transport_error',key:effect.key,error:result.error,delivery_state:'not_sent',now_ms:this.context.now_ms()});try{await transport.dispose();}finally{if(this.transport===transport){this.transport=undefined;this.remove_disconnect();}}}return;
   }
   const transport=this.transport;

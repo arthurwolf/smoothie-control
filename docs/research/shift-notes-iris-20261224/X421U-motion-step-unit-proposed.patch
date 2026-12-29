@@ -1,0 +1,254 @@
+--- a/examples/interface-sets/universal-small/motion-step-menu.yaml
++++ b/examples/interface-sets/universal-small/motion-step-menu.yaml
+@@ -83,7 +83,7 @@
+                 foreground: foreground
+                 background: transparent
+               bindings:
+-                text: 'parameters.mode == "fine" ? "0.01 mm per step" : "1 mm per step"'
++                text: '((((at(machine.axes, ((machine.configured_axes ?? null) == null ? "x" : machine.configured_axes.X)) ?? null) != null) && ((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "x" : machine.configured_axes.X)), "validity") ?? "") == "known" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "x" : machine.configured_axes.X)), "unit") ?? "") == "mm")) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? "y" : machine.configured_axes.Y)) ?? null) != null && (machine.interface_profile.lathe != true || machine.interface_profile.printer == true || machine.interface_profile.cnc == true || machine.interface_profile.laser == true || machine.interface_profile.plotter == true)) && ((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "y" : machine.configured_axes.Y)), "validity") ?? "") == "known" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "y" : machine.configured_axes.Y)), "unit") ?? "") == "mm")) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? "z" : machine.configured_axes.Z)) ?? null) != null) && ((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "z" : machine.configured_axes.Z)), "validity") ?? "") == "known" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "z" : machine.configured_axes.Z)), "unit") ?? "") == "mm")) || ((((machine.interface_profile.lathe != true || machine.interface_profile.printer == true || machine.interface_profile.cnc == true || machine.interface_profile.laser == true || machine.interface_profile.plotter == true)) && ((at(machine.axes, ((machine.configured_axes ?? null) == null ? "a" : machine.configured_axes.A)) ?? null) != null)) && ((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "a" : machine.configured_axes.A)), "validity") ?? "") == "known" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "a" : machine.configured_axes.A)), "unit") ?? "") == "mm")) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? "b" : machine.configured_axes.B)) ?? null) != null) && ((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "b" : machine.configured_axes.B)), "validity") ?? "") == "known" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "b" : machine.configured_axes.B)), "unit") ?? "") == "mm")) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? "c" : machine.configured_axes.C)) ?? null) != null) && ((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "c" : machine.configured_axes.C)), "validity") ?? "") == "known" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "c" : machine.configured_axes.C)), "unit") ?? "") == "mm"))) ? (parameters.mode == "fine" ? "Linear · 0.01 mm" : "Linear · 1 mm") : "Axis units vary"'
+               layout:
+                 height: auto
+                 shrink: 0
+@@ -181,6 +181,8 @@
+               asset: shared/icons/arrows-diagonal.png
+             - kind: button
+               text: A
++              bindings:
++                text: '((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "a" : machine.configured_axes.A)), "validity") ?? "") == "known" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "a" : machine.configured_axes.A)), "unit") ?? "") == "degree") ? "A °" : "A"'
+               layout:
+                 shrink: 0
+                 grow: 1
+@@ -220,6 +222,8 @@
+           children:
+             - kind: button
+               text: B
++              bindings:
++                text: '((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "b" : machine.configured_axes.B)), "validity") ?? "") == "known" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "b" : machine.configured_axes.B)), "unit") ?? "") == "degree") ? "B °" : "B"'
+               layout:
+                 shrink: 0
+                 grow: 1
+@@ -245,6 +249,8 @@
+               asset: shared/icons/arrows-diagonal.png
+             - kind: button
+               text: C
++              bindings:
++                text: '((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "c" : machine.configured_axes.C)), "validity") ?? "") == "known" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "c" : machine.configured_axes.C)), "unit") ?? "") == "degree") ? "C °" : "C"'
+               layout:
+                 shrink: 0
+                 grow: 1
+@@ -427,7 +433,7 @@
+                   size: small
+                   tone: accent
+                   bindings:
+-                    text: 'parameters.mode == "fine" ? "Fine · 0.01 mm" : "Coarse · 1 mm"'
++                    text: '((((at(machine.axes, ((machine.configured_axes ?? null) == null ? "x" : machine.configured_axes.X)) ?? null) != null) && ((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "x" : machine.configured_axes.X)), "validity") ?? "") == "known" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "x" : machine.configured_axes.X)), "unit") ?? "") == "mm")) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? "y" : machine.configured_axes.Y)) ?? null) != null && (machine.interface_profile.lathe != true || machine.interface_profile.printer == true || machine.interface_profile.cnc == true || machine.interface_profile.laser == true || machine.interface_profile.plotter == true)) && ((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "y" : machine.configured_axes.Y)), "validity") ?? "") == "known" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "y" : machine.configured_axes.Y)), "unit") ?? "") == "mm")) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? "z" : machine.configured_axes.Z)) ?? null) != null) && ((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "z" : machine.configured_axes.Z)), "validity") ?? "") == "known" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "z" : machine.configured_axes.Z)), "unit") ?? "") == "mm")) || ((((machine.interface_profile.lathe != true || machine.interface_profile.printer == true || machine.interface_profile.cnc == true || machine.interface_profile.laser == true || machine.interface_profile.plotter == true)) && ((at(machine.axes, ((machine.configured_axes ?? null) == null ? "a" : machine.configured_axes.A)) ?? null) != null)) && ((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "a" : machine.configured_axes.A)), "validity") ?? "") == "known" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "a" : machine.configured_axes.A)), "unit") ?? "") == "mm")) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? "b" : machine.configured_axes.B)) ?? null) != null) && ((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "b" : machine.configured_axes.B)), "validity") ?? "") == "known" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "b" : machine.configured_axes.B)), "unit") ?? "") == "mm")) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? "c" : machine.configured_axes.C)) ?? null) != null) && ((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "c" : machine.configured_axes.C)), "validity") ?? "") == "known" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "c" : machine.configured_axes.C)), "unit") ?? "") == "mm"))) ? (parameters.mode == "fine" ? "Fine · 0.01 mm linear" : "Coarse · 1 mm linear") : (parameters.mode == "fine" ? "Fine · Axis units" : "Coarse · Axis units")'
+             - kind: container
+               id: prow1
+               children:
+@@ -531,6 +537,8 @@
+                   asset: shared/icons/arrows-diagonal.png
+                 - kind: button
+                   text: A
++                  bindings:
++                    text: '((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "a" : machine.configured_axes.A)), "validity") ?? "") == "known" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "a" : machine.configured_axes.A)), "unit") ?? "") == "degree") ? "A °" : "A"'
+                   layout:
+                     shrink: 0
+                     grow: 1
+@@ -573,6 +581,8 @@
+               children:
+                 - kind: button
+                   text: B
++                  bindings:
++                    text: '((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "b" : machine.configured_axes.B)), "validity") ?? "") == "known" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "b" : machine.configured_axes.B)), "unit") ?? "") == "degree") ? "B °" : "B"'
+                   layout:
+                     shrink: 0
+                     grow: 1
+@@ -601,6 +611,8 @@
+                   asset: shared/icons/arrows-diagonal.png
+                 - kind: button
+                   text: C
++                  bindings:
++                    text: '((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "c" : machine.configured_axes.C)), "validity") ?? "") == "known" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "c" : machine.configured_axes.C)), "unit") ?? "") == "degree") ? "C °" : "C"'
+                   layout:
+                     shrink: 0
+                     grow: 1
+@@ -788,7 +800,7 @@
+                   size: small
+                   tone: accent
+                   bindings:
+-                    text: 'parameters.mode == "fine" ? "Fine · 0.01 mm" : "Coarse · 1 mm"'
++                    text: '((((at(machine.axes, ((machine.configured_axes ?? null) == null ? "x" : machine.configured_axes.X)) ?? null) != null) && ((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "x" : machine.configured_axes.X)), "validity") ?? "") == "known" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "x" : machine.configured_axes.X)), "unit") ?? "") == "mm")) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? "y" : machine.configured_axes.Y)) ?? null) != null && (machine.interface_profile.lathe != true || machine.interface_profile.printer == true || machine.interface_profile.cnc == true || machine.interface_profile.laser == true || machine.interface_profile.plotter == true)) && ((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "y" : machine.configured_axes.Y)), "validity") ?? "") == "known" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "y" : machine.configured_axes.Y)), "unit") ?? "") == "mm")) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? "z" : machine.configured_axes.Z)) ?? null) != null) && ((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "z" : machine.configured_axes.Z)), "validity") ?? "") == "known" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "z" : machine.configured_axes.Z)), "unit") ?? "") == "mm")) || ((((machine.interface_profile.lathe != true || machine.interface_profile.printer == true || machine.interface_profile.cnc == true || machine.interface_profile.laser == true || machine.interface_profile.plotter == true)) && ((at(machine.axes, ((machine.configured_axes ?? null) == null ? "a" : machine.configured_axes.A)) ?? null) != null)) && ((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "a" : machine.configured_axes.A)), "validity") ?? "") == "known" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "a" : machine.configured_axes.A)), "unit") ?? "") == "mm")) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? "b" : machine.configured_axes.B)) ?? null) != null) && ((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "b" : machine.configured_axes.B)), "validity") ?? "") == "known" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "b" : machine.configured_axes.B)), "unit") ?? "") == "mm")) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? "c" : machine.configured_axes.C)) ?? null) != null) && ((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "c" : machine.configured_axes.C)), "validity") ?? "") == "known" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "c" : machine.configured_axes.C)), "unit") ?? "") == "mm"))) ? (parameters.mode == "fine" ? "Fine · 0.01 mm linear" : "Coarse · 1 mm linear") : (parameters.mode == "fine" ? "Fine · Axis units" : "Coarse · Axis units")'
+             - kind: container
+               id: prow1
+               children:
+@@ -892,6 +904,8 @@
+                   asset: shared/icons/arrows-diagonal.png
+                 - kind: button
+                   text: A
++                  bindings:
++                    text: '((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "a" : machine.configured_axes.A)), "validity") ?? "") == "known" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "a" : machine.configured_axes.A)), "unit") ?? "") == "degree") ? "A °" : "A"'
+                   layout:
+                     shrink: 0
+                     grow: 1
+@@ -934,6 +948,8 @@
+               children:
+                 - kind: button
+                   text: B
++                  bindings:
++                    text: '((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "b" : machine.configured_axes.B)), "validity") ?? "") == "known" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "b" : machine.configured_axes.B)), "unit") ?? "") == "degree") ? "B °" : "B"'
+                   layout:
+                     shrink: 0
+                     grow: 1
+@@ -962,6 +978,8 @@
+                   asset: shared/icons/arrows-diagonal.png
+                 - kind: button
+                   text: C
++                  bindings:
++                    text: '((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "c" : machine.configured_axes.C)), "validity") ?? "") == "known" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "c" : machine.configured_axes.C)), "unit") ?? "") == "degree") ? "C °" : "C"'
+                   layout:
+                     shrink: 0
+                     grow: 1
+@@ -1148,7 +1166,7 @@
+                   size: small
+                   tone: accent
+                   bindings:
+-                    text: 'parameters.mode == "fine" ? "Fine · 0.01 mm" : "Coarse · 1 mm"'
++                    text: '((((at(machine.axes, ((machine.configured_axes ?? null) == null ? "x" : machine.configured_axes.X)) ?? null) != null) && ((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "x" : machine.configured_axes.X)), "validity") ?? "") == "known" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "x" : machine.configured_axes.X)), "unit") ?? "") == "mm")) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? "y" : machine.configured_axes.Y)) ?? null) != null && (machine.interface_profile.lathe != true || machine.interface_profile.printer == true || machine.interface_profile.cnc == true || machine.interface_profile.laser == true || machine.interface_profile.plotter == true)) && ((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "y" : machine.configured_axes.Y)), "validity") ?? "") == "known" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "y" : machine.configured_axes.Y)), "unit") ?? "") == "mm")) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? "z" : machine.configured_axes.Z)) ?? null) != null) && ((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "z" : machine.configured_axes.Z)), "validity") ?? "") == "known" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "z" : machine.configured_axes.Z)), "unit") ?? "") == "mm")) || ((((machine.interface_profile.lathe != true || machine.interface_profile.printer == true || machine.interface_profile.cnc == true || machine.interface_profile.laser == true || machine.interface_profile.plotter == true)) && ((at(machine.axes, ((machine.configured_axes ?? null) == null ? "a" : machine.configured_axes.A)) ?? null) != null)) && ((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "a" : machine.configured_axes.A)), "validity") ?? "") == "known" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "a" : machine.configured_axes.A)), "unit") ?? "") == "mm")) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? "b" : machine.configured_axes.B)) ?? null) != null) && ((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "b" : machine.configured_axes.B)), "validity") ?? "") == "known" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "b" : machine.configured_axes.B)), "unit") ?? "") == "mm")) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? "c" : machine.configured_axes.C)) ?? null) != null) && ((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "c" : machine.configured_axes.C)), "validity") ?? "") == "known" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "c" : machine.configured_axes.C)), "unit") ?? "") == "mm"))) ? (parameters.mode == "fine" ? "Fine · 0.01 mm linear" : "Coarse · 1 mm linear") : (parameters.mode == "fine" ? "Fine · Axis units" : "Coarse · Axis units")'
+             - kind: container
+               id: prow1
+               children:
+@@ -1261,6 +1279,8 @@
+                     smoothie:icon-size: 23
+                 - kind: button
+                   text: A
++                  bindings:
++                    text: '((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "a" : machine.configured_axes.A)), "validity") ?? "") == "known" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "a" : machine.configured_axes.A)), "unit") ?? "") == "degree") ? "A °" : "A"'
+                   layout:
+                     shrink: 0
+                     grow: 1
+@@ -1306,6 +1326,8 @@
+               children:
+                 - kind: button
+                   text: B
++                  bindings:
++                    text: '((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "b" : machine.configured_axes.B)), "validity") ?? "") == "known" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "b" : machine.configured_axes.B)), "unit") ?? "") == "degree") ? "B °" : "B"'
+                   layout:
+                     shrink: 0
+                     grow: 1
+@@ -1337,6 +1359,8 @@
+                     smoothie:icon-size: 23
+                 - kind: button
+                   text: C
++                  bindings:
++                    text: '((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "c" : machine.configured_axes.C)), "validity") ?? "") == "known" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "c" : machine.configured_axes.C)), "unit") ?? "") == "degree") ? "C °" : "C"'
+                   layout:
+                     shrink: 0
+                     grow: 1
+@@ -1522,7 +1546,7 @@
+                   size: small
+                   tone: accent
+                   bindings:
+-                    text: 'parameters.mode == "fine" ? "Fine · 0.01 mm" : "Coarse · 1 mm"'
++                    text: '((((at(machine.axes, ((machine.configured_axes ?? null) == null ? "x" : machine.configured_axes.X)) ?? null) != null) && ((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "x" : machine.configured_axes.X)), "validity") ?? "") == "known" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "x" : machine.configured_axes.X)), "unit") ?? "") == "mm")) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? "y" : machine.configured_axes.Y)) ?? null) != null && (machine.interface_profile.lathe != true || machine.interface_profile.printer == true || machine.interface_profile.cnc == true || machine.interface_profile.laser == true || machine.interface_profile.plotter == true)) && ((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "y" : machine.configured_axes.Y)), "validity") ?? "") == "known" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "y" : machine.configured_axes.Y)), "unit") ?? "") == "mm")) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? "z" : machine.configured_axes.Z)) ?? null) != null) && ((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "z" : machine.configured_axes.Z)), "validity") ?? "") == "known" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "z" : machine.configured_axes.Z)), "unit") ?? "") == "mm")) || ((((machine.interface_profile.lathe != true || machine.interface_profile.printer == true || machine.interface_profile.cnc == true || machine.interface_profile.laser == true || machine.interface_profile.plotter == true)) && ((at(machine.axes, ((machine.configured_axes ?? null) == null ? "a" : machine.configured_axes.A)) ?? null) != null)) && ((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "a" : machine.configured_axes.A)), "validity") ?? "") == "known" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "a" : machine.configured_axes.A)), "unit") ?? "") == "mm")) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? "b" : machine.configured_axes.B)) ?? null) != null) && ((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "b" : machine.configured_axes.B)), "validity") ?? "") == "known" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "b" : machine.configured_axes.B)), "unit") ?? "") == "mm")) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? "c" : machine.configured_axes.C)) ?? null) != null) && ((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "c" : machine.configured_axes.C)), "validity") ?? "") == "known" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "c" : machine.configured_axes.C)), "unit") ?? "") == "mm"))) ? (parameters.mode == "fine" ? "Fine · 0.01 mm linear" : "Coarse · 1 mm linear") : (parameters.mode == "fine" ? "Fine · Axis units" : "Coarse · Axis units")'
+             - kind: container
+               id: prow1
+               children:
+@@ -1635,6 +1659,8 @@
+                     smoothie:icon-size: 23
+                 - kind: button
+                   text: A
++                  bindings:
++                    text: '((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "a" : machine.configured_axes.A)), "validity") ?? "") == "known" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "a" : machine.configured_axes.A)), "unit") ?? "") == "degree") ? "A °" : "A"'
+                   layout:
+                     shrink: 0
+                     grow: 1
+@@ -1680,6 +1706,8 @@
+               children:
+                 - kind: button
+                   text: B
++                  bindings:
++                    text: '((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "b" : machine.configured_axes.B)), "validity") ?? "") == "known" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "b" : machine.configured_axes.B)), "unit") ?? "") == "degree") ? "B °" : "B"'
+                   layout:
+                     shrink: 0
+                     grow: 1
+@@ -1711,6 +1739,8 @@
+                     smoothie:icon-size: 23
+                 - kind: button
+                   text: C
++                  bindings:
++                    text: '((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "c" : machine.configured_axes.C)), "validity") ?? "") == "known" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "c" : machine.configured_axes.C)), "unit") ?? "") == "degree") ? "C °" : "C"'
+                   layout:
+                     shrink: 0
+                     grow: 1
+@@ -1912,7 +1942,7 @@
+                     foreground: foreground
+                     background: transparent
+                   bindings:
+-                    text: 'parameters.mode == "fine" ? "0.01 mm per step" : "1 mm per step"'
++                    text: '((((at(machine.axes, ((machine.configured_axes ?? null) == null ? "x" : machine.configured_axes.X)) ?? null) != null) && ((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "x" : machine.configured_axes.X)), "validity") ?? "") == "known" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "x" : machine.configured_axes.X)), "unit") ?? "") == "mm")) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? "y" : machine.configured_axes.Y)) ?? null) != null && (machine.interface_profile.lathe != true || machine.interface_profile.printer == true || machine.interface_profile.cnc == true || machine.interface_profile.laser == true || machine.interface_profile.plotter == true)) && ((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "y" : machine.configured_axes.Y)), "validity") ?? "") == "known" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "y" : machine.configured_axes.Y)), "unit") ?? "") == "mm")) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? "z" : machine.configured_axes.Z)) ?? null) != null) && ((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "z" : machine.configured_axes.Z)), "validity") ?? "") == "known" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "z" : machine.configured_axes.Z)), "unit") ?? "") == "mm")) || ((((machine.interface_profile.lathe != true || machine.interface_profile.printer == true || machine.interface_profile.cnc == true || machine.interface_profile.laser == true || machine.interface_profile.plotter == true)) && ((at(machine.axes, ((machine.configured_axes ?? null) == null ? "a" : machine.configured_axes.A)) ?? null) != null)) && ((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "a" : machine.configured_axes.A)), "validity") ?? "") == "known" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "a" : machine.configured_axes.A)), "unit") ?? "") == "mm")) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? "b" : machine.configured_axes.B)) ?? null) != null) && ((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "b" : machine.configured_axes.B)), "validity") ?? "") == "known" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "b" : machine.configured_axes.B)), "unit") ?? "") == "mm")) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? "c" : machine.configured_axes.C)) ?? null) != null) && ((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "c" : machine.configured_axes.C)), "validity") ?? "") == "known" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "c" : machine.configured_axes.C)), "unit") ?? "") == "mm"))) ? (parameters.mode == "fine" ? "Linear · 0.01 mm" : "Linear · 1 mm") : "Axis units vary"'
+                   layout:
+                     height: auto
+                     shrink: 0
+@@ -2028,6 +2058,8 @@
+                     smoothie:icon-size: 14
+                 - kind: button
+                   text: A
++                  bindings:
++                    text: '((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "a" : machine.configured_axes.A)), "validity") ?? "") == "known" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "a" : machine.configured_axes.A)), "unit") ?? "") == "degree") ? "A °" : "A"'
+                   layout:
+                     shrink: 0
+                     grow: 1
+@@ -2073,6 +2105,8 @@
+               children:
+                 - kind: button
+                   text: B
++                  bindings:
++                    text: '((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "b" : machine.configured_axes.B)), "validity") ?? "") == "known" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "b" : machine.configured_axes.B)), "unit") ?? "") == "degree") ? "B °" : "B"'
+                   layout:
+                     shrink: 0
+                     grow: 1
+@@ -2104,6 +2138,8 @@
+                     smoothie:icon-size: 14
+                 - kind: button
+                   text: C
++                  bindings:
++                    text: '((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "c" : machine.configured_axes.C)), "validity") ?? "") == "known" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "c" : machine.configured_axes.C)), "unit") ?? "") == "degree") ? "C °" : "C"'
+                   layout:
+                     shrink: 0
+                     grow: 1
+@@ -2300,7 +2336,7 @@
+                     foreground: foreground
+                     background: transparent
+                   bindings:
+-                    text: 'parameters.mode == "fine" ? "0.01 mm per step" : "1 mm per step"'
++                    text: '((((at(machine.axes, ((machine.configured_axes ?? null) == null ? "x" : machine.configured_axes.X)) ?? null) != null) && ((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "x" : machine.configured_axes.X)), "validity") ?? "") == "known" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "x" : machine.configured_axes.X)), "unit") ?? "") == "mm")) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? "y" : machine.configured_axes.Y)) ?? null) != null && (machine.interface_profile.lathe != true || machine.interface_profile.printer == true || machine.interface_profile.cnc == true || machine.interface_profile.laser == true || machine.interface_profile.plotter == true)) && ((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "y" : machine.configured_axes.Y)), "validity") ?? "") == "known" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "y" : machine.configured_axes.Y)), "unit") ?? "") == "mm")) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? "z" : machine.configured_axes.Z)) ?? null) != null) && ((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "z" : machine.configured_axes.Z)), "validity") ?? "") == "known" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "z" : machine.configured_axes.Z)), "unit") ?? "") == "mm")) || ((((machine.interface_profile.lathe != true || machine.interface_profile.printer == true || machine.interface_profile.cnc == true || machine.interface_profile.laser == true || machine.interface_profile.plotter == true)) && ((at(machine.axes, ((machine.configured_axes ?? null) == null ? "a" : machine.configured_axes.A)) ?? null) != null)) && ((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "a" : machine.configured_axes.A)), "validity") ?? "") == "known" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "a" : machine.configured_axes.A)), "unit") ?? "") == "mm")) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? "b" : machine.configured_axes.B)) ?? null) != null) && ((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "b" : machine.configured_axes.B)), "validity") ?? "") == "known" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "b" : machine.configured_axes.B)), "unit") ?? "") == "mm")) || (((at(machine.axes, ((machine.configured_axes ?? null) == null ? "c" : machine.configured_axes.C)) ?? null) != null) && ((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "c" : machine.configured_axes.C)), "validity") ?? "") == "known" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "c" : machine.configured_axes.C)), "unit") ?? "") == "mm"))) ? (parameters.mode == "fine" ? "Linear · 0.01 mm" : "Linear · 1 mm") : "Axis units vary"'
+                   layout:
+                     height: auto
+                     shrink: 0
+@@ -2416,6 +2452,8 @@
+                     smoothie:icon-size: 14
+                 - kind: button
+                   text: A
++                  bindings:
++                    text: '((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "a" : machine.configured_axes.A)), "validity") ?? "") == "known" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "a" : machine.configured_axes.A)), "unit") ?? "") == "degree") ? "A °" : "A"'
+                   layout:
+                     shrink: 0
+                     grow: 1
+@@ -2461,6 +2499,8 @@
+               children:
+                 - kind: button
+                   text: B
++                  bindings:
++                    text: '((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "b" : machine.configured_axes.B)), "validity") ?? "") == "known" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "b" : machine.configured_axes.B)), "unit") ?? "") == "degree") ? "B °" : "B"'
+                   layout:
+                     shrink: 0
+                     grow: 1
+@@ -2492,6 +2532,8 @@
+                     smoothie:icon-size: 14
+                 - kind: button
+                   text: C
++                  bindings:
++                    text: '((at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "c" : machine.configured_axes.C)), "validity") ?? "") == "known" && (at(at(machine.axes, ((machine.configured_axes ?? null) == null ? "c" : machine.configured_axes.C)), "unit") ?? "") == "degree") ? "C °" : "C"'
+                   layout:
+                     shrink: 0
+                     grow: 1

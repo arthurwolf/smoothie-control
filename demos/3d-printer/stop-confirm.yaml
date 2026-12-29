@@ -20,7 +20,7 @@ root:
           layout: {direction: "row", align: "center", gap: 8, height: 38, shrink: 0}
           style: {background: "transparent"}
           id: "standard-12"
-        - {kind: "text", text: "DEMO · No machine commands", layout: {height: 18, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+        - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 18, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "small"}, {kind: "text", id: "demo_notice", text: "No machine commands", style: {text_role: "caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
       layout: {direction: "column", gap: 3, shrink: 0}
       style: {background: "transparent"}
       id: "standard-11"
@@ -29,15 +29,15 @@ root:
       children:
         -
           kind: "text"
-          text: "Typical panels confirm cancellation."
           layout: {height: "auto", min_height: 26, shrink: 0}
-          style: {background: "transparent", foreground: "muted", text_role: "body"}
+          style: {"background":"transparent","foreground":"foreground","text_role":"file_name"}
           id: "standard-14"
           bindings:
             text: >-
-              concat(session.filename ?? "Calibration cube", " · ",
-              unit(session.progress ?? 0, "%", 0))
-        - {kind: "text", text: "Stops only the simulated print.", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, id: "standard-15"}
+              ((session.demo_print ?? "idle") == "paused" || (session.demo_print ?? "idle") == "running") ?
+              concat(session.demo_print == "paused" ? "Paused · " : "Running · ", (session.filename ?? "") != "" ? session.filename : "File name unavailable", " · ", ((session.progress >= 0 && session.progress <= 100) ?? false) ? unit(session.progress, "%", 0) : "Progress unavailable") :
+              (session.demo_print ?? "idle") == "idle" ? "No active demo print" : "Print state unknown"
+        - {kind: "label", text: "Stops only the simulated print.", layout: {height: "auto", min_height: 26, shrink: 0}, role: body, tone: foreground, id: "standard-15"}
         -
           kind: "container"
           children:
@@ -50,15 +50,33 @@ root:
               a11y: {label: "Stop simulated job"}
               asset: "icons/cube-3d-sphere.png"
               id: "standard-17"
+              enabled_when: >-
+                (session.demo_print ?? "idle") == "running" ||
+                (session.demo_print ?? "idle") == "paused"
             -
               kind: "button"
               style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}
               text: "Return to job"
               layout: {height: 60, shrink: 0, basis: {percent: 48}}
-              events: {activate: [{kind: "navigate", target: "paused.yaml", mode: "replace", if: "parameters.job_screen == \"paused\""}, {kind: "navigate", target: "printing.yaml", mode: "replace", if: "parameters.job_screen == \"printing\""}, {kind: "back", if: "parameters.job_screen == \"history\""}]}
-              a11y: {label: "Return to job"}
+              events:
+                activate:
+                  - {kind: "navigate", target: "paused.yaml", mode: "replace", if: "parameters.job_screen != \"history\" && (session.demo_print ?? \"idle\") == \"paused\""}
+                  - {kind: "navigate", target: "home.yaml", mode: "replace", if: "parameters.job_screen != \"history\" && (session.demo_print ?? \"idle\") == \"idle\""}
+                  -
+                    kind: "navigate"
+                    target: "printing.yaml"
+                    mode: "replace"
+                    if: >-
+                      parameters.job_screen != "history" && (session.demo_print
+                      ?? "idle") == "running"
+                  - {kind: "back", if: "parameters.job_screen == \"history\""}
               asset: "icons/printer.png"
               id: "standard-18"
+              bindings:
+                text: >-
+                  (session.demo_print ?? "idle") == "paused" ? "Stay paused" :
+                  (session.demo_print ?? "idle") == "running" ? "Keep printing"
+                  : "Return"
           layout: {direction: "row", wrap: true, gap: 12, height: 60, shrink: 0}
           style: {background: "transparent"}
           id: "standard-16"
@@ -68,7 +86,6 @@ root:
     -
       kind: "container"
       children:
-        - {kind: "text", text: "Cancel the current demonstration?", layout: {height: 36, shrink: 0, grow: 3, basis: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "standard-20"}
         -
           kind: "button"
           asset: "icons/arrow-left.png"
@@ -76,7 +93,18 @@ root:
           layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}
           style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}
           a11y: {label: "Back"}
-          events: {activate: [{kind: "navigate", target: "paused.yaml", mode: "replace", if: "parameters.job_screen == \"paused\""}, {kind: "navigate", target: "printing.yaml", mode: "replace", if: "parameters.job_screen == \"printing\""}, {kind: "back", if: "parameters.job_screen == \"history\""}]}
+          events:
+            activate:
+              - {kind: "navigate", target: "paused.yaml", mode: "replace", if: "parameters.job_screen != \"history\" && (session.demo_print ?? \"idle\") == \"paused\""}
+              - {kind: "navigate", target: "home.yaml", mode: "replace", if: "parameters.job_screen != \"history\" && (session.demo_print ?? \"idle\") == \"idle\""}
+              -
+                kind: "navigate"
+                target: "printing.yaml"
+                mode: "replace"
+                if: >-
+                  parameters.job_screen != "history" && (session.demo_print ??
+                  "idle") == "running"
+              - {kind: "back", if: "parameters.job_screen == \"history\""}
           id: "standard-21"
         - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "standard-22"}
       layout: {direction: "row", height: 44, gap: 8, shrink: 0}
@@ -98,9 +126,9 @@ variants:
           children:
             - {kind: "text", text: "Demo printer", layout: {height: 32, shrink: 0}, style: {text_role: "section", foreground: "foreground", background: "transparent"}, id: "wide-12"}
             - {kind: "text", text: "Single extruder", layout: {height: 26, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "wide-13"}
-            - {kind: "menu_link", text: "Status", icon: "icons/cube-3d-sphere.png", variant: "current", events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-14"}
-            - {kind: "menu_link", text: "Paused", icon: "icons/player-pause.png", variant: "normal", events: {activate: [{kind: "navigate", target: "paused.yaml", mode: "replace"}]}, id: "wide-15_paused", visible_when: "(session.demo_print ?? \"idle\") == \"paused\""}
-            - {kind: "menu_link", text: "Printing", icon: "icons/printer.png", variant: "normal", events: {activate: [{kind: "navigate", target: "printing.yaml", mode: "replace"}]}, id: "wide-15_running", visible_when: "(session.demo_print ?? \"idle\") == \"running\""}
+            - {kind: "menu_link", text: "Status", icon: "icons/cube-3d-sphere.png", variant: "normal", events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-14"}
+            - {kind: "menu_link", text: "Paused", icon: "icons/player-pause.png", variant: "current", events: {activate: [{kind: "navigate", target: "paused.yaml", mode: "replace"}]}, id: "wide-15_paused", visible_when: "(session.demo_print ?? \"idle\") == \"paused\""}
+            - {kind: "menu_link", text: "Printing", icon: "icons/printer.png", variant: "current", events: {activate: [{kind: "navigate", target: "printing.yaml", mode: "replace"}]}, id: "wide-15_running", visible_when: "(session.demo_print ?? \"idle\") == \"running\""}
             - {kind: "menu_link", text: "Print", icon: "icons/folder.png", variant: "normal", events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, id: "wide-15", visible_when: "(session.demo_print ?? \"idle\") == \"idle\""}
             - {kind: "menu_link", text: "Prepare", icon: "icons/tools.png", variant: "normal", events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace"}]}, id: "wide-16"}
             - {kind: "menu_link", text: "Tune", icon: "icons/adjustments-horizontal.png", variant: "normal", events: {activate: [{kind: "navigate", target: "tune.yaml", mode: "replace"}]}, id: "wide-17"}
@@ -122,7 +150,7 @@ variants:
                   layout: {direction: "row", align: "center", gap: 8, height: 38, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-23"
-                - {kind: "text", text: "DEMO · No machine commands", layout: {height: 18, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+                - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 18, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "small"}, {kind: "text", id: "demo_notice", text: "No machine commands", style: {text_role: "caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
               layout: {direction: "column", gap: 3, shrink: 0}
               style: {background: "transparent"}
               id: "wide-22"
@@ -131,15 +159,15 @@ variants:
               children:
                 -
                   kind: "text"
-                  text: "Typical panels confirm cancellation."
                   layout: {height: "auto", min_height: 26, shrink: 0}
-                  style: {background: "transparent", foreground: "muted", text_role: "body"}
+                  style: {"background":"transparent","foreground":"foreground","text_role":"file_name"}
                   id: "wide-25"
                   bindings:
                     text: >-
-                      concat(session.filename ?? "Calibration cube", " · ",
-                      unit(session.progress ?? 0, "%", 0))
-                - {kind: "text", text: "Stops only the simulated print.", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, id: "wide-26"}
+                      ((session.demo_print ?? "idle") == "paused" || (session.demo_print ?? "idle") == "running") ?
+                      concat(session.demo_print == "paused" ? "Paused · " : "Running · ", (session.filename ?? "") != "" ? session.filename : "File name unavailable", " · ", ((session.progress >= 0 && session.progress <= 100) ?? false) ? unit(session.progress, "%", 0) : "Progress unavailable") :
+                      (session.demo_print ?? "idle") == "idle" ? "No active demo print" : "Print state unknown"
+                - {kind: "label", text: "Stops only the simulated print.", layout: {height: "auto", min_height: 26, shrink: 0}, role: body, tone: foreground, id: "wide-26"}
                 -
                   kind: "container"
                   children:
@@ -152,6 +180,9 @@ variants:
                       a11y: {label: "Stop simulated job"}
                       asset: "icons/cube-3d-sphere.png"
                       id: "wide-28"
+                      enabled_when: >-
+                        (session.demo_print ?? "idle") == "running" ||
+                        (session.demo_print ?? "idle") == "paused"
                       extensions:
                         smoothie:font-size: 22
                         smoothie:icon-size: 23
@@ -160,10 +191,25 @@ variants:
                       style: {background: "raised", foreground: "foreground", text_role: "section", radius: 10}
                       text: "Return to job"
                       layout: {height: 60, shrink: 0, basis: {percent: 48}}
-                      events: {activate: [{kind: "navigate", target: "paused.yaml", mode: "replace", if: "parameters.job_screen == \"paused\""}, {kind: "navigate", target: "printing.yaml", mode: "replace", if: "parameters.job_screen == \"printing\""}, {kind: "back", if: "parameters.job_screen == \"history\""}]}
-                      a11y: {label: "Return to job"}
+                      events:
+                        activate:
+                          - {kind: "navigate", target: "paused.yaml", mode: "replace", if: "parameters.job_screen != \"history\" && (session.demo_print ?? \"idle\") == \"paused\""}
+                          - {kind: "navigate", target: "home.yaml", mode: "replace", if: "parameters.job_screen != \"history\" && (session.demo_print ?? \"idle\") == \"idle\""}
+                          -
+                            kind: "navigate"
+                            target: "printing.yaml"
+                            mode: "replace"
+                            if: >-
+                              parameters.job_screen != "history" &&
+                              (session.demo_print ?? "idle") == "running"
+                          - {kind: "back", if: "parameters.job_screen == \"history\""}
                       asset: "icons/printer.png"
                       id: "wide-29"
+                      bindings:
+                        text: >-
+                          (session.demo_print ?? "idle") == "paused" ? "Stay
+                          paused" : (session.demo_print ?? "idle") == "running"
+                          ? "Keep printing" : "Return"
                       extensions:
                         smoothie:font-size: 22
                         smoothie:icon-size: 23
@@ -176,7 +222,6 @@ variants:
             -
               kind: "container"
               children:
-                - {kind: "text", text: "Cancel the current demonstration?", layout: {height: 36, shrink: 0, grow: 3, basis: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "wide-31"}
                 -
                   kind: "button"
                   asset: "icons/arrow-left.png"
@@ -184,7 +229,18 @@ variants:
                   layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}
                   style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}
                   a11y: {label: "Back"}
-                  events: {activate: [{kind: "navigate", target: "paused.yaml", mode: "replace", if: "parameters.job_screen == \"paused\""}, {kind: "navigate", target: "printing.yaml", mode: "replace", if: "parameters.job_screen == \"printing\""}, {kind: "back", if: "parameters.job_screen == \"history\""}]}
+                  events:
+                    activate:
+                      - {kind: "navigate", target: "paused.yaml", mode: "replace", if: "parameters.job_screen != \"history\" && (session.demo_print ?? \"idle\") == \"paused\""}
+                      - {kind: "navigate", target: "home.yaml", mode: "replace", if: "parameters.job_screen != \"history\" && (session.demo_print ?? \"idle\") == \"idle\""}
+                      -
+                        kind: "navigate"
+                        target: "printing.yaml"
+                        mode: "replace"
+                        if: >-
+                          parameters.job_screen != "history" &&
+                          (session.demo_print ?? "idle") == "running"
+                      - {kind: "back", if: "parameters.job_screen == \"history\""}
                   id: "wide-32"
                 -
                   kind: "button"
@@ -219,9 +275,9 @@ variants:
           children:
             - {kind: "text", text: "Demo printer", layout: {height: 44.8, shrink: 0}, style: {text_role: "medium_section", foreground: "foreground", background: "transparent"}, id: "wide-12"}
             - {kind: "text", text: "Single extruder", layout: {height: 36.4, shrink: 0}, style: {text_role: "medium_caption", foreground: "muted", background: "transparent"}, id: "wide-13"}
-            - {kind: "menu_link", text: "Status", icon: "icons/cube-3d-sphere.png", variant: "current", events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-14"}
-            - {kind: "menu_link", text: "Paused", icon: "icons/player-pause.png", variant: "normal", events: {activate: [{kind: "navigate", target: "paused.yaml", mode: "replace"}]}, id: "wide-15_paused", visible_when: "(session.demo_print ?? \"idle\") == \"paused\""}
-            - {kind: "menu_link", text: "Printing", icon: "icons/printer.png", variant: "normal", events: {activate: [{kind: "navigate", target: "printing.yaml", mode: "replace"}]}, id: "wide-15_running", visible_when: "(session.demo_print ?? \"idle\") == \"running\""}
+            - {kind: "menu_link", text: "Status", icon: "icons/cube-3d-sphere.png", variant: "normal", events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-14"}
+            - {kind: "menu_link", text: "Paused", icon: "icons/player-pause.png", variant: "current", events: {activate: [{kind: "navigate", target: "paused.yaml", mode: "replace"}]}, id: "wide-15_paused", visible_when: "(session.demo_print ?? \"idle\") == \"paused\""}
+            - {kind: "menu_link", text: "Printing", icon: "icons/printer.png", variant: "current", events: {activate: [{kind: "navigate", target: "printing.yaml", mode: "replace"}]}, id: "wide-15_running", visible_when: "(session.demo_print ?? \"idle\") == \"running\""}
             - {kind: "menu_link", text: "Print", icon: "icons/folder.png", variant: "normal", events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, id: "wide-15", visible_when: "(session.demo_print ?? \"idle\") == \"idle\""}
             - {kind: "menu_link", text: "Prepare", icon: "icons/tools.png", variant: "normal", events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace"}]}, id: "wide-16"}
             - {kind: "menu_link", text: "Tune", icon: "icons/adjustments-horizontal.png", variant: "normal", events: {activate: [{kind: "navigate", target: "tune.yaml", mode: "replace"}]}, id: "wide-17"}
@@ -245,7 +301,7 @@ variants:
                   layout: {direction: "row", align: "center", gap: 11.2, height: 53.2, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-23"
-                - {kind: "text", text: "DEMO · No machine commands", layout: {height: 25.2, shrink: 0}, style: {text_role: "medium_caption", foreground: "muted", background: "transparent"}, id: "n3"}
+                - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 25.2, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "medium"}, {kind: "text", id: "demo_notice", text: "No machine commands", style: {text_role: "medium_caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
               layout: {direction: "column", gap: 4.2, shrink: 0}
               style: {background: "transparent"}
               id: "wide-22"
@@ -254,15 +310,15 @@ variants:
               children:
                 -
                   kind: "text"
-                  text: "Typical panels confirm cancellation."
                   layout: {height: "auto", min_height: 36.4, shrink: 0}
-                  style: {background: "transparent", foreground: "muted", text_role: "medium_body"}
+                  style: {"background":"transparent","foreground":"foreground","text_role":"file_name"}
                   id: "wide-25"
                   bindings:
                     text: >-
-                      concat(session.filename ?? "Calibration cube", " · ",
-                      unit(session.progress ?? 0, "%", 0))
-                - {kind: "text", text: "Stops only the simulated print.", layout: {height: "auto", min_height: 36.4, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "medium_body"}, id: "wide-26"}
+                      ((session.demo_print ?? "idle") == "paused" || (session.demo_print ?? "idle") == "running") ?
+                      concat(session.demo_print == "paused" ? "Paused · " : "Running · ", (session.filename ?? "") != "" ? session.filename : "File name unavailable", " · ", ((session.progress >= 0 && session.progress <= 100) ?? false) ? unit(session.progress, "%", 0) : "Progress unavailable") :
+                      (session.demo_print ?? "idle") == "idle" ? "No active demo print" : "Print state unknown"
+                - {kind: "text", text: "Stops only the simulated print.", layout: {height: "auto", min_height: 36.4, shrink: 0}, style: {background: "transparent", foreground: "foreground", text_role: "medium_body"}, id: "wide-26"}
                 -
                   kind: "container"
                   children:
@@ -275,6 +331,9 @@ variants:
                       a11y: {label: "Stop simulated job"}
                       asset: "icons/cube-3d-sphere.png"
                       id: "wide-28"
+                      enabled_when: >-
+                        (session.demo_print ?? "idle") == "running" ||
+                        (session.demo_print ?? "idle") == "paused"
                       extensions:
                         smoothie:font-size: 29
                         smoothie:icon-size: 42
@@ -283,10 +342,25 @@ variants:
                       style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 14.0}
                       text: "Return to job"
                       layout: {height: 84.0, shrink: 0, basis: {percent: 48}}
-                      events: {activate: [{kind: "navigate", target: "paused.yaml", mode: "replace", if: "parameters.job_screen == \"paused\""}, {kind: "navigate", target: "printing.yaml", mode: "replace", if: "parameters.job_screen == \"printing\""}, {kind: "back", if: "parameters.job_screen == \"history\""}]}
-                      a11y: {label: "Return to job"}
+                      events:
+                        activate:
+                          - {kind: "navigate", target: "paused.yaml", mode: "replace", if: "parameters.job_screen != \"history\" && (session.demo_print ?? \"idle\") == \"paused\""}
+                          - {kind: "navigate", target: "home.yaml", mode: "replace", if: "parameters.job_screen != \"history\" && (session.demo_print ?? \"idle\") == \"idle\""}
+                          -
+                            kind: "navigate"
+                            target: "printing.yaml"
+                            mode: "replace"
+                            if: >-
+                              parameters.job_screen != "history" &&
+                              (session.demo_print ?? "idle") == "running"
+                          - {kind: "back", if: "parameters.job_screen == \"history\""}
                       asset: "icons/printer.png"
                       id: "wide-29"
+                      bindings:
+                        text: >-
+                          (session.demo_print ?? "idle") == "paused" ? "Stay
+                          paused" : (session.demo_print ?? "idle") == "running"
+                          ? "Keep printing" : "Return"
                       extensions:
                         smoothie:font-size: 29
                         smoothie:icon-size: 42
@@ -299,21 +373,31 @@ variants:
             -
               kind: "container"
               children:
-                - {kind: "text", text: "Cancel the current demonstration?", layout: {height: 50.4, shrink: 0, grow: 3, basis: 0.0}, style: {text_role: "medium_caption", foreground: "muted", background: "transparent"}, id: "wide-31"}
                 -
                   kind: "button"
                   asset: "icons/arrow-left.png"
                   text: "Back"
-                  layout: {height: 61.6, shrink: 0, grow: 1, basis: 0.0, max_width: 196.0}
+                  layout: {height: 62, shrink: 0, grow: 1, basis: 0.0, max_width: 196.0}
                   style: {background: "raised", foreground: "foreground", radius: 14.0, text_role: "medium_label"}
                   a11y: {label: "Back"}
-                  events: {activate: [{kind: "navigate", target: "paused.yaml", mode: "replace", if: "parameters.job_screen == \"paused\""}, {kind: "navigate", target: "printing.yaml", mode: "replace", if: "parameters.job_screen == \"printing\""}, {kind: "back", if: "parameters.job_screen == \"history\""}]}
+                  events:
+                    activate:
+                      - {kind: "navigate", target: "paused.yaml", mode: "replace", if: "parameters.job_screen != \"history\" && (session.demo_print ?? \"idle\") == \"paused\""}
+                      - {kind: "navigate", target: "home.yaml", mode: "replace", if: "parameters.job_screen != \"history\" && (session.demo_print ?? \"idle\") == \"idle\""}
+                      -
+                        kind: "navigate"
+                        target: "printing.yaml"
+                        mode: "replace"
+                        if: >-
+                          parameters.job_screen != "history" &&
+                          (session.demo_print ?? "idle") == "running"
+                      - {kind: "back", if: "parameters.job_screen == \"history\""}
                   id: "wide-32"
                 -
                   kind: "button"
                   asset: "icons/home.png"
                   text: "Home"
-                  layout: {height: 61.6, shrink: 0, grow: 1, basis: 0.0, max_width: 196.0}
+                  layout: {height: 62, shrink: 0, grow: 1, basis: 0.0, max_width: 196.0}
                   style: {background: "raised", foreground: "foreground", radius: 14.0, text_role: "medium_button"}
                   a11y: {label: "Home"}
                   events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}
@@ -321,10 +405,10 @@ variants:
                   extensions:
                     smoothie:font-size: 25
                     smoothie:icon-size: 35
-              layout: {direction: "row", height: 61.6, gap: 11.2, shrink: 0}
+              layout: {direction: "row", height: 62, gap: 11.2, shrink: 0}
               style: {background: "transparent"}
               id: "wide-30"
-          layout: {direction: "column", grow: 1, gap: 25.2, padding: 33.6}
+          layout: {direction: "column", grow: 1, gap: 25, padding: 34}
           style: {background: "background"}
           id: "wide-21"
       layout: {direction: "row", width: {percent: 100}, height: {percent: 100}}
@@ -342,9 +426,9 @@ variants:
           children:
             - {kind: "text", text: "Demo printer", layout: {height: 57.6, shrink: 0}, style: {text_role: "large_section", foreground: "foreground", background: "transparent"}, id: "wide-12"}
             - {kind: "text", text: "Single extruder", layout: {height: 46.8, shrink: 0}, style: {text_role: "large_caption", foreground: "muted", background: "transparent"}, id: "wide-13"}
-            - {kind: "menu_link", text: "Status", icon: "icons/cube-3d-sphere.png", variant: "current", events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-14"}
-            - {kind: "menu_link", text: "Paused", icon: "icons/player-pause.png", variant: "normal", events: {activate: [{kind: "navigate", target: "paused.yaml", mode: "replace"}]}, id: "wide-15_paused", visible_when: "(session.demo_print ?? \"idle\") == \"paused\""}
-            - {kind: "menu_link", text: "Printing", icon: "icons/printer.png", variant: "normal", events: {activate: [{kind: "navigate", target: "printing.yaml", mode: "replace"}]}, id: "wide-15_running", visible_when: "(session.demo_print ?? \"idle\") == \"running\""}
+            - {kind: "menu_link", text: "Status", icon: "icons/cube-3d-sphere.png", variant: "normal", events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-14"}
+            - {kind: "menu_link", text: "Paused", icon: "icons/player-pause.png", variant: "current", events: {activate: [{kind: "navigate", target: "paused.yaml", mode: "replace"}]}, id: "wide-15_paused", visible_when: "(session.demo_print ?? \"idle\") == \"paused\""}
+            - {kind: "menu_link", text: "Printing", icon: "icons/printer.png", variant: "current", events: {activate: [{kind: "navigate", target: "printing.yaml", mode: "replace"}]}, id: "wide-15_running", visible_when: "(session.demo_print ?? \"idle\") == \"running\""}
             - {kind: "menu_link", text: "Print", icon: "icons/folder.png", variant: "normal", events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, id: "wide-15", visible_when: "(session.demo_print ?? \"idle\") == \"idle\""}
             - {kind: "menu_link", text: "Prepare", icon: "icons/tools.png", variant: "normal", events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace"}]}, id: "wide-16"}
             - {kind: "menu_link", text: "Tune", icon: "icons/adjustments-horizontal.png", variant: "normal", events: {activate: [{kind: "navigate", target: "tune.yaml", mode: "replace"}]}, id: "wide-17"}
@@ -368,7 +452,7 @@ variants:
                   layout: {direction: "row", align: "center", gap: 14.4, height: 68.4, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-23"
-                - {kind: "text", text: "DEMO · No machine commands", layout: {height: 32.4, shrink: 0}, style: {text_role: "large_caption", foreground: "muted", background: "transparent"}, id: "n3"}
+                - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 32.4, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "medium"}, {kind: "text", id: "demo_notice", text: "No machine commands", style: {text_role: "large_caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
               layout: {direction: "column", gap: 5.4, shrink: 0}
               style: {background: "transparent"}
               id: "wide-22"
@@ -377,15 +461,15 @@ variants:
               children:
                 -
                   kind: "text"
-                  text: "Typical panels confirm cancellation."
                   layout: {height: "auto", min_height: 46.8, shrink: 0}
-                  style: {background: "transparent", foreground: "muted", text_role: "large_body"}
+                  style: {"background":"transparent","foreground":"foreground","text_role":"file_name"}
                   id: "wide-25"
                   bindings:
                     text: >-
-                      concat(session.filename ?? "Calibration cube", " · ",
-                      unit(session.progress ?? 0, "%", 0))
-                - {kind: "text", text: "Stops only the simulated print.", layout: {height: "auto", min_height: 46.8, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "large_body"}, id: "wide-26"}
+                      ((session.demo_print ?? "idle") == "paused" || (session.demo_print ?? "idle") == "running") ?
+                      concat(session.demo_print == "paused" ? "Paused · " : "Running · ", (session.filename ?? "") != "" ? session.filename : "File name unavailable", " · ", ((session.progress >= 0 && session.progress <= 100) ?? false) ? unit(session.progress, "%", 0) : "Progress unavailable") :
+                      (session.demo_print ?? "idle") == "idle" ? "No active demo print" : "Print state unknown"
+                - {kind: "text", text: "Stops only the simulated print.", layout: {height: "auto", min_height: 46.8, shrink: 0}, style: {background: "transparent", foreground: "foreground", text_role: "large_body"}, id: "wide-26"}
                 -
                   kind: "container"
                   children:
@@ -398,6 +482,9 @@ variants:
                       a11y: {label: "Stop simulated job"}
                       asset: "icons/cube-3d-sphere.png"
                       id: "wide-28"
+                      enabled_when: >-
+                        (session.demo_print ?? "idle") == "running" ||
+                        (session.demo_print ?? "idle") == "paused"
                       extensions:
                         smoothie:font-size: 29
                         smoothie:icon-size: 42
@@ -406,10 +493,25 @@ variants:
                       style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 18.0}
                       text: "Return to job"
                       layout: {height: 108.0, shrink: 0, basis: {percent: 48}}
-                      events: {activate: [{kind: "navigate", target: "paused.yaml", mode: "replace", if: "parameters.job_screen == \"paused\""}, {kind: "navigate", target: "printing.yaml", mode: "replace", if: "parameters.job_screen == \"printing\""}, {kind: "back", if: "parameters.job_screen == \"history\""}]}
-                      a11y: {label: "Return to job"}
+                      events:
+                        activate:
+                          - {kind: "navigate", target: "paused.yaml", mode: "replace", if: "parameters.job_screen != \"history\" && (session.demo_print ?? \"idle\") == \"paused\""}
+                          - {kind: "navigate", target: "home.yaml", mode: "replace", if: "parameters.job_screen != \"history\" && (session.demo_print ?? \"idle\") == \"idle\""}
+                          -
+                            kind: "navigate"
+                            target: "printing.yaml"
+                            mode: "replace"
+                            if: >-
+                              parameters.job_screen != "history" &&
+                              (session.demo_print ?? "idle") == "running"
+                          - {kind: "back", if: "parameters.job_screen == \"history\""}
                       asset: "icons/printer.png"
                       id: "wide-29"
+                      bindings:
+                        text: >-
+                          (session.demo_print ?? "idle") == "paused" ? "Stay
+                          paused" : (session.demo_print ?? "idle") == "running"
+                          ? "Keep printing" : "Return"
                       extensions:
                         smoothie:font-size: 29
                         smoothie:icon-size: 42
@@ -422,7 +524,6 @@ variants:
             -
               kind: "container"
               children:
-                - {kind: "text", text: "Cancel the current demonstration?", layout: {height: 64.8, shrink: 0, grow: 3, basis: 0.0}, style: {text_role: "large_caption", foreground: "muted", background: "transparent"}, id: "wide-31"}
                 -
                   kind: "button"
                   asset: "icons/arrow-left.png"
@@ -430,7 +531,18 @@ variants:
                   layout: {height: 79.2, shrink: 0, grow: 1, basis: 0.0, max_width: 252.0}
                   style: {background: "raised", foreground: "foreground", radius: 18.0, text_role: "large_label"}
                   a11y: {label: "Back"}
-                  events: {activate: [{kind: "navigate", target: "paused.yaml", mode: "replace", if: "parameters.job_screen == \"paused\""}, {kind: "navigate", target: "printing.yaml", mode: "replace", if: "parameters.job_screen == \"printing\""}, {kind: "back", if: "parameters.job_screen == \"history\""}]}
+                  events:
+                    activate:
+                      - {kind: "navigate", target: "paused.yaml", mode: "replace", if: "parameters.job_screen != \"history\" && (session.demo_print ?? \"idle\") == \"paused\""}
+                      - {kind: "navigate", target: "home.yaml", mode: "replace", if: "parameters.job_screen != \"history\" && (session.demo_print ?? \"idle\") == \"idle\""}
+                      -
+                        kind: "navigate"
+                        target: "printing.yaml"
+                        mode: "replace"
+                        if: >-
+                          parameters.job_screen != "history" &&
+                          (session.demo_print ?? "idle") == "running"
+                      - {kind: "back", if: "parameters.job_screen == \"history\""}
                   id: "wide-32"
                 -
                   kind: "button"
@@ -465,9 +577,9 @@ variants:
           children:
             - {kind: "text", text: "Demo printer", layout: {height: 80.0, shrink: 0}, style: {text_role: "huge_section", foreground: "foreground", background: "transparent"}, id: "wide-12"}
             - {kind: "text", text: "Single extruder", layout: {height: 65.0, shrink: 0}, style: {text_role: "huge_caption", foreground: "muted", background: "transparent"}, id: "wide-13"}
-            - {kind: "menu_link", text: "Status", icon: "icons/cube-3d-sphere.png", variant: "current", events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-14"}
-            - {kind: "menu_link", text: "Paused", icon: "icons/player-pause.png", variant: "normal", events: {activate: [{kind: "navigate", target: "paused.yaml", mode: "replace"}]}, id: "wide-15_paused", visible_when: "(session.demo_print ?? \"idle\") == \"paused\""}
-            - {kind: "menu_link", text: "Printing", icon: "icons/printer.png", variant: "normal", events: {activate: [{kind: "navigate", target: "printing.yaml", mode: "replace"}]}, id: "wide-15_running", visible_when: "(session.demo_print ?? \"idle\") == \"running\""}
+            - {kind: "menu_link", text: "Status", icon: "icons/cube-3d-sphere.png", variant: "normal", events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-14"}
+            - {kind: "menu_link", text: "Paused", icon: "icons/player-pause.png", variant: "current", events: {activate: [{kind: "navigate", target: "paused.yaml", mode: "replace"}]}, id: "wide-15_paused", visible_when: "(session.demo_print ?? \"idle\") == \"paused\""}
+            - {kind: "menu_link", text: "Printing", icon: "icons/printer.png", variant: "current", events: {activate: [{kind: "navigate", target: "printing.yaml", mode: "replace"}]}, id: "wide-15_running", visible_when: "(session.demo_print ?? \"idle\") == \"running\""}
             - {kind: "menu_link", text: "Print", icon: "icons/folder.png", variant: "normal", events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, id: "wide-15", visible_when: "(session.demo_print ?? \"idle\") == \"idle\""}
             - {kind: "menu_link", text: "Prepare", icon: "icons/tools.png", variant: "normal", events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace"}]}, id: "wide-16"}
             - {kind: "menu_link", text: "Tune", icon: "icons/adjustments-horizontal.png", variant: "normal", events: {activate: [{kind: "navigate", target: "tune.yaml", mode: "replace"}]}, id: "wide-17"}
@@ -491,7 +603,7 @@ variants:
                   layout: {direction: "row", align: "center", gap: 20.0, height: 95.0, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-23"
-                - {kind: "text", text: "DEMO · No machine commands", layout: {height: 45.0, shrink: 0}, style: {text_role: "huge_caption", foreground: "muted", background: "transparent"}, id: "n3"}
+                - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 45.0, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "medium"}, {kind: "text", id: "demo_notice", text: "No machine commands", style: {text_role: "huge_caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
               layout: {direction: "column", gap: 7.5, shrink: 0}
               style: {background: "transparent"}
               id: "wide-22"
@@ -500,15 +612,15 @@ variants:
               children:
                 -
                   kind: "text"
-                  text: "Typical panels confirm cancellation."
                   layout: {height: "auto", min_height: 65.0, shrink: 0}
-                  style: {background: "transparent", foreground: "muted", text_role: "huge_body"}
+                  style: {"background":"transparent","foreground":"foreground","text_role":"file_name"}
                   id: "wide-25"
                   bindings:
                     text: >-
-                      concat(session.filename ?? "Calibration cube", " · ",
-                      unit(session.progress ?? 0, "%", 0))
-                - {kind: "text", text: "Stops only the simulated print.", layout: {height: "auto", min_height: 65.0, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "huge_body"}, id: "wide-26"}
+                      ((session.demo_print ?? "idle") == "paused" || (session.demo_print ?? "idle") == "running") ?
+                      concat(session.demo_print == "paused" ? "Paused · " : "Running · ", (session.filename ?? "") != "" ? session.filename : "File name unavailable", " · ", ((session.progress >= 0 && session.progress <= 100) ?? false) ? unit(session.progress, "%", 0) : "Progress unavailable") :
+                      (session.demo_print ?? "idle") == "idle" ? "No active demo print" : "Print state unknown"
+                - {kind: "text", text: "Stops only the simulated print.", layout: {height: "auto", min_height: 65.0, shrink: 0}, style: {background: "transparent", foreground: "foreground", text_role: "huge_body"}, id: "wide-26"}
                 -
                   kind: "container"
                   children:
@@ -521,15 +633,33 @@ variants:
                       a11y: {label: "Stop simulated job"}
                       asset: "icons/cube-3d-sphere.png"
                       id: "wide-28"
+                      enabled_when: >-
+                        (session.demo_print ?? "idle") == "running" ||
+                        (session.demo_print ?? "idle") == "paused"
                     -
                       kind: "button"
                       style: {background: "raised", foreground: "foreground", text_role: "huge_button", radius: 25.0}
                       text: "Return to job"
                       layout: {height: 150.0, shrink: 0, basis: {percent: 48}}
-                      events: {activate: [{kind: "navigate", target: "paused.yaml", mode: "replace", if: "parameters.job_screen == \"paused\""}, {kind: "navigate", target: "printing.yaml", mode: "replace", if: "parameters.job_screen == \"printing\""}, {kind: "back", if: "parameters.job_screen == \"history\""}]}
-                      a11y: {label: "Return to job"}
+                      events:
+                        activate:
+                          - {kind: "navigate", target: "paused.yaml", mode: "replace", if: "parameters.job_screen != \"history\" && (session.demo_print ?? \"idle\") == \"paused\""}
+                          - {kind: "navigate", target: "home.yaml", mode: "replace", if: "parameters.job_screen != \"history\" && (session.demo_print ?? \"idle\") == \"idle\""}
+                          -
+                            kind: "navigate"
+                            target: "printing.yaml"
+                            mode: "replace"
+                            if: >-
+                              parameters.job_screen != "history" &&
+                              (session.demo_print ?? "idle") == "running"
+                          - {kind: "back", if: "parameters.job_screen == \"history\""}
                       asset: "icons/printer.png"
                       id: "wide-29"
+                      bindings:
+                        text: >-
+                          (session.demo_print ?? "idle") == "paused" ? "Stay
+                          paused" : (session.demo_print ?? "idle") == "running"
+                          ? "Keep printing" : "Return"
                   layout: {direction: "row", wrap: true, gap: 30.0, height: 150.0, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-27"
@@ -539,7 +669,6 @@ variants:
             -
               kind: "container"
               children:
-                - {kind: "text", text: "Cancel the current demonstration?", layout: {height: 90.0, shrink: 0, grow: 3, basis: 0.0}, style: {text_role: "huge_caption", foreground: "muted", background: "transparent"}, id: "wide-31"}
                 -
                   kind: "button"
                   asset: "icons/arrow-left.png"
@@ -547,7 +676,18 @@ variants:
                   layout: {height: 110.0, shrink: 0, grow: 1, basis: 0.0, max_width: 350.0}
                   style: {background: "raised", foreground: "foreground", radius: 25.0, text_role: "huge_label"}
                   a11y: {label: "Back"}
-                  events: {activate: [{kind: "navigate", target: "paused.yaml", mode: "replace", if: "parameters.job_screen == \"paused\""}, {kind: "navigate", target: "printing.yaml", mode: "replace", if: "parameters.job_screen == \"printing\""}, {kind: "back", if: "parameters.job_screen == \"history\""}]}
+                  events:
+                    activate:
+                      - {kind: "navigate", target: "paused.yaml", mode: "replace", if: "parameters.job_screen != \"history\" && (session.demo_print ?? \"idle\") == \"paused\""}
+                      - {kind: "navigate", target: "home.yaml", mode: "replace", if: "parameters.job_screen != \"history\" && (session.demo_print ?? \"idle\") == \"idle\""}
+                      -
+                        kind: "navigate"
+                        target: "printing.yaml"
+                        mode: "replace"
+                        if: >-
+                          parameters.job_screen != "history" &&
+                          (session.demo_print ?? "idle") == "running"
+                      - {kind: "back", if: "parameters.job_screen == \"history\""}
                   id: "wide-32"
                 -
                   kind: "button"
@@ -585,7 +725,7 @@ variants:
               layout: {direction: "row", align: "center", gap: 8, height: 26, shrink: 0}
               style: {background: "transparent"}
               id: "compact-12"
-            - {kind: "text", text: "Demo: no commands", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+            - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 16, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "small"}, {kind: "text", id: "demo_notice", text: "No commands", style: {text_role: "caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
           id: "compact-11"
@@ -594,14 +734,15 @@ variants:
           children:
             -
               kind: "text"
-              text: "Typical panels confirm cancellation."
               layout: {height: "auto", min_height: 16, shrink: 0}
-              style: {background: "transparent", foreground: "muted", text_role: "caption"}
+              style: {"background":"transparent","foreground":"foreground","text_role":"file_name"}
               id: "compact-14"
               bindings:
                 text: >-
-                  concat(session.filename ?? "Calibration cube", " · ",
-                  unit(session.progress ?? 0, "%", 0))
+                  ((session.demo_print ?? "idle") == "paused" || (session.demo_print ?? "idle") == "running") ?
+                  concat(session.demo_print == "paused" ? "Paused · " : "Running · ", (session.filename ?? "") != "" ? session.filename : "File name unavailable", " · ", ((session.progress >= 0 && session.progress <= 100) ?? false) ? unit(session.progress, "%", 0) : "Progress unavailable") :
+                  (session.demo_print ?? "idle") == "idle" ? "No active demo print" : "Print state unknown"
+            - {kind: "label", text: "Stops only the simulated print.", layout: {height: "auto", min_height: 16, shrink: 0}, role: caption, tone: foreground, id: "compact-15"}
             -
               kind: "container"
               children:
@@ -613,18 +754,35 @@ variants:
                   events: {activate: [{kind: "set_state", scope: "session", key: "demo_print", value: "idle"}, {kind: "set_state", scope: "session", key: "status", value: "Simulated print cancelled"}, {kind: "set_state", scope: "session", key: "progress", value: 0}, {kind: "navigate", target: "home.yaml", mode: "replace"}]}
                   a11y: {label: "Stop simulated job"}
                   id: "compact-16"
+                  enabled_when: >-
+                    (session.demo_print ?? "idle") == "running" ||
+                    (session.demo_print ?? "idle") == "paused"
                 -
                   kind: "button"
-                  style: {background: "raised", foreground: "foreground", text_role: "compact_title", radius: 6}
-                  text: "Keep job"
+                  style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}
+                  text: "Return to job"
                   layout: {height: 44, shrink: 0, grow: 1, basis: 0, min_width: 64}
-                  events: {activate: [{kind: "navigate", target: "paused.yaml", mode: "replace", if: "parameters.job_screen == \"paused\""}, {kind: "navigate", target: "printing.yaml", mode: "replace", if: "parameters.job_screen == \"printing\""}, {kind: "back", if: "parameters.job_screen == \"history\""}]}
-                  a11y: {label: "Return to job"}
+                  events:
+                    activate:
+                      - {kind: "navigate", target: "paused.yaml", mode: "replace", if: "parameters.job_screen != \"history\" && (session.demo_print ?? \"idle\") == \"paused\""}
+                      - {kind: "navigate", target: "home.yaml", mode: "replace", if: "parameters.job_screen != \"history\" && (session.demo_print ?? \"idle\") == \"idle\""}
+                      -
+                        kind: "navigate"
+                        target: "printing.yaml"
+                        mode: "replace"
+                        if: >-
+                          parameters.job_screen != "history" &&
+                          (session.demo_print ?? "idle") == "running"
+                      - {kind: "back", if: "parameters.job_screen == \"history\""}
                   id: "compact-17"
+                  bindings:
+                    text: >-
+                      (session.demo_print ?? "idle") == "paused" ? "Stay paused"
+                      : (session.demo_print ?? "idle") == "running" ? "Keep
+                      printing" : "Return"
               layout: {direction: "row", wrap: true, gap: 4, shrink: 0}
               style: {background: "transparent"}
               id: "demo_stop_confirm_primary_actions"
-            - {kind: "text", text: "Stops only the simulated print.", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-15"}
           layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll"}
           style: {background: "transparent"}
           id: "n4"
@@ -638,7 +796,18 @@ variants:
               layout: {height: 44, shrink: 0, grow: 1, basis: 0}
               style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}
               a11y: {label: "Back"}
-              events: {activate: [{kind: "navigate", target: "paused.yaml", mode: "replace", if: "parameters.job_screen == \"paused\""}, {kind: "navigate", target: "printing.yaml", mode: "replace", if: "parameters.job_screen == \"printing\""}, {kind: "back", if: "parameters.job_screen == \"history\""}]}
+              events:
+                activate:
+                  - {kind: "navigate", target: "paused.yaml", mode: "replace", if: "parameters.job_screen != \"history\" && (session.demo_print ?? \"idle\") == \"paused\""}
+                  - {kind: "navigate", target: "home.yaml", mode: "replace", if: "parameters.job_screen != \"history\" && (session.demo_print ?? \"idle\") == \"idle\""}
+                  -
+                    kind: "navigate"
+                    target: "printing.yaml"
+                    mode: "replace"
+                    if: >-
+                      parameters.job_screen != "history" && (session.demo_print
+                      ?? "idle") == "running"
+                  - {kind: "back", if: "parameters.job_screen == \"history\""}
               id: "compact-19"
             - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "compact_title"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-20"}
           layout: {direction: "row", height: 44, gap: 8, shrink: 0}
@@ -662,7 +831,7 @@ variants:
               layout: {direction: "row", align: "center", gap: 8, height: 26, shrink: 0}
               style: {background: "transparent"}
               id: "compact-12"
-            - {kind: "text", text: "Demo: no commands", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+            - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 16, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "small"}, {kind: "text", id: "demo_notice", text: "No commands", style: {text_role: "caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
           id: "compact-11"
@@ -671,14 +840,15 @@ variants:
           children:
             -
               kind: "text"
-              text: "Typical panels confirm cancellation."
               layout: {height: "auto", min_height: 16, shrink: 0}
-              style: {background: "transparent", foreground: "muted", text_role: "caption"}
+              style: {"background":"transparent","foreground":"foreground","text_role":"file_name"}
               id: "compact-14"
               bindings:
                 text: >-
-                  concat(session.filename ?? "Calibration cube", " · ",
-                  unit(session.progress ?? 0, "%", 0))
+                  ((session.demo_print ?? "idle") == "paused" || (session.demo_print ?? "idle") == "running") ?
+                  concat(session.demo_print == "paused" ? "Paused · " : "Running · ", (session.filename ?? "") != "" ? session.filename : "File name unavailable", " · ", ((session.progress >= 0 && session.progress <= 100) ?? false) ? unit(session.progress, "%", 0) : "Progress unavailable") :
+                  (session.demo_print ?? "idle") == "idle" ? "No active demo print" : "Print state unknown"
+            - {kind: "label", text: "Stops only the simulated print.", layout: {height: "auto", min_height: 16, shrink: 0}, role: caption, tone: foreground, id: "compact-15"}
             -
               kind: "container"
               children:
@@ -690,24 +860,41 @@ variants:
                   events: {activate: [{kind: "set_state", scope: "session", key: "demo_print", value: "idle"}, {kind: "set_state", scope: "session", key: "status", value: "Simulated print cancelled"}, {kind: "set_state", scope: "session", key: "progress", value: 0}, {kind: "navigate", target: "home.yaml", mode: "replace"}]}
                   a11y: {label: "Stop simulated job"}
                   id: "compact-16"
+                  enabled_when: >-
+                    (session.demo_print ?? "idle") == "running" ||
+                    (session.demo_print ?? "idle") == "paused"
                   wrap: "word"
                   max_lines: 2
                   overflow: "ellipsis"
                 -
                   kind: "button"
                   style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}
-                  text: "Keep job"
+                  text: "Return to job"
                   layout: {height: 44, shrink: 0, grow: 1, basis: 0, min_width: 64}
-                  events: {activate: [{kind: "navigate", target: "paused.yaml", mode: "replace", if: "parameters.job_screen == \"paused\""}, {kind: "navigate", target: "printing.yaml", mode: "replace", if: "parameters.job_screen == \"printing\""}, {kind: "back", if: "parameters.job_screen == \"history\""}]}
-                  a11y: {label: "Return to job"}
+                  events:
+                    activate:
+                      - {kind: "navigate", target: "paused.yaml", mode: "replace", if: "parameters.job_screen != \"history\" && (session.demo_print ?? \"idle\") == \"paused\""}
+                      - {kind: "navigate", target: "home.yaml", mode: "replace", if: "parameters.job_screen != \"history\" && (session.demo_print ?? \"idle\") == \"idle\""}
+                      -
+                        kind: "navigate"
+                        target: "printing.yaml"
+                        mode: "replace"
+                        if: >-
+                          parameters.job_screen != "history" &&
+                          (session.demo_print ?? "idle") == "running"
+                      - {kind: "back", if: "parameters.job_screen == \"history\""}
                   id: "compact-17"
+                  bindings:
+                    text: >-
+                      (session.demo_print ?? "idle") == "paused" ? "Stay paused"
+                      : (session.demo_print ?? "idle") == "running" ? "Keep
+                      printing" : "Return"
                   wrap: "word"
                   max_lines: 2
                   overflow: "ellipsis"
               layout: {direction: "row", wrap: true, gap: 4, shrink: 0}
               style: {background: "transparent"}
               id: "demo_stop_confirm_primary_actions"
-            - {kind: "text", text: "Stops only the simulated print.", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-15"}
           layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll"}
           style: {background: "transparent"}
           id: "n4"
@@ -721,7 +908,18 @@ variants:
               layout: {height: 44, shrink: 0, grow: 1, basis: 0}
               style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}
               a11y: {label: "Back"}
-              events: {activate: [{kind: "navigate", target: "paused.yaml", mode: "replace", if: "parameters.job_screen == \"paused\""}, {kind: "navigate", target: "printing.yaml", mode: "replace", if: "parameters.job_screen == \"printing\""}, {kind: "back", if: "parameters.job_screen == \"history\""}]}
+              events:
+                activate:
+                  - {kind: "navigate", target: "paused.yaml", mode: "replace", if: "parameters.job_screen != \"history\" && (session.demo_print ?? \"idle\") == \"paused\""}
+                  - {kind: "navigate", target: "home.yaml", mode: "replace", if: "parameters.job_screen != \"history\" && (session.demo_print ?? \"idle\") == \"idle\""}
+                  -
+                    kind: "navigate"
+                    target: "printing.yaml"
+                    mode: "replace"
+                    if: >-
+                      parameters.job_screen != "history" && (session.demo_print
+                      ?? "idle") == "running"
+                  - {kind: "back", if: "parameters.job_screen == \"history\""}
               id: "compact-19"
               wrap: "word"
               max_lines: 2
@@ -748,7 +946,7 @@ variants:
               layout: {direction: "row", align: "center", gap: 8, height: 26, shrink: 0}
               style: {background: "transparent"}
               id: "compact-12"
-            - {kind: "text", text: "Demo: no commands", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+            - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 16, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "small"}, {kind: "text", id: "demo_notice", text: "No commands", style: {text_role: "caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
           id: "compact-11"
@@ -757,14 +955,15 @@ variants:
           children:
             -
               kind: "text"
-              text: "Typical panels confirm cancellation."
               layout: {height: "auto", min_height: 16, shrink: 0}
-              style: {background: "transparent", foreground: "muted", text_role: "caption"}
+              style: {"background":"transparent","foreground":"foreground","text_role":"file_name"}
               id: "compact-14"
               bindings:
                 text: >-
-                  concat(session.filename ?? "Calibration cube", " · ",
-                  unit(session.progress ?? 0, "%", 0))
+                  ((session.demo_print ?? "idle") == "paused" || (session.demo_print ?? "idle") == "running") ?
+                  concat(session.demo_print == "paused" ? "Paused · " : "Running · ", (session.filename ?? "") != "" ? session.filename : "File name unavailable", " · ", ((session.progress >= 0 && session.progress <= 100) ?? false) ? unit(session.progress, "%", 0) : "Progress unavailable") :
+                  (session.demo_print ?? "idle") == "idle" ? "No active demo print" : "Print state unknown"
+            - {kind: "label", text: "Stops only the simulated print.", layout: {height: "auto", min_height: 16, shrink: 0}, role: caption, tone: foreground, id: "compact-15"}
             -
               kind: "container"
               children:
@@ -776,18 +975,35 @@ variants:
                   events: {activate: [{kind: "set_state", scope: "session", key: "demo_print", value: "idle"}, {kind: "set_state", scope: "session", key: "status", value: "Simulated print cancelled"}, {kind: "set_state", scope: "session", key: "progress", value: 0}, {kind: "navigate", target: "home.yaml", mode: "replace"}]}
                   a11y: {label: "Stop simulated job"}
                   id: "compact-16"
+                  enabled_when: >-
+                    (session.demo_print ?? "idle") == "running" ||
+                    (session.demo_print ?? "idle") == "paused"
                 -
                   kind: "button"
                   style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}
-                  text: "Keep job"
+                  text: "Return to job"
                   layout: {height: 44, shrink: 0, grow: 1, basis: 0, min_width: 64}
-                  events: {activate: [{kind: "navigate", target: "paused.yaml", mode: "replace", if: "parameters.job_screen == \"paused\""}, {kind: "navigate", target: "printing.yaml", mode: "replace", if: "parameters.job_screen == \"printing\""}, {kind: "back", if: "parameters.job_screen == \"history\""}]}
-                  a11y: {label: "Return to job"}
+                  events:
+                    activate:
+                      - {kind: "navigate", target: "paused.yaml", mode: "replace", if: "parameters.job_screen != \"history\" && (session.demo_print ?? \"idle\") == \"paused\""}
+                      - {kind: "navigate", target: "home.yaml", mode: "replace", if: "parameters.job_screen != \"history\" && (session.demo_print ?? \"idle\") == \"idle\""}
+                      -
+                        kind: "navigate"
+                        target: "printing.yaml"
+                        mode: "replace"
+                        if: >-
+                          parameters.job_screen != "history" &&
+                          (session.demo_print ?? "idle") == "running"
+                      - {kind: "back", if: "parameters.job_screen == \"history\""}
                   id: "compact-17"
+                  bindings:
+                    text: >-
+                      (session.demo_print ?? "idle") == "paused" ? "Stay paused"
+                      : (session.demo_print ?? "idle") == "running" ? "Keep
+                      printing" : "Return"
               layout: {direction: "row", wrap: true, gap: 4, shrink: 0}
               style: {background: "transparent"}
               id: "demo_stop_confirm_primary_actions"
-            - {kind: "text", text: "Stops only the simulated print.", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-15"}
           layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll"}
           style: {background: "transparent"}
           id: "n4"
@@ -801,7 +1017,18 @@ variants:
               layout: {height: 44, shrink: 0, grow: 1, basis: 0}
               style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}
               a11y: {label: "Back"}
-              events: {activate: [{kind: "navigate", target: "paused.yaml", mode: "replace", if: "parameters.job_screen == \"paused\""}, {kind: "navigate", target: "printing.yaml", mode: "replace", if: "parameters.job_screen == \"printing\""}, {kind: "back", if: "parameters.job_screen == \"history\""}]}
+              events:
+                activate:
+                  - {kind: "navigate", target: "paused.yaml", mode: "replace", if: "parameters.job_screen != \"history\" && (session.demo_print ?? \"idle\") == \"paused\""}
+                  - {kind: "navigate", target: "home.yaml", mode: "replace", if: "parameters.job_screen != \"history\" && (session.demo_print ?? \"idle\") == \"idle\""}
+                  -
+                    kind: "navigate"
+                    target: "printing.yaml"
+                    mode: "replace"
+                    if: >-
+                      parameters.job_screen != "history" && (session.demo_print
+                      ?? "idle") == "running"
+                  - {kind: "back", if: "parameters.job_screen == \"history\""}
               id: "compact-19"
             - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-20"}
           layout: {direction: "row", height: 44, gap: 8, shrink: 0}
@@ -834,14 +1061,15 @@ variants:
           children:
             -
               kind: "text"
-              text: "Typical panels confirm cancellation."
               layout: {height: "auto", min_height: 16, shrink: 0}
-              style: {background: "transparent", foreground: "muted", text_role: "caption"}
+              style: {"background":"transparent","foreground":"foreground","text_role":"file_name"}
               id: "compact-14"
               bindings:
                 text: >-
-                  concat(session.filename ?? "Calibration cube", " · ",
-                  unit(session.progress ?? 0, "%", 0))
+                  ((session.demo_print ?? "idle") == "paused" || (session.demo_print ?? "idle") == "running") ?
+                  concat(session.demo_print == "paused" ? "Paused · " : "Running · ", (session.filename ?? "") != "" ? session.filename : "File name unavailable", " · ", ((session.progress >= 0 && session.progress <= 100) ?? false) ? unit(session.progress, "%", 0) : "Progress unavailable") :
+                  (session.demo_print ?? "idle") == "idle" ? "No active demo print" : "Print state unknown"
+            - {kind: "label", text: "Stops only the simulated print.", layout: {height: "auto", min_height: 16, shrink: 0}, role: caption, tone: foreground, id: "compact-15"}
             -
               kind: "container"
               children:
@@ -853,22 +1081,37 @@ variants:
                   events: {activate: [{kind: "set_state", scope: "session", key: "demo_print", value: "idle"}, {kind: "set_state", scope: "session", key: "status", value: "Simulated print cancelled"}, {kind: "set_state", scope: "session", key: "progress", value: 0}, {kind: "navigate", target: "home.yaml", mode: "replace"}]}
                   a11y: {label: "Stop simulated job"}
                   id: "compact-16"
+                  enabled_when: >-
+                    (session.demo_print ?? "idle") == "running" ||
+                    (session.demo_print ?? "idle") == "paused"
                   extensions:
                     smoothie:font-size: 11
                 -
                   kind: "button"
                   style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}
-                  text: "Keep job"
+                  text: "Return to job"
                   layout: {height: 32, shrink: 0, grow: 1, basis: 0, min_width: 64}
-                  events: {activate: [{kind: "navigate", target: "paused.yaml", mode: "replace", if: "parameters.job_screen == \"paused\""}, {kind: "navigate", target: "printing.yaml", mode: "replace", if: "parameters.job_screen == \"printing\""}, {kind: "back", if: "parameters.job_screen == \"history\""}]}
-                  a11y: {label: "Return to job"}
+                  events:
+                    activate:
+                      - {kind: "navigate", target: "paused.yaml", mode: "replace", if: "parameters.job_screen != \"history\" && (session.demo_print ?? \"idle\") == \"paused\""}
+                      - {kind: "navigate", target: "home.yaml", mode: "replace", if: "parameters.job_screen != \"history\" && (session.demo_print ?? \"idle\") == \"idle\""}
+                      -
+                        kind: "navigate"
+                        target: "printing.yaml"
+                        mode: "replace"
+                        if: >-
+                          parameters.job_screen != "history" &&
+                          (session.demo_print ?? "idle") == "running"
+                      - {kind: "back", if: "parameters.job_screen == \"history\""}
                   id: "compact-17"
-                  extensions:
-                    smoothie:font-size: 11
+                  bindings:
+                    text: >-
+                      (session.demo_print ?? "idle") == "paused" ? "Stay paused"
+                      : (session.demo_print ?? "idle") == "running" ? "Keep
+                      printing" : "Return"
               layout: {direction: "row", wrap: true, gap: 4, shrink: 0}
               style: {background: "transparent"}
               id: "demo_stop_confirm_primary_actions"
-            - {kind: "text", text: "Stops only the simulated print.", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-15"}
           layout: {direction: "column", grow: 1, gap: 4, overflow: "scroll"}
           style: {background: "transparent"}
           id: "n4"
@@ -882,7 +1125,18 @@ variants:
               layout: {height: 28, shrink: 0, grow: 1, basis: 0}
               style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}
               a11y: {label: "Back"}
-              events: {activate: [{kind: "navigate", target: "paused.yaml", mode: "replace", if: "parameters.job_screen == \"paused\""}, {kind: "navigate", target: "printing.yaml", mode: "replace", if: "parameters.job_screen == \"printing\""}, {kind: "back", if: "parameters.job_screen == \"history\""}]}
+              events:
+                activate:
+                  - {kind: "navigate", target: "paused.yaml", mode: "replace", if: "parameters.job_screen != \"history\" && (session.demo_print ?? \"idle\") == \"paused\""}
+                  - {kind: "navigate", target: "home.yaml", mode: "replace", if: "parameters.job_screen != \"history\" && (session.demo_print ?? \"idle\") == \"idle\""}
+                  -
+                    kind: "navigate"
+                    target: "printing.yaml"
+                    mode: "replace"
+                    if: >-
+                      parameters.job_screen != "history" && (session.demo_print
+                      ?? "idle") == "running"
+                  - {kind: "back", if: "parameters.job_screen == \"history\""}
               id: "compact-19"
             -
               kind: "button"
@@ -927,15 +1181,16 @@ variants:
           children:
             -
               kind: "text"
-              text: "Typical panels confirm cancellation."
               layout: {height: "auto", min_height: 16, shrink: 0}
-              style: {background: "transparent", foreground: "muted", text_role: "caption"}
+              style: {"background":"transparent","foreground":"foreground","text_role":"file_name"}
               id: "compact-14"
               bindings:
                 text: >-
-                  concat(session.filename ?? "Calibration cube", " · ",
-                  unit(session.progress ?? 0, "%", 0))
+                  ((session.demo_print ?? "idle") == "paused" || (session.demo_print ?? "idle") == "running") ?
+                  concat(session.demo_print == "paused" ? "Paused · " : "Running · ", (session.filename ?? "") != "" ? session.filename : "File name unavailable", " · ", ((session.progress >= 0 && session.progress <= 100) ?? false) ? unit(session.progress, "%", 0) : "Progress unavailable") :
+                  (session.demo_print ?? "idle") == "idle" ? "No active demo print" : "Print state unknown"
               wrap: "word"
+            - {kind: "label", text: "Stops only the simulated print.", layout: {height: "auto", min_height: 16, shrink: 0}, role: caption, tone: foreground, id: "compact-15"}
             -
               kind: "container"
               children:
@@ -947,18 +1202,35 @@ variants:
                   events: {activate: [{kind: "set_state", scope: "session", key: "demo_print", value: "idle"}, {kind: "set_state", scope: "session", key: "status", value: "Simulated print cancelled"}, {kind: "set_state", scope: "session", key: "progress", value: 0}, {kind: "navigate", target: "home.yaml", mode: "replace"}]}
                   a11y: {label: "Stop simulated job"}
                   id: "compact-16"
+                  enabled_when: >-
+                    (session.demo_print ?? "idle") == "running" ||
+                    (session.demo_print ?? "idle") == "paused"
                 -
                   kind: "button"
                   style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}
-                  text: "Keep job"
+                  text: "Return to job"
                   layout: {height: 32, shrink: 0, grow: 1, basis: 0, min_width: 64}
-                  events: {activate: [{kind: "navigate", target: "paused.yaml", mode: "replace", if: "parameters.job_screen == \"paused\""}, {kind: "navigate", target: "printing.yaml", mode: "replace", if: "parameters.job_screen == \"printing\""}, {kind: "back", if: "parameters.job_screen == \"history\""}]}
-                  a11y: {label: "Return to job"}
+                  events:
+                    activate:
+                      - {kind: "navigate", target: "paused.yaml", mode: "replace", if: "parameters.job_screen != \"history\" && (session.demo_print ?? \"idle\") == \"paused\""}
+                      - {kind: "navigate", target: "home.yaml", mode: "replace", if: "parameters.job_screen != \"history\" && (session.demo_print ?? \"idle\") == \"idle\""}
+                      -
+                        kind: "navigate"
+                        target: "printing.yaml"
+                        mode: "replace"
+                        if: >-
+                          parameters.job_screen != "history" &&
+                          (session.demo_print ?? "idle") == "running"
+                      - {kind: "back", if: "parameters.job_screen == \"history\""}
                   id: "compact-17"
+                  bindings:
+                    text: >-
+                      (session.demo_print ?? "idle") == "paused" ? "Stay paused"
+                      : (session.demo_print ?? "idle") == "running" ? "Keep
+                      printing" : "Return"
               layout: {direction: "row", wrap: true, gap: 4, shrink: 0}
               style: {background: "transparent"}
               id: "demo_stop_confirm_primary_actions"
-            - {kind: "text", text: "Stops only the simulated print.", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-15", wrap: "word"}
           layout: {direction: "column", grow: 1, gap: 4, overflow: "scroll"}
           style: {background: "transparent"}
           id: "n4"
@@ -971,7 +1243,18 @@ variants:
               layout: {height: 24, shrink: 0, grow: 1, basis: 0, max_width: 47}
               style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}
               a11y: {label: "Back"}
-              events: {activate: [{kind: "navigate", target: "paused.yaml", mode: "replace", if: "parameters.job_screen == \"paused\""}, {kind: "navigate", target: "printing.yaml", mode: "replace", if: "parameters.job_screen == \"printing\""}, {kind: "back", if: "parameters.job_screen == \"history\""}]}
+              events:
+                activate:
+                  - {kind: "navigate", target: "paused.yaml", mode: "replace", if: "parameters.job_screen != \"history\" && (session.demo_print ?? \"idle\") == \"paused\""}
+                  - {kind: "navigate", target: "home.yaml", mode: "replace", if: "parameters.job_screen != \"history\" && (session.demo_print ?? \"idle\") == \"idle\""}
+                  -
+                    kind: "navigate"
+                    target: "printing.yaml"
+                    mode: "replace"
+                    if: >-
+                      parameters.job_screen != "history" && (session.demo_print
+                      ?? "idle") == "running"
+                  - {kind: "back", if: "parameters.job_screen == \"history\""}
               id: "compact-19"
               wrap: "none"
               max_lines: 1

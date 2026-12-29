@@ -1,0 +1,684 @@
+# --- screen notes ---
+# description: "Ask the panel to recheck screen files after they were copied to storage."
+# paths:
+#   - "CNC: CNC operating modes > [Settings] Settings and information > [Interface] Choose interface > [Screen storage] Screen storage"
+# --- end screen notes ---
+schema_version: "0.1"
+id: "shared-storage"
+title: "Screen storage"
+root:
+  kind: "container"
+  id: "shared_root"
+  layout:
+    direction: "column"
+    width:
+      percent: 100
+    height:
+      percent: 100
+    padding: 12
+    gap: 6
+  style:
+    background: "background"
+  children:
+    -
+      kind: "text"
+      id: "shared_title"
+      text: "Panel · Screen storage"
+      short_text: "Storage"
+      text_align: "center"
+      a11y:
+        label: "Panel settings · Screen storage"
+      max_lines: 1
+      overflow: "ellipsis"
+      layout:
+        height: 44
+        shrink: 0
+      style:
+        background: "transparent"
+        foreground: "foreground"
+        text_role: "section"
+    -
+      kind: "container"
+      id: "shared_storage"
+      layout:
+        direction: "column"
+        grow: 1
+        overflow: "scroll"
+        gap: 8
+      children:
+        - kind: "button"
+          id: "pi_data_storage"
+          text: "Data storage"
+          visible_when: "capabilities.target_pi ?? false"
+          layout: {height: 44, shrink: 0}
+          style: {background: "raised", foreground: "foreground", text_role: "button"}
+          events: {activate: [{kind: "navigate", target: "shared/device-v1/responsive/pi-data-storage.yaml", mode: "push"}]}
+        -
+          kind: "alert"
+          id: "shared_storage_unavailable"
+          size: "small"
+          tone: "neutral"
+          text: "Screen recheck is unavailable on this device."
+          bindings:
+            visible: "!(settings.storage_recheck_available ?? false)"
+          layout:
+            shrink: 0
+        -
+          kind: "button"
+          id: "shared_storage_recheck"
+          text: "Recheck all screens"
+          enabled_when: "settings.storage_recheck_available ?? false"
+          layout:
+            height: 44
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "compact_title"
+          a11y:
+            label: "Recheck all screens"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "storage.recheck"
+                value: true
+          extensions:
+            smoothie:font-size: 18
+    -
+      kind: "container"
+      id: "shared_footer"
+      children:
+        -
+          kind: "button"
+          id: "shared_back"
+          text: "Back"
+          asset: "shared/device-v1/responsive/icons/arrow-left.png"
+          layout:
+            height: 44
+            shrink: 0
+            grow: 1
+            basis: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "back"
+        -
+          kind: "button"
+          id: "shared_stop"
+          text: "Stop"
+          asset: "shared/device-v1/responsive/icons/player-stop.png"
+          layout:
+            height: 44
+            shrink: 0
+            grow: 1
+            basis: 0
+          style:
+            background: "danger_surface"
+            foreground: "error"
+            text_role: "button"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "navigate"
+                target: "stop.yaml"
+                mode: "push"
+      layout:
+        direction: "row"
+        gap: 6
+        shrink: 0
+        height: 44
+      style:
+        background: "transparent"
+variants:
+  -
+    priority: 20
+    max_width: 319
+    root:
+      kind: "container"
+      id: "shared_root"
+      layout:
+        direction: "column"
+        width:
+          percent: 100
+        height:
+          percent: 100
+        padding: 6
+        gap: 6
+      style:
+        background: "background"
+      children:
+        -
+          kind: "text"
+          id: "shared_title"
+          text: "Screen storage"
+          text_align: "center"
+          a11y:
+            label: "Panel settings · Screen storage"
+          max_lines: 1
+          overflow: "ellipsis"
+          layout:
+            height: 28
+            shrink: 0
+          style:
+            background: "transparent"
+            foreground: "foreground"
+            text_role: "tiny_title"
+        -
+          kind: "container"
+          id: "shared_storage"
+          layout:
+            direction: "column"
+            grow: 1
+            overflow: "scroll"
+            gap: 8
+          children:
+            - kind: "button"
+              id: "pi_data_storage"
+              text: "Data storage"
+              visible_when: "capabilities.target_pi ?? false"
+              layout: {height: 44, shrink: 0}
+              style: {background: "raised", foreground: "foreground", text_role: "button"}
+              events: {activate: [{kind: "navigate", target: "shared/device-v1/responsive/pi-data-storage.yaml", mode: "push"}]}
+            -
+              kind: "alert"
+              id: "shared_storage_unavailable"
+              size: "small"
+              tone: "neutral"
+              text: "Screen recheck is unavailable on this device."
+              bindings:
+                visible: "!(settings.storage_recheck_available ?? false)"
+              layout:
+                shrink: 0
+            -
+              kind: "button"
+              id: "shared_storage_recheck"
+              text: "Recheck all screens"
+              enabled_when: "settings.storage_recheck_available ?? false"
+              layout:
+                height: 44
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              a11y:
+                label: "Recheck all screens"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "storage.recheck"
+                    value: true
+        -
+          kind: "container"
+          id: "shared_footer"
+          children:
+            -
+              kind: "button"
+              id: "shared_back"
+              text: "Back"
+              asset: "shared/device-v1/responsive/icons/arrow-left.png"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "tiny_button"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+            -
+              kind: "button"
+              id: "shared_stop"
+              text: "Stop"
+              asset: "shared/device-v1/responsive/icons/player-stop.png"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                background: "danger_surface"
+                foreground: "error"
+                text_role: "tiny_button"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "stop.yaml"
+                    mode: "push"
+          layout:
+            direction: "row"
+            gap: 6
+            shrink: 0
+            height: 28
+          style:
+            background: "transparent"
+  -
+    priority: 40
+    max_height: 200
+    root:
+      kind: "container"
+      id: "shared_root"
+      layout:
+        direction: "column"
+        width:
+          percent: 100
+        height:
+          percent: 100
+        padding: 6
+        gap: 6
+      style:
+        background: "background"
+      children:
+        -
+          kind: "text"
+          id: "shared_title"
+          text: "Screen storage"
+          text_align: "center"
+          a11y:
+            label: "Panel settings · Screen storage"
+          max_lines: 1
+          overflow: "ellipsis"
+          layout:
+            height: 28
+            shrink: 0
+          style:
+            background: "transparent"
+            foreground: "foreground"
+            text_role: "tiny_title"
+        -
+          kind: "container"
+          id: "shared_storage"
+          layout:
+            direction: "column"
+            grow: 1
+            overflow: "scroll"
+            gap: 8
+          children:
+            - kind: "button"
+              id: "pi_data_storage"
+              text: "Data storage"
+              visible_when: "capabilities.target_pi ?? false"
+              layout: {height: 44, shrink: 0}
+              style: {background: "raised", foreground: "foreground", text_role: "button"}
+              events: {activate: [{kind: "navigate", target: "shared/device-v1/responsive/pi-data-storage.yaml", mode: "push"}]}
+            -
+              kind: "alert"
+              id: "shared_storage_unavailable"
+              size: "small"
+              tone: "neutral"
+              text: "Screen recheck is unavailable on this device."
+              bindings:
+                visible: "!(settings.storage_recheck_available ?? false)"
+              layout:
+                shrink: 0
+            -
+              kind: "button"
+              id: "shared_storage_recheck"
+              text: "Recheck all screens"
+              enabled_when: "settings.storage_recheck_available ?? false"
+              layout:
+                height: 44
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              a11y:
+                label: "Recheck all screens"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "storage.recheck"
+                    value: true
+        -
+          kind: "container"
+          id: "shared_footer"
+          children:
+            -
+              kind: "button"
+              id: "shared_back"
+              text: "Back"
+              asset: "shared/device-v1/responsive/icons/arrow-left.png"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "tiny_button"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+            -
+              kind: "button"
+              id: "shared_stop"
+              text: "Stop"
+              asset: "shared/device-v1/responsive/icons/player-stop.png"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                background: "danger_surface"
+                foreground: "error"
+                text_role: "tiny_button"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "stop.yaml"
+                    mode: "push"
+          layout:
+            direction: "row"
+            gap: 6
+            shrink: 0
+            height: 28
+          style:
+            background: "transparent"
+  -
+    priority: 45
+    shape: "round"
+    max_height: 479
+    root:
+      kind: "container"
+      id: "shared_root"
+      layout:
+        direction: "column"
+        width:
+          percent: 100
+        height:
+          percent: 100
+        padding: 6
+        gap: 6
+      style:
+        background: "background"
+      children:
+        -
+          kind: "text"
+          id: "shared_title"
+          text: "Screen storage"
+          text_align: "center"
+          a11y:
+            label: "Panel settings · Screen storage"
+          max_lines: 1
+          overflow: "ellipsis"
+          layout:
+            height: 28
+            shrink: 0
+          style:
+            background: "transparent"
+            foreground: "foreground"
+            text_role: "tiny_title"
+        -
+          kind: "container"
+          id: "shared_storage"
+          layout:
+            direction: "column"
+            grow: 1
+            overflow: "scroll"
+            gap: 8
+          children:
+            - kind: "button"
+              id: "pi_data_storage"
+              text: "Data storage"
+              visible_when: "capabilities.target_pi ?? false"
+              layout: {height: 44, shrink: 0}
+              style: {background: "raised", foreground: "foreground", text_role: "button"}
+              events: {activate: [{kind: "navigate", target: "shared/device-v1/responsive/pi-data-storage.yaml", mode: "push"}]}
+            -
+              kind: "alert"
+              id: "shared_storage_unavailable"
+              size: "small"
+              tone: "neutral"
+              text: "Screen recheck is unavailable on this device."
+              bindings:
+                visible: "!(settings.storage_recheck_available ?? false)"
+              layout:
+                shrink: 0
+            -
+              kind: "button"
+              id: "shared_storage_recheck"
+              text: "Recheck all screens"
+              enabled_when: "settings.storage_recheck_available ?? false"
+              layout:
+                height: 44
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              a11y:
+                label: "Recheck all screens"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "storage.recheck"
+                    value: true
+        -
+          kind: "container"
+          id: "shared_footer"
+          children:
+            -
+              kind: "button"
+              id: "shared_back"
+              text: "Back"
+              asset: "shared/device-v1/responsive/icons/arrow-left.png"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "tiny_button"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+            -
+              kind: "button"
+              id: "shared_stop"
+              text: "Stop"
+              asset: "shared/device-v1/responsive/icons/player-stop.png"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                background: "danger_surface"
+                foreground: "error"
+                text_role: "tiny_button"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "stop.yaml"
+                    mode: "push"
+          layout:
+            direction: "row"
+            gap: 6
+            shrink: 0
+            height: 28
+          style:
+            background: "transparent"
+  -
+    priority: 47
+    shape: "rect"
+    min_width: 480
+    max_height: 200
+    root:
+      kind: "container"
+      id: "shared_root"
+      layout:
+        direction: "row"
+        width:
+          percent: 100
+        height:
+          percent: 100
+        padding: 8
+        gap: 6
+      style:
+        background: "background"
+      children:
+        -
+          kind: "container"
+          id: "shared_main"
+          children:
+            -
+              kind: "text"
+              id: "shared_title"
+              text: "Screen storage"
+              text_align: "center"
+              a11y:
+                label: "Panel settings · Screen storage"
+              max_lines: 1
+              overflow: "ellipsis"
+              layout:
+                height: 20
+                shrink: 0
+              style:
+                background: "transparent"
+                foreground: "foreground"
+                text_role: "tiny_title"
+            -
+              kind: "container"
+              id: "shared_storage"
+              layout:
+                direction: "column"
+                grow: 1
+                overflow: "scroll"
+                gap: 8
+              children:
+                - kind: "button"
+                  id: "pi_data_storage"
+                  text: "Data storage"
+                  visible_when: "capabilities.target_pi ?? false"
+                  layout: {height: 44, shrink: 0}
+                  style: {background: "raised", foreground: "foreground", text_role: "button"}
+                  events: {activate: [{kind: "navigate", target: "shared/device-v1/responsive/pi-data-storage.yaml", mode: "push"}]}
+                -
+                  kind: "alert"
+                  id: "shared_storage_unavailable"
+                  size: "small"
+                  tone: "neutral"
+                  text: "Screen recheck is unavailable on this device."
+                  bindings:
+                    visible: "!(settings.storage_recheck_available ?? false)"
+                  layout:
+                    shrink: 0
+                -
+                  kind: "button"
+                  id: "shared_storage_recheck"
+                  text: "Recheck all screens"
+                  enabled_when: "settings.storage_recheck_available ?? false"
+                  layout:
+                    height: 44
+                    shrink: 0
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    text_role: "button"
+                  a11y:
+                    label: "Recheck all screens"
+                  events:
+                    activate:
+                      -
+                        kind: "set_setting"
+                        key: "storage.recheck"
+                        value: true
+          layout:
+            direction: "column"
+            grow: 1
+            basis: 0
+            min_width: 0
+            gap: 4
+            height:
+              percent: 100
+        -
+          kind: "container"
+          id: "shared_footer"
+          children:
+            -
+              kind: "button"
+              id: "shared_back"
+              text: "Back"
+              asset: "shared/device-v1/responsive/icons/arrow-left.png"
+              layout:
+                grow: 1
+                basis: 0
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              icon_stack: true
+              extensions:
+                smoothie:button-fit: "fixed"
+            -
+              kind: "button"
+              id: "shared_stop"
+              text: "Stop"
+              asset: "shared/device-v1/responsive/icons/player-stop.png"
+              layout:
+                grow: 1
+                basis: 0
+                shrink: 0
+              style:
+                background: "danger_surface"
+                foreground: "error"
+                text_role: "button"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "stop.yaml"
+                    mode: "push"
+              icon_stack: true
+              extensions:
+                smoothie:button-fit: "fixed"
+          layout:
+            direction: "column"
+            gap: 6
+            shrink: 0
+            width: 72
+          style:
+            background: "transparent"
+extensions:
+  smoothie:button-fit: "page"
+  smoothie-control:short-display-rail:
+    home: "home.yaml"
+    icons: "shared/device-v1/responsive/icons/"
+    machine_status: false

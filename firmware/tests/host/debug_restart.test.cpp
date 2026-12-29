@@ -26,8 +26,18 @@ static void (*detach_handler)()=nullptr;
 void usb_device_set_dfu_handler(void (*handler)()){detach_handler=handler;}
 Status usb_device_start(){assert(detach_handler);return {};}
 void usb_device_stop(){}
-int usb_device_read(uint8_t* bytes,size_t count){if(!count||receive.empty())return 0;*bytes=receive.front();receive.pop_front();return 1;}
-int usb_device_write(const uint8_t* bytes,size_t count){count=std::min(count,write_limit);sent.append(reinterpret_cast<const char*>(bytes),count);return int(count);}
+int usb_device_read(uint8_t* bytes,size_t count,uint32_t epoch){
+    if (!connected || epoch != output_epoch) return 0;
+    count=std::min(count,receive.size());
+    for (size_t i=0;i<count;++i) { bytes[i]=receive.front(); receive.pop_front(); }
+    return int(count);
+}
+int usb_device_write(const uint8_t* bytes,size_t count,uint32_t epoch){
+    if (!connected || epoch != output_epoch) return 0;
+    count=std::min(count,write_limit);
+    sent.append(reinterpret_cast<const char*>(bytes),count);
+    return int(count);
+}
 bool usb_device_connected(){return connected;}
 bool usb_device_output_drained(){return drained;}
 uint32_t usb_device_output_epoch(){return output_epoch;}
@@ -55,6 +65,14 @@ int main(int argc,char** argv){
     if(scenario=="storage"){
         // `storage` reports the composition's provider (interface flash + MTP); without one it says so. No
         // volume handoff subcommands remain (USB file access is MTP).
+        // A second line may have been prefetched in the same receive block.
+        // On reconnect it must be discarded even if the first ACK drained.
+        for (auto byte : std::string("11 hello\n12 hello\n")) receive.push_back(byte);
+        assert(!poll() && receive.empty());
+        assert(sent.find("SCDBG1 11 OK")!=std::string::npos && sent.find("SCDBG1 12")==std::string::npos);
+        ++output_epoch;
+        assert(!poll() && sent.find("SCDBG1 12")==std::string::npos);
+        sent.clear();
         feed("storage");
         assert(sent.find("SCDBG1 1 OK storage=unavailable")!=std::string::npos);
         debug_storage_status([]{return std::string("flash=mounted mtp=idle mtp_session=0");});

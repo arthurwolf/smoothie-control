@@ -366,3 +366,23 @@ it('should write a stored edit of an SD interface back to its card with a pack f
  expect(packs[0]).toMatch(/^data\/screens\/compiled\/(rect-\d+x\d+|round-\d+)\/cnc\/home\.scpk$/u);
  expect(Buffer.from(card.files.get(packs[0]!)!).includes('Edited on the card')).toBe(true);
 });
+
+it('should read required remote content once and reuse it for a stored selection', async () => {
+ const base = source('read-once', 'printer', 'home.yaml', ['home.yaml']);
+ const calls: string[] = [];
+ const partial: PackageSource = {
+  ...base, inventory: 'partial',
+  paths: async () => ({ ok: true, value: ['package.yaml'] }),
+  read: async (path, limit, signal) => {
+   calls.push(path);
+   return base.read(path, limit, signal);
+  },
+ };
+ const app = application(async () => ({ ok: true, value: source('unused') }));
+ required(await app.select_package({ kind: 'source', source: partial }));
+ await until(app, state => state.runtime.lifecycle === 'visible');
+ const interface_id = app.get_host_snapshot().selected_interface_id!;
+ expect(calls).toEqual(['package.yaml', 'home.yaml']);
+ required(await app.select_package({ kind: 'stored', interface_id }));
+ expect(calls).toEqual(['package.yaml', 'home.yaml']);
+});

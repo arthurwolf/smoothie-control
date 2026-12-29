@@ -25,6 +25,254 @@ kind: spacer
 
 This is a node fragment. Put it in a screen's `root` or in the `children` of a container or another library component. Library props are written directly on the node next to `kind`.
 
+## Screenshots
+
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `spacer` component with different settings, themes, panel shapes and neighbours.
+
+{% endraw %}
+<div class="shot-list">
+<section class="shot" id="shot-toolbar_grow">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/spacer/toolbar_grow.png' | relative_url }}" alt="Growing spacer pushes a button to the end: The growing spacer takes all the free room in the row, so Stop sits at the far right; the second toolbar has no spacer and stays packed left for comparison." loading="lazy" width="508" height="238"><figcaption>light theme, 420 x 150 panel</figcaption></figure>
+<div class="shot-code"><h3>Growing spacer pushes a button to the end</h3><p>The growing spacer takes all the free room in the row, so Stop sits at the far right; the second toolbar has no spacer and stays packed left for comparison.</p><pre><code class="language-yaml">content:
+  - id: toolbar_row
+    kind: container
+    layout: {direction: row, align: center, gap: 8, shrink: 0}
+    children:
+      - id: tb_title
+        kind: text
+        text: Spindle
+        wrap: none
+        layout: {shrink: 0}
+      - {id: tb_fill, kind: spacer, grow: 1}
+      - id: tb_stop
+        kind: button
+        text: Stop
+        a11y: {label: Stop spindle}
+        layout: {shrink: 0, min_width: 80}
+  - id: toolbar_plain
+    kind: container
+    layout: {direction: row, align: center, gap: 8, shrink: 0}
+    children:
+      - id: tp_title
+        kind: text
+        text: Coolant
+        wrap: none
+        layout: {shrink: 0}
+      - id: tp_stop
+        kind: button
+        text: Stop
+        a11y: {label: Stop coolant}
+        layout: {shrink: 0, min_width: 80}</code></pre></div>
+</section>
+<section class="shot" id="shot-fixed_gap_cyber">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/spacer/fixed_gap_cyber.png' | relative_url }}" alt="Fixed 24 pixel gap between two buttons: The top row has a 24 pixel spacer between Back and Next; the bottom row has none, so the buttons touch. The gap does not change when the panel is wider." loading="lazy" width="428" height="238"><figcaption>cyberpunk-dark theme, 340 x 150 panel</figcaption></figure>
+<div class="shot-code"><h3>Fixed 24 pixel gap between two buttons</h3><p>The top row has a 24 pixel spacer between Back and Next; the bottom row has none, so the buttons touch. The gap does not change when the panel is wider.</p><pre><code class="language-yaml">content:
+  - id: gap_row
+    kind: container
+    layout: {direction: row, align: center, shrink: 0}
+    children:
+      - id: gap_back
+        kind: button
+        text: Back
+        a11y: {label: Back}
+        layout: {shrink: 0, min_width: 90}
+      - {id: gap_fixed, kind: spacer, length: 24, grow: 0, min_length: 8}
+      - id: gap_next
+        kind: button
+        text: Next
+        a11y: {label: Next}
+        layout: {shrink: 0, min_width: 90}
+  - id: nogap_row
+    kind: container
+    layout: {direction: row, align: center, shrink: 0}
+    children:
+      - id: nogap_back
+        kind: button
+        text: Back
+        a11y: {label: Back}
+        layout: {shrink: 0, min_width: 90}
+      - id: nogap_next
+        kind: button
+        text: Next
+        a11y: {label: Next}
+        layout: {shrink: 0, min_width: 90}</code></pre></div>
+</section>
+<section class="shot" id="shot-round_chord_blueprint">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/spacer/round_chord_blueprint.png' | relative_url }}" alt="Fixed length keeps a row inside a round panel: Near the rim of a round panel, a fixed spacer keeps the buttons on the chord, so their edges stay inside the safe circle." loading="lazy" width="408" height="408"><figcaption>blueprint-dark theme, 320 x 320 round panel</figcaption></figure>
+<div class="shot-code"><h3>Fixed length keeps a row inside a round panel</h3><p>Near the rim of a round panel, a fixed spacer keeps the buttons on the chord, so their edges stay inside the safe circle.</p><pre><code class="language-yaml">content:
+  - id: round_label
+    kind: text
+    text: Probe
+    wrap: none
+    layout: {shrink: 0}
+  - id: round_row
+    kind: container
+    layout: {direction: row, align: center, shrink: 0}
+    children:
+      - {id: round_inset_start, kind: spacer, length: 40, grow: 0}
+      - id: round_ok
+        kind: button
+        text: OK
+        a11y: {label: Confirm probe}
+        layout: {shrink: 0}
+      - {id: round_fill, kind: spacer, grow: 1}
+      - id: round_cancel
+        kind: button
+        text: Cancel
+        a11y: {label: Cancel probe}
+        layout: {shrink: 0}
+      - {id: round_inset_end, kind: spacer, length: 40, grow: 0}</code></pre></div>
+</section>
+<section class="shot" id="shot-footer_portrait_material">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/spacer/footer_portrait_material.png' | relative_url }}" alt="Spacer lifts the footer to the bottom of a tall panel: In a portrait panel the growing spacer fills the space between the status lines and the footer buttons, so the buttons stay at the bottom." loading="lazy" width="348" height="328"><figcaption>material-dark theme, 260 x 240 panel</figcaption></figure>
+<div class="shot-code"><h3>Spacer lifts the footer to the bottom of a tall panel</h3><p>In a portrait panel the growing spacer fills the space between the status lines and the footer buttons, so the buttons stay at the bottom.</p><pre><code class="language-yaml">content:
+  - id: panel_status
+    kind: text
+    text: Job idle
+    wrap: none
+    layout: {shrink: 0}
+  - id: panel_status2
+    kind: text
+    text: Spindle 0 rpm
+    wrap: none
+    layout: {shrink: 0}
+  - {id: panel_status_fill, kind: spacer, grow: 1, min_length: 40}
+  - id: panel_footer
+    kind: container
+    layout: {direction: row, align: center, gap: 8, shrink: 0}
+    children:
+      - {id: footer_fill, kind: spacer, grow: 1}
+      - id: footer_home
+        kind: button
+        text: Home
+        a11y: {label: Home}
+        layout: {shrink: 0, min_width: 80}
+      - id: footer_run
+        kind: button
+        text: Run
+        a11y: {label: Run job}
+        layout: {shrink: 0, min_width: 80}</code></pre></div>
+</section>
+<section class="shot" id="shot-percent_length_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/spacer/percent_length_light.png' | relative_url }}" alt="Percent length takes half of the row: The middle spacer is set to 50 percent of its row, so Zero and Set sit at the two ends with the gap between them sized to the row, not to the text." loading="lazy" width="508" height="218"><figcaption>light theme, 420 x 130 panel</figcaption></figure>
+<div class="shot-code"><h3>Percent length takes half of the row</h3><p>The middle spacer is set to 50 percent of its row, so Zero and Set sit at the two ends with the gap between them sized to the row, not to the text.</p><pre><code class="language-yaml">content:
+  - id: pct_row
+    kind: container
+    layout: {direction: row, align: center, gap: 8, shrink: 0}
+    children:
+      - id: pct_zero
+        kind: button
+        text: Zero
+        a11y: {label: Zero offset}
+        layout: {shrink: 0, min_width: 80}
+      - id: pct_gap
+        kind: spacer
+        length: {percent: 50}
+        grow: 0
+        min_length: 24
+      - id: pct_set
+        kind: button
+        text: Set
+        a11y: {label: Set offset}
+        layout: {shrink: 0, min_width: 80}
+  - id: pct_note
+    kind: text
+    text: Gap is half the row
+    wrap: none
+    layout: {shrink: 0}</code></pre></div>
+</section>
+<section class="shot" id="shot-min_length_small">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/spacer/min_length_small.png' | relative_url }}" alt="Minimum length keeps a crowded row readable: In this narrow panel the growing spacer would shrink to nothing, but its 40 pixel minimum keeps a visible gap between the title and the Run button." loading="lazy" width="228" height="198"><figcaption>blueprint-dark theme, 140 x 110 panel</figcaption></figure>
+<div class="shot-code"><h3>Minimum length keeps a crowded row readable</h3><p>In this narrow panel the growing spacer would shrink to nothing, but its 40 pixel minimum keeps a visible gap between the title and the Run button.</p><pre><code class="language-yaml">content:
+  - id: small_row
+    kind: container
+    layout: {direction: row, align: center, gap: 0, shrink: 0}
+    children:
+      - id: small_title
+        kind: text
+        text: Probe
+        wrap: none
+        layout: {shrink: 0}
+      - {id: small_fill, kind: spacer, grow: 1, min_length: 40}
+      - id: small_run
+        kind: button
+        text: Run
+        a11y: {label: Run probe}
+        layout: {shrink: 0, min_width: 60}</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_column_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/spacer/portrait_column_light.png' | relative_url }}" alt="Two growing spacers share the height of a tall panel: In this portrait panel the spacer above the Probe Z button takes twice the free height of the one below it, so Probe Z sits high and Done stays at the bottom." loading="lazy" width="328" height="488"><figcaption>light theme, 240 x 400 panel</figcaption></figure>
+<div class="shot-code"><h3>Two growing spacers share the height of a tall panel</h3><p>In this portrait panel the spacer above the Probe Z button takes twice the free height of the one below it, so Probe Z sits high and Done stays at the bottom.</p><pre><code class="language-yaml">content:
+  - id: port_head
+    kind: text
+    text: Tool setup
+    wrap: none
+    layout: {shrink: 0}
+  - {id: port_fill_top, kind: spacer, grow: 2}
+  - id: port_probe
+    kind: button
+    text: Probe Z
+    a11y: {label: Probe Z}
+    layout: {shrink: 0, min_width: 140}
+  - {id: port_fill_low, kind: spacer, grow: 1}
+  - id: port_done
+    kind: button
+    text: Done
+    a11y: {label: Finish tool setup}
+    layout: {shrink: 0, min_width: 140}</code></pre></div>
+</section>
+<section class="shot" id="shot-panel_context_cyber">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/spacer/panel_context_cyber.png' | relative_url }}" alt="Spacers inside a live job panel: A fixed 12 pixel gap separates Pause from Stop, and a growing spacer pushes Home to the right edge beside the job progress bar." loading="lazy" width="508" height="288"><figcaption>cyberpunk-dark theme, 420 x 200 panel</figcaption></figure>
+<div class="shot-code"><h3>Spacers inside a live job panel</h3><p>A fixed 12 pixel gap separates Pause from Stop, and a growing spacer pushes Home to the right edge beside the job progress bar.</p><pre><code class="language-yaml">content:
+  - id: panel_header
+    kind: container
+    layout: {direction: row, align: center, gap: 8, shrink: 0}
+    children:
+      - id: hdr_title
+        kind: text
+        text: Spindle
+        wrap: none
+        layout: {shrink: 0}
+      - {id: hdr_fill, kind: spacer, grow: 1}
+      - id: hdr_state
+        kind: text
+        text: Running
+        wrap: none
+        layout: {shrink: 0}
+  - id: panel_job
+    kind: job_progress
+    label: Engraving
+    size: small
+    percent: 46
+    job_state: running
+    show_file: false
+    a11y: {label: Engraving progress}
+    layout: {shrink: 0, min_height: 56}
+  - id: panel_actions
+    kind: container
+    layout: {direction: row, align: center, gap: 0, shrink: 0}
+    children:
+      - id: act_pause
+        kind: button
+        text: Pause
+        a11y: {label: Pause job}
+        layout: {shrink: 0, min_width: 90}
+      - {id: act_gap, kind: spacer, length: 12, grow: 0}
+      - id: act_stop
+        kind: button
+        text: Stop
+        a11y: {label: Stop job}
+        layout: {shrink: 0, min_width: 90}
+      - {id: act_fill, kind: spacer, grow: 1}
+      - id: act_home
+        kind: button
+        text: Home
+        a11y: {label: Home}
+        layout: {shrink: 0, min_width: 90}</code></pre></div>
+</section>
+</div>
+{% raw %}
+
 ## Props
 
 | Prop | Type | Default | Bindable | Description |

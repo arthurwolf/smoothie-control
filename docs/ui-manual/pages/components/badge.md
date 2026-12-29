@@ -26,6 +26,330 @@ value: "3"
 
 This is a node fragment. Put it in a screen's `root` or in the `children` of a container or another library component. Library props are written directly on the node next to `kind`.
 
+## Screenshots
+
+7 pictures of the real web renderer, each with the YAML it was made from. They show the `badge` component with different settings, themes, panel shapes and neighbours.
+
+{% endraw %}
+<div class="shot-list">
+<section class="shot" id="shot-tones_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/badge/tones_light.png' | relative_url }}" alt="The five tones on the light theme: Each badge pairs its color with a word, so the state still reads without color." loading="lazy" width="508" height="308"><figcaption>light theme, 420 x 220 panel</figcaption></figure>
+<div class="shot-code"><h3>The five tones on the light theme</h3><p>Each badge pairs its color with a word, so the state still reads without color.</p><pre><code class="language-yaml">content:
+  - {id: heading, kind: heading, text: Subsystems}
+  - id: row_neutral
+    kind: container
+    layout: {direction: row, gap: 8, align: center}
+    children:
+      - {id: l_neutral, kind: label, text: Spare}
+      - id: b_neutral
+        kind: badge
+        value: Idle
+        tone: neutral
+        a11y: {label: Idle}
+  - id: row_accent
+    kind: container
+    layout: {direction: row, gap: 8, align: center}
+    children:
+      - {id: l_accent, kind: label, text: Queue}
+      - id: b_accent
+        kind: badge
+        value: New
+        tone: accent
+        a11y: {label: New}
+  - id: row_success
+    kind: container
+    layout: {direction: row, gap: 8, align: center}
+    children:
+      - {id: l_success, kind: label, text: Probe}
+      - id: b_success
+        kind: badge
+        value: OK
+        tone: success
+        a11y: {label: OK}
+  - id: row_warning
+    kind: container
+    layout: {direction: row, gap: 8, align: center}
+    children:
+      - {id: l_warning, kind: label, text: Filament}
+      - id: b_warning
+        kind: badge
+        value: Low
+        tone: warning
+        a11y: {label: Low}
+  - id: row_error
+    kind: container
+    layout: {direction: row, gap: 8, align: center}
+    children:
+      - {id: l_error, kind: label, text: Heater}
+      - id: b_error
+        kind: badge
+        value: Fault
+        tone: error
+        a11y: {label: Fault}</code></pre></div>
+</section>
+<section class="shot" id="shot-counts_material">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/badge/counts_material.png' | relative_url }}" alt="Counts on a menu on the material theme: Count badges sit at the end of menu rows; the default tone is neutral, accent and error mark what needs a look,." loading="lazy" width="448" height="278"><figcaption>material-dark theme, 360 x 190 panel</figcaption></figure>
+<div class="shot-code"><h3>Counts on a menu on the material theme</h3><p>Count badges sit at the end of menu rows; the default tone is neutral, accent and error mark what needs a look,.</p><pre><code class="language-yaml">content:
+  - {id: menu_heading, kind: heading, text: Job menu}
+  - id: menu_row_jobs
+    kind: container
+    layout: {direction: row, gap: 10, align: center, justify: space_between}
+    children:
+      - {id: jobs_label, kind: label, text: Finished jobs}
+      - id: jobs_count
+        kind: badge
+        value: "3"
+        tone: accent
+        a11y: {label: Three unread jobs}
+  - id: menu_row_queue
+    kind: container
+    layout: {direction: row, gap: 10, align: center, justify: space_between}
+    children:
+      - {id: queue_label, kind: label, text: Queued}
+      - id: queue_count
+        kind: badge
+        value: "7"
+        a11y: {label: Seven queued}
+  - id: menu_row_alerts
+    kind: container
+    layout: {direction: row, gap: 10, align: center, justify: space_between}
+    children:
+      - {id: alerts_label, kind: label, text: Alerts}
+      - id: alerts_count
+        kind: badge
+        value: "12"
+        tone: error
+        a11y: {label: Twelve alerts}</code></pre></div>
+</section>
+<section class="shot" id="shot-dots_round">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/badge/dots_round.png' | relative_url }}" alt="Presence dots on a round panel: On a round panel a dot is safer than a text pill near the rim; here the dots mark an update and a warning." loading="lazy" width="348" height="348"><figcaption>cyberpunk-dark theme, 260 x 260 round panel</figcaption></figure>
+<div class="shot-code"><h3>Presence dots on a round panel</h3><p>On a round panel a dot is safer than a text pill near the rim; here the dots mark an update and a warning.</p><pre><code class="language-yaml">content:
+  - id: dot_update
+    kind: badge
+    dot: true
+    tone: accent
+    a11y: {label: Update available}
+  - id: dot_warning
+    kind: badge
+    dot: true
+    tone: warning
+    a11y: {label: Warning present}
+  - id: value_pill
+    kind: badge
+    value: "2"
+    variant: outlined
+    tone: success
+    a11y: {label: Two running}</code></pre></div>
+</section>
+<section class="shot" id="shot-outlined_small_blueprint">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/badge/outlined_small_blueprint.png' | relative_url }}" alt="Outlined small badges on a dense panel: The small size is 16 px high for dense lists; the outlined variant keeps the text in the tone color, shown here beside filled badges." loading="lazy" width="348" height="258"><figcaption>blueprint-dark theme, 260 x 170 panel</figcaption></figure>
+<div class="shot-code"><h3>Outlined small badges on a dense panel</h3><p>The small size is 16 px high for dense lists; the outlined variant keeps the text in the tone color, shown here beside filled badges.</p><pre><code class="language-yaml">content:
+  - {id: dense_heading, kind: heading, text: Axes}
+  - id: row_x
+    kind: container
+    layout: {direction: row, gap: 8, align: center}
+    children:
+      - {id: l_x, kind: label, text: X axis}
+      - id: x_ok
+        kind: badge
+        value: OK
+        size: small
+        variant: outlined
+        tone: success
+        a11y: {label: OK}
+      - id: x_home
+        kind: badge
+        value: HOMED
+        size: small
+        tone: success
+        a11y: {label: Homed}
+  - id: row_y
+    kind: container
+    layout: {direction: row, gap: 8, align: center}
+    children:
+      - {id: l_y, kind: label, text: Y axis}
+      - id: y_wait
+        kind: badge
+        value: WAIT
+        size: small
+        variant: outlined
+        tone: warning
+        a11y: {label: Waiting}
+      - id: y_home
+        kind: badge
+        value: HOMING
+        size: small
+        tone: warning
+        a11y: {label: Homing}
+  - id: row_z
+    kind: container
+    layout: {direction: row, gap: 8, align: center}
+    children:
+      - {id: l_z, kind: label, text: Z axis}
+      - id: z_err
+        kind: badge
+        value: ERR
+        size: small
+        variant: outlined
+        tone: error
+        a11y: {label: Error}
+      - id: z_lim
+        kind: badge
+        value: LIMIT
+        size: small
+        tone: error
+        a11y: {label: Limit hit}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport_dense">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/badge/small_viewport_dense.png' | relative_url }}" alt="Small badges in a dense list on a compact panel: On a 160 px wide panel the small size and short words keep each count readable beside its label." loading="lazy" width="248" height="208"><figcaption>light theme, 160 x 120 panel</figcaption></figure>
+<div class="shot-code"><h3>Small badges in a dense list on a compact panel</h3><p>On a 160 px wide panel the small size and short words keep each count readable beside its label.</p><pre><code class="language-yaml">content:
+  - {id: small_heading, kind: heading, text: Queue}
+  - id: small_row_jobs
+    kind: container
+    layout: {direction: row, gap: 6, align: center, justify: space_between}
+    children:
+      - {id: small_jobs_label, kind: label, text: Jobs}
+      - id: small_jobs_count
+        kind: badge
+        value: "4"
+        size: small
+        tone: accent
+        a11y: {label: Four jobs}
+  - id: small_row_faults
+    kind: container
+    layout: {direction: row, gap: 6, align: center, justify: space_between}
+    children:
+      - {id: small_faults_label, kind: label, text: Faults}
+      - id: small_faults_count
+        kind: badge
+        value: "1"
+        size: small
+        tone: error
+        a11y: {label: One fault}</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_status_column">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/badge/portrait_status_column.png' | relative_url }}" alt="A status column on a portrait panel: On a tall narrow panel the badges stack at the row end, so each status keeps its word and its color together." loading="lazy" width="328" height="468"><figcaption>material-dark theme, 240 x 380 panel</figcaption></figure>
+<div class="shot-code"><h3>A status column on a portrait panel</h3><p>On a tall narrow panel the badges stack at the row end, so each status keeps its word and its color together.</p><pre><code class="language-yaml">content:
+  - {id: portrait_heading, kind: heading, text: Axes}
+  - id: portrait_row_x
+    kind: container
+    layout:
+      direction: row
+      gap: 8
+      align: center
+      justify: space_between
+      height: 36
+    children:
+      - {id: portrait_x_label, kind: label, text: X axis}
+      - id: portrait_x_badge
+        kind: badge
+        value: HOMED
+        tone: success
+        a11y: {label: Homed}
+  - id: portrait_row_y
+    kind: container
+    layout:
+      direction: row
+      gap: 8
+      align: center
+      justify: space_between
+      height: 36
+    children:
+      - {id: portrait_y_label, kind: label, text: Y axis}
+      - id: portrait_y_badge
+        kind: badge
+        value: HOMING
+        tone: warning
+        a11y: {label: Homing}
+  - id: portrait_row_z
+    kind: container
+    layout:
+      direction: row
+      gap: 8
+      align: center
+      justify: space_between
+      height: 36
+    children:
+      - {id: portrait_z_label, kind: label, text: Z axis}
+      - id: portrait_z_badge
+        kind: badge
+        value: LIMIT
+        tone: error
+        a11y: {label: Limit hit}
+  - id: portrait_row_e
+    kind: container
+    layout:
+      direction: row
+      gap: 8
+      align: center
+      justify: space_between
+      height: 36
+    children:
+      - {id: portrait_e_label, kind: label, text: Extruder}
+      - id: portrait_e_badge
+        kind: badge
+        value: IDLE
+        tone: neutral
+        variant: outlined
+        a11y: {label: Idle}
+  - id: portrait_row_fan
+    kind: container
+    layout:
+      direction: row
+      gap: 8
+      align: center
+      justify: space_between
+      height: 36
+    children:
+      - {id: portrait_fan_label, kind: label, text: Part fan}
+      - id: portrait_fan_badge
+        kind: badge
+        value: "2"
+        tone: accent
+        a11y: {label: Two fans}</code></pre></div>
+</section>
+<section class="shot" id="shot-panel_context_printer_status">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/badge/panel_context_printer_status.png' | relative_url }}" alt="A count and a status beside a button in a printer panel: Here the badges sit beside a label, a status dot and a button, showing how the pill reads next to neighbouring controls." loading="lazy" width="568" height="368"><figcaption>cyberpunk-dark theme, 480 x 280 panel</figcaption></figure>
+<div class="shot-code"><h3>A count and a status beside a button in a printer panel</h3><p>Here the badges sit beside a label, a status dot and a button, showing how the pill reads next to neighbouring controls.</p><pre><code class="language-yaml">content:
+  - {id: ctx_heading, kind: heading, text: Printer status}
+  - id: ctx_row_heater
+    kind: container
+    layout: {direction: row, gap: 10, align: center, justify: space_between}
+    children:
+      - {id: ctx_heater_label, kind: label, text: Hotend 215 C}
+      - id: ctx_heater_badge
+        kind: badge
+        value: HEATING
+        tone: warning
+        a11y: {label: Heating}
+  - id: ctx_row_bed
+    kind: container
+    layout: {direction: row, gap: 10, align: center, justify: space_between}
+    children:
+      - {id: ctx_bed_label, kind: label, text: Bed 60 C}
+      - id: ctx_bed_dot
+        kind: badge
+        dot: true
+        tone: success
+        a11y: {label: Bed at target}
+  - id: ctx_row_alerts
+    kind: container
+    layout: {direction: row, gap: 10, align: center, justify: space_between}
+    children:
+      - {id: ctx_alerts_label, kind: label, text: Alerts}
+      - id: ctx_alerts_count
+        kind: badge
+        value: "2"
+        tone: error
+        a11y: {label: Two alerts}
+  - id: ctx_view_alerts
+    kind: button
+    text: View alerts
+    a11y: {label: View alerts}</code></pre></div>
+</section>
+</div>
+{% raw %}
+
 ## Props
 
 | Prop | Type | Default | Bindable | Description |

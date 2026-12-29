@@ -8,6 +8,7 @@
 #include <esp_timer.h>
 #endif
 #include <esp_lcd_st77916.h>
+#include <algorithm>
 #include <chrono>
 #include <iostream>
 #include <limits>
@@ -37,7 +38,7 @@ Status Board::pulse_alt_lcd_reset(){return {};}
 Status SdSelect::shutdown(){return {};}
 Status Volume::unmount(){return {};}
 static std::shared_ptr<AssetCache::Entry> available_image;
-std::shared_ptr<AssetCache::Entry> AssetCache::find(const AssetReference&){return available_image;}
+std::shared_ptr<AssetCache::Entry> AssetCache::find(std::string_view,std::string_view){return available_image;}
 void Renderer::draw(lv_event_t*){}
 namespace sd_fonts {bool loaded(){return false;}}
 const lv_font_t* Renderer::font(const std::string&,const std::string&,double)const{return &lv_font_montserrat_14;}
@@ -192,7 +193,14 @@ void late_images_and_retry() {
     CHECK(!retry.retry("a",Status::failure("asset_digest_mismatch",""),false,20));
     CHECK(!retry.allowed("a",900000));
     retry.clear();
-    CHECK(retry.allowed("a",30));
+    CHECK(retry.allowed("a",30) && retry.empty());
+    const auto io = Status::failure("content_io_error", "read failed");
+    CHECK(retry.retry("photo",io,true,100));
+    CHECK(!retry.retry("photo",io,true,101));
+    CHECK(!retry.allowed("photo",5100) && retry.allowed("photo",5101));
+    for (unsigned i=0; i<128; ++i)
+        CHECK(!retry.retry(std::to_string(i),Status::failure("asset_format_unsupported",""),false,200));
+    CHECK(retry.allowed("photo",201) && !retry.allowed("127",201));
     Fixture f;CHECK(f.renderer.initialize(8).ok());
     RenderFrame frame;frame.screen_instance_id=8;frame.revision=1;frame.viewport.width=frame.viewport.height=360;
     RenderNode node;node.id="image";node.asset=AssetReference{"demo","a"};node.bounds=node.clip={20,30,40,50};
@@ -207,6 +215,27 @@ void late_images_and_retry() {
     ++frame.revision;
     CHECK(f.renderer.present(frame).ok());
     CHECK(display_double::full_invalidations==full+1);
+    CHECK(available_image.use_count()==2);
+    ++frame.revision;
+    CHECK(f.renderer.present(frame).ok());
+    CHECK(available_image.use_count()==2);
+    CHECK(display_double::full_invalidations==full+1);
+    auto extra=node;
+    extra.id="second";
+    frame.nodes.push_back(extra);
+    ++frame.revision;
+    CHECK(f.renderer.present(frame).ok());
+    CHECK(available_image.use_count()==3);
+    CHECK(display_double::full_invalidations==full+2);
+    frame.nodes.pop_back();
+    ++frame.revision;
+    CHECK(f.renderer.present(frame).ok());
+    CHECK(available_image.use_count()==2);
+    CHECK(display_double::full_invalidations==full+3);
+    frame.nodes.clear();
+    ++frame.revision;
+    CHECK(f.renderer.present(frame).ok());
+    CHECK(available_image.use_count()==1);
     available_image.reset();
 }
 void partial_repaint_follows_engine_dirty_regions_only_for_consecutive_frames(){
@@ -257,7 +286,9 @@ void keyboard_tracks_touches_without_repainting_until_release(){
     CHECK(f.renderer.show_text_entry({},[](bool,std::string){}).ok());
     const auto view=f.renderer.entry_view();
     CHECK(!view.cells.empty());
-    const auto &box=view.cells.front().box;
+    const auto first=std::find_if(view.cells.begin(),view.cells.end(),[](const auto& k){return k.label=="a";});
+    CHECK(first!=view.cells.end());
+    const auto &box=first->box;
     InputEvent event;event.x=box.x+1;event.y=box.y+1;
     auto send=[&](InputEvent::Kind kind){
         event.kind=kind;
@@ -271,7 +302,7 @@ void keyboard_tracks_touches_without_repainting_until_release(){
     send(InputEvent::Kind::pointer_down);
     CHECK(display_double::full_invalidations==before);
     send(InputEvent::Kind::pointer_up);
-    CHECK(f.renderer.entry_->draft()=="1");
+    CHECK(f.renderer.entry_->draft()=="a");
     CHECK(display_double::full_invalidations==before+1);
     f.renderer.cancel_host_text_entry();
 }

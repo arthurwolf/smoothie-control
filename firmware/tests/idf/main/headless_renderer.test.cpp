@@ -38,7 +38,7 @@ std::shared_ptr<AssetCache::Entry> raster_fixture;
 void capture(lv_display_t* display,const lv_area_t* area,uint8_t* source){
     const auto* words=reinterpret_cast<const uint16_t*>(source);
     for(int y=area->y1;y<=area->y2;++y){
-        std::copy_n(words,area->x2-area->x1+1,pixels.begin()+y*width+area->x1);
+        std::copy_n(words,area->x2-area->x1+1,pixels.begin()+y*lv_display_get_horizontal_resolution(display)+area->x1);
         words+=area->x2-area->x1+1;
     }
     ++flushes;flushed_pixels+=(unsigned long)(area->x2-area->x1+1)*(area->y2-area->y1+1);lv_display_flush_ready(display);
@@ -48,8 +48,9 @@ namespace smoothie_control::platform {
 Status Board::shutdown(){return {};}
 Status SdSelect::shutdown(){return {};}
 Status Volume::unmount(){return {};}
-std::shared_ptr<AssetCache::Entry> AssetCache::find(const AssetReference&){return raster_fixture;}
+std::shared_ptr<AssetCache::Entry> AssetCache::find(std::string_view,std::string_view){return raster_fixture;}
 Status Renderer::initialize(unsigned lines){
+    const int width=board_.profile().width,height=board_.profile().height;
     lv_init();lvgl_owned_=true;pixels.assign(width*height,0);flushes=0;scheduled_refreshes=0;
     buffer_bytes_=width*lines*2;first_=allocate_dma(buffer_bytes_);second_=allocate_dma(buffer_bytes_);
     if(!first_||!second_)return {"resource_limit","Headless test DMA buffers"};
@@ -532,6 +533,15 @@ TEST_CASE("missing SD fonts fail admission while compiled recovery remains usabl
     TEST_ASSERT_GREATER_THAN(0,middle_dot.box_h);
 }
 
+TEST_CASE("file names use equal advances for narrow and wide letters", "[platform][render][fonts]") {
+    const auto *font = sd_fonts::face(15, true);
+    lv_font_glyph_dsc_t narrow{}, wide{};
+    TEST_ASSERT_TRUE(lv_font_get_glyph_dsc(font, &narrow, 'i', 'W'));
+    TEST_ASSERT_TRUE(lv_font_get_glyph_dsc(font, &wide, 'W', 'i'));
+    TEST_ASSERT_GREATER_THAN(0, narrow.adv_w);
+    TEST_ASSERT_EQUAL_UINT(narrow.adv_w, wide.adv_w);
+}
+
 TEST_CASE("compiled recovery Montserrat faces retain their symbol fallbacks", "[platform][render][fonts]"){
     constexpr double sizes[]={12,14,16,18,20,22,24,28,32};
     int32_t previous_height=0;
@@ -683,4 +693,193 @@ TEST_CASE("headless LVGL masks secret text inputs", "[platform][render]") {
     TEST_ASSERT_TRUE(renderer.present(frame).ok()); renderer.tick();
     TEST_ASSERT_FALSE(first==pixels);
     TEST_ASSERT_TRUE(renderer.shutdown().ok());
+}
+
+#include "test_review.hpp"
+#include "../../../../native/core/src/probe_preview.hpp"
+#include <esp_timer.h>
+#include <esp_heap_caps.h>
+
+#include <freertos/semphr.h>
+// Keep the input decoder and layout off the Unity runner's stack. Record
+// the high water mark on a dedicated measuring stack, as in the decode tests.
+namespace {
+struct ReviewTrial {
+    SemaphoreHandle_t finished;
+    int failed_line;
+};
+#define CHECK_REVIEW(condition) do { if(!(condition)) return __LINE__; } while(false)
+constexpr unsigned map_pairs=20;
+struct MapTimes {
+    std::array<unsigned,map_pairs> durations{},empty{};
+    std::array<unsigned,2*map_pairs> stop_route{};
+};
+int run_probe_review(int width,int height,MapTimes* measured){
+    using namespace smoothie_control::detail;
+    BoardProfile profile;profile.width=width;profile.height=height;profile.round_panel=width==height;
+    Board board(profile);Volume store(board);AssetCache assets(store,1024);
+    Diagnostics diagnostics;Renderer renderer(board,assets,diagnostics);
+    CHECK_REVIEW(renderer.initialize(8).ok());
+    RuntimeConfig config;
+    config.viewport.width=width;config.viewport.height=height;
+    config.viewport.shape=profile.round_panel?Viewport::Shape::round:Viewport::Shape::rect;
+    config.viewport.orientation=width<height?Viewport::Orientation::portrait:Viewport::Orientation::landscape;
+    config.measurement_port=&renderer;
+    config.theme.colors={{"foreground","#ffffff"},{"background","#000000"},{"success","#44ff55"},
+        {"warning","#ffcc33"},{"raised","#333333"},{"danger_surface","#442222"},{"error","#ff5555"}};
+    config.theme.text={{"body",{}},{"section",{}}};
+    ScreenSession screen;
+    screen.id=1;screen.path="shared/machine-v1/probing/review.yaml";
+    {
+        auto decoded=decode_screen(Bytes(review_yaml,review_yaml+sizeof(review_yaml)-1),config.limits,screen.path);
+        CHECK_REVIEW(decoded.ok);
+        screen.definition=std::make_shared<const ScreenDefinition>(std::move(decoded.value));
+    }
+    BindingSnapshot snapshot;
+    snapshot.session={{"probe_routine","hole_centre"}};
+    snapshot.machine=Object{{"interface_profile",Object{{"probe",true}}},
+        {"capabilities",Object{{"probing.available",true},{"probe_stop",true},{"probe_cycle",true}}},
+        {"probing",Object{{"routine","hole_centre"},{"stage","Search"},{"run",1},{"review","Last X 0 Y 0"}}}};
+    ProbeProgress state;
+    state.routine="hole_centre";state.stage="Search";state.position={0,0,-1};
+    const auto* routine=probe::find(state.routine);
+    CHECK_REVIEW(routine!=nullptr);
+    const auto initial=heap_caps_get_free_size(MALLOC_CAP_8BIT);
+    flushed_pixels=0;
+    const auto internal=heap_caps_get_free_size(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT);
+    const auto external=heap_caps_get_free_size(MALLOC_CAP_SPIRAM);
+    // Twenty map/clear pairs per geometry, including the first comparison.
+    // Time only the render path. Compare the entire returned framebuffer.
+    std::vector<uint16_t> populated,empty;
+    for(unsigned step=0;step<6+2*(measured?map_pairs:1);step++){
+        const unsigned n=step<6?step:6+step%2;
+        const double x=n/2==1?0:(n%2?-1:1),y=n/2==1?(n%2?-1:1):0;
+        state.destination={x*10,y*10,-1};
+        if(n>=6){
+            // Stress the largest grid during withdrawal, with Stop still visible.
+            state.routine="surface_map";state.stage="Withdraw";
+            routine=probe::find(state.routine);
+            CHECK_REVIEW(routine!=nullptr);
+            snapshot.session={{"probe_routine","surface_map"},{"p_surface_map_grid",7}};
+            snapshot.machine=Object{{"interface_profile",Object{{"probe",true}}},
+                {"capabilities",Object{{"probing.available",true},{"probe_stop",true},{"probe_cycle",true}}},
+                {"probing",Object{{"routine","surface_map"},{"stage","Withdraw"},{"run",2},{"review","X 30 Y 30"}}}};
+            state.contacts.clear();
+            for(unsigned i=0;i<49;i++){
+                const double col=i/7%2?6-i%7:i%7;
+                state.contacts.insert(state.contacts.end(),{col*5,5.*(i/7),col/10,0.,0.,-1.});
+            }
+            state.position={30,30,.6};
+            state.destination={30,30,3};
+        }
+        const auto start=esp_timer_get_time();
+        // Repeat the same map with empty layers to isolate the drawing cost.
+        if(n==7)snapshot.screen["preview"]=Object{};
+        else snapshot.screen["preview"]=probe_preview::observed(*routine,snapshot.session,state);
+        const auto projected=esp_timer_get_time();
+        auto scene=build_scene(screen,config,snapshot,step+1,step+1,{});
+        const auto built=esp_timer_get_time();
+        CHECK_REVIEW(scene.ok);
+        auto& frame=scene.value.frame;
+        bool stop=false,preview=false;
+        InputEvent tap;
+        tap.source=InputEvent::Source::touch;
+        tap.kind=InputEvent::Kind::pointer_down;
+        tap.timestamp=100;
+        for(const auto& node:frame.nodes){
+            if(node.id=="probe_stop"){
+                stop=node.interaction.enabled&&node.clip.width>0&&node.clip.height>0;
+                tap.x=node.clip.x+node.clip.width/2;
+                tap.y=node.clip.y+node.clip.height/2;
+            }
+            if(node.id=="probe_preview"){
+                preview=node.clip.width>0&&node.clip.height>0;
+                if(n==7)preview=preview&&node.draw.empty();
+                else preview=preview&&node.draw.size()>=(n==6?84u+49u:1u);
+            }
+        }
+        CHECK_REVIEW(stop);
+        CHECK_REVIEW(preview);
+        const auto previous=flushes;
+        const auto before_pixels=flushed_pixels;
+        CHECK_REVIEW(renderer.present(frame).ok());
+        renderer.tick();
+        const auto painted=esp_timer_get_time();
+        CHECK_REVIEW(flushes>previous);
+        // Route a complete tap through the production hit tester. No
+        // machine service is attached. Time routing separately from paint.
+        const auto input_start=esp_timer_get_time();
+        const auto down=route_input(tap,{},frame,scene.value.definitions,screen.id,nullptr,screen.scroll);
+        tap.kind=InputEvent::Kind::pointer_up;
+        tap.timestamp+=40;
+        const auto up=route_input(tap,down.state,frame,scene.value.definitions,screen.id,nullptr,screen.scroll);
+        const auto routed=esp_timer_get_time();
+        CHECK_REVIEW(!down.activate_id&&up.activate_id&&*up.activate_id=="probe_stop");
+        screen.frame=std::make_shared<const RenderFrame>(std::move(frame));
+        if(n>=6&&measured){
+            auto& durations=n==6?measured->durations:measured->empty;
+            durations[(step-6)/2]=unsigned(painted-start);
+            measured->stop_route[step-6]=unsigned(routed-input_start);
+        }
+        if(step>=8){
+            CHECK_REVIEW(pixels==(n==6?populated:empty));
+            if(n==7)vTaskDelay(1);
+            continue;
+        }
+        if(measured&&n<7)std::printf("SC_PROBE_REVIEW contacts=%u build_us=%u paint_us=%u pixels_total=%lu heap_delta=%d stack_remaining=%u\n",
+            unsigned(state.contacts.size()/6),unsigned(built-start),unsigned(painted-built),flushed_pixels,
+            int(initial)-int(heap_caps_get_free_size(MALLOC_CAP_8BIT)),unsigned(uxTaskGetStackHighWaterMark(nullptr)));
+        if(measured)std::printf("SC_REVIEW_PANEL width=%d height=%d step=%u projection_us=%u layout_us=%u paint_us=%u dirty_pixels=%lu internal_delta=%d external_delta=%d\n",
+            width,height,n,unsigned(projected-start),unsigned(built-projected),unsigned(painted-built),flushed_pixels-before_pixels,
+            int(internal)-int(heap_caps_get_free_size(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT)),
+            int(external)-int(heap_caps_get_free_size(MALLOC_CAP_SPIRAM)));
+        if(n<6)state.contacts.insert(state.contacts.end(),{x*8,y*8,-1.,x,y,0.});
+        if(n==6)populated=pixels;
+        if(n==7){
+            empty=pixels;
+            CHECK_REVIEW(empty!=populated);
+        }
+    }
+    CHECK_REVIEW(renderer.shutdown().ok());
+    pixels.clear();pixels.shrink_to_fit();
+    return 0;
+}
+#undef CHECK_REVIEW
+void run_review_task(void* arg){
+    auto& trial=*static_cast<ReviewTrial*>(arg);
+    constexpr int sizes[][2]={{360,360},{600,450},{800,480},{172,640},{640,172}};
+    for(const auto& size:sizes){
+        // Compare identical post-disposal boundaries. Live frames retain
+        // variable allocator padding, caches and two full pixel references.
+        trial.failed_line=run_probe_review(size[0],size[1],nullptr);
+        if(trial.failed_line)break;
+        MapTimes measured;
+        const auto initial=heap_caps_get_free_size(MALLOC_CAP_8BIT);
+        trial.failed_line=run_probe_review(size[0],size[1],&measured);
+        if(trial.failed_line)break;
+        const auto remaining=heap_caps_get_free_size(MALLOC_CAP_8BIT);
+        auto& times=measured.durations;
+        std::sort(times.begin(),times.end());
+        std::printf("SC_REVIEW_REPEAT width=%d height=%d pairs=%u p95_us=%u worst_us=%u baseline_free=%u final_free=%u\n",
+            size[0],size[1],map_pairs,times[18],times.back(),unsigned(initial),unsigned(remaining));
+        std::sort(measured.empty.begin(),measured.empty.end());
+        std::sort(measured.stop_route.begin(),measured.stop_route.end());
+        std::printf("SC_REVIEW_INPUT width=%d height=%d empty_p95_us=%u empty_worst_us=%u stop_taps=%u route_p95_us=%u route_worst_us=%u\n",
+            size[0],size[1],measured.empty[18],measured.empty.back(),unsigned(measured.stop_route.size()),
+            measured.stop_route[37],measured.stop_route.back());
+        if(remaining<initial){trial.failed_line=__LINE__;break;}
+    }
+    std::printf("SC_REVIEW_STACK bytes=%u failed_line=%d\n",
+        unsigned(96*1024-uxTaskGetStackHighWaterMark(nullptr)),trial.failed_line);
+    xSemaphoreGive(trial.finished);
+    vTaskDelete(nullptr);
+}
+}
+TEST_CASE("headless LVGL paints the authored probe review and keeps Stop available", "[platform][probe]"){
+    ReviewTrial trial{xSemaphoreCreateBinary(),-1};
+    TEST_ASSERT_NOT_NULL(trial.finished);
+    TEST_ASSERT_EQUAL(pdPASS,xTaskCreate(run_review_task,"probe-review",96*1024,&trial,4,nullptr));
+    TEST_ASSERT_EQUAL(pdTRUE,xSemaphoreTake(trial.finished,portMAX_DELAY));
+    vSemaphoreDelete(trial.finished);
+    TEST_ASSERT_EQUAL_INT(0,trial.failed_line);
 }

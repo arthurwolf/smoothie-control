@@ -9,7 +9,14 @@
 namespace {bool installed=false,fail_install=false;std::deque<uint8_t> rx;std::string tx;size_t write_limit=4096;unsigned input_count=0,cancel_attempts=0;bool allow_cancel=false;std::vector<smoothie_control::InputEvent> events;}
 esp_err_t usb_serial_jtag_driver_install(usb_serial_jtag_driver_config_t*){if(installed||fail_install)return ESP_FAIL;installed=true;return ESP_OK;}
 esp_err_t usb_serial_jtag_driver_uninstall(){installed=false;return ESP_OK;}
-int usb_serial_jtag_read_bytes(void* buffer,uint32_t n,uint32_t wait){assert(wait==0);if(!n||rx.empty())return 0;*static_cast<uint8_t*>(buffer)=rx.front();rx.pop_front();return 1;}
+static unsigned reads=0;
+int usb_serial_jtag_read_bytes(void* buffer,uint32_t n,uint32_t wait){
+ assert(wait==0);
+ ++reads;
+ const size_t count=std::min<size_t>(n,rx.size());
+ for(size_t i=0;i<count;++i){static_cast<uint8_t*>(buffer)[i]=rx.front();rx.pop_front();}
+ return int(count);
+}
 int usb_serial_jtag_write_bytes(const void* buffer,size_t n,uint32_t wait){assert(wait==0);n=std::min(n,write_limit);tx.append(static_cast<const char*>(buffer),n);return int(n);}
 size_t usb_serial_jtag_get_read_bytes_available(){return rx.size();}
 namespace smoothie_control::platform { std::string host_boot_trace_error; }
@@ -20,6 +27,18 @@ int main(){
  debug_start(2,2,[](InputEvent e){++input_count;return e.kind==InputEvent::Kind::activate;});assert(installed);
  debug_poll();assert(host_boot_trace_error=="usb_debug_polled");
  rx.push_back(2);debug_poll();assert(host_boot_trace_error=="usb_debug_received");
+ // One maximum request with STX and newline fits one turn and five reads.
+ const std::string framed=std::string(1,char(2))+"82 hello"+std::string(248,' ')+"\n";
+ for(uint8_t byte:framed)rx.push_back(byte);
+ reads=0;debug_poll();
+ assert(reads==5 && rx.empty() && tx.find("SCDBG1 82 OK")!=std::string::npos);
+ tx.clear();
+ for(uint8_t byte:std::string("88 hello\n89 hello\n"))rx.push_back(byte);
+ reads=0;debug_poll();
+ assert(reads==1 && tx.find("SCDBG1 88 OK")!=std::string::npos && tx.find("SCDBG1 89")==std::string::npos);
+ debug_poll();
+ assert(reads==1 && tx.find("SCDBG1 89 OK")!=std::string::npos);
+ tx.clear();
  feed("83 network\n84 health\n90 settings\n");assert(tx.find("SCDBG1 83 ERR unsupported")!=std::string::npos&&tx.find("SCDBG1 84 ERR unsupported")!=std::string::npos&&tx.find("SCDBG1 90 ERR unsupported")!=std::string::npos);
  debug_status_providers([]{return std::string("{\"scanning\":true}");},[]{return std::string("masked");},[]{return std::string("trial_health=0 boot_health_configuration=0");});
  tx.clear();feed("81 network\n82 health\n85 network extra\n86 settings\n87 maintenance 1\n88 input activate\n");

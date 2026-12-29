@@ -1,10 +1,8 @@
 #pragma once
-#include "internal.hpp"
+#include "utility_routes.hpp"
 #include <cstdio>
 namespace smoothie_control::detail {
 inline bool is_gesture_utility(const std::string& path){return path.rfind("shared/gestures-v1/",0)==0;}
-inline constexpr const char* screen_context_path="shared/gestures-v1/screen-context.yaml";
-inline constexpr const char* machine_status_path="shared/gestures-v1/machine-status.yaml";
 
 struct ScreenShortcut {std::string label;ContentPath path;};
 inline std::optional<ScreenShortcut> screen_shortcut(const ScreenDefinition& definition,const Limits& limits){
@@ -24,7 +22,7 @@ inline bool passive_context_node(const NodeDefinition& node,bool menu){
  if(!node.on_change.empty()||!node.widget->extensions.empty()||node.widget->outlet)return false;
  for(const auto& event:node.events)for(const auto& action:event.second){
   if(action.kind==Action::Kind::back)continue;
-  if(menu&&node.id=="screen_context_entries"&&action.kind==Action::Kind::invoke_entry)continue;
+  if(menu&&node.id==utilities::screen.list&&action.kind==Action::Kind::invoke_entry)continue;
   return false;
  }
  return std::all_of(node.children.begin(),node.children.end(),[menu](const auto& child){return passive_context_node(child,menu);});

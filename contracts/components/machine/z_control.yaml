@@ -252,7 +252,9 @@ expand:
     - kind: button
       part: up
       if: "{{direct_steps}} == false"
-      text: "Z+"
+      asset: "shared/icons/square-rounded-plus.png"
+      extensions: {"smoothie:step-sign": "+"}
+      text: "Z"
       a11y: {label: "Raise Z by one step"}
       layout: {height: "{{size_px}}"}
       enabled_when: >-
@@ -262,7 +264,7 @@ expand:
       bindings:
         text: >-
           {{state.armed}} == {{state.step}} ? concat('Confirm Z+',
-          fmt({{state.step}})) : concat('Z+', fmt({{state.step}}))
+          fmt({{state.step}})) : concat('Z ', fmt({{state.step}}))
       events:
         activate:
           - kind: machine_request
@@ -282,7 +284,9 @@ expand:
         - kind: button
           part: raise_step
           for: {each: steps, as: amount}
-          text: "+{{amount}}"
+          asset: "shared/icons/square-rounded-plus.png"
+          extensions: {"smoothie:step-sign": "+"}
+          text: "{{amount}}"
           a11y: {label: "Raise Z by {{amount}} {{unit_suffix}}"}
           layout: {height: "{{size_px}}", grow: 1, basis: 0}
           enabled_when: >-
@@ -290,7 +294,7 @@ expand:
             (machine.machine_state == 'Idle' || machine.machine_state == 'Jog') && (at(at(machine.configured_axis_limits, {{axis}}), 'max_feed_rate') ?? {{feed_rate}}) >= 0.000001 && {{amount}} > 0 && {{amount}} <= {{max_step}} &&
             ((at(at(machine.configured_axis_limits, {{axis}}), 'max') ?? 1000000001) == 1000000001 || (at((({{axis}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis}}) : at(machine.axes, {{axis}})), 'validity') == 'known' && at((({{axis}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis}}) : at(machine.axes, {{axis}})), 'unit') == 'mm' && at((({{axis}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis}}) : at(machine.axes, {{axis}})), 'value') + max({{amount}}, floor({{amount}} * 1000000 + 0.5) / 1000000) <= at(at(machine.configured_axis_limits, {{axis}}), 'max')))
           bindings:
-            text: "{{state.armed}} == {{amount}} ? 'Confirm' : '+{{amount}}'"
+            text: "{{state.armed}} == {{amount}} ? 'Confirm' : '{{amount}}'"
           events:
             activate:
               - kind: machine_request
@@ -317,7 +321,9 @@ expand:
     - kind: button
       part: down
       if: "{{direct_steps}} == false"
-      text: "Z-"
+      asset: "shared/icons/square-rounded-minus.png"
+      extensions: {"smoothie:step-sign": "−"}
+      text: "Z"
       a11y: {label: "Lower Z by one step"}
       layout: {height: "{{size_px}}"}
       enabled_when: >-
@@ -329,7 +335,7 @@ expand:
       bindings:
         text: >-
           {{state.armed}} == -{{state.step}} ? concat('Confirm Z-',
-          fmt({{state.step}})) : concat('Z-', fmt({{state.step}}))
+          fmt({{state.step}})) : concat('Z ', fmt({{state.step}}))
       events:
         activate:
           - kind: machine_request
@@ -349,7 +355,9 @@ expand:
         - kind: button
           part: lower_step
           for: {each: steps, as: amount}
-          text: "−{{amount}}"
+          asset: "shared/icons/square-rounded-minus.png"
+          extensions: {"smoothie:step-sign": "−"}
+          text: "{{amount}}"
           a11y: {label: "Lower Z by {{amount}} {{unit_suffix}}"}
           layout: {height: "{{size_px}}", grow: 1, basis: 0}
           enabled_when: >-
@@ -358,7 +366,7 @@ expand:
             (({{value}} ?? at(at(machine.axes, {{axis}}), 'value')) ?? -99999) - {{amount}} >= {{min_z}} &&
             ((at(at(machine.configured_axis_limits, {{axis}}), 'min') ?? -1000000001) == -1000000001 || (at((({{axis}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis}}) : at(machine.axes, {{axis}})), 'validity') == 'known' && at((({{axis}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis}}) : at(machine.axes, {{axis}})), 'unit') == 'mm' && at((({{axis}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis}}) : at(machine.axes, {{axis}})), 'value') - max({{amount}}, floor({{amount}} * 1000000 + 0.5) / 1000000) >= at(at(machine.configured_axis_limits, {{axis}}), 'min')))
           bindings:
-            text: "{{state.armed}} == -{{amount}} ? 'Confirm' : '−{{amount}}'"
+            text: "{{state.armed}} == -{{amount}} ? 'Confirm' : '{{amount}}'"
           events:
             activate:
               - kind: machine_request

@@ -1,0 +1,60 @@
+--- a/examples/interface-sets/laser/home.yaml
++++ b/examples/interface-sets/laser/home.yaml
+@@ -2628,9 +2628,7 @@
+                 foreground: "foreground"
+                 background: "transparent"
+               bindings:
+-                text: >-
+-                  (machine.machine_state ?? "unknown") == "unknown" ? "Waiting
+-                  for status" : text(machine.machine_state)
++                text: "concat(((machine.machine_state ?? \"unknown\") == \"unknown\" ? \"Waiting for status\" : text(machine.machine_state)), \" · Door \", (machine.door ?? \"\") == \"open\" ? \"open\" : (machine.door ?? \"\") == \"closed\" ? \"closed\" : \"unknown\")"
+               max_lines: 1
+               overflow: "ellipsis"
+               id: "n6"
+@@ -3483,9 +3481,7 @@
+                 foreground: "foreground"
+                 background: "transparent"
+               bindings:
+-                text: >-
+-                  (machine.machine_state ?? "unknown") == "unknown" ? "Waiting
+-                  for status" : text(machine.machine_state)
++                text: "concat(((machine.machine_state ?? \"unknown\") == \"unknown\" ? \"Waiting for status\" : text(machine.machine_state)), \" · Door \", (machine.door ?? \"\") == \"open\" ? \"open\" : (machine.door ?? \"\") == \"closed\" ? \"closed\" : \"unknown\")"
+               max_lines: 1
+               overflow: "ellipsis"
+               id: "n5"
+@@ -5073,17 +5069,6 @@
+       kind: "container"
+       children:
+         -
+-          kind: "banner"
+-          text: "Door reported open"
+-          icon: "shared/icons/door.png"
+-          tone: "warning"
+-          variant: "tonal"
+-          size: "small"
+-          a11y: {"label":"Door status"}
+-          visible_when: '(machine.door ?? "") == "open"'
+-          layout: {"shrink":0}
+-          id: "door_open_banner"
+-        -
+           kind: "container"
+           children:
+            -
+@@ -5106,6 +5091,17 @@
+         -
+           kind: "container"
+           children:
++            -
++              kind: "banner"
++              text: "Door reported open"
++              icon: "shared/icons/door.png"
++              tone: "warning"
++              variant: "tonal"
++              size: "small"
++              a11y: {"label":"Door status"}
++              visible_when: '(machine.door ?? "") == "open"'
++              layout: {"shrink":0}
++              id: "door_open_banner"
+             -
+               kind: "text"
+               text: "Waiting for status"

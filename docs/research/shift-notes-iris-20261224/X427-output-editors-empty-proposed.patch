@@ -1,0 +1,356 @@
+--- a/examples/interface-sets/universal-small/output-editors.yaml
++++ b/examples/interface-sets/universal-small/output-editors.yaml
+@@ -220,19 +220,36 @@
+               max_lines: 1
+               overflow: ellipsis
+           visible_when: (machine.interface_profile.fan == true) || ((machine.interface_profile.spindle == true && (machine.interface_profile.spindle_output ?? "") != "" && machine.interface_profile.spindle_unit == "rpm" && (at(machine.devices.spindle_slot, parameters.device ?? "-1").id ?? machine.interface_profile.spindle_output) == machine.interface_profile.spindle_output) && (machine.interface_profile.spindle == true)) || ((machine.interface_profile.spindle == true && (machine.interface_profile.spindle_output ?? "") != "" && machine.interface_profile.spindle_unit == "normalized" && (at(machine.devices.spindle_slot, parameters.device ?? "-1").id ?? machine.interface_profile.spindle_output) == machine.interface_profile.spindle_output) && (machine.interface_profile.spindle == true))
+-        - kind: text
+-          text: No output setpoints available
+-          wrap: word
+-          layout:
+-            height: auto
+-            shrink: 0
+-          style:
+-            text_role: caption
+-            foreground: foreground
+-            background: transparent
+-          visible_when: '!(((machine.interface_profile.extruder == true) ?? false) || ((machine.interface_profile.heated_bed == true) ?? false) || ((machine.interface_profile.fan == true) ?? false) || (((machine.interface_profile.spindle == true && (machine.interface_profile.spindle_output ?? "") != "" && machine.interface_profile.spindle_unit == "rpm" && (at(machine.devices.spindle_slot, parameters.device ?? "-1").id ?? machine.interface_profile.spindle_output) == machine.interface_profile.spindle_output) && (machine.interface_profile.spindle == true)) ?? false) || (((machine.interface_profile.spindle == true && (machine.interface_profile.spindle_output ?? "") != "" && machine.interface_profile.spindle_unit == "normalized" && (at(machine.devices.spindle_slot, parameters.device ?? "-1").id ?? machine.interface_profile.spindle_output) == machine.interface_profile.spindle_output) && (machine.interface_profile.spindle == true)) ?? false))'
+-          id: n14
+-          text_align: center
++        - "kind": "empty_state"
++          "id": "output_empty_mapping"
++          "title": "Spindle mapping unavailable"
++          "size": "small"
++          "layout":
++            "padding": 0
++            "shrink": 1
++            "grow": 1
++            "basis": 0
++          "visible_when": "(!(((machine.interface_profile.extruder == true) ?? false) || ((machine.interface_profile.heated_bed == true) ?? false) || ((machine.interface_profile.fan == true) ?? false) || (((machine.interface_profile.spindle == true && (machine.interface_profile.spindle_output ?? \"\") != \"\" && machine.interface_profile.spindle_unit == \"rpm\" && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.spindle_output) == machine.interface_profile.spindle_output) && (machine.interface_profile.spindle == true)) ?? false) || (((machine.interface_profile.spindle == true && (machine.interface_profile.spindle_output ?? \"\") != \"\" && machine.interface_profile.spindle_unit == \"normalized\" && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.spindle_output) == machine.interface_profile.spindle_output) && (machine.interface_profile.spindle == true)) ?? false))) && ((((machine.interface_profile.status ?? \"unknown\") == \"ready\" && machine.interface_profile.spindle == true) && ((machine.interface_profile.spindle_output ?? \"\") == \"\")))"
++        - "kind": "empty_state"
++          "id": "output_empty_unit"
++          "title": "Spindle unit unsupported"
++          "size": "small"
++          "layout":
++            "padding": 0
++            "shrink": 1
++            "grow": 1
++            "basis": 0
++          "visible_when": "(!(((machine.interface_profile.extruder == true) ?? false) || ((machine.interface_profile.heated_bed == true) ?? false) || ((machine.interface_profile.fan == true) ?? false) || (((machine.interface_profile.spindle == true && (machine.interface_profile.spindle_output ?? \"\") != \"\" && machine.interface_profile.spindle_unit == \"rpm\" && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.spindle_output) == machine.interface_profile.spindle_output) && (machine.interface_profile.spindle == true)) ?? false) || (((machine.interface_profile.spindle == true && (machine.interface_profile.spindle_output ?? \"\") != \"\" && machine.interface_profile.spindle_unit == \"normalized\" && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.spindle_output) == machine.interface_profile.spindle_output) && (machine.interface_profile.spindle == true)) ?? false))) && ((((machine.interface_profile.status ?? \"unknown\") == \"ready\" && machine.interface_profile.spindle == true) && ((machine.interface_profile.spindle_output ?? \"\") != \"\" && (machine.interface_profile.spindle_unit ?? \"\") != \"rpm\" && (machine.interface_profile.spindle_unit ?? \"\") != \"normalized\")))"
++        - "kind": "empty_state"
++          "id": "output_empty_generic"
++          "title": "No output setpoints available"
++          "size": "small"
++          "layout":
++            "padding": 0
++            "shrink": 1
++            "grow": 1
++            "basis": 0
++          "visible_when": "(!(((machine.interface_profile.extruder == true) ?? false) || ((machine.interface_profile.heated_bed == true) ?? false) || ((machine.interface_profile.fan == true) ?? false) || (((machine.interface_profile.spindle == true && (machine.interface_profile.spindle_output ?? \"\") != \"\" && machine.interface_profile.spindle_unit == \"rpm\" && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.spindle_output) == machine.interface_profile.spindle_output) && (machine.interface_profile.spindle == true)) ?? false) || (((machine.interface_profile.spindle == true && (machine.interface_profile.spindle_output ?? \"\") != \"\" && machine.interface_profile.spindle_unit == \"normalized\" && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.spindle_output) == machine.interface_profile.spindle_output) && (machine.interface_profile.spindle == true)) ?? false))) && (!(((machine.interface_profile.status ?? \"unknown\") == \"ready\" && machine.interface_profile.spindle == true) && (((machine.interface_profile.spindle_output ?? \"\") == \"\") || ((machine.interface_profile.spindle_output ?? \"\") != \"\" && (machine.interface_profile.spindle_unit ?? \"\") != \"rpm\" && (machine.interface_profile.spindle_unit ?? \"\") != \"normalized\"))))"
+       layout:
+         gap: 5
+         grow: 1
+@@ -519,19 +536,36 @@
+                   overflow: ellipsis
+                   text_align: center
+               visible_when: (machine.interface_profile.fan == true) || ((machine.interface_profile.spindle == true && (machine.interface_profile.spindle_output ?? "") != "" && machine.interface_profile.spindle_unit == "rpm" && (at(machine.devices.spindle_slot, parameters.device ?? "-1").id ?? machine.interface_profile.spindle_output) == machine.interface_profile.spindle_output) && (machine.interface_profile.spindle == true)) || ((machine.interface_profile.spindle == true && (machine.interface_profile.spindle_output ?? "") != "" && machine.interface_profile.spindle_unit == "normalized" && (at(machine.devices.spindle_slot, parameters.device ?? "-1").id ?? machine.interface_profile.spindle_output) == machine.interface_profile.spindle_output) && (machine.interface_profile.spindle == true))
+-            - kind: text
+-              text: No output setpoints available
+-              wrap: word
+-              layout:
+-                height: auto
+-                shrink: 0
+-              style:
+-                text_role: caption
+-                foreground: foreground
+-                background: transparent
+-              visible_when: '!(((machine.interface_profile.extruder == true) ?? false) || ((machine.interface_profile.heated_bed == true) ?? false) || ((machine.interface_profile.fan == true) ?? false) || (((machine.interface_profile.spindle == true && (machine.interface_profile.spindle_output ?? "") != "" && machine.interface_profile.spindle_unit == "rpm" && (at(machine.devices.spindle_slot, parameters.device ?? "-1").id ?? machine.interface_profile.spindle_output) == machine.interface_profile.spindle_output) && (machine.interface_profile.spindle == true)) ?? false) || (((machine.interface_profile.spindle == true && (machine.interface_profile.spindle_output ?? "") != "" && machine.interface_profile.spindle_unit == "normalized" && (at(machine.devices.spindle_slot, parameters.device ?? "-1").id ?? machine.interface_profile.spindle_output) == machine.interface_profile.spindle_output) && (machine.interface_profile.spindle == true)) ?? false))'
+-              id: n14
+-              text_align: center
++            - "kind": "empty_state"
++              "id": "output_empty_mapping"
++              "title": "Spindle mapping unavailable"
++              "size": "small"
++              "layout":
++                "padding": 0
++                "shrink": 1
++                "grow": 1
++                "basis": 0
++              "visible_when": "(!(((machine.interface_profile.extruder == true) ?? false) || ((machine.interface_profile.heated_bed == true) ?? false) || ((machine.interface_profile.fan == true) ?? false) || (((machine.interface_profile.spindle == true && (machine.interface_profile.spindle_output ?? \"\") != \"\" && machine.interface_profile.spindle_unit == \"rpm\" && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.spindle_output) == machine.interface_profile.spindle_output) && (machine.interface_profile.spindle == true)) ?? false) || (((machine.interface_profile.spindle == true && (machine.interface_profile.spindle_output ?? \"\") != \"\" && machine.interface_profile.spindle_unit == \"normalized\" && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.spindle_output) == machine.interface_profile.spindle_output) && (machine.interface_profile.spindle == true)) ?? false))) && ((((machine.interface_profile.status ?? \"unknown\") == \"ready\" && machine.interface_profile.spindle == true) && ((machine.interface_profile.spindle_output ?? \"\") == \"\")))"
++            - "kind": "empty_state"
++              "id": "output_empty_unit"
++              "title": "Spindle unit unsupported"
++              "size": "small"
++              "layout":
++                "padding": 0
++                "shrink": 1
++                "grow": 1
++                "basis": 0
++              "visible_when": "(!(((machine.interface_profile.extruder == true) ?? false) || ((machine.interface_profile.heated_bed == true) ?? false) || ((machine.interface_profile.fan == true) ?? false) || (((machine.interface_profile.spindle == true && (machine.interface_profile.spindle_output ?? \"\") != \"\" && machine.interface_profile.spindle_unit == \"rpm\" && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.spindle_output) == machine.interface_profile.spindle_output) && (machine.interface_profile.spindle == true)) ?? false) || (((machine.interface_profile.spindle == true && (machine.interface_profile.spindle_output ?? \"\") != \"\" && machine.interface_profile.spindle_unit == \"normalized\" && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.spindle_output) == machine.interface_profile.spindle_output) && (machine.interface_profile.spindle == true)) ?? false))) && ((((machine.interface_profile.status ?? \"unknown\") == \"ready\" && machine.interface_profile.spindle == true) && ((machine.interface_profile.spindle_output ?? \"\") != \"\" && (machine.interface_profile.spindle_unit ?? \"\") != \"rpm\" && (machine.interface_profile.spindle_unit ?? \"\") != \"normalized\")))"
++            - "kind": "empty_state"
++              "id": "output_empty_generic"
++              "title": "No output setpoints available"
++              "size": "small"
++              "layout":
++                "padding": 0
++                "shrink": 1
++                "grow": 1
++                "basis": 0
++              "visible_when": "(!(((machine.interface_profile.extruder == true) ?? false) || ((machine.interface_profile.heated_bed == true) ?? false) || ((machine.interface_profile.fan == true) ?? false) || (((machine.interface_profile.spindle == true && (machine.interface_profile.spindle_output ?? \"\") != \"\" && machine.interface_profile.spindle_unit == \"rpm\" && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.spindle_output) == machine.interface_profile.spindle_output) && (machine.interface_profile.spindle == true)) ?? false) || (((machine.interface_profile.spindle == true && (machine.interface_profile.spindle_output ?? \"\") != \"\" && machine.interface_profile.spindle_unit == \"normalized\" && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.spindle_output) == machine.interface_profile.spindle_output) && (machine.interface_profile.spindle == true)) ?? false))) && (!(((machine.interface_profile.status ?? \"unknown\") == \"ready\" && machine.interface_profile.spindle == true) && (((machine.interface_profile.spindle_output ?? \"\") == \"\") || ((machine.interface_profile.spindle_output ?? \"\") != \"\" && (machine.interface_profile.spindle_unit ?? \"\") != \"rpm\" && (machine.interface_profile.spindle_unit ?? \"\") != \"normalized\"))))"
+           layout:
+             gap: 5
+             grow: 1
+@@ -811,37 +845,36 @@
+               max_lines: 1
+               overflow: "ellipsis"
+               text_align: "start"
+-            -
+-              kind: "text"
+-              text: "No output setpoints available"
+-              wrap: "word"
+-              layout:
+-                height: "auto"
+-                shrink: 0
+-              style:
+-                text_role: "caption"
+-                foreground: "foreground"
+-                background: "transparent"
+-              visible_when: >-
+-                !(((machine.interface_profile.extruder == true) ?? false) ||
+-                ((machine.interface_profile.heated_bed == true) ?? false) ||
+-                ((machine.interface_profile.fan == true) ?? false) ||
+-                (((machine.interface_profile.spindle == true &&
+-                (machine.interface_profile.spindle_output ?? "") != "" &&
+-                machine.interface_profile.spindle_unit == "rpm" &&
+-                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+-                ?? machine.interface_profile.spindle_output) ==
+-                machine.interface_profile.spindle_output) &&
+-                (machine.interface_profile.spindle == true)) ?? false) ||
+-                (((machine.interface_profile.spindle == true &&
+-                (machine.interface_profile.spindle_output ?? "") != "" &&
+-                machine.interface_profile.spindle_unit == "normalized" &&
+-                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+-                ?? machine.interface_profile.spindle_output) ==
+-                machine.interface_profile.spindle_output) &&
+-                (machine.interface_profile.spindle == true)) ?? false))
+-              id: "n14"
+-              text_align: "center"
++            - "kind": "empty_state"
++              "id": "output_empty_mapping"
++              "title": "Spindle mapping unavailable"
++              "size": "small"
++              "layout":
++                "padding": 0
++                "shrink": 1
++                "grow": 1
++                "basis": 0
++              "visible_when": "(!(((machine.interface_profile.extruder == true) ?? false) || ((machine.interface_profile.heated_bed == true) ?? false) || ((machine.interface_profile.fan == true) ?? false) || (((machine.interface_profile.spindle == true && (machine.interface_profile.spindle_output ?? \"\") != \"\" && machine.interface_profile.spindle_unit == \"rpm\" && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.spindle_output) == machine.interface_profile.spindle_output) && (machine.interface_profile.spindle == true)) ?? false) || (((machine.interface_profile.spindle == true && (machine.interface_profile.spindle_output ?? \"\") != \"\" && machine.interface_profile.spindle_unit == \"normalized\" && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.spindle_output) == machine.interface_profile.spindle_output) && (machine.interface_profile.spindle == true)) ?? false))) && ((((machine.interface_profile.status ?? \"unknown\") == \"ready\" && machine.interface_profile.spindle == true) && ((machine.interface_profile.spindle_output ?? \"\") == \"\")))"
++            - "kind": "empty_state"
++              "id": "output_empty_unit"
++              "title": "Spindle unit unsupported"
++              "size": "small"
++              "layout":
++                "padding": 0
++                "shrink": 1
++                "grow": 1
++                "basis": 0
++              "visible_when": "(!(((machine.interface_profile.extruder == true) ?? false) || ((machine.interface_profile.heated_bed == true) ?? false) || ((machine.interface_profile.fan == true) ?? false) || (((machine.interface_profile.spindle == true && (machine.interface_profile.spindle_output ?? \"\") != \"\" && machine.interface_profile.spindle_unit == \"rpm\" && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.spindle_output) == machine.interface_profile.spindle_output) && (machine.interface_profile.spindle == true)) ?? false) || (((machine.interface_profile.spindle == true && (machine.interface_profile.spindle_output ?? \"\") != \"\" && machine.interface_profile.spindle_unit == \"normalized\" && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.spindle_output) == machine.interface_profile.spindle_output) && (machine.interface_profile.spindle == true)) ?? false))) && ((((machine.interface_profile.status ?? \"unknown\") == \"ready\" && machine.interface_profile.spindle == true) && ((machine.interface_profile.spindle_output ?? \"\") != \"\" && (machine.interface_profile.spindle_unit ?? \"\") != \"rpm\" && (machine.interface_profile.spindle_unit ?? \"\") != \"normalized\")))"
++            - "kind": "empty_state"
++              "id": "output_empty_generic"
++              "title": "No output setpoints available"
++              "size": "small"
++              "layout":
++                "padding": 0
++                "shrink": 1
++                "grow": 1
++                "basis": 0
++              "visible_when": "(!(((machine.interface_profile.extruder == true) ?? false) || ((machine.interface_profile.heated_bed == true) ?? false) || ((machine.interface_profile.fan == true) ?? false) || (((machine.interface_profile.spindle == true && (machine.interface_profile.spindle_output ?? \"\") != \"\" && machine.interface_profile.spindle_unit == \"rpm\" && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.spindle_output) == machine.interface_profile.spindle_output) && (machine.interface_profile.spindle == true)) ?? false) || (((machine.interface_profile.spindle == true && (machine.interface_profile.spindle_output ?? \"\") != \"\" && machine.interface_profile.spindle_unit == \"normalized\" && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.spindle_output) == machine.interface_profile.spindle_output) && (machine.interface_profile.spindle == true)) ?? false))) && (!(((machine.interface_profile.status ?? \"unknown\") == \"ready\" && machine.interface_profile.spindle == true) && (((machine.interface_profile.spindle_output ?? \"\") == \"\") || ((machine.interface_profile.spindle_output ?? \"\") != \"\" && (machine.interface_profile.spindle_unit ?? \"\") != \"rpm\" && (machine.interface_profile.spindle_unit ?? \"\") != \"normalized\"))))"
+           layout:
+             gap: 8
+             grow: 1
+@@ -1130,37 +1163,36 @@
+               max_lines: 1
+               overflow: "ellipsis"
+               text_align: "start"
+-            -
+-              kind: "text"
+-              text: "No output setpoints available"
+-              wrap: "word"
+-              layout:
+-                height: "auto"
+-                shrink: 0
+-              style:
+-                text_role: "tiny_button"
+-                foreground: "foreground"
+-                background: "transparent"
+-              visible_when: >-
+-                !(((machine.interface_profile.extruder == true) ?? false) ||
+-                ((machine.interface_profile.heated_bed == true) ?? false) ||
+-                ((machine.interface_profile.fan == true) ?? false) ||
+-                (((machine.interface_profile.spindle == true &&
+-                (machine.interface_profile.spindle_output ?? "") != "" &&
+-                machine.interface_profile.spindle_unit == "rpm" &&
+-                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+-                ?? machine.interface_profile.spindle_output) ==
+-                machine.interface_profile.spindle_output) &&
+-                (machine.interface_profile.spindle == true)) ?? false) ||
+-                (((machine.interface_profile.spindle == true &&
+-                (machine.interface_profile.spindle_output ?? "") != "" &&
+-                machine.interface_profile.spindle_unit == "normalized" &&
+-                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+-                ?? machine.interface_profile.spindle_output) ==
+-                machine.interface_profile.spindle_output) &&
+-                (machine.interface_profile.spindle == true)) ?? false))
+-              id: "n13"
+-              text_align: "center"
++            - "kind": "empty_state"
++              "id": "output_empty_mapping"
++              "title": "Spindle mapping unavailable"
++              "size": "small"
++              "layout":
++                "padding": 0
++                "shrink": 1
++                "grow": 1
++                "basis": 0
++              "visible_when": "(!(((machine.interface_profile.extruder == true) ?? false) || ((machine.interface_profile.heated_bed == true) ?? false) || ((machine.interface_profile.fan == true) ?? false) || (((machine.interface_profile.spindle == true && (machine.interface_profile.spindle_output ?? \"\") != \"\" && machine.interface_profile.spindle_unit == \"rpm\" && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.spindle_output) == machine.interface_profile.spindle_output) && (machine.interface_profile.spindle == true)) ?? false) || (((machine.interface_profile.spindle == true && (machine.interface_profile.spindle_output ?? \"\") != \"\" && machine.interface_profile.spindle_unit == \"normalized\" && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.spindle_output) == machine.interface_profile.spindle_output) && (machine.interface_profile.spindle == true)) ?? false))) && ((((machine.interface_profile.status ?? \"unknown\") == \"ready\" && machine.interface_profile.spindle == true) && ((machine.interface_profile.spindle_output ?? \"\") == \"\")))"
++            - "kind": "empty_state"
++              "id": "output_empty_unit"
++              "title": "Spindle unit unsupported"
++              "size": "small"
++              "layout":
++                "padding": 0
++                "shrink": 1
++                "grow": 1
++                "basis": 0
++              "visible_when": "(!(((machine.interface_profile.extruder == true) ?? false) || ((machine.interface_profile.heated_bed == true) ?? false) || ((machine.interface_profile.fan == true) ?? false) || (((machine.interface_profile.spindle == true && (machine.interface_profile.spindle_output ?? \"\") != \"\" && machine.interface_profile.spindle_unit == \"rpm\" && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.spindle_output) == machine.interface_profile.spindle_output) && (machine.interface_profile.spindle == true)) ?? false) || (((machine.interface_profile.spindle == true && (machine.interface_profile.spindle_output ?? \"\") != \"\" && machine.interface_profile.spindle_unit == \"normalized\" && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.spindle_output) == machine.interface_profile.spindle_output) && (machine.interface_profile.spindle == true)) ?? false))) && ((((machine.interface_profile.status ?? \"unknown\") == \"ready\" && machine.interface_profile.spindle == true) && ((machine.interface_profile.spindle_output ?? \"\") != \"\" && (machine.interface_profile.spindle_unit ?? \"\") != \"rpm\" && (machine.interface_profile.spindle_unit ?? \"\") != \"normalized\")))"
++            - "kind": "empty_state"
++              "id": "output_empty_generic"
++              "title": "No output setpoints available"
++              "size": "small"
++              "layout":
++                "padding": 0
++                "shrink": 1
++                "grow": 1
++                "basis": 0
++              "visible_when": "(!(((machine.interface_profile.extruder == true) ?? false) || ((machine.interface_profile.heated_bed == true) ?? false) || ((machine.interface_profile.fan == true) ?? false) || (((machine.interface_profile.spindle == true && (machine.interface_profile.spindle_output ?? \"\") != \"\" && machine.interface_profile.spindle_unit == \"rpm\" && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.spindle_output) == machine.interface_profile.spindle_output) && (machine.interface_profile.spindle == true)) ?? false) || (((machine.interface_profile.spindle == true && (machine.interface_profile.spindle_output ?? \"\") != \"\" && machine.interface_profile.spindle_unit == \"normalized\" && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.spindle_output) == machine.interface_profile.spindle_output) && (machine.interface_profile.spindle == true)) ?? false))) && (!(((machine.interface_profile.status ?? \"unknown\") == \"ready\" && machine.interface_profile.spindle == true) && (((machine.interface_profile.spindle_output ?? \"\") == \"\") || ((machine.interface_profile.spindle_output ?? \"\") != \"\" && (machine.interface_profile.spindle_unit ?? \"\") != \"rpm\" && (machine.interface_profile.spindle_unit ?? \"\") != \"normalized\"))))"
+           layout:
+             gap: 4
+             grow: 1
+@@ -1436,37 +1468,36 @@
+               max_lines: 1
+               overflow: "ellipsis"
+               text_align: "start"
+-            -
+-              kind: "text"
+-              text: "No output setpoints available"
+-              wrap: "word"
+-              layout:
+-                height: "auto"
+-                shrink: 0
+-              style:
+-                text_role: "caption"
+-                foreground: "foreground"
+-                background: "transparent"
+-              visible_when: >-
+-                !(((machine.interface_profile.extruder == true) ?? false) ||
+-                ((machine.interface_profile.heated_bed == true) ?? false) ||
+-                ((machine.interface_profile.fan == true) ?? false) ||
+-                (((machine.interface_profile.spindle == true &&
+-                (machine.interface_profile.spindle_output ?? "") != "" &&
+-                machine.interface_profile.spindle_unit == "rpm" &&
+-                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+-                ?? machine.interface_profile.spindle_output) ==
+-                machine.interface_profile.spindle_output) &&
+-                (machine.interface_profile.spindle == true)) ?? false) ||
+-                (((machine.interface_profile.spindle == true &&
+-                (machine.interface_profile.spindle_output ?? "") != "" &&
+-                machine.interface_profile.spindle_unit == "normalized" &&
+-                (at(machine.devices.spindle_slot, parameters.device ?? "-1").id
+-                ?? machine.interface_profile.spindle_output) ==
+-                machine.interface_profile.spindle_output) &&
+-                (machine.interface_profile.spindle == true)) ?? false))
+-              id: "n14"
+-              text_align: "center"
++            - "kind": "empty_state"
++              "id": "output_empty_mapping"
++              "title": "Spindle mapping unavailable"
++              "size": "small"
++              "layout":
++                "padding": 0
++                "shrink": 1
++                "grow": 1
++                "basis": 0
++              "visible_when": "(!(((machine.interface_profile.extruder == true) ?? false) || ((machine.interface_profile.heated_bed == true) ?? false) || ((machine.interface_profile.fan == true) ?? false) || (((machine.interface_profile.spindle == true && (machine.interface_profile.spindle_output ?? \"\") != \"\" && machine.interface_profile.spindle_unit == \"rpm\" && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.spindle_output) == machine.interface_profile.spindle_output) && (machine.interface_profile.spindle == true)) ?? false) || (((machine.interface_profile.spindle == true && (machine.interface_profile.spindle_output ?? \"\") != \"\" && machine.interface_profile.spindle_unit == \"normalized\" && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.spindle_output) == machine.interface_profile.spindle_output) && (machine.interface_profile.spindle == true)) ?? false))) && ((((machine.interface_profile.status ?? \"unknown\") == \"ready\" && machine.interface_profile.spindle == true) && ((machine.interface_profile.spindle_output ?? \"\") == \"\")))"
++            - "kind": "empty_state"
++              "id": "output_empty_unit"
++              "title": "Spindle unit unsupported"
++              "size": "small"
++              "layout":
++                "padding": 0
++                "shrink": 1
++                "grow": 1
++                "basis": 0
++              "visible_when": "(!(((machine.interface_profile.extruder == true) ?? false) || ((machine.interface_profile.heated_bed == true) ?? false) || ((machine.interface_profile.fan == true) ?? false) || (((machine.interface_profile.spindle == true && (machine.interface_profile.spindle_output ?? \"\") != \"\" && machine.interface_profile.spindle_unit == \"rpm\" && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.spindle_output) == machine.interface_profile.spindle_output) && (machine.interface_profile.spindle == true)) ?? false) || (((machine.interface_profile.spindle == true && (machine.interface_profile.spindle_output ?? \"\") != \"\" && machine.interface_profile.spindle_unit == \"normalized\" && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.spindle_output) == machine.interface_profile.spindle_output) && (machine.interface_profile.spindle == true)) ?? false))) && ((((machine.interface_profile.status ?? \"unknown\") == \"ready\" && machine.interface_profile.spindle == true) && ((machine.interface_profile.spindle_output ?? \"\") != \"\" && (machine.interface_profile.spindle_unit ?? \"\") != \"rpm\" && (machine.interface_profile.spindle_unit ?? \"\") != \"normalized\")))"
++            - "kind": "empty_state"
++              "id": "output_empty_generic"
++              "title": "No output setpoints available"
++              "size": "small"
++              "layout":
++                "padding": 0
++                "shrink": 1
++                "grow": 1
++                "basis": 0
++              "visible_when": "(!(((machine.interface_profile.extruder == true) ?? false) || ((machine.interface_profile.heated_bed == true) ?? false) || ((machine.interface_profile.fan == true) ?? false) || (((machine.interface_profile.spindle == true && (machine.interface_profile.spindle_output ?? \"\") != \"\" && machine.interface_profile.spindle_unit == \"rpm\" && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.spindle_output) == machine.interface_profile.spindle_output) && (machine.interface_profile.spindle == true)) ?? false) || (((machine.interface_profile.spindle == true && (machine.interface_profile.spindle_output ?? \"\") != \"\" && machine.interface_profile.spindle_unit == \"normalized\" && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.spindle_output) == machine.interface_profile.spindle_output) && (machine.interface_profile.spindle == true)) ?? false))) && (!(((machine.interface_profile.status ?? \"unknown\") == \"ready\" && machine.interface_profile.spindle == true) && (((machine.interface_profile.spindle_output ?? \"\") == \"\") || ((machine.interface_profile.spindle_output ?? \"\") != \"\" && (machine.interface_profile.spindle_unit ?? \"\") != \"rpm\" && (machine.interface_profile.spindle_unit ?? \"\") != \"normalized\"))))"
+           layout:
+             gap: 4
+             grow: 1
+@@ -1751,19 +1782,36 @@
+                   overflow: ellipsis
+                   text_align: center
+               visible_when: (machine.interface_profile.fan == true) || ((machine.interface_profile.spindle == true && (machine.interface_profile.spindle_output ?? "") != "" && machine.interface_profile.spindle_unit == "rpm" && (at(machine.devices.spindle_slot, parameters.device ?? "-1").id ?? machine.interface_profile.spindle_output) == machine.interface_profile.spindle_output) && (machine.interface_profile.spindle == true)) || ((machine.interface_profile.spindle == true && (machine.interface_profile.spindle_output ?? "") != "" && machine.interface_profile.spindle_unit == "normalized" && (at(machine.devices.spindle_slot, parameters.device ?? "-1").id ?? machine.interface_profile.spindle_output) == machine.interface_profile.spindle_output) && (machine.interface_profile.spindle == true))
+-            - kind: text
+-              text: No output setpoints available
+-              wrap: word
+-              layout:
+-                height: auto
+-                shrink: 0
+-              style:
+-                text_role: caption
+-                foreground: foreground
+-                background: transparent
+-              visible_when: '!(((machine.interface_profile.extruder == true) ?? false) || ((machine.interface_profile.heated_bed == true) ?? false) || ((machine.interface_profile.fan == true) ?? false) || (((machine.interface_profile.spindle == true && (machine.interface_profile.spindle_output ?? "") != "" && machine.interface_profile.spindle_unit == "rpm" && (at(machine.devices.spindle_slot, parameters.device ?? "-1").id ?? machine.interface_profile.spindle_output) == machine.interface_profile.spindle_output) && (machine.interface_profile.spindle == true)) ?? false) || (((machine.interface_profile.spindle == true && (machine.interface_profile.spindle_output ?? "") != "" && machine.interface_profile.spindle_unit == "normalized" && (at(machine.devices.spindle_slot, parameters.device ?? "-1").id ?? machine.interface_profile.spindle_output) == machine.interface_profile.spindle_output) && (machine.interface_profile.spindle == true)) ?? false))'
+-              id: n14
+-              text_align: center
++            - "kind": "empty_state"
++              "id": "output_empty_mapping"
++              "title": "Spindle mapping unavailable"
++              "size": "small"
++              "layout":
++                "padding": 0
++                "shrink": 1
++                "grow": 1
++                "basis": 0
++              "visible_when": "(!(((machine.interface_profile.extruder == true) ?? false) || ((machine.interface_profile.heated_bed == true) ?? false) || ((machine.interface_profile.fan == true) ?? false) || (((machine.interface_profile.spindle == true && (machine.interface_profile.spindle_output ?? \"\") != \"\" && machine.interface_profile.spindle_unit == \"rpm\" && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.spindle_output) == machine.interface_profile.spindle_output) && (machine.interface_profile.spindle == true)) ?? false) || (((machine.interface_profile.spindle == true && (machine.interface_profile.spindle_output ?? \"\") != \"\" && machine.interface_profile.spindle_unit == \"normalized\" && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.spindle_output) == machine.interface_profile.spindle_output) && (machine.interface_profile.spindle == true)) ?? false))) && ((((machine.interface_profile.status ?? \"unknown\") == \"ready\" && machine.interface_profile.spindle == true) && ((machine.interface_profile.spindle_output ?? \"\") == \"\")))"
++            - "kind": "empty_state"
++              "id": "output_empty_unit"
++              "title": "Spindle unit unsupported"
++              "size": "small"
++              "layout":
++                "padding": 0
++                "shrink": 1
++                "grow": 1
++                "basis": 0
++              "visible_when": "(!(((machine.interface_profile.extruder == true) ?? false) || ((machine.interface_profile.heated_bed == true) ?? false) || ((machine.interface_profile.fan == true) ?? false) || (((machine.interface_profile.spindle == true && (machine.interface_profile.spindle_output ?? \"\") != \"\" && machine.interface_profile.spindle_unit == \"rpm\" && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.spindle_output) == machine.interface_profile.spindle_output) && (machine.interface_profile.spindle == true)) ?? false) || (((machine.interface_profile.spindle == true && (machine.interface_profile.spindle_output ?? \"\") != \"\" && machine.interface_profile.spindle_unit == \"normalized\" && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.spindle_output) == machine.interface_profile.spindle_output) && (machine.interface_profile.spindle == true)) ?? false))) && ((((machine.interface_profile.status ?? \"unknown\") == \"ready\" && machine.interface_profile.spindle == true) && ((machine.interface_profile.spindle_output ?? \"\") != \"\" && (machine.interface_profile.spindle_unit ?? \"\") != \"rpm\" && (machine.interface_profile.spindle_unit ?? \"\") != \"normalized\")))"
++            - "kind": "empty_state"
++              "id": "output_empty_generic"
++              "title": "No output setpoints available"
++              "size": "small"
++              "layout":
++                "padding": 0
++                "shrink": 1
++                "grow": 1
++                "basis": 0
++              "visible_when": "(!(((machine.interface_profile.extruder == true) ?? false) || ((machine.interface_profile.heated_bed == true) ?? false) || ((machine.interface_profile.fan == true) ?? false) || (((machine.interface_profile.spindle == true && (machine.interface_profile.spindle_output ?? \"\") != \"\" && machine.interface_profile.spindle_unit == \"rpm\" && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.spindle_output) == machine.interface_profile.spindle_output) && (machine.interface_profile.spindle == true)) ?? false) || (((machine.interface_profile.spindle == true && (machine.interface_profile.spindle_output ?? \"\") != \"\" && machine.interface_profile.spindle_unit == \"normalized\" && (at(machine.devices.spindle_slot, parameters.device ?? \"-1\").id ?? machine.interface_profile.spindle_output) == machine.interface_profile.spindle_output) && (machine.interface_profile.spindle == true)) ?? false))) && (!(((machine.interface_profile.status ?? \"unknown\") == \"ready\" && machine.interface_profile.spindle == true) && (((machine.interface_profile.spindle_output ?? \"\") == \"\") || ((machine.interface_profile.spindle_output ?? \"\") != \"\" && (machine.interface_profile.spindle_unit ?? \"\") != \"rpm\" && (machine.interface_profile.spindle_unit ?? \"\") != \"normalized\"))))"
+           layout:
+             gap: 5
+             grow: 1

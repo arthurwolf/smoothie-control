@@ -1,0 +1,281 @@
+--- a/demos/3d-printer/print-confirm.yaml
++++ b/demos/3d-printer/print-confirm.yaml
+@@ -34,7 +34,7 @@
+           a11y: {label: "Demo print job"}
+           bindings:
+             value: >-
+-              (session.demo_print ?? "idle") == "idle" ? (session.chosen_filename ?? "File name unavailable") : (session.demo_print == "running" ? concat(session.filename ?? "File name unavailable", " · Running") : session.demo_print == "paused" ? concat(session.filename ?? "File name unavailable", " · Paused") : "Print state unavailable")
++              (session.demo_print ?? "idle") == "idle" ? ((session.chosen_filename ?? "") == "" ? "File name unavailable" : session.chosen_filename) : (session.demo_print == "running" ? concat(session.filename ?? "File name unavailable", " · Running") : session.demo_print == "paused" ? concat(session.filename ?? "File name unavailable", " · Paused") : "Print state unavailable")
+         - kind: "key_value"
+           id: "demo_estimate"
+           label: "Estimate"
+@@ -45,7 +45,7 @@
+             (session.demo_print ?? "idle") == "idle"
+           bindings:
+             value: >-
+-              session.chosen_duration ?? "Estimate unavailable"
++              (session.chosen_duration ?? "") == "" ? "Estimate unavailable" : session.chosen_duration
+         - kind: "key_value"
+           id: "demo_nozzle_target"
+           label: "Nozzle target"
+@@ -57,7 +57,7 @@
+             (session.demo_print ?? "idle") == "idle"
+           bindings:
+             value: >-
+-              session.nozzle == null ? "No target" : unit(session.nozzle, "°C", 0)
++              (session.nozzle ?? null) == null ? "No target" : unit(session.nozzle, "°C", 0)
+         - kind: "key_value"
+           id: "demo_bed_target"
+           label: "Bed target"
+@@ -69,7 +69,7 @@
+             (session.demo_print ?? "idle") == "idle"
+           bindings:
+             value: >-
+-              session.bed == null ? "No target" : unit(session.bed, "°C", 0)
++              (session.bed ?? null) == null ? "No target" : unit(session.bed, "°C", 0)
+         -
+           kind: "container"
+           children:
+@@ -201,7 +201,7 @@
+                   a11y: {label: "Demo print job"}
+                   bindings:
+                     value: >-
+-                      (session.demo_print ?? "idle") == "idle" ? (session.chosen_filename ?? "File name unavailable") : (session.demo_print == "running" ? concat(session.filename ?? "File name unavailable", " · Running") : session.demo_print == "paused" ? concat(session.filename ?? "File name unavailable", " · Paused") : "Print state unavailable")
++                      (session.demo_print ?? "idle") == "idle" ? ((session.chosen_filename ?? "") == "" ? "File name unavailable" : session.chosen_filename) : (session.demo_print == "running" ? concat(session.filename ?? "File name unavailable", " · Running") : session.demo_print == "paused" ? concat(session.filename ?? "File name unavailable", " · Paused") : "Print state unavailable")
+                 - kind: "key_value"
+                   id: "demo_estimate"
+                   label: "Estimate"
+@@ -212,7 +212,7 @@
+                     (session.demo_print ?? "idle") == "idle"
+                   bindings:
+                     value: >-
+-                      session.chosen_duration ?? "Estimate unavailable"
++                      (session.chosen_duration ?? "") == "" ? "Estimate unavailable" : session.chosen_duration
+                 - kind: "key_value"
+                   id: "demo_targets"
+                   label: "Targets"
+@@ -223,7 +223,7 @@
+                     (session.demo_print ?? "idle") == "idle"
+                   bindings:
+                     value: >-
+-                      concat("Nozzle ", session.nozzle == null ? "No target" : unit(session.nozzle, "°C", 0), " · Bed ", session.bed == null ? "No target" : unit(session.bed, "°C", 0))
++                      concat("Nozzle ", (session.nozzle ?? null) == null ? "No target" : unit(session.nozzle, "°C", 0), " · Bed ", (session.bed ?? null) == null ? "No target" : unit(session.bed, "°C", 0))
+                 -
+                   kind: "container"
+                   children:
+@@ -363,7 +363,7 @@
+                   a11y: {label: "Demo print job"}
+                   bindings:
+                     value: >-
+-                      (session.demo_print ?? "idle") == "idle" ? (session.chosen_filename ?? "File name unavailable") : (session.demo_print == "running" ? concat(session.filename ?? "File name unavailable", " · Running") : session.demo_print == "paused" ? concat(session.filename ?? "File name unavailable", " · Paused") : "Print state unavailable")
++                      (session.demo_print ?? "idle") == "idle" ? ((session.chosen_filename ?? "") == "" ? "File name unavailable" : session.chosen_filename) : (session.demo_print == "running" ? concat(session.filename ?? "File name unavailable", " · Running") : session.demo_print == "paused" ? concat(session.filename ?? "File name unavailable", " · Paused") : "Print state unavailable")
+                 - kind: "key_value"
+                   id: "demo_estimate"
+                   label: "Estimate"
+@@ -374,7 +374,7 @@
+                     (session.demo_print ?? "idle") == "idle"
+                   bindings:
+                     value: >-
+-                      session.chosen_duration ?? "Estimate unavailable"
++                      (session.chosen_duration ?? "") == "" ? "Estimate unavailable" : session.chosen_duration
+                 - kind: "key_value"
+                   id: "demo_targets"
+                   label: "Targets"
+@@ -385,7 +385,7 @@
+                     (session.demo_print ?? "idle") == "idle"
+                   bindings:
+                     value: >-
+-                      concat("Nozzle ", session.nozzle == null ? "No target" : unit(session.nozzle, "°C", 0), " · Bed ", session.bed == null ? "No target" : unit(session.bed, "°C", 0))
++                      concat("Nozzle ", (session.nozzle ?? null) == null ? "No target" : unit(session.nozzle, "°C", 0), " · Bed ", (session.bed ?? null) == null ? "No target" : unit(session.bed, "°C", 0))
+                 -
+                   kind: "container"
+                   children:
+@@ -525,7 +525,7 @@
+                   a11y: {label: "Demo print job"}
+                   bindings:
+                     value: >-
+-                      (session.demo_print ?? "idle") == "idle" ? (session.chosen_filename ?? "File name unavailable") : (session.demo_print == "running" ? concat(session.filename ?? "File name unavailable", " · Running") : session.demo_print == "paused" ? concat(session.filename ?? "File name unavailable", " · Paused") : "Print state unavailable")
++                      (session.demo_print ?? "idle") == "idle" ? ((session.chosen_filename ?? "") == "" ? "File name unavailable" : session.chosen_filename) : (session.demo_print == "running" ? concat(session.filename ?? "File name unavailable", " · Running") : session.demo_print == "paused" ? concat(session.filename ?? "File name unavailable", " · Paused") : "Print state unavailable")
+                 - kind: "key_value"
+                   id: "demo_estimate"
+                   label: "Estimate"
+@@ -536,7 +536,7 @@
+                     (session.demo_print ?? "idle") == "idle"
+                   bindings:
+                     value: >-
+-                      session.chosen_duration ?? "Estimate unavailable"
++                      (session.chosen_duration ?? "") == "" ? "Estimate unavailable" : session.chosen_duration
+                 - kind: "key_value"
+                   id: "demo_targets"
+                   label: "Targets"
+@@ -547,7 +547,7 @@
+                     (session.demo_print ?? "idle") == "idle"
+                   bindings:
+                     value: >-
+-                      concat("Nozzle ", session.nozzle == null ? "No target" : unit(session.nozzle, "°C", 0), " · Bed ", session.bed == null ? "No target" : unit(session.bed, "°C", 0))
++                      concat("Nozzle ", (session.nozzle ?? null) == null ? "No target" : unit(session.nozzle, "°C", 0), " · Bed ", (session.bed ?? null) == null ? "No target" : unit(session.bed, "°C", 0))
+                 -
+                   kind: "container"
+                   children:
+@@ -687,7 +687,7 @@
+                   a11y: {label: "Demo print job"}
+                   bindings:
+                     value: >-
+-                      (session.demo_print ?? "idle") == "idle" ? (session.chosen_filename ?? "File name unavailable") : (session.demo_print == "running" ? concat(session.filename ?? "File name unavailable", " · Running") : session.demo_print == "paused" ? concat(session.filename ?? "File name unavailable", " · Paused") : "Print state unavailable")
++                      (session.demo_print ?? "idle") == "idle" ? ((session.chosen_filename ?? "") == "" ? "File name unavailable" : session.chosen_filename) : (session.demo_print == "running" ? concat(session.filename ?? "File name unavailable", " · Running") : session.demo_print == "paused" ? concat(session.filename ?? "File name unavailable", " · Paused") : "Print state unavailable")
+                 - kind: "key_value"
+                   id: "demo_estimate"
+                   label: "Estimate"
+@@ -698,7 +698,7 @@
+                     (session.demo_print ?? "idle") == "idle"
+                   bindings:
+                     value: >-
+-                      session.chosen_duration ?? "Estimate unavailable"
++                      (session.chosen_duration ?? "") == "" ? "Estimate unavailable" : session.chosen_duration
+                 - kind: "key_value"
+                   id: "demo_targets"
+                   label: "Targets"
+@@ -709,7 +709,7 @@
+                     (session.demo_print ?? "idle") == "idle"
+                   bindings:
+                     value: >-
+-                      concat("Nozzle ", session.nozzle == null ? "No target" : unit(session.nozzle, "°C", 0), " · Bed ", session.bed == null ? "No target" : unit(session.bed, "°C", 0))
++                      concat("Nozzle ", (session.nozzle ?? null) == null ? "No target" : unit(session.nozzle, "°C", 0), " · Bed ", (session.bed ?? null) == null ? "No target" : unit(session.bed, "°C", 0))
+                 -
+                   kind: "container"
+                   children:
+@@ -822,7 +822,7 @@
+               a11y: {label: "Demo print job"}
+               bindings:
+                 value: >-
+-                  (session.demo_print ?? "idle") == "idle" ? (session.chosen_filename ?? "File name unavailable") : (session.demo_print == "running" ? concat(session.filename ?? "File name unavailable", " · Running") : session.demo_print == "paused" ? concat(session.filename ?? "File name unavailable", " · Paused") : "Print state unavailable")
++                  (session.demo_print ?? "idle") == "idle" ? ((session.chosen_filename ?? "") == "" ? "File name unavailable" : session.chosen_filename) : (session.demo_print == "running" ? concat(session.filename ?? "File name unavailable", " · Running") : session.demo_print == "paused" ? concat(session.filename ?? "File name unavailable", " · Paused") : "Print state unavailable")
+             - kind: "key_value"
+               id: "demo_estimate"
+               label: "Estimate"
+@@ -833,7 +833,7 @@
+                 (session.demo_print ?? "idle") == "idle"
+               bindings:
+                 value: >-
+-                  session.chosen_duration ?? "Estimate unavailable"
++                  (session.chosen_duration ?? "") == "" ? "Estimate unavailable" : session.chosen_duration
+             - kind: "key_value"
+               id: "demo_targets"
+               label: "Targets"
+@@ -844,7 +844,7 @@
+                 (session.demo_print ?? "idle") == "idle"
+               bindings:
+                 value: >-
+-                  concat("Nozzle ", session.nozzle == null ? "No target" : unit(session.nozzle, "°C", 0), " · Bed ", session.bed == null ? "No target" : unit(session.bed, "°C", 0))
++                  concat("Nozzle ", (session.nozzle ?? null) == null ? "No target" : unit(session.nozzle, "°C", 0), " · Bed ", (session.bed ?? null) == null ? "No target" : unit(session.bed, "°C", 0))
+             -
+               kind: "button"
+               style: {background: "accent", foreground: "on_accent", text_role: "label", radius: 6}
+@@ -947,7 +947,7 @@
+               a11y: {label: "Demo print job"}
+               bindings:
+                 value: >-
+-                  (session.demo_print ?? "idle") == "idle" ? (session.chosen_filename ?? "File name unavailable") : (session.demo_print == "running" ? concat(session.filename ?? "File name unavailable", " · Running") : session.demo_print == "paused" ? concat(session.filename ?? "File name unavailable", " · Paused") : "Print state unavailable")
++                  (session.demo_print ?? "idle") == "idle" ? ((session.chosen_filename ?? "") == "" ? "File name unavailable" : session.chosen_filename) : (session.demo_print == "running" ? concat(session.filename ?? "File name unavailable", " · Running") : session.demo_print == "paused" ? concat(session.filename ?? "File name unavailable", " · Paused") : "Print state unavailable")
+             - kind: "key_value"
+               id: "demo_estimate"
+               label: "Estimate"
+@@ -958,7 +958,7 @@
+                 (session.demo_print ?? "idle") == "idle"
+               bindings:
+                 value: >-
+-                  session.chosen_duration ?? "Estimate unavailable"
++                  (session.chosen_duration ?? "") == "" ? "Estimate unavailable" : session.chosen_duration
+             - kind: "key_value"
+               id: "demo_targets"
+               label: "Targets"
+@@ -969,7 +969,7 @@
+                 (session.demo_print ?? "idle") == "idle"
+               bindings:
+                 value: >-
+-                  concat("Nozzle ", session.nozzle == null ? "No target" : unit(session.nozzle, "°C", 0), " · Bed ", session.bed == null ? "No target" : unit(session.bed, "°C", 0))
++                  concat("Nozzle ", (session.nozzle ?? null) == null ? "No target" : unit(session.nozzle, "°C", 0), " · Bed ", (session.bed ?? null) == null ? "No target" : unit(session.bed, "°C", 0))
+             -
+               kind: "button"
+               style: {background: "accent", foreground: "on_accent", text_role: "label", radius: 6}
+@@ -1086,7 +1086,7 @@
+               a11y: {label: "Demo print job"}
+               bindings:
+                 value: >-
+-                  (session.demo_print ?? "idle") == "idle" ? (session.chosen_filename ?? "File name unavailable") : (session.demo_print == "running" ? concat(session.filename ?? "File name unavailable", " · Running") : session.demo_print == "paused" ? concat(session.filename ?? "File name unavailable", " · Paused") : "Print state unavailable")
++                  (session.demo_print ?? "idle") == "idle" ? ((session.chosen_filename ?? "") == "" ? "File name unavailable" : session.chosen_filename) : (session.demo_print == "running" ? concat(session.filename ?? "File name unavailable", " · Running") : session.demo_print == "paused" ? concat(session.filename ?? "File name unavailable", " · Paused") : "Print state unavailable")
+             - kind: "key_value"
+               id: "demo_estimate"
+               label: "Estimate"
+@@ -1097,7 +1097,7 @@
+                 (session.demo_print ?? "idle") == "idle"
+               bindings:
+                 value: >-
+-                  session.chosen_duration ?? "Estimate unavailable"
++                  (session.chosen_duration ?? "") == "" ? "Estimate unavailable" : session.chosen_duration
+             - kind: "key_value"
+               id: "demo_targets"
+               label: "Targets"
+@@ -1108,7 +1108,7 @@
+                 (session.demo_print ?? "idle") == "idle"
+               bindings:
+                 value: >-
+-                  concat("Nozzle ", session.nozzle == null ? "No target" : unit(session.nozzle, "°C", 0), " · Bed ", session.bed == null ? "No target" : unit(session.bed, "°C", 0))
++                  concat("Nozzle ", (session.nozzle ?? null) == null ? "No target" : unit(session.nozzle, "°C", 0), " · Bed ", (session.bed ?? null) == null ? "No target" : unit(session.bed, "°C", 0))
+             -
+               kind: "button"
+               style: {background: "accent", foreground: "on_accent", text_role: "label", radius: 6}
+@@ -1211,7 +1211,7 @@
+               a11y: {label: "Demo print job"}
+               bindings:
+                 value: >-
+-                  (session.demo_print ?? "idle") == "idle" ? (session.chosen_filename ?? "File name unavailable") : (session.demo_print == "running" ? concat(session.filename ?? "File name unavailable", " · Running") : session.demo_print == "paused" ? concat(session.filename ?? "File name unavailable", " · Paused") : "Print state unavailable")
++                  (session.demo_print ?? "idle") == "idle" ? ((session.chosen_filename ?? "") == "" ? "File name unavailable" : session.chosen_filename) : (session.demo_print == "running" ? concat(session.filename ?? "File name unavailable", " · Running") : session.demo_print == "paused" ? concat(session.filename ?? "File name unavailable", " · Paused") : "Print state unavailable")
+             - kind: "key_value"
+               id: "demo_estimate"
+               label: "Estimate"
+@@ -1222,7 +1222,7 @@
+                 (session.demo_print ?? "idle") == "idle"
+               bindings:
+                 value: >-
+-                  session.chosen_duration ?? "Estimate unavailable"
++                  (session.chosen_duration ?? "") == "" ? "Estimate unavailable" : session.chosen_duration
+             - kind: "key_value"
+               id: "demo_targets"
+               label: "Targets"
+@@ -1233,7 +1233,7 @@
+                 (session.demo_print ?? "idle") == "idle"
+               bindings:
+                 value: >-
+-                  concat("Nozzle ", session.nozzle == null ? "No target" : unit(session.nozzle, "°C", 0), " · Bed ", session.bed == null ? "No target" : unit(session.bed, "°C", 0))
++                  concat("Nozzle ", (session.nozzle ?? null) == null ? "No target" : unit(session.nozzle, "°C", 0), " · Bed ", (session.bed ?? null) == null ? "No target" : unit(session.bed, "°C", 0))
+             -
+               kind: "container"
+               children:
+@@ -1343,7 +1343,7 @@
+               a11y: {label: "Demo print job"}
+               bindings:
+                 value: >-
+-                  (session.demo_print ?? "idle") == "idle" ? (session.chosen_filename ?? "File name unavailable") : (session.demo_print == "running" ? concat(session.filename ?? "File name unavailable", " · Running") : session.demo_print == "paused" ? concat(session.filename ?? "File name unavailable", " · Paused") : "Print state unavailable")
++                  (session.demo_print ?? "idle") == "idle" ? ((session.chosen_filename ?? "") == "" ? "File name unavailable" : session.chosen_filename) : (session.demo_print == "running" ? concat(session.filename ?? "File name unavailable", " · Running") : session.demo_print == "paused" ? concat(session.filename ?? "File name unavailable", " · Paused") : "Print state unavailable")
+             - kind: "key_value"
+               id: "demo_estimate"
+               label: "Estimate"
+@@ -1354,7 +1354,7 @@
+                 (session.demo_print ?? "idle") == "idle"
+               bindings:
+                 value: >-
+-                  session.chosen_duration ?? "Estimate unavailable"
++                  (session.chosen_duration ?? "") == "" ? "Estimate unavailable" : session.chosen_duration
+             - kind: "key_value"
+               id: "demo_targets"
+               label: "Targets"
+@@ -1365,7 +1365,7 @@
+                 (session.demo_print ?? "idle") == "idle"
+               bindings:
+                 value: >-
+-                  concat("Nozzle ", session.nozzle == null ? "No target" : unit(session.nozzle, "°C", 0), " · Bed ", session.bed == null ? "No target" : unit(session.bed, "°C", 0))
++                  concat("Nozzle ", (session.nozzle ?? null) == null ? "No target" : unit(session.nozzle, "°C", 0), " · Bed ", (session.bed ?? null) == null ? "No target" : unit(session.bed, "°C", 0))
+             -
+               kind: "container"
+               children:

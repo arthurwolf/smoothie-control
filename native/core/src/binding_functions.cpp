@@ -1,11 +1,15 @@
 #include "internal.hpp"
-// Closed function table of the expression language (contracts/spec/components-v0.1.md section 2), mirrored from
-// packages/core/src/state/binding_functions.ts. Only IEEE add/sub/mul/div/sqrt/floor and fixed constants are used so the
-// results are bit-identical to the TypeScript runtime; build with -ffp-contract=off. No libm transcendental function is called.
+#include "file_size.hpp"
+#include <array>
+#include <set>
+// Closed function table of the expression language (contracts/spec/components-v0.1.md section 2).
+// Only IEEE add/sub/mul/div/sqrt/floor and fixed constants are used so the
+// results are bit-identical across hosts; build with -ffp-contract=off. No libm transcendental function is called.
 namespace smoothie_control::detail {
 namespace {
 struct NamedFunction {const char* name;FunctionSpec spec;};
 const NamedFunction kFunctions[]={
+ {"file_size",{1,1,false}},{"file_rows",{3,4,false}},{"file_history",{2,2,false}},
  {"min",{2,8,false}},{"max",{2,8,false}},{"clamp",{3,3,false}},{"abs",{1,1,false}},{"floor",{1,1,false}},{"ceil",{1,1,false}},
  {"round",{1,1,false}},{"trunc",{1,1,false}},{"sqrt",{1,1,false}},{"pow",{2,2,false}},{"sin",{1,1,false}},{"cos",{1,1,false}},
  {"tan",{1,1,false}},{"atan2",{2,2,false}},{"pi",{0,0,false}},{"mix",{3,3,false}},{"map",{5,5,false}},{"sign",{1,1,false}},
@@ -59,13 +63,90 @@ std::optional<std::string> ramp_color(const std::vector<std::string>& stops,doub
  double f=pos-double(i);
  auto a=resolve_color_text(stops[i],theme),b=resolve_color_text(stops[i+1],theme);if(!a||!b)return std::nullopt;auto pa=parse_hex(*a),pb=parse_hex(*b);if(!pa||!pb)return std::nullopt;return format_hex(mix_rgba(*pa,*pb,f));}
 std::optional<std::string> scalar_text_opt(const JsonValue& v){if(auto s=std::get_if<std::string>(&v.data))return *s;if(std::holds_alternative<std::nullptr_t>(v.data))return std::string("null");if(auto b=std::get_if<bool>(&v.data))return std::string(*b?"true":"false");if(auto n=std::get_if<double>(&v.data))return format_number(*n,6,true);return std::nullopt;}
+// Display projections never replace the exact controller key. Accept controller
+// entries and host program lists, retaining only plain list fields for painting.
+FunctionOutcome file_rows(const std::vector<JsonValue>& args){
+ const auto* entries=array(args[0]);
+ const auto* order=std::get_if<std::string>(&args[1].data);
+ const auto limit=num(args[2]);
+ if(!entries||!order||!limit||*limit<12||*limit>256)return bad("Invalid file view");
+ const auto width=std::size_t(*limit);
+ const auto* recent=args.size()>3?array(args[3]):nullptr;
+ struct Row {std::string key,label,size;int group;std::size_t rank;};
+ std::vector<Row> rows;
+ std::set<std::string> seen;
+ for(const auto& item:*entries){
+  const auto* record=object(item);
+  if(!record)return bad("Invalid file record");
+  auto get=[](const Object& obj,const char* key){
+   const auto* value=field(obj,key);
+   return value?scalar_text_opt(*value).value_or(""):std::string{};
+  };
+  auto key=get(*record,"path");
+  const bool local=key.empty();
+  if(local)key=get(*record,"key");
+  if(key.empty()||!seen.insert(key).second)continue;
+  const bool folder=get(*record,"kind")=="directory";
+  const bool parent=folder&&key.back()=='/';
+  auto label=local?get(*record,"text"):key.substr(key.rfind('/')+1);
+  if(label.empty())label=key;
+  auto bytes=get(*record,"bytes");
+  if(const auto* value=field(*record,"value"))if(const auto* meta=object(*value))bytes=get(*meta,"bytes");
+  bytes=byte_digits(bytes);
+  std::size_t rank=0;
+  if(*order=="Recent"){
+   if(!recent||folder)continue;
+   for(const auto& path:*recent){if(scalar_text_opt(path)==key)break;++rank;}
+   if(rank==recent->size())continue;
+  }
+  rows.push_back({key,label,bytes,parent?0:folder?1:2,rank});
+ }
+ if(*order!="Card"){
+  std::stable_sort(rows.begin(),rows.end(),[&](const Row& a,const Row& b){
+   if(a.group!=b.group)return a.group<b.group;
+   if(*order=="Recent")return a.rank<b.rank;
+   if(*order=="Size"&&a.size!=b.size)return a.size.size()!=b.size.size()?a.size.size()>b.size.size():a.size>b.size;
+   return a.label<b.label;
+  });
+ }
+ Array result;
+ for(auto& row:rows){
+  const auto size=row.group==2&&width>=26&&!row.size.empty()?file_size_label(row.size):std::string{};
+  const auto room=width-std::min(width-10,size.size()+2);
+  const auto points=scalar_offsets(row.label);
+  if(points.size()>room+1){
+   const auto tail=std::min<std::size_t>(11,room-4);
+   row.label=row.label.substr(0,points[room-tail-1])+"…"+row.label.substr(points[points.size()-1-tail]);
+  }
+  std::string suffix;
+  if(!size.empty()){
+   const auto used=std::min(room,points.size()-1);
+   suffix=std::string(width>used+size.size()?width-used-size.size():2,' ')+size;
+  }
+  result.emplace_back(Object{{"key",row.key},{"text",row.group==0?"‹  Up":row.group==1?"›  "+row.label+"/":row.label+suffix}});
+ }
+ return ok(JsonValue(std::move(result)));
+}
+FunctionOutcome binding_at(const JsonValue& a,const JsonValue& index,const FunctionContext& context){
+  if(auto mapping=object(a)){auto key=std::get_if<std::string>(&index.data);if(!key||key->empty()||*key=="__proto__"||*key=="prototype"||*key=="constructor"||!valid_utf8(*key))return bad("at needs a non-empty safe mapping key");if(key->size()>context.limits->max_string_bytes)return bad("Mapping key too long","limit_exceeded");auto found=mapping->find(*key);return found==mapping->end()?bad("Mapping key not found"):ok(found->second);}
+  auto i=num(index);if(!i||std::floor(*i)!=*i||*i<0)return bad("at needs a non-negative integer index");if(auto l=array(a))return *i<double(l->size())?ok((*l)[std::size_t(*i)]):bad("Index out of range");if(auto s=std::get_if<std::string>(&a.data)){std::size_t n=0;for(std::size_t p=0;p<s->size();){std::size_t start=p;p++;while(p<s->size()&&((unsigned char)(*s)[p]&0xC0)==0x80)p++;if(double(n)==*i)return ok(JsonValue(s->substr(start,p-start)));n++;}return bad("Index out of range");}return bad("at needs a list, string or mapping");}
 FunctionOutcome call_function(const std::string& name,const std::vector<JsonValue>& args,const FunctionContext& context){
  const FunctionSpec* spec=find_function(name);if(!spec||int(args.size())<spec->min||int(args.size())>spec->max)return bad("Invalid call to "+name);
+ if(name=="file_size")return ok(JsonValue(file_size_label(scalar_text_opt(args[0]).value_or(""))));
+ if(name=="file_rows")return file_rows(args);
+ if(name=="file_history"){
+  const auto* key=std::get_if<std::string>(&args[1].data);
+  if(!key||key->empty())return bad("Expected a file path");
+  Array result{args[1]};
+  if(const auto* previous=array(args[0]))for(const auto& item:*previous){
+   if(result.size()==8)break;
+   if(const auto* path=std::get_if<std::string>(&item.data);path&&*path!=*key)result.push_back(item);
+  }
+  return ok(JsonValue(std::move(result)));
+ }
  if(name=="concat"){std::string out;for(const auto& a:args){auto t=scalar_text_opt(a);if(!t)return bad("concat needs scalar arguments");out+=*t;if(out.size()>context.limits->max_string_bytes)return bad("String result too long","limit_exceeded");}return ok(JsonValue(out));}
  if(name=="len"){const auto& a=args[0];if(auto s=std::get_if<std::string>(&a.data))return ok(JsonValue(double(code_points(*s))));if(auto l=array(a))return ok(JsonValue(double(l->size())));return bad("len needs a string or list");}
- if(name=="at"){const auto& a=args[0];
-  if(auto mapping=object(a)){auto key=std::get_if<std::string>(&args[1].data);if(!key||key->empty()||*key=="__proto__"||*key=="prototype"||*key=="constructor"||!valid_utf8(*key))return bad("at needs a non-empty safe mapping key");if(key->size()>context.limits->max_string_bytes)return bad("Mapping key too long","limit_exceeded");auto found=mapping->find(*key);return found==mapping->end()?bad("Mapping key not found"):ok(found->second);}
-  auto i=num(args[1]);if(!i||std::floor(*i)!=*i||*i<0)return bad("at needs a non-negative integer index");if(auto l=array(a))return *i<double(l->size())?ok((*l)[std::size_t(*i)]):bad("Index out of range");if(auto s=std::get_if<std::string>(&a.data)){std::size_t n=0;for(std::size_t p=0;p<s->size();){std::size_t start=p;p++;while(p<s->size()&&((unsigned char)(*s)[p]&0xC0)==0x80)p++;if(double(n)==*i)return ok(JsonValue(s->substr(start,p-start)));n++;}return bad("Index out of range");}return bad("at needs a list, string or mapping");}
+ if(name=="at")return binding_at(args[0],args[1],context);
 
  if(name=="sum"||name=="min_of"||name=="max_of"||name=="avg"){
   std::vector<double> values;FunctionOutcome failure;if(!list_numbers(args,name,values,failure))return failure;

@@ -113,3 +113,47 @@ it('should map interface paths, parse ids and choose the boot interface like the
  expect(browser_interface_id('smoothie-control.demo.fdm')).toBe('browser:smoothie-control-demo-fdm');
  expect(browser_interface_id('3D.Printer')).toBe('browser:p-3d-printer');
 });
+
+it('checks sibling requirements in one directory and skips unused machine subtrees', async () => {
+    const names = ['a.yaml', 'b.yaml', 'c.yaml', 'd.yaml'];
+    const prefix = 'shared/machine-v1/jobs/';
+    const required_content = names.map(name => prefix + name);
+    const jobs = directory('jobs', Object.fromEntries(names.map(name => [name, file(home)])));
+    let listings = 0;
+    let lookups = 0;
+    let unused = 0;
+    const library = directory('shared', {
+        'machine-v1': directory('machine-v1', {
+            jobs: {
+                ...jobs,
+                async *entries() { ++listings; yield* jobs.entries(); },
+                async getFileHandle(name) { ++lookups; return jobs.getFileHandle(name); },
+            },
+            other: {
+                ...directory('other', {}),
+                async *entries() { ++unused; yield* directory('empty', {}).entries(); },
+            },
+        }),
+    });
+    const result = await discover_sd_interfaces(card({ cnc: interface_folder('cnc', { required_content }), shared: library }));
+    if (!result.ok) throw new Error(result.error.message);
+    expect(result.value.rejected).toEqual([]);
+    expect(listings).toBe(1);
+    expect(lookups).toBe(0);
+    const source = result.value.interfaces[0]!.source();
+    const paths = await source.paths(new AbortController().signal);
+    expect(paths.ok && paths.value.filter(path => path.startsWith(prefix))).toEqual(required_content);
+    expect(unused).toBe(0);
+    source.dispose();
+});
+
+it('reports the first missing file in package order when checks share a parent directory', async () => {
+    const required_content = ['shared/machine-v1/a.yaml', 'shared/machine-v1/b.yaml', 'shared/machine-v1/c.yaml', 'shared/machine-v1/d.yaml'];
+    const library = directory('shared', { 'machine-v1': directory('machine-v1', {
+        'a.yaml': file(home), 'b.yaml': directory('b.yaml', {}), 'd.yaml': file(home),
+    }) });
+    const result = await discover_sd_interfaces(card({ cnc: interface_folder('cnc', { required_content }), shared: library }));
+    if (!result.ok) throw new Error(result.error.message);
+    expect(result.value.interfaces).toEqual([]);
+    expect(result.value.rejected[0]?.message).toContain('shared/machine-v1/b.yaml');
+});

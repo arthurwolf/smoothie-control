@@ -1,0 +1,121 @@
+--- a/examples/shared-screens/machine-v1/common/connection.yaml
++++ b/examples/shared-screens/machine-v1/common/connection.yaml
+@@ -113,8 +113,8 @@
+           bindings:
+             text: >-
+               (live.controller_identity.status ?? "unverified") == "verified" ?
+-              concat("Smoothieware ", live.controller_identity.generation, " ·
+-              ", live.controller_identity.firmware_version) :
++              ((live.controller_identity.generation ?? "") != "" && (live.controller_identity.firmware_version ?? "") != "" ? concat("Smoothieware ", live.controller_identity.generation, " ·
++              ", live.controller_identity.firmware_version) : "Controller firmware details incomplete") :
+               (live.controller_identity.status ?? "unverified") == "verifying" ?
+               "Verifying controller firmware…" :
+               (live.controller_identity.status ?? "unverified") == "rejected" ?
+@@ -547,9 +547,9 @@
+               bindings:
+                 text: >-
+                   (live.controller_identity.status ?? "unverified") ==
+-                  "verified" ? concat("Smoothieware ",
++                  "verified" ? ((live.controller_identity.generation ?? "") != "" && (live.controller_identity.firmware_version ?? "") != "" ? concat("Smoothieware ",
+                   live.controller_identity.generation, " · ",
+-                  live.controller_identity.firmware_version) :
++                  live.controller_identity.firmware_version) : "Controller firmware details incomplete") :
+                   (live.controller_identity.status ?? "unverified") ==
+                   "verifying" ? "Verifying controller firmware…" :
+                   (live.controller_identity.status ?? "unverified") ==
+@@ -968,9 +968,9 @@
+               bindings:
+                 text: >-
+                   (live.controller_identity.status ?? "unverified") ==
+-                  "verified" ? concat("Smoothieware ",
++                  "verified" ? ((live.controller_identity.generation ?? "") != "" && (live.controller_identity.firmware_version ?? "") != "" ? concat("Smoothieware ",
+                   live.controller_identity.generation, " · ",
+-                  live.controller_identity.firmware_version) :
++                  live.controller_identity.firmware_version) : "Controller firmware details incomplete") :
+                   (live.controller_identity.status ?? "unverified") ==
+                   "verifying" ? "Verifying controller firmware…" :
+                   (live.controller_identity.status ?? "unverified") ==
+@@ -1415,9 +1415,9 @@
+               bindings:
+                 text: >-
+                   (live.controller_identity.status ?? "unverified") ==
+-                  "verified" ? concat("Smoothieware ",
++                  "verified" ? ((live.controller_identity.generation ?? "") != "" && (live.controller_identity.firmware_version ?? "") != "" ? concat("Smoothieware ",
+                   live.controller_identity.generation, " · ",
+-                  live.controller_identity.firmware_version) :
++                  live.controller_identity.firmware_version) : "Controller firmware details incomplete") :
+                   (live.controller_identity.status ?? "unverified") ==
+                   "verifying" ? "Verifying controller firmware…" :
+                   (live.controller_identity.status ?? "unverified") ==
+@@ -1876,9 +1876,9 @@
+               bindings:
+                 text: >-
+                   (live.controller_identity.status ?? "unverified") ==
+-                  "verified" ? concat("Smoothieware ",
++                  "verified" ? ((live.controller_identity.generation ?? "") != "" && (live.controller_identity.firmware_version ?? "") != "" ? concat("Smoothieware ",
+                   live.controller_identity.generation, " · ",
+-                  live.controller_identity.firmware_version) :
++                  live.controller_identity.firmware_version) : "Controller firmware details incomplete") :
+                   (live.controller_identity.status ?? "unverified") ==
+                   "verifying" ? "Verifying controller firmware…" :
+                   (live.controller_identity.status ?? "unverified") ==
+@@ -2318,9 +2318,9 @@
+               bindings:
+                 text: >-
+                   (live.controller_identity.status ?? "unverified") ==
+-                  "verified" ? concat("Smoothieware ",
++                  "verified" ? ((live.controller_identity.generation ?? "") != "" && (live.controller_identity.firmware_version ?? "") != "" ? concat("Smoothieware ",
+                   live.controller_identity.generation, " · ",
+-                  live.controller_identity.firmware_version) :
++                  live.controller_identity.firmware_version) : "Controller firmware details incomplete") :
+                   (live.controller_identity.status ?? "unverified") ==
+                   "verifying" ? "Verifying controller firmware…" :
+                   (live.controller_identity.status ?? "unverified") ==
+@@ -2888,9 +2888,9 @@
+               bindings:
+                 text: >-
+                   (live.controller_identity.status ?? "unverified") ==
+-                  "verified" ? concat("Smoothieware ",
++                  "verified" ? ((live.controller_identity.generation ?? "") != "" && (live.controller_identity.firmware_version ?? "") != "" ? concat("Smoothieware ",
+                   live.controller_identity.generation, " · ",
+-                  live.controller_identity.firmware_version) :
++                  live.controller_identity.firmware_version) : "Controller firmware details incomplete") :
+                   (live.controller_identity.status ?? "unverified") ==
+                   "verifying" ? "Verifying controller firmware…" :
+                   (live.controller_identity.status ?? "unverified") ==
+@@ -3324,9 +3324,9 @@
+               bindings:
+                 text: >-
+                   (live.controller_identity.status ?? "unverified") ==
+-                  "verified" ? concat("Smoothieware ",
++                  "verified" ? ((live.controller_identity.generation ?? "") != "" && (live.controller_identity.firmware_version ?? "") != "" ? concat("Smoothieware ",
+                   live.controller_identity.generation, " · ",
+-                  live.controller_identity.firmware_version) :
++                  live.controller_identity.firmware_version) : "Controller firmware details incomplete") :
+                   (live.controller_identity.status ?? "unverified") ==
+                   "verifying" ? "Verifying controller firmware…" :
+                   (live.controller_identity.status ?? "unverified") ==
+@@ -3624,9 +3624,9 @@
+               bindings:
+                 text: >-
+                   (live.controller_identity.status ?? "unverified") ==
+-                  "verified" ? concat("Smoothieware ",
++                  "verified" ? ((live.controller_identity.generation ?? "") != "" && (live.controller_identity.firmware_version ?? "") != "" ? concat("Smoothieware ",
+                   live.controller_identity.generation, " · ",
+-                  live.controller_identity.firmware_version) :
++                  live.controller_identity.firmware_version) : "Controller firmware details incomplete") :
+                   (live.controller_identity.status ?? "unverified") ==
+                   "verifying" ? "Verifying controller firmware…" :
+                   (live.controller_identity.status ?? "unverified") ==
+@@ -4072,9 +4072,9 @@
+               bindings:
+                 text: >-
+                   (live.controller_identity.status ?? "unverified") ==
+-                  "verified" ? concat("Smoothieware ",
++                  "verified" ? ((live.controller_identity.generation ?? "") != "" && (live.controller_identity.firmware_version ?? "") != "" ? concat("Smoothieware ",
+                   live.controller_identity.generation, " · ",
+-                  live.controller_identity.firmware_version) :
++                  live.controller_identity.firmware_version) : "Controller firmware details incomplete") :
+                   (live.controller_identity.status ?? "unverified") ==
+                   "verifying" ? "Verifying controller firmware…" :
+                   (live.controller_identity.status ?? "unverified") ==

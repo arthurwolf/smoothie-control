@@ -261,10 +261,51 @@ class ClientTests(unittest.TestCase):
    self.assertEqual(client.request('x'*254),'')
   self.assertEqual(len(sent[0]),258)
   self.assertEqual(sent[0][:3],b'\x021 ')
+ def test_partial_writes_stale_and_split_replies(self):
+  from unittest.mock import patch
+  client=module.Client.__new__(module.Client);client.request_id=0;client.fd=123;client.timeout=1;client.pending=bytearray()
+  sent=bytearray()
+  def write(fd,data):
+   sent.extend(data[:3])
+   return min(3,len(data))
+  chunks=[BlockingIOError(),b'boot\nSCDBG1 4 OK stale\nSCDB',b'G1 1 OK text\r\nnext']
+  with patch.object(module.os,'write',side_effect=write),patch.object(module.os,'read',side_effect=chunks),patch.object(module.select,'select',return_value=([123],[123],[])):
+   self.assertEqual(client.request('hello'),'text')
+   self.assertEqual(client.pending,b'next')
+   self.assertEqual(sent,b'\x021 hello\n')
+ def test_zero_write_and_oversized_line_stop(self):
+  from unittest.mock import patch
+  client=module.Client.__new__(module.Client);client.request_id=0;client.fd=123;client.timeout=1;client.pending=bytearray()
+  with patch.object(module.os,'write',return_value=0),patch.object(module.select,'select',return_value=([123],[123],[])):
+   with self.assertRaises(ConnectionError):client.request('hello')
+  with patch.object(module.os,'write',side_effect=lambda fd,data:len(data)),patch.object(module.os,'read',return_value=b'x'*2048),patch.object(module.select,'select',return_value=([123],[123],[])):
+   with self.assertRaisesRegex(RuntimeError,'oversized response'):client.request('hello')
+   self.assertEqual(len(client.pending),4096)
+ def test_mismatched_screenshot_header_stops_before_second_chunk(self):
+  calls=[]
+  class Mismatch:
+   def request(self,command,deadline=None):
+    calls.append(command)
+    if command.startswith('capture '):return ''
+    if command=='snapshot':return '1 800 480'
+    return base64.b64encode(b'BM'+bytes(module.BMP_CHUNK_BYTES-2)).decode()
+  with self.assertRaisesRegex(RuntimeError,'invalid BMP header'):module.capture_bmp(Mismatch())
+  self.assertEqual(calls,['capture 1','snapshot','bmp 1 0 1152','capture 0'])
  def test_bitmap(self):
   bmp=module.bitmap(2,1,bytes.fromhex('f80007e0'))
   self.assertEqual(bmp[:2],b'BM')
   self.assertEqual(bmp[54:],bytes([0,0,255,0,255,0,0,0]))
+ def test_bitmap_all_rgb565_colors_and_row_padding(self):
+  raw=b''.join(value.to_bytes(2,'big') for value in range(65536))
+  bmp=module.bitmap(256,256,raw)
+  expected=bytearray()
+  for value in range(65536):
+   r,g,b=value>>11,(value>>5)&63,value&31
+   expected.extend(((b<<3)|(b>>2),(g<<2)|(g>>4),(r<<3)|(r>>2)))
+  self.assertEqual(bmp[54:],expected)
+  for width in range(1,5):
+   row=b'\xff'*3*width+bytes((-3*width)%4)
+   self.assertEqual(module.bitmap(width,2,b'\xff'*4*width)[54:],row*2)
  def test_invalid_bitmap(self):
   with self.assertRaises(ValueError):module.bitmap(2,2,b'')
  def test_parse(self):

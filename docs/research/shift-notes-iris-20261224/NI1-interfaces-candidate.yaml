@@ -1,0 +1,4592 @@
+# --- screen notes ---
+# description: "Switch the panel between installed interface sets."
+# paths:
+#   - "CNC: CNC operating modes > [Settings] Settings and information > [Interface] Choose interface"
+# --- end screen notes ---
+schema_version: "0.1"
+id: "shared-interfaces"
+title: "Choose interface"
+root:
+  kind: "container"
+  id: "shared_root"
+  layout:
+    direction: "column"
+    width:
+      percent: 100
+    height:
+      percent: 100
+    padding: 6
+    gap: 6
+  style:
+    background: "background"
+  children:
+    -
+      kind: "text"
+      id: "shared_title"
+      text: "Interfaces"
+      text_align: "center"
+      a11y:
+        label: "Panel settings · Interfaces"
+      max_lines: 1
+      overflow: "ellipsis"
+      layout:
+        height: 28
+        shrink: 0
+      style:
+        background: "transparent"
+        foreground: "foreground"
+        text_role: "tiny_title"
+    - kind: "text"
+      id: "shared_interface_loading"
+      visible_when: '(settings.interfaces.loading ?? "") != ""'
+      bindings:
+        text: 'concat("Loading ", settings.interfaces.loading ?? "")'
+      text: "Loading…"
+      wrap: "char"
+      layout: {height: "auto", shrink: 0}
+      style: {text_role: "caption", foreground: "foreground"}
+    -
+      kind: "container"
+      id: "shared_interfaces"
+      children:
+        -
+          kind: "alert"
+          id: "shared_interface_error"
+          size: "small"
+          tone: "error"
+          bindings:
+            text: "concat(\"Switch failed: \", (settings.interfaces.error ?? \"\"))"
+            visible: "(settings.interfaces.error ?? \"\") != \"\""
+          layout:
+            shrink: 0
+        -
+          kind: "empty_state"
+          id: "shared_interface_empty"
+          bindings:
+            title: >-
+              (settings.interfaces.count ?? -1) < 0 ? "Interface list unavailable" :
+              settings.interfaces.count == 0 ? "No installed interfaces" : "No usable interfaces"
+          visible_when: >-
+            (settings.interfaces.loading ?? "") == "" &&
+            (settings.interfaces.error ?? "") == "" &&
+            ((settings.interfaces.count ?? 0) <= 0 || !(
+            (
+              0 < settings.interfaces.count && (settings.interfaces.entries.0.id ?? "") != "" ||
+              1 < settings.interfaces.count && (settings.interfaces.entries.1.id ?? "") != "" ||
+              2 < settings.interfaces.count && (settings.interfaces.entries.2.id ?? "") != "" ||
+              3 < settings.interfaces.count && (settings.interfaces.entries.3.id ?? "") != "" ||
+              4 < settings.interfaces.count && (settings.interfaces.entries.4.id ?? "") != "" ||
+              5 < settings.interfaces.count && (settings.interfaces.entries.5.id ?? "") != "" ||
+              6 < settings.interfaces.count && (settings.interfaces.entries.6.id ?? "") != "" ||
+              7 < settings.interfaces.count && (settings.interfaces.entries.7.id ?? "") != ""
+            ) ||
+            (
+              8 < settings.interfaces.count && (settings.interfaces.entries.8.id ?? "") != "" ||
+              9 < settings.interfaces.count && (settings.interfaces.entries.9.id ?? "") != "" ||
+              10 < settings.interfaces.count && (settings.interfaces.entries.10.id ?? "") != "" ||
+              11 < settings.interfaces.count && (settings.interfaces.entries.11.id ?? "") != "" ||
+              12 < settings.interfaces.count && (settings.interfaces.entries.12.id ?? "") != "" ||
+              13 < settings.interfaces.count && (settings.interfaces.entries.13.id ?? "") != "" ||
+              14 < settings.interfaces.count && (settings.interfaces.entries.14.id ?? "") != "" ||
+              15 < settings.interfaces.count && (settings.interfaces.entries.15.id ?? "") != ""
+            ) ||
+            (
+              16 < settings.interfaces.count && (settings.interfaces.entries.16.id ?? "") != "" ||
+              17 < settings.interfaces.count && (settings.interfaces.entries.17.id ?? "") != "" ||
+              18 < settings.interfaces.count && (settings.interfaces.entries.18.id ?? "") != "" ||
+              19 < settings.interfaces.count && (settings.interfaces.entries.19.id ?? "") != "" ||
+              20 < settings.interfaces.count && (settings.interfaces.entries.20.id ?? "") != "" ||
+              21 < settings.interfaces.count && (settings.interfaces.entries.21.id ?? "") != "" ||
+              22 < settings.interfaces.count && (settings.interfaces.entries.22.id ?? "") != "" ||
+              23 < settings.interfaces.count && (settings.interfaces.entries.23.id ?? "") != ""
+            ) ||
+            (
+              24 < settings.interfaces.count && (settings.interfaces.entries.24.id ?? "") != "" ||
+              25 < settings.interfaces.count && (settings.interfaces.entries.25.id ?? "") != "" ||
+              26 < settings.interfaces.count && (settings.interfaces.entries.26.id ?? "") != "" ||
+              27 < settings.interfaces.count && (settings.interfaces.entries.27.id ?? "") != "" ||
+              28 < settings.interfaces.count && (settings.interfaces.entries.28.id ?? "") != "" ||
+              29 < settings.interfaces.count && (settings.interfaces.entries.29.id ?? "") != "" ||
+              30 < settings.interfaces.count && (settings.interfaces.entries.30.id ?? "") != "" ||
+              31 < settings.interfaces.count && (settings.interfaces.entries.31.id ?? "") != ""
+            ) ||
+            (
+              32 < settings.interfaces.count && (settings.interfaces.entries.32.id ?? "") != "" ||
+              33 < settings.interfaces.count && (settings.interfaces.entries.33.id ?? "") != "" ||
+              34 < settings.interfaces.count && (settings.interfaces.entries.34.id ?? "") != "" ||
+              35 < settings.interfaces.count && (settings.interfaces.entries.35.id ?? "") != "" ||
+              36 < settings.interfaces.count && (settings.interfaces.entries.36.id ?? "") != "" ||
+              37 < settings.interfaces.count && (settings.interfaces.entries.37.id ?? "") != "" ||
+              38 < settings.interfaces.count && (settings.interfaces.entries.38.id ?? "") != "" ||
+              39 < settings.interfaces.count && (settings.interfaces.entries.39.id ?? "") != ""
+            ) ||
+            (
+              40 < settings.interfaces.count && (settings.interfaces.entries.40.id ?? "") != "" ||
+              41 < settings.interfaces.count && (settings.interfaces.entries.41.id ?? "") != "" ||
+              42 < settings.interfaces.count && (settings.interfaces.entries.42.id ?? "") != "" ||
+              43 < settings.interfaces.count && (settings.interfaces.entries.43.id ?? "") != "" ||
+              44 < settings.interfaces.count && (settings.interfaces.entries.44.id ?? "") != "" ||
+              45 < settings.interfaces.count && (settings.interfaces.entries.45.id ?? "") != "" ||
+              46 < settings.interfaces.count && (settings.interfaces.entries.46.id ?? "") != "" ||
+              47 < settings.interfaces.count && (settings.interfaces.entries.47.id ?? "") != ""
+            ) ||
+            (
+              48 < settings.interfaces.count && (settings.interfaces.entries.48.id ?? "") != "" ||
+              49 < settings.interfaces.count && (settings.interfaces.entries.49.id ?? "") != "" ||
+              50 < settings.interfaces.count && (settings.interfaces.entries.50.id ?? "") != "" ||
+              51 < settings.interfaces.count && (settings.interfaces.entries.51.id ?? "") != "" ||
+              52 < settings.interfaces.count && (settings.interfaces.entries.52.id ?? "") != "" ||
+              53 < settings.interfaces.count && (settings.interfaces.entries.53.id ?? "") != "" ||
+              54 < settings.interfaces.count && (settings.interfaces.entries.54.id ?? "") != "" ||
+              55 < settings.interfaces.count && (settings.interfaces.entries.55.id ?? "") != ""
+            ) ||
+            (
+              56 < settings.interfaces.count && (settings.interfaces.entries.56.id ?? "") != "" ||
+              57 < settings.interfaces.count && (settings.interfaces.entries.57.id ?? "") != "" ||
+              58 < settings.interfaces.count && (settings.interfaces.entries.58.id ?? "") != "" ||
+              59 < settings.interfaces.count && (settings.interfaces.entries.59.id ?? "") != "" ||
+              60 < settings.interfaces.count && (settings.interfaces.entries.60.id ?? "") != "" ||
+              61 < settings.interfaces.count && (settings.interfaces.entries.61.id ?? "") != "" ||
+              62 < settings.interfaces.count && (settings.interfaces.entries.62.id ?? "") != "" ||
+              63 < settings.interfaces.count && (settings.interfaces.entries.63.id ?? "") != ""
+            )
+            ))
+          layout:
+            padding: 6
+            min_height: 36
+            shrink: 0
+        -
+          kind: "button"
+          id: "shared_interface_storage"
+          text: "Screen storage"
+          visible_when: "(settings.storage_recheck_available ?? false) || (capabilities.target_pi ?? false)"
+          layout:
+            height: 36
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          a11y:
+            label: "Screen storage"
+          events:
+            activate:
+              -
+                kind: "navigate"
+                target: "shared/device-v1/responsive/storage.yaml"
+                mode: "push"
+        - kind: "stack"
+          id: "shared_installation_0"
+          direction: column
+          gap: small
+          align: stretch
+          layout: {shrink: 0}
+          visible_when: >-
+            0 < (settings.interfaces.count ?? 0) &&
+            (settings.interfaces.entries.0.id ?? "") != ""
+          children:
+            -
+              kind: "button"
+              id: "shared_interface_0"
+              text: "Interface"
+              bindings:
+                text: "settings.interfaces.entries.0.id == (settings.interfaces.active ?? \"\") ? concat(((settings.interfaces.entries.0.title ?? \"\") == \"\" ? settings.interfaces.entries.0.id : settings.interfaces.entries.0.title), \" · active\") : ((settings.interfaces.entries.0.title ?? \"\") == \"\" ? settings.interfaces.entries.0.id : settings.interfaces.entries.0.title)"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 36
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "interface.select"
+                    value_expr: "settings.interfaces.entries.0.id ?? \"\""
+            -
+              kind: "text"
+              id: "shared_interface_description_0"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.0.description ?? "") != "" &&
+                settings.interfaces.entries.0.description !=
+                ((settings.interfaces.entries.0.title ?? "") == "" ?
+                settings.interfaces.entries.0.id :
+                settings.interfaces.entries.0.title)
+              bindings:
+                text: "settings.interfaces.entries.0.description ?? \"\""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                foreground: "muted"
+                text_role: "caption"
+            -
+              kind: "text"
+              id: "shared_interface_installation_0"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.0.title ?? "") != "" &&
+                settings.interfaces.entries.0.title != settings.interfaces.entries.0.id
+              bindings:
+                text: "settings.interfaces.entries.0.id ?? \"\""
+              wrap: "char"
+              layout:
+                height: "auto"
+                shrink: 0
+              a11y:
+                label: "Installation folder"
+              style:
+                foreground: "muted"
+                text_role: "mono"
+        - kind: "stack"
+          id: "shared_installation_1"
+          direction: column
+          gap: small
+          align: stretch
+          layout: {shrink: 0}
+          visible_when: >-
+            1 < (settings.interfaces.count ?? 0) &&
+            (settings.interfaces.entries.1.id ?? "") != ""
+          children:
+            -
+              kind: "button"
+              id: "shared_interface_1"
+              text: "Interface"
+              bindings:
+                text: "settings.interfaces.entries.1.id == (settings.interfaces.active ?? \"\") ? concat(((settings.interfaces.entries.1.title ?? \"\") == \"\" ? settings.interfaces.entries.1.id : settings.interfaces.entries.1.title), \" · active\") : ((settings.interfaces.entries.1.title ?? \"\") == \"\" ? settings.interfaces.entries.1.id : settings.interfaces.entries.1.title)"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 36
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "interface.select"
+                    value_expr: "settings.interfaces.entries.1.id ?? \"\""
+            -
+              kind: "text"
+              id: "shared_interface_description_1"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.1.description ?? "") != "" &&
+                settings.interfaces.entries.1.description !=
+                ((settings.interfaces.entries.1.title ?? "") == "" ?
+                settings.interfaces.entries.1.id :
+                settings.interfaces.entries.1.title)
+              bindings:
+                text: "settings.interfaces.entries.1.description ?? \"\""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                foreground: "muted"
+                text_role: "caption"
+            -
+              kind: "text"
+              id: "shared_interface_installation_1"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.1.title ?? "") != "" &&
+                settings.interfaces.entries.1.title != settings.interfaces.entries.1.id
+              bindings:
+                text: "settings.interfaces.entries.1.id ?? \"\""
+              wrap: "char"
+              layout:
+                height: "auto"
+                shrink: 0
+              a11y:
+                label: "Installation folder"
+              style:
+                foreground: "muted"
+                text_role: "mono"
+        - kind: "stack"
+          id: "shared_installation_2"
+          direction: column
+          gap: small
+          align: stretch
+          layout: {shrink: 0}
+          visible_when: >-
+            2 < (settings.interfaces.count ?? 0) &&
+            (settings.interfaces.entries.2.id ?? "") != ""
+          children:
+            -
+              kind: "button"
+              id: "shared_interface_2"
+              text: "Interface"
+              bindings:
+                text: "settings.interfaces.entries.2.id == (settings.interfaces.active ?? \"\") ? concat(((settings.interfaces.entries.2.title ?? \"\") == \"\" ? settings.interfaces.entries.2.id : settings.interfaces.entries.2.title), \" · active\") : ((settings.interfaces.entries.2.title ?? \"\") == \"\" ? settings.interfaces.entries.2.id : settings.interfaces.entries.2.title)"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 36
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "interface.select"
+                    value_expr: "settings.interfaces.entries.2.id ?? \"\""
+            -
+              kind: "text"
+              id: "shared_interface_description_2"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.2.description ?? "") != "" &&
+                settings.interfaces.entries.2.description !=
+                ((settings.interfaces.entries.2.title ?? "") == "" ?
+                settings.interfaces.entries.2.id :
+                settings.interfaces.entries.2.title)
+              bindings:
+                text: "settings.interfaces.entries.2.description ?? \"\""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                foreground: "muted"
+                text_role: "caption"
+            -
+              kind: "text"
+              id: "shared_interface_installation_2"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.2.title ?? "") != "" &&
+                settings.interfaces.entries.2.title != settings.interfaces.entries.2.id
+              bindings:
+                text: "settings.interfaces.entries.2.id ?? \"\""
+              wrap: "char"
+              layout:
+                height: "auto"
+                shrink: 0
+              a11y:
+                label: "Installation folder"
+              style:
+                foreground: "muted"
+                text_role: "mono"
+        - kind: "stack"
+          id: "shared_installation_3"
+          direction: column
+          gap: small
+          align: stretch
+          layout: {shrink: 0}
+          visible_when: >-
+            3 < (settings.interfaces.count ?? 0) &&
+            (settings.interfaces.entries.3.id ?? "") != ""
+          children:
+            -
+              kind: "button"
+              id: "shared_interface_3"
+              text: "Interface"
+              bindings:
+                text: "settings.interfaces.entries.3.id == (settings.interfaces.active ?? \"\") ? concat(((settings.interfaces.entries.3.title ?? \"\") == \"\" ? settings.interfaces.entries.3.id : settings.interfaces.entries.3.title), \" · active\") : ((settings.interfaces.entries.3.title ?? \"\") == \"\" ? settings.interfaces.entries.3.id : settings.interfaces.entries.3.title)"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 36
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "interface.select"
+                    value_expr: "settings.interfaces.entries.3.id ?? \"\""
+            -
+              kind: "text"
+              id: "shared_interface_description_3"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.3.description ?? "") != "" &&
+                settings.interfaces.entries.3.description !=
+                ((settings.interfaces.entries.3.title ?? "") == "" ?
+                settings.interfaces.entries.3.id :
+                settings.interfaces.entries.3.title)
+              bindings:
+                text: "settings.interfaces.entries.3.description ?? \"\""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                foreground: "muted"
+                text_role: "caption"
+            -
+              kind: "text"
+              id: "shared_interface_installation_3"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.3.title ?? "") != "" &&
+                settings.interfaces.entries.3.title != settings.interfaces.entries.3.id
+              bindings:
+                text: "settings.interfaces.entries.3.id ?? \"\""
+              wrap: "char"
+              layout:
+                height: "auto"
+                shrink: 0
+              a11y:
+                label: "Installation folder"
+              style:
+                foreground: "muted"
+                text_role: "mono"
+        - kind: "stack"
+          id: "shared_installation_4"
+          direction: column
+          gap: small
+          align: stretch
+          layout: {shrink: 0}
+          visible_when: >-
+            4 < (settings.interfaces.count ?? 0) &&
+            (settings.interfaces.entries.4.id ?? "") != ""
+          children:
+            -
+              kind: "button"
+              id: "shared_interface_4"
+              text: "Interface"
+              bindings:
+                text: "settings.interfaces.entries.4.id == (settings.interfaces.active ?? \"\") ? concat(((settings.interfaces.entries.4.title ?? \"\") == \"\" ? settings.interfaces.entries.4.id : settings.interfaces.entries.4.title), \" · active\") : ((settings.interfaces.entries.4.title ?? \"\") == \"\" ? settings.interfaces.entries.4.id : settings.interfaces.entries.4.title)"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 36
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "interface.select"
+                    value_expr: "settings.interfaces.entries.4.id ?? \"\""
+            -
+              kind: "text"
+              id: "shared_interface_description_4"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.4.description ?? "") != "" &&
+                settings.interfaces.entries.4.description !=
+                ((settings.interfaces.entries.4.title ?? "") == "" ?
+                settings.interfaces.entries.4.id :
+                settings.interfaces.entries.4.title)
+              bindings:
+                text: "settings.interfaces.entries.4.description ?? \"\""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                foreground: "muted"
+                text_role: "caption"
+            -
+              kind: "text"
+              id: "shared_interface_installation_4"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.4.title ?? "") != "" &&
+                settings.interfaces.entries.4.title != settings.interfaces.entries.4.id
+              bindings:
+                text: "settings.interfaces.entries.4.id ?? \"\""
+              wrap: "char"
+              layout:
+                height: "auto"
+                shrink: 0
+              a11y:
+                label: "Installation folder"
+              style:
+                foreground: "muted"
+                text_role: "mono"
+        - kind: "stack"
+          id: "shared_installation_5"
+          direction: column
+          gap: small
+          align: stretch
+          layout: {shrink: 0}
+          visible_when: >-
+            5 < (settings.interfaces.count ?? 0) &&
+            (settings.interfaces.entries.5.id ?? "") != ""
+          children:
+            -
+              kind: "button"
+              id: "shared_interface_5"
+              text: "Interface"
+              bindings:
+                text: "settings.interfaces.entries.5.id == (settings.interfaces.active ?? \"\") ? concat(((settings.interfaces.entries.5.title ?? \"\") == \"\" ? settings.interfaces.entries.5.id : settings.interfaces.entries.5.title), \" · active\") : ((settings.interfaces.entries.5.title ?? \"\") == \"\" ? settings.interfaces.entries.5.id : settings.interfaces.entries.5.title)"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 36
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "interface.select"
+                    value_expr: "settings.interfaces.entries.5.id ?? \"\""
+            -
+              kind: "text"
+              id: "shared_interface_description_5"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.5.description ?? "") != "" &&
+                settings.interfaces.entries.5.description !=
+                ((settings.interfaces.entries.5.title ?? "") == "" ?
+                settings.interfaces.entries.5.id :
+                settings.interfaces.entries.5.title)
+              bindings:
+                text: "settings.interfaces.entries.5.description ?? \"\""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                foreground: "muted"
+                text_role: "caption"
+            -
+              kind: "text"
+              id: "shared_interface_installation_5"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.5.title ?? "") != "" &&
+                settings.interfaces.entries.5.title != settings.interfaces.entries.5.id
+              bindings:
+                text: "settings.interfaces.entries.5.id ?? \"\""
+              wrap: "char"
+              layout:
+                height: "auto"
+                shrink: 0
+              a11y:
+                label: "Installation folder"
+              style:
+                foreground: "muted"
+                text_role: "mono"
+        - kind: "stack"
+          id: "shared_installation_6"
+          direction: column
+          gap: small
+          align: stretch
+          layout: {shrink: 0}
+          visible_when: >-
+            6 < (settings.interfaces.count ?? 0) &&
+            (settings.interfaces.entries.6.id ?? "") != ""
+          children:
+            -
+              kind: "button"
+              id: "shared_interface_6"
+              text: "Interface"
+              bindings:
+                text: "settings.interfaces.entries.6.id == (settings.interfaces.active ?? \"\") ? concat(((settings.interfaces.entries.6.title ?? \"\") == \"\" ? settings.interfaces.entries.6.id : settings.interfaces.entries.6.title), \" · active\") : ((settings.interfaces.entries.6.title ?? \"\") == \"\" ? settings.interfaces.entries.6.id : settings.interfaces.entries.6.title)"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 36
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "interface.select"
+                    value_expr: "settings.interfaces.entries.6.id ?? \"\""
+            -
+              kind: "text"
+              id: "shared_interface_description_6"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.6.description ?? "") != "" &&
+                settings.interfaces.entries.6.description !=
+                ((settings.interfaces.entries.6.title ?? "") == "" ?
+                settings.interfaces.entries.6.id :
+                settings.interfaces.entries.6.title)
+              bindings:
+                text: "settings.interfaces.entries.6.description ?? \"\""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                foreground: "muted"
+                text_role: "caption"
+            -
+              kind: "text"
+              id: "shared_interface_installation_6"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.6.title ?? "") != "" &&
+                settings.interfaces.entries.6.title != settings.interfaces.entries.6.id
+              bindings:
+                text: "settings.interfaces.entries.6.id ?? \"\""
+              wrap: "char"
+              layout:
+                height: "auto"
+                shrink: 0
+              a11y:
+                label: "Installation folder"
+              style:
+                foreground: "muted"
+                text_role: "mono"
+        - kind: "stack"
+          id: "shared_installation_7"
+          direction: column
+          gap: small
+          align: stretch
+          layout: {shrink: 0}
+          visible_when: >-
+            7 < (settings.interfaces.count ?? 0) &&
+            (settings.interfaces.entries.7.id ?? "") != ""
+          children:
+            -
+              kind: "button"
+              id: "shared_interface_7"
+              text: "Interface"
+              bindings:
+                text: "settings.interfaces.entries.7.id == (settings.interfaces.active ?? \"\") ? concat(((settings.interfaces.entries.7.title ?? \"\") == \"\" ? settings.interfaces.entries.7.id : settings.interfaces.entries.7.title), \" · active\") : ((settings.interfaces.entries.7.title ?? \"\") == \"\" ? settings.interfaces.entries.7.id : settings.interfaces.entries.7.title)"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 36
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "interface.select"
+                    value_expr: "settings.interfaces.entries.7.id ?? \"\""
+            -
+              kind: "text"
+              id: "shared_interface_description_7"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.7.description ?? "") != "" &&
+                settings.interfaces.entries.7.description !=
+                ((settings.interfaces.entries.7.title ?? "") == "" ?
+                settings.interfaces.entries.7.id :
+                settings.interfaces.entries.7.title)
+              bindings:
+                text: "settings.interfaces.entries.7.description ?? \"\""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                foreground: "muted"
+                text_role: "caption"
+            -
+              kind: "text"
+              id: "shared_interface_installation_7"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.7.title ?? "") != "" &&
+                settings.interfaces.entries.7.title != settings.interfaces.entries.7.id
+              bindings:
+                text: "settings.interfaces.entries.7.id ?? \"\""
+              wrap: "char"
+              layout:
+                height: "auto"
+                shrink: 0
+              a11y:
+                label: "Installation folder"
+              style:
+                foreground: "muted"
+                text_role: "mono"
+        - kind: "stack"
+          id: "shared_installation_8"
+          direction: column
+          gap: small
+          align: stretch
+          layout: {shrink: 0}
+          visible_when: >-
+            8 < (settings.interfaces.count ?? 0) &&
+            (settings.interfaces.entries.8.id ?? "") != ""
+          children:
+            -
+              kind: "button"
+              id: "shared_interface_8"
+              text: "Interface"
+              bindings:
+                text: "settings.interfaces.entries.8.id == (settings.interfaces.active ?? \"\") ? concat(((settings.interfaces.entries.8.title ?? \"\") == \"\" ? settings.interfaces.entries.8.id : settings.interfaces.entries.8.title), \" · active\") : ((settings.interfaces.entries.8.title ?? \"\") == \"\" ? settings.interfaces.entries.8.id : settings.interfaces.entries.8.title)"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 36
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "interface.select"
+                    value_expr: "settings.interfaces.entries.8.id ?? \"\""
+            -
+              kind: "text"
+              id: "shared_interface_description_8"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.8.description ?? "") != "" &&
+                settings.interfaces.entries.8.description !=
+                ((settings.interfaces.entries.8.title ?? "") == "" ?
+                settings.interfaces.entries.8.id :
+                settings.interfaces.entries.8.title)
+              bindings:
+                text: "settings.interfaces.entries.8.description ?? \"\""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                foreground: "muted"
+                text_role: "caption"
+            -
+              kind: "text"
+              id: "shared_interface_installation_8"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.8.title ?? "") != "" &&
+                settings.interfaces.entries.8.title != settings.interfaces.entries.8.id
+              bindings:
+                text: "settings.interfaces.entries.8.id ?? \"\""
+              wrap: "char"
+              layout:
+                height: "auto"
+                shrink: 0
+              a11y:
+                label: "Installation folder"
+              style:
+                foreground: "muted"
+                text_role: "mono"
+        - kind: "stack"
+          id: "shared_installation_9"
+          direction: column
+          gap: small
+          align: stretch
+          layout: {shrink: 0}
+          visible_when: >-
+            9 < (settings.interfaces.count ?? 0) &&
+            (settings.interfaces.entries.9.id ?? "") != ""
+          children:
+            -
+              kind: "button"
+              id: "shared_interface_9"
+              text: "Interface"
+              bindings:
+                text: "settings.interfaces.entries.9.id == (settings.interfaces.active ?? \"\") ? concat(((settings.interfaces.entries.9.title ?? \"\") == \"\" ? settings.interfaces.entries.9.id : settings.interfaces.entries.9.title), \" · active\") : ((settings.interfaces.entries.9.title ?? \"\") == \"\" ? settings.interfaces.entries.9.id : settings.interfaces.entries.9.title)"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 36
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "interface.select"
+                    value_expr: "settings.interfaces.entries.9.id ?? \"\""
+            -
+              kind: "text"
+              id: "shared_interface_description_9"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.9.description ?? "") != "" &&
+                settings.interfaces.entries.9.description !=
+                ((settings.interfaces.entries.9.title ?? "") == "" ?
+                settings.interfaces.entries.9.id :
+                settings.interfaces.entries.9.title)
+              bindings:
+                text: "settings.interfaces.entries.9.description ?? \"\""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                foreground: "muted"
+                text_role: "caption"
+            -
+              kind: "text"
+              id: "shared_interface_installation_9"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.9.title ?? "") != "" &&
+                settings.interfaces.entries.9.title != settings.interfaces.entries.9.id
+              bindings:
+                text: "settings.interfaces.entries.9.id ?? \"\""
+              wrap: "char"
+              layout:
+                height: "auto"
+                shrink: 0
+              a11y:
+                label: "Installation folder"
+              style:
+                foreground: "muted"
+                text_role: "mono"
+        - kind: "stack"
+          id: "shared_installation_10"
+          direction: column
+          gap: small
+          align: stretch
+          layout: {shrink: 0}
+          visible_when: >-
+            10 < (settings.interfaces.count ?? 0) &&
+            (settings.interfaces.entries.10.id ?? "") != ""
+          children:
+            -
+              kind: "button"
+              id: "shared_interface_10"
+              text: "Interface"
+              bindings:
+                text: "settings.interfaces.entries.10.id == (settings.interfaces.active ?? \"\") ? concat(((settings.interfaces.entries.10.title ?? \"\") == \"\" ? settings.interfaces.entries.10.id : settings.interfaces.entries.10.title), \" · active\") : ((settings.interfaces.entries.10.title ?? \"\") == \"\" ? settings.interfaces.entries.10.id : settings.interfaces.entries.10.title)"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 36
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "interface.select"
+                    value_expr: "settings.interfaces.entries.10.id ?? \"\""
+            -
+              kind: "text"
+              id: "shared_interface_description_10"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.10.description ?? "") != "" &&
+                settings.interfaces.entries.10.description !=
+                ((settings.interfaces.entries.10.title ?? "") == "" ?
+                settings.interfaces.entries.10.id :
+                settings.interfaces.entries.10.title)
+              bindings:
+                text: "settings.interfaces.entries.10.description ?? \"\""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                foreground: "muted"
+                text_role: "caption"
+            -
+              kind: "text"
+              id: "shared_interface_installation_10"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.10.title ?? "") != "" &&
+                settings.interfaces.entries.10.title != settings.interfaces.entries.10.id
+              bindings:
+                text: "settings.interfaces.entries.10.id ?? \"\""
+              wrap: "char"
+              layout:
+                height: "auto"
+                shrink: 0
+              a11y:
+                label: "Installation folder"
+              style:
+                foreground: "muted"
+                text_role: "mono"
+        - kind: "stack"
+          id: "shared_installation_11"
+          direction: column
+          gap: small
+          align: stretch
+          layout: {shrink: 0}
+          visible_when: >-
+            11 < (settings.interfaces.count ?? 0) &&
+            (settings.interfaces.entries.11.id ?? "") != ""
+          children:
+            -
+              kind: "button"
+              id: "shared_interface_11"
+              text: "Interface"
+              bindings:
+                text: "settings.interfaces.entries.11.id == (settings.interfaces.active ?? \"\") ? concat(((settings.interfaces.entries.11.title ?? \"\") == \"\" ? settings.interfaces.entries.11.id : settings.interfaces.entries.11.title), \" · active\") : ((settings.interfaces.entries.11.title ?? \"\") == \"\" ? settings.interfaces.entries.11.id : settings.interfaces.entries.11.title)"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 36
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "interface.select"
+                    value_expr: "settings.interfaces.entries.11.id ?? \"\""
+            -
+              kind: "text"
+              id: "shared_interface_description_11"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.11.description ?? "") != "" &&
+                settings.interfaces.entries.11.description !=
+                ((settings.interfaces.entries.11.title ?? "") == "" ?
+                settings.interfaces.entries.11.id :
+                settings.interfaces.entries.11.title)
+              bindings:
+                text: "settings.interfaces.entries.11.description ?? \"\""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                foreground: "muted"
+                text_role: "caption"
+            -
+              kind: "text"
+              id: "shared_interface_installation_11"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.11.title ?? "") != "" &&
+                settings.interfaces.entries.11.title != settings.interfaces.entries.11.id
+              bindings:
+                text: "settings.interfaces.entries.11.id ?? \"\""
+              wrap: "char"
+              layout:
+                height: "auto"
+                shrink: 0
+              a11y:
+                label: "Installation folder"
+              style:
+                foreground: "muted"
+                text_role: "mono"
+        - kind: "stack"
+          id: "shared_installation_12"
+          direction: column
+          gap: small
+          align: stretch
+          layout: {shrink: 0}
+          visible_when: >-
+            12 < (settings.interfaces.count ?? 0) &&
+            (settings.interfaces.entries.12.id ?? "") != ""
+          children:
+            -
+              kind: "button"
+              id: "shared_interface_12"
+              text: "Interface"
+              bindings:
+                text: "settings.interfaces.entries.12.id == (settings.interfaces.active ?? \"\") ? concat(((settings.interfaces.entries.12.title ?? \"\") == \"\" ? settings.interfaces.entries.12.id : settings.interfaces.entries.12.title), \" · active\") : ((settings.interfaces.entries.12.title ?? \"\") == \"\" ? settings.interfaces.entries.12.id : settings.interfaces.entries.12.title)"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 36
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "interface.select"
+                    value_expr: "settings.interfaces.entries.12.id ?? \"\""
+            -
+              kind: "text"
+              id: "shared_interface_description_12"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.12.description ?? "") != "" &&
+                settings.interfaces.entries.12.description !=
+                ((settings.interfaces.entries.12.title ?? "") == "" ?
+                settings.interfaces.entries.12.id :
+                settings.interfaces.entries.12.title)
+              bindings:
+                text: "settings.interfaces.entries.12.description ?? \"\""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                foreground: "muted"
+                text_role: "caption"
+            -
+              kind: "text"
+              id: "shared_interface_installation_12"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.12.title ?? "") != "" &&
+                settings.interfaces.entries.12.title != settings.interfaces.entries.12.id
+              bindings:
+                text: "settings.interfaces.entries.12.id ?? \"\""
+              wrap: "char"
+              layout:
+                height: "auto"
+                shrink: 0
+              a11y:
+                label: "Installation folder"
+              style:
+                foreground: "muted"
+                text_role: "mono"
+        - kind: "stack"
+          id: "shared_installation_13"
+          direction: column
+          gap: small
+          align: stretch
+          layout: {shrink: 0}
+          visible_when: >-
+            13 < (settings.interfaces.count ?? 0) &&
+            (settings.interfaces.entries.13.id ?? "") != ""
+          children:
+            -
+              kind: "button"
+              id: "shared_interface_13"
+              text: "Interface"
+              bindings:
+                text: "settings.interfaces.entries.13.id == (settings.interfaces.active ?? \"\") ? concat(((settings.interfaces.entries.13.title ?? \"\") == \"\" ? settings.interfaces.entries.13.id : settings.interfaces.entries.13.title), \" · active\") : ((settings.interfaces.entries.13.title ?? \"\") == \"\" ? settings.interfaces.entries.13.id : settings.interfaces.entries.13.title)"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 36
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "interface.select"
+                    value_expr: "settings.interfaces.entries.13.id ?? \"\""
+            -
+              kind: "text"
+              id: "shared_interface_description_13"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.13.description ?? "") != "" &&
+                settings.interfaces.entries.13.description !=
+                ((settings.interfaces.entries.13.title ?? "") == "" ?
+                settings.interfaces.entries.13.id :
+                settings.interfaces.entries.13.title)
+              bindings:
+                text: "settings.interfaces.entries.13.description ?? \"\""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                foreground: "muted"
+                text_role: "caption"
+            -
+              kind: "text"
+              id: "shared_interface_installation_13"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.13.title ?? "") != "" &&
+                settings.interfaces.entries.13.title != settings.interfaces.entries.13.id
+              bindings:
+                text: "settings.interfaces.entries.13.id ?? \"\""
+              wrap: "char"
+              layout:
+                height: "auto"
+                shrink: 0
+              a11y:
+                label: "Installation folder"
+              style:
+                foreground: "muted"
+                text_role: "mono"
+        - kind: "stack"
+          id: "shared_installation_14"
+          direction: column
+          gap: small
+          align: stretch
+          layout: {shrink: 0}
+          visible_when: >-
+            14 < (settings.interfaces.count ?? 0) &&
+            (settings.interfaces.entries.14.id ?? "") != ""
+          children:
+            -
+              kind: "button"
+              id: "shared_interface_14"
+              text: "Interface"
+              bindings:
+                text: "settings.interfaces.entries.14.id == (settings.interfaces.active ?? \"\") ? concat(((settings.interfaces.entries.14.title ?? \"\") == \"\" ? settings.interfaces.entries.14.id : settings.interfaces.entries.14.title), \" · active\") : ((settings.interfaces.entries.14.title ?? \"\") == \"\" ? settings.interfaces.entries.14.id : settings.interfaces.entries.14.title)"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 36
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "interface.select"
+                    value_expr: "settings.interfaces.entries.14.id ?? \"\""
+            -
+              kind: "text"
+              id: "shared_interface_description_14"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.14.description ?? "") != "" &&
+                settings.interfaces.entries.14.description !=
+                ((settings.interfaces.entries.14.title ?? "") == "" ?
+                settings.interfaces.entries.14.id :
+                settings.interfaces.entries.14.title)
+              bindings:
+                text: "settings.interfaces.entries.14.description ?? \"\""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                foreground: "muted"
+                text_role: "caption"
+            -
+              kind: "text"
+              id: "shared_interface_installation_14"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.14.title ?? "") != "" &&
+                settings.interfaces.entries.14.title != settings.interfaces.entries.14.id
+              bindings:
+                text: "settings.interfaces.entries.14.id ?? \"\""
+              wrap: "char"
+              layout:
+                height: "auto"
+                shrink: 0
+              a11y:
+                label: "Installation folder"
+              style:
+                foreground: "muted"
+                text_role: "mono"
+        - kind: "stack"
+          id: "shared_installation_15"
+          direction: column
+          gap: small
+          align: stretch
+          layout: {shrink: 0}
+          visible_when: >-
+            15 < (settings.interfaces.count ?? 0) &&
+            (settings.interfaces.entries.15.id ?? "") != ""
+          children:
+            -
+              kind: "button"
+              id: "shared_interface_15"
+              text: "Interface"
+              bindings:
+                text: "settings.interfaces.entries.15.id == (settings.interfaces.active ?? \"\") ? concat(((settings.interfaces.entries.15.title ?? \"\") == \"\" ? settings.interfaces.entries.15.id : settings.interfaces.entries.15.title), \" · active\") : ((settings.interfaces.entries.15.title ?? \"\") == \"\" ? settings.interfaces.entries.15.id : settings.interfaces.entries.15.title)"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 36
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "interface.select"
+                    value_expr: "settings.interfaces.entries.15.id ?? \"\""
+            -
+              kind: "text"
+              id: "shared_interface_description_15"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.15.description ?? "") != "" &&
+                settings.interfaces.entries.15.description !=
+                ((settings.interfaces.entries.15.title ?? "") == "" ?
+                settings.interfaces.entries.15.id :
+                settings.interfaces.entries.15.title)
+              bindings:
+                text: "settings.interfaces.entries.15.description ?? \"\""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                foreground: "muted"
+                text_role: "caption"
+            -
+              kind: "text"
+              id: "shared_interface_installation_15"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.15.title ?? "") != "" &&
+                settings.interfaces.entries.15.title != settings.interfaces.entries.15.id
+              bindings:
+                text: "settings.interfaces.entries.15.id ?? \"\""
+              wrap: "char"
+              layout:
+                height: "auto"
+                shrink: 0
+              a11y:
+                label: "Installation folder"
+              style:
+                foreground: "muted"
+                text_role: "mono"
+        - kind: "stack"
+          id: "shared_installation_16"
+          direction: column
+          gap: small
+          align: stretch
+          layout: {shrink: 0}
+          visible_when: >-
+            16 < (settings.interfaces.count ?? 0) &&
+            (settings.interfaces.entries.16.id ?? "") != ""
+          children:
+            -
+              kind: "button"
+              id: "shared_interface_16"
+              text: "Interface"
+              bindings:
+                text: "settings.interfaces.entries.16.id == (settings.interfaces.active ?? \"\") ? concat(((settings.interfaces.entries.16.title ?? \"\") == \"\" ? settings.interfaces.entries.16.id : settings.interfaces.entries.16.title), \" · active\") : ((settings.interfaces.entries.16.title ?? \"\") == \"\" ? settings.interfaces.entries.16.id : settings.interfaces.entries.16.title)"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 36
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "interface.select"
+                    value_expr: "settings.interfaces.entries.16.id ?? \"\""
+            -
+              kind: "text"
+              id: "shared_interface_description_16"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.16.description ?? "") != "" &&
+                settings.interfaces.entries.16.description !=
+                ((settings.interfaces.entries.16.title ?? "") == "" ?
+                settings.interfaces.entries.16.id :
+                settings.interfaces.entries.16.title)
+              bindings:
+                text: "settings.interfaces.entries.16.description ?? \"\""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                foreground: "muted"
+                text_role: "caption"
+            -
+              kind: "text"
+              id: "shared_interface_installation_16"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.16.title ?? "") != "" &&
+                settings.interfaces.entries.16.title != settings.interfaces.entries.16.id
+              bindings:
+                text: "settings.interfaces.entries.16.id ?? \"\""
+              wrap: "char"
+              layout:
+                height: "auto"
+                shrink: 0
+              a11y:
+                label: "Installation folder"
+              style:
+                foreground: "muted"
+                text_role: "mono"
+        - kind: "stack"
+          id: "shared_installation_17"
+          direction: column
+          gap: small
+          align: stretch
+          layout: {shrink: 0}
+          visible_when: >-
+            17 < (settings.interfaces.count ?? 0) &&
+            (settings.interfaces.entries.17.id ?? "") != ""
+          children:
+            -
+              kind: "button"
+              id: "shared_interface_17"
+              text: "Interface"
+              bindings:
+                text: "settings.interfaces.entries.17.id == (settings.interfaces.active ?? \"\") ? concat(((settings.interfaces.entries.17.title ?? \"\") == \"\" ? settings.interfaces.entries.17.id : settings.interfaces.entries.17.title), \" · active\") : ((settings.interfaces.entries.17.title ?? \"\") == \"\" ? settings.interfaces.entries.17.id : settings.interfaces.entries.17.title)"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 36
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "interface.select"
+                    value_expr: "settings.interfaces.entries.17.id ?? \"\""
+            -
+              kind: "text"
+              id: "shared_interface_description_17"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.17.description ?? "") != "" &&
+                settings.interfaces.entries.17.description !=
+                ((settings.interfaces.entries.17.title ?? "") == "" ?
+                settings.interfaces.entries.17.id :
+                settings.interfaces.entries.17.title)
+              bindings:
+                text: "settings.interfaces.entries.17.description ?? \"\""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                foreground: "muted"
+                text_role: "caption"
+            -
+              kind: "text"
+              id: "shared_interface_installation_17"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.17.title ?? "") != "" &&
+                settings.interfaces.entries.17.title != settings.interfaces.entries.17.id
+              bindings:
+                text: "settings.interfaces.entries.17.id ?? \"\""
+              wrap: "char"
+              layout:
+                height: "auto"
+                shrink: 0
+              a11y:
+                label: "Installation folder"
+              style:
+                foreground: "muted"
+                text_role: "mono"
+        - kind: "stack"
+          id: "shared_installation_18"
+          direction: column
+          gap: small
+          align: stretch
+          layout: {shrink: 0}
+          visible_when: >-
+            18 < (settings.interfaces.count ?? 0) &&
+            (settings.interfaces.entries.18.id ?? "") != ""
+          children:
+            -
+              kind: "button"
+              id: "shared_interface_18"
+              text: "Interface"
+              bindings:
+                text: "settings.interfaces.entries.18.id == (settings.interfaces.active ?? \"\") ? concat(((settings.interfaces.entries.18.title ?? \"\") == \"\" ? settings.interfaces.entries.18.id : settings.interfaces.entries.18.title), \" · active\") : ((settings.interfaces.entries.18.title ?? \"\") == \"\" ? settings.interfaces.entries.18.id : settings.interfaces.entries.18.title)"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 36
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "interface.select"
+                    value_expr: "settings.interfaces.entries.18.id ?? \"\""
+            -
+              kind: "text"
+              id: "shared_interface_description_18"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.18.description ?? "") != "" &&
+                settings.interfaces.entries.18.description !=
+                ((settings.interfaces.entries.18.title ?? "") == "" ?
+                settings.interfaces.entries.18.id :
+                settings.interfaces.entries.18.title)
+              bindings:
+                text: "settings.interfaces.entries.18.description ?? \"\""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                foreground: "muted"
+                text_role: "caption"
+            -
+              kind: "text"
+              id: "shared_interface_installation_18"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.18.title ?? "") != "" &&
+                settings.interfaces.entries.18.title != settings.interfaces.entries.18.id
+              bindings:
+                text: "settings.interfaces.entries.18.id ?? \"\""
+              wrap: "char"
+              layout:
+                height: "auto"
+                shrink: 0
+              a11y:
+                label: "Installation folder"
+              style:
+                foreground: "muted"
+                text_role: "mono"
+        - kind: "stack"
+          id: "shared_installation_19"
+          direction: column
+          gap: small
+          align: stretch
+          layout: {shrink: 0}
+          visible_when: >-
+            19 < (settings.interfaces.count ?? 0) &&
+            (settings.interfaces.entries.19.id ?? "") != ""
+          children:
+            -
+              kind: "button"
+              id: "shared_interface_19"
+              text: "Interface"
+              bindings:
+                text: "settings.interfaces.entries.19.id == (settings.interfaces.active ?? \"\") ? concat(((settings.interfaces.entries.19.title ?? \"\") == \"\" ? settings.interfaces.entries.19.id : settings.interfaces.entries.19.title), \" · active\") : ((settings.interfaces.entries.19.title ?? \"\") == \"\" ? settings.interfaces.entries.19.id : settings.interfaces.entries.19.title)"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 36
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "interface.select"
+                    value_expr: "settings.interfaces.entries.19.id ?? \"\""
+            -
+              kind: "text"
+              id: "shared_interface_description_19"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.19.description ?? "") != "" &&
+                settings.interfaces.entries.19.description !=
+                ((settings.interfaces.entries.19.title ?? "") == "" ?
+                settings.interfaces.entries.19.id :
+                settings.interfaces.entries.19.title)
+              bindings:
+                text: "settings.interfaces.entries.19.description ?? \"\""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                foreground: "muted"
+                text_role: "caption"
+            -
+              kind: "text"
+              id: "shared_interface_installation_19"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.19.title ?? "") != "" &&
+                settings.interfaces.entries.19.title != settings.interfaces.entries.19.id
+              bindings:
+                text: "settings.interfaces.entries.19.id ?? \"\""
+              wrap: "char"
+              layout:
+                height: "auto"
+                shrink: 0
+              a11y:
+                label: "Installation folder"
+              style:
+                foreground: "muted"
+                text_role: "mono"
+        - kind: "stack"
+          id: "shared_installation_20"
+          direction: column
+          gap: small
+          align: stretch
+          layout: {shrink: 0}
+          visible_when: >-
+            20 < (settings.interfaces.count ?? 0) &&
+            (settings.interfaces.entries.20.id ?? "") != ""
+          children:
+            -
+              kind: "button"
+              id: "shared_interface_20"
+              text: "Interface"
+              bindings:
+                text: "settings.interfaces.entries.20.id == (settings.interfaces.active ?? \"\") ? concat(((settings.interfaces.entries.20.title ?? \"\") == \"\" ? settings.interfaces.entries.20.id : settings.interfaces.entries.20.title), \" · active\") : ((settings.interfaces.entries.20.title ?? \"\") == \"\" ? settings.interfaces.entries.20.id : settings.interfaces.entries.20.title)"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 36
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "interface.select"
+                    value_expr: "settings.interfaces.entries.20.id ?? \"\""
+            -
+              kind: "text"
+              id: "shared_interface_description_20"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.20.description ?? "") != "" &&
+                settings.interfaces.entries.20.description !=
+                ((settings.interfaces.entries.20.title ?? "") == "" ?
+                settings.interfaces.entries.20.id :
+                settings.interfaces.entries.20.title)
+              bindings:
+                text: "settings.interfaces.entries.20.description ?? \"\""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                foreground: "muted"
+                text_role: "caption"
+            -
+              kind: "text"
+              id: "shared_interface_installation_20"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.20.title ?? "") != "" &&
+                settings.interfaces.entries.20.title != settings.interfaces.entries.20.id
+              bindings:
+                text: "settings.interfaces.entries.20.id ?? \"\""
+              wrap: "char"
+              layout:
+                height: "auto"
+                shrink: 0
+              a11y:
+                label: "Installation folder"
+              style:
+                foreground: "muted"
+                text_role: "mono"
+        - kind: "stack"
+          id: "shared_installation_21"
+          direction: column
+          gap: small
+          align: stretch
+          layout: {shrink: 0}
+          visible_when: >-
+            21 < (settings.interfaces.count ?? 0) &&
+            (settings.interfaces.entries.21.id ?? "") != ""
+          children:
+            -
+              kind: "button"
+              id: "shared_interface_21"
+              text: "Interface"
+              bindings:
+                text: "settings.interfaces.entries.21.id == (settings.interfaces.active ?? \"\") ? concat(((settings.interfaces.entries.21.title ?? \"\") == \"\" ? settings.interfaces.entries.21.id : settings.interfaces.entries.21.title), \" · active\") : ((settings.interfaces.entries.21.title ?? \"\") == \"\" ? settings.interfaces.entries.21.id : settings.interfaces.entries.21.title)"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 36
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "interface.select"
+                    value_expr: "settings.interfaces.entries.21.id ?? \"\""
+            -
+              kind: "text"
+              id: "shared_interface_description_21"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.21.description ?? "") != "" &&
+                settings.interfaces.entries.21.description !=
+                ((settings.interfaces.entries.21.title ?? "") == "" ?
+                settings.interfaces.entries.21.id :
+                settings.interfaces.entries.21.title)
+              bindings:
+                text: "settings.interfaces.entries.21.description ?? \"\""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                foreground: "muted"
+                text_role: "caption"
+            -
+              kind: "text"
+              id: "shared_interface_installation_21"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.21.title ?? "") != "" &&
+                settings.interfaces.entries.21.title != settings.interfaces.entries.21.id
+              bindings:
+                text: "settings.interfaces.entries.21.id ?? \"\""
+              wrap: "char"
+              layout:
+                height: "auto"
+                shrink: 0
+              a11y:
+                label: "Installation folder"
+              style:
+                foreground: "muted"
+                text_role: "mono"
+        - kind: "stack"
+          id: "shared_installation_22"
+          direction: column
+          gap: small
+          align: stretch
+          layout: {shrink: 0}
+          visible_when: >-
+            22 < (settings.interfaces.count ?? 0) &&
+            (settings.interfaces.entries.22.id ?? "") != ""
+          children:
+            -
+              kind: "button"
+              id: "shared_interface_22"
+              text: "Interface"
+              bindings:
+                text: "settings.interfaces.entries.22.id == (settings.interfaces.active ?? \"\") ? concat(((settings.interfaces.entries.22.title ?? \"\") == \"\" ? settings.interfaces.entries.22.id : settings.interfaces.entries.22.title), \" · active\") : ((settings.interfaces.entries.22.title ?? \"\") == \"\" ? settings.interfaces.entries.22.id : settings.interfaces.entries.22.title)"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 36
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "interface.select"
+                    value_expr: "settings.interfaces.entries.22.id ?? \"\""
+            -
+              kind: "text"
+              id: "shared_interface_description_22"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.22.description ?? "") != "" &&
+                settings.interfaces.entries.22.description !=
+                ((settings.interfaces.entries.22.title ?? "") == "" ?
+                settings.interfaces.entries.22.id :
+                settings.interfaces.entries.22.title)
+              bindings:
+                text: "settings.interfaces.entries.22.description ?? \"\""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                foreground: "muted"
+                text_role: "caption"
+            -
+              kind: "text"
+              id: "shared_interface_installation_22"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.22.title ?? "") != "" &&
+                settings.interfaces.entries.22.title != settings.interfaces.entries.22.id
+              bindings:
+                text: "settings.interfaces.entries.22.id ?? \"\""
+              wrap: "char"
+              layout:
+                height: "auto"
+                shrink: 0
+              a11y:
+                label: "Installation folder"
+              style:
+                foreground: "muted"
+                text_role: "mono"
+        - kind: "stack"
+          id: "shared_installation_23"
+          direction: column
+          gap: small
+          align: stretch
+          layout: {shrink: 0}
+          visible_when: >-
+            23 < (settings.interfaces.count ?? 0) &&
+            (settings.interfaces.entries.23.id ?? "") != ""
+          children:
+            -
+              kind: "button"
+              id: "shared_interface_23"
+              text: "Interface"
+              bindings:
+                text: "settings.interfaces.entries.23.id == (settings.interfaces.active ?? \"\") ? concat(((settings.interfaces.entries.23.title ?? \"\") == \"\" ? settings.interfaces.entries.23.id : settings.interfaces.entries.23.title), \" · active\") : ((settings.interfaces.entries.23.title ?? \"\") == \"\" ? settings.interfaces.entries.23.id : settings.interfaces.entries.23.title)"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 36
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "interface.select"
+                    value_expr: "settings.interfaces.entries.23.id ?? \"\""
+            -
+              kind: "text"
+              id: "shared_interface_description_23"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.23.description ?? "") != "" &&
+                settings.interfaces.entries.23.description !=
+                ((settings.interfaces.entries.23.title ?? "") == "" ?
+                settings.interfaces.entries.23.id :
+                settings.interfaces.entries.23.title)
+              bindings:
+                text: "settings.interfaces.entries.23.description ?? \"\""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                foreground: "muted"
+                text_role: "caption"
+            -
+              kind: "text"
+              id: "shared_interface_installation_23"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.23.title ?? "") != "" &&
+                settings.interfaces.entries.23.title != settings.interfaces.entries.23.id
+              bindings:
+                text: "settings.interfaces.entries.23.id ?? \"\""
+              wrap: "char"
+              layout:
+                height: "auto"
+                shrink: 0
+              a11y:
+                label: "Installation folder"
+              style:
+                foreground: "muted"
+                text_role: "mono"
+        - kind: "stack"
+          id: "shared_installation_24"
+          direction: column
+          gap: small
+          align: stretch
+          layout: {shrink: 0}
+          visible_when: >-
+            24 < (settings.interfaces.count ?? 0) &&
+            (settings.interfaces.entries.24.id ?? "") != ""
+          children:
+            -
+              kind: "button"
+              id: "shared_interface_24"
+              text: "Interface"
+              bindings:
+                text: "settings.interfaces.entries.24.id == (settings.interfaces.active ?? \"\") ? concat(((settings.interfaces.entries.24.title ?? \"\") == \"\" ? settings.interfaces.entries.24.id : settings.interfaces.entries.24.title), \" · active\") : ((settings.interfaces.entries.24.title ?? \"\") == \"\" ? settings.interfaces.entries.24.id : settings.interfaces.entries.24.title)"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 36
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "interface.select"
+                    value_expr: "settings.interfaces.entries.24.id ?? \"\""
+            -
+              kind: "text"
+              id: "shared_interface_description_24"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.24.description ?? "") != "" &&
+                settings.interfaces.entries.24.description !=
+                ((settings.interfaces.entries.24.title ?? "") == "" ?
+                settings.interfaces.entries.24.id :
+                settings.interfaces.entries.24.title)
+              bindings:
+                text: "settings.interfaces.entries.24.description ?? \"\""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                foreground: "muted"
+                text_role: "caption"
+            -
+              kind: "text"
+              id: "shared_interface_installation_24"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.24.title ?? "") != "" &&
+                settings.interfaces.entries.24.title != settings.interfaces.entries.24.id
+              bindings:
+                text: "settings.interfaces.entries.24.id ?? \"\""
+              wrap: "char"
+              layout:
+                height: "auto"
+                shrink: 0
+              a11y:
+                label: "Installation folder"
+              style:
+                foreground: "muted"
+                text_role: "mono"
+        - kind: "stack"
+          id: "shared_installation_25"
+          direction: column
+          gap: small
+          align: stretch
+          layout: {shrink: 0}
+          visible_when: >-
+            25 < (settings.interfaces.count ?? 0) &&
+            (settings.interfaces.entries.25.id ?? "") != ""
+          children:
+            -
+              kind: "button"
+              id: "shared_interface_25"
+              text: "Interface"
+              bindings:
+                text: "settings.interfaces.entries.25.id == (settings.interfaces.active ?? \"\") ? concat(((settings.interfaces.entries.25.title ?? \"\") == \"\" ? settings.interfaces.entries.25.id : settings.interfaces.entries.25.title), \" · active\") : ((settings.interfaces.entries.25.title ?? \"\") == \"\" ? settings.interfaces.entries.25.id : settings.interfaces.entries.25.title)"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 36
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "interface.select"
+                    value_expr: "settings.interfaces.entries.25.id ?? \"\""
+            -
+              kind: "text"
+              id: "shared_interface_description_25"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.25.description ?? "") != "" &&
+                settings.interfaces.entries.25.description !=
+                ((settings.interfaces.entries.25.title ?? "") == "" ?
+                settings.interfaces.entries.25.id :
+                settings.interfaces.entries.25.title)
+              bindings:
+                text: "settings.interfaces.entries.25.description ?? \"\""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                foreground: "muted"
+                text_role: "caption"
+            -
+              kind: "text"
+              id: "shared_interface_installation_25"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.25.title ?? "") != "" &&
+                settings.interfaces.entries.25.title != settings.interfaces.entries.25.id
+              bindings:
+                text: "settings.interfaces.entries.25.id ?? \"\""
+              wrap: "char"
+              layout:
+                height: "auto"
+                shrink: 0
+              a11y:
+                label: "Installation folder"
+              style:
+                foreground: "muted"
+                text_role: "mono"
+        - kind: "stack"
+          id: "shared_installation_26"
+          direction: column
+          gap: small
+          align: stretch
+          layout: {shrink: 0}
+          visible_when: >-
+            26 < (settings.interfaces.count ?? 0) &&
+            (settings.interfaces.entries.26.id ?? "") != ""
+          children:
+            -
+              kind: "button"
+              id: "shared_interface_26"
+              text: "Interface"
+              bindings:
+                text: "settings.interfaces.entries.26.id == (settings.interfaces.active ?? \"\") ? concat(((settings.interfaces.entries.26.title ?? \"\") == \"\" ? settings.interfaces.entries.26.id : settings.interfaces.entries.26.title), \" · active\") : ((settings.interfaces.entries.26.title ?? \"\") == \"\" ? settings.interfaces.entries.26.id : settings.interfaces.entries.26.title)"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 36
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "interface.select"
+                    value_expr: "settings.interfaces.entries.26.id ?? \"\""
+            -
+              kind: "text"
+              id: "shared_interface_description_26"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.26.description ?? "") != "" &&
+                settings.interfaces.entries.26.description !=
+                ((settings.interfaces.entries.26.title ?? "") == "" ?
+                settings.interfaces.entries.26.id :
+                settings.interfaces.entries.26.title)
+              bindings:
+                text: "settings.interfaces.entries.26.description ?? \"\""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                foreground: "muted"
+                text_role: "caption"
+            -
+              kind: "text"
+              id: "shared_interface_installation_26"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.26.title ?? "") != "" &&
+                settings.interfaces.entries.26.title != settings.interfaces.entries.26.id
+              bindings:
+                text: "settings.interfaces.entries.26.id ?? \"\""
+              wrap: "char"
+              layout:
+                height: "auto"
+                shrink: 0
+              a11y:
+                label: "Installation folder"
+              style:
+                foreground: "muted"
+                text_role: "mono"
+        - kind: "stack"
+          id: "shared_installation_27"
+          direction: column
+          gap: small
+          align: stretch
+          layout: {shrink: 0}
+          visible_when: >-
+            27 < (settings.interfaces.count ?? 0) &&
+            (settings.interfaces.entries.27.id ?? "") != ""
+          children:
+            -
+              kind: "button"
+              id: "shared_interface_27"
+              text: "Interface"
+              bindings:
+                text: "settings.interfaces.entries.27.id == (settings.interfaces.active ?? \"\") ? concat(((settings.interfaces.entries.27.title ?? \"\") == \"\" ? settings.interfaces.entries.27.id : settings.interfaces.entries.27.title), \" · active\") : ((settings.interfaces.entries.27.title ?? \"\") == \"\" ? settings.interfaces.entries.27.id : settings.interfaces.entries.27.title)"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 36
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "interface.select"
+                    value_expr: "settings.interfaces.entries.27.id ?? \"\""
+            -
+              kind: "text"
+              id: "shared_interface_description_27"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.27.description ?? "") != "" &&
+                settings.interfaces.entries.27.description !=
+                ((settings.interfaces.entries.27.title ?? "") == "" ?
+                settings.interfaces.entries.27.id :
+                settings.interfaces.entries.27.title)
+              bindings:
+                text: "settings.interfaces.entries.27.description ?? \"\""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                foreground: "muted"
+                text_role: "caption"
+            -
+              kind: "text"
+              id: "shared_interface_installation_27"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.27.title ?? "") != "" &&
+                settings.interfaces.entries.27.title != settings.interfaces.entries.27.id
+              bindings:
+                text: "settings.interfaces.entries.27.id ?? \"\""
+              wrap: "char"
+              layout:
+                height: "auto"
+                shrink: 0
+              a11y:
+                label: "Installation folder"
+              style:
+                foreground: "muted"
+                text_role: "mono"
+        - kind: "stack"
+          id: "shared_installation_28"
+          direction: column
+          gap: small
+          align: stretch
+          layout: {shrink: 0}
+          visible_when: >-
+            28 < (settings.interfaces.count ?? 0) &&
+            (settings.interfaces.entries.28.id ?? "") != ""
+          children:
+            -
+              kind: "button"
+              id: "shared_interface_28"
+              text: "Interface"
+              bindings:
+                text: "settings.interfaces.entries.28.id == (settings.interfaces.active ?? \"\") ? concat(((settings.interfaces.entries.28.title ?? \"\") == \"\" ? settings.interfaces.entries.28.id : settings.interfaces.entries.28.title), \" · active\") : ((settings.interfaces.entries.28.title ?? \"\") == \"\" ? settings.interfaces.entries.28.id : settings.interfaces.entries.28.title)"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 36
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "interface.select"
+                    value_expr: "settings.interfaces.entries.28.id ?? \"\""
+            -
+              kind: "text"
+              id: "shared_interface_description_28"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.28.description ?? "") != "" &&
+                settings.interfaces.entries.28.description !=
+                ((settings.interfaces.entries.28.title ?? "") == "" ?
+                settings.interfaces.entries.28.id :
+                settings.interfaces.entries.28.title)
+              bindings:
+                text: "settings.interfaces.entries.28.description ?? \"\""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                foreground: "muted"
+                text_role: "caption"
+            -
+              kind: "text"
+              id: "shared_interface_installation_28"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.28.title ?? "") != "" &&
+                settings.interfaces.entries.28.title != settings.interfaces.entries.28.id
+              bindings:
+                text: "settings.interfaces.entries.28.id ?? \"\""
+              wrap: "char"
+              layout:
+                height: "auto"
+                shrink: 0
+              a11y:
+                label: "Installation folder"
+              style:
+                foreground: "muted"
+                text_role: "mono"
+        - kind: "stack"
+          id: "shared_installation_29"
+          direction: column
+          gap: small
+          align: stretch
+          layout: {shrink: 0}
+          visible_when: >-
+            29 < (settings.interfaces.count ?? 0) &&
+            (settings.interfaces.entries.29.id ?? "") != ""
+          children:
+            -
+              kind: "button"
+              id: "shared_interface_29"
+              text: "Interface"
+              bindings:
+                text: "settings.interfaces.entries.29.id == (settings.interfaces.active ?? \"\") ? concat(((settings.interfaces.entries.29.title ?? \"\") == \"\" ? settings.interfaces.entries.29.id : settings.interfaces.entries.29.title), \" · active\") : ((settings.interfaces.entries.29.title ?? \"\") == \"\" ? settings.interfaces.entries.29.id : settings.interfaces.entries.29.title)"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 36
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "interface.select"
+                    value_expr: "settings.interfaces.entries.29.id ?? \"\""
+            -
+              kind: "text"
+              id: "shared_interface_description_29"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.29.description ?? "") != "" &&
+                settings.interfaces.entries.29.description !=
+                ((settings.interfaces.entries.29.title ?? "") == "" ?
+                settings.interfaces.entries.29.id :
+                settings.interfaces.entries.29.title)
+              bindings:
+                text: "settings.interfaces.entries.29.description ?? \"\""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                foreground: "muted"
+                text_role: "caption"
+            -
+              kind: "text"
+              id: "shared_interface_installation_29"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.29.title ?? "") != "" &&
+                settings.interfaces.entries.29.title != settings.interfaces.entries.29.id
+              bindings:
+                text: "settings.interfaces.entries.29.id ?? \"\""
+              wrap: "char"
+              layout:
+                height: "auto"
+                shrink: 0
+              a11y:
+                label: "Installation folder"
+              style:
+                foreground: "muted"
+                text_role: "mono"
+        - kind: "stack"
+          id: "shared_installation_30"
+          direction: column
+          gap: small
+          align: stretch
+          layout: {shrink: 0}
+          visible_when: >-
+            30 < (settings.interfaces.count ?? 0) &&
+            (settings.interfaces.entries.30.id ?? "") != ""
+          children:
+            -
+              kind: "button"
+              id: "shared_interface_30"
+              text: "Interface"
+              bindings:
+                text: "settings.interfaces.entries.30.id == (settings.interfaces.active ?? \"\") ? concat(((settings.interfaces.entries.30.title ?? \"\") == \"\" ? settings.interfaces.entries.30.id : settings.interfaces.entries.30.title), \" · active\") : ((settings.interfaces.entries.30.title ?? \"\") == \"\" ? settings.interfaces.entries.30.id : settings.interfaces.entries.30.title)"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 36
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "interface.select"
+                    value_expr: "settings.interfaces.entries.30.id ?? \"\""
+            -
+              kind: "text"
+              id: "shared_interface_description_30"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.30.description ?? "") != "" &&
+                settings.interfaces.entries.30.description !=
+                ((settings.interfaces.entries.30.title ?? "") == "" ?
+                settings.interfaces.entries.30.id :
+                settings.interfaces.entries.30.title)
+              bindings:
+                text: "settings.interfaces.entries.30.description ?? \"\""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                foreground: "muted"
+                text_role: "caption"
+            -
+              kind: "text"
+              id: "shared_interface_installation_30"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.30.title ?? "") != "" &&
+                settings.interfaces.entries.30.title != settings.interfaces.entries.30.id
+              bindings:
+                text: "settings.interfaces.entries.30.id ?? \"\""
+              wrap: "char"
+              layout:
+                height: "auto"
+                shrink: 0
+              a11y:
+                label: "Installation folder"
+              style:
+                foreground: "muted"
+                text_role: "mono"
+        - kind: "stack"
+          id: "shared_installation_31"
+          direction: column
+          gap: small
+          align: stretch
+          layout: {shrink: 0}
+          visible_when: >-
+            31 < (settings.interfaces.count ?? 0) &&
+            (settings.interfaces.entries.31.id ?? "") != ""
+          children:
+            -
+              kind: "button"
+              id: "shared_interface_31"
+              text: "Interface"
+              bindings:
+                text: "settings.interfaces.entries.31.id == (settings.interfaces.active ?? \"\") ? concat(((settings.interfaces.entries.31.title ?? \"\") == \"\" ? settings.interfaces.entries.31.id : settings.interfaces.entries.31.title), \" · active\") : ((settings.interfaces.entries.31.title ?? \"\") == \"\" ? settings.interfaces.entries.31.id : settings.interfaces.entries.31.title)"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 36
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "interface.select"
+                    value_expr: "settings.interfaces.entries.31.id ?? \"\""
+            -
+              kind: "text"
+              id: "shared_interface_description_31"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.31.description ?? "") != "" &&
+                settings.interfaces.entries.31.description !=
+                ((settings.interfaces.entries.31.title ?? "") == "" ?
+                settings.interfaces.entries.31.id :
+                settings.interfaces.entries.31.title)
+              bindings:
+                text: "settings.interfaces.entries.31.description ?? \"\""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                foreground: "muted"
+                text_role: "caption"
+            -
+              kind: "text"
+              id: "shared_interface_installation_31"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.31.title ?? "") != "" &&
+                settings.interfaces.entries.31.title != settings.interfaces.entries.31.id
+              bindings:
+                text: "settings.interfaces.entries.31.id ?? \"\""
+              wrap: "char"
+              layout:
+                height: "auto"
+                shrink: 0
+              a11y:
+                label: "Installation folder"
+              style:
+                foreground: "muted"
+                text_role: "mono"
+        - kind: "stack"
+          id: "shared_installation_32"
+          direction: column
+          gap: small
+          align: stretch
+          layout: {shrink: 0}
+          visible_when: >-
+            32 < (settings.interfaces.count ?? 0) &&
+            (settings.interfaces.entries.32.id ?? "") != ""
+          children:
+            -
+              kind: "button"
+              id: "shared_interface_32"
+              text: "Interface"
+              bindings:
+                text: "settings.interfaces.entries.32.id == (settings.interfaces.active ?? \"\") ? concat(((settings.interfaces.entries.32.title ?? \"\") == \"\" ? settings.interfaces.entries.32.id : settings.interfaces.entries.32.title), \" · active\") : ((settings.interfaces.entries.32.title ?? \"\") == \"\" ? settings.interfaces.entries.32.id : settings.interfaces.entries.32.title)"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 36
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "interface.select"
+                    value_expr: "settings.interfaces.entries.32.id ?? \"\""
+            -
+              kind: "text"
+              id: "shared_interface_description_32"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.32.description ?? "") != "" &&
+                settings.interfaces.entries.32.description !=
+                ((settings.interfaces.entries.32.title ?? "") == "" ?
+                settings.interfaces.entries.32.id :
+                settings.interfaces.entries.32.title)
+              bindings:
+                text: "settings.interfaces.entries.32.description ?? \"\""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                foreground: "muted"
+                text_role: "caption"
+            -
+              kind: "text"
+              id: "shared_interface_installation_32"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.32.title ?? "") != "" &&
+                settings.interfaces.entries.32.title != settings.interfaces.entries.32.id
+              bindings:
+                text: "settings.interfaces.entries.32.id ?? \"\""
+              wrap: "char"
+              layout:
+                height: "auto"
+                shrink: 0
+              a11y:
+                label: "Installation folder"
+              style:
+                foreground: "muted"
+                text_role: "mono"
+        - kind: "stack"
+          id: "shared_installation_33"
+          direction: column
+          gap: small
+          align: stretch
+          layout: {shrink: 0}
+          visible_when: >-
+            33 < (settings.interfaces.count ?? 0) &&
+            (settings.interfaces.entries.33.id ?? "") != ""
+          children:
+            -
+              kind: "button"
+              id: "shared_interface_33"
+              text: "Interface"
+              bindings:
+                text: "settings.interfaces.entries.33.id == (settings.interfaces.active ?? \"\") ? concat(((settings.interfaces.entries.33.title ?? \"\") == \"\" ? settings.interfaces.entries.33.id : settings.interfaces.entries.33.title), \" · active\") : ((settings.interfaces.entries.33.title ?? \"\") == \"\" ? settings.interfaces.entries.33.id : settings.interfaces.entries.33.title)"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 36
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "interface.select"
+                    value_expr: "settings.interfaces.entries.33.id ?? \"\""
+            -
+              kind: "text"
+              id: "shared_interface_description_33"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.33.description ?? "") != "" &&
+                settings.interfaces.entries.33.description !=
+                ((settings.interfaces.entries.33.title ?? "") == "" ?
+                settings.interfaces.entries.33.id :
+                settings.interfaces.entries.33.title)
+              bindings:
+                text: "settings.interfaces.entries.33.description ?? \"\""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                foreground: "muted"
+                text_role: "caption"
+            -
+              kind: "text"
+              id: "shared_interface_installation_33"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.33.title ?? "") != "" &&
+                settings.interfaces.entries.33.title != settings.interfaces.entries.33.id
+              bindings:
+                text: "settings.interfaces.entries.33.id ?? \"\""
+              wrap: "char"
+              layout:
+                height: "auto"
+                shrink: 0
+              a11y:
+                label: "Installation folder"
+              style:
+                foreground: "muted"
+                text_role: "mono"
+        - kind: "stack"
+          id: "shared_installation_34"
+          direction: column
+          gap: small
+          align: stretch
+          layout: {shrink: 0}
+          visible_when: >-
+            34 < (settings.interfaces.count ?? 0) &&
+            (settings.interfaces.entries.34.id ?? "") != ""
+          children:
+            -
+              kind: "button"
+              id: "shared_interface_34"
+              text: "Interface"
+              bindings:
+                text: "settings.interfaces.entries.34.id == (settings.interfaces.active ?? \"\") ? concat(((settings.interfaces.entries.34.title ?? \"\") == \"\" ? settings.interfaces.entries.34.id : settings.interfaces.entries.34.title), \" · active\") : ((settings.interfaces.entries.34.title ?? \"\") == \"\" ? settings.interfaces.entries.34.id : settings.interfaces.entries.34.title)"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 36
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "interface.select"
+                    value_expr: "settings.interfaces.entries.34.id ?? \"\""
+            -
+              kind: "text"
+              id: "shared_interface_description_34"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.34.description ?? "") != "" &&
+                settings.interfaces.entries.34.description !=
+                ((settings.interfaces.entries.34.title ?? "") == "" ?
+                settings.interfaces.entries.34.id :
+                settings.interfaces.entries.34.title)
+              bindings:
+                text: "settings.interfaces.entries.34.description ?? \"\""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                foreground: "muted"
+                text_role: "caption"
+            -
+              kind: "text"
+              id: "shared_interface_installation_34"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.34.title ?? "") != "" &&
+                settings.interfaces.entries.34.title != settings.interfaces.entries.34.id
+              bindings:
+                text: "settings.interfaces.entries.34.id ?? \"\""
+              wrap: "char"
+              layout:
+                height: "auto"
+                shrink: 0
+              a11y:
+                label: "Installation folder"
+              style:
+                foreground: "muted"
+                text_role: "mono"
+        - kind: "stack"
+          id: "shared_installation_35"
+          direction: column
+          gap: small
+          align: stretch
+          layout: {shrink: 0}
+          visible_when: >-
+            35 < (settings.interfaces.count ?? 0) &&
+            (settings.interfaces.entries.35.id ?? "") != ""
+          children:
+            -
+              kind: "button"
+              id: "shared_interface_35"
+              text: "Interface"
+              bindings:
+                text: "settings.interfaces.entries.35.id == (settings.interfaces.active ?? \"\") ? concat(((settings.interfaces.entries.35.title ?? \"\") == \"\" ? settings.interfaces.entries.35.id : settings.interfaces.entries.35.title), \" · active\") : ((settings.interfaces.entries.35.title ?? \"\") == \"\" ? settings.interfaces.entries.35.id : settings.interfaces.entries.35.title)"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 36
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "interface.select"
+                    value_expr: "settings.interfaces.entries.35.id ?? \"\""
+            -
+              kind: "text"
+              id: "shared_interface_description_35"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.35.description ?? "") != "" &&
+                settings.interfaces.entries.35.description !=
+                ((settings.interfaces.entries.35.title ?? "") == "" ?
+                settings.interfaces.entries.35.id :
+                settings.interfaces.entries.35.title)
+              bindings:
+                text: "settings.interfaces.entries.35.description ?? \"\""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                foreground: "muted"
+                text_role: "caption"
+            -
+              kind: "text"
+              id: "shared_interface_installation_35"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.35.title ?? "") != "" &&
+                settings.interfaces.entries.35.title != settings.interfaces.entries.35.id
+              bindings:
+                text: "settings.interfaces.entries.35.id ?? \"\""
+              wrap: "char"
+              layout:
+                height: "auto"
+                shrink: 0
+              a11y:
+                label: "Installation folder"
+              style:
+                foreground: "muted"
+                text_role: "mono"
+        - kind: "stack"
+          id: "shared_installation_36"
+          direction: column
+          gap: small
+          align: stretch
+          layout: {shrink: 0}
+          visible_when: >-
+            36 < (settings.interfaces.count ?? 0) &&
+            (settings.interfaces.entries.36.id ?? "") != ""
+          children:
+            -
+              kind: "button"
+              id: "shared_interface_36"
+              text: "Interface"
+              bindings:
+                text: "settings.interfaces.entries.36.id == (settings.interfaces.active ?? \"\") ? concat(((settings.interfaces.entries.36.title ?? \"\") == \"\" ? settings.interfaces.entries.36.id : settings.interfaces.entries.36.title), \" · active\") : ((settings.interfaces.entries.36.title ?? \"\") == \"\" ? settings.interfaces.entries.36.id : settings.interfaces.entries.36.title)"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 36
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "interface.select"
+                    value_expr: "settings.interfaces.entries.36.id ?? \"\""
+            -
+              kind: "text"
+              id: "shared_interface_description_36"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.36.description ?? "") != "" &&
+                settings.interfaces.entries.36.description !=
+                ((settings.interfaces.entries.36.title ?? "") == "" ?
+                settings.interfaces.entries.36.id :
+                settings.interfaces.entries.36.title)
+              bindings:
+                text: "settings.interfaces.entries.36.description ?? \"\""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                foreground: "muted"
+                text_role: "caption"
+            -
+              kind: "text"
+              id: "shared_interface_installation_36"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.36.title ?? "") != "" &&
+                settings.interfaces.entries.36.title != settings.interfaces.entries.36.id
+              bindings:
+                text: "settings.interfaces.entries.36.id ?? \"\""
+              wrap: "char"
+              layout:
+                height: "auto"
+                shrink: 0
+              a11y:
+                label: "Installation folder"
+              style:
+                foreground: "muted"
+                text_role: "mono"
+        - kind: "stack"
+          id: "shared_installation_37"
+          direction: column
+          gap: small
+          align: stretch
+          layout: {shrink: 0}
+          visible_when: >-
+            37 < (settings.interfaces.count ?? 0) &&
+            (settings.interfaces.entries.37.id ?? "") != ""
+          children:
+            -
+              kind: "button"
+              id: "shared_interface_37"
+              text: "Interface"
+              bindings:
+                text: "settings.interfaces.entries.37.id == (settings.interfaces.active ?? \"\") ? concat(((settings.interfaces.entries.37.title ?? \"\") == \"\" ? settings.interfaces.entries.37.id : settings.interfaces.entries.37.title), \" · active\") : ((settings.interfaces.entries.37.title ?? \"\") == \"\" ? settings.interfaces.entries.37.id : settings.interfaces.entries.37.title)"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 36
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "interface.select"
+                    value_expr: "settings.interfaces.entries.37.id ?? \"\""
+            -
+              kind: "text"
+              id: "shared_interface_description_37"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.37.description ?? "") != "" &&
+                settings.interfaces.entries.37.description !=
+                ((settings.interfaces.entries.37.title ?? "") == "" ?
+                settings.interfaces.entries.37.id :
+                settings.interfaces.entries.37.title)
+              bindings:
+                text: "settings.interfaces.entries.37.description ?? \"\""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                foreground: "muted"
+                text_role: "caption"
+            -
+              kind: "text"
+              id: "shared_interface_installation_37"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.37.title ?? "") != "" &&
+                settings.interfaces.entries.37.title != settings.interfaces.entries.37.id
+              bindings:
+                text: "settings.interfaces.entries.37.id ?? \"\""
+              wrap: "char"
+              layout:
+                height: "auto"
+                shrink: 0
+              a11y:
+                label: "Installation folder"
+              style:
+                foreground: "muted"
+                text_role: "mono"
+        - kind: "stack"
+          id: "shared_installation_38"
+          direction: column
+          gap: small
+          align: stretch
+          layout: {shrink: 0}
+          visible_when: >-
+            38 < (settings.interfaces.count ?? 0) &&
+            (settings.interfaces.entries.38.id ?? "") != ""
+          children:
+            -
+              kind: "button"
+              id: "shared_interface_38"
+              text: "Interface"
+              bindings:
+                text: "settings.interfaces.entries.38.id == (settings.interfaces.active ?? \"\") ? concat(((settings.interfaces.entries.38.title ?? \"\") == \"\" ? settings.interfaces.entries.38.id : settings.interfaces.entries.38.title), \" · active\") : ((settings.interfaces.entries.38.title ?? \"\") == \"\" ? settings.interfaces.entries.38.id : settings.interfaces.entries.38.title)"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 36
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "interface.select"
+                    value_expr: "settings.interfaces.entries.38.id ?? \"\""
+            -
+              kind: "text"
+              id: "shared_interface_description_38"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.38.description ?? "") != "" &&
+                settings.interfaces.entries.38.description !=
+                ((settings.interfaces.entries.38.title ?? "") == "" ?
+                settings.interfaces.entries.38.id :
+                settings.interfaces.entries.38.title)
+              bindings:
+                text: "settings.interfaces.entries.38.description ?? \"\""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                foreground: "muted"
+                text_role: "caption"
+            -
+              kind: "text"
+              id: "shared_interface_installation_38"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.38.title ?? "") != "" &&
+                settings.interfaces.entries.38.title != settings.interfaces.entries.38.id
+              bindings:
+                text: "settings.interfaces.entries.38.id ?? \"\""
+              wrap: "char"
+              layout:
+                height: "auto"
+                shrink: 0
+              a11y:
+                label: "Installation folder"
+              style:
+                foreground: "muted"
+                text_role: "mono"
+        - kind: "stack"
+          id: "shared_installation_39"
+          direction: column
+          gap: small
+          align: stretch
+          layout: {shrink: 0}
+          visible_when: >-
+            39 < (settings.interfaces.count ?? 0) &&
+            (settings.interfaces.entries.39.id ?? "") != ""
+          children:
+            -
+              kind: "button"
+              id: "shared_interface_39"
+              text: "Interface"
+              bindings:
+                text: "settings.interfaces.entries.39.id == (settings.interfaces.active ?? \"\") ? concat(((settings.interfaces.entries.39.title ?? \"\") == \"\" ? settings.interfaces.entries.39.id : settings.interfaces.entries.39.title), \" · active\") : ((settings.interfaces.entries.39.title ?? \"\") == \"\" ? settings.interfaces.entries.39.id : settings.interfaces.entries.39.title)"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 36
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "interface.select"
+                    value_expr: "settings.interfaces.entries.39.id ?? \"\""
+            -
+              kind: "text"
+              id: "shared_interface_description_39"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.39.description ?? "") != "" &&
+                settings.interfaces.entries.39.description !=
+                ((settings.interfaces.entries.39.title ?? "") == "" ?
+                settings.interfaces.entries.39.id :
+                settings.interfaces.entries.39.title)
+              bindings:
+                text: "settings.interfaces.entries.39.description ?? \"\""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                foreground: "muted"
+                text_role: "caption"
+            -
+              kind: "text"
+              id: "shared_interface_installation_39"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.39.title ?? "") != "" &&
+                settings.interfaces.entries.39.title != settings.interfaces.entries.39.id
+              bindings:
+                text: "settings.interfaces.entries.39.id ?? \"\""
+              wrap: "char"
+              layout:
+                height: "auto"
+                shrink: 0
+              a11y:
+                label: "Installation folder"
+              style:
+                foreground: "muted"
+                text_role: "mono"
+        - kind: "stack"
+          id: "shared_installation_40"
+          direction: column
+          gap: small
+          align: stretch
+          layout: {shrink: 0}
+          visible_when: >-
+            40 < (settings.interfaces.count ?? 0) &&
+            (settings.interfaces.entries.40.id ?? "") != ""
+          children:
+            -
+              kind: "button"
+              id: "shared_interface_40"
+              text: "Interface"
+              bindings:
+                text: "settings.interfaces.entries.40.id == (settings.interfaces.active ?? \"\") ? concat(((settings.interfaces.entries.40.title ?? \"\") == \"\" ? settings.interfaces.entries.40.id : settings.interfaces.entries.40.title), \" · active\") : ((settings.interfaces.entries.40.title ?? \"\") == \"\" ? settings.interfaces.entries.40.id : settings.interfaces.entries.40.title)"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 36
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "interface.select"
+                    value_expr: "settings.interfaces.entries.40.id ?? \"\""
+            -
+              kind: "text"
+              id: "shared_interface_description_40"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.40.description ?? "") != "" &&
+                settings.interfaces.entries.40.description !=
+                ((settings.interfaces.entries.40.title ?? "") == "" ?
+                settings.interfaces.entries.40.id :
+                settings.interfaces.entries.40.title)
+              bindings:
+                text: "settings.interfaces.entries.40.description ?? \"\""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                foreground: "muted"
+                text_role: "caption"
+            -
+              kind: "text"
+              id: "shared_interface_installation_40"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.40.title ?? "") != "" &&
+                settings.interfaces.entries.40.title != settings.interfaces.entries.40.id
+              bindings:
+                text: "settings.interfaces.entries.40.id ?? \"\""
+              wrap: "char"
+              layout:
+                height: "auto"
+                shrink: 0
+              a11y:
+                label: "Installation folder"
+              style:
+                foreground: "muted"
+                text_role: "mono"
+        - kind: "stack"
+          id: "shared_installation_41"
+          direction: column
+          gap: small
+          align: stretch
+          layout: {shrink: 0}
+          visible_when: >-
+            41 < (settings.interfaces.count ?? 0) &&
+            (settings.interfaces.entries.41.id ?? "") != ""
+          children:
+            -
+              kind: "button"
+              id: "shared_interface_41"
+              text: "Interface"
+              bindings:
+                text: "settings.interfaces.entries.41.id == (settings.interfaces.active ?? \"\") ? concat(((settings.interfaces.entries.41.title ?? \"\") == \"\" ? settings.interfaces.entries.41.id : settings.interfaces.entries.41.title), \" · active\") : ((settings.interfaces.entries.41.title ?? \"\") == \"\" ? settings.interfaces.entries.41.id : settings.interfaces.entries.41.title)"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 36
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "interface.select"
+                    value_expr: "settings.interfaces.entries.41.id ?? \"\""
+            -
+              kind: "text"
+              id: "shared_interface_description_41"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.41.description ?? "") != "" &&
+                settings.interfaces.entries.41.description !=
+                ((settings.interfaces.entries.41.title ?? "") == "" ?
+                settings.interfaces.entries.41.id :
+                settings.interfaces.entries.41.title)
+              bindings:
+                text: "settings.interfaces.entries.41.description ?? \"\""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                foreground: "muted"
+                text_role: "caption"
+            -
+              kind: "text"
+              id: "shared_interface_installation_41"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.41.title ?? "") != "" &&
+                settings.interfaces.entries.41.title != settings.interfaces.entries.41.id
+              bindings:
+                text: "settings.interfaces.entries.41.id ?? \"\""
+              wrap: "char"
+              layout:
+                height: "auto"
+                shrink: 0
+              a11y:
+                label: "Installation folder"
+              style:
+                foreground: "muted"
+                text_role: "mono"
+        - kind: "stack"
+          id: "shared_installation_42"
+          direction: column
+          gap: small
+          align: stretch
+          layout: {shrink: 0}
+          visible_when: >-
+            42 < (settings.interfaces.count ?? 0) &&
+            (settings.interfaces.entries.42.id ?? "") != ""
+          children:
+            -
+              kind: "button"
+              id: "shared_interface_42"
+              text: "Interface"
+              bindings:
+                text: "settings.interfaces.entries.42.id == (settings.interfaces.active ?? \"\") ? concat(((settings.interfaces.entries.42.title ?? \"\") == \"\" ? settings.interfaces.entries.42.id : settings.interfaces.entries.42.title), \" · active\") : ((settings.interfaces.entries.42.title ?? \"\") == \"\" ? settings.interfaces.entries.42.id : settings.interfaces.entries.42.title)"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 36
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "interface.select"
+                    value_expr: "settings.interfaces.entries.42.id ?? \"\""
+            -
+              kind: "text"
+              id: "shared_interface_description_42"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.42.description ?? "") != "" &&
+                settings.interfaces.entries.42.description !=
+                ((settings.interfaces.entries.42.title ?? "") == "" ?
+                settings.interfaces.entries.42.id :
+                settings.interfaces.entries.42.title)
+              bindings:
+                text: "settings.interfaces.entries.42.description ?? \"\""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                foreground: "muted"
+                text_role: "caption"
+            -
+              kind: "text"
+              id: "shared_interface_installation_42"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.42.title ?? "") != "" &&
+                settings.interfaces.entries.42.title != settings.interfaces.entries.42.id
+              bindings:
+                text: "settings.interfaces.entries.42.id ?? \"\""
+              wrap: "char"
+              layout:
+                height: "auto"
+                shrink: 0
+              a11y:
+                label: "Installation folder"
+              style:
+                foreground: "muted"
+                text_role: "mono"
+        - kind: "stack"
+          id: "shared_installation_43"
+          direction: column
+          gap: small
+          align: stretch
+          layout: {shrink: 0}
+          visible_when: >-
+            43 < (settings.interfaces.count ?? 0) &&
+            (settings.interfaces.entries.43.id ?? "") != ""
+          children:
+            -
+              kind: "button"
+              id: "shared_interface_43"
+              text: "Interface"
+              bindings:
+                text: "settings.interfaces.entries.43.id == (settings.interfaces.active ?? \"\") ? concat(((settings.interfaces.entries.43.title ?? \"\") == \"\" ? settings.interfaces.entries.43.id : settings.interfaces.entries.43.title), \" · active\") : ((settings.interfaces.entries.43.title ?? \"\") == \"\" ? settings.interfaces.entries.43.id : settings.interfaces.entries.43.title)"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 36
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "interface.select"
+                    value_expr: "settings.interfaces.entries.43.id ?? \"\""
+            -
+              kind: "text"
+              id: "shared_interface_description_43"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.43.description ?? "") != "" &&
+                settings.interfaces.entries.43.description !=
+                ((settings.interfaces.entries.43.title ?? "") == "" ?
+                settings.interfaces.entries.43.id :
+                settings.interfaces.entries.43.title)
+              bindings:
+                text: "settings.interfaces.entries.43.description ?? \"\""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                foreground: "muted"
+                text_role: "caption"
+            -
+              kind: "text"
+              id: "shared_interface_installation_43"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.43.title ?? "") != "" &&
+                settings.interfaces.entries.43.title != settings.interfaces.entries.43.id
+              bindings:
+                text: "settings.interfaces.entries.43.id ?? \"\""
+              wrap: "char"
+              layout:
+                height: "auto"
+                shrink: 0
+              a11y:
+                label: "Installation folder"
+              style:
+                foreground: "muted"
+                text_role: "mono"
+        - kind: "stack"
+          id: "shared_installation_44"
+          direction: column
+          gap: small
+          align: stretch
+          layout: {shrink: 0}
+          visible_when: >-
+            44 < (settings.interfaces.count ?? 0) &&
+            (settings.interfaces.entries.44.id ?? "") != ""
+          children:
+            -
+              kind: "button"
+              id: "shared_interface_44"
+              text: "Interface"
+              bindings:
+                text: "settings.interfaces.entries.44.id == (settings.interfaces.active ?? \"\") ? concat(((settings.interfaces.entries.44.title ?? \"\") == \"\" ? settings.interfaces.entries.44.id : settings.interfaces.entries.44.title), \" · active\") : ((settings.interfaces.entries.44.title ?? \"\") == \"\" ? settings.interfaces.entries.44.id : settings.interfaces.entries.44.title)"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 36
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "interface.select"
+                    value_expr: "settings.interfaces.entries.44.id ?? \"\""
+            -
+              kind: "text"
+              id: "shared_interface_description_44"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.44.description ?? "") != "" &&
+                settings.interfaces.entries.44.description !=
+                ((settings.interfaces.entries.44.title ?? "") == "" ?
+                settings.interfaces.entries.44.id :
+                settings.interfaces.entries.44.title)
+              bindings:
+                text: "settings.interfaces.entries.44.description ?? \"\""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                foreground: "muted"
+                text_role: "caption"
+            -
+              kind: "text"
+              id: "shared_interface_installation_44"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.44.title ?? "") != "" &&
+                settings.interfaces.entries.44.title != settings.interfaces.entries.44.id
+              bindings:
+                text: "settings.interfaces.entries.44.id ?? \"\""
+              wrap: "char"
+              layout:
+                height: "auto"
+                shrink: 0
+              a11y:
+                label: "Installation folder"
+              style:
+                foreground: "muted"
+                text_role: "mono"
+        - kind: "stack"
+          id: "shared_installation_45"
+          direction: column
+          gap: small
+          align: stretch
+          layout: {shrink: 0}
+          visible_when: >-
+            45 < (settings.interfaces.count ?? 0) &&
+            (settings.interfaces.entries.45.id ?? "") != ""
+          children:
+            -
+              kind: "button"
+              id: "shared_interface_45"
+              text: "Interface"
+              bindings:
+                text: "settings.interfaces.entries.45.id == (settings.interfaces.active ?? \"\") ? concat(((settings.interfaces.entries.45.title ?? \"\") == \"\" ? settings.interfaces.entries.45.id : settings.interfaces.entries.45.title), \" · active\") : ((settings.interfaces.entries.45.title ?? \"\") == \"\" ? settings.interfaces.entries.45.id : settings.interfaces.entries.45.title)"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 36
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "interface.select"
+                    value_expr: "settings.interfaces.entries.45.id ?? \"\""
+            -
+              kind: "text"
+              id: "shared_interface_description_45"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.45.description ?? "") != "" &&
+                settings.interfaces.entries.45.description !=
+                ((settings.interfaces.entries.45.title ?? "") == "" ?
+                settings.interfaces.entries.45.id :
+                settings.interfaces.entries.45.title)
+              bindings:
+                text: "settings.interfaces.entries.45.description ?? \"\""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                foreground: "muted"
+                text_role: "caption"
+            -
+              kind: "text"
+              id: "shared_interface_installation_45"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.45.title ?? "") != "" &&
+                settings.interfaces.entries.45.title != settings.interfaces.entries.45.id
+              bindings:
+                text: "settings.interfaces.entries.45.id ?? \"\""
+              wrap: "char"
+              layout:
+                height: "auto"
+                shrink: 0
+              a11y:
+                label: "Installation folder"
+              style:
+                foreground: "muted"
+                text_role: "mono"
+        - kind: "stack"
+          id: "shared_installation_46"
+          direction: column
+          gap: small
+          align: stretch
+          layout: {shrink: 0}
+          visible_when: >-
+            46 < (settings.interfaces.count ?? 0) &&
+            (settings.interfaces.entries.46.id ?? "") != ""
+          children:
+            -
+              kind: "button"
+              id: "shared_interface_46"
+              text: "Interface"
+              bindings:
+                text: "settings.interfaces.entries.46.id == (settings.interfaces.active ?? \"\") ? concat(((settings.interfaces.entries.46.title ?? \"\") == \"\" ? settings.interfaces.entries.46.id : settings.interfaces.entries.46.title), \" · active\") : ((settings.interfaces.entries.46.title ?? \"\") == \"\" ? settings.interfaces.entries.46.id : settings.interfaces.entries.46.title)"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 36
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "interface.select"
+                    value_expr: "settings.interfaces.entries.46.id ?? \"\""
+            -
+              kind: "text"
+              id: "shared_interface_description_46"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.46.description ?? "") != "" &&
+                settings.interfaces.entries.46.description !=
+                ((settings.interfaces.entries.46.title ?? "") == "" ?
+                settings.interfaces.entries.46.id :
+                settings.interfaces.entries.46.title)
+              bindings:
+                text: "settings.interfaces.entries.46.description ?? \"\""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                foreground: "muted"
+                text_role: "caption"
+            -
+              kind: "text"
+              id: "shared_interface_installation_46"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.46.title ?? "") != "" &&
+                settings.interfaces.entries.46.title != settings.interfaces.entries.46.id
+              bindings:
+                text: "settings.interfaces.entries.46.id ?? \"\""
+              wrap: "char"
+              layout:
+                height: "auto"
+                shrink: 0
+              a11y:
+                label: "Installation folder"
+              style:
+                foreground: "muted"
+                text_role: "mono"
+        - kind: "stack"
+          id: "shared_installation_47"
+          direction: column
+          gap: small
+          align: stretch
+          layout: {shrink: 0}
+          visible_when: >-
+            47 < (settings.interfaces.count ?? 0) &&
+            (settings.interfaces.entries.47.id ?? "") != ""
+          children:
+            -
+              kind: "button"
+              id: "shared_interface_47"
+              text: "Interface"
+              bindings:
+                text: "settings.interfaces.entries.47.id == (settings.interfaces.active ?? \"\") ? concat(((settings.interfaces.entries.47.title ?? \"\") == \"\" ? settings.interfaces.entries.47.id : settings.interfaces.entries.47.title), \" · active\") : ((settings.interfaces.entries.47.title ?? \"\") == \"\" ? settings.interfaces.entries.47.id : settings.interfaces.entries.47.title)"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 36
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "interface.select"
+                    value_expr: "settings.interfaces.entries.47.id ?? \"\""
+            -
+              kind: "text"
+              id: "shared_interface_description_47"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.47.description ?? "") != "" &&
+                settings.interfaces.entries.47.description !=
+                ((settings.interfaces.entries.47.title ?? "") == "" ?
+                settings.interfaces.entries.47.id :
+                settings.interfaces.entries.47.title)
+              bindings:
+                text: "settings.interfaces.entries.47.description ?? \"\""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                foreground: "muted"
+                text_role: "caption"
+            -
+              kind: "text"
+              id: "shared_interface_installation_47"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.47.title ?? "") != "" &&
+                settings.interfaces.entries.47.title != settings.interfaces.entries.47.id
+              bindings:
+                text: "settings.interfaces.entries.47.id ?? \"\""
+              wrap: "char"
+              layout:
+                height: "auto"
+                shrink: 0
+              a11y:
+                label: "Installation folder"
+              style:
+                foreground: "muted"
+                text_role: "mono"
+        - kind: "stack"
+          id: "shared_installation_48"
+          direction: column
+          gap: small
+          align: stretch
+          layout: {shrink: 0}
+          visible_when: >-
+            48 < (settings.interfaces.count ?? 0) &&
+            (settings.interfaces.entries.48.id ?? "") != ""
+          children:
+            -
+              kind: "button"
+              id: "shared_interface_48"
+              text: "Interface"
+              bindings:
+                text: "settings.interfaces.entries.48.id == (settings.interfaces.active ?? \"\") ? concat(((settings.interfaces.entries.48.title ?? \"\") == \"\" ? settings.interfaces.entries.48.id : settings.interfaces.entries.48.title), \" · active\") : ((settings.interfaces.entries.48.title ?? \"\") == \"\" ? settings.interfaces.entries.48.id : settings.interfaces.entries.48.title)"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 36
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "interface.select"
+                    value_expr: "settings.interfaces.entries.48.id ?? \"\""
+            -
+              kind: "text"
+              id: "shared_interface_description_48"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.48.description ?? "") != "" &&
+                settings.interfaces.entries.48.description !=
+                ((settings.interfaces.entries.48.title ?? "") == "" ?
+                settings.interfaces.entries.48.id :
+                settings.interfaces.entries.48.title)
+              bindings:
+                text: "settings.interfaces.entries.48.description ?? \"\""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                foreground: "muted"
+                text_role: "caption"
+            -
+              kind: "text"
+              id: "shared_interface_installation_48"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.48.title ?? "") != "" &&
+                settings.interfaces.entries.48.title != settings.interfaces.entries.48.id
+              bindings:
+                text: "settings.interfaces.entries.48.id ?? \"\""
+              wrap: "char"
+              layout:
+                height: "auto"
+                shrink: 0
+              a11y:
+                label: "Installation folder"
+              style:
+                foreground: "muted"
+                text_role: "mono"
+        - kind: "stack"
+          id: "shared_installation_49"
+          direction: column
+          gap: small
+          align: stretch
+          layout: {shrink: 0}
+          visible_when: >-
+            49 < (settings.interfaces.count ?? 0) &&
+            (settings.interfaces.entries.49.id ?? "") != ""
+          children:
+            -
+              kind: "button"
+              id: "shared_interface_49"
+              text: "Interface"
+              bindings:
+                text: "settings.interfaces.entries.49.id == (settings.interfaces.active ?? \"\") ? concat(((settings.interfaces.entries.49.title ?? \"\") == \"\" ? settings.interfaces.entries.49.id : settings.interfaces.entries.49.title), \" · active\") : ((settings.interfaces.entries.49.title ?? \"\") == \"\" ? settings.interfaces.entries.49.id : settings.interfaces.entries.49.title)"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 36
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "interface.select"
+                    value_expr: "settings.interfaces.entries.49.id ?? \"\""
+            -
+              kind: "text"
+              id: "shared_interface_description_49"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.49.description ?? "") != "" &&
+                settings.interfaces.entries.49.description !=
+                ((settings.interfaces.entries.49.title ?? "") == "" ?
+                settings.interfaces.entries.49.id :
+                settings.interfaces.entries.49.title)
+              bindings:
+                text: "settings.interfaces.entries.49.description ?? \"\""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                foreground: "muted"
+                text_role: "caption"
+            -
+              kind: "text"
+              id: "shared_interface_installation_49"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.49.title ?? "") != "" &&
+                settings.interfaces.entries.49.title != settings.interfaces.entries.49.id
+              bindings:
+                text: "settings.interfaces.entries.49.id ?? \"\""
+              wrap: "char"
+              layout:
+                height: "auto"
+                shrink: 0
+              a11y:
+                label: "Installation folder"
+              style:
+                foreground: "muted"
+                text_role: "mono"
+        - kind: "stack"
+          id: "shared_installation_50"
+          direction: column
+          gap: small
+          align: stretch
+          layout: {shrink: 0}
+          visible_when: >-
+            50 < (settings.interfaces.count ?? 0) &&
+            (settings.interfaces.entries.50.id ?? "") != ""
+          children:
+            -
+              kind: "button"
+              id: "shared_interface_50"
+              text: "Interface"
+              bindings:
+                text: "settings.interfaces.entries.50.id == (settings.interfaces.active ?? \"\") ? concat(((settings.interfaces.entries.50.title ?? \"\") == \"\" ? settings.interfaces.entries.50.id : settings.interfaces.entries.50.title), \" · active\") : ((settings.interfaces.entries.50.title ?? \"\") == \"\" ? settings.interfaces.entries.50.id : settings.interfaces.entries.50.title)"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 36
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "interface.select"
+                    value_expr: "settings.interfaces.entries.50.id ?? \"\""
+            -
+              kind: "text"
+              id: "shared_interface_description_50"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.50.description ?? "") != "" &&
+                settings.interfaces.entries.50.description !=
+                ((settings.interfaces.entries.50.title ?? "") == "" ?
+                settings.interfaces.entries.50.id :
+                settings.interfaces.entries.50.title)
+              bindings:
+                text: "settings.interfaces.entries.50.description ?? \"\""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                foreground: "muted"
+                text_role: "caption"
+            -
+              kind: "text"
+              id: "shared_interface_installation_50"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.50.title ?? "") != "" &&
+                settings.interfaces.entries.50.title != settings.interfaces.entries.50.id
+              bindings:
+                text: "settings.interfaces.entries.50.id ?? \"\""
+              wrap: "char"
+              layout:
+                height: "auto"
+                shrink: 0
+              a11y:
+                label: "Installation folder"
+              style:
+                foreground: "muted"
+                text_role: "mono"
+        - kind: "stack"
+          id: "shared_installation_51"
+          direction: column
+          gap: small
+          align: stretch
+          layout: {shrink: 0}
+          visible_when: >-
+            51 < (settings.interfaces.count ?? 0) &&
+            (settings.interfaces.entries.51.id ?? "") != ""
+          children:
+            -
+              kind: "button"
+              id: "shared_interface_51"
+              text: "Interface"
+              bindings:
+                text: "settings.interfaces.entries.51.id == (settings.interfaces.active ?? \"\") ? concat(((settings.interfaces.entries.51.title ?? \"\") == \"\" ? settings.interfaces.entries.51.id : settings.interfaces.entries.51.title), \" · active\") : ((settings.interfaces.entries.51.title ?? \"\") == \"\" ? settings.interfaces.entries.51.id : settings.interfaces.entries.51.title)"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 36
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "interface.select"
+                    value_expr: "settings.interfaces.entries.51.id ?? \"\""
+            -
+              kind: "text"
+              id: "shared_interface_description_51"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.51.description ?? "") != "" &&
+                settings.interfaces.entries.51.description !=
+                ((settings.interfaces.entries.51.title ?? "") == "" ?
+                settings.interfaces.entries.51.id :
+                settings.interfaces.entries.51.title)
+              bindings:
+                text: "settings.interfaces.entries.51.description ?? \"\""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                foreground: "muted"
+                text_role: "caption"
+            -
+              kind: "text"
+              id: "shared_interface_installation_51"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.51.title ?? "") != "" &&
+                settings.interfaces.entries.51.title != settings.interfaces.entries.51.id
+              bindings:
+                text: "settings.interfaces.entries.51.id ?? \"\""
+              wrap: "char"
+              layout:
+                height: "auto"
+                shrink: 0
+              a11y:
+                label: "Installation folder"
+              style:
+                foreground: "muted"
+                text_role: "mono"
+        - kind: "stack"
+          id: "shared_installation_52"
+          direction: column
+          gap: small
+          align: stretch
+          layout: {shrink: 0}
+          visible_when: >-
+            52 < (settings.interfaces.count ?? 0) &&
+            (settings.interfaces.entries.52.id ?? "") != ""
+          children:
+            -
+              kind: "button"
+              id: "shared_interface_52"
+              text: "Interface"
+              bindings:
+                text: "settings.interfaces.entries.52.id == (settings.interfaces.active ?? \"\") ? concat(((settings.interfaces.entries.52.title ?? \"\") == \"\" ? settings.interfaces.entries.52.id : settings.interfaces.entries.52.title), \" · active\") : ((settings.interfaces.entries.52.title ?? \"\") == \"\" ? settings.interfaces.entries.52.id : settings.interfaces.entries.52.title)"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 36
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "interface.select"
+                    value_expr: "settings.interfaces.entries.52.id ?? \"\""
+            -
+              kind: "text"
+              id: "shared_interface_description_52"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.52.description ?? "") != "" &&
+                settings.interfaces.entries.52.description !=
+                ((settings.interfaces.entries.52.title ?? "") == "" ?
+                settings.interfaces.entries.52.id :
+                settings.interfaces.entries.52.title)
+              bindings:
+                text: "settings.interfaces.entries.52.description ?? \"\""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                foreground: "muted"
+                text_role: "caption"
+            -
+              kind: "text"
+              id: "shared_interface_installation_52"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.52.title ?? "") != "" &&
+                settings.interfaces.entries.52.title != settings.interfaces.entries.52.id
+              bindings:
+                text: "settings.interfaces.entries.52.id ?? \"\""
+              wrap: "char"
+              layout:
+                height: "auto"
+                shrink: 0
+              a11y:
+                label: "Installation folder"
+              style:
+                foreground: "muted"
+                text_role: "mono"
+        - kind: "stack"
+          id: "shared_installation_53"
+          direction: column
+          gap: small
+          align: stretch
+          layout: {shrink: 0}
+          visible_when: >-
+            53 < (settings.interfaces.count ?? 0) &&
+            (settings.interfaces.entries.53.id ?? "") != ""
+          children:
+            -
+              kind: "button"
+              id: "shared_interface_53"
+              text: "Interface"
+              bindings:
+                text: "settings.interfaces.entries.53.id == (settings.interfaces.active ?? \"\") ? concat(((settings.interfaces.entries.53.title ?? \"\") == \"\" ? settings.interfaces.entries.53.id : settings.interfaces.entries.53.title), \" · active\") : ((settings.interfaces.entries.53.title ?? \"\") == \"\" ? settings.interfaces.entries.53.id : settings.interfaces.entries.53.title)"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 36
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "interface.select"
+                    value_expr: "settings.interfaces.entries.53.id ?? \"\""
+            -
+              kind: "text"
+              id: "shared_interface_description_53"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.53.description ?? "") != "" &&
+                settings.interfaces.entries.53.description !=
+                ((settings.interfaces.entries.53.title ?? "") == "" ?
+                settings.interfaces.entries.53.id :
+                settings.interfaces.entries.53.title)
+              bindings:
+                text: "settings.interfaces.entries.53.description ?? \"\""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                foreground: "muted"
+                text_role: "caption"
+            -
+              kind: "text"
+              id: "shared_interface_installation_53"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.53.title ?? "") != "" &&
+                settings.interfaces.entries.53.title != settings.interfaces.entries.53.id
+              bindings:
+                text: "settings.interfaces.entries.53.id ?? \"\""
+              wrap: "char"
+              layout:
+                height: "auto"
+                shrink: 0
+              a11y:
+                label: "Installation folder"
+              style:
+                foreground: "muted"
+                text_role: "mono"
+        - kind: "stack"
+          id: "shared_installation_54"
+          direction: column
+          gap: small
+          align: stretch
+          layout: {shrink: 0}
+          visible_when: >-
+            54 < (settings.interfaces.count ?? 0) &&
+            (settings.interfaces.entries.54.id ?? "") != ""
+          children:
+            -
+              kind: "button"
+              id: "shared_interface_54"
+              text: "Interface"
+              bindings:
+                text: "settings.interfaces.entries.54.id == (settings.interfaces.active ?? \"\") ? concat(((settings.interfaces.entries.54.title ?? \"\") == \"\" ? settings.interfaces.entries.54.id : settings.interfaces.entries.54.title), \" · active\") : ((settings.interfaces.entries.54.title ?? \"\") == \"\" ? settings.interfaces.entries.54.id : settings.interfaces.entries.54.title)"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 36
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "interface.select"
+                    value_expr: "settings.interfaces.entries.54.id ?? \"\""
+            -
+              kind: "text"
+              id: "shared_interface_description_54"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.54.description ?? "") != "" &&
+                settings.interfaces.entries.54.description !=
+                ((settings.interfaces.entries.54.title ?? "") == "" ?
+                settings.interfaces.entries.54.id :
+                settings.interfaces.entries.54.title)
+              bindings:
+                text: "settings.interfaces.entries.54.description ?? \"\""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                foreground: "muted"
+                text_role: "caption"
+            -
+              kind: "text"
+              id: "shared_interface_installation_54"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.54.title ?? "") != "" &&
+                settings.interfaces.entries.54.title != settings.interfaces.entries.54.id
+              bindings:
+                text: "settings.interfaces.entries.54.id ?? \"\""
+              wrap: "char"
+              layout:
+                height: "auto"
+                shrink: 0
+              a11y:
+                label: "Installation folder"
+              style:
+                foreground: "muted"
+                text_role: "mono"
+        - kind: "stack"
+          id: "shared_installation_55"
+          direction: column
+          gap: small
+          align: stretch
+          layout: {shrink: 0}
+          visible_when: >-
+            55 < (settings.interfaces.count ?? 0) &&
+            (settings.interfaces.entries.55.id ?? "") != ""
+          children:
+            -
+              kind: "button"
+              id: "shared_interface_55"
+              text: "Interface"
+              bindings:
+                text: "settings.interfaces.entries.55.id == (settings.interfaces.active ?? \"\") ? concat(((settings.interfaces.entries.55.title ?? \"\") == \"\" ? settings.interfaces.entries.55.id : settings.interfaces.entries.55.title), \" · active\") : ((settings.interfaces.entries.55.title ?? \"\") == \"\" ? settings.interfaces.entries.55.id : settings.interfaces.entries.55.title)"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 36
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "interface.select"
+                    value_expr: "settings.interfaces.entries.55.id ?? \"\""
+            -
+              kind: "text"
+              id: "shared_interface_description_55"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.55.description ?? "") != "" &&
+                settings.interfaces.entries.55.description !=
+                ((settings.interfaces.entries.55.title ?? "") == "" ?
+                settings.interfaces.entries.55.id :
+                settings.interfaces.entries.55.title)
+              bindings:
+                text: "settings.interfaces.entries.55.description ?? \"\""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                foreground: "muted"
+                text_role: "caption"
+            -
+              kind: "text"
+              id: "shared_interface_installation_55"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.55.title ?? "") != "" &&
+                settings.interfaces.entries.55.title != settings.interfaces.entries.55.id
+              bindings:
+                text: "settings.interfaces.entries.55.id ?? \"\""
+              wrap: "char"
+              layout:
+                height: "auto"
+                shrink: 0
+              a11y:
+                label: "Installation folder"
+              style:
+                foreground: "muted"
+                text_role: "mono"
+        - kind: "stack"
+          id: "shared_installation_56"
+          direction: column
+          gap: small
+          align: stretch
+          layout: {shrink: 0}
+          visible_when: >-
+            56 < (settings.interfaces.count ?? 0) &&
+            (settings.interfaces.entries.56.id ?? "") != ""
+          children:
+            -
+              kind: "button"
+              id: "shared_interface_56"
+              text: "Interface"
+              bindings:
+                text: "settings.interfaces.entries.56.id == (settings.interfaces.active ?? \"\") ? concat(((settings.interfaces.entries.56.title ?? \"\") == \"\" ? settings.interfaces.entries.56.id : settings.interfaces.entries.56.title), \" · active\") : ((settings.interfaces.entries.56.title ?? \"\") == \"\" ? settings.interfaces.entries.56.id : settings.interfaces.entries.56.title)"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 36
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "interface.select"
+                    value_expr: "settings.interfaces.entries.56.id ?? \"\""
+            -
+              kind: "text"
+              id: "shared_interface_description_56"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.56.description ?? "") != "" &&
+                settings.interfaces.entries.56.description !=
+                ((settings.interfaces.entries.56.title ?? "") == "" ?
+                settings.interfaces.entries.56.id :
+                settings.interfaces.entries.56.title)
+              bindings:
+                text: "settings.interfaces.entries.56.description ?? \"\""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                foreground: "muted"
+                text_role: "caption"
+            -
+              kind: "text"
+              id: "shared_interface_installation_56"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.56.title ?? "") != "" &&
+                settings.interfaces.entries.56.title != settings.interfaces.entries.56.id
+              bindings:
+                text: "settings.interfaces.entries.56.id ?? \"\""
+              wrap: "char"
+              layout:
+                height: "auto"
+                shrink: 0
+              a11y:
+                label: "Installation folder"
+              style:
+                foreground: "muted"
+                text_role: "mono"
+        - kind: "stack"
+          id: "shared_installation_57"
+          direction: column
+          gap: small
+          align: stretch
+          layout: {shrink: 0}
+          visible_when: >-
+            57 < (settings.interfaces.count ?? 0) &&
+            (settings.interfaces.entries.57.id ?? "") != ""
+          children:
+            -
+              kind: "button"
+              id: "shared_interface_57"
+              text: "Interface"
+              bindings:
+                text: "settings.interfaces.entries.57.id == (settings.interfaces.active ?? \"\") ? concat(((settings.interfaces.entries.57.title ?? \"\") == \"\" ? settings.interfaces.entries.57.id : settings.interfaces.entries.57.title), \" · active\") : ((settings.interfaces.entries.57.title ?? \"\") == \"\" ? settings.interfaces.entries.57.id : settings.interfaces.entries.57.title)"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 36
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "interface.select"
+                    value_expr: "settings.interfaces.entries.57.id ?? \"\""
+            -
+              kind: "text"
+              id: "shared_interface_description_57"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.57.description ?? "") != "" &&
+                settings.interfaces.entries.57.description !=
+                ((settings.interfaces.entries.57.title ?? "") == "" ?
+                settings.interfaces.entries.57.id :
+                settings.interfaces.entries.57.title)
+              bindings:
+                text: "settings.interfaces.entries.57.description ?? \"\""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                foreground: "muted"
+                text_role: "caption"
+            -
+              kind: "text"
+              id: "shared_interface_installation_57"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.57.title ?? "") != "" &&
+                settings.interfaces.entries.57.title != settings.interfaces.entries.57.id
+              bindings:
+                text: "settings.interfaces.entries.57.id ?? \"\""
+              wrap: "char"
+              layout:
+                height: "auto"
+                shrink: 0
+              a11y:
+                label: "Installation folder"
+              style:
+                foreground: "muted"
+                text_role: "mono"
+        - kind: "stack"
+          id: "shared_installation_58"
+          direction: column
+          gap: small
+          align: stretch
+          layout: {shrink: 0}
+          visible_when: >-
+            58 < (settings.interfaces.count ?? 0) &&
+            (settings.interfaces.entries.58.id ?? "") != ""
+          children:
+            -
+              kind: "button"
+              id: "shared_interface_58"
+              text: "Interface"
+              bindings:
+                text: "settings.interfaces.entries.58.id == (settings.interfaces.active ?? \"\") ? concat(((settings.interfaces.entries.58.title ?? \"\") == \"\" ? settings.interfaces.entries.58.id : settings.interfaces.entries.58.title), \" · active\") : ((settings.interfaces.entries.58.title ?? \"\") == \"\" ? settings.interfaces.entries.58.id : settings.interfaces.entries.58.title)"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 36
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "interface.select"
+                    value_expr: "settings.interfaces.entries.58.id ?? \"\""
+            -
+              kind: "text"
+              id: "shared_interface_description_58"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.58.description ?? "") != "" &&
+                settings.interfaces.entries.58.description !=
+                ((settings.interfaces.entries.58.title ?? "") == "" ?
+                settings.interfaces.entries.58.id :
+                settings.interfaces.entries.58.title)
+              bindings:
+                text: "settings.interfaces.entries.58.description ?? \"\""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                foreground: "muted"
+                text_role: "caption"
+            -
+              kind: "text"
+              id: "shared_interface_installation_58"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.58.title ?? "") != "" &&
+                settings.interfaces.entries.58.title != settings.interfaces.entries.58.id
+              bindings:
+                text: "settings.interfaces.entries.58.id ?? \"\""
+              wrap: "char"
+              layout:
+                height: "auto"
+                shrink: 0
+              a11y:
+                label: "Installation folder"
+              style:
+                foreground: "muted"
+                text_role: "mono"
+        - kind: "stack"
+          id: "shared_installation_59"
+          direction: column
+          gap: small
+          align: stretch
+          layout: {shrink: 0}
+          visible_when: >-
+            59 < (settings.interfaces.count ?? 0) &&
+            (settings.interfaces.entries.59.id ?? "") != ""
+          children:
+            -
+              kind: "button"
+              id: "shared_interface_59"
+              text: "Interface"
+              bindings:
+                text: "settings.interfaces.entries.59.id == (settings.interfaces.active ?? \"\") ? concat(((settings.interfaces.entries.59.title ?? \"\") == \"\" ? settings.interfaces.entries.59.id : settings.interfaces.entries.59.title), \" · active\") : ((settings.interfaces.entries.59.title ?? \"\") == \"\" ? settings.interfaces.entries.59.id : settings.interfaces.entries.59.title)"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 36
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "interface.select"
+                    value_expr: "settings.interfaces.entries.59.id ?? \"\""
+            -
+              kind: "text"
+              id: "shared_interface_description_59"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.59.description ?? "") != "" &&
+                settings.interfaces.entries.59.description !=
+                ((settings.interfaces.entries.59.title ?? "") == "" ?
+                settings.interfaces.entries.59.id :
+                settings.interfaces.entries.59.title)
+              bindings:
+                text: "settings.interfaces.entries.59.description ?? \"\""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                foreground: "muted"
+                text_role: "caption"
+            -
+              kind: "text"
+              id: "shared_interface_installation_59"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.59.title ?? "") != "" &&
+                settings.interfaces.entries.59.title != settings.interfaces.entries.59.id
+              bindings:
+                text: "settings.interfaces.entries.59.id ?? \"\""
+              wrap: "char"
+              layout:
+                height: "auto"
+                shrink: 0
+              a11y:
+                label: "Installation folder"
+              style:
+                foreground: "muted"
+                text_role: "mono"
+        - kind: "stack"
+          id: "shared_installation_60"
+          direction: column
+          gap: small
+          align: stretch
+          layout: {shrink: 0}
+          visible_when: >-
+            60 < (settings.interfaces.count ?? 0) &&
+            (settings.interfaces.entries.60.id ?? "") != ""
+          children:
+            -
+              kind: "button"
+              id: "shared_interface_60"
+              text: "Interface"
+              bindings:
+                text: "settings.interfaces.entries.60.id == (settings.interfaces.active ?? \"\") ? concat(((settings.interfaces.entries.60.title ?? \"\") == \"\" ? settings.interfaces.entries.60.id : settings.interfaces.entries.60.title), \" · active\") : ((settings.interfaces.entries.60.title ?? \"\") == \"\" ? settings.interfaces.entries.60.id : settings.interfaces.entries.60.title)"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 36
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "interface.select"
+                    value_expr: "settings.interfaces.entries.60.id ?? \"\""
+            -
+              kind: "text"
+              id: "shared_interface_description_60"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.60.description ?? "") != "" &&
+                settings.interfaces.entries.60.description !=
+                ((settings.interfaces.entries.60.title ?? "") == "" ?
+                settings.interfaces.entries.60.id :
+                settings.interfaces.entries.60.title)
+              bindings:
+                text: "settings.interfaces.entries.60.description ?? \"\""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                foreground: "muted"
+                text_role: "caption"
+            -
+              kind: "text"
+              id: "shared_interface_installation_60"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.60.title ?? "") != "" &&
+                settings.interfaces.entries.60.title != settings.interfaces.entries.60.id
+              bindings:
+                text: "settings.interfaces.entries.60.id ?? \"\""
+              wrap: "char"
+              layout:
+                height: "auto"
+                shrink: 0
+              a11y:
+                label: "Installation folder"
+              style:
+                foreground: "muted"
+                text_role: "mono"
+        - kind: "stack"
+          id: "shared_installation_61"
+          direction: column
+          gap: small
+          align: stretch
+          layout: {shrink: 0}
+          visible_when: >-
+            61 < (settings.interfaces.count ?? 0) &&
+            (settings.interfaces.entries.61.id ?? "") != ""
+          children:
+            -
+              kind: "button"
+              id: "shared_interface_61"
+              text: "Interface"
+              bindings:
+                text: "settings.interfaces.entries.61.id == (settings.interfaces.active ?? \"\") ? concat(((settings.interfaces.entries.61.title ?? \"\") == \"\" ? settings.interfaces.entries.61.id : settings.interfaces.entries.61.title), \" · active\") : ((settings.interfaces.entries.61.title ?? \"\") == \"\" ? settings.interfaces.entries.61.id : settings.interfaces.entries.61.title)"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 36
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "interface.select"
+                    value_expr: "settings.interfaces.entries.61.id ?? \"\""
+            -
+              kind: "text"
+              id: "shared_interface_description_61"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.61.description ?? "") != "" &&
+                settings.interfaces.entries.61.description !=
+                ((settings.interfaces.entries.61.title ?? "") == "" ?
+                settings.interfaces.entries.61.id :
+                settings.interfaces.entries.61.title)
+              bindings:
+                text: "settings.interfaces.entries.61.description ?? \"\""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                foreground: "muted"
+                text_role: "caption"
+            -
+              kind: "text"
+              id: "shared_interface_installation_61"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.61.title ?? "") != "" &&
+                settings.interfaces.entries.61.title != settings.interfaces.entries.61.id
+              bindings:
+                text: "settings.interfaces.entries.61.id ?? \"\""
+              wrap: "char"
+              layout:
+                height: "auto"
+                shrink: 0
+              a11y:
+                label: "Installation folder"
+              style:
+                foreground: "muted"
+                text_role: "mono"
+        - kind: "stack"
+          id: "shared_installation_62"
+          direction: column
+          gap: small
+          align: stretch
+          layout: {shrink: 0}
+          visible_when: >-
+            62 < (settings.interfaces.count ?? 0) &&
+            (settings.interfaces.entries.62.id ?? "") != ""
+          children:
+            -
+              kind: "button"
+              id: "shared_interface_62"
+              text: "Interface"
+              bindings:
+                text: "settings.interfaces.entries.62.id == (settings.interfaces.active ?? \"\") ? concat(((settings.interfaces.entries.62.title ?? \"\") == \"\" ? settings.interfaces.entries.62.id : settings.interfaces.entries.62.title), \" · active\") : ((settings.interfaces.entries.62.title ?? \"\") == \"\" ? settings.interfaces.entries.62.id : settings.interfaces.entries.62.title)"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 36
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "interface.select"
+                    value_expr: "settings.interfaces.entries.62.id ?? \"\""
+            -
+              kind: "text"
+              id: "shared_interface_description_62"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.62.description ?? "") != "" &&
+                settings.interfaces.entries.62.description !=
+                ((settings.interfaces.entries.62.title ?? "") == "" ?
+                settings.interfaces.entries.62.id :
+                settings.interfaces.entries.62.title)
+              bindings:
+                text: "settings.interfaces.entries.62.description ?? \"\""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                foreground: "muted"
+                text_role: "caption"
+            -
+              kind: "text"
+              id: "shared_interface_installation_62"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.62.title ?? "") != "" &&
+                settings.interfaces.entries.62.title != settings.interfaces.entries.62.id
+              bindings:
+                text: "settings.interfaces.entries.62.id ?? \"\""
+              wrap: "char"
+              layout:
+                height: "auto"
+                shrink: 0
+              a11y:
+                label: "Installation folder"
+              style:
+                foreground: "muted"
+                text_role: "mono"
+        - kind: "stack"
+          id: "shared_installation_63"
+          direction: column
+          gap: small
+          align: stretch
+          layout: {shrink: 0}
+          visible_when: >-
+            63 < (settings.interfaces.count ?? 0) &&
+            (settings.interfaces.entries.63.id ?? "") != ""
+          children:
+            -
+              kind: "button"
+              id: "shared_interface_63"
+              text: "Interface"
+              bindings:
+                text: "settings.interfaces.entries.63.id == (settings.interfaces.active ?? \"\") ? concat(((settings.interfaces.entries.63.title ?? \"\") == \"\" ? settings.interfaces.entries.63.id : settings.interfaces.entries.63.title), \" · active\") : ((settings.interfaces.entries.63.title ?? \"\") == \"\" ? settings.interfaces.entries.63.id : settings.interfaces.entries.63.title)"
+              wrap: "word"
+              layout:
+                height: "auto"
+                min_height: 36
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+              events:
+                activate:
+                  -
+                    kind: "set_setting"
+                    key: "interface.select"
+                    value_expr: "settings.interfaces.entries.63.id ?? \"\""
+            -
+              kind: "text"
+              id: "shared_interface_description_63"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.63.description ?? "") != "" &&
+                settings.interfaces.entries.63.description !=
+                ((settings.interfaces.entries.63.title ?? "") == "" ?
+                settings.interfaces.entries.63.id :
+                settings.interfaces.entries.63.title)
+              bindings:
+                text: "settings.interfaces.entries.63.description ?? \"\""
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                foreground: "muted"
+                text_role: "caption"
+            -
+              kind: "text"
+              id: "shared_interface_installation_63"
+              text: ""
+              visible_when: >-
+                (settings.interfaces.entries.63.title ?? "") != "" &&
+                settings.interfaces.entries.63.title != settings.interfaces.entries.63.id
+              bindings:
+                text: "settings.interfaces.entries.63.id ?? \"\""
+              wrap: "char"
+              layout:
+                height: "auto"
+                shrink: 0
+              a11y:
+                label: "Installation folder"
+              style:
+                foreground: "muted"
+                text_role: "mono"
+      enabled_when: "(settings.interfaces.loading ?? \"\") == \"\""
+      layout:
+        direction: "column"
+        grow: 1
+        overflow: "scroll"
+        gap: 4
+    -
+      kind: "container"
+      id: "shared_footer"
+      children:
+        -
+          kind: "button"
+          id: "shared_back"
+          text: "Back"
+          asset: "shared/device-v1/responsive/icons/arrow-left.png"
+          layout:
+            height: 36
+            shrink: 0
+            grow: 1
+            basis: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "tiny_button"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "back"
+        -
+          kind: "button"
+          id: "shared_stop"
+          text: "Stop"
+          asset: "shared/device-v1/responsive/icons/player-stop.png"
+          layout:
+            height: 36
+            shrink: 0
+            grow: 1
+            basis: 0
+          style:
+            background: "danger_surface"
+            foreground: "error"
+            text_role: "tiny_button"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "navigate"
+                target: "stop.yaml"
+                mode: "push"
+      layout:
+        direction: "row"
+        gap: 6
+        shrink: 0
+        height: 36
+      style:
+        background: "transparent"
+extensions:
+  smoothie:button-fit: "page"
+  smoothie-control:short-display-rail:
+    home: "home.yaml"
+    icons: "shared/device-v1/responsive/icons/"
+    machine_status: false

@@ -1,13 +1,59 @@
 #include "internal/protocol.hpp"
+#include "internal/probing.hpp"
 #include <algorithm>
 #include <cctype>
 #include <charconv>
 namespace smoothie_control::machine_detail {
+namespace {
+// CommandShell prints unsigned decimal counters with optional left padding.
+bool listing_number(std::string_view& text,std::uint32_t& number){
+ const auto first=text.find_first_not_of(' ');
+ if(first==std::string_view::npos)return false;
+ const auto result=std::from_chars(text.data()+first,text.data()+text.size(),number);
+ if(result.ec!=std::errc{})return false;
+ text.remove_prefix(result.ptr-text.data());
+ return true;
+}
+bool listing_summary(std::string_view text,std::string_view label,std::uint32_t& count,std::uint32_t& bytes){
+ if(!listing_number(text,count)||!starts(text,label))return false;
+ text.remove_prefix(label.size());
+ if(label==" Dir(s)"&&text.empty())return true;
+ if(text.empty()||text.front()!=',')return false;
+ text.remove_prefix(1);
+ return listing_number(text,bytes)&&text==(label==" Dir(s)"?" bytes free":" bytes total");
+}
+}
+void ResponseAssembler::retain(JobEntry entry){
+ if(entry.path.compare(entry.path.rfind('/')+1,prefix_.size(),prefix_)!=0)return;
+ // With one slot, Find shows the first match. Refresh restores the parent row.
+ if(max_entries_==1&&!prefix_.empty()&&entries_.size()==1&&entries_.front().kind=="directory"&&
+    !entries_.front().path.empty()&&entries_.front().path.back()=='/')entries_.clear();
+ if(entries_.size()>=max_entries_)listing_complete_=false;
+ else entries_.push_back(std::move(entry));
+}
 ReplyProgress ResponseAssembler::accept(const std::string& line,MachineProfile::Generation generation,bool observation){
  bytes_+=line.size()+1;if(bytes_>max_bytes_)return {true,false,Result<JsonValue>::failure(error("receive_overflow","Response exceeds configured bound"))};
- // Unsolicited job events update telemetry but are not replies to get status.
+ // Unsolicited job events update telemetry without satisfying the outstanding read.
  const bool job_event=line=="File selected"||line=="Suspended"||line=="Done printing file"||line=="Done printing file.";
- observed_=observed_||(observation&&(kind_!="status"||!job_event));
+ if(kind_=="console_command"&&!job_event){
+  // Keep the tail, including the final acknowledgement, on a UTF-8 boundary.
+  if(!console_reply_.empty())console_reply_+='\n';
+  console_reply_+=line;
+  if(console_reply_.size()>768){
+   auto start=console_reply_.size()-764;
+   while((console_reply_[start]&0xc0)==0x80)++start;
+   console_reply_.replace(0,start,"...\n");
+  }
+ }
+ if(kind_=="modal_state"){
+  if(starts(line,"[GC:")){
+   if(observed_||!observation)error_=error("malformed_response","Invalid or repeated modal report");
+   observed_=true;
+  }
+ }else if(kind_=="homing"&&!job_event&&!line.empty()&&line!="ok"){
+  if(observed_||!observation)error_=error("malformed_response","Invalid or repeated homing report");
+  observed_=observation;
+ }else observed_=observed_||(observation&&!job_event);
  if(kind_=="installation_identity"){
   constexpr std::string_view prefix="sc-installation-v1:";
   if(generation==MachineProfile::Generation::v2 && line.size()==prefix.size()+32 &&
@@ -47,18 +93,29 @@ ReplyProgress ResponseAssembler::accept(const std::string& line,MachineProfile::
   return {};
  }
  if(kind_=="job_list"&&!directory_.empty()){
-  const auto first=line.find_first_not_of(" 0123456789");
-  if(first!=std::string::npos&&line.compare(first,6,"Dir(s)")==0){
+  std::uint32_t count=0,summary_bytes=0;
+  if(listing_summary(line," Dir(s)",count,summary_bytes)){
+   if(!file_summary_seen_||count!=listed_directories_)listing_complete_=false;
    listing_ended_=true;
    return {true,true,Result<JsonValue>::success(listing_result(entries_,listing_complete_))};
   }
-  if(first!=std::string::npos&&line.compare(first,7,"File(s)")==0)return {};
+  if(file_summary_seen_)listing_complete_=false;
+  if(listing_summary(line," File(s)",count,summary_bytes)){
+   file_summary_seen_=true;
+   if(count!=listed_files_||summary_bytes!=listed_bytes_)listing_complete_=false;
+   return {};
+  }
   if(line=="ok")return {true,true,Result<JsonValue>::failure(error("command_rejected","Could not read directory"))};
   // V2 ls prints five attributes, YYYY/MM/DD HH:MM, a right-aligned size and two spaces.
-  if(line.size()<27||entries_.size()>=max_entries_||line[5]!=' '||line[10]!='/'||line[19]!=':'){listing_complete_=false;return {};}
+  if(line.size()<27||line[5]!=' '||line[10]!='/'||line[13]!='/'||line[16]!=' '||line[19]!=':'||line[22]!=' '||
+     (line[0]!='-'&&line[0]!='D')||(line[1]!='-'&&line[1]!='R')||(line[2]!='-'&&line[2]!='H')||
+     (line[3]!='-'&&line[3]!='S')||(line[4]!='-'&&line[4]!='A')){listing_complete_=false;return {};}
+  for(const int index:{6,7,8,9,11,12,14,15,17,18,20,21}){
+   if(line[index]<'0'||line[index]>'9'){listing_complete_=false;return {};}
+  }
   auto begin=line.find_first_not_of(' ',23);
   if(begin==std::string::npos){listing_complete_=false;return {};}
-  std::uint64_t bytes=0;
+  std::uint32_t bytes=0;
   auto parsed=std::from_chars(line.data()+begin,line.data()+line.size(),bytes);
   auto offset=parsed.ptr-line.data();
   if(parsed.ec!=std::errc{}||line.compare(offset,2,"  ")){listing_complete_=false;return {};}
@@ -68,19 +125,25 @@ ReplyProgress ResponseAssembler::accept(const std::string& line,MachineProfile::
   JobEntry entry;
   entry.path=path;
   entry.selectable=line.front()=='-';
-  if(entry.selectable)entry.size=bytes;else entry.kind="directory";
-  entries_.push_back(std::move(entry));
+  if(entry.selectable){++listed_files_;listed_bytes_+=bytes;entry.size=bytes;}
+  else{++listed_directories_;entry.kind="directory";}
+  retain(std::move(entry));
   return {};
  }
  if(kind_=="job_list"){
   if(line=="Begin file list"){if(listing_||listing_ended_)listing_complete_=false;listing_=true;return {};}
   if(line=="End file list"){if(!listing_||listing_ended_)listing_complete_=false;listing_ended_=listing_;listing_=false;return {};}
-  if(listing_){if(entries_.size()>=max_entries_)listing_complete_=false;else{auto entry=parse_job_entry(line,generation);if(entry.ok)entries_.push_back(std::move(entry.value));else listing_complete_=false;}return {};}
+  if(listing_){auto entry=parse_job_entry(line,generation);if(entry.ok)retain(std::move(entry.value));else listing_complete_=false;return {};}
   if(listing_ended_&&!line.empty()&&line!="ok"&&!starts(line,"ok ")&&!starts(line,"ok\t"))listing_complete_=false;
  }
  if(kind_=="stop"&&generation==MachineProfile::Generation::v1){if(line=="ok Emergency Stop Requested - reset or M999 required to exit HALT state")return {true,true,Result<JsonValue>::success(JsonValue::Object{{"halt_reported",true},{"physical_stop_verified",false}})};return {};}
  if((line=="!!"||line=="error:Alarm lock")&&!(generation==MachineProfile::Generation::v2&&kind_=="jog"))return {true,false,Result<JsonValue>::failure(error("command_rejected","Controller alarm lock rejected command"))};
  if(generation==MachineProfile::Generation::v2&&(line=="error:Invalid statement"||starts(line,"error:Unsupported command - ")||line=="Entering Alarm/Halt state"))return {true,false,Result<JsonValue>::failure(error("command_rejected","Controller rejected command without trailing acknowledgment"))};
+ if(kind_=="job_delete"){
+  if(!deleted_reply_.empty()&&line==deleted_reply_&&!error_)return {true,true,Result<JsonValue>::success(JsonValue::Object{})};
+  if(starts(line,"Could not delete ")||starts(line,"deleted ")||starts(line,"ok"))return {true,false,Result<JsonValue>::failure(error("command_rejected","Deletion not confirmed"))};
+ }
+ if(kind_=="job_move"&&(starts(line,"Could not rename ")||line=="from and to files required"))error_=error("command_rejected","Move rejected");
  auto lower=line;std::transform(lower.begin(),lower.end(),lower.begin(),[](unsigned char c){return char(std::tolower(c));});
  if(starts(lower,"error:")||starts(lower,"error ")||line=="!!"||starts(lower,"file.open failed")||starts(lower,"no file loaded")||starts(lower,"currently printing")||(lower.find(" command ")!=std::string::npos&&lower.find("ignored")!=std::string::npos))error_=error("command_rejected","Controller rejected the request");
  if(kind_=="job_select"&&starts(line,"File opened:")){
@@ -100,6 +163,28 @@ ReplyProgress ResponseAssembler::accept(const std::string& line,MachineProfile::
    else opened_file_=std::make_pair(line.substr(prefix.size(),at-prefix.size()),size);
   }
  }
+ const bool searching=kind_=="probe_search" || kind_=="probe_sample";
+ if(searching && starts(line,"[PRB:")){
+  const bool clear=kind_=="probe_sample" && line.size()>=3 && line.substr(line.size()-3)==":0]";
+  const auto point=clear?probing::clear_report(line):probing::contact_report(line);
+  if(!point.ok || !probe_fields_.empty())error_=error("probe_contact_missing","Expected one successful contact");
+  else probe_fields_[clear?"clear":"contact"]=JsonValue::Array{point.value[0],point.value[1],point.value[2]};
+ }
+ if((searching || kind_=="work_systems") && starts(line,"ALARM:"))error_=error("probe_alarm","Controller reported a probe alarm");
+ // The PRB in a coordinate dump is historical and cannot confirm a move.
+ if(kind_=="work_systems" && line.size()>4 && starts(line,"[G5") && line[3]>='4' && line[3]<='9' && line[4]==':'){
+  const auto system=line.substr(1,3);
+  const auto coordinates=split(line.substr(5,line.size()-6),',');
+  JsonValue::Array point;
+  for(const auto& coordinate:coordinates){
+   const auto parsed=parse_decimal(coordinate);
+   if(!parsed.ok)break;
+   point.emplace_back(parsed.value);
+  }
+  if(line.back()!=']' || coordinates.size()!=3 || point.size()!=3 || probe_fields_.count(system))
+   error_=error("malformed_response","Invalid or duplicate work system");
+  else probe_fields_[system]=std::move(point);
+ }
  if(line=="File selected")selected_=true;
  const bool ack=line=="ok"||starts(line,"ok ")||starts(line,"ok\t");
  bool terminal=ack;
@@ -107,6 +192,11 @@ ReplyProgress ResponseAssembler::accept(const std::string& line,MachineProfile::
  if(kind_=="abort")terminal=generation==MachineProfile::Generation::v1?(starts(line,"Aborted playing or paused file.")||line=="Not currently playing"):ack;
  if(!terminal)return {};
  if(error_)return {true,ack,Result<JsonValue>::failure(*error_)};
+ if(searching || kind_=="work_systems"){
+  const std::size_t count=searching?1:6;
+  if(probe_fields_.size()!=count)return {true,ack,Result<JsonValue>::failure(error("malformed_response","Incomplete probing reply"))};
+  return {true,ack,Result<JsonValue>::success(std::move(probe_fields_))};
+ }
  if(kind_=="firmware_identity"){
   if(!firmware_version_)return {true,ack,Result<JsonValue>::failure(error("malformed_response","Firmware identity was not reported"))};
   return {true,ack,Result<JsonValue>::success(JsonValue::Object{
@@ -117,6 +207,8 @@ ReplyProgress ResponseAssembler::accept(const std::string& line,MachineProfile::
  if(kind_=="job_select"&&opened_file_)return {true,ack,Result<JsonValue>::success(JsonValue::Object{
   {"operation",kind_},{"observed",observed_},{"opened_path",opened_file_->first},{"opened_bytes",double(opened_file_->second)}})};
  if((kind_=="modal_state"||kind_=="status"||kind_=="position"||kind_=="temperature"||kind_=="endstops"||kind_=="homing"||kind_=="job_progress"||kind_=="job_time")&&!observed_)return {true,ack,Result<JsonValue>::failure(error("malformed_response","Query acknowledged without supported observation"))};
+ if(kind_=="console_command")return {true,ack,Result<JsonValue>::success(JsonValue::Object{
+  {"operation",kind_},{"observed",observed_},{"console_reply",std::move(console_reply_)}})};
  return {true,ack,Result<JsonValue>::success(JsonValue::Object{{"operation",kind_},{"observed",observed_}})};
 }
 }

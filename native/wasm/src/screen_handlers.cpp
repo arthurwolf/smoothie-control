@@ -59,10 +59,11 @@ void register_screen_handlers(HandlerTable& table) {
         const std::string path = string_member(args, "path");
         std::shared_ptr<ComponentRegistry> owned;
         const auto* registry = registry_argument(args, owned);
-        const auto decoded = decode_screen(bytes, limits, path, registry);
-        if (!decoded.ok) return failure_json(decoded.error);
+        // Inspection also needs the source locations. Validate the same parsed document we return.
         auto document = detail::read_yaml_document(bytes, limits, path);
         if (!document.ok) return failure_json(document.error);
+        const auto decoded = detail::screen_from_document(document.value.value, document.value.locations, limits, path, registry);
+        if (!decoded.ok) return failure_json(decoded.error);
         auto screen = screen_wire(document.value.value, limits, registry);
         std::get<Object>(screen.data)["source_locations"] = source_locations_json(document.value.locations);
         return success_json(std::move(screen));

@@ -201,49 +201,85 @@ uint32_t MtpResponder::assign(const ContentPath& path, uint32_t parent, bool dir
     by_path_[{path.root, path.relative}] = handle;
     return handle;
 }
-void MtpResponder::forget(const ContentPath& path, bool tree) {
-    for (auto it = objects_.begin(); it != objects_.end();) {
-        const auto& p = it->second.path;
-        if (p.root == path.root && (p.relative == path.relative || (tree && within(p.relative, path.relative)))) {
-            by_path_.erase({p.root, p.relative});
-            it = objects_.erase(it);
-        } else {
-            ++it;
-        }
+// A caller can pass a path owned by the very object being removed. Keep an
+// independent key until both indexes and the listed directories are updated.
+void MtpResponder::forget(ContentPath path, bool tree) {
+    const auto key = std::make_pair(path.root, path.relative);
+    if (const auto found = by_path_.find(key); found != by_path_.end()) {
+        objects_.erase(found->second);
+        by_path_.erase(found);
     }
-    for (auto it = listed_.begin(); it != listed_.end();) {
-        if (it->first == path.root && (it->second == path.relative || (tree && within(it->second, path.relative))))
-            it = listed_.erase(it);
-        else
-            ++it;
+    listed_.erase(key);
+    if (!tree) return;
+
+    // Descendants are contiguous in the path indexes. Look up "dir/" separately
+    // because names like "dir-old" sort between "dir" and its children.
+    const auto prefix = std::make_pair(path.root, path.relative + "/");
+    auto child = [&](const auto& candidate) {
+        return candidate.first == prefix.first && candidate.second.compare(0, prefix.second.size(), prefix.second) == 0;
+    };
+    auto file = by_path_.lower_bound(prefix);
+    while (file != by_path_.end() && child(file->first)) {
+        objects_.erase(file->second);
+        file = by_path_.erase(file);
     }
+    auto folder = listed_.lower_bound(prefix);
+    while (folder != listed_.end() && child(*folder)) folder = listed_.erase(folder);
 }
 void MtpResponder::forget_all() {
-    objects_.clear();
+    // Drop the hash buckets and transfer buffers once a session ends, but
+    // keep the allocations reusable between requests in the same session.
+    decltype(objects_){}.swap(objects_);
     by_path_.clear();
     listed_.clear();
+    if (pending_ == Pending::none) {
+        std::vector<uint8_t>().swap(read_chunk_);
+        std::vector<uint8_t>().swap(buffer_);
+    }
 }
 bool MtpResponder::hidden(const ContentPath& directory, const std::string& name) const {
     // Temporary files of an unfinished atomic write are never shown; under compiled/ dot names are private state.
-    if (name.find(".sc-tmp-") != std::string::npos) return true;
+    if (content_layout::temporary_name(name)) return true;
     if (directory.root != ContentRoot::sd || name.empty() || name[0] != '.') return false;
     const std::string prefix(content_layout::kCompiledPrefix.substr(0, content_layout::kCompiledPrefix.size() - 1));
     return within(directory.relative, prefix);
 }
 uint16_t MtpResponder::list_children(ContentRoot root, const std::string& directory, uint32_t parent,
-                                     std::vector<uint32_t>& out, bool recursive) {
-    std::vector<DirectoryEntry> entries;
-    const ContentPath here{root, directory};
-    if (!files_.list(here, kMaxDirectoryEntries, entries).ok()) return mtp::general_error;
-    listed_.insert({root, directory});
-    for (const auto& entry : entries) {
-        if (hidden(here, entry.name)) continue;
-        const ContentPath child{root, join(directory, entry.name)};
-        const auto handle = assign(child, parent, entry.is_directory);
-        if (!handle) return mtp::general_error;  // more objects than the handle table holds
-        out.push_back(handle);
-        if (recursive && entry.is_directory)
-            if (const auto code = list_children(root, child.relative, handle, out, true); code != mtp::ok) return code;
+                                     Listing& listing) {
+    // Preserve depth-first order without consuming the USB task stack for every
+    // directory. Drop an exhausted parent's entries before entering its last child.
+    struct Folder {
+        ContentPath path;
+        uint32_t parent;
+        std::vector<DirectoryEntry> entries;
+        size_t next = 0;
+    };
+    std::vector<Folder> folders;
+    folders.push_back({{root, directory}, parent, {}});
+    while (!folders.empty()) {
+        auto& current = folders.back();
+        if (current.next == 0) {
+            if (!files_.list(current.path, kMaxDirectoryEntries, current.entries).ok()) return mtp::general_error;
+            listed_.insert({root, current.path.relative});
+        }
+        if (current.next == current.entries.size()) {
+            folders.pop_back();
+            continue;
+        }
+        const auto& entry = current.entries[current.next++];
+        if (hidden(current.path, entry.name)) continue;
+        ContentPath child{root, join(current.path.relative, entry.name)};
+        const auto handle = assign(child, current.parent, entry.is_directory);
+        if (!handle) return mtp::general_error;
+        const auto format = entry.is_directory ? mtp::format_association : mtp::format_undefined;
+        if (!listing.format || listing.format == format) {
+            ++listing.count;
+            if (!listing.count_only) put32(buffer_, handle);
+        }
+        if (listing.recursive && entry.is_directory) {
+            if (current.next == current.entries.size()) folders.pop_back();
+            folders.push_back({std::move(child), handle, {}});
+        }
     }
     return mtp::ok;
 }
@@ -346,14 +382,14 @@ void MtpResponder::data_in(const uint8_t* bytes, size_t count) {
     switch (pending_) {
     case Pending::object_info_in:
     case Pending::prop_value_in:
-        if (buffer_.size() + count > kMaxDataset) {
+        if (count > kMaxDataset - buffer_.size()) {
             data_failed_ = true;
             return;
         }
         buffer_.insert(buffer_.end(), bytes, bytes + count);
         return;
     case Pending::object_in:
-        if (upload_.written() + count > send_size_ || !upload_.append(bytes, count).ok()) data_failed_ = true;
+        if (upload_.written() > send_size_ || count > send_size_ - upload_.written() || !upload_.append(bytes, count).ok()) data_failed_ = true;
         return;
     default:
         return;
@@ -382,11 +418,16 @@ size_t MtpResponder::data_out(uint8_t* destination, size_t max) {
         return count;
     }
     if (pending_ != Pending::file_out || data_failed_) return 0;
+    if (files_.generation(file_path_.root) != file_generation_) {
+        data_failed_ = true;
+        return 0;
+    }
     size_t produced = 0;
     while (produced < max && file_remaining_ > 0) {
         if (read_chunk_offset_ >= read_chunk_.size()) {
             const size_t want = size_t(std::min<uint64_t>(kReadChunk, file_remaining_));
-            if (!files_.read_range(file_path_, file_offset_, want, read_chunk_).ok() || read_chunk_.empty()) {
+            if (!files_.read_range(file_path_, file_offset_, want, read_chunk_).ok() ||
+                read_chunk_.size() != want || files_.generation(file_path_.root) != file_generation_) {
                 data_failed_ = true;
                 break;
             }
@@ -399,7 +440,6 @@ size_t MtpResponder::data_out(uint8_t* destination, size_t max) {
         read_chunk_offset_ += count;
         produced += count;
         file_remaining_ -= count;
-        file_sent_ += count;
     }
     return produced;
 }
@@ -493,11 +533,12 @@ MtpReply MtpResponder::get_storage_info(const MtpCommand& command) {
 
 MtpReply MtpResponder::get_object_handles(const MtpCommand& command, bool count_only) {
     const auto storage = command.params[0], format = command.params[1], parent = command.params[2];
-    std::vector<uint32_t> handles;
+    Listing listing{format, parent == 0, count_only};
+    if (!count_only) put32(buffer_, 0);  // Fill the count once all requested stores have been visited.
     if (storage == mtp::all && (parent == 0 || parent == mtp::all)) {
         for (const auto id : {mtp::storage_sd, mtp::storage_flash}) {
             if (!storage_valid(id)) continue;
-            if (const auto code = list_children(*root_of(id), "", 0, handles, parent == 0); code != mtp::ok)
+            if (const auto code = list_children(*root_of(id), "", 0, listing); code != mtp::ok)
                 return respond(code);
         }
     } else {
@@ -505,21 +546,11 @@ MtpReply MtpResponder::get_object_handles(const MtpCommand& command, bool count_
         std::string directory;
         if (const auto code = resolve_parent(storage, parent, root, directory); code != mtp::ok) return respond(code);
         const auto parent_handle = (parent == 0 || parent == mtp::all) ? 0u : parent;
-        if (const auto code = list_children(root, directory, parent_handle, handles, parent == 0); code != mtp::ok)
+        if (const auto code = list_children(root, directory, parent_handle, listing); code != mtp::ok)
             return respond(code);
     }
-    if (format != 0) {
-        handles.erase(std::remove_if(handles.begin(), handles.end(),
-                                     [&](uint32_t handle) {
-                                         const auto* entry = object(handle);
-                                         const uint16_t kind = entry && entry->directory ? mtp::format_association
-                                                                                         : mtp::format_undefined;
-                                         return kind != format;
-                                     }),
-                      handles.end());
-    }
-    if (count_only) return respond(mtp::ok, {uint32_t(handles.size())});
-    put_array32(buffer_, handles);
+    if (count_only) return respond(mtp::ok, {listing.count});
+    for (unsigned i = 0; i < 4; ++i) buffer_[i] = uint8_t(listing.count >> (8 * i));
     return send_buffer();
 }
 
@@ -557,6 +588,7 @@ MtpReply MtpResponder::get_object(const MtpCommand& command, bool partial) {
     if (!entry) return respond(mtp::invalid_object_handle);
     if (entry->directory) return respond(mtp::invalid_object_handle);
     if (!storage_valid(storage_of(entry->path.root))) return respond(mtp::store_not_available);
+    file_generation_ = files_.generation(entry->path.root);
     FileStamp stamp;
     if (!files_.stat(entry->path, stamp).ok()) return respond(mtp::invalid_object_handle);
     uint64_t offset = 0, length = stamp.size;
@@ -568,7 +600,6 @@ MtpReply MtpResponder::get_object(const MtpCommand& command, bool partial) {
     file_path_ = entry->path;
     file_offset_ = offset;
     file_remaining_ = length;
-    file_sent_ = 0;
     read_chunk_.clear();
     read_chunk_offset_ = 0;
     pending_response_ = MtpResponse{};
@@ -725,22 +756,26 @@ uint16_t MtpResponder::rename_object(uint32_t handle, const ContentPath& to) {
     if (files_.stat(to, existing).ok()) return mtp::access_denied;  // never replace another object by a rename
     if (!files_.rename(from, to, ChangeOrigin::mtp).ok()) return mtp::general_error;
     // Re-key the object and, for folders, everything below it; handles stay the same.
-    std::vector<std::pair<uint32_t, Object>> moved;
-    for (auto it = objects_.begin(); it != objects_.end(); ++it)
-        if (it->second.path.root == from.root && within(it->second.path.relative, from.relative))
-            moved.push_back(*it);
-    for (auto& [moved_handle, moved_object] : moved) {
-        by_path_.erase({moved_object.path.root, moved_object.path.relative});
-        moved_object.path.relative = to.relative + moved_object.path.relative.substr(from.relative.size());
-        by_path_[{moved_object.path.root, moved_object.path.relative}] = moved_handle;
-        objects_[moved_handle].path = moved_object.path;
+    // The handle table is not re-keyed. Reuse the ordered index nodes instead of
+    // duplicating the entire moved subtree and all unrelated directory names.
+    for (auto& [id, item] : objects_) {
+        auto& path = item.path;
+        if (path.root != from.root || !within(path.relative, from.relative)) continue;
+        auto node = by_path_.extract({path.root, path.relative});
+        path.relative.replace(0, from.relative.size(), to.relative);
+        if (node.empty()) by_path_[{path.root, path.relative}] = id;
+        else {
+            node.key().second = path.relative;
+            by_path_.insert(std::move(node));
+        }
     }
-    std::set<std::pair<ContentRoot, std::string>> listed;
-    for (const auto& [root, relative] : listed_)
-        listed.insert(root == from.root && within(relative, from.relative)
-                          ? std::make_pair(root, to.relative + relative.substr(from.relative.size()))
-                          : std::make_pair(root, relative));
-    listed_ = std::move(listed);
+    for (auto it = listed_.begin(); it != listed_.end();) {
+        auto current = it++;
+        if (current->first != from.root || !within(current->second, from.relative)) continue;
+        auto node = listed_.extract(current);
+        node.value().second.replace(0, from.relative.size(), to.relative);
+        listed_.insert(std::move(node));
+    }
     const auto parent = parent_of(to.relative);
     objects_[handle].parent = parent.empty() ? 0u : handle_of(ContentPath{to.root, parent}).value_or(0u);
     return mtp::ok;
@@ -848,14 +883,24 @@ MtpReply MtpResponder::get_device_prop(const MtpCommand& command, bool descripti
 // ------------------------------------------------------------------------------------------------------------ events
 
 void MtpResponder::drain_events_into_pending() {
+    std::unique_lock<std::mutex> lock(queue_mutex_);
+    if (queue_.empty() && !queue_overflow_) return;
     std::deque<ChangeEvent> changes;
-    {
-        std::lock_guard<std::mutex> lock(queue_mutex_);
-        changes.swap(queue_);
-        if (queue_overflow_) {
-            ++events_dropped_;
-            queue_overflow_ = false;
-        }
+    changes.swap(queue_);
+    const bool overflow = queue_overflow_;
+    queue_overflow_ = false;
+    lock.unlock();
+    if (overflow) {
+        ++events_dropped_;
+        // A dropped removal or remount can make a cached handle identify a
+        // different file. Force a fresh listing instead of replaying partial history.
+        if (pending_ != Pending::none) data_failed_ = true;
+        send_handle_.reset();
+        forget_all();
+        out_events_.clear();
+        push_event(mtp::event_storage_info_changed, mtp::storage_sd);
+        push_event(mtp::event_storage_info_changed, mtp::storage_flash);
+        return;
     }
     for (const auto& change : changes) on_change(change);
 }

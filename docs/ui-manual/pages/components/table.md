@@ -31,6 +31,256 @@ a11y: {label: Axis limits}
 
 This is a node fragment. Put it in a screen's `root` or in the `children` of a container or another library component. Library props are written directly on the node next to `kind`.
 
+## Screenshots
+
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `table` component with different settings, themes, panel shapes and neighbours.
+
+{% endraw %}
+<div class="shot-list">
+<section class="shot" id="shot-variants">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/table/variants.png' | relative_url }}" alt="Plain, outlined and filled tables: The plain table sits on the screen, outlined draws a frame around it, and filled adds a tinted header row that is the clearest on small panels." loading="lazy" width="508" height="428"><figcaption>light theme, 420 x 340 panel</figcaption></figure>
+<div class="shot-code"><h3>Plain, outlined and filled tables</h3><p>The plain table sits on the screen, outlined draws a frame around it, and filled adds a tinted header row that is the clearest on small panels.</p><pre><code class="language-yaml">content:
+  - id: v_plain
+    kind: table
+    variant: plain
+    caption: Plain
+    columns:
+      - {text: Axis, grow: 2}
+      - {text: Limit, align: end}
+    rows: [x, y, z]
+    cells: [X, "300 mm", Y, "200 mm", Z, "150 mm"]
+    a11y: {label: Plain axis limits}
+  - id: v_outlined
+    kind: table
+    variant: outlined
+    caption: Outlined
+    columns:
+      - {text: Axis, grow: 2}
+      - {text: Limit, align: end}
+    rows: [x, y, z]
+    cells: [X, "300 mm", Y, "200 mm", Z, "150 mm"]
+    a11y: {label: Outlined axis limits}
+  - id: v_filled
+    kind: table
+    variant: filled
+    caption: Filled
+    columns:
+      - {text: Axis, grow: 2}
+      - {text: Limit, align: end}
+    rows: [x, y, z]
+    cells: [X, "300 mm", Y, "200 mm", Z, "150 mm"]
+    a11y: {label: Filled axis limits}</code></pre></div>
+</section>
+<section class="shot" id="shot-offsets_dark">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/table/offsets_dark.png' | relative_url }}" alt="Striped tool offsets on the cyberpunk theme: Striped rows and no dividers help the eye follow a wide row across four columns, and the large size suits gloved touch." loading="lazy" width="648" height="448"><figcaption>cyberpunk-dark theme, 560 x 360 panel</figcaption></figure>
+<div class="shot-code"><h3>Striped tool offsets on the cyberpunk theme</h3><p>Striped rows and no dividers help the eye follow a wide row across four columns, and the large size suits gloved touch.</p><pre><code class="language-yaml">content:
+  - id: offsets_table
+    kind: table
+    variant: filled
+    size: large
+    caption: Tool offsets
+    columns:
+      - {text: Tool, grow: 2}
+      - {text: X, align: end}
+      - {text: Y, align: end}
+      - {text: Z, align: end}
+    rows: [t1, t2, t3, t4]
+    cells:
+      - T1
+      - "0.0"
+      - "0.0"
+      - "0.0"
+      - T2
+      - "12.5"
+      - "-0.4"
+      - "0.1"
+      - T3
+      - "-8.2"
+      - "3.0"
+      - "-0.2"
+      - T4
+      - "0.0"
+      - "0.0"
+      - "1.5"
+    striped: true
+    dividers: false
+    a11y: {label: Tool offsets in millimetres}</code></pre></div>
+</section>
+<section class="shot" id="shot-round_chord">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/table/round_chord.png' | relative_url }}" alt="Three columns inside a round panel: On a round panel keep the table in the middle band with at most three columns and short texts, because the rim cuts the outer cells of wide rows." loading="lazy" width="448" height="448"><figcaption>blueprint-dark theme, 360 x 360 round panel</figcaption></figure>
+<div class="shot-code"><h3>Three columns inside a round panel</h3><p>On a round panel keep the table in the middle band with at most three columns and short texts, because the rim cuts the outer cells of wide rows.</p><pre><code class="language-yaml">container: {justify: center}
+content:
+  - id: round_table
+    kind: table
+    variant: outlined
+    size: small
+    columns:
+      - {text: Axis, grow: 1}
+      - {text: Speed, align: end}
+      - {text: Accel, align: end}
+    rows: [x, y, z]
+    cells: [X, "8000", "900", Y, "8000", "900", Z, "1200", "500"]
+    dividers: true
+    a11y: {label: Axis speeds}</code></pre></div>
+</section>
+<section class="shot" id="shot-panel_context">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/table/panel_context.png' | relative_url }}" alt="Axis limits beside a control on a portrait panel: A table often sits under a heading and beside a control, here the limits of the axes above a bed temperature control on a tall panel." loading="lazy" width="408" height="648"><figcaption>material-dark theme, 320 x 560 panel</figcaption></figure>
+<div class="shot-code"><h3>Axis limits beside a control on a portrait panel</h3><p>A table often sits under a heading and beside a control, here the limits of the axes above a bed temperature control on a tall panel.</p><pre><code class="language-yaml">content:
+  - id: ctx_heading
+    kind: text
+    text: Machine limits
+    a11y: {label: Machine limits}
+  - id: ctx_limits
+    kind: table
+    variant: plain
+    size: medium
+    columns:
+      - {text: Axis, grow: 2}
+      - {text: Limit, align: end}
+      - {text: Home, align: end}
+    rows: [x, y, z]
+    cells: [X, "300 mm", "0", Y, "200 mm", "0", Z, "150 mm", max]
+    striped: true
+    window: medium
+    a11y: {label: Axis limits}
+  - id: ctx_bed
+    kind: temperature_control
+    label: Bed
+    source: bed
+    output_id: bed
+    presets: [60, 100]
+    max_target: 120
+    step: 5
+    variant: outlined
+    size: medium
+    tone: success
+    a11y: {label: Bed temperature control}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/table/small_viewport.png' | relative_url }}" alt="Six rows in a small window on a small panel: With size small and window small the table keeps its header in place and scrolls the six rows inside a short window, instead of adding columns." loading="lazy" width="328" height="268"><figcaption>cyberpunk-dark theme, 240 x 180 panel</figcaption></figure>
+<div class="shot-code"><h3>Six rows in a small window on a small panel</h3><p>With size small and window small the table keeps its header in place and scrolls the six rows inside a short window, instead of adding columns.</p><pre><code class="language-yaml">content:
+  - id: small_table
+    kind: table
+    variant: filled
+    size: small
+    caption: Offsets
+    columns:
+      - {text: Tool, grow: 1}
+      - {text: X, align: end}
+      - {text: Z, align: end}
+    rows: [t1, t2, t3, t4, t5, t6]
+    cells:
+      - T1
+      - "0.0"
+      - "0.0"
+      - T2
+      - "12.5"
+      - "0.1"
+      - T3
+      - "-8.2"
+      - "-0.2"
+      - T4
+      - "0.0"
+      - "1.5"
+      - T5
+      - "3.1"
+      - "0.4"
+      - T6
+      - "-1.0"
+      - "2.2"
+    window: small
+    striped: true
+    a11y: {label: Tool offsets scrolling window}</code></pre></div>
+</section>
+<section class="shot" id="shot-empty_then_filled">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/table/empty_then_filled.png' | relative_url }}" alt="Empty cells filled by a button: Rows are given but no values yet, so the cells show dashes; tapping the button writes the values into the cells state key and the table fills in live." loading="lazy" width="508" height="308"><figcaption>light theme, 420 x 220 panel</figcaption></figure>
+<div class="shot-code"><h3>Empty cells filled by a button</h3><p>Rows are given but no values yet, so the cells show dashes; tapping the button writes the values into the cells state key and the table fills in live.</p><pre><code class="language-yaml">state_defaults: {probe_cells: []}
+content:
+  - id: probe_heading
+    kind: heading
+    text: Probe offsets
+    a11y: {label: Probe heading}
+  - id: probe_table
+    kind: table
+    variant: outlined
+    size: medium
+    cells_key: probe_cells
+    columns:
+      - {text: Axis, grow: 2}
+      - {text: Offset, align: end}
+    rows: [x, y, z]
+    a11y: {label: Probe offsets}
+  - id: probe_run
+    kind: button
+    text: Read probe
+    events:
+      activate:
+        - kind: set_state
+          scope: screen
+          key: probe_cells
+          value: [X, "0.012", Y, "-0.004", Z, "0.150"]
+after: [{tap: probe_run}]</code></pre></div>
+</section>
+<section class="shot" id="shot-no_header_states">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/table/no_header_states.png' | relative_url }}" alt="Status column without a header: Hiding the header and dividers turns the table into a quiet list, and a centered end column keeps short state words aligned." loading="lazy" width="508" height="328"><figcaption>blueprint-dark theme, 420 x 240 panel</figcaption></figure>
+<div class="shot-code"><h3>Status column without a header</h3><p>Hiding the header and dividers turns the table into a quiet list, and a centered end column keeps short state words aligned.</p><pre><code class="language-yaml">content:
+  - id: states_table
+    kind: table
+    variant: plain
+    size: medium
+    show_header: false
+    dividers: false
+    columns:
+      - {text: Subsystem, grow: 2}
+      - {text: State, align: center}
+    rows: [spindle, coolant, door, probe]
+    cells: [Spindle, Running, Coolant, "Off", Door, Closed, Probe, Ready]
+    a11y: {label: Subsystem states}</code></pre></div>
+</section>
+<section class="shot" id="shot-scrolling_window">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/table/scrolling_window.png' | relative_url }}" alt="Eight rows in a medium window: A medium window shows about four rows and scrolls the rest under a header that stays fixed, so the eye can still read which column is which." loading="lazy" width="508" height="348"><figcaption>material-dark theme, 420 x 260 panel</figcaption></figure>
+<div class="shot-code"><h3>Eight rows in a medium window</h3><p>A medium window shows about four rows and scrolls the rest under a header that stays fixed, so the eye can still read which column is which.</p><pre><code class="language-yaml">content:
+  - id: long_table
+    kind: table
+    variant: filled
+    size: medium
+    columns:
+      - {text: Tool, grow: 2}
+      - {text: Length, align: end}
+      - {text: Radius, align: end}
+    rows: [t1, t2, t3, t4, t5, t6, t7, t8]
+    cells:
+      - T1
+      - "42.10"
+      - "3.00"
+      - T2
+      - "38.75"
+      - "1.50"
+      - T3
+      - "51.20"
+      - "6.00"
+      - T4
+      - "40.00"
+      - "2.00"
+      - T5
+      - "44.60"
+      - "3.00"
+      - T6
+      - "36.90"
+      - "1.00"
+      - T7
+      - "47.35"
+      - "4.00"
+      - T8
+      - "39.80"
+      - "2.50"
+    window: medium
+    striped: true
+    a11y: {label: Tool lengths and radii}</code></pre></div>
+</section>
+</div>
+{% raw %}
+
 ## Props
 
 | Prop | Type | Default | Bindable | Description |

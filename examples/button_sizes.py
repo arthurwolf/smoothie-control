@@ -1,3 +1,4 @@
+# Historical screen authoring only. Do not run or import. Edit the saved YAML and its size variants directly.
 """Measured button sizes for authored layouts. Keep these out of runtime code."""
 from functools import lru_cache
 import json

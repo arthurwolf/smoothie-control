@@ -4,25 +4,74 @@
 namespace smoothie_control::machine_detail {
 inline std::string config_trim(std::string value){const auto first=value.find_first_not_of(" \t\r\n");if(first==std::string::npos)return {};return value.substr(first,value.find_last_not_of(" \t\r\n")-first+1);}
 inline std::string config_lower(std::string value){for(auto& c:value)c=char(std::tolower(static_cast<unsigned char>(c)));return value;}
-inline MachineInterfaceProfile parse_interface_profile(const std::string& text,const MachineProfile& profile,const std::string& source){
+// Only the zprobe module owns the touch input. A pin declaration does not
+// establish controller readiness or permission to move.
+inline bool valid_probe_pin(const std::string& value, bool v2) {
+ if(value.size()<3)return false;
+ const auto port=std::toupper(static_cast<unsigned char>(value[1]));
+ if(v2 && ((value[0]!='P' && value[0]!='p') || port<'A' || port>'K'))return false;
+ if(!v2 && (value[0]<'0' || value[0]>'4' || value[1]!='.'))return false;
+ std::size_t i=v2 && (value[2]=='.'||value[2]=='_') ? 3 : 2;
+ const auto begin=i;
+ unsigned pin=0;
+ while(i<value.size() && value[i]>='0' && value[i]<='9'){
+  pin=pin*10+unsigned(value[i++]-'0');
+  if(i-begin>2 || pin>(v2?15u:31u))return false;
+ }
+ return i>begin && value.find_first_not_of(v2?"!o^v-":"!o^v@",i)==std::string::npos;
+}
+// Normalize the port, number and logical polarity. The board may also
+// print pull resistors and drive flags, which do not change this identity.
+inline std::string probe_route(const std::string& pin){
+ if(!valid_probe_pin(pin,true))return {};
+ std::string route="P";
+ route+=char(std::toupper(static_cast<unsigned char>(pin[1])));
+ unsigned number=0;
+ for(unsigned char c:pin)if(std::isdigit(c))number=10*number+unsigned(c-'0');
+ return route+std::to_string(number)+(pin.find('!')==std::string::npos?"":"!");
+}
+inline MachineInterfaceProfile parse_interface_profile(const std::string& text,const MachineProfile& profile,const std::string& source,std::string* route=nullptr){
+ if(route)route->clear();
  std::map<std::string,std::string> values;std::string section;bool malformed=false;
+ const bool v2=profile.firmware_generation==MachineProfile::Generation::v2;
+ bool ambiguous_probe=false;
+ bool probe_section=false,seen_probe=false;
  for(auto line:split(text,'\n')){
+  const bool semicolon=v2&&line.find(';')<line.find('#');
   line=config_trim(line.substr(0,line.find_first_of(";#")));if(line.empty())continue;
   if(line.front()=='['&&line.back()==']'){
    const auto heading=config_trim(line.substr(1,line.size()-2));bool valid=!heading.empty();
    for(unsigned char c:heading)valid=valid&&(std::isalnum(c)||c=='_'||c=='.'||c==' '||c=='-');
    if(!valid){malformed=true;continue;}
+   // ConfigReader matches the literal heading and stops at the next
+   // different section. Never assemble one probe from multiple blocks.
+   probe_section=line=="[zprobe]";
+   if(v2&&config_lower(heading)=="zprobe"){
+    if(seen_probe||!probe_section)ambiguous_probe=true;
+    seen_probe=true;
+   }
    section.clear();for(char c:config_lower(heading)){if(c==' '){if(section.empty()||section.back()!='_')section+='_';}else section+=c;}continue;
   }
   const auto at=line.find_first_of("= \t");if(at==std::string::npos){malformed=true;continue;}
   auto key=config_lower(line.substr(0,at));auto value=config_trim(line.substr(at));if(!value.empty()&&value.front()=='=')value=config_trim(value.substr(1));
   if(key.empty()||value.empty()){malformed=true;continue;}
   bool valid=true;for(unsigned char c:key)valid=valid&&(std::isalnum(c)||c=='_'||c=='.'||c=='-');if(!valid){malformed=true;continue;}
-  values[(section.empty()?"":section+".")+key]=value;
+  const auto full=(section.empty()?"":section+".")+key;
+  if(full=="zprobe.enable" || full=="zprobe.probe_pin"){
+   const auto original=line.substr(0,at);
+   if(semicolon || values.count(full) || original!=key ||
+      (v2 ? (!probe_section || key.find('.')!=std::string::npos || config_trim(line.substr(at)).front()!='=')
+          : (!section.empty() || line[at]=='=')))ambiguous_probe=true;
+  }
+  values[full]=value;
  }
  MachineInterfaceProfile result;result.source=source;if(malformed){result.status="error";return result;}result.status=values.empty()?"unknown":"ready";result.source=source;
  const auto enabled=[](const std::string& v){const auto l=config_lower(v);return l=="true"||l=="1"||l=="yes"||l=="on";};
  const auto lookup=[&](const std::string& key){auto it=values.find(key);return it==values.end()?std::string{}:it->second;};
+ const auto flag=lookup("zprobe.enable");
+ result.probe=profile.firmware_generation!=MachineProfile::Generation::unknown && !ambiguous_probe && (flag=="true" || flag=="1" || flag=="t" || (!v2 && (flag=="yes" || flag=="y"))) &&
+              valid_probe_pin(lookup("zprobe.probe_pin"),v2);
+ if(route&&result.probe&&v2)*route=probe_route(lookup("zprobe.probe_pin"));
   // Configured on/off modules, keyed by the M-code that turns each one on.
  struct Module{std::string on;bool wired;};std::vector<Module> modules;std::size_t extruders=0;
  std::set<std::string> as_switch;for(const auto& output:profile.output_map)if(output.kind==OutputMapping::Kind::switch_)as_switch.insert(output.write.on_code);
@@ -39,7 +88,6 @@ inline MachineInterfaceProfile parse_interface_profile(const std::string& text,c
   const auto module=[&](const std::string& name){return (parts.size()==2||parts.size()==3)&&parts.front()==name&&parts.back()=="enable";};
   result.extruder=result.extruder||module("extruder");result.spindle=result.spindle||module("spindle");
   result.laser=result.laser||pair.first=="laser.enable"||pair.first=="laser_module_enable";
-  result.probe=result.probe||pair.first=="zprobe.enable"||pair.first=="probe.enable";
   if(parts.size()==3&&parts[0]=="temperature_control"&&parts[2]=="enable")result.heated_bed=result.heated_bed||parts[1]=="bed"||parts[1]=="heated_bed"||config_lower(lookup("temperature_control."+parts[1]+".designator"))=="b";
   if(parts.size()==3&&parts[0]=="switch"&&parts[2]=="enable"){
    bool fan_name=parts[1]=="fan";if(starts(parts[1],"fan")&&parts[1].size()>3){fan_name=true;for(std::size_t i=3;i<parts[1].size();++i)fan_name=fan_name&&parts[1][i]>='0'&&parts[1][i]<='9';}

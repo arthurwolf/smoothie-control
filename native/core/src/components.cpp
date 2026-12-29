@@ -1,5 +1,5 @@
 #include "components.hpp"
-// Registry loading and template expander (components-v0.1 section 5). Mirrors packages/core/src/components/{registry,expander}.ts.
+// Registry loading and template expander (components-v0.1 section 5).
 // Errors are carried in a Problem value instead of exceptions (the core builds without exception support); after a
 // failure every helper returns an inert value and callers stop at the next check.
 namespace smoothie_control::detail {
@@ -503,6 +503,15 @@ void Expander::merge_author(Object& out,std::map<std::string,std::string>& bindi
  if(auto authored=member(use,"on_change")){auto list=as_array(authored);if(!list){bad("on_change must be a list",sc.pointer);return;}Array merged;if(auto existing=as_array(member(out,"on_change")))merged=*existing;merged.insert(merged.end(),list->begin(),list->end());out["on_change"]=std::move(merged);}
  auto combine=[&](const char* key){auto own=as_string(member(use,key));if(!own)return;std::optional<std::string> mine=*own,existing;if(auto current=as_string(member(out,key)))existing=*current;auto combined=and_expression(mine,existing);if(combined)out[key]=JsonValue(*combined);};
  combine("visible_when");combine("enabled_when");
+ // Layout gives bindings.visible precedence over visible_when. A template's
+ // dismissal binding must still respect the caller's visibility condition.
+ // Keep visible_when intact for the short-display status badge.
+ const auto* authored_bindings=as_object(member(use,"bindings"));
+ if(auto visible=bindings.find("visible");visible!=bindings.end() &&
+    !(authored_bindings && authored_bindings->count("visible"))){
+  if(auto gate=as_string(member(use,"visible_when")))
+   visible->second=*and_expression(*gate,visible->second);
+ }
  if(auto authored=as_object(member(use,"bindings"))){
   for(const auto& kv:*authored){
    auto prop=sc.props.find(kv.first);if(prop!=sc.props.end()&&prop->second.kind==PropValue::Kind::bound)continue;

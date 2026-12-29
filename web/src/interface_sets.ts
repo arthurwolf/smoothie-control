@@ -1,8 +1,10 @@
-import { file_list_source, DEFAULT_PACKAGE_LIMITS, shared_package_path } from '@smoothie-control/browser-platform';
+import { type DownloadedFile, file_list_source, DEFAULT_PACKAGE_LIMITS } from '@smoothie-control/browser-platform';
 import {decode_interface_metadata, decode_package_metadata} from '@smoothie-control/core';
 import {DEFAULT_LIMITS} from '@smoothie-control/contracts';
 import demo_metadata_text from '../../demos/3d-printer/interface.yaml?raw';
-import {resolve_interface_asset} from './interface_assets';
+import {bundled_member, referenced_icons} from './bundled_library';
+import {shared_documents,shared_licenses,shared_icons} from './shared_documents';
+import {selected_files,resolve_interface_asset} from './interface_assets';
 
 /** Built-in packages remain the same authored files used on SD cards. */
 const installation_metadata=import.meta.glob<string>('../../examples/interface-sets/*/interface.yaml',{eager:true,query:'?raw',import:'default'});
@@ -21,8 +23,8 @@ export type InterfaceSetId = string;
 // Import URLs only: embedding the full catalogue made the entry bundle 60 MB.
 // The family folder is listed as plain files (plan A9: package.yaml has no `files:` list), plus the shared library.
 // Even small files stay external; otherwise their data URLs still load eagerly.
-const asset_urls=import.meta.glob<string>('../../examples/interface-sets/*/**/*.{yaml,svg,txt,png,jpg,jpeg,webp}',{eager:true,query:'?url&no-inline',import:'default'});
-const shared_asset_urls=import.meta.glob<string>('../../examples/shared-screens/**/*.{yaml,svg,txt,png,jpg,jpeg,webp}',{eager:true,query:'?url&no-inline',import:'default'});
+const asset_urls=import.meta.glob<string>('../../examples/interface-sets/*/**/*.{yaml,svg,txt,png,jpg,jpeg,gif}',{eager:true,query:'?url&no-inline',import:'default'});
+const shared_asset_urls=import.meta.glob<string>('../../examples/shared-screens/**/*.{yaml,svg,txt,png,jpg,jpeg,gif}',{eager:true,query:'?url&no-inline',import:'default'});
 
 /** Content storage id of a built-in family; the authored demo uses `BUILTIN_INTERFACE_ID` (`builtin:demo`). */
 export function builtin_interface_id(family:string):string{return `builtin:${family}`;}
@@ -30,7 +32,7 @@ export function builtin_interface_id(family:string):string{return `builtin:${fam
 export async function interface_set_source(id:InterfaceSetId):Promise<ReturnType<typeof file_list_source>>{
  if(!INTERFACE_SETS.some(family=>family.id===id))return {ok:false,error:{code:'unknown_interface',message:'Choose a listed interface family.',retryable:false}};
  const prefix=`../../examples/interface-sets/${id}/`;
- const files:File[]=[];
+ const files:DownloadedFile[]=[];
  try{
   const package_url=asset_urls[prefix+'package.yaml'];
   if(!package_url)return {ok:false,error:{code:'interface_missing',message:'The selected interface package.yaml is missing.',retryable:false}};
@@ -39,12 +41,12 @@ export async function interface_set_source(id:InterfaceSetId):Promise<ReturnType
   const package_bytes=await package_response.arrayBuffer();
   const metadata=decode_package_metadata(new Uint8Array(package_bytes),DEFAULT_LIMITS);
   if(!metadata.ok)return metadata;
-  files.push(new File([package_bytes],'package.yaml'));
+  files.push({name:'package.yaml',content:package_bytes});
   const required=new Set(metadata.value.required_content);
   const shared_prefix='../../examples/shared-screens/';
   const local_paths=Object.keys(asset_urls).filter(key=>key.startsWith(prefix)).map(key=>key.slice(prefix.length));
   const shared_paths=Object.keys(shared_asset_urls).map(key=>'shared/'+key.slice(shared_prefix.length))
-   .filter(path=>shared_package_path(path,required));
+   .filter(path=>bundled_member(path,required));
   const paths=new Set([...local_paths,...shared_paths]);
   for(const path of required)if(!paths.has(path))return {ok:false,error:{code:'interface_missing',message:`Required content ${path} is missing from this build.`,retryable:false}};
   paths.delete('package.yaml');
@@ -53,15 +55,14 @@ export async function interface_set_source(id:InterfaceSetId):Promise<ReturnType
    if(!resolved.ok)throw new Error(resolved.error.message);
    return [path,resolved.value] as const;
   });
-  // Bound downloads so large packages do not monopolize the browser connection.
-  for(let offset=0;offset<entries.length;offset+=8){
-   const batch=await Promise.all(entries.slice(offset,offset+8).map(async([path,url])=>{
-    const response=await fetch(url);
-    if(!response.ok)throw new Error(`Interface asset unavailable (${response.status}): ${path}`);
-    return new File([await response.blob()],path);
-   }));
-   files.push(...batch);
-  }
+  const is_icon = ([path]: readonly [string, string]): boolean => path.startsWith('shared/icons/') && path.endsWith('.png');
+  const probes=entries.some(([name])=>name.startsWith('shared/machine-v1/probing/'))
+   ?(await import('./probe_documents')).probe_documents:{};
+  files.push(...await selected_files(entries.filter(entry => !is_icon(entry)),{...shared_documents,...shared_licenses,...probes}));
+  const decoder = new TextDecoder();
+  const icons = referenced_icons(files.filter(file => file.name.endsWith('.yaml')).map(file => decoder.decode(file.content)));
+  for(const path of icons)if(!paths.has(path))throw new Error(`Missing interface icon: ${path}`);
+  files.push(...await selected_files(entries.filter(entry => is_icon(entry) && (icons.has(entry[0]) || required.has(entry[0]))),shared_icons));
  }catch(error){return {ok:false,error:{code:'interface_asset_loading',message:error instanceof Error?error.message:'The selected interface could not be downloaded. Try again.',retryable:true}};}
  const source=file_list_source(files,DEFAULT_PACKAGE_LIMITS);
  return source.ok?{ok:true,value:{...source.value,label:`Built-in ${id}`,interface_id:builtin_interface_id(id)}}:source;

@@ -1,0 +1,869 @@
+# --- screen notes ---
+# description: "The controller's network connection, address and signal."
+# paths:
+#   - "Universal workspace > [Settings] Settings and information > [Health] Machine health > [Network observations] Network observations"
+#   - "Universal workspace > [Settings] Settings and information > [Diagnostics] Machine diagnostics > [Network] Network observations"
+# --- end screen notes ---
+# Edit this YAML directly, including individual size variants.
+schema_version: "0.1"
+id: "universal-large-live-network"
+title: "Network observations"
+session_defaults:
+  jog_step: 0.1
+  job_path: ""
+root:
+  kind: "container"
+  children:
+    -
+      kind: "container"
+      children:
+        -
+          kind: "icon"
+          asset: "shared/icons/network.png"
+          layout:
+            width: 24
+            height: 24
+            shrink: 0
+          style:
+            foreground: "accent"
+            background: "transparent"
+          a11y:
+            label: "Network observations"
+          id: "n3"
+        -
+          kind: "text"
+          text: "Network observations"
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 1
+            min_width: 116
+          style:
+            text_role: "compact_title"
+            foreground: "foreground"
+            background: "transparent"
+          max_lines: 3
+          overflow: "ellipsis"
+          id: "n4"
+          short_text: "Network"
+      layout:
+        direction: "row"
+        align: "center"
+        justify: "center"
+        gap: 6
+        height: "auto"
+        shrink: 0
+        min_height: 34
+        padding:
+          top: 0
+          right: 8
+          bottom: 0
+          left: 8
+      style:
+        background: "transparent"
+      id: "n2"
+    -
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  text: "State"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                    grow: 0
+                    basis: 40
+                  style:
+                    text_role: "caption"
+                    foreground: "muted"
+                    background: "transparent"
+                  id: "n8"
+                  text_align: "start"
+                -
+                  kind: "text"
+                  text: "—"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "body"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: >-
+                      (((machine.machine_state ?? "") == "" ||
+                      machine.machine_state == "unknown" ||
+                      machine.machine_state == "Unknown") ? "Waiting for status"
+                      : text(machine.machine_state))
+                  id: "n9"
+                  text_align: "start"
+              layout:
+                gap: 6
+                padding:
+                  left: 6
+                  right: 6
+                  top: 0
+                  bottom: 0
+                shrink: 0
+                direction: "row"
+                align: "center"
+              style:
+                background: "surface"
+                radius: 10
+              id: "n7"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  text: "File"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                    grow: 0
+                    basis: 40
+                  style:
+                    text_role: "caption"
+                    foreground: "muted"
+                    background: "transparent"
+                  id: "n11"
+                  text_align: "start"
+                -
+                  kind: "text"
+                  text: "—"
+                  wrap: "char"
+                  layout:
+                    shrink: 0
+                    width: 202
+                    height: "auto"
+                  style:
+                    {"text_role":"file_name","foreground":"foreground","background":"transparent"}
+                  bindings:
+                    text: >-
+                      (machine.job.path ?? "") != "" ? text(machine.job.path) :
+                      (machine.job.reported_name ?? "") != "" ?
+                      concat((machine.job.elapsed_s.validity ?? "") == "known" ?
+                      "Reported · " : "Last report · ",
+                      machine.job.reported_name) : machine.job.state == "idle" ?
+                      "None selected" : "Not reported"
+                  id: "n12"
+                  text_align: "start"
+              layout:
+                gap: 6
+                padding:
+                  left: 6
+                  right: 6
+                  top: 0
+                  bottom: 0
+                shrink: 0
+                direction: "row"
+                align: "center"
+              style:
+                background: "surface"
+                radius: 10
+              id: "n10"
+            -
+              kind: "container"
+              id: "rail_times"
+              children:
+                -
+                  kind: "container"
+                  children:
+                    -
+                      kind: "text"
+                      text: "Progress (%)"
+                      wrap: "word"
+                      layout:
+                        height: "auto"
+                        shrink: 0
+                      style:
+                        text_role: "caption"
+                        foreground: "muted"
+                        background: "transparent"
+                      id: "n14"
+                      text_align: "center"
+                    -
+                      kind: "text"
+                      text: "—"
+                      wrap: "word"
+                      layout:
+                        height: "auto"
+                        shrink: 0
+                      style:
+                        text_role: "body"
+                        foreground: "foreground"
+                        background: "transparent"
+                      bindings:
+                        text: >-
+                          (machine.job.percent.validity ?? "unknown") == "known"
+                          ? text(machine.job.percent.value ?? "No reading") :
+                          "No reading"
+                      id: "n15"
+                      text_align: "center"
+                    -
+                      id: "n15-progress"
+                      kind: "progress"
+                      min: 0
+                      max: 100
+                      value: 0
+                      bindings:
+                        value: "machine.job.percent.value ?? 0"
+                      visible_when: >-
+                        (machine.job.percent.validity ?? "") == "known" &&
+                        machine.job.percent.value != null &&
+                        machine.job.percent.value >= 0 &&
+                        machine.job.percent.value <= 100
+                      layout:
+                        height: 6
+                        shrink: 0
+                        width: 80
+                      style:
+                        background: "raised"
+                        foreground: "accent"
+                        radius: 3
+                      a11y:
+                        label: "Job progress"
+                  layout:
+                    gap: 2
+                    padding: 2
+                    shrink: 0
+                    direction: "column"
+                    align: "center"
+                    grow: 1
+                    basis: 0
+                    justify: "center"
+                  style:
+                    background: "surface"
+                    radius: 10
+                  id: "n13"
+                -
+                  kind: "time_remaining"
+                  id: "rail_countdown"
+                  label: "Time left"
+                  size: "small"
+                  visible_when: >-
+                    (machine.job.state ?? "") == "running" &&
+                    (machine.job.remaining_s.validity ?? "") == "known" &&
+                    (machine.job.remaining_s.unit ?? "") == "second" &&
+                    (machine.job.remaining_s.value ?? -1) >= 0 &&
+                    (machine.job.elapsed_s.validity ?? "") == "known" &&
+                    (machine.job.elapsed_s.unit ?? "") == "second" &&
+                    (machine.job.elapsed_s.value ?? -1) >= 0
+                  layout:
+                    width: 148
+                    shrink: 0
+                    padding: 2
+              layout:
+                direction: "row"
+                height: 68
+                gap: 6
+                align: "stretch"
+                shrink: 0
+                padding:
+                  top: 0
+                  bottom: 0
+                  left: 2
+                  right: 4
+            -
+              id: "workspace_divider"
+              kind: "divider"
+              size: "small"
+              layout:
+                height: 1
+                shrink: 0
+            -
+              kind: "menu_link"
+              text: "Job"
+              icon: "shared/icons/list-details.png"
+              variant: "normal"
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "job.yaml"
+                    mode: "push"
+              id: "n16"
+              layout: {}
+            -
+              kind: "menu_link"
+              text: "Coordinates"
+              icon: "shared/icons/focus-2.png"
+              variant: "normal"
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "axis-info.yaml"
+                    mode: "push"
+              id: "n17"
+              layout: {}
+            -
+              kind: "menu_link"
+              text: "Motion"
+              icon: "shared/icons/arrows-move.png"
+              variant: "normal"
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "motion.yaml"
+                    mode: "push"
+              id: "n18"
+              layout: {}
+            -
+              kind: "menu_link"
+              text: "Settings"
+              icon: "shared/icons/settings.png"
+              variant: "current"
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "settings.yaml"
+                    mode: "push"
+              id: "n19"
+              layout: {}
+          layout:
+            width: 260
+            shrink: 0
+            gap: 1
+            overflow: "scroll"
+          style:
+            background: "surface"
+            radius: 8
+          id: "n6"
+        -
+          kind: "divider"
+          orientation: "vertical"
+          size: "medium"
+          layout:
+            shrink: 0
+          id: "n20"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Controller connection"
+              layout:
+                shrink: 0
+                basis: 46
+                min_height: 46
+                max_height: 96
+                grow: 1
+              style:
+                text_role: "button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "connection.yaml"
+                    mode: "push"
+              id: "n22"
+              text_align: "start"
+              asset: "shared/icons/plug-connected.png"
+            -
+              kind: "network_status"
+              id: "n23"
+              label: "Host network"
+              layout:
+                shrink: 0
+              bindings:
+                link: >-
+                  (machine.network.connected ?? null) == true ? "connected" :
+                  (machine.network.connected ?? null) == false ? "disconnected"
+                  : "unknown"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "key_value"
+                  id: "n26"
+                  layout_mode: "inline"
+                  label: "Host IP"
+                  mono: true
+                  layout:
+                    grow: 1
+                  bindings:
+                    value: "concat(text(machine.network.ip ?? \"No reading\"), \"\")"
+              layout:
+                gap: 6
+                padding: 8
+                shrink: 0
+              style:
+                background: "surface"
+                radius: 12
+              id: "n24"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "key_value"
+                  id: "n29"
+                  layout_mode: "inline"
+                  label: "Host Wi-Fi"
+                  mono: false
+                  layout:
+                    grow: 1
+                  bindings:
+                    value: "concat(text(machine.network.ssid ?? \"No reading\"), \"\")"
+              layout:
+                gap: 6
+                padding: 8
+                shrink: 0
+              style:
+                background: "surface"
+                radius: 12
+              id: "n27"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "key_value"
+                  id: "n32"
+                  layout_mode: "inline"
+                  label: "Host signal (dBm)"
+                  mono: true
+                  layout:
+                    grow: 1
+                  bindings:
+                    value: >-
+                      (machine.network.rssi.validity ?? "") == "known" &&
+                      (machine.network.rssi.unit ?? "") == "dbm" &&
+                      (machine.network.rssi.value ?? null) != null ?
+                      concat(text(machine.network.rssi.value), " dBm") :
+                      (machine.network.rssi.validity ?? "") == "stale" ?
+                      ((machine.network.rssi.observed_at ?? 0) > 0 && (time.ms
+                      ?? 0) >= (machine.network.rssi.observed_at ?? 0) ?
+                      concat("Stale · ", text(floor((time.ms -
+                      (machine.network.rssi.observed_at ?? 0)) / 1000)), " s") :
+                      "Stale") : "No reading"
+                  visible_when: >-
+                    !((machine.network.connected ?? false) &&
+                    (machine.network.ssid ?? "") != "" &&
+                    (machine.network.rssi.validity ?? "") == "known" &&
+                    (machine.network.rssi.unit ?? "") == "dbm" &&
+                    (machine.network.rssi.value ?? null) != null)
+                -
+                  kind: "wifi_status"
+                  id: "host_signal"
+                  label: "Host signal"
+                  size: "small"
+                  visible_when: >-
+                    (machine.network.connected ?? false) &&
+                    (machine.network.ssid ?? "") != "" &&
+                    (machine.network.rssi.validity ?? "") == "known" &&
+                    (machine.network.rssi.unit ?? "") == "dbm" &&
+                    (machine.network.rssi.value ?? null) != null
+                  layout:
+                    grow: 1
+                  style:
+                    border_width: 0
+                    background: "transparent"
+                  bindings:
+                    ssid: "\"\""
+                    rssi: "machine.network.rssi.value"
+              layout:
+                gap: 6
+                padding: 8
+                shrink: 0
+              style:
+                background: "surface"
+                radius: 12
+              id: "n30"
+            -
+              kind: "text"
+              text: "Wi-Fi is set on the host"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "muted"
+                background: "transparent"
+              id: "n33"
+          layout:
+            gap: 8
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          id: "n21"
+          style:
+            background: "transparent"
+      layout:
+        direction: "row"
+        gap: 14
+        grow: 1
+        basis: 0
+        overflow: "clip"
+      id: "n5"
+      style:
+        background: "transparent"
+    -
+      kind: "container"
+      children:
+        -
+          kind: "button"
+          text: "Back"
+          layout:
+            height: 40
+            shrink: 0
+            grow: 1
+            basis: 0
+          style:
+            text_role: "button"
+            background: "raised"
+            foreground: "foreground"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "back"
+          id: "n35"
+          asset: "shared/icons/arrow-left.png"
+        -
+          kind: "button"
+          text: "Stop"
+          layout:
+            height: 40
+            shrink: 0
+            grow: 1
+            basis: 0
+          style:
+            text_role: "button"
+            background: "danger_surface"
+            foreground: "error"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "navigate"
+                target: "stop.yaml"
+                mode: "push"
+          id: "n36"
+          asset: "shared/icons/player-stop.png"
+      layout:
+        direction: "row"
+        gap: 6
+        shrink: 0
+        height: 40
+      style:
+        background: "transparent"
+      id: "n34"
+  layout:
+    width:
+      percent: 100
+    height:
+      percent: 100
+    gap: 3
+    padding: 8
+  style:
+    background: "background"
+  id: "n1"
+variants:
+  -
+    max_width: 699
+    min_width: 320
+    priority: 5
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/network.png"
+              layout:
+                width: 24
+                height: 24
+                shrink: 0
+              style:
+                foreground: "accent"
+                background: "transparent"
+              a11y:
+                label: "Network observations"
+              id: "n3"
+            -
+              kind: "text"
+              text: "Network observations"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 1
+                min_width: 116
+              style:
+                text_role: "compact_title"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 3
+              overflow: "ellipsis"
+              id: "n4"
+              short_text: "Network"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 6
+            height: "auto"
+            shrink: 0
+            min_height: 34
+            padding:
+              top: 0
+              right: 8
+              bottom: 0
+              left: 8
+          style:
+            background: "transparent"
+          id: "n2"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Controller connection"
+              layout:
+                shrink: 0
+                basis: 46
+                min_height: 46
+                max_height: 96
+                grow: 1
+              style:
+                text_role: "button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "connection.yaml"
+                    mode: "push"
+              id: "n6"
+              text_align: "start"
+              asset: "shared/icons/plug-connected.png"
+            -
+              kind: "network_status"
+              id: "n7"
+              label: "Host network"
+              layout:
+                shrink: 0
+              bindings:
+                link: >-
+                  (machine.network.connected ?? null) == true ? "connected" :
+                  (machine.network.connected ?? null) == false ? "disconnected"
+                  : "unknown"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  text: "Host IP"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "caption"
+                    foreground: "muted"
+                    background: "transparent"
+                  id: "n9"
+                -
+                  kind: "text"
+                  text: "—"
+                  wrap: "char"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style: {"text_role": "mono", "foreground": "foreground", "background": "transparent"}
+                  bindings:
+                    text: "concat(text(machine.network.ip ?? \"No reading\"), \"\")"
+                  id: "n10"
+              layout:
+                gap: 3
+                padding: 6
+                shrink: 0
+              style:
+                background: "surface"
+                radius: 12
+              id: "n8"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  text: "Host Wi-Fi"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "caption"
+                    foreground: "muted"
+                    background: "transparent"
+                  id: "n12"
+                -
+                  kind: "text"
+                  text: "—"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style: {"text_role": "body", "foreground": "foreground", "background": "transparent"}
+                  bindings:
+                    text: "concat(text(machine.network.ssid ?? \"No reading\"), \"\")"
+                  id: "n13"
+              layout:
+                gap: 3
+                padding: 6
+                shrink: 0
+              style:
+                background: "surface"
+                radius: 12
+              id: "n11"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  text: "Host signal (dBm)"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "caption"
+                    foreground: "muted"
+                    background: "transparent"
+                  id: "n15"
+                -
+                  kind: "text"
+                  text: "—"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style: {"text_role": "body", "foreground": "foreground", "background": "transparent"}
+                  bindings:
+                    text: >-
+                      (machine.network.rssi.validity ?? "") == "known" &&
+                      (machine.network.rssi.unit ?? "") == "dbm" &&
+                      (machine.network.rssi.value ?? null) != null ?
+                      concat(text(machine.network.rssi.value), " dBm") :
+                      (machine.network.rssi.validity ?? "") == "stale" ?
+                      ((machine.network.rssi.observed_at ?? 0) > 0 && (time.ms
+                      ?? 0) >= (machine.network.rssi.observed_at ?? 0) ?
+                      concat("Stale · ", text(floor((time.ms -
+                      (machine.network.rssi.observed_at ?? 0)) / 1000)), " s") :
+                      "Stale") : "No reading"
+                  id: "n16"
+              layout:
+                gap: 3
+                padding: 6
+                shrink: 0
+              style:
+                background: "surface"
+                radius: 12
+              id: "n14"
+            -
+              kind: "text"
+              text: "Wi-Fi is set on the host"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "muted"
+                background: "transparent"
+              id: "n17"
+          layout:
+            gap: 6
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n5"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 40
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n19"
+              asset: "shared/icons/arrow-left.png"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 40
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "stop.yaml"
+                    mode: "push"
+              id: "n20"
+              asset: "shared/icons/player-stop.png"
+          layout:
+            direction: "row"
+            gap: 6
+            shrink: 0
+            height: 40
+          style:
+            background: "transparent"
+          id: "n18"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 3
+        padding: 8
+      style:
+        background: "background"
+      id: "n1"
+extensions:
+  smoothie:button-fit: "page"
+  smoothie-control:short-display-rail:
+    home: "home.yaml"
+    icons: "shared/icons/"
+    machine_status: true

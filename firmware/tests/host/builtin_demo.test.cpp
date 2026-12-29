@@ -43,9 +43,11 @@ int builtin_root_lists_demo_and_system_packs(){
         auto header=read_pack_header(bytes->data(),bytes->size(),Limits{});CHECK(header.ok);
         CHECK(header.value.target=="round-360");CHECK(header.value.source_path==key);
         CHECK(header.value.registry_sha256==generated_registry_sha256_bytes());
+        CHECK(header.value.source.mtime==0);
+        for(const auto& dependency:header.value.dependencies)CHECK(dependency.stamp.mtime==0);
         // The pack was compiled from exactly the embedded member bytes.
-        std::string digest;for(auto byte:header.value.source.sha256){static const char* hex="0123456789abcdef";digest+=hex[byte>>4];digest+=hex[byte&15];}
-        CHECK(digest==members[i].sha256);
+        CHECK(header.value.source.sha256 == members[i].sha256);
+        CHECK(sha256_hex(bytes->data(), bytes->size()) == format_sha256(pack->sha256));
     }
     CHECK(screens>=30);
     CHECK(pack_count==screens+2);
@@ -92,6 +94,13 @@ int main(){
     if(builtin_root_lists_demo_and_system_packs())return 1;
     if(system_compiling_screen_decodes_for_each_target())return 1;
     CHECK(builtin_content_available());
+    const auto* theme = builtin_default_theme();
+    CHECK(theme && theme->bytes > 0 && theme->packed_bytes < theme->bytes);
+    Bytes theme_bytes(theme->bytes);
+    CHECK(!builtin_unpack(*theme, theme_bytes.data(), theme_bytes.size() - 1));
+    CHECK(builtin_unpack(*theme, theme_bytes.data(), theme_bytes.size()));
+    CHECK(sha256_hex(theme_bytes.data(), theme_bytes.size()) == format_sha256(theme->sha256));
+    CHECK(decode_theme(theme_bytes, Limits{}, theme->path).ok);
     std::vector<std::string> paths;CHECK(list_builtin_files(512,paths).ok());
     size_t member_count=0;builtin_files(member_count);CHECK(paths.size()==member_count);CHECK(member_count>=31);
     CHECK(list_builtin_files(member_count-1,paths).code=="resource_limit");
@@ -100,10 +109,13 @@ int main(){
         Bytes document;std::string digest;
         CHECK(read_builtin_file(path,262144,document,nullptr,&digest).ok());
         CHECK(digest==sha256_hex(document.data(),document.size()));
-        CHECK(digest==builtin_file(path.c_str())->sha256);
+        CHECK(digest==format_sha256(builtin_file(path.c_str())->sha256));
         CHECK(document.size()==builtin_file(path.c_str())->bytes);
     }
     Bytes bytes;CHECK(read_builtin_file("home.yaml",262144,bytes).ok());CHECK(!bytes.empty());
+    const auto* original = bytes.data();
+    CHECK(read_builtin_file("home.yaml",262144,bytes).ok());
+    CHECK(bytes.data() == original);
     CHECK(read_builtin_file("Home.yaml",262144,bytes).code=="storage_path_missing");CHECK(bytes.empty());
     CHECK(read_builtin_file("absent.yaml",262144,bytes).code=="storage_path_missing");
     CHECK(read_builtin_file("../home.yaml",262144,bytes).code=="content_path_invalid");

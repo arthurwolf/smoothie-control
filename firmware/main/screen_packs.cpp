@@ -103,10 +103,10 @@ void Application::start_screen_packs() {
     packs->compiler = std::make_unique<CompileService>(
         *files_, packs->checked, packs->compiler_backend(),
         [this](std::function<void()> work) {
-            // CompileService posts one drain at a time, so the executor's 32 slots are never the limit here.
             auto operation = std::make_shared<Operation>(OperationId{kPackOperations, 1}, UINT64_MAX);
-            if (!compile_worker_.submit(std::move(operation), std::move(work)))
-                ESP_LOGE("sc_packs", "compile worker refused work (stopping)");
+            if (compile_worker_.submit(std::move(operation), std::move(work))) return true;
+            ESP_LOGE("sc_packs", "compile worker refused work");
+            return false;
         },
         run_io, limits);
     packs->loader = std::make_unique<PackLoader>(*files_, packs->checked, *packs->compiler, target, limits,
@@ -135,10 +135,10 @@ void Application::start_screen_packs() {
     packs->checker->set_reload_listener([raw](const ContentPath &source) { raw->source->touch(source, now_ms()); });
     // Any thread: the listener only takes the services' own locks.
     packs->listener = files_->subscribe([raw](const ChangeEvent &event) {
-        raw->checked.invalidate(event);
-        raw->checker->on_change(event);
-        raw->source->on_change(event, now_ms());
-        raw->read_ahead.on_change(event);
+        const auto effect = raw->checked.invalidate(event);
+        raw->checker->on_change(event, effect);
+        raw->source->on_change(event, now_ms(), effect);
+        if (effect.kind != CheckedSet::Effect::Kind::none) raw->read_ahead.on_change(event);
     });
     packs_ = std::move(packs);
     ESP_LOGI("sc_packs", "Screen packs for target %s", packs_->loader->target().c_str());
@@ -189,9 +189,7 @@ void Application::load_screen_content(const ReadContent &e, const std::shared_pt
     read.interface_id = e.interface_id;
     read.source = *source;
     read.theme = e.theme;
-    const bool edited_screen_reload = screen_ai_editor_ && screen_ai_editor_->reload_undo.has_value() &&
-        screen_ai_editor_->session.target().interface_id == e.interface_id &&
-        screen_ai_editor_->session.target().path == e.path;
+    const bool edited_screen_reload = editor_.reloading(e.interface_id, e.path);
     // The core checks the real definition during edited reloads and before
     // admitting these read-only destinations.
     read.no_placeholder = edited_screen_reload || (e.screen_arguments && !e.screen_arguments->empty()) || bundled_context;
@@ -213,7 +211,7 @@ void Application::screen_packs_turn(uint64_t now) {
     if (!packs_ || !runtime_)
         return;
     // Live reload: after the 300 ms debounce, when the changed screen is the one displayed.
-    if (events_.empty() && effects_.empty() && packs_->source->any_due(now))
+    if (!frozen_remaining_ && effects_.empty() && packs_->source->any_due(now))
         if (const auto reload = packs_->source->due(runtime_->get_snapshot(), now))
             event(CoreEvent{now, CoreReloadScreen{reload->session_id, reload->screen_instance_id}});
 #if CONFIG_SC_SCREEN_COMPILER_WASM

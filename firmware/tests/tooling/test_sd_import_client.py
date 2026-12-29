@@ -1,4 +1,5 @@
 import unittest
+import base64
 import importlib.util
 import hashlib
 import json
@@ -208,6 +209,48 @@ class SerialImportClientTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 client.prepare_folder('shared', shared)
 
+    def test_preflight_rejects_excess_before_reading_any_file(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = interface_dir(Path(directory) / 'cnc')
+            with mock.patch.object(client._staging.content_tree, 'read_snapshot', side_effect=AssertionError('premature read')):
+                for limit in ('MAX_FOLDER_FILES', 'MAX_FOLDER_BYTES'):
+                    with mock.patch.object(client, limit, 2), self.assertRaisesRegex(ValueError, 'exceeds'):
+                        client.prepare_folder('cnc', root)
+                (root / 'HOME.yaml').write_bytes(b'different')
+                if not (root / 'HOME.yaml').samefile(root / 'home.yaml'):
+                    with self.assertRaisesRegex(ValueError, 'case collision'):
+                        client.prepare_folder('cnc', root)
+
+    def test_snapshots_share_identical_bytes_and_keep_member_order(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / 'a').mkdir()
+            (root / 'a.yaml').write_bytes(b'x' * 1024)
+            (root / 'a' / 'z').write_bytes(b'x' * 1024)
+            (root / '.ignored').mkdir()
+            (root / '.ignored' / 'link').symlink_to(root)
+            pool = {}
+            _, members, total = client.prepare_folder('shared', root, pool=pool)
+            self.assertEqual(list(members), ['a/z', 'a.yaml'])
+            self.assertIs(members['a/z'], members['a.yaml'])
+            self.assertEqual(total, 2048)
+            (root / 'a.yaml').write_bytes(b'replacement')
+            _, updated, _ = client.prepare_folder('shared', root, pool=pool)
+            self.assertIs(updated['a/z'], members['a/z'])
+            self.assertEqual(updated['a.yaml'], b'replacement')
+            self.assertEqual(members['a.yaml'], b'x' * 1024)
+
+    def test_replaced_member_is_rejected_after_inventory(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'a'
+            path.write_bytes(b'old')
+            info = path.stat()
+            other = path.with_name('b')
+            other.write_bytes(b'new')
+            other.replace(path)
+            with self.assertRaisesRegex(ValueError, 'changed'):
+                client._staging.content_tree.read_snapshot(path, info)
+
     def test_upload_can_use_smaller_frames_without_changing_file_bytes(self):
         with tempfile.TemporaryDirectory() as directory:
             root = interface_dir(Path(directory) / 'cnc', home=b'a' * 70)
@@ -389,6 +432,48 @@ class ImportCommandTest(unittest.TestCase):
             self.assertEqual(output[-1]['folder'], 'cnc')
             self.assertEqual(link.expected, [])
             self.assertEqual(json.loads(journal.read_text().splitlines()[-1])['type'], 'unknown')
+
+    def test_negotiated_folder_encoding_at_serial_limits(self):
+        class Receiver:
+            def __init__(self):
+                self.data = bytearray()
+                self.path = bytearray()
+                self.lengths = []
+
+            def close(self):
+                pass
+
+            def request(self, command, deadline=None):
+                if command == 'hello': return '1 input=0 folder_b64=108'
+                if command == 'sd-import enable': return 'enabled'
+                if command == 'sd-import state': return 'last=0 active=0'
+                assert len(f'{2**64 - 1} {command}') <= 256
+                _, operation, transfer, sequence, *args = command.split()
+                if operation == 'ack': return 'acknowledged'
+                if operation in ('chunk', 'path-fragment'):
+                    assert args[-1].startswith('@')
+                    payload = base64.b64decode(args[-1][1:], validate=True)
+                    target = self.path if operation == 'path-fragment' else self.data
+                    assert len(target) == int(args[0])
+                    target.extend(payload)
+                    if operation == 'chunk': self.lengths.append(len(payload))
+                return 'complete result=ok'
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            shared = root / 'shared'
+            shared.mkdir()
+            path = shared / ('x' * 110)
+            path.write_bytes(bytes(range(218)))
+            receiver = Receiver()
+            code, output, _ = self.invoke(['upload', '--folder', f'shared={shared}',
+                                          '--transfer-base', str(2**64 - 1),
+                                          '--journal', str(root / 'journal')], receiver)
+            self.assertEqual(code, 0)
+            self.assertEqual(receiver.path, path.name.encode())
+            self.assertEqual(receiver.data, path.read_bytes())
+            self.assertEqual(receiver.lengths, [108, 108, 2])
+            self.assertEqual(output[-1]['completed_bytes'], 218)
 
     def test_command_publishes_one_folder_and_nine_fonts_with_distinct_ids(self):
         with tempfile.TemporaryDirectory(dir=os.environ['SC_VALIDATION_SCRATCH']) as directory:

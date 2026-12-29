@@ -25,6 +25,16 @@ int main() {
     assert(!parse_import_wire({"debug", "sd-import", "chunk", "7", "3", "18446744073709551616", "1", "00"}, request));
     assert(!parse_import_wire({"debug", "sd-import", "chunk", "0", "3", "0", "1", "00"}, request));
     assert(!parse_import_wire({"debug", "sd-import", "chunk", "7", "3", "0", "1", std::string(146, 'a')}, request));
+    assert(parse_import_wire({"debug", "sd-import", "chunk", "7", "3", "0", "1", "@AP9B"}, request));
+    assert(request.payload == std::string("\0\xff" "A", 3));
+    assert(parse_import_wire({"debug", "sd-import", "path-fragment", "7", "3", "0", "@YQ=="}, request));
+    assert(request.payload == "a");
+    assert(parse_import_wire({"debug", "sd-import", "chunk", "7", "3", "0", "1", "@" + std::string(144,'A')}, request));
+    assert(request.payload == std::string(108, '\0'));
+    for (const char* invalid : {"@", "@AA", "@A?==", "@A===", "@AB==", "@AAB=", "@AA==AAAA"})
+        assert(!parse_import_wire({"debug", "sd-import", "chunk", "7", "3", "0", "1", invalid}, request));
+    assert(!parse_import_wire({"debug", "sd-import", "chunk", "7", "3", "0", "1", "@" + std::string(148,'A')}, request));
+    assert(!parse_import_wire({"debug", "sd-import", "font-chunk", "8", "2", "0", "@AP9B"}, request));
     assert(parse_import_wire({"debug", "sd-import", "path-begin", "7", "4", "512"}, request));
     assert(!parse_import_wire({"debug", "sd-import", "path-begin", "7", "4", "513"}, request));
     assert(!parse_import_wire({"debug", "sd-import", "begin", "7", "1", "../escape", "100"}, request));

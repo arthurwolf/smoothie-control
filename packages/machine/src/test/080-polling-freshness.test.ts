@@ -38,3 +38,23 @@ test('the service polls fast enough that every query kind refreshes inside the s
     expect(Math.max(...gaps)).toBeLessThan(stale_after_ms);
   }
 });
+
+test('v2 halts suppress lock-generating polls until the next clear status', () => {
+  const h = harness({...config(),telemetry_policy:{poll_interval_ms:10,stale_after_ms:5000}});
+  const channel = h.open();
+  h.data(channel,'ALARM: Probe fail\n',2);
+  const normal = ['$G\n','M114\n','M105\n','M119\n','G28.6\n','M27\n'];
+  for (const [slot,command] of [...normal.slice(0,4),...normal.slice(0,4),...normal].entries()) {
+    const now = 20 + slot * 20;
+    let effects=h.dispatch({kind:'tick',now_ms:now});
+    if (command === 'M114\n') {
+      expect(writes(effects)).toEqual(['$G\n']);
+      effects=h.data(channel,'[GC:G21]\nok\n',now);
+    }
+    expect(writes(effects)).toEqual([command]);
+    if (command === '$G\n') {
+      expect(writes(h.data(channel,'[GC:G21]\nok\n',now))).toEqual(['get status\n']);
+      h.data(channel,(slot<8?'Alarm':'Idle')+'|MPos:1,0,0|WPos:1,0,0\nok\n',now);
+    } else h.data(channel,'ok\n',now);
+  }
+});

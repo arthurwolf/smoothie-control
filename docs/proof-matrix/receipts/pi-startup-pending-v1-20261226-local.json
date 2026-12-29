@@ -1,0 +1,35 @@
+{
+  "schema": "proof-receipt/v1",
+  "id": "pi-startup-pending-v1-20261226-local",
+  "case": "control.pi.startup.pending",
+  "fixture": "pi-startup-pending-v1",
+  "scope": "source",
+  "criterion": "Keep an in-flight system setting and a queued login change visible to the desktop exit guard until completion.",
+  "run": "2026-12-26 04:31 Europe/Paris local one-core fallback",
+  "recorded_at": "2026-12-26T03:33:17.062828+00:00",
+  "revision": "dba9b115be0cace7544d550c236e425f0c7baa609446372b5626a7347d247e83",
+  "inputs": {
+    "native/host-linux/src/pi_hostname.hpp": "976575396a3637bc6bdd7ab1c3ea001c286f9b4f493d277d426423e5d9aec4ba",
+    "native/host-linux/src/pi_hostname.cpp": "8e031dc33f04a24b80e493fb3e7627b555dfb5aab3c1b551dfbd3e8c64470dda",
+    "native/host-linux/src/pi_network.hpp": "9dcb204ee58bc02d45a44906207a1b9c3bd71a4fe39cb167e391b82755862dcf",
+    "native/host-linux/src/pi_network.cpp": "edc722e8c9d183fef7f187704368547fdc2b7d84164a18266930d6de730cbbb4",
+    "native/host-linux/tests/pi_hostname_worker_test.cpp": "c19fab923160bfe550245f0d3313a1e287fbe3f8f931faaa04dd76f8f81a6e87",
+    "native/host-linux/tests/pi_login_observation_test.cpp": "99a2985cbf733e0b4c876136bdb46fbc653e85871598f1a938d674acfb430ab3"
+  },
+  "outcome": "passed",
+  "summary": "Both native worker tests passed. A login change queued behind a status request remained pending through dispatch. A blocked settings worker rejected a second request and cleared its pending flag after result collection.",
+  "assertions": [
+    {
+      "check": "Keep an in-flight system setting and a queued login change visible to the desktop exit guard until completion.",
+      "observed": "Both native worker tests passed. A login change queued behind a status request remained pending through dispatch. A blocked settings worker rejected a second request and cleared its pending flag after result collection.",
+      "result": "met"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "docs/proof-matrix/pi-startup-pending-v1-20261226-local.json",
+      "sha256": "dba9b115be0cace7544d550c236e425f0c7baa609446372b5626a7347d247e83",
+      "label": "Pi startup pending"
+    }
+  ]
+}

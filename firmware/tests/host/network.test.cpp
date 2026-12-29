@@ -280,7 +280,10 @@ void reconfigure_switches_credentials_on_a_running_radio(){
     CHECK(network.reconfigure("first","pw1").ok()); // not started: starts
     CHECK(network_double::count("wifi_start")==1);CHECK(network.status().ssid=="first");
     got_ip(10,0,0,7);CHECK(network.connected());
-    network.set_internet(NetworkStatus::Internet::online);
+    const auto generation = network.link().generation;
+    CHECK(network.set_internet(NetworkStatus::Internet::online, generation));
+    CHECK(!network.set_internet(NetworkStatus::Internet::offline, generation - 1));
+    CHECK(network.link().internet == NetworkStatus::Internet::online);
     CHECK(network.reconfigure("second","pw2").ok());
     CHECK(network_double::count("wifi_start")==1);CHECK(network_double::count("wifi_disconnect")==1);
     CHECK(!network.connected());CHECK(network.status().ssid=="second");CHECK(network.status().ip.empty());

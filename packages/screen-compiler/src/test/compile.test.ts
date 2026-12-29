@@ -58,4 +58,43 @@ describe('screen compiler module', () => {
         const direct = compiler.compile_source({ source_path: '3d-printer/home.yaml', target: 'round-360', read, pc_stamps: true });
         expect(result).toEqual(direct);
     });
+
+    test('shares dependency reads between sizes while preserving direct compiler output', async () => {
+        const compiler = await load_screen_compiler();
+        const read = await golden_reader();
+        const calls = new Map<string, number>();
+        const targets = ['round-360', 'rect-800x480', 'adaptive'];
+        const source_path = '3d-printer/home.yaml';
+        const load = async (path: string): Promise<SourceFile | null> => {
+            calls.set(path, (calls.get(path) ?? 0) + 1);
+            return read(path);
+        };
+        const written: string[] = [];
+        for await (const { target, result } of compiler.compile_targets({ source_path, targets, load })) {
+            expect(result.ok).toBe(true);
+            expect(result).toEqual(compiler.compile_source({ source_path, target, read }));
+            written.push(target);
+        }
+        expect(written).toEqual(targets);
+        expect(calls.get(source_path)).toBe(1);
+        expect(calls.get('3d-printer/package.yaml')).toBe(1);
+        expect([...calls.values()].every(count => count === 1)).toBe(true);
+    });
+
+    test('protects the active file callback from a nested compile', async () => {
+        const compiler = await load_screen_compiler();
+        const read = await golden_reader();
+        const request = { source_path: '3d-printer/home.yaml', target: 'round-360' };
+        const direct = compiler.compile_source({ ...request, read });
+        const nested: string[] = [];
+        const outer = compiler.compile_source({ ...request, read: path => {
+            const result = compiler.compile_source({ ...request, read });
+            nested.push(result.diagnostics[0]?.code ?? 'unexpected');
+            return read(path);
+        } });
+        expect(nested.length).toBeGreaterThan(0);
+        expect(nested.every(code => code === 'compiler_busy')).toBe(true);
+        expect(outer).toEqual(direct);
+        expect(compiler.broken).toBe(false);
+    });
 });

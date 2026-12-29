@@ -116,6 +116,7 @@ describe("theme drop shadows", () => {
   ];
   const result = frame(new Driver({ theme: themed }).load(screen("shadows", nodes)));
   const go = result.nodes.find(node => node.id === "go")!;
+  if (!themed.colors.accent) throw new Error("Missing theme accent");
   expect(go.style.shadows?.map(s => s.color)).toEqual(["#00000033", themed.colors.accent]);
   expect(go.shadow_clip).toBeDefined();
   const clip = go.shadow_clip!;

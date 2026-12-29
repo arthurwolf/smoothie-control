@@ -1,0 +1,117 @@
+### Changed
+- Override adjustment · **Reported**, **Start at 100%** and **Draft %** distinguish controller readings from the editor’s initial value and the operator’s selection.
+- Machine travel groups minimum, maximum and feed by axis. A warning identifies limits that changed during review.
+- Raspberry Pi settings separate testing the saved sound output from choosing a replacement, and changing the next startup from switching to the desktop now.
+- Display settings warn when changes last only until restart. A timeout of zero keeps the display on.
+- Local and mounted program lists offer explicit sort choices. Ethernet mode changes require Apply.
+- The printer demo shows checked bed corners and distinguishes missing heat targets from zero. The plugin demo reports that Stop sent no command.
+- Wi-Fi lists flag missing signal and security information. Selecting a network requires a known security mode so a missing reading cannot clear a password.
+- Time zone shows the saved setting and last observation separately. Probe review distinguishes an unavailable summary from a different controller routine.
+- Screen files shows when a recheck is underway, even before the Raspberry Pi reports details. Display and touch settings show pending saves and explain unavailable rotation previews.
+- Heater and hotend lists show the measured temperature separately from the target, including on compact panels.
+- Fan lists show each output’s reported power separately from the next action and its delivery status. Switch lists distinguish missing, stale, invalid and incompatible readings.
+- Probe options identify the routine and group sampling settings separately from tolerance checks.
+- The printer demo distinguishes choosing a file from managing samples and asks before restoring all three samples to Main.
+- Printer demo file details check the selected sample and folder before changes. Print progress distinguishes missing readings from zero.
+- Round printer demo file details keep the Main or Archive folder tag fully visible at 200 px and 240 px.
+- Machine switch lists label each control as On/off and show the toggle only for a known, nonnegative switch reading; the bound device name and explicit Off fallback remain.
+- Work-origin review keeps a live warning when coordinate context changes. Machine alarms stay on the runtime alarm screen, with zeroing blocked.
+- Laser Job and Home distinguish unavailable or stale progress, expose the reported open-door state, and keep the compact Pause action reachable; all job-review screens retain “Review job” as the task heading while showing the selected path in the review content.
+- The large Universal Switches screen labels unavailable readings, shows a toggle only for a valid current switch value, and identifies missing output capability as unavailable.
+- Display and Wi-Fi settings (800 × 480) · **Reduced motion**, **Sound** and **Test Wi-Fi** visible without scrolling at startup
+- Wi-Fi · disabled **Connect** instead of **Unknown** before a network is selected
+- Axis positions and Home · **Stale**, **Unit unknown**, **No reading** and **0 mm** shown separately
+- Startup and desktop (256 × 144, 640 × 172) · **Check again** and **Shut down Pi…** side by side
+- Review job (7 interfaces) · **Reported tool** and **Work system** · separate values for tool 0, Stale and No reading
+- Printer demo (800 × 480 and 1920 × 720) · **Simulate load complete** and **Simulate unload complete** visible without scrolling
+- Review job (11 interfaces) · **Reported job state** · **No file selected** × 1 when idle
+- Printer demo, 256 × 144, Print complete: **Print again** and **Choose another file** side by side, both visible without scrolling.
+- The component gallery lets you find a comparison by its review code and clear all filters at once.
+- Wide printer job and stop confirmation screens use whole-pixel footer heights to keep focused buttons inside the panel.
+- The wide printer dashboard uses less space around the illustration to keep the paused filename visible at 1800 × 660.
+- The Raspberry Pi desktop confirmation highlights that leaving the panel does not stop the machine. The confirmation groups the warning with Leave and Back and hides unrelated startup settings.
+- The printer demo identifies simulated space station data above the coordinates and shows a separate alert when updates fail.
+- On wide printer demo displays, space station coordinates, crew count and position time have separate labels and values. Missing readings stay distinct from zero.
+- The printer demo’s space station page distinguishes an internet check in progress from a confirmed offline connection and keeps Wi-Fi settings within reach.
+- Controller setup, Ethernet and panel login now name the unavailable task and explain that it requires a Raspberry Pi.
+- Controller setup keeps the endpoint, USB serial, installation ID and axis labels visible after fields are filled. The endpoint label follows the selected connection type.
+- The component review separates edits to existing screens from new screens and flags outdated counts. The local review inbox can retain the line-by-line evidence as plain text.
+- In the printer demo, arm the bed map to select a target, check or edit X and Y, then choose Move to start the simulation.
+- Extra settings now keeps probe values beside their labels when space permits. The 256 × 144 setup view can scroll the full Extra settings button into view.
+- The component comparison gallery keeps both screenshots side by side on phones and shows the review reference when enlarged.
+- On 56 probe forms, editable numbers have a contrasting background. Labels sit beside their fields on wide panels and stack above them on narrow panels.
+- Override presets now pair Draft with the selected percentage or the prompt to choose a preset. Round and narrow panels stack the value below its label.
+- Short printer demo screens show Off and Full together below the fan slider, keeping the percentage visible when you choose a preset.
+- All 41 probe setup forms keep Review beside Back while you scroll through the settings. Review opens the check page without starting a probe move.
+- The gallery shows the software stop selector and two simulated probe setting switches. Switch demonstrations are separate from adoption totals.
+- The component gallery links 38 refreshed screen comparisons to their earlier versions and excludes those earlier versions from the adoption count.
+- On the shared Absolute move screen, Enter XY now fits its keyboard icon and caption to the available space without taking width from Go.
+- Axis positions uses short status tags so narrow panels can distinguish homed, unhomed and unreported axes.
+- Diagnostics reports a detected host SD card as Present. The host does not confirm whether it can read the card.
+- Axis screens hide the stale position warning while readings are fresh. A component’s dismissal state now respects the screen’s visibility condition.
+- Pi Data storage marks failed checks with an inline alert. On short panels, Check again and Back stay visible while the storage readings scroll.
+- The wide printer demo sidebar highlights Printing or Paused when that page matches the simulated job state.
+- Short printer demo panels keep the axis reading beside Exact and Map, leaving the first jog step visible. Exact entry keeps the number field above Jog and Map.
+- On narrow Reference axes screens, Refresh has its own row above Back, Home and Stop. All four buttons fit at full height.
+- Wide printer demo panels show material, layer height and nozzle diameter together above the file actions. Delete still opens a separate confirmation.
+- The printer demo groups precise movement and absolute movement above the axis controls so both buttons remain fully visible when the footer is crowded.
+- Printer demo pages keep one Back control for both menu and history returns, leaving more room for the controls above the footer.
+- The printer demo makes room for the acceleration field on small round panels and reduces spacing between Wi-Fi controls on narrow displays.
+- The large workspace sidebar pairs progress with reported job times and separates readings from navigation. Long filenames wrap within the available width.
+- When the controller omits the running filename, rectangular process monitors with room for both times show hours, minutes and seconds alongside progress.
+- On short panels, empty fan and switch lists reserve less space around the message above Back and Home.
+- Round Health panels group Alarms, Link and Files in one row. The wider footer on the shared layout keeps Home and Stop apart at 320 pixels.
+- On 360 × 360 Job panels the reported times share a shorter row so Cancel stays visible below Pause and Tune.
+- Rectangular Job panels centre the reported elapsed time in larger digits when the combined countdown is unavailable. The reading stays fixed while paused.
+- Wide origin screens show the active work system beside the zeroing instruction. Round Health screens group Alarms, Link and Files so more observation links fit.
+- Compact Universal Home layouts show the reported laser door state beside the machine state. The square laser layout keeps the reading above the task buttons.
+- The offline review lists component counts by category and kind, with separate totals for operator interfaces, demos and examples.
+- The door reading on laser and alarm screens has an amber indicator when the door reports open. Missing and unknown readings have no lamp.
+- Heater lists pair each measured temperature with its reported target on taller layouts. The device button still opens the same heater.
+- At 256 × 144, Diagnostics shows Inputs, Power and Network together above the host card reading.
+- Laser monitors show reported power in percent and distinguish stale readings from zero. The level indicator disappears when the controller has no valid reading.
+- Running jobs put feed, flow or laser scale adjustment beside Pause or Resume. Narrow portrait panels keep a separate row for the full label.
+- Round process monitors show a progress ring beside the exact percentage. Stale or invalid readings hide the ring.
+- Absolute move labels both coordinate fields and their unit. On portrait bars the position and arming control fit above the map.
+- The comparison gallery finds the serial rate controls under both the list and its toggle, counting the example once.
+- Print monitors show the current layer beside the total and flag stale readings. Roomier panels show reported time left alongside progress.
+- Spindle controls show presets in the configured unit, identify the selected output when several spindles are present and explain missing mappings.
+- The 640 × 172 and 256 × 144 spindle panels fit the speed presets into two rows.
+- Wide diagnostics puts Inputs, Power and Network side by side. Small panels identify the host SD card separately from the controller.
+- On the 640 × 172 panel, the exact jog distance sits beside its unit so the preset action fits below it.
+- Wide Settings menus group panel and connection links beside machine tools in one scrolling view.
+- Job playback groups Pause or Resume with Tune. Roomier layouts show a larger countdown when the controller reports both times in seconds.
+- The wide printer demo shows progress beside the filename and fits the five print actions into two rows.
+- Manual console shows the committed command in a scrollable monospace block above Send.
+- Diagnostics identifies the host SD slot. Wide observation panels show current Wi-Fi signal strength and larger voltage and current readings.
+- Heater presets and numeric setpoints give measured and reported temperatures separate large readouts. Heater lists flag stale readings and unexpected units.
+- Fans, Heaters, Spindles and Switches show when no device is available, the configuration is loading or the read failed.
+- Controller setup lists the eight supported serial rates and keeps the exact baud field editable until Save.
+- Controller files distinguishes filename search from exact path entry and groups folder actions on wider panels. The small round interface gives each filename a full row.
+- Controller setup shows the Smoothieware version and connection choices side by side within each group. Selecting HTTP with V1 shows the V2 requirement.
+- Wi-Fi scans distinguish an empty result from a failed scan. The printer demo keeps the file and estimated time above the print actions and lists material, layer height and nozzle size below on larger layouts.
+- Network observations distinguish the host link from the controller connection. Wide diagnostics group readings into cards. Tool selection highlights the movement warning.
+- Special presses marks links with arrows and gives Home enough room on the narrow portrait display.
+- Live inputs keeps the rounded tiles and centered captions above the readings on wide displays.
+- Work coordinate details distinguish an unknown active system from a different one. G59.1 through G59.3 show reported positions when the corresponding system is active.
+- The printer demo aligns all nine example bed heights by position and keeps both actions visible on the round display.
+- Wide Job timing screens show hours, minutes and seconds remaining above elapsed time while both readings are current and the job is running.
+- The interface chooser distinguishes an empty list, a pending switch and a failed switch. Screen storage shows why recheck is disabled.
+- Local and mounted program lists distinguish an unscanned device, an unavailable library and an empty result. The action toolbar scrolls on narrow panels.
+- Machine health highlights reported alarms. The large workspace fits two short alarm messages above the readings and keeps the full report in Read alarms.
+- Interface preferences groups the four Exact distances with the selected value and unit. Selecting a distance keeps physical focus on that choice.
+
+### Fixed
+- Laser Job offers file selection when the machine reports Idle but the job state is unknown. The missing job status stays visible.
+- Review job keeps an unconfirmed Start request visible when the selected file or reported job state changes.
+- Fans and Switches label stale readings and keep the explicit Off action. A stale value can no longer turn a device on through the toggle.
+- Cancel confirmation shows the reported job name when the controller has supplied no verified file identity. The screen identifies the name as unverified.
+- Stop keeps its label when a round panel has room for either the label or the icon.
+- Jog axis fits the existing screen size limit on 640 × 172 panels by leaving out layouts that can never be selected on that display.
+- The controller file browser receives a pending folder reply while another screen covers it. Returning no longer leaves the folder stuck on Checking.
+- Wide file browsers hide the prompt to choose a file when the folder or filtered list has no entries.
+- Wide origin screens without a sidebar group the axis choices above Positions so the permission warning has room.
+- The 360 × 360 square lathe panel shows Positions below all three extended origin choices when the active system has no reading.
+- The offline component review lets readers search by screen path, filter recommendations by component and download both review passes.
+- Printer demo Wi-Fi settings distinguish connection and settings-save errors, keep the credential fields labeled, and confirm before clearing saved credentials.
+- Printer job review uses heading components for the Before Start checklist and identifies Surface, Material and Heat as operator checks.

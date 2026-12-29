@@ -105,10 +105,11 @@ describe('canvas pointer capture', () => {
   let opened = 0;
   cleanups.push(bind_pointer({ surface, frame: board, now_ms, emit, open_context_menu: () => ++opened === 1 }));
   const context = () => new window.MouseEvent('contextmenu', { button: 2, bubbles: true, cancelable: true });
-  expect(surface.dispatchEvent(context())).toBe(false);
-  expect(surface.dispatchEvent(context())).toBe(true);
+  const panel = surface as unknown as ReturnType<typeof window.document.createElement>;
+  expect(panel.dispatchEvent(context())).toBe(false);
+  expect(panel.dispatchEvent(context())).toBe(true);
   const input = window.document.createElement('input');
-  surface.append(input);
+  panel.append(input);
   expect(input.dispatchEvent(context())).toBe(true);
   expect(window.document.body.dispatchEvent(context())).toBe(true);
   expect(opened).toBe(2);

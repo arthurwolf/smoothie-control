@@ -1,0 +1,93 @@
+schema_version: "0.1"
+id: pi-hostname
+title: Pi hostname
+root:
+  kind: container
+  id: pi_hostname_root
+  layout: {direction: column, height: {percent: 100}, width: {percent: 100}, gap: 6, padding: 10}
+  style: {background: background}
+  children:
+    - kind: container
+      id: pi_hostname_body
+      layout: {direction: column, width: {percent: 100}, grow: 1, min_height: 0, gap: 8, overflow: scroll}
+      children:
+        - kind: text
+          id: pi_hostname_title
+          text: Pi hostname
+          layout: {height: auto, shrink: 0}
+          style: {text_role: title, foreground: foreground}
+        - kind: text
+          id: pi_hostname_active
+          text: Active hostname not checked
+          wrap: char
+          layout: {height: auto, shrink: 0}
+          bindings:
+            text: '(live.pi_hostname.observation_stale ?? true) ? "Active hostname not checked" : concat("At last check, active: ", (live.pi_hostname.active ?? "") == "" ? "unknown" : live.pi_hostname.active)'
+        - kind: text
+          id: pi_hostname_saved
+          text: Saved hostname not checked
+          wrap: char
+          layout: {height: auto, shrink: 0}
+          bindings:
+            text: '(live.pi_hostname.observation_stale ?? true) ? "Saved hostname not checked" : (live.pi_hostname.saved ?? "") == "" ? "At last check, no hostname was saved by the panel" : concat("At last check, saved: ", live.pi_hostname.saved)'
+        - kind: label
+          id: pi_hostname_field_label
+          text: New hostname
+          layout: {shrink: 0}
+        - kind: text
+          id: pi_hostname_help
+          text: Letters, digits and internal hyphens · 32 characters max
+          wrap: word
+          layout: {height: auto, shrink: 0}
+        - kind: text_input
+          id: pi_hostname_name
+          placeholder: New hostname
+          value: ""
+          charset: hostname
+          max_length: 32
+          enabled_when: '!(live.pi_hostname.pending ?? false)'
+          layout: {height: 46, shrink: 0}
+          style: {background: raised, foreground: foreground, border_color: border, border_width: 1, radius: 8}
+          a11y: {label: New hostname}
+        - kind: text
+          id: pi_hostname_status
+          visible_when: 'live.pi_hostname.pending ?? false'
+          wrap: word
+          layout: {height: auto, shrink: 0}
+          bindings:
+            text: '(live.pi_hostname.applying ?? false) ? "Updating hostname…" : "Checking hostname…"'
+        - kind: alert
+          id: pi_hostname_error
+          size: small
+          tone: error
+          closable: false
+          visible_when: '!(live.pi_hostname.pending ?? false) && (live.pi_hostname.error ?? "") != ""'
+          layout: {height: auto, shrink: 0}
+          bindings:
+            text: 'live.pi_hostname.error ?? ""'
+        - kind: button
+          id: pi_hostname_apply
+          text: Set hostname
+          enabled_when: '(screen.draft_pi_hostname_name ?? "") != "" && !(live.pi_hostname.pending ?? false)'
+          layout: {height: 46, shrink: 0}
+          style: {text_role: button, background: raised, foreground: foreground, radius: 8}
+          events: {activate: [{kind: set_setting, key: pi_hostname.apply, value_expr: screen.draft_pi_hostname_name}]}
+        - kind: button
+          id: pi_hostname_check
+          text: Check again
+          enabled_when: '!(live.pi_hostname.pending ?? false)'
+          layout: {height: 46, shrink: 0}
+          style: {text_role: button, background: raised, foreground: foreground, radius: 8}
+          events: {activate: [{kind: set_setting, key: pi_hostname.check, value: true}]}
+        - kind: button
+          id: pi_hostname_zone
+          text: Time zone
+          layout: {height: 46, shrink: 0}
+          style: {text_role: button, background: raised, foreground: foreground, radius: 8}
+          events: {activate: [{kind: navigate, target: shared/device-v1/responsive/pi-zone.yaml, mode: push}]}
+    - kind: button
+      id: pi_hostname_back
+      text: Back
+      layout: {height: 46, shrink: 0}
+      style: {text_role: button, background: accent, foreground: on_accent, radius: 8}
+      events: {activate: [{kind: back}]}

@@ -26,9 +26,14 @@ export function draw_primitives(input:{context:Context;primitives:readonly DrawP
  const flush_triangles=():void=>{if(batch_color===undefined)return;context.fillStyle=batch_color;context.fill();batch_color=undefined;};
  context.save();try{
   for(const primitive of primitives){
-   const numbers=Object.values(primitive).filter((value):value is number=>typeof value==='number');if(numbers.some(value=>!finite(value)))return failure('draw_geometry','Canvas geometry is invalid.',false);
-   const colors=[(primitive as {color?:string}).color,(primitive as {from?:string}).from,(primitive as {to?:string}).to].filter(value=>value!==undefined);
-   if(colors.some(value=>!valid_color(value)))return failure('draw_color','Canvas color is not a resolved hex color.',false);
+   for(const key in primitive){
+    if(!Object.prototype.hasOwnProperty.call(primitive,key))continue;
+    const value:unknown=(primitive as Readonly<Record<string,unknown>>)[key];
+    if(typeof value==='number'&&!finite(value))return failure('draw_geometry','Canvas geometry is invalid.',false);
+   }
+   const {color,from,to}=primitive as {color?:string;from?:string;to?:string};
+   if((color!==undefined&&!valid_color(color))||(from!==undefined&&!valid_color(from))||(to!==undefined&&!valid_color(to)))
+    return failure('draw_color','Canvas color is not a resolved hex color.',false);
    if('points' in primitive){if(primitive.points.length>input.max_primitives)return failure('draw_limit','Canvas point count exceeds host limit.',false);if(primitive.points.some(point=>!finite(point.x)||!finite(point.y)))return failure('draw_geometry','Canvas point is invalid.',false);}
    // Consecutive triangles of one color are one path (see the triangle case); anything else ends that batch first.
    if(primitive.kind!=='triangle'||batch_color!==primitive.color){flush_triangles();context.beginPath();}

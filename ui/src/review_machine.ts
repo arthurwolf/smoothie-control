@@ -4,6 +4,8 @@ import type { CoreEffect, CoreEvent, JsonValue, MachineSnapshot, Measurement, Re
 
 /** A simulated machine owned by one reviewer session; it never accesses a transport. */
 export function createReviewMachine(initial: MachineSnapshot, config: ReviewConfig): {
+    advance(now: number): CoreEvent | undefined;
+    sampling(): boolean;
     handle(effect: Extract<CoreEffect, { kind: 'machine_request' }>, now: number): readonly CoreEvent[];
 } {
     let snapshot: MachineSnapshot = structuredClone(initial);
@@ -56,10 +58,48 @@ export function createReviewMachine(initial: MachineSnapshot, config: ReviewConf
             alarms: [{ code, message: 'Simulated emergency stop' }] };
     }
 
+    const moving = new Map<string, number>();
+    const systems = ['G54', 'G55', 'G56', 'G57', 'G58', 'G59', 'G59.1', 'G59.2', 'G59.3'];
+
+    /** Select by canonical index, regardless of command source. */
+    function selectSystem(index: number, now: number): boolean {
+        if (!Number.isInteger(index) || index < 1 || index > systems.length) return false;
+        snapshot = { ...snapshot, work_offset: measurement(index, 'index', now) };
+        return true;
+    }
+
+    /** An accepted target is independent of the last sensor reading. */
+    function target(id: string, value: number, now: number): void {
+        snapshot = { ...snapshot, targets: { ...snapshot.targets, [id]: measurement(value, 'celsius', now) } };
+        const reading = snapshot.temperatures[id];
+        if (reading?.validity === 'known' && reading.value !== null && reading.value !== Math.max(value, 20)) moving.set(id, now);
+        else moving.delete(id);
+    }
+
+    /** Deterministic accelerated sampling for review, bounded below by room temperature. */
+    function advance(now: number): CoreEvent | undefined {
+        let changed = false;
+        for (const [id, start] of moving) {
+            const value = snapshot.temperatures[id]?.value;
+            const requested = snapshot.targets?.[id]?.value;
+            if (value == null || requested == null || now <= start) continue;
+            const delta = Math.max(requested, 20) - value;
+            const step = (now - start) * 0.02;
+            const done = Math.abs(delta) <= step;
+            setTemperature(id, done ? Math.max(requested, 20) : value + Math.sign(delta) * step, now);
+            if (done) moving.delete(id);
+            else moving.set(id, now);
+            changed = true;
+        }
+        if (!changed) return undefined;
+        snapshot = { ...snapshot, timestamp: now };
+        return { kind: 'machine_snapshot', snapshot: structuredClone(snapshot), now_ms: now };
+    }
+
     /** Update a simulated heater observation and apply its configured temperature switch. */
     function setTemperature(id: string, value: number, now: number): void {
         const reading = measurement(value, 'celsius', now);
-        snapshot = { ...snapshot, targets: { ...snapshot.targets, [id]: reading }, temperatures: { ...snapshot.temperatures, [id]: reading } };
+        snapshot = { ...snapshot, temperatures: { ...snapshot.temperatures, [id]: reading } };
         for (const rule of config.temperatureSwitches) {
             if (rule.sensor !== id) continue;
             const on = value >= rule.threshold;
@@ -78,8 +118,15 @@ export function createReviewMachine(initial: MachineSnapshot, config: ReviewConf
         let value: JsonValue = { operation: intent.kind, observed: true };
         let result: Result<JsonValue> | undefined;
         switch (intent.kind) {
+            case 'unlock': snapshot = { ...snapshot, machine_state: 'Idle', alarms: [] }; break;
+            case 'job_move':
+            case 'job_delete':
+            case 'probe_search':
+            case 'probe_cycle':
+                result = { ok: false, error: { code: 'unsupported_intent', message: 'Review cannot simulate ' + intent.kind, retryable: false } };
+                break;
             case 'connect': snapshot = { ...snapshot, connection_state: 'connected', machine_state: 'Idle' }; break;
-            case 'disconnect': snapshot = { ...snapshot, connection_state: 'disconnected', machine_state: 'unknown' }; break;
+            case 'disconnect': moving.clear(); snapshot = { ...snapshot, connection_state: 'disconnected', machine_state: 'unknown' }; break;
             case 'refresh_status': break;
             case 'query': {
                 const query = intent.query_kind;
@@ -112,8 +159,11 @@ export function createReviewMachine(initial: MachineSnapshot, config: ReviewConf
             case 'set_output': {
                 const reading = measurement(intent.value, intent.unit, now);
                 const id = intent.output_id;
+                if (config.outputs.some(output => output.id === id && output.kind === 'heater')) {
+                    target(id, intent.value, now);
+                    break;
+                }
                 snapshot = { ...snapshot, outputs: { ...snapshot.outputs, [id]: reading }, targets: { ...snapshot.targets, [id]: reading } };
-                if (config.outputs.some(output => output.id === id && output.kind === 'heater')) setTemperature(id, intent.value, now);
                 if (id === snapshot.interface_profile?.spindle_output || id === 'spindle') snapshot = { ...snapshot, spindle: { speed: reading } };
                 if (id === 'laser') snapshot = { ...snapshot, laser: { power: reading } };
                 if (snapshot.fans?.some(fan => fan.id === id)) {
@@ -139,7 +189,10 @@ export function createReviewMachine(initial: MachineSnapshot, config: ReviewConf
             case 'set_z_offset': set_axis('Z', intent.value, now); break;
             case 'set_tool': snapshot = { ...snapshot, tool: measurement(intent.tool, '', now) }; break;
             case 'set_work_offset': {
-                snapshot = { ...snapshot, work_offset: measurement(intent.index, 'index', now) };
+                if (!selectSystem(intent.index, now)) {
+                    result = { ok: false, error: { code: 'invalid_work_system', message: 'Select G54 through G59.3.', retryable: false } };
+                    break;
+                }
                 for (const axis of intent.zero_axes ?? []) set_axis(axis, 0, now);
                 break;
             }
@@ -164,7 +217,7 @@ export function createReviewMachine(initial: MachineSnapshot, config: ReviewConf
                     snapshot = { ...snapshot, coolant: on ? 'on' : 'off', outputs: { ...snapshot.outputs,
                         coolant_flood: measurement(command === 'M8' ? 1 : 0, 'bool', now) } };
                 }
-                else if (/^G5[4-9]$/.test(command)) snapshot = { ...snapshot, work_offset: measurement(Number(command.slice(1)), '', now) };
+                else if (systems.includes(command)) selectSystem(systems.indexOf(command) + 1, now);
                 else if (/^T\d+$/.test(command)) snapshot = { ...snapshot, tool: measurement(Number(command.slice(1)), '', now) };
                 else if (command === 'G28') { for (const axis of Object.keys(snapshot.axes)) set_axis(axis, 0, now); snapshot = { ...snapshot, homed: Object.fromEntries(Object.keys(snapshot.axes).map(axis => [axis, 'known_homed' as const])) }; }
                 else if (command === 'M105' || command === 'M114' || command === 'M84' || command === 'M701' || command === 'M702') value = { operation: 'console_command', observed: true };
@@ -182,11 +235,15 @@ export function createReviewMachine(initial: MachineSnapshot, config: ReviewConf
                 }
                 else if (/^M(?:104|140) S\d+$/.test(command)) {
                     const id = command.startsWith('M104') ? snapshot.interface_profile?.hotend_output : snapshot.interface_profile?.bed_output;
-                    if (id) setTemperature(id, Number(command.slice(6)), now);
+                    if (id) target(id, Number(command.slice(6)), now);
                     else result = { ok: false, error: { code: 'missing_output', message: 'The sample has no matching heater.', retryable: false } };
                 }
                 else result = { ok: false, error: { code: 'unsupported_command', message: 'This console command is not simulated in review.', retryable: false } };
                 break;
+            }
+            default: {
+                const unexpected: never = intent;
+                result = { ok: false, error: { code: 'unsupported_intent', message: 'Unknown review operation ' + String(unexpected), retryable: false } };
             }
         }
         snapshot = { ...snapshot, timestamp: now };
@@ -195,5 +252,5 @@ export function createReviewMachine(initial: MachineSnapshot, config: ReviewConf
             { kind: 'machine_completed', key: effect.key, result: result ?? { ok: true, value }, delivery_state: 'not_sent', now_ms: now },
         ];
     }
-    return { handle };
+    return { handle, advance, sampling: () => moving.size > 0 };
 }

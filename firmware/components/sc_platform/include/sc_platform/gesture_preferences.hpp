@@ -1,47 +1,9 @@
 #pragma once
 #include "storage.hpp"
+#include "favorite_editor.hpp"
+#include "gesture_editor.hpp"
 #include <smoothie_control/core.hpp>
 namespace smoothie_control::platform {
-/** Inert favorite drafts; callers persist only a validated candidate. */
-class FavoritePreferenceEditor {
-    std::optional<FavoriteEntry> draft_;
-    std::optional<Bytes> staged_entry_;
-    bool adding_=false;
-public:
-    Status add(const FavoriteConfiguration&);
-    Status select(const FavoriteConfiguration&,const std::string& id);
-    Status field(const std::string&,const JsonValue&);
-    Result<FavoriteConfiguration> candidate(const FavoriteConfiguration&) const;
-    /** Advance coalescing identity only after the host accepts and stages it. */
-    Status accept_staged(const FavoriteConfiguration&);
-    Result<FavoriteConfiguration> move(const FavoriteConfiguration&,int delta) const;
-    Result<FavoriteConfiguration> remove(const FavoriteConfiguration&);
-    Result<JsonValue> view(const FavoriteConfiguration&) const;
-};
-/** Scheduler-owned selection and pure validated edits. Persistence remains in
- * GesturePreferences; a rejected draft never changes the active input profile. */
-class GesturePreferenceEditor {
-    bool has_back_;
-    std::optional<std::map<PressButton,std::string>> buttons_;
-    std::string unavailable_reason() const;
-    PressButton button_=PressButton::enter;
-    PressGesture gesture_=PressGesture::long_press;
-    // An incomplete action is an inert UI draft, never a persisted configuration.
-    std::optional<JsonValue::Object> action_draft_;
-    GestureAction selected_action(const GestureConfiguration&) const;
-public:
-    explicit GesturePreferenceEditor(bool has_back):has_back_(has_back){}
-    GesturePreferenceEditor(bool has_back,std::map<PressButton,std::string> buttons);
-    Status select(const std::string& button,const std::string& gesture);
-    Result<GestureConfiguration> edit(const GestureConfiguration&,const std::string& field,const JsonValue&) const;
-    /** Authoritative, inert fields consumed by the authored device settings screen. */
-    Result<JsonValue> view(const GestureConfiguration&) const;
-    Status choose_action(const GestureConfiguration&,const std::string& kind);
-    Status action_parameter(const GestureConfiguration&,const std::string& field,const JsonValue&);
-    Result<GestureConfiguration> action_candidate(const GestureConfiguration&) const;
-    PressButton button() const{return button_;}
-    PressGesture gesture() const{return gesture_;}
-};
 /** Scheduler-owned, bounded save transaction. Storage receives an immutable
  * request; only its matching successful completion publishes a new profile. */
 template<class Configuration,Result<Bytes> (*Encode)(const Configuration&)>

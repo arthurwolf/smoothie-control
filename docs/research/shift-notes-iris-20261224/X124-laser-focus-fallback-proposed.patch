@@ -1,0 +1,261 @@
+--- a/examples/interface-sets/laser/laser-focus.yaml
++++ b/examples/interface-sets/laser/laser-focus.yaml
+@@ -379,6 +379,36 @@
+           id: "n16"
+           text_align: "start"
+           asset: "shared/icons/focus-centered.png"
++        - "kind": "container"
++          "id": "focus_no_tasks"
++          "visible_when": "!(((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)) ?? null) != null) || (((machine.work_offset.validity == \"known\" && machine.work_offset.value >= 1 && machine.work_offset.value <= 9 && trunc(machine.work_offset.value) == machine.work_offset.value) ?? false)))"
++          "layout":
++            "direction": "column"
++            "grow": 1
++            "basis": 0
++            "justify": "center"
++            "align": "stretch"
++            "shrink": 1
++          "style":
++            "background": "transparent"
++          "children":
++            - "kind": "container"
++              "id": "focus_no_tasks_host"
++              "layout":
++                "height": 36
++                "shrink": 0
++              "style":
++                "background": "transparent"
++              "children":
++                - "kind": "empty_state"
++                  "id": "focus_no_tasks_reason"
++                  "size": "small"
++                  "bindings":
++                    "title": "(machine.timestamp ?? 0) <= 0 ? \"Waiting for status\" : (machine.configured_axes ?? null) == null ? \"No Z status\" : (machine.configured_axes.Z ?? null) == null ? \"Z axis unavailable\" : \"Waiting for Z status\""
++                  "layout":
++                    "height": 36
++                    "padding": 0
++                    "shrink": 0
+       layout:
+         gap: 12
+         grow: 1
+@@ -862,6 +892,36 @@
+               overflow: "ellipsis"
+               text_align: "start"
+               asset: "shared/icons/focus-centered.png"
++            - "kind": "container"
++              "id": "focus_no_tasks"
++              "visible_when": "!(((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)) ?? null) != null) || (((machine.work_offset.validity == \"known\" && machine.work_offset.value >= 1 && machine.work_offset.value <= 9 && trunc(machine.work_offset.value) == machine.work_offset.value) ?? false)))"
++              "layout":
++                "direction": "column"
++                "grow": 1
++                "basis": 0
++                "justify": "center"
++                "align": "stretch"
++                "shrink": 1
++              "style":
++                "background": "transparent"
++              "children":
++                - "kind": "container"
++                  "id": "focus_no_tasks_host"
++                  "layout":
++                    "height": 36
++                    "shrink": 0
++                  "style":
++                    "background": "transparent"
++                  "children":
++                    - "kind": "empty_state"
++                      "id": "focus_no_tasks_reason"
++                      "size": "small"
++                      "bindings":
++                        "title": "(machine.timestamp ?? 0) <= 0 ? \"Waiting for status\" : (machine.configured_axes ?? null) == null ? \"No Z status\" : (machine.configured_axes.Z ?? null) == null ? \"Z axis unavailable\" : \"Waiting for Z status\""
++                      "layout":
++                        "height": 36
++                        "padding": 0
++                        "shrink": 0
+           layout:
+             gap: 4
+             grow: 1
+@@ -1319,6 +1379,36 @@
+               id: "n16"
+               text_align: "start"
+               asset: "shared/icons/focus-centered.png"
++            - "kind": "container"
++              "id": "focus_no_tasks"
++              "visible_when": "!(((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)) ?? null) != null) || (((machine.work_offset.validity == \"known\" && machine.work_offset.value >= 1 && machine.work_offset.value <= 9 && trunc(machine.work_offset.value) == machine.work_offset.value) ?? false)))"
++              "layout":
++                "direction": "column"
++                "grow": 1
++                "basis": 0
++                "justify": "center"
++                "align": "stretch"
++                "shrink": 1
++              "style":
++                "background": "transparent"
++              "children":
++                - "kind": "container"
++                  "id": "focus_no_tasks_host"
++                  "layout":
++                    "height": 36
++                    "shrink": 0
++                  "style":
++                    "background": "transparent"
++                  "children":
++                    - "kind": "empty_state"
++                      "id": "focus_no_tasks_reason"
++                      "size": "small"
++                      "bindings":
++                        "title": "(machine.timestamp ?? 0) <= 0 ? \"Waiting for status\" : (machine.configured_axes ?? null) == null ? \"No Z status\" : (machine.configured_axes.Z ?? null) == null ? \"Z axis unavailable\" : \"Waiting for Z status\""
++                      "layout":
++                        "height": 36
++                        "padding": 0
++                        "shrink": 0
+           layout:
+             gap: 17
+             grow: 1
+@@ -1794,6 +1884,36 @@
+               overflow: "ellipsis"
+               text_align: "start"
+               asset: "shared/icons/focus-centered.png"
++            - "kind": "container"
++              "id": "focus_no_tasks"
++              "visible_when": "!(((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)) ?? null) != null) || (((machine.work_offset.validity == \"known\" && machine.work_offset.value >= 1 && machine.work_offset.value <= 9 && trunc(machine.work_offset.value) == machine.work_offset.value) ?? false)))"
++              "layout":
++                "direction": "column"
++                "grow": 1
++                "basis": 0
++                "justify": "center"
++                "align": "stretch"
++                "shrink": 1
++              "style":
++                "background": "transparent"
++              "children":
++                - "kind": "container"
++                  "id": "focus_no_tasks_host"
++                  "layout":
++                    "height": 36
++                    "shrink": 0
++                  "style":
++                    "background": "transparent"
++                  "children":
++                    - "kind": "empty_state"
++                      "id": "focus_no_tasks_reason"
++                      "size": "small"
++                      "bindings":
++                        "title": "(machine.timestamp ?? 0) <= 0 ? \"Waiting for status\" : (machine.configured_axes ?? null) == null ? \"No Z status\" : (machine.configured_axes.Z ?? null) == null ? \"Z axis unavailable\" : \"Waiting for Z status\""
++                      "layout":
++                        "height": 36
++                        "padding": 0
++                        "shrink": 0
+           layout:
+             gap: 4
+             grow: 1
+@@ -2266,6 +2386,36 @@
+               overflow: "ellipsis"
+               text_align: "start"
+               asset: "shared/icons/focus-centered.png"
++            - "kind": "container"
++              "id": "focus_no_tasks"
++              "visible_when": "!(((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)) ?? null) != null) || (((machine.work_offset.validity == \"known\" && machine.work_offset.value >= 1 && machine.work_offset.value <= 9 && trunc(machine.work_offset.value) == machine.work_offset.value) ?? false)))"
++              "layout":
++                "direction": "column"
++                "grow": 1
++                "basis": 0
++                "justify": "center"
++                "align": "stretch"
++                "shrink": 1
++              "style":
++                "background": "transparent"
++              "children":
++                - "kind": "container"
++                  "id": "focus_no_tasks_host"
++                  "layout":
++                    "height": 36
++                    "shrink": 0
++                  "style":
++                    "background": "transparent"
++                  "children":
++                    - "kind": "empty_state"
++                      "id": "focus_no_tasks_reason"
++                      "size": "small"
++                      "bindings":
++                        "title": "(machine.timestamp ?? 0) <= 0 ? \"Waiting for status\" : (machine.configured_axes ?? null) == null ? \"No Z status\" : (machine.configured_axes.Z ?? null) == null ? \"Z axis unavailable\" : \"Waiting for Z status\""
++                      "layout":
++                        "height": 36
++                        "padding": 0
++                        "shrink": 0
+           layout:
+             gap: 4
+             grow: 1
+@@ -2748,6 +2898,36 @@
+               overflow: "ellipsis"
+               text_align: "start"
+               asset: "shared/icons/focus-centered.png"
++            - "kind": "container"
++              "id": "focus_no_tasks"
++              "visible_when": "!(((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)) ?? null) != null) || (((machine.work_offset.validity == \"known\" && machine.work_offset.value >= 1 && machine.work_offset.value <= 9 && trunc(machine.work_offset.value) == machine.work_offset.value) ?? false)))"
++              "layout":
++                "direction": "column"
++                "grow": 1
++                "basis": 0
++                "justify": "center"
++                "align": "stretch"
++                "shrink": 1
++              "style":
++                "background": "transparent"
++              "children":
++                - "kind": "container"
++                  "id": "focus_no_tasks_host"
++                  "layout":
++                    "height": 26
++                    "shrink": 0
++                  "style":
++                    "background": "transparent"
++                  "children":
++                    - "kind": "empty_state"
++                      "id": "focus_no_tasks_reason"
++                      "size": "small"
++                      "bindings":
++                        "title": "(machine.timestamp ?? 0) <= 0 ? \"Waiting for status\" : (machine.configured_axes ?? null) == null ? \"No Z status\" : (machine.configured_axes.Z ?? null) == null ? \"Z axis unavailable\" : \"Waiting for Z status\""
++                      "layout":
++                        "height": 26
++                        "padding": 0
++                        "shrink": 0
+           layout:
+             gap: 4
+             grow: 1
+@@ -3228,6 +3408,36 @@
+               overflow: "ellipsis"
+               text_align: "start"
+               asset: "shared/icons/focus-centered.png"
++            - "kind": "container"
++              "id": "focus_no_tasks"
++              "visible_when": "!(((at(machine.axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)) ?? null) != null) || (((machine.work_offset.validity == \"known\" && machine.work_offset.value >= 1 && machine.work_offset.value <= 9 && trunc(machine.work_offset.value) == machine.work_offset.value) ?? false)))"
++              "layout":
++                "direction": "column"
++                "grow": 1
++                "basis": 0
++                "justify": "center"
++                "align": "stretch"
++                "shrink": 1
++              "style":
++                "background": "transparent"
++              "children":
++                - "kind": "container"
++                  "id": "focus_no_tasks_host"
++                  "layout":
++                    "height": 36
++                    "shrink": 0
++                  "style":
++                    "background": "transparent"
++                  "children":
++                    - "kind": "empty_state"
++                      "id": "focus_no_tasks_reason"
++                      "size": "small"
++                      "bindings":
++                        "title": "(machine.timestamp ?? 0) <= 0 ? \"Waiting for status\" : (machine.configured_axes ?? null) == null ? \"No Z status\" : (machine.configured_axes.Z ?? null) == null ? \"Z axis unavailable\" : \"Waiting for Z status\""
++                      "layout":
++                        "height": 36
++                        "padding": 0
++                        "shrink": 0
+           layout:
+             gap: 12
+             grow: 1

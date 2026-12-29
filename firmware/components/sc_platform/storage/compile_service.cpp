@@ -21,67 +21,60 @@ CompileService::CompileService(ContentStore& store, CheckedSet& checked, ScreenC
     : store_(store), checked_(checked), backend_(backend), post_(std::move(post)), run_io_(std::move(run_io)),
       limits_(std::move(limits)) {}
 
-void CompileService::insert_locked(Pending pending) {
-    if (pending.job.priority == CompileJob::Priority::foreground) {
-        // After the last queued foreground job, before every background job.
-        auto at = std::find_if(queue_.begin(), queue_.end(),
-                               [](const Pending& p) { return p.job.priority == CompileJob::Priority::background; });
-        queue_.insert(at, std::move(pending));
-    } else {
-        queue_.push_back(std::move(pending));
+void CompileService::enqueue_locked(Pending pending, Pending& refused) {
+    using Priority = CompileJob::Priority;
+    const auto background = [](const Pending& p) { return p.job.priority == Priority::background; };
+    const auto same = std::find_if(queue_.begin(), queue_.end(), [&](const Pending& p) {
+        return p.job.root == pending.job.root && p.job.source_path == pending.job.source_path && p.target == pending.target;
+    });
+    if (same != queue_.end()) {
+        ++counters_.deduplicated;
+        for (auto& callback : pending.callbacks) same->callbacks.push_back(std::move(callback));
+        same->attempts = std::max(same->attempts, pending.attempts);
+        if (!background(*same) || background(pending)) return;
+        // A foreground retry can meet a background submission made during
+        // compilation. Preserve foreground priority as well as both callbacks.
+        pending = std::move(*same);
+        queue_.erase(same);
+        pending.job.priority = Priority::foreground;
+    } else if (queue_.size() >= kMaxQueued) {
+        // The worker can release the queue lock for a whole compile. Even
+        // requeued work must observe the bound when submissions filled its slot.
+        const auto oldest = std::find_if(queue_.begin(), queue_.end(), background);
+        ++counters_.dropped;
+        if (oldest == queue_.end()) {
+            refused = std::move(pending);
+            return;
+        }
+        refused = std::move(*oldest);
+        queue_.erase(oldest);
     }
+
+    // Retried work goes first within its priority. New work keeps FIFO order.
+    if (pending.attempts && !background(pending)) queue_.push_front(std::move(pending));
+    else if (!pending.attempts && background(pending)) queue_.push_back(std::move(pending));
+    else queue_.insert(std::find_if(queue_.begin(), queue_.end(), background), std::move(pending));
+}
+
+void CompileService::report_dropped(Pending& refused) {
+    if (refused.callbacks.empty()) return;
+    const auto result = failure(refused.job, "compile_queue_full", "Compile queue full; job dropped");
+    for (auto& callback : refused.callbacks) callback(result);
 }
 
 void CompileService::submit(CompileJob job, Callback callback) {
-    std::vector<Callback> refused;
-    CompileJob refused_job;
+    auto target = target_key(job.target);
+    Pending pending{std::move(job), std::move(target), {}, 0};
+    if (callback) pending.callbacks.push_back(std::move(callback));
+    Pending refused;
     bool post = false;
     {
         std::lock_guard<std::mutex> lock(mutex_);
-        const auto target = target_key(job.target);
-        auto same = std::find_if(queue_.begin(), queue_.end(), [&](const Pending& p) {
-            return p.job.root == job.root && p.job.source_path == job.source_path && p.target == target;
-        });
-        if (same != queue_.end()) {
-            ++counters_.deduplicated;
-            if (callback) same->callbacks.push_back(std::move(callback));
-            if (job.priority == CompileJob::Priority::foreground && same->job.priority == CompileJob::Priority::background) {
-                Pending upgraded = std::move(*same);
-                queue_.erase(same);
-                upgraded.job.priority = CompileJob::Priority::foreground;
-                insert_locked(std::move(upgraded));
-            }
-        } else {
-            bool accept = true;
-            if (queue_.size() >= kMaxQueued) {
-                // The oldest background job is the first background entry (FIFO behind the foreground ones).
-                auto oldest = std::find_if(queue_.begin(), queue_.end(),
-                                           [](const Pending& p) { return p.job.priority == CompileJob::Priority::background; });
-                ++counters_.dropped;
-                if (oldest != queue_.end()) {
-                    refused_job = oldest->job;
-                    refused = std::move(oldest->callbacks);
-                    queue_.erase(oldest);
-                } else {
-                    // 32 foreground jobs waiting: refuse the new one.
-                    accept = false;
-                    refused_job = job;
-                    if (callback) refused.push_back(std::move(callback));
-                }
-            }
-            if (accept) {
-                Pending pending{std::move(job), target, {}, 0};
-                if (callback) pending.callbacks.push_back(std::move(callback));
-                insert_locked(std::move(pending));
-            }
-        }
+        enqueue_locked(std::move(pending), refused);
         if (!scheduled_ && !queue_.empty()) scheduled_ = post = true;
     }
-    if (!refused.empty()) {
-        const auto result = failure(refused_job, "compile_queue_full", "Compile queue full; job dropped");
-        for (auto& cb : refused) cb(result);
-    }
-    if (post) post_([this] { drain(); });
+    report_dropped(refused);
+    if (post) schedule_drain();
 }
 
 size_t CompileService::queued() const {
@@ -98,6 +91,24 @@ CompileService::Counters CompileService::counters() const {
     return counters_;
 }
 
+void CompileService::schedule_drain() {
+    if (post_([this] { drain(); })) return;
+    // A refused dispatch cannot retire the scheduled flag. Detach every
+    // waiter that relied on it before calling back (callbacks may submit).
+    std::deque<Pending> waiting;
+    {
+        std::lock_guard<std::mutex> lock(mutex_);
+        scheduled_ = false;
+        waiting.swap(queue_);
+        counters_.dropped += waiting.size();
+    }
+    for (auto& pending : waiting) {
+        if (pending.callbacks.empty()) continue;
+        const auto result = failure(pending.job, "compiler_unavailable", "Compile worker refused work");
+        for (auto& callback : pending.callbacks) callback(result);
+    }
+}
+
 void CompileService::drain() {
     Pending pending;
     {
@@ -112,56 +123,45 @@ void CompileService::drain() {
     }
     CompileResult result;
     const bool finished = run(pending, result);
-    std::vector<Callback> callbacks;
-    bool more = false;
+    Pending refused;
+    bool more;
     {
         std::lock_guard<std::mutex> lock(mutex_);
         running_foreground_ = false;
-        if (finished) {
-            callbacks = std::move(pending.callbacks);
-        } else {
-            // Requeued after an edit conflict: merge into an equal job submitted meanwhile, or go first in its priority.
+        if (!finished) {
             ++counters_.conflicts;
-            auto same = std::find_if(queue_.begin(), queue_.end(), [&](const Pending& p) {
-                return p.job.root == pending.job.root && p.job.source_path == pending.job.source_path && p.target == pending.target;
-            });
-            if (same != queue_.end()) {
-                for (auto& cb : pending.callbacks) same->callbacks.push_back(std::move(cb));
-                same->attempts = std::max(same->attempts, pending.attempts);
-            } else {
-                auto at = pending.job.priority == CompileJob::Priority::foreground
-                              ? queue_.begin()
-                              : std::find_if(queue_.begin(), queue_.end(), [](const Pending& p) {
-                                    return p.job.priority == CompileJob::Priority::background;
-                                });
-                queue_.insert(at, std::move(pending));
-            }
+            enqueue_locked(std::move(pending), refused);
         }
         more = !queue_.empty();
         if (!more) scheduled_ = false;
     }
-    for (auto& cb : callbacks)
-        if (cb) cb(result);
-    if (more) post_([this] { drain(); });
+    report_dropped(refused);
+    if (finished) {
+        for (auto& callback : pending.callbacks) callback(result);
+    }
+    if (more) schedule_drain();
 }
 
-void CompileService::ensure_format(ContentRoot root, const std::array<uint8_t, 32>& registry_sha256) {
-    // A card compiled only on the device has no compiled/FORMAT; without it the loader's stamp check (§3.6 step 4)
-    // never passes. Pack headers still carry ABI, target and registry, so writing the line here is safe.
-    // One small read per published pack, no cache: FORMAT rewritten over USB must be repaired by the next compile.
+void CompileService::ensure_format(ContentRoot root, uint64_t generation, const std::array<uint8_t, 32>& registry_sha256) {
+    // Already on the storage worker. Share positive checks with both readers.
+    // A write invalidates the cache, so the next check reads the saved line.
     const std::string line = compiled_format_line(registry_sha256);
-    const ContentPath format{root, std::string(content_layout::kCompiledPrefix) + "FORMAT"};
-    const Status status = run_io_([&]() -> Status {
+    checked_.verify_format(root, generation, line, [&] {
+        const ContentPath format{root, std::string(content_layout::kCompiledPrefix) + "FORMAT"};
         Bytes current;
-        if (store_.read(format, 256, current).ok()) {
-            std::string text(current.begin(), current.end());
-            while (!text.empty() && (text.back() == '\n' || text.back() == '\r' || text.back() == ' ')) text.pop_back();
-            if (text == line) return {};
-        }
-        const std::string content = line + "\n";
-        return store_.write_atomic(format, Bytes(content.begin(), content.end()), ChangeOrigin::compiler);
+        const auto read = store_.read(format, 256, current);
+        if (read.ok() && pack_freshness::format_line_matches(current, line)) return true;
+        if (!read.ok() && read.code != "content_not_found" && read.code != "content_too_large") return false;
+        if (generation != store_.generation(root)) return false;
+        Bytes content(line.begin(), line.end());
+        content.push_back('\n');
+        // An oversized generated marker is malformed, not user content.
+        if (read.code == "content_too_large")
+            (void)store_.write_atomic(format, content, ChangeOrigin::compiler);
+        else
+            (void)store_.write_atomic_if(format, content, ChangeOrigin::compiler, {{format, read.ok() ? &current : nullptr}});
+        return false;
     });
-    (void)status;  // a failed FORMAT write only costs stamp hits (every open hashes) until the next compile
 }
 
 bool CompileService::run(Pending& pending, CompileResult& result) {
@@ -178,17 +178,19 @@ bool CompileService::run(Pending& pending, CompileResult& result) {
     // Every file the compiler asked for, below src/: its bytes and stamp, or no bytes when it did not exist.
     struct Seen { std::optional<Bytes> bytes; SourceStamp stamp; };
     std::map<std::string, Seen, std::less<>> seen;
+    Status read_error;
     CompileInput input;
     input.source_path = job.source_path;
     input.target = job.target;
     input.limits = limits_;
     input.read = [&](std::string_view below_src) -> std::optional<SourceFile> {
-        const std::string key(below_src);
+        if (!read_error.ok()) return std::nullopt;
         // Repeated requests answer from the first read, so the publish expectation matches what was compiled.
-        if (auto known = seen.find(key); known != seen.end()) {
+        if (auto known = seen.find(below_src); known != seen.end()) {
             if (!known->second.bytes) return std::nullopt;
-            return SourceFile{key, *known->second.bytes, known->second.stamp};
+            return SourceFile{known->first, *known->second.bytes, known->second.stamp};
         }
+        const std::string key(below_src);
         const ContentPath path{job.root, std::string(content_layout::kSourcePrefix) + key};
         FileStamp stamp;
         Bytes bytes;
@@ -199,6 +201,7 @@ bool CompileService::run(Pending& pending, CompileResult& result) {
         if (!status.ok()) {
             // Only a confirmed absence becomes an expectation; another failure just fails the compile.
             if (status.code == "content_not_found") seen.emplace(key, Seen{std::nullopt, {}});
+            else read_error = status;
             return std::nullopt;
         }
         const SourceStamp source_stamp{stamp.size, stamp.mtime};
@@ -206,6 +209,9 @@ bool CompileService::run(Pending& pending, CompileResult& result) {
         return SourceFile{key, *at->second.bytes, source_stamp};
     };
     result = backend_.compile(input);
+    // An optional dependency may be absent, but an I/O failure must not
+    // silently compile a different screen without that dependency.
+    if (!read_error.ok()) result = failure(job, read_error.code, read_error.message);
     if (!result.ok) {
         std::lock_guard<std::mutex> lock(mutex_);
         ++counters_.failed;
@@ -218,20 +224,33 @@ bool CompileService::run(Pending& pending, CompileResult& result) {
         expected.push_back(ContentWriteExpectation{ContentPath{job.root, std::string(content_layout::kSourcePrefix) + below},
                                                    file.bytes ? &*file.bytes : nullptr});
     const Status written = run_io_([&]() -> Status {
+        if (generation != store_.generation(job.root))
+            return Status::failure("content_volume_changed", "Storage changed while compiling");
         if (auto s = store_.make_directories(ContentPath{job.root, parent_of(pack.relative)}, ChangeOrigin::compiler); !s.ok())
             return s;
-        return store_.write_atomic_if(pack, result.pack, ChangeOrigin::compiler, expected);
+        auto published = store_.write_atomic_if(pack, result.pack, ChangeOrigin::compiler, expected);
+        if (published.ok() && generation == store_.generation(job.root))
+            ensure_format(job.root, generation, result.header.registry_sha256);
+        return published;
     });
-    if (written.code == "edit_conflict" && pending.attempts < kMaxConflictRetries) {
+    const bool changed = written.code == "content_volume_changed" || generation != store_.generation(job.root);
+    if (!changed && written.code == "edit_conflict" && pending.attempts < kMaxConflictRetries) {
         ++pending.attempts;
         return false;
     }
+    if (changed || written.code == "edit_conflict") {
+        result = failure(job, changed ? "content_volume_changed" : "edit_conflict",
+                         changed ? "Storage changed while compiling" : "Source is still changing");
+        std::lock_guard<std::mutex> lock(mutex_);
+        ++counters_.failed;
+        if (!changed) ++counters_.conflicts;
+        return true;
+    }
     if (written.ok()) {
-        ensure_format(job.root, result.header.registry_sha256);
         const auto dependency_keys = pack_freshness::dependency_keys(job.root, result.header);
         checked_.mark(job.root, generation, CheckedSet::key(job.root, job.source_path), dependency_keys, &ticket);
     }
-    // A pack that could not be published (full or read-only card, conflicts beyond the retries) is still a valid
+    // A pack that could not be published (full or read-only card) is still a valid
     // compile of what was read: deliver it, mark nothing, and the next open compiles again.
     std::lock_guard<std::mutex> lock(mutex_);
     ++counters_.ok;

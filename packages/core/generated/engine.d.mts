@@ -4,6 +4,7 @@ export interface EngineModule {
     readonly HEAPF64: Float64Array;
     /** Host callbacks the engine calls synchronously (EM_JS imports in native/wasm/src/runtime_handlers.cpp). */
     sc_host?: EngineHost;
+    sc_machine?: (handle: number, request: import("../src/engine/machine_operations.ts").MachineCallback) => unknown;
     _sc_alloc(size: number): number;
     _sc_free(pointer: number): void;
     _sc_invoke(pointer: number, length: number): number;

@@ -1,3 +1,4 @@
+# Historical screen authoring only. Do not run or import. Edit the saved YAML and its size variants directly.
 """Scalar writer shared by every Python script that authors restricted YAML.
 
 Authoring scripts used to write each string as a one-line JSON scalar, which made expressions and prose

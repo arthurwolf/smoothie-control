@@ -1,0 +1,2614 @@
+[
+  {
+    "case": {
+      "id": "cnc-work-frame",
+      "family": "cnc",
+      "preset": "panel-landscape",
+      "title": "Review work origin settings without changing coordinates",
+      "steps": [
+        {
+          "from": "home.yaml",
+          "to": "milling-preflight.yaml",
+          "action": "milling-preflight.yaml",
+          "node_ids": [
+            "n16"
+          ],
+          "source": "examples/interface-sets/cnc/home.yaml",
+          "source_sha256": "23144d0143a8a295fbb718874a282f4086fba226f65c0ea1cbb0e33664461f7b",
+          "target_source": "examples/interface-sets/cnc/milling-preflight.yaml",
+          "target_sha256": "3e381d5b48218e356217bfaf0375cbcf92f034260c0d9d742c48c94a0949e6d9"
+        },
+        {
+          "from": "milling-preflight.yaml",
+          "to": "shared/machine-v1/motion/work-offset.yaml",
+          "action": "shared/machine-v1/motion/work-offset.yaml",
+          "node_ids": [
+            "n7"
+          ],
+          "source": "examples/interface-sets/cnc/milling-preflight.yaml",
+          "source_sha256": "3e381d5b48218e356217bfaf0375cbcf92f034260c0d9d742c48c94a0949e6d9",
+          "target_source": "examples/shared-screens/machine-v1/motion/work-offset.yaml",
+          "target_sha256": "df597336284580485bfee54aed3b5282d54cd955df83ba1edeecce2e4348f231"
+        },
+        {
+          "from": "shared/machine-v1/motion/work-offset.yaml",
+          "to": "milling-preflight.yaml",
+          "action": "back",
+          "node_ids": [
+            "n43"
+          ],
+          "source": "examples/shared-screens/machine-v1/motion/work-offset.yaml",
+          "source_sha256": "df597336284580485bfee54aed3b5282d54cd955df83ba1edeecce2e4348f231",
+          "target_source": "examples/interface-sets/cnc/milling-preflight.yaml",
+          "target_sha256": "3e381d5b48218e356217bfaf0375cbcf92f034260c0d9d742c48c94a0949e6d9"
+        },
+        {
+          "from": "milling-preflight.yaml",
+          "to": "home.yaml",
+          "action": "back",
+          "node_ids": [
+            "n12"
+          ],
+          "source": "examples/interface-sets/cnc/milling-preflight.yaml",
+          "source_sha256": "3e381d5b48218e356217bfaf0375cbcf92f034260c0d9d742c48c94a0949e6d9",
+          "target_source": "examples/interface-sets/cnc/home.yaml",
+          "target_sha256": "23144d0143a8a295fbb718874a282f4086fba226f65c0ea1cbb0e33664461f7b"
+        }
+      ]
+    },
+    "fixture": {
+      "type": "cnc",
+      "axes": [
+        "X",
+        "Y",
+        "Z"
+      ],
+      "readOnly": true
+    },
+    "steps": [
+      {
+        "action": "Home on selected panel",
+        "ms": 3970,
+        "png": "cnc-work-frame-00.png",
+        "sha256": "3d2b6798c9e8448bb420dc0251d51c231481c08ee8cbf8fb0c65ce6a4a878592",
+        "state": {
+          "path": "home.yaml",
+          "screen": "cnc-home",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:cnc",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "CNC\nMACHINE STATE\nIdle\nWork position · X 10 mm  Y 20 mm  Z 30 mm\nJog\nSetup\nFiles\nJob\nSpindle\nNo reading\nSettings\nBack\nHome"
+      },
+      {
+        "action": "Visible navigation: milling-preflight.yaml",
+        "ms": 4570,
+        "png": "cnc-work-frame-01.png",
+        "sha256": "2779e678c719348d74d860228ca073e883208d02c34c649ce3e74237fc539185",
+        "state": {
+          "path": "milling-preflight.yaml",
+          "screen": "cnc-milling-preflight",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:cnc",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Milling preparation\nReference\nSelect work system\nChoose file\nBack\nHome",
+        "node": "n16",
+        "from": "home.yaml",
+        "expected": "milling-preflight.yaml",
+        "source": "examples/interface-sets/cnc/home.yaml",
+        "source_sha256": "23144d0143a8a295fbb718874a282f4086fba226f65c0ea1cbb0e33664461f7b",
+        "target_source": "examples/interface-sets/cnc/milling-preflight.yaml",
+        "target_sha256": "3e381d5b48218e356217bfaf0375cbcf92f034260c0d9d742c48c94a0949e6d9"
+      },
+      {
+        "action": "Visible navigation: shared/machine-v1/motion/work-offset.yaml",
+        "ms": 5117,
+        "png": "cnc-work-frame-02.png",
+        "sha256": "4ed22cc6d83fb8857a4e8559163528057828b96ed0f0bc03498efe5773abe64c",
+        "state": {
+          "path": "shared/machine-v1/motion/work-offset.yaml",
+          "screen": "machine-v1-motion-work-offset",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:cnc",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Select work system\nSelection unsupported\nActive system: Unavailable\nG54\nG55\nG56\nG57\nG58\nG59\nG59.1\nG59.2\nG59.3\nInspect work systems\nBack\nHome",
+        "node": "n7",
+        "from": "milling-preflight.yaml",
+        "expected": "shared/machine-v1/motion/work-offset.yaml",
+        "source": "examples/interface-sets/cnc/milling-preflight.yaml",
+        "source_sha256": "3e381d5b48218e356217bfaf0375cbcf92f034260c0d9d742c48c94a0949e6d9",
+        "target_source": "examples/shared-screens/machine-v1/motion/work-offset.yaml",
+        "target_sha256": "df597336284580485bfee54aed3b5282d54cd955df83ba1edeecce2e4348f231"
+      },
+      {
+        "action": "Visible navigation: back",
+        "ms": 5605,
+        "png": "cnc-work-frame-03.png",
+        "sha256": "45497a4893842a0a00fa79066d56ba9353842971b9742b640f273bc9286a3aa3",
+        "state": {
+          "path": "milling-preflight.yaml",
+          "screen": "cnc-milling-preflight",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:cnc",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Milling preparation\nReference\nSelect work system\nChoose file\nBack\nHome",
+        "node": "n43",
+        "from": "shared/machine-v1/motion/work-offset.yaml",
+        "expected": "milling-preflight.yaml",
+        "source": "examples/shared-screens/machine-v1/motion/work-offset.yaml",
+        "source_sha256": "df597336284580485bfee54aed3b5282d54cd955df83ba1edeecce2e4348f231",
+        "target_source": "examples/interface-sets/cnc/milling-preflight.yaml",
+        "target_sha256": "3e381d5b48218e356217bfaf0375cbcf92f034260c0d9d742c48c94a0949e6d9"
+      },
+      {
+        "action": "Visible navigation: back",
+        "ms": 6144,
+        "png": "cnc-work-frame-04.png",
+        "sha256": "66de45d775f9e3c2b641660fd5762e8975a0d561eae609b8bc057357e9304dfc",
+        "state": {
+          "path": "home.yaml",
+          "screen": "cnc-home",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:cnc",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "CNC\nMACHINE STATE\nIdle\nWork position · X 10 mm  Y 20 mm  Z 30 mm\nJog\nSetup\nFiles\nJob\nSpindle\nNo reading\nSettings\nBack\nHome",
+        "node": "n12",
+        "from": "milling-preflight.yaml",
+        "expected": "home.yaml",
+        "source": "examples/interface-sets/cnc/milling-preflight.yaml",
+        "source_sha256": "3e381d5b48218e356217bfaf0375cbcf92f034260c0d9d742c48c94a0949e6d9",
+        "target_source": "examples/interface-sets/cnc/home.yaml",
+        "target_sha256": "23144d0143a8a295fbb718874a282f4086fba226f65c0ea1cbb0e33664461f7b"
+      }
+    ],
+    "status": "completed",
+    "errors": [],
+    "networkRefusals": [],
+    "wire": [
+      {
+        "cmd": "cat /sd/config.ini -d",
+        "allowed": true
+      },
+      {
+        "cmd": "$G",
+        "allowed": true
+      },
+      {
+        "cmd": "get status",
+        "allowed": true
+      },
+      {
+        "cmd": "$G",
+        "allowed": true
+      },
+      {
+        "cmd": "M114",
+        "allowed": true
+      },
+      {
+        "cmd": "M105",
+        "allowed": true
+      },
+      {
+        "cmd": "$G",
+        "allowed": true
+      },
+      {
+        "cmd": "get status",
+        "allowed": true
+      }
+    ],
+    "unexpectedWire": [],
+    "elapsed_ms": 6160,
+    "video": "cnc-work-frame.webm"
+  },
+  {
+    "case": {
+      "id": "cnc-input-observation",
+      "family": "cnc",
+      "preset": "esp-round",
+      "title": "Inspect live inputs and return to operating modes",
+      "steps": [
+        {
+          "from": "home.yaml",
+          "to": "settings.yaml",
+          "action": "settings.yaml",
+          "node_ids": [
+            "n26"
+          ],
+          "source": "examples/interface-sets/cnc/home.yaml",
+          "source_sha256": "23144d0143a8a295fbb718874a282f4086fba226f65c0ea1cbb0e33664461f7b",
+          "target_source": "examples/interface-sets/cnc/settings.yaml",
+          "target_sha256": "7a11e74d1fbb00890624f1fe448a2c67f5b042e3a975f6dcb882121deea9583b"
+        },
+        {
+          "from": "settings.yaml",
+          "to": "shared/machine-v1/diagnostics/overview.yaml",
+          "action": "shared/machine-v1/diagnostics/overview.yaml",
+          "node_ids": [
+            "n22"
+          ],
+          "source": "examples/interface-sets/cnc/settings.yaml",
+          "source_sha256": "7a11e74d1fbb00890624f1fe448a2c67f5b042e3a975f6dcb882121deea9583b",
+          "target_source": "examples/shared-screens/machine-v1/diagnostics/overview.yaml",
+          "target_sha256": "601480596f767b26d2f3aee83e8fbdffc9864ed33af22d721ee15721983093a5"
+        },
+        {
+          "from": "shared/machine-v1/diagnostics/overview.yaml",
+          "to": "shared/machine-v1/information/live-inputs.yaml",
+          "action": "shared/machine-v1/information/live-inputs.yaml",
+          "node_ids": [
+            "n11"
+          ],
+          "source": "examples/shared-screens/machine-v1/diagnostics/overview.yaml",
+          "source_sha256": "601480596f767b26d2f3aee83e8fbdffc9864ed33af22d721ee15721983093a5",
+          "target_source": "examples/shared-screens/machine-v1/information/live-inputs.yaml",
+          "target_sha256": "3339a0a479e2bdf6d75489d1df9cc6123579a1accfb49e322fa569e9244c83c2"
+        },
+        {
+          "from": "shared/machine-v1/information/live-inputs.yaml",
+          "to": "shared/machine-v1/diagnostics/overview.yaml",
+          "action": "back",
+          "node_ids": [
+            "n21"
+          ],
+          "source": "examples/shared-screens/machine-v1/information/live-inputs.yaml",
+          "source_sha256": "3339a0a479e2bdf6d75489d1df9cc6123579a1accfb49e322fa569e9244c83c2",
+          "target_source": "examples/shared-screens/machine-v1/diagnostics/overview.yaml",
+          "target_sha256": "601480596f767b26d2f3aee83e8fbdffc9864ed33af22d721ee15721983093a5"
+        },
+        {
+          "from": "shared/machine-v1/diagnostics/overview.yaml",
+          "to": "settings.yaml",
+          "action": "back",
+          "node_ids": [
+            "n29"
+          ],
+          "source": "examples/shared-screens/machine-v1/diagnostics/overview.yaml",
+          "source_sha256": "601480596f767b26d2f3aee83e8fbdffc9864ed33af22d721ee15721983093a5",
+          "target_source": "examples/interface-sets/cnc/settings.yaml",
+          "target_sha256": "7a11e74d1fbb00890624f1fe448a2c67f5b042e3a975f6dcb882121deea9583b"
+        },
+        {
+          "from": "settings.yaml",
+          "to": "home.yaml",
+          "action": "back",
+          "node_ids": [
+            "n25"
+          ],
+          "source": "examples/interface-sets/cnc/settings.yaml",
+          "source_sha256": "7a11e74d1fbb00890624f1fe448a2c67f5b042e3a975f6dcb882121deea9583b",
+          "target_source": "examples/interface-sets/cnc/home.yaml",
+          "target_sha256": "23144d0143a8a295fbb718874a282f4086fba226f65c0ea1cbb0e33664461f7b"
+        }
+      ]
+    },
+    "fixture": {
+      "type": "cnc",
+      "axes": [
+        "X",
+        "Y",
+        "Z"
+      ],
+      "readOnly": true
+    },
+    "steps": [
+      {
+        "action": "Home on selected panel",
+        "ms": 3953,
+        "png": "cnc-input-observation-00.png",
+        "sha256": "37e5bb1be340e949c694456cb5cf1b62674f86658d6e0a3ac9cc80d563a7e3c9",
+        "state": {
+          "path": "home.yaml",
+          "screen": "cnc-home",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:cnc",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "CNC\nIdle\nWork X 10 mm  Y 20 mm  Z 30 mm\nJog\nSetup\nFiles\nJob\nSpindle\nNo reading\nSettings\nBack\nHome"
+      },
+      {
+        "action": "Visible navigation: settings.yaml",
+        "ms": 4719,
+        "png": "cnc-input-observation-01.png",
+        "sha256": "c71466dde694c9844dd5c16441a3607e90c5822a5465b6754ce4ad2ad7b7fbe3",
+        "state": {
+          "path": "settings.yaml",
+          "screen": "cnc-settings",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:cnc",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Settings\nHealth\nConnection\nInterface\nWi-Fi\nDisplay and sound\nInput capabilities\nSpecial presses\nAll tasks\nDetect machine\nInterface preferences\nTools and coordinates\nManual console\nDiagnostics\nBack\nHome",
+        "node": "n26",
+        "from": "home.yaml",
+        "expected": "settings.yaml",
+        "source": "examples/interface-sets/cnc/home.yaml",
+        "source_sha256": "23144d0143a8a295fbb718874a282f4086fba226f65c0ea1cbb0e33664461f7b",
+        "target_source": "examples/interface-sets/cnc/settings.yaml",
+        "target_sha256": "7a11e74d1fbb00890624f1fe448a2c67f5b042e3a975f6dcb882121deea9583b"
+      },
+      {
+        "action": "Visible scroll to seek authored navigation control",
+        "ms": 5776,
+        "png": "cnc-input-observation-02.png",
+        "sha256": "0696f8f28d3d3d893e80e4e2f1401ae35862246e864836e2f2b99229dd3d8d6f",
+        "state": {
+          "path": "settings.yaml",
+          "screen": "cnc-settings",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:cnc",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Settings\nHealth\nConnection\nInterface\nWi-Fi\nDisplay and sound\nInput capabilities\nSpecial presses\nAll tasks\nDetect machine\nInterface preferences\nTools and coordinates\nManual console\nDiagnostics\nBack\nHome",
+        "expected": "shared/machine-v1/diagnostics/overview.yaml",
+        "ids": [
+          "n22"
+        ]
+      },
+      {
+        "action": "Visible navigation: shared/machine-v1/diagnostics/overview.yaml",
+        "ms": 6510,
+        "png": "cnc-input-observation-03.png",
+        "sha256": "fe3017fcce4dee2e01d98c36481c95f82240cad2ae69138c13e92cb18d1eaf9f",
+        "state": {
+          "path": "shared/machine-v1/diagnostics/overview.yaml",
+          "screen": "machine-v1-diagnostics-overview",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:cnc",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Diagnostics\nIdle\nRefresh\nConnection\nAlarms\nInputs\nPower\nNetwork\nHost SD card\nUnknown\nNetwork address\nNo reading\nVoltage (V)\nNo reading\nAxis observations\nDetect machine\nBack\nHome",
+        "node": "n22",
+        "from": "settings.yaml",
+        "expected": "shared/machine-v1/diagnostics/overview.yaml",
+        "source": "examples/interface-sets/cnc/settings.yaml",
+        "source_sha256": "7a11e74d1fbb00890624f1fe448a2c67f5b042e3a975f6dcb882121deea9583b",
+        "target_source": "examples/shared-screens/machine-v1/diagnostics/overview.yaml",
+        "target_sha256": "601480596f767b26d2f3aee83e8fbdffc9864ed33af22d721ee15721983093a5"
+      },
+      {
+        "action": "Visible navigation: shared/machine-v1/information/live-inputs.yaml",
+        "ms": 7137,
+        "png": "cnc-input-observation-04.png",
+        "sha256": "7491fd301816f21e8c44479a37b5b7b58ddf8c4a885b250900f0a88b70d464f4",
+        "state": {
+          "path": "shared/machine-v1/information/live-inputs.yaml",
+          "screen": "machine-v1-information-live-inputs",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:cnc",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Inputs\nRefresh\nDoor\nNo reading\nCoolant\nNo reading\nLight\nNo reading\nBack\nHome",
+        "node": "n11",
+        "from": "shared/machine-v1/diagnostics/overview.yaml",
+        "expected": "shared/machine-v1/information/live-inputs.yaml",
+        "source": "examples/shared-screens/machine-v1/diagnostics/overview.yaml",
+        "source_sha256": "601480596f767b26d2f3aee83e8fbdffc9864ed33af22d721ee15721983093a5",
+        "target_source": "examples/shared-screens/machine-v1/information/live-inputs.yaml",
+        "target_sha256": "3339a0a479e2bdf6d75489d1df9cc6123579a1accfb49e322fa569e9244c83c2"
+      },
+      {
+        "action": "Visible navigation: back",
+        "ms": 7878,
+        "png": "cnc-input-observation-05.png",
+        "sha256": "d6661fa1e05e72a07c921871c3d4983f8f4cddb48720a06eb562252d474d74a7",
+        "state": {
+          "path": "shared/machine-v1/diagnostics/overview.yaml",
+          "screen": "machine-v1-diagnostics-overview",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:cnc",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Diagnostics\nIdle\nRefresh\nConnection\nAlarms\nInputs\nPower\nNetwork\nHost SD card\nUnknown\nNetwork address\nNo reading\nVoltage (V)\nNo reading\nAxis observations\nDetect machine\nBack\nHome",
+        "node": "n21",
+        "from": "shared/machine-v1/information/live-inputs.yaml",
+        "expected": "shared/machine-v1/diagnostics/overview.yaml",
+        "source": "examples/shared-screens/machine-v1/information/live-inputs.yaml",
+        "source_sha256": "3339a0a479e2bdf6d75489d1df9cc6123579a1accfb49e322fa569e9244c83c2",
+        "target_source": "examples/shared-screens/machine-v1/diagnostics/overview.yaml",
+        "target_sha256": "601480596f767b26d2f3aee83e8fbdffc9864ed33af22d721ee15721983093a5"
+      },
+      {
+        "action": "Visible navigation: back",
+        "ms": 8698,
+        "png": "cnc-input-observation-06.png",
+        "sha256": "acbe84234e9371c096269d3a4a876d1c76438210f30e70e25c650c967faeaa7e",
+        "state": {
+          "path": "settings.yaml",
+          "screen": "cnc-settings",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:cnc",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Settings\nHealth\nConnection\nInterface\nWi-Fi\nDisplay and sound\nInput capabilities\nSpecial presses\nAll tasks\nDetect machine\nInterface preferences\nTools and coordinates\nManual console\nDiagnostics\nBack\nHome",
+        "node": "n29",
+        "from": "shared/machine-v1/diagnostics/overview.yaml",
+        "expected": "settings.yaml",
+        "source": "examples/shared-screens/machine-v1/diagnostics/overview.yaml",
+        "source_sha256": "601480596f767b26d2f3aee83e8fbdffc9864ed33af22d721ee15721983093a5",
+        "target_source": "examples/interface-sets/cnc/settings.yaml",
+        "target_sha256": "7a11e74d1fbb00890624f1fe448a2c67f5b042e3a975f6dcb882121deea9583b"
+      },
+      {
+        "action": "Visible navigation: back",
+        "ms": 9400,
+        "png": "cnc-input-observation-07.png",
+        "sha256": "685602c4e45dfd949b7e0053140c8aa47f04366618edfa040370407ed101fc5b",
+        "state": {
+          "path": "home.yaml",
+          "screen": "cnc-home",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:cnc",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "CNC\nIdle\nWork X 10 mm  Y 20 mm  Z 30 mm\nJog\nSetup\nFiles\nJob\nSpindle\nNo reading\nSettings\nBack\nHome",
+        "node": "n25",
+        "from": "settings.yaml",
+        "expected": "home.yaml",
+        "source": "examples/interface-sets/cnc/settings.yaml",
+        "source_sha256": "7a11e74d1fbb00890624f1fe448a2c67f5b042e3a975f6dcb882121deea9583b",
+        "target_source": "examples/interface-sets/cnc/home.yaml",
+        "target_sha256": "23144d0143a8a295fbb718874a282f4086fba226f65c0ea1cbb0e33664461f7b"
+      }
+    ],
+    "status": "completed",
+    "errors": [],
+    "networkRefusals": [],
+    "wire": [
+      {
+        "cmd": "cat /sd/config.ini -d",
+        "allowed": true
+      },
+      {
+        "cmd": "$G",
+        "allowed": true
+      },
+      {
+        "cmd": "get status",
+        "allowed": true
+      },
+      {
+        "cmd": "$G",
+        "allowed": true
+      },
+      {
+        "cmd": "M114",
+        "allowed": true
+      },
+      {
+        "cmd": "M105",
+        "allowed": true
+      },
+      {
+        "cmd": "$G",
+        "allowed": true
+      },
+      {
+        "cmd": "get status",
+        "allowed": true
+      },
+      {
+        "cmd": "$G",
+        "allowed": true
+      },
+      {
+        "cmd": "M114",
+        "allowed": true
+      },
+      {
+        "cmd": "M105",
+        "allowed": true
+      },
+      {
+        "cmd": "$G",
+        "allowed": true
+      },
+      {
+        "cmd": "get status",
+        "allowed": true
+      }
+    ],
+    "unexpectedWire": [],
+    "elapsed_ms": 9437,
+    "video": "cnc-input-observation.webm"
+  },
+  {
+    "case": {
+      "id": "lathe-tool-review",
+      "family": "lathe",
+      "preset": "long-bar-landscape",
+      "title": "Inspect turning setup and tool-selection screen without selecting a tool",
+      "steps": [
+        {
+          "from": "home.yaml",
+          "to": "turning-preflight.yaml",
+          "action": "turning-preflight.yaml",
+          "node_ids": [
+            "n8"
+          ],
+          "source": "examples/interface-sets/lathe/home.yaml",
+          "source_sha256": "4cad06111002e85e6e672bfb0462d75476b0db9a956c8958f6eee1f5dddc1fbe",
+          "target_source": "examples/interface-sets/lathe/turning-preflight.yaml",
+          "target_sha256": "5b954361f08a605ab350bc54b82ac23edbe419bddf2493fe0268203f7d24802d"
+        },
+        {
+          "from": "turning-preflight.yaml",
+          "to": "turning.yaml",
+          "action": "turning.yaml",
+          "node_ids": [
+            "n6"
+          ],
+          "source": "examples/interface-sets/lathe/turning-preflight.yaml",
+          "source_sha256": "5b954361f08a605ab350bc54b82ac23edbe419bddf2493fe0268203f7d24802d",
+          "target_source": "examples/interface-sets/lathe/turning.yaml",
+          "target_sha256": "754b1b63247e38467f623d41624e64f9d1fccc00b5f5aff669303d795168ead9"
+        },
+        {
+          "from": "turning.yaml",
+          "to": "shared/machine-v1/motion/tools.yaml",
+          "action": "shared/machine-v1/motion/tools.yaml",
+          "node_ids": [
+            "n9"
+          ],
+          "source": "examples/interface-sets/lathe/turning.yaml",
+          "source_sha256": "754b1b63247e38467f623d41624e64f9d1fccc00b5f5aff669303d795168ead9",
+          "target_source": "examples/shared-screens/machine-v1/motion/tools.yaml",
+          "target_sha256": "82b0f885e03d5f641b9af899780ea096a63902fd4119a8c486a5569f3669f3e5"
+        },
+        {
+          "from": "shared/machine-v1/motion/tools.yaml",
+          "to": "turning.yaml",
+          "action": "back",
+          "node_ids": [
+            "n21"
+          ],
+          "source": "examples/shared-screens/machine-v1/motion/tools.yaml",
+          "source_sha256": "82b0f885e03d5f641b9af899780ea096a63902fd4119a8c486a5569f3669f3e5",
+          "target_source": "examples/interface-sets/lathe/turning.yaml",
+          "target_sha256": "754b1b63247e38467f623d41624e64f9d1fccc00b5f5aff669303d795168ead9"
+        },
+        {
+          "from": "turning.yaml",
+          "to": "turning-preflight.yaml",
+          "action": "back",
+          "node_ids": [
+            "n13"
+          ],
+          "source": "examples/interface-sets/lathe/turning.yaml",
+          "source_sha256": "754b1b63247e38467f623d41624e64f9d1fccc00b5f5aff669303d795168ead9",
+          "target_source": "examples/interface-sets/lathe/turning-preflight.yaml",
+          "target_sha256": "5b954361f08a605ab350bc54b82ac23edbe419bddf2493fe0268203f7d24802d"
+        },
+        {
+          "from": "turning-preflight.yaml",
+          "to": "home.yaml",
+          "action": "back",
+          "node_ids": [
+            "n11"
+          ],
+          "source": "examples/interface-sets/lathe/turning-preflight.yaml",
+          "source_sha256": "5b954361f08a605ab350bc54b82ac23edbe419bddf2493fe0268203f7d24802d",
+          "target_source": "examples/interface-sets/lathe/home.yaml",
+          "target_sha256": "4cad06111002e85e6e672bfb0462d75476b0db9a956c8958f6eee1f5dddc1fbe"
+        }
+      ]
+    },
+    "fixture": {
+      "type": "lathe",
+      "axes": [
+        "X",
+        "Z"
+      ],
+      "readOnly": true
+    },
+    "steps": [
+      {
+        "action": "Home on selected panel",
+        "ms": 5060,
+        "png": "lathe-tool-review-00.png",
+        "sha256": "b0cabf85ca8012e2bf9ed7ab0e234cd6c5b5bd3cc0ac50d4f7d1dc5e9f5f918b",
+        "state": {
+          "path": "home.yaml",
+          "screen": "lathe-home",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:lathe",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Lathe\nIdle\nPrepare\nFiles\nJob\nMove\nX position\n10 mm\nZ position\n20 mm\nSpindle\nNo reading\nSettings\nBack\nHome"
+      },
+      {
+        "action": "Visible navigation: turning-preflight.yaml",
+        "ms": 5706,
+        "png": "lathe-tool-review-01.png",
+        "sha256": "4ba3c41da7d1fe79683db9892ab7bfc569194d9df6f62e82d6ca1c6aaf6f3752",
+        "state": {
+          "path": "turning-preflight.yaml",
+          "screen": "lathe-turning-preflight",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:lathe",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Turning prep\nTurning setup\nTool selection\nWork system\nChoose file\nBack\nHome",
+        "node": "n8",
+        "from": "home.yaml",
+        "expected": "turning-preflight.yaml",
+        "source": "examples/interface-sets/lathe/home.yaml",
+        "source_sha256": "4cad06111002e85e6e672bfb0462d75476b0db9a956c8958f6eee1f5dddc1fbe",
+        "target_source": "examples/interface-sets/lathe/turning-preflight.yaml",
+        "target_sha256": "5b954361f08a605ab350bc54b82ac23edbe419bddf2493fe0268203f7d24802d"
+      },
+      {
+        "action": "Visible navigation: turning.yaml",
+        "ms": 6304,
+        "png": "lathe-tool-review-02.png",
+        "sha256": "65a714c4d3928c798d6d5bee015a018e4ec6ca187bcd1fe3bd9b29e66613724a",
+        "state": {
+          "path": "turning.yaml",
+          "screen": "lathe-turning",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:lathe",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Turning setup\nX · Radial\nZ · Longitudinal\nWorkpiece origin\nTool selection\nSpindle\nBack\nHome",
+        "node": "n6",
+        "from": "turning-preflight.yaml",
+        "expected": "turning.yaml",
+        "source": "examples/interface-sets/lathe/turning-preflight.yaml",
+        "source_sha256": "5b954361f08a605ab350bc54b82ac23edbe419bddf2493fe0268203f7d24802d",
+        "target_source": "examples/interface-sets/lathe/turning.yaml",
+        "target_sha256": "754b1b63247e38467f623d41624e64f9d1fccc00b5f5aff669303d795168ead9"
+      },
+      {
+        "action": "Visible navigation: shared/machine-v1/motion/tools.yaml",
+        "ms": 6928,
+        "png": "lathe-tool-review-03.png",
+        "sha256": "d55071277c40aac95230f48b1d303e5249be488c1711de3c09a96b297482115c",
+        "state": {
+          "path": "shared/machine-v1/motion/tools.yaml",
+          "screen": "machine-v1-motion-tools",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:lathe",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Tool selection\nCurrent tool unavailable\nTool selection unavailable on this controller\nT0\nT1\nT2\nT3\nT0 details\nT1 details\nT2 details\nT3 details\nBack\nHome",
+        "node": "n9",
+        "from": "turning.yaml",
+        "expected": "shared/machine-v1/motion/tools.yaml",
+        "source": "examples/interface-sets/lathe/turning.yaml",
+        "source_sha256": "754b1b63247e38467f623d41624e64f9d1fccc00b5f5aff669303d795168ead9",
+        "target_source": "examples/shared-screens/machine-v1/motion/tools.yaml",
+        "target_sha256": "82b0f885e03d5f641b9af899780ea096a63902fd4119a8c486a5569f3669f3e5"
+      },
+      {
+        "action": "Visible navigation: back",
+        "ms": 7591,
+        "png": "lathe-tool-review-04.png",
+        "sha256": "42abafeb2238327dff932a940e0e3a4ce15141cc3e75a6c1806efc1ec5c15faf",
+        "state": {
+          "path": "turning.yaml",
+          "screen": "lathe-turning",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:lathe",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Turning setup\nX · Radial\nZ · Longitudinal\nWorkpiece origin\nTool selection\nSpindle\nBack\nHome",
+        "node": "n21",
+        "from": "shared/machine-v1/motion/tools.yaml",
+        "expected": "turning.yaml",
+        "source": "examples/shared-screens/machine-v1/motion/tools.yaml",
+        "source_sha256": "82b0f885e03d5f641b9af899780ea096a63902fd4119a8c486a5569f3669f3e5",
+        "target_source": "examples/interface-sets/lathe/turning.yaml",
+        "target_sha256": "754b1b63247e38467f623d41624e64f9d1fccc00b5f5aff669303d795168ead9"
+      },
+      {
+        "action": "Visible navigation: back",
+        "ms": 8154,
+        "png": "lathe-tool-review-05.png",
+        "sha256": "f25724a66a68b5c9b446748e17c6b3d3aa3f4845121b8c85a9a7db095ffaa0b6",
+        "state": {
+          "path": "turning-preflight.yaml",
+          "screen": "lathe-turning-preflight",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:lathe",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Turning prep\nTurning setup\nTool selection\nWork system\nChoose file\nBack\nHome",
+        "node": "n13",
+        "from": "turning.yaml",
+        "expected": "turning-preflight.yaml",
+        "source": "examples/interface-sets/lathe/turning.yaml",
+        "source_sha256": "754b1b63247e38467f623d41624e64f9d1fccc00b5f5aff669303d795168ead9",
+        "target_source": "examples/interface-sets/lathe/turning-preflight.yaml",
+        "target_sha256": "5b954361f08a605ab350bc54b82ac23edbe419bddf2493fe0268203f7d24802d"
+      },
+      {
+        "action": "Visible navigation: back",
+        "ms": 8678,
+        "png": "lathe-tool-review-06.png",
+        "sha256": "ab6496c068da34be4a0e76cd2f989d5c68ccc9084948db266d3fb87dd4f0c608",
+        "state": {
+          "path": "home.yaml",
+          "screen": "lathe-home",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:lathe",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Lathe\nIdle\nPrepare\nFiles\nJob\nMove\nX position\n10 mm\nZ position\n20 mm\nSpindle\nNo reading\nSettings\nBack\nHome",
+        "node": "n11",
+        "from": "turning-preflight.yaml",
+        "expected": "home.yaml",
+        "source": "examples/interface-sets/lathe/turning-preflight.yaml",
+        "source_sha256": "5b954361f08a605ab350bc54b82ac23edbe419bddf2493fe0268203f7d24802d",
+        "target_source": "examples/interface-sets/lathe/home.yaml",
+        "target_sha256": "4cad06111002e85e6e672bfb0462d75476b0db9a956c8958f6eee1f5dddc1fbe"
+      }
+    ],
+    "status": "completed",
+    "errors": [],
+    "networkRefusals": [],
+    "wire": [
+      {
+        "cmd": "cat /sd/config.ini -d",
+        "allowed": true
+      },
+      {
+        "cmd": "$G",
+        "allowed": true
+      },
+      {
+        "cmd": "get status",
+        "allowed": true
+      },
+      {
+        "cmd": "$G",
+        "allowed": true
+      },
+      {
+        "cmd": "M114",
+        "allowed": true
+      },
+      {
+        "cmd": "M105",
+        "allowed": true
+      },
+      {
+        "cmd": "$G",
+        "allowed": true
+      },
+      {
+        "cmd": "get status",
+        "allowed": true
+      },
+      {
+        "cmd": "$G",
+        "allowed": true
+      },
+      {
+        "cmd": "M114",
+        "allowed": true
+      },
+      {
+        "cmd": "M105",
+        "allowed": true
+      }
+    ],
+    "unexpectedWire": [],
+    "elapsed_ms": 8694,
+    "video": "lathe-tool-review.webm"
+  },
+  {
+    "case": {
+      "id": "lathe-health",
+      "family": "lathe",
+      "preset": "panel-portrait",
+      "title": "Inspect machine health from settings",
+      "steps": [
+        {
+          "from": "home.yaml",
+          "to": "settings.yaml",
+          "action": "settings.yaml",
+          "node_ids": [
+            "n38"
+          ],
+          "source": "examples/interface-sets/lathe/home.yaml",
+          "source_sha256": "4cad06111002e85e6e672bfb0462d75476b0db9a956c8958f6eee1f5dddc1fbe",
+          "target_source": "examples/interface-sets/lathe/settings.yaml",
+          "target_sha256": "7437c248c98009a20c4d31d2f714b9b419ff11723156fcab113fae5bf58df082"
+        },
+        {
+          "from": "settings.yaml",
+          "to": "shared/machine-v1/diagnostics/health.yaml",
+          "action": "shared/machine-v1/diagnostics/health.yaml",
+          "node_ids": [
+            "n7"
+          ],
+          "source": "examples/interface-sets/lathe/settings.yaml",
+          "source_sha256": "7437c248c98009a20c4d31d2f714b9b419ff11723156fcab113fae5bf58df082",
+          "target_source": "examples/shared-screens/machine-v1/diagnostics/health.yaml",
+          "target_sha256": "206249ae1fb2c5431f310b5626d2217a901dfe1ac11f5981449a15d7663028c3"
+        },
+        {
+          "from": "shared/machine-v1/diagnostics/health.yaml",
+          "to": "settings.yaml",
+          "action": "back",
+          "node_ids": [
+            "n17"
+          ],
+          "source": "examples/shared-screens/machine-v1/diagnostics/health.yaml",
+          "source_sha256": "206249ae1fb2c5431f310b5626d2217a901dfe1ac11f5981449a15d7663028c3",
+          "target_source": "examples/interface-sets/lathe/settings.yaml",
+          "target_sha256": "7437c248c98009a20c4d31d2f714b9b419ff11723156fcab113fae5bf58df082"
+        },
+        {
+          "from": "settings.yaml",
+          "to": "home.yaml",
+          "action": "back",
+          "node_ids": [
+            "n25"
+          ],
+          "source": "examples/interface-sets/lathe/settings.yaml",
+          "source_sha256": "7437c248c98009a20c4d31d2f714b9b419ff11723156fcab113fae5bf58df082",
+          "target_source": "examples/interface-sets/lathe/home.yaml",
+          "target_sha256": "4cad06111002e85e6e672bfb0462d75476b0db9a956c8958f6eee1f5dddc1fbe"
+        }
+      ]
+    },
+    "fixture": {
+      "type": "lathe",
+      "axes": [
+        "X",
+        "Z"
+      ],
+      "readOnly": true
+    },
+    "steps": [
+      {
+        "action": "Home on selected panel",
+        "ms": 5029,
+        "png": "lathe-health-00.png",
+        "sha256": "c7158165f654ff836cc03b52a7cda98753bd4e4d8e929325946231a3447cd564",
+        "state": {
+          "path": "home.yaml",
+          "screen": "lathe-home",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:lathe",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Lathe\nMACHINE STATE\nIdle\nPrepare\nFiles\nJob\nMove\nX position\n10 mm\nZ position\n20 mm\nSpindle\nNo reading\nSettings\nBack\nHome"
+      },
+      {
+        "action": "Visible navigation: settings.yaml",
+        "ms": 5866,
+        "png": "lathe-health-01.png",
+        "sha256": "512d25d48cc81d41c8743e22aed8e353a07c09d946e2d6eb8d68b621827eb35a",
+        "state": {
+          "path": "settings.yaml",
+          "screen": "lathe-settings",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:lathe",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Settings and information\nHealth\nConnection\nInterface\nWi-Fi\nDisplay and sound\nInput capabilities\nSpecial presses\nAll tasks\nDetect machine\nInterface preferences\nTools and coordinates\nManual console\nDiagnostics\nBack\nHome",
+        "node": "n38",
+        "from": "home.yaml",
+        "expected": "settings.yaml",
+        "source": "examples/interface-sets/lathe/home.yaml",
+        "source_sha256": "4cad06111002e85e6e672bfb0462d75476b0db9a956c8958f6eee1f5dddc1fbe",
+        "target_source": "examples/interface-sets/lathe/settings.yaml",
+        "target_sha256": "7437c248c98009a20c4d31d2f714b9b419ff11723156fcab113fae5bf58df082"
+      },
+      {
+        "action": "Visible navigation: shared/machine-v1/diagnostics/health.yaml",
+        "ms": 6643,
+        "png": "lathe-health-02.png",
+        "sha256": "8f2177668871c23bc3ee5355ddbc44c2bfd6214e2a3e15a9ee48dccb3e20ba33",
+        "state": {
+          "path": "shared/machine-v1/diagnostics/health.yaml",
+          "screen": "machine-v1-diagnostics-health",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:lathe",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Machine health\nIdle\nNo alarms reported\nAlarms\nConnection\nFiles\nNetwork observations\nDiagnostics\nAll observations\nBack\nHome",
+        "node": "n7",
+        "from": "settings.yaml",
+        "expected": "shared/machine-v1/diagnostics/health.yaml",
+        "source": "examples/interface-sets/lathe/settings.yaml",
+        "source_sha256": "7437c248c98009a20c4d31d2f714b9b419ff11723156fcab113fae5bf58df082",
+        "target_source": "examples/shared-screens/machine-v1/diagnostics/health.yaml",
+        "target_sha256": "206249ae1fb2c5431f310b5626d2217a901dfe1ac11f5981449a15d7663028c3"
+      },
+      {
+        "action": "Visible navigation: back",
+        "ms": 7418,
+        "png": "lathe-health-03.png",
+        "sha256": "ee0ac57757466c9da2f658fa414cb5ac2aba0f1fbfc4c455a1e4e6ad156c0f47",
+        "state": {
+          "path": "settings.yaml",
+          "screen": "lathe-settings",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:lathe",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Settings and information\nHealth\nConnection\nInterface\nWi-Fi\nDisplay and sound\nInput capabilities\nSpecial presses\nAll tasks\nDetect machine\nInterface preferences\nTools and coordinates\nManual console\nDiagnostics\nBack\nHome",
+        "node": "n17",
+        "from": "shared/machine-v1/diagnostics/health.yaml",
+        "expected": "settings.yaml",
+        "source": "examples/shared-screens/machine-v1/diagnostics/health.yaml",
+        "source_sha256": "206249ae1fb2c5431f310b5626d2217a901dfe1ac11f5981449a15d7663028c3",
+        "target_source": "examples/interface-sets/lathe/settings.yaml",
+        "target_sha256": "7437c248c98009a20c4d31d2f714b9b419ff11723156fcab113fae5bf58df082"
+      },
+      {
+        "action": "Visible navigation: back",
+        "ms": 8042,
+        "png": "lathe-health-04.png",
+        "sha256": "dd8b05155d360f6c634d32a5d6a9d94a4e0acc1396dc5e0a2ed7a05fae1576f5",
+        "state": {
+          "path": "home.yaml",
+          "screen": "lathe-home",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:lathe",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Lathe\nMACHINE STATE\nIdle\nPrepare\nFiles\nJob\nMove\nX position\n10 mm\nZ position\n20 mm\nSpindle\nNo reading\nSettings\nBack\nHome",
+        "node": "n25",
+        "from": "settings.yaml",
+        "expected": "home.yaml",
+        "source": "examples/interface-sets/lathe/settings.yaml",
+        "source_sha256": "7437c248c98009a20c4d31d2f714b9b419ff11723156fcab113fae5bf58df082",
+        "target_source": "examples/interface-sets/lathe/home.yaml",
+        "target_sha256": "4cad06111002e85e6e672bfb0462d75476b0db9a956c8958f6eee1f5dddc1fbe"
+      }
+    ],
+    "status": "completed",
+    "errors": [],
+    "networkRefusals": [],
+    "wire": [
+      {
+        "cmd": "cat /sd/config.ini -d",
+        "allowed": true
+      },
+      {
+        "cmd": "$G",
+        "allowed": true
+      },
+      {
+        "cmd": "get status",
+        "allowed": true
+      },
+      {
+        "cmd": "$G",
+        "allowed": true
+      },
+      {
+        "cmd": "M114",
+        "allowed": true
+      },
+      {
+        "cmd": "M105",
+        "allowed": true
+      },
+      {
+        "cmd": "$G",
+        "allowed": true
+      },
+      {
+        "cmd": "get status",
+        "allowed": true
+      },
+      {
+        "cmd": "$G",
+        "allowed": true
+      },
+      {
+        "cmd": "M114",
+        "allowed": true
+      }
+    ],
+    "unexpectedWire": [],
+    "elapsed_ms": 8068,
+    "video": "lathe-health.webm"
+  },
+  {
+    "case": {
+      "id": "laser-preflight",
+      "family": "laser",
+      "preset": "esp-round",
+      "title": "Check enclosure and focus pages; never emit or move",
+      "steps": [
+        {
+          "from": "home.yaml",
+          "to": "laser-preflight.yaml",
+          "action": "laser-preflight.yaml",
+          "node_ids": [
+            "n8"
+          ],
+          "source": "examples/interface-sets/laser/home.yaml",
+          "source_sha256": "c24d302a018a353c000349cb991f2295fa1463530516cfef4a0f50b89a8c2312",
+          "target_source": "examples/interface-sets/laser/laser-preflight.yaml",
+          "target_sha256": "802daaab3219e8b9efb25b533907fb03a5d595187c0f242bc14a9ed398d3a7f9"
+        },
+        {
+          "from": "laser-preflight.yaml",
+          "to": "laser-material.yaml",
+          "action": "laser-material.yaml",
+          "node_ids": [
+            "n6"
+          ],
+          "source": "examples/interface-sets/laser/laser-preflight.yaml",
+          "source_sha256": "802daaab3219e8b9efb25b533907fb03a5d595187c0f242bc14a9ed398d3a7f9",
+          "target_source": "examples/interface-sets/laser/laser-material.yaml",
+          "target_sha256": "d3d54dd7abf15ad1f3216e749271628809ae7b04d3eca7447fd62818b9ddb9e2"
+        },
+        {
+          "from": "laser-material.yaml",
+          "to": "laser-preflight.yaml",
+          "action": "back",
+          "node_ids": [
+            "n15"
+          ],
+          "source": "examples/interface-sets/laser/laser-material.yaml",
+          "source_sha256": "d3d54dd7abf15ad1f3216e749271628809ae7b04d3eca7447fd62818b9ddb9e2",
+          "target_source": "examples/interface-sets/laser/laser-preflight.yaml",
+          "target_sha256": "802daaab3219e8b9efb25b533907fb03a5d595187c0f242bc14a9ed398d3a7f9"
+        },
+        {
+          "from": "laser-preflight.yaml",
+          "to": "laser-focus.yaml",
+          "action": "laser-focus.yaml",
+          "node_ids": [
+            "n7"
+          ],
+          "source": "examples/interface-sets/laser/laser-preflight.yaml",
+          "source_sha256": "802daaab3219e8b9efb25b533907fb03a5d595187c0f242bc14a9ed398d3a7f9",
+          "target_source": "examples/interface-sets/laser/laser-focus.yaml",
+          "target_sha256": "e0967eb222a38469046608c4d7d52b050dd787b87e90fe3026833713b54b4c6b"
+        },
+        {
+          "from": "laser-focus.yaml",
+          "to": "laser-preflight.yaml",
+          "action": "back",
+          "node_ids": [
+            "n19"
+          ],
+          "source": "examples/interface-sets/laser/laser-focus.yaml",
+          "source_sha256": "e0967eb222a38469046608c4d7d52b050dd787b87e90fe3026833713b54b4c6b",
+          "target_source": "examples/interface-sets/laser/laser-preflight.yaml",
+          "target_sha256": "802daaab3219e8b9efb25b533907fb03a5d595187c0f242bc14a9ed398d3a7f9"
+        },
+        {
+          "from": "laser-preflight.yaml",
+          "to": "home.yaml",
+          "action": "back",
+          "node_ids": [
+            "n11"
+          ],
+          "source": "examples/interface-sets/laser/laser-preflight.yaml",
+          "source_sha256": "802daaab3219e8b9efb25b533907fb03a5d595187c0f242bc14a9ed398d3a7f9",
+          "target_source": "examples/interface-sets/laser/home.yaml",
+          "target_sha256": "c24d302a018a353c000349cb991f2295fa1463530516cfef4a0f50b89a8c2312"
+        }
+      ]
+    },
+    "fixture": {
+      "type": "laser",
+      "axes": [
+        "X",
+        "Y",
+        "Z"
+      ],
+      "readOnly": true
+    },
+    "steps": [
+      {
+        "action": "Home on selected panel",
+        "ms": 6160,
+        "png": "laser-preflight-00.png",
+        "sha256": "b80323a7721c45ad8c4d982bd6dc48ffe7e9f330aaac420fed3a279d14100da3",
+        "state": {
+          "path": "home.yaml",
+          "screen": "laser-home",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:laser",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Laser\nIdle\nPrepare\nFiles\nJob\nMove\nX position\n10 mm\nY position\n20 mm\nZ position\n30 mm\nDoor\nNo reading\nSettings\nBack\nHome"
+      },
+      {
+        "action": "Visible navigation: laser-preflight.yaml",
+        "ms": 6851,
+        "png": "laser-preflight-01.png",
+        "sha256": "fd711699fd0c51e16fefd25987a5e8fcac01cf5cfcbdcb4f93ace45f21c37192",
+        "state": {
+          "path": "laser-preflight.yaml",
+          "screen": "laser-laser-preflight",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:laser",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Laser\npreparation\nEnclosure status\nFocus\nChoose file\nBack\nHome",
+        "node": "n8",
+        "from": "home.yaml",
+        "expected": "laser-preflight.yaml",
+        "source": "examples/interface-sets/laser/home.yaml",
+        "source_sha256": "c24d302a018a353c000349cb991f2295fa1463530516cfef4a0f50b89a8c2312",
+        "target_source": "examples/interface-sets/laser/laser-preflight.yaml",
+        "target_sha256": "802daaab3219e8b9efb25b533907fb03a5d595187c0f242bc14a9ed398d3a7f9"
+      },
+      {
+        "action": "Visible navigation: laser-material.yaml",
+        "ms": 7374,
+        "png": "laser-preflight-02.png",
+        "sha256": "2e9416b6e0c6ad7912dd73f34d1e3c7f533d24d6ebaaa579982edc04f337c24a",
+        "state": {
+          "path": "laser-material.yaml",
+          "screen": "laser-laser-material",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:laser",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Enclosure\nDoor observation\nNo reading\nTest fire unavailable\nBack\nHome",
+        "node": "n6",
+        "from": "laser-preflight.yaml",
+        "expected": "laser-material.yaml",
+        "source": "examples/interface-sets/laser/laser-preflight.yaml",
+        "source_sha256": "802daaab3219e8b9efb25b533907fb03a5d595187c0f242bc14a9ed398d3a7f9",
+        "target_source": "examples/interface-sets/laser/laser-material.yaml",
+        "target_sha256": "d3d54dd7abf15ad1f3216e749271628809ae7b04d3eca7447fd62818b9ddb9e2"
+      },
+      {
+        "action": "Visible navigation: back",
+        "ms": 8011,
+        "png": "laser-preflight-03.png",
+        "sha256": "ede8a38deb6f4ed2c954310d24e1aeb746824e332cd6c04e3f5a1b101aefa28d",
+        "state": {
+          "path": "laser-preflight.yaml",
+          "screen": "laser-laser-preflight",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:laser",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Laser\npreparation\nEnclosure status\nFocus\nChoose file\nBack\nHome",
+        "node": "n15",
+        "from": "laser-material.yaml",
+        "expected": "laser-preflight.yaml",
+        "source": "examples/interface-sets/laser/laser-material.yaml",
+        "source_sha256": "d3d54dd7abf15ad1f3216e749271628809ae7b04d3eca7447fd62818b9ddb9e2",
+        "target_source": "examples/interface-sets/laser/laser-preflight.yaml",
+        "target_sha256": "802daaab3219e8b9efb25b533907fb03a5d595187c0f242bc14a9ed398d3a7f9"
+      },
+      {
+        "action": "Visible navigation: laser-focus.yaml",
+        "ms": 8684,
+        "png": "laser-preflight-04.png",
+        "sha256": "fce19ea08cc2ba703d68b0ee68521f538929bce03fd0e311d1224eaec4d69fbd",
+        "state": {
+          "path": "laser-focus.yaml",
+          "screen": "laser-laser-focus",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:laser",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Focus setup\nAutofocus and framing unavailable\nJog focus Z\nBack\nHome",
+        "node": "n7",
+        "from": "laser-preflight.yaml",
+        "expected": "laser-focus.yaml",
+        "source": "examples/interface-sets/laser/laser-preflight.yaml",
+        "source_sha256": "802daaab3219e8b9efb25b533907fb03a5d595187c0f242bc14a9ed398d3a7f9",
+        "target_source": "examples/interface-sets/laser/laser-focus.yaml",
+        "target_sha256": "e0967eb222a38469046608c4d7d52b050dd787b87e90fe3026833713b54b4c6b"
+      },
+      {
+        "action": "Visible navigation: back",
+        "ms": 9338,
+        "png": "laser-preflight-05.png",
+        "sha256": "5f78d1cc26982f714a23bfc2f279aad08b195c8f395a04555443e83757b6928c",
+        "state": {
+          "path": "laser-preflight.yaml",
+          "screen": "laser-laser-preflight",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:laser",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Laser\npreparation\nEnclosure status\nFocus\nChoose file\nBack\nHome",
+        "node": "n19",
+        "from": "laser-focus.yaml",
+        "expected": "laser-preflight.yaml",
+        "source": "examples/interface-sets/laser/laser-focus.yaml",
+        "source_sha256": "e0967eb222a38469046608c4d7d52b050dd787b87e90fe3026833713b54b4c6b",
+        "target_source": "examples/interface-sets/laser/laser-preflight.yaml",
+        "target_sha256": "802daaab3219e8b9efb25b533907fb03a5d595187c0f242bc14a9ed398d3a7f9"
+      },
+      {
+        "action": "Visible navigation: back",
+        "ms": 10085,
+        "png": "laser-preflight-06.png",
+        "sha256": "83cdb4513dd6942aa074025179d8184e4b44d921ce8e410663bc582998df26b0",
+        "state": {
+          "path": "home.yaml",
+          "screen": "laser-home",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:laser",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Laser\nIdle\nPrepare\nFiles\nJob\nMove\nX position\n10 mm\nY position\n20 mm\nZ position\n30 mm\nDoor\nNo reading\nSettings\nBack\nHome",
+        "node": "n11",
+        "from": "laser-preflight.yaml",
+        "expected": "home.yaml",
+        "source": "examples/interface-sets/laser/laser-preflight.yaml",
+        "source_sha256": "802daaab3219e8b9efb25b533907fb03a5d595187c0f242bc14a9ed398d3a7f9",
+        "target_source": "examples/interface-sets/laser/home.yaml",
+        "target_sha256": "c24d302a018a353c000349cb991f2295fa1463530516cfef4a0f50b89a8c2312"
+      }
+    ],
+    "status": "completed",
+    "errors": [],
+    "networkRefusals": [],
+    "wire": [
+      {
+        "cmd": "cat /sd/config.ini -d",
+        "allowed": true
+      },
+      {
+        "cmd": "$G",
+        "allowed": true
+      },
+      {
+        "cmd": "get status",
+        "allowed": true
+      },
+      {
+        "cmd": "$G",
+        "allowed": true
+      },
+      {
+        "cmd": "M114",
+        "allowed": true
+      },
+      {
+        "cmd": "M105",
+        "allowed": true
+      },
+      {
+        "cmd": "$G",
+        "allowed": true
+      },
+      {
+        "cmd": "get status",
+        "allowed": true
+      },
+      {
+        "cmd": "$G",
+        "allowed": true
+      },
+      {
+        "cmd": "M114",
+        "allowed": true
+      },
+      {
+        "cmd": "M105",
+        "allowed": true
+      },
+      {
+        "cmd": "$G",
+        "allowed": true
+      },
+      {
+        "cmd": "get status",
+        "allowed": true
+      }
+    ],
+    "unexpectedWire": [],
+    "elapsed_ms": 10117,
+    "video": "laser-preflight.webm"
+  },
+  {
+    "case": {
+      "id": "plotter-media",
+      "family": "plotter",
+      "preset": "panel-portrait",
+      "title": "Inspect media alignment and the work-origin page",
+      "steps": [
+        {
+          "from": "home.yaml",
+          "to": "drawing-preflight.yaml",
+          "action": "drawing-preflight.yaml",
+          "node_ids": [
+            "n14"
+          ],
+          "source": "examples/interface-sets/plotter/home.yaml",
+          "source_sha256": "7b17ae84e01af36eaf26f7ce9d4424e48e63d3d929cd7b294bad2fd289ff7e4a",
+          "target_source": "examples/interface-sets/plotter/drawing-preflight.yaml",
+          "target_sha256": "94ad57eb8a08e2ae442129308ef79267ef0b68c716b971c246353a8d1a7ec0bb"
+        },
+        {
+          "from": "drawing-preflight.yaml",
+          "to": "media-load.yaml",
+          "action": "media-load.yaml",
+          "node_ids": [
+            "n6"
+          ],
+          "source": "examples/interface-sets/plotter/drawing-preflight.yaml",
+          "source_sha256": "94ad57eb8a08e2ae442129308ef79267ef0b68c716b971c246353a8d1a7ec0bb",
+          "target_source": "examples/interface-sets/plotter/media-load.yaml",
+          "target_sha256": "5d503713f5831d6e50397a1d6e750726e424da41526a20a28608c23c6572747b"
+        },
+        {
+          "from": "media-load.yaml",
+          "to": "shared/machine-v1/motion/work-offset.yaml",
+          "action": "shared/machine-v1/motion/work-offset.yaml",
+          "node_ids": [
+            "n10"
+          ],
+          "source": "examples/interface-sets/plotter/media-load.yaml",
+          "source_sha256": "5d503713f5831d6e50397a1d6e750726e424da41526a20a28608c23c6572747b",
+          "target_source": "examples/shared-screens/machine-v1/motion/work-offset.yaml",
+          "target_sha256": "df597336284580485bfee54aed3b5282d54cd955df83ba1edeecce2e4348f231"
+        },
+        {
+          "from": "shared/machine-v1/motion/work-offset.yaml",
+          "to": "media-load.yaml",
+          "action": "back",
+          "node_ids": [
+            "n43"
+          ],
+          "source": "examples/shared-screens/machine-v1/motion/work-offset.yaml",
+          "source_sha256": "df597336284580485bfee54aed3b5282d54cd955df83ba1edeecce2e4348f231",
+          "target_source": "examples/interface-sets/plotter/media-load.yaml",
+          "target_sha256": "5d503713f5831d6e50397a1d6e750726e424da41526a20a28608c23c6572747b"
+        },
+        {
+          "from": "media-load.yaml",
+          "to": "drawing-preflight.yaml",
+          "action": "back",
+          "node_ids": [
+            "n15"
+          ],
+          "source": "examples/interface-sets/plotter/media-load.yaml",
+          "source_sha256": "5d503713f5831d6e50397a1d6e750726e424da41526a20a28608c23c6572747b",
+          "target_source": "examples/interface-sets/plotter/drawing-preflight.yaml",
+          "target_sha256": "94ad57eb8a08e2ae442129308ef79267ef0b68c716b971c246353a8d1a7ec0bb"
+        },
+        {
+          "from": "drawing-preflight.yaml",
+          "to": "home.yaml",
+          "action": "back",
+          "node_ids": [
+            "n12"
+          ],
+          "source": "examples/interface-sets/plotter/drawing-preflight.yaml",
+          "source_sha256": "94ad57eb8a08e2ae442129308ef79267ef0b68c716b971c246353a8d1a7ec0bb",
+          "target_source": "examples/interface-sets/plotter/home.yaml",
+          "target_sha256": "7b17ae84e01af36eaf26f7ce9d4424e48e63d3d929cd7b294bad2fd289ff7e4a"
+        }
+      ]
+    },
+    "fixture": {
+      "type": "plotter",
+      "axes": [
+        "X",
+        "Y"
+      ],
+      "readOnly": true
+    },
+    "steps": [
+      {
+        "action": "Home on selected panel",
+        "ms": 5775,
+        "png": "plotter-media-00.png",
+        "sha256": "69b3fb764e3c792cbb294f02ffe3933d1d324e9967df2d3dea560911bb771026",
+        "state": {
+          "path": "home.yaml",
+          "screen": "plotter-home",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:plotter",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Plotter\nMACHINE STATE\nIdle\nPrepare\nFiles\nJob\nMove\nX position\n10 mm\nY position\n20 mm\nSettings\nBack\nHome"
+      },
+      {
+        "action": "Visible navigation: drawing-preflight.yaml",
+        "ms": 6438,
+        "png": "plotter-media-01.png",
+        "sha256": "80ad908944b2391b5837919148d2f50f5b7bb5232f7111499d7444a3353bd456",
+        "state": {
+          "path": "drawing-preflight.yaml",
+          "screen": "plotter-drawing-preflight",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:plotter",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Drawing preparation\nMedia\nPen\nDrawing origin\nChoose file\nBack\nHome",
+        "node": "n14",
+        "from": "home.yaml",
+        "expected": "drawing-preflight.yaml",
+        "source": "examples/interface-sets/plotter/home.yaml",
+        "source_sha256": "7b17ae84e01af36eaf26f7ce9d4424e48e63d3d929cd7b294bad2fd289ff7e4a",
+        "target_source": "examples/interface-sets/plotter/drawing-preflight.yaml",
+        "target_sha256": "94ad57eb8a08e2ae442129308ef79267ef0b68c716b971c246353a8d1a7ec0bb"
+      },
+      {
+        "action": "Visible navigation: media-load.yaml",
+        "ms": 7055,
+        "png": "plotter-media-02.png",
+        "sha256": "b65bfbb0725223862fd38f14780eea7185ab3459757ce125c62851b97acbbf06",
+        "state": {
+          "path": "media-load.yaml",
+          "screen": "plotter-media-load",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:plotter",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Align media\nManual alignment · no crop-mark sensor control\nWork system unavailable\nRegistration not configured\nMotion\nWork origin\nBack\nHome",
+        "node": "n6",
+        "from": "drawing-preflight.yaml",
+        "expected": "media-load.yaml",
+        "source": "examples/interface-sets/plotter/drawing-preflight.yaml",
+        "source_sha256": "94ad57eb8a08e2ae442129308ef79267ef0b68c716b971c246353a8d1a7ec0bb",
+        "target_source": "examples/interface-sets/plotter/media-load.yaml",
+        "target_sha256": "5d503713f5831d6e50397a1d6e750726e424da41526a20a28608c23c6572747b"
+      },
+      {
+        "action": "Visible navigation: shared/machine-v1/motion/work-offset.yaml",
+        "ms": 7801,
+        "png": "plotter-media-03.png",
+        "sha256": "75db61747fb7519530768afc28522a31078602077cc19f2104e9f3a0999721bc",
+        "state": {
+          "path": "shared/machine-v1/motion/work-offset.yaml",
+          "screen": "machine-v1-motion-work-offset",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:plotter",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Select work system\nSelection unsupported\nActive system: Unavailable\nG54\nG55\nG56\nG57\nG58\nG59\nG59.1\nG59.2\nG59.3\nInspect work systems\nBack\nHome",
+        "node": "n10",
+        "from": "media-load.yaml",
+        "expected": "shared/machine-v1/motion/work-offset.yaml",
+        "source": "examples/interface-sets/plotter/media-load.yaml",
+        "source_sha256": "5d503713f5831d6e50397a1d6e750726e424da41526a20a28608c23c6572747b",
+        "target_source": "examples/shared-screens/machine-v1/motion/work-offset.yaml",
+        "target_sha256": "df597336284580485bfee54aed3b5282d54cd955df83ba1edeecce2e4348f231"
+      },
+      {
+        "action": "Visible navigation: back",
+        "ms": 8455,
+        "png": "plotter-media-04.png",
+        "sha256": "c3da2380b848956d75617e37626cb4a92400208929cc9b62fee1455f2fd41b63",
+        "state": {
+          "path": "media-load.yaml",
+          "screen": "plotter-media-load",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:plotter",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Align media\nManual alignment · no crop-mark sensor control\nWork system unavailable\nRegistration not configured\nMotion\nWork origin\nBack\nHome",
+        "node": "n43",
+        "from": "shared/machine-v1/motion/work-offset.yaml",
+        "expected": "media-load.yaml",
+        "source": "examples/shared-screens/machine-v1/motion/work-offset.yaml",
+        "source_sha256": "df597336284580485bfee54aed3b5282d54cd955df83ba1edeecce2e4348f231",
+        "target_source": "examples/interface-sets/plotter/media-load.yaml",
+        "target_sha256": "5d503713f5831d6e50397a1d6e750726e424da41526a20a28608c23c6572747b"
+      },
+      {
+        "action": "Visible navigation: back",
+        "ms": 9210,
+        "png": "plotter-media-05.png",
+        "sha256": "292a6fd31a9b77442b67e84d402f852b2b1b70b2ed3122653958db58f0c73b6f",
+        "state": {
+          "path": "drawing-preflight.yaml",
+          "screen": "plotter-drawing-preflight",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:plotter",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Drawing preparation\nMedia\nPen\nDrawing origin\nChoose file\nBack\nHome",
+        "node": "n15",
+        "from": "media-load.yaml",
+        "expected": "drawing-preflight.yaml",
+        "source": "examples/interface-sets/plotter/media-load.yaml",
+        "source_sha256": "5d503713f5831d6e50397a1d6e750726e424da41526a20a28608c23c6572747b",
+        "target_source": "examples/interface-sets/plotter/drawing-preflight.yaml",
+        "target_sha256": "94ad57eb8a08e2ae442129308ef79267ef0b68c716b971c246353a8d1a7ec0bb"
+      },
+      {
+        "action": "Visible navigation: back",
+        "ms": 9820,
+        "png": "plotter-media-06.png",
+        "sha256": "56991893166d9fb4b7099a838ee537300f8fc07588dc2a1aafe7cfcce81173c7",
+        "state": {
+          "path": "home.yaml",
+          "screen": "plotter-home",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:plotter",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Plotter\nMACHINE STATE\nIdle\nPrepare\nFiles\nJob\nMove\nX position\n10 mm\nY position\n20 mm\nSettings\nBack\nHome",
+        "node": "n12",
+        "from": "drawing-preflight.yaml",
+        "expected": "home.yaml",
+        "source": "examples/interface-sets/plotter/drawing-preflight.yaml",
+        "source_sha256": "94ad57eb8a08e2ae442129308ef79267ef0b68c716b971c246353a8d1a7ec0bb",
+        "target_source": "examples/interface-sets/plotter/home.yaml",
+        "target_sha256": "7b17ae84e01af36eaf26f7ce9d4424e48e63d3d929cd7b294bad2fd289ff7e4a"
+      }
+    ],
+    "status": "completed",
+    "errors": [],
+    "networkRefusals": [],
+    "wire": [
+      {
+        "cmd": "cat /sd/config.ini -d",
+        "allowed": true
+      },
+      {
+        "cmd": "$G",
+        "allowed": true
+      },
+      {
+        "cmd": "get status",
+        "allowed": true
+      },
+      {
+        "cmd": "$G",
+        "allowed": true
+      },
+      {
+        "cmd": "M114",
+        "allowed": true
+      },
+      {
+        "cmd": "M105",
+        "allowed": true
+      },
+      {
+        "cmd": "$G",
+        "allowed": true
+      },
+      {
+        "cmd": "get status",
+        "allowed": true
+      },
+      {
+        "cmd": "$G",
+        "allowed": true
+      },
+      {
+        "cmd": "M114",
+        "allowed": true
+      },
+      {
+        "cmd": "M105",
+        "allowed": true
+      },
+      {
+        "cmd": "$G",
+        "allowed": true
+      },
+      {
+        "cmd": "get status",
+        "allowed": true
+      }
+    ],
+    "unexpectedWire": [],
+    "elapsed_ms": 9848,
+    "video": "plotter-media.webm"
+  },
+  {
+    "case": {
+      "id": "glcd-empty-custom",
+      "family": "smoothie-glcd",
+      "preset": "tiny-tft",
+      "title": "Find the empty custom menu, recover to the Watch screen",
+      "steps": [
+        {
+          "from": "home.yaml",
+          "to": "main.yaml",
+          "action": "main.yaml",
+          "node_ids": [
+            "n15"
+          ],
+          "source": "examples/interface-sets/smoothie-glcd/home.yaml",
+          "source_sha256": "6428e460fea0076b3a021735a56055079913693a6b3745327c65e2b597c1c917",
+          "target_source": "examples/interface-sets/smoothie-glcd/main.yaml",
+          "target_sha256": "38f35231e384ef5fdabe7d8f92e4948eff71a1d618410cc8169ed4f0f02bf25e"
+        },
+        {
+          "from": "main.yaml",
+          "to": "custom.yaml",
+          "action": "custom.yaml",
+          "node_ids": [
+            "n10"
+          ],
+          "source": "examples/interface-sets/smoothie-glcd/main.yaml",
+          "source_sha256": "38f35231e384ef5fdabe7d8f92e4948eff71a1d618410cc8169ed4f0f02bf25e",
+          "target_source": "examples/interface-sets/smoothie-glcd/custom.yaml",
+          "target_sha256": "3ded903fe60bc58d5582c2dc509b112f4e1cf6c151eb7436f271a2c7ad2a44db"
+        },
+        {
+          "from": "custom.yaml",
+          "to": "main.yaml",
+          "action": "back",
+          "node_ids": [
+            "n8"
+          ],
+          "source": "examples/interface-sets/smoothie-glcd/custom.yaml",
+          "source_sha256": "3ded903fe60bc58d5582c2dc509b112f4e1cf6c151eb7436f271a2c7ad2a44db",
+          "target_source": "examples/interface-sets/smoothie-glcd/main.yaml",
+          "target_sha256": "38f35231e384ef5fdabe7d8f92e4948eff71a1d618410cc8169ed4f0f02bf25e"
+        },
+        {
+          "from": "main.yaml",
+          "to": "home.yaml",
+          "action": "back",
+          "node_ids": [
+            "n15",
+            "n5"
+          ],
+          "source": "examples/interface-sets/smoothie-glcd/main.yaml",
+          "source_sha256": "38f35231e384ef5fdabe7d8f92e4948eff71a1d618410cc8169ed4f0f02bf25e",
+          "target_source": "examples/interface-sets/smoothie-glcd/home.yaml",
+          "target_sha256": "6428e460fea0076b3a021735a56055079913693a6b3745327c65e2b597c1c917"
+        }
+      ]
+    },
+    "fixture": {
+      "type": "cnc",
+      "axes": [
+        "X",
+        "Y",
+        "Z"
+      ],
+      "readOnly": true
+    },
+    "steps": [],
+    "status": "blocked",
+    "errors": [],
+    "networkRefusals": [],
+    "failure": "TimeoutError: selectOption: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByLabel('Display size', { exact: true })\n    - locator resolved to <select data-v-9c77e58d=\"\" id=\"display-preset\">…</select>\n  - attempting select option action\n    2 × waiting for element to be visible and enabled\n      - did not find some options\n    - retrying select option action\n    - waiting 20ms\n    2 × waiting for element to be visible and enabled\n      - did not find some options\n    - retrying select option action\n      - waiting 100ms\n    58 × waiting for element to be visible and enabled\n       - did not find some options\n     - retrying select option action\n       - waiting 500ms\n",
+    "blockedFrame": "glcd-empty-custom-blocked.png",
+    "blockedState": {
+      "phase": "idle",
+      "pending": 0,
+      "machine": "Idle",
+      "connection": "connected",
+      "profile": "ready"
+    },
+    "wire": [
+      {
+        "cmd": "cat /sd/config.ini -d",
+        "allowed": true
+      },
+      {
+        "cmd": "$G",
+        "allowed": true
+      },
+      {
+        "cmd": "get status",
+        "allowed": true
+      },
+      {
+        "cmd": "$G",
+        "allowed": true
+      },
+      {
+        "cmd": "M114",
+        "allowed": true
+      },
+      {
+        "cmd": "M105",
+        "allowed": true
+      },
+      {
+        "cmd": "$G",
+        "allowed": true
+      },
+      {
+        "cmd": "get status",
+        "allowed": true
+      },
+      {
+        "cmd": "$G",
+        "allowed": true
+      },
+      {
+        "cmd": "M114",
+        "allowed": true
+      },
+      {
+        "cmd": "M105",
+        "allowed": true
+      },
+      {
+        "cmd": "$G",
+        "allowed": true
+      },
+      {
+        "cmd": "get status",
+        "allowed": true
+      },
+      {
+        "cmd": "$G",
+        "allowed": true
+      },
+      {
+        "cmd": "M114",
+        "allowed": true
+      },
+      {
+        "cmd": "M105",
+        "allowed": true
+      },
+      {
+        "cmd": "$G",
+        "allowed": true
+      },
+      {
+        "cmd": "get status",
+        "allowed": true
+      },
+      {
+        "cmd": "$G",
+        "allowed": true
+      },
+      {
+        "cmd": "M114",
+        "allowed": true
+      },
+      {
+        "cmd": "M105",
+        "allowed": true
+      },
+      {
+        "cmd": "$G",
+        "allowed": true
+      },
+      {
+        "cmd": "get status",
+        "allowed": true
+      },
+      {
+        "cmd": "$G",
+        "allowed": true
+      },
+      {
+        "cmd": "M114",
+        "allowed": true
+      },
+      {
+        "cmd": "M105",
+        "allowed": true
+      },
+      {
+        "cmd": "$G",
+        "allowed": true
+      },
+      {
+        "cmd": "get status",
+        "allowed": true
+      },
+      {
+        "cmd": "$G",
+        "allowed": true
+      },
+      {
+        "cmd": "M114",
+        "allowed": true
+      },
+      {
+        "cmd": "M105",
+        "allowed": true
+      },
+      {
+        "cmd": "$G",
+        "allowed": true
+      },
+      {
+        "cmd": "get status",
+        "allowed": true
+      },
+      {
+        "cmd": "$G",
+        "allowed": true
+      },
+      {
+        "cmd": "M114",
+        "allowed": true
+      },
+      {
+        "cmd": "M105",
+        "allowed": true
+      },
+      {
+        "cmd": "$G",
+        "allowed": true
+      },
+      {
+        "cmd": "get status",
+        "allowed": true
+      },
+      {
+        "cmd": "$G",
+        "allowed": true
+      },
+      {
+        "cmd": "M114",
+        "allowed": true
+      },
+      {
+        "cmd": "M105",
+        "allowed": true
+      },
+      {
+        "cmd": "$G",
+        "allowed": true
+      },
+      {
+        "cmd": "get status",
+        "allowed": true
+      },
+      {
+        "cmd": "$G",
+        "allowed": true
+      },
+      {
+        "cmd": "M114",
+        "allowed": true
+      },
+      {
+        "cmd": "M105",
+        "allowed": true
+      },
+      {
+        "cmd": "$G",
+        "allowed": true
+      },
+      {
+        "cmd": "get status",
+        "allowed": true
+      },
+      {
+        "cmd": "$G",
+        "allowed": true
+      },
+      {
+        "cmd": "M114",
+        "allowed": true
+      }
+    ],
+    "unexpectedWire": [],
+    "elapsed_ms": 31984,
+    "video": "glcd-empty-custom.webm"
+  },
+  {
+    "case": {
+      "id": "universal-connection",
+      "family": "universal",
+      "preset": "long-bar-landscape",
+      "title": "Inspect connection overview and return to Home",
+      "steps": [
+        {
+          "from": "home.yaml",
+          "to": "settings.yaml",
+          "action": "settings.yaml",
+          "node_ids": [
+            "n31"
+          ],
+          "source": "examples/interface-sets/universal/home.yaml",
+          "source_sha256": "a928affedb2cd09d650e76908e5992b64053475e49ca697d3a43750352bcb1fc",
+          "target_source": "examples/interface-sets/universal/settings.yaml",
+          "target_sha256": "e6917b40f8692182d89337e5e69421024fdd8214c157f70ccccd755ea779d6f9"
+        },
+        {
+          "from": "settings.yaml",
+          "to": "shared/machine-v1/common/connection-alt.yaml",
+          "action": "shared/machine-v1/common/connection-alt.yaml",
+          "node_ids": [
+            "n9"
+          ],
+          "source": "examples/interface-sets/universal/settings.yaml",
+          "source_sha256": "e6917b40f8692182d89337e5e69421024fdd8214c157f70ccccd755ea779d6f9",
+          "target_source": "examples/shared-screens/machine-v1/common/connection-alt.yaml",
+          "target_sha256": "6b59494bc4ff3397ea8d20fb4c3ff3b030d8aadd7ce4767a0346246812020620"
+        },
+        {
+          "from": "shared/machine-v1/common/connection-alt.yaml",
+          "to": "shared/machine-v1/connection/review.yaml",
+          "action": "shared/machine-v1/connection/review.yaml",
+          "node_ids": [
+            "n11"
+          ],
+          "source": "examples/shared-screens/machine-v1/common/connection-alt.yaml",
+          "source_sha256": "6b59494bc4ff3397ea8d20fb4c3ff3b030d8aadd7ce4767a0346246812020620",
+          "target_source": "examples/shared-screens/machine-v1/connection/review.yaml",
+          "target_sha256": "720f294f2e7df3e396290bff69154031886f229d7787f98b5ec99e2fef6ec213"
+        },
+        {
+          "from": "shared/machine-v1/connection/review.yaml",
+          "to": "shared/machine-v1/common/connection-alt.yaml",
+          "action": "back",
+          "node_ids": [
+            "n16"
+          ],
+          "source": "examples/shared-screens/machine-v1/connection/review.yaml",
+          "source_sha256": "720f294f2e7df3e396290bff69154031886f229d7787f98b5ec99e2fef6ec213",
+          "target_source": "examples/shared-screens/machine-v1/common/connection-alt.yaml",
+          "target_sha256": "6b59494bc4ff3397ea8d20fb4c3ff3b030d8aadd7ce4767a0346246812020620"
+        },
+        {
+          "from": "shared/machine-v1/common/connection-alt.yaml",
+          "to": "settings.yaml",
+          "action": "back",
+          "node_ids": [
+            "n18"
+          ],
+          "source": "examples/shared-screens/machine-v1/common/connection-alt.yaml",
+          "source_sha256": "6b59494bc4ff3397ea8d20fb4c3ff3b030d8aadd7ce4767a0346246812020620",
+          "target_source": "examples/interface-sets/universal/settings.yaml",
+          "target_sha256": "e6917b40f8692182d89337e5e69421024fdd8214c157f70ccccd755ea779d6f9"
+        },
+        {
+          "from": "settings.yaml",
+          "to": "home.yaml",
+          "action": "back",
+          "node_ids": [
+            "n28"
+          ],
+          "source": "examples/interface-sets/universal/settings.yaml",
+          "source_sha256": "e6917b40f8692182d89337e5e69421024fdd8214c157f70ccccd755ea779d6f9",
+          "target_source": "examples/interface-sets/universal/home.yaml",
+          "target_sha256": "a928affedb2cd09d650e76908e5992b64053475e49ca697d3a43750352bcb1fc"
+        }
+      ]
+    },
+    "fixture": {
+      "type": "cnc",
+      "axes": [
+        "X",
+        "Y",
+        "Z"
+      ],
+      "readOnly": true
+    },
+    "steps": [
+      {
+        "action": "Home on selected panel",
+        "ms": 3024,
+        "png": "universal-connection-00.png",
+        "sha256": "a8cda436ac69123eb6a7f1f5e3c6ddd4540b1e27282057a6f666600787c1c906",
+        "state": {
+          "path": "home.yaml",
+          "screen": "universal-home",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:universal",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "CNC\nIdle\nTasks\nFiles\nJob\nMove\nSpindle\nNo reading\nX\n10 mm\nY\n20 mm\nZ\n30 mm\nSettings\nBack\nHome"
+      },
+      {
+        "action": "Visible scroll to seek authored navigation control",
+        "ms": 3687,
+        "png": "universal-connection-01.png",
+        "sha256": "42ed3ba0f9f99f82d22fd8b37f7894108af0767d92b25434657d4fa2996f4113",
+        "state": {
+          "path": "home.yaml",
+          "screen": "universal-home",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:universal",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "CNC\nIdle\nTasks\nFiles\nJob\nMove\nSpindle\nNo reading\nX\n10 mm\nY\n20 mm\nZ\n30 mm\nSettings\nBack\nHome",
+        "expected": "settings.yaml",
+        "ids": [
+          "n31"
+        ]
+      },
+      {
+        "action": "Visible navigation: settings.yaml",
+        "ms": 4021,
+        "png": "universal-connection-02.png",
+        "sha256": "5d0ad4512446930a46bbf5f0e2627d7b5c8a3e434026f751febf74d5449fef74",
+        "state": {
+          "path": "settings.yaml",
+          "screen": "universal-settings",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:universal",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Settings\nConnection and health\nHealth\nConnection\nPanel and network\nInterface\nWi-Fi\nDisplay and sound\nInput capabilities\nSpecial presses\nService and reference\nAll tasks\nDetect machine\nInterface preferences\nTools and coordinates\nManual console\nDiagnostics\nBack\nHome",
+        "node": "n31",
+        "from": "home.yaml",
+        "expected": "settings.yaml",
+        "source": "examples/interface-sets/universal/home.yaml",
+        "source_sha256": "a928affedb2cd09d650e76908e5992b64053475e49ca697d3a43750352bcb1fc",
+        "target_source": "examples/interface-sets/universal/settings.yaml",
+        "target_sha256": "e6917b40f8692182d89337e5e69421024fdd8214c157f70ccccd755ea779d6f9"
+      },
+      {
+        "action": "Visible navigation: shared/machine-v1/common/connection-alt.yaml",
+        "ms": 4362,
+        "png": "universal-connection-03.png",
+        "sha256": "1d5bd68b768e2cfb65a08a0e350aacad525dede03d46f9e5917d4868f9dd78dd",
+        "state": {
+          "path": "shared/machine-v1/common/connection-alt.yaml",
+          "screen": "machine-v1-common-connection-alt",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:universal",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Connection\nConnected · Idle\nRefresh\nDetect\nOverview\nAlarms\nConfiguration read\nBack\nHome",
+        "node": "n9",
+        "from": "settings.yaml",
+        "expected": "shared/machine-v1/common/connection-alt.yaml",
+        "source": "examples/interface-sets/universal/settings.yaml",
+        "source_sha256": "e6917b40f8692182d89337e5e69421024fdd8214c157f70ccccd755ea779d6f9",
+        "target_source": "examples/shared-screens/machine-v1/common/connection-alt.yaml",
+        "target_sha256": "6b59494bc4ff3397ea8d20fb4c3ff3b030d8aadd7ce4767a0346246812020620"
+      },
+      {
+        "action": "Visible navigation: shared/machine-v1/connection/review.yaml",
+        "ms": 4719,
+        "png": "universal-connection-04.png",
+        "sha256": "9d405ccabd6086a3ba3e70a81e553102d074be2bd27c0af0eb10dd5accab59dc",
+        "state": {
+          "path": "shared/machine-v1/connection/review.yaml",
+          "screen": "machine-v1-connection-review",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:universal",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Connection overview\nConnected · Idle\nLast response · now\nAlarms\nRefresh\nConfiguration read\nJob state unavailable\nWork system unavailable\nBack\nHome",
+        "node": "n11",
+        "from": "shared/machine-v1/common/connection-alt.yaml",
+        "expected": "shared/machine-v1/connection/review.yaml",
+        "source": "examples/shared-screens/machine-v1/common/connection-alt.yaml",
+        "source_sha256": "6b59494bc4ff3397ea8d20fb4c3ff3b030d8aadd7ce4767a0346246812020620",
+        "target_source": "examples/shared-screens/machine-v1/connection/review.yaml",
+        "target_sha256": "720f294f2e7df3e396290bff69154031886f229d7787f98b5ec99e2fef6ec213"
+      },
+      {
+        "action": "Visible navigation: back",
+        "ms": 5008,
+        "png": "universal-connection-05.png",
+        "sha256": "57c27bed708473f2a9f0e11a3438463ae002b7d547faf10aca0cba0d441b5e48",
+        "state": {
+          "path": "shared/machine-v1/common/connection-alt.yaml",
+          "screen": "machine-v1-common-connection-alt",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:universal",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Connection\nConnected · Idle\nRefresh\nDetect\nOverview\nAlarms\nConfiguration read\nBack\nHome",
+        "node": "n16",
+        "from": "shared/machine-v1/connection/review.yaml",
+        "expected": "shared/machine-v1/common/connection-alt.yaml",
+        "source": "examples/shared-screens/machine-v1/connection/review.yaml",
+        "source_sha256": "720f294f2e7df3e396290bff69154031886f229d7787f98b5ec99e2fef6ec213",
+        "target_source": "examples/shared-screens/machine-v1/common/connection-alt.yaml",
+        "target_sha256": "6b59494bc4ff3397ea8d20fb4c3ff3b030d8aadd7ce4767a0346246812020620"
+      },
+      {
+        "action": "Visible navigation: back",
+        "ms": 5354,
+        "png": "universal-connection-06.png",
+        "sha256": "8dec005e4f97e5f06e7ff3c1482630377f0731ee088d51250fe713a272d9b7ad",
+        "state": {
+          "path": "settings.yaml",
+          "screen": "universal-settings",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:universal",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Settings\nConnection and health\nHealth\nConnection\nPanel and network\nInterface\nWi-Fi\nDisplay and sound\nInput capabilities\nSpecial presses\nService and reference\nAll tasks\nDetect machine\nInterface preferences\nTools and coordinates\nManual console\nDiagnostics\nBack\nHome",
+        "node": "n18",
+        "from": "shared/machine-v1/common/connection-alt.yaml",
+        "expected": "settings.yaml",
+        "source": "examples/shared-screens/machine-v1/common/connection-alt.yaml",
+        "source_sha256": "6b59494bc4ff3397ea8d20fb4c3ff3b030d8aadd7ce4767a0346246812020620",
+        "target_source": "examples/interface-sets/universal/settings.yaml",
+        "target_sha256": "e6917b40f8692182d89337e5e69421024fdd8214c157f70ccccd755ea779d6f9"
+      },
+      {
+        "action": "Visible navigation: back",
+        "ms": 5693,
+        "png": "universal-connection-07.png",
+        "sha256": "6899e4caa27638973f772564f895bc54128f153c68c2e50790815685ca79819c",
+        "state": {
+          "path": "home.yaml",
+          "screen": "universal-home",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:universal",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "CNC\nIdle\nTasks\nFiles\nJob\nMove\nSpindle\nNo reading\nX\n10 mm\nY\n20 mm\nZ\n30 mm\nSettings\nBack\nHome",
+        "node": "n28",
+        "from": "settings.yaml",
+        "expected": "home.yaml",
+        "source": "examples/interface-sets/universal/settings.yaml",
+        "source_sha256": "e6917b40f8692182d89337e5e69421024fdd8214c157f70ccccd755ea779d6f9",
+        "target_source": "examples/interface-sets/universal/home.yaml",
+        "target_sha256": "a928affedb2cd09d650e76908e5992b64053475e49ca697d3a43750352bcb1fc"
+      }
+    ],
+    "status": "completed",
+    "errors": [],
+    "networkRefusals": [],
+    "wire": [
+      {
+        "cmd": "cat /sd/config.ini -d",
+        "allowed": true
+      },
+      {
+        "cmd": "$G",
+        "allowed": true
+      },
+      {
+        "cmd": "get status",
+        "allowed": true
+      },
+      {
+        "cmd": "$G",
+        "allowed": true
+      },
+      {
+        "cmd": "M114",
+        "allowed": true
+      },
+      {
+        "cmd": "M105",
+        "allowed": true
+      },
+      {
+        "cmd": "$G",
+        "allowed": true
+      },
+      {
+        "cmd": "get status",
+        "allowed": true
+      }
+    ],
+    "unexpectedWire": [],
+    "elapsed_ms": 5701,
+    "video": "universal-connection.webm"
+  },
+  {
+    "case": {
+      "id": "plotter-pen",
+      "family": "plotter",
+      "preset": "esp-round",
+      "title": "Review pen assignment and tool-number availability",
+      "steps": [
+        {
+          "from": "home.yaml",
+          "to": "drawing-preflight.yaml",
+          "action": "drawing-preflight.yaml",
+          "node_ids": [
+            "n8"
+          ],
+          "source": "examples/interface-sets/plotter/home.yaml",
+          "source_sha256": "7b17ae84e01af36eaf26f7ce9d4424e48e63d3d929cd7b294bad2fd289ff7e4a",
+          "target_source": "examples/interface-sets/plotter/drawing-preflight.yaml",
+          "target_sha256": "94ad57eb8a08e2ae442129308ef79267ef0b68c716b971c246353a8d1a7ec0bb"
+        },
+        {
+          "from": "drawing-preflight.yaml",
+          "to": "pen.yaml",
+          "action": "pen.yaml",
+          "node_ids": [
+            "n7"
+          ],
+          "source": "examples/interface-sets/plotter/drawing-preflight.yaml",
+          "source_sha256": "94ad57eb8a08e2ae442129308ef79267ef0b68c716b971c246353a8d1a7ec0bb",
+          "target_source": "examples/interface-sets/plotter/pen.yaml",
+          "target_sha256": "075a70ff330fbaf15030eb84794af56e9aaf8bb9d7523bef02f025ebd8bc1b4b"
+        },
+        {
+          "from": "pen.yaml",
+          "to": "shared/machine-v1/motion/tools.yaml",
+          "action": "shared/machine-v1/motion/tools.yaml",
+          "node_ids": [
+            "n11"
+          ],
+          "source": "examples/interface-sets/plotter/pen.yaml",
+          "source_sha256": "075a70ff330fbaf15030eb84794af56e9aaf8bb9d7523bef02f025ebd8bc1b4b",
+          "target_source": "examples/shared-screens/machine-v1/motion/tools.yaml",
+          "target_sha256": "82b0f885e03d5f641b9af899780ea096a63902fd4119a8c486a5569f3669f3e5"
+        },
+        {
+          "from": "shared/machine-v1/motion/tools.yaml",
+          "to": "pen.yaml",
+          "action": "back",
+          "node_ids": [
+            "n21"
+          ],
+          "source": "examples/shared-screens/machine-v1/motion/tools.yaml",
+          "source_sha256": "82b0f885e03d5f641b9af899780ea096a63902fd4119a8c486a5569f3669f3e5",
+          "target_source": "examples/interface-sets/plotter/pen.yaml",
+          "target_sha256": "075a70ff330fbaf15030eb84794af56e9aaf8bb9d7523bef02f025ebd8bc1b4b"
+        },
+        {
+          "from": "pen.yaml",
+          "to": "drawing-preflight.yaml",
+          "action": "back",
+          "node_ids": [
+            "n16"
+          ],
+          "source": "examples/interface-sets/plotter/pen.yaml",
+          "source_sha256": "075a70ff330fbaf15030eb84794af56e9aaf8bb9d7523bef02f025ebd8bc1b4b",
+          "target_source": "examples/interface-sets/plotter/drawing-preflight.yaml",
+          "target_sha256": "94ad57eb8a08e2ae442129308ef79267ef0b68c716b971c246353a8d1a7ec0bb"
+        },
+        {
+          "from": "drawing-preflight.yaml",
+          "to": "home.yaml",
+          "action": "back",
+          "node_ids": [
+            "n12"
+          ],
+          "source": "examples/interface-sets/plotter/drawing-preflight.yaml",
+          "source_sha256": "94ad57eb8a08e2ae442129308ef79267ef0b68c716b971c246353a8d1a7ec0bb",
+          "target_source": "examples/interface-sets/plotter/home.yaml",
+          "target_sha256": "7b17ae84e01af36eaf26f7ce9d4424e48e63d3d929cd7b294bad2fd289ff7e4a"
+        }
+      ]
+    },
+    "fixture": {
+      "type": "plotter",
+      "axes": [
+        "X",
+        "Y"
+      ],
+      "readOnly": true
+    },
+    "steps": [
+      {
+        "action": "Home on selected panel",
+        "ms": 3050,
+        "png": "plotter-pen-00.png",
+        "sha256": "e3570776f2cd7a83090e6fcc926984e010d7bf2f83cee47c620bad8446bd1963",
+        "state": {
+          "path": "home.yaml",
+          "screen": "plotter-home",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:plotter",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Plotter\nIdle\nPrepare\nFiles\nJob\nMove\nX position\n10 mm\nY position\n20 mm\nSettings\nBack\nHome"
+      },
+      {
+        "action": "Visible navigation: drawing-preflight.yaml",
+        "ms": 3479,
+        "png": "plotter-pen-01.png",
+        "sha256": "ce2866356cdf0be599c68696fade3ff3b950553d7df80586a75bfc89e4ccd113",
+        "state": {
+          "path": "drawing-preflight.yaml",
+          "screen": "plotter-drawing-preflight",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:plotter",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Drawing\npreparation\nMedia\nPen\nDrawing origin\nChoose file\nBack\nHome",
+        "node": "n8",
+        "from": "home.yaml",
+        "expected": "drawing-preflight.yaml",
+        "source": "examples/interface-sets/plotter/home.yaml",
+        "source_sha256": "7b17ae84e01af36eaf26f7ce9d4424e48e63d3d929cd7b294bad2fd289ff7e4a",
+        "target_source": "examples/interface-sets/plotter/drawing-preflight.yaml",
+        "target_sha256": "94ad57eb8a08e2ae442129308ef79267ef0b68c716b971c246353a8d1a7ec0bb"
+      },
+      {
+        "action": "Visible navigation: pen.yaml",
+        "ms": 3807,
+        "png": "plotter-pen-02.png",
+        "sha256": "1757803efe49950fb72c05f8db516dad3f167ea272f470dda3e4dc3517dfa7aa",
+        "state": {
+          "path": "pen.yaml",
+          "screen": "plotter-pen",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:plotter",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Pen and media\nPen assignments not reported.\nWork system unavailable\nPen lift not configured\nMotion\nDrawing origin\nTool numbers\nBack\nHome",
+        "node": "n7",
+        "from": "drawing-preflight.yaml",
+        "expected": "pen.yaml",
+        "source": "examples/interface-sets/plotter/drawing-preflight.yaml",
+        "source_sha256": "94ad57eb8a08e2ae442129308ef79267ef0b68c716b971c246353a8d1a7ec0bb",
+        "target_source": "examples/interface-sets/plotter/pen.yaml",
+        "target_sha256": "075a70ff330fbaf15030eb84794af56e9aaf8bb9d7523bef02f025ebd8bc1b4b"
+      },
+      {
+        "action": "Visible navigation: shared/machine-v1/motion/tools.yaml",
+        "ms": 4365,
+        "png": "plotter-pen-03.png",
+        "sha256": "654806ebf45081e2dcb50949869cb50e849ded6a685248c2f39520bc726003a8",
+        "state": {
+          "path": "shared/machine-v1/motion/tools.yaml",
+          "screen": "machine-v1-motion-tools",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:plotter",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Tools\nCurrent tool\nunavailable\nTool selection unavailable on\nthis controller\nT0\nT1\nT2\nT3\nT0 det...\nT1 det...\nT2 det...\nT3 details\nBack\nHome",
+        "node": "n11",
+        "from": "pen.yaml",
+        "expected": "shared/machine-v1/motion/tools.yaml",
+        "source": "examples/interface-sets/plotter/pen.yaml",
+        "source_sha256": "075a70ff330fbaf15030eb84794af56e9aaf8bb9d7523bef02f025ebd8bc1b4b",
+        "target_source": "examples/shared-screens/machine-v1/motion/tools.yaml",
+        "target_sha256": "82b0f885e03d5f641b9af899780ea096a63902fd4119a8c486a5569f3669f3e5"
+      },
+      {
+        "action": "Visible navigation: back",
+        "ms": 4814,
+        "png": "plotter-pen-04.png",
+        "sha256": "36e6a071c30bfe15ae03d7332987cee78898d28d3befe75d08696c23fb2ee4d0",
+        "state": {
+          "path": "pen.yaml",
+          "screen": "plotter-pen",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:plotter",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Pen and media\nPen assignments not reported.\nWork system unavailable\nPen lift not configured\nMotion\nDrawing origin\nTool numbers\nBack\nHome",
+        "node": "n21",
+        "from": "shared/machine-v1/motion/tools.yaml",
+        "expected": "pen.yaml",
+        "source": "examples/shared-screens/machine-v1/motion/tools.yaml",
+        "source_sha256": "82b0f885e03d5f641b9af899780ea096a63902fd4119a8c486a5569f3669f3e5",
+        "target_source": "examples/interface-sets/plotter/pen.yaml",
+        "target_sha256": "075a70ff330fbaf15030eb84794af56e9aaf8bb9d7523bef02f025ebd8bc1b4b"
+      },
+      {
+        "action": "Visible navigation: back",
+        "ms": 5207,
+        "png": "plotter-pen-05.png",
+        "sha256": "cfa2a978658bf3ba054fb9c37508ad1a950793ce3ad12a935a4fb9c23add9956",
+        "state": {
+          "path": "drawing-preflight.yaml",
+          "screen": "plotter-drawing-preflight",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:plotter",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Drawing\npreparation\nMedia\nPen\nDrawing origin\nChoose file\nBack\nHome",
+        "node": "n16",
+        "from": "pen.yaml",
+        "expected": "drawing-preflight.yaml",
+        "source": "examples/interface-sets/plotter/pen.yaml",
+        "source_sha256": "075a70ff330fbaf15030eb84794af56e9aaf8bb9d7523bef02f025ebd8bc1b4b",
+        "target_source": "examples/interface-sets/plotter/drawing-preflight.yaml",
+        "target_sha256": "94ad57eb8a08e2ae442129308ef79267ef0b68c716b971c246353a8d1a7ec0bb"
+      },
+      {
+        "action": "Visible navigation: back",
+        "ms": 5604,
+        "png": "plotter-pen-06.png",
+        "sha256": "ceb0a5521124445f7b3415eed5bb6b0dbcf40c5563a7d76b2fd24564ef3cdc3b",
+        "state": {
+          "path": "home.yaml",
+          "screen": "plotter-home",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:plotter",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Plotter\nIdle\nPrepare\nFiles\nJob\nMove\nX position\n10 mm\nY position\n20 mm\nSettings\nBack\nHome",
+        "node": "n12",
+        "from": "drawing-preflight.yaml",
+        "expected": "home.yaml",
+        "source": "examples/interface-sets/plotter/drawing-preflight.yaml",
+        "source_sha256": "94ad57eb8a08e2ae442129308ef79267ef0b68c716b971c246353a8d1a7ec0bb",
+        "target_source": "examples/interface-sets/plotter/home.yaml",
+        "target_sha256": "7b17ae84e01af36eaf26f7ce9d4424e48e63d3d929cd7b294bad2fd289ff7e4a"
+      }
+    ],
+    "status": "completed",
+    "errors": [],
+    "networkRefusals": [],
+    "wire": [
+      {
+        "cmd": "cat /sd/config.ini -d",
+        "allowed": true
+      },
+      {
+        "cmd": "$G",
+        "allowed": true
+      },
+      {
+        "cmd": "get status",
+        "allowed": true
+      },
+      {
+        "cmd": "$G",
+        "allowed": true
+      },
+      {
+        "cmd": "M114",
+        "allowed": true
+      },
+      {
+        "cmd": "M105",
+        "allowed": true
+      },
+      {
+        "cmd": "$G",
+        "allowed": true
+      },
+      {
+        "cmd": "get status",
+        "allowed": true
+      }
+    ],
+    "unexpectedWire": [],
+    "elapsed_ms": 5613,
+    "video": "plotter-pen.webm"
+  }
+]

@@ -1,0 +1,146 @@
+--- a/examples/shared-screens/machine-v1/motion/tools.yaml
++++ b/examples/shared-screens/machine-v1/motion/tools.yaml
+@@ -101,7 +101,7 @@
+             text: >-
+               ((machine.connection_state == "connected" &&
+               (machine.tool.validity ?? "") == "known" && (machine.tool.value ??
+-              -1) >= 0) ?? false) ? concat("Controller reports T",
++              -1) >= 0 && (machine.tool.unit ?? "") == "index" && floor(machine.tool.value) == machine.tool.value) ?? false) ? concat("Controller reports T",
+               text(machine.tool.value)) : "Current tool unavailable"
+           id: "n7"
+           text_align: "center"
+@@ -140,7 +140,7 @@
+               (machine.capabilities.tool ?? false) != true ?
+                 ((machine.interface_profile.status ?? "") == "loading" ? "Reading configuration…" :
+                  (machine.interface_profile.status ?? "") == "error" ? "Cannot read configuration" :
+-                 "Tool selection unavailable on this controller") :
++                 (machine.capabilities.tool ?? null) == null ? "Tool selection support unreported" : "Tool selection unavailable on this controller") :
+               (machine.job.state ?? "") == "paused" ? "Job paused" :
+               (machine.job.state ?? "") == "suspended" ? "Job suspended" :
+               (machine.machine_state ?? "") != "Idle" ? "Wait for Idle" :
+@@ -494,7 +494,7 @@
+                 text: >-
+                   ((machine.connection_state == "connected" &&
+                   (machine.tool.validity ?? "") == "known" &&
+-                  (machine.tool.value ?? -1) >= 0) ?? false) ?
++                  (machine.tool.value ?? -1) >= 0 && (machine.tool.unit ?? "") == "index" && floor(machine.tool.value) == machine.tool.value) ?? false) ?
+                   concat("Controller reports T", text(machine.tool.value)) :
+                   "Current tool unavailable"
+               id: "n7"
+@@ -534,7 +534,7 @@
+                   (machine.capabilities.tool ?? false) != true ?
+                     ((machine.interface_profile.status ?? "") == "loading" ? "Reading configuration…" :
+                      (machine.interface_profile.status ?? "") == "error" ? "Cannot read configuration" :
+-                     "Tool selection unavailable on this controller") :
++                     (machine.capabilities.tool ?? null) == null ? "Tool selection support unreported" : "Tool selection unavailable on this controller") :
+                   (machine.job.state ?? "") == "paused" ? "Job paused" :
+                   (machine.job.state ?? "") == "suspended" ? "Job suspended" :
+                   (machine.machine_state ?? "") != "Idle" ? "Wait for Idle" :
+@@ -873,7 +873,7 @@
+                 text: >-
+                   ((machine.connection_state == "connected" &&
+                   (machine.tool.validity ?? "") == "known" &&
+-                  (machine.tool.value ?? -1) >= 0) ?? false) ?
++                  (machine.tool.value ?? -1) >= 0 && (machine.tool.unit ?? "") == "index" && floor(machine.tool.value) == machine.tool.value) ?? false) ?
+                   concat("Controller reports T", text(machine.tool.value)) :
+                   "Current tool unavailable"
+               id: "n7"
+@@ -913,7 +913,7 @@
+                   (machine.capabilities.tool ?? false) != true ?
+                     ((machine.interface_profile.status ?? "") == "loading" ? "Reading configuration…" :
+                      (machine.interface_profile.status ?? "") == "error" ? "Cannot read configuration" :
+-                     "Tool selection unavailable on this controller") :
++                     (machine.capabilities.tool ?? null) == null ? "Tool selection support unreported" : "Tool selection unavailable on this controller") :
+                   (machine.job.state ?? "") == "paused" ? "Job paused" :
+                   (machine.job.state ?? "") == "suspended" ? "Job suspended" :
+                   (machine.machine_state ?? "") != "Idle" ? "Wait for Idle" :
+@@ -1283,7 +1283,7 @@
+                 text: >-
+                   ((machine.connection_state == "connected" &&
+                   (machine.tool.validity ?? "") == "known" &&
+-                  (machine.tool.value ?? -1) >= 0) ?? false) ?
++                  (machine.tool.value ?? -1) >= 0 && (machine.tool.unit ?? "") == "index" && floor(machine.tool.value) == machine.tool.value) ?? false) ?
+                   concat("Controller reports T", text(machine.tool.value)) :
+                   "Current tool unavailable"
+               id: "n6"
+@@ -1323,7 +1323,7 @@
+                   (machine.capabilities.tool ?? false) != true ?
+                     ((machine.interface_profile.status ?? "") == "loading" ? "Reading configuration…" :
+                      (machine.interface_profile.status ?? "") == "error" ? "Cannot read configuration" :
+-                     "Tool selection unavailable on this controller") :
++                     (machine.capabilities.tool ?? null) == null ? "Tool selection support unreported" : "Tool selection unavailable on this controller") :
+                   (machine.job.state ?? "") == "paused" ? "Job paused" :
+                   (machine.job.state ?? "") == "suspended" ? "Job suspended" :
+                   (machine.machine_state ?? "") != "Idle" ? "Wait for Idle" :
+@@ -1697,7 +1697,7 @@
+                 text: >-
+                   ((machine.connection_state == "connected" &&
+                   (machine.tool.validity ?? "") == "known" &&
+-                  (machine.tool.value ?? -1) >= 0) ?? false) ?
++                  (machine.tool.value ?? -1) >= 0 && (machine.tool.unit ?? "") == "index" && floor(machine.tool.value) == machine.tool.value) ?? false) ?
+                   concat("Controller reports T", text(machine.tool.value)) :
+                   "Current tool unavailable"
+               id: "n7"
+@@ -1737,7 +1737,7 @@
+                   (machine.capabilities.tool ?? false) != true ?
+                     ((machine.interface_profile.status ?? "") == "loading" ? "Reading configuration…" :
+                      (machine.interface_profile.status ?? "") == "error" ? "Cannot read configuration" :
+-                     "Tool selection unavailable on this controller") :
++                     (machine.capabilities.tool ?? null) == null ? "Tool selection support unreported" : "Tool selection unavailable on this controller") :
+                   (machine.job.state ?? "") == "paused" ? "Job paused" :
+                   (machine.job.state ?? "") == "suspended" ? "Job suspended" :
+                   (machine.machine_state ?? "") != "Idle" ? "Wait for Idle" :
+@@ -2082,7 +2082,7 @@
+             text: >-
+               ((machine.connection_state == "connected" &&
+               (machine.tool.validity ?? "") == "known" && (machine.tool.value ??
+-              -1) >= 0) ?? false) ? concat("Reported T",
++              -1) >= 0 && (machine.tool.unit ?? "") == "index" && floor(machine.tool.value) == machine.tool.value) ?? false) ? concat("Reported T",
+               text(machine.tool.value)) : "Tool unknown"
+           id: "n7"
+           text_align: "center"
+@@ -2163,7 +2163,7 @@
+                   (machine.capabilities.tool ?? false) != true ?
+                     ((machine.interface_profile.status ?? "") == "loading" ? "Reading configuration…" :
+                      (machine.interface_profile.status ?? "") == "error" ? "Cannot read configuration" :
+-                     "Tool selection unavailable on this controller") :
++                     (machine.capabilities.tool ?? null) == null ? "Tool selection support unreported" : "Tool selection unavailable on this controller") :
+                   (machine.job.state ?? "") == "paused" ? "Job paused" :
+                   (machine.job.state ?? "") == "suspended" ? "Job suspended" :
+                   (machine.machine_state ?? "") != "Idle" ? "Wait for Idle" :
+@@ -2538,7 +2538,7 @@
+                 text: >-
+                   ((machine.connection_state == "connected" &&
+                   (machine.tool.validity ?? "") == "known" &&
+-                  (machine.tool.value ?? -1) >= 0) ?? false) ?
++                  (machine.tool.value ?? -1) >= 0 && (machine.tool.unit ?? "") == "index" && floor(machine.tool.value) == machine.tool.value) ?? false) ?
+                   concat("Controller reports T", text(machine.tool.value)) :
+                   "Current tool unavailable"
+               id: "n7"
+@@ -2578,7 +2578,7 @@
+                   (machine.capabilities.tool ?? false) != true ?
+                     ((machine.interface_profile.status ?? "") == "loading" ? "Reading configuration…" :
+                      (machine.interface_profile.status ?? "") == "error" ? "Cannot read configuration" :
+-                     "Tool selection unavailable on this controller") :
++                     (machine.capabilities.tool ?? null) == null ? "Tool selection support unreported" : "Tool selection unavailable on this controller") :
+                   (machine.job.state ?? "") == "paused" ? "Job paused" :
+                   (machine.job.state ?? "") == "suspended" ? "Job suspended" :
+                   (machine.machine_state ?? "") != "Idle" ? "Wait for Idle" :
+@@ -2953,7 +2953,7 @@
+                     text: >-
+                       ((machine.connection_state == "connected" &&
+                       (machine.tool.validity ?? "") == "known" &&
+-                      (machine.tool.value ?? -1) >= 0) ?? false) ?
++                      (machine.tool.value ?? -1) >= 0 && (machine.tool.unit ?? "") == "index" && floor(machine.tool.value) == machine.tool.value) ?? false) ?
+                       concat("Controller reports T", text(machine.tool.value)) :
+                       "Current tool unavailable"
+                   id: "n7"
+@@ -2993,7 +2993,7 @@
+                       (machine.capabilities.tool ?? false) != true ?
+                         ((machine.interface_profile.status ?? "") == "loading" ? "Reading configuration…" :
+                          (machine.interface_profile.status ?? "") == "error" ? "Cannot read configuration" :
+-                         "Tool selection unavailable on this controller") :
++                         (machine.capabilities.tool ?? null) == null ? "Tool selection support unreported" : "Tool selection unavailable on this controller") :
+                       (machine.job.state ?? "") == "paused" ? "Job paused" :
+                       (machine.job.state ?? "") == "suspended" ? "Job suspended" :
+                       (machine.machine_state ?? "") != "Idle" ? "Wait for Idle" :

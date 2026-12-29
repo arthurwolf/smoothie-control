@@ -1,0 +1,128 @@
+--- a/examples/interface-sets/printer/home.yaml
++++ b/examples/interface-sets/printer/home.yaml
+@@ -294,7 +294,7 @@
+                     text: >-
+                       (machine.job.state ?? "") == "running" &&
+                       (machine.job.percent.validity ?? "") == "known" &&
+-                      (machine.job.percent.value ?? null) != null ? concat("Job
++                      (machine.job.percent.value ?? null) != null && (machine.job.percent.unit ?? "") == "percent" && machine.job.percent.value >= 0 && machine.job.percent.value <= 100 ? concat("Job
+                       · ", text(round(machine.job.percent.value)), "%") :
+                       (machine.job.state ?? "") == "running" ? "Job running" :
+                       (machine.job.state ?? "") == "paused" ? "Job paused" :
+@@ -339,7 +339,7 @@
+                     text: >-
+                       (machine.job.state ?? "") == "running" &&
+                       (machine.job.percent.validity ?? "") == "known" &&
+-                      (machine.job.percent.value ?? null) != null ? concat("Job
++                      (machine.job.percent.value ?? null) != null && (machine.job.percent.unit ?? "") == "percent" && machine.job.percent.value >= 0 && machine.job.percent.value <= 100 ? concat("Job
+                       · ", text(round(machine.job.percent.value)), "%") :
+                       (machine.job.state ?? "") == "running" ? "Job running" :
+                       (machine.job.state ?? "") == "paused" ? "Job paused" :
+@@ -892,7 +892,7 @@
+                         text: >-
+                           (machine.job.state ?? "") == "running" &&
+                           (machine.job.percent.validity ?? "") == "known" &&
+-                          (machine.job.percent.value ?? null) != null ?
++                          (machine.job.percent.value ?? null) != null && (machine.job.percent.unit ?? "") == "percent" && machine.job.percent.value >= 0 && machine.job.percent.value <= 100 ?
+                           concat("Job · ",
+                           text(round(machine.job.percent.value)), "%") :
+                           (machine.job.state ?? "") == "running" ? "Job running"
+@@ -940,7 +940,7 @@
+                         text: >-
+                           (machine.job.state ?? "") == "running" &&
+                           (machine.job.percent.validity ?? "") == "known" &&
+-                          (machine.job.percent.value ?? null) != null ?
++                          (machine.job.percent.value ?? null) != null && (machine.job.percent.unit ?? "") == "percent" && machine.job.percent.value >= 0 && machine.job.percent.value <= 100 ?
+                           concat("Job · ",
+                           text(round(machine.job.percent.value)), "%") :
+                           (machine.job.state ?? "") == "running" ? "Job running"
+@@ -1375,7 +1375,7 @@
+                         text: >-
+                           (machine.job.state ?? "") == "running" &&
+                           (machine.job.percent.validity ?? "") == "known" &&
+-                          (machine.job.percent.value ?? null) != null ?
++                          (machine.job.percent.value ?? null) != null && (machine.job.percent.unit ?? "") == "percent" && machine.job.percent.value >= 0 && machine.job.percent.value <= 100 ?
+                           concat("Job · ",
+                           text(round(machine.job.percent.value)), "%") :
+                           (machine.job.state ?? "") == "running" ? "Job running"
+@@ -1426,7 +1426,7 @@
+                         text: >-
+                           (machine.job.state ?? "") == "running" &&
+                           (machine.job.percent.validity ?? "") == "known" &&
+-                          (machine.job.percent.value ?? null) != null ?
++                          (machine.job.percent.value ?? null) != null && (machine.job.percent.unit ?? "") == "percent" && machine.job.percent.value >= 0 && machine.job.percent.value <= 100 ?
+                           concat("Job · ",
+                           text(round(machine.job.percent.value)), "%") :
+                           (machine.job.state ?? "") == "running" ? "Job running"
+@@ -1883,7 +1883,7 @@
+                         text: >-
+                           (machine.job.state ?? "") == "running" &&
+                           (machine.job.percent.validity ?? "") == "known" &&
+-                          (machine.job.percent.value ?? null) != null ?
++                          (machine.job.percent.value ?? null) != null && (machine.job.percent.unit ?? "") == "percent" && machine.job.percent.value >= 0 && machine.job.percent.value <= 100 ?
+                           concat("Job · ",
+                           text(round(machine.job.percent.value)), "%") :
+                           (machine.job.state ?? "") == "running" ? "Job running"
+@@ -1934,7 +1934,7 @@
+                         text: >-
+                           (machine.job.state ?? "") == "running" &&
+                           (machine.job.percent.validity ?? "") == "known" &&
+-                          (machine.job.percent.value ?? null) != null ?
++                          (machine.job.percent.value ?? null) != null && (machine.job.percent.unit ?? "") == "percent" && machine.job.percent.value >= 0 && machine.job.percent.value <= 100 ?
+                           concat("Job · ",
+                           text(round(machine.job.percent.value)), "%") :
+                           (machine.job.state ?? "") == "running" ? "Job running"
+@@ -2380,7 +2380,7 @@
+                         text: >-
+                           (machine.job.state ?? "") == "running" &&
+                           (machine.job.percent.validity ?? "") == "known" &&
+-                          (machine.job.percent.value ?? null) != null ?
++                          (machine.job.percent.value ?? null) != null && (machine.job.percent.unit ?? "") == "percent" && machine.job.percent.value >= 0 && machine.job.percent.value <= 100 ?
+                           concat("Job · ",
+                           text(round(machine.job.percent.value)), "%") :
+                           (machine.job.state ?? "") == "running" ? "Job running"
+@@ -2430,7 +2430,7 @@
+                         text: >-
+                           (machine.job.state ?? "") == "running" &&
+                           (machine.job.percent.validity ?? "") == "known" &&
+-                          (machine.job.percent.value ?? null) != null ?
++                          (machine.job.percent.value ?? null) != null && (machine.job.percent.unit ?? "") == "percent" && machine.job.percent.value >= 0 && machine.job.percent.value <= 100 ?
+                           concat("Job · ",
+                           text(round(machine.job.percent.value)), "%") :
+                           (machine.job.state ?? "") == "running" ? "Job running"
+@@ -2882,7 +2882,7 @@
+                         text: >-
+                           (machine.job.state ?? "") == "running" &&
+                           (machine.job.percent.validity ?? "") == "known" &&
+-                          (machine.job.percent.value ?? null) != null ?
++                          (machine.job.percent.value ?? null) != null && (machine.job.percent.unit ?? "") == "percent" && machine.job.percent.value >= 0 && machine.job.percent.value <= 100 ?
+                           concat("Job · ",
+                           text(round(machine.job.percent.value)), "%") :
+                           (machine.job.state ?? "") == "running" ? "Job running"
+@@ -2932,7 +2932,7 @@
+                         text: >-
+                           (machine.job.state ?? "") == "running" &&
+                           (machine.job.percent.validity ?? "") == "known" &&
+-                          (machine.job.percent.value ?? null) != null ?
++                          (machine.job.percent.value ?? null) != null && (machine.job.percent.unit ?? "") == "percent" && machine.job.percent.value >= 0 && machine.job.percent.value <= 100 ?
+                           concat("Job · ",
+                           text(round(machine.job.percent.value)), "%") :
+                           (machine.job.state ?? "") == "running" ? "Job running"
+@@ -3380,7 +3380,7 @@
+                         text: >-
+                           (machine.job.state ?? "") == "running" &&
+                           (machine.job.percent.validity ?? "") == "known" &&
+-                          (machine.job.percent.value ?? null) != null ?
++                          (machine.job.percent.value ?? null) != null && (machine.job.percent.unit ?? "") == "percent" && machine.job.percent.value >= 0 && machine.job.percent.value <= 100 ?
+                           concat("Job · ",
+                           text(round(machine.job.percent.value)), "%") :
+                           (machine.job.state ?? "") == "running" ? "Job running"
+@@ -3430,7 +3430,7 @@
+                         text: >-
+                           (machine.job.state ?? "") == "running" &&
+                           (machine.job.percent.validity ?? "") == "known" &&
+-                          (machine.job.percent.value ?? null) != null ?
++                          (machine.job.percent.value ?? null) != null && (machine.job.percent.unit ?? "") == "percent" && machine.job.percent.value >= 0 && machine.job.percent.value <= 100 ?
+                           concat("Job · ",
+                           text(round(machine.job.percent.value)), "%") :
+                           (machine.job.state ?? "") == "running" ? "Job running"

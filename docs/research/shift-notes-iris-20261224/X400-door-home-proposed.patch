@@ -1,0 +1,360 @@
+--- a/examples/interface-sets/universal-small/home.yaml
++++ b/examples/interface-sets/universal-small/home.yaml
+@@ -531,28 +531,38 @@
+            id: "home_door_door_state"
+            layout: {"direction":"row","gap":4,"align":"center","shrink":0,"justify":"center"}
+            children:
+-            -
+-             kind: "status_led"
+-             id: "home_door_door_light"
+-             size: "small"
+-             tone: "warning"
+-             a11y: {"label":"Door open"}
+-             bindings:
+-              on: "(machine.door ?? \"\") == \"open\""
+-             visible_when: "(machine.door ?? \"\") == \"open\" || (machine.door ?? \"\") == \"closed\""
+-            -
+-             kind: "text"
+-             id: "home_door"
+-             text: "Door"
+-             text_align: "center"
+-             bindings:
+-              text: "concat(\"Door \", text(machine.door))"
+-             layout: {"shrink":0}
+-             style: {"foreground":"foreground","background":"transparent","text_role":"caption"}
++            - "kind": "status_led"
++              "id": "home_door_door_light"
++              "size": "small"
++              "tone": "warning"
++              "a11y":
++                "label": "Door open"
++              "bindings":
++                "on": "(machine.door ?? \"\") == \"open\""
++              "visible_when": "(machine.door ?? \"\") == \"open\""
++            - "kind": "status_led"
++              "id": "home_door_door_light_closed"
++              "size": "small"
++              "tone": "warning"
++              "a11y":
++                "label": "Door closed"
++              "bindings":
++                "on": "(machine.door ?? \"\") == \"open\""
++              "visible_when": "(machine.door ?? \"\") == \"closed\""
++            - "kind": "text"
++              "id": "home_door"
++              "text": "Door"
++              "text_align": "center"
++              "bindings":
++                "text": "(machine.door ?? \"\") == \"open\" ? \"Door open\" : (machine.door ?? \"\") == \"closed\" ? \"Door closed\" : \"Door No reading\""
++              "layout":
++                "shrink": 0
++              "style":
++                "foreground": "foreground"
++                "background": "transparent"
++                "text_role": "caption"
+            style: {"background":"transparent"}
+-         visible_when: >-
+-          machine.interface_profile.laser == true && ((machine.door ?? "") ==
+-          "open" || (machine.door ?? "") == "closed")
++         visible_when: "machine.interface_profile.laser == true"
+       -
+        kind: "container"
+        children:
+@@ -795,28 +805,38 @@
+            id: "home_door_door_state"
+            layout: {"direction":"row","gap":4,"align":"center","shrink":0,"justify":"center"}
+            children:
+-            -
+-             kind: "status_led"
+-             id: "home_door_door_light"
+-             size: "small"
+-             tone: "warning"
+-             a11y: {"label":"Door open"}
+-             bindings:
+-              on: "(machine.door ?? \"\") == \"open\""
+-             visible_when: "(machine.door ?? \"\") == \"open\" || (machine.door ?? \"\") == \"closed\""
+-            -
+-             kind: "text"
+-             id: "home_door"
+-             text: "Door"
+-             text_align: "center"
+-             bindings:
+-              text: "concat(\"Door \", text(machine.door))"
+-             layout: {"shrink":0}
+-             style: {"foreground":"foreground","background":"transparent","text_role":"tiny_button"}
++            - "kind": "status_led"
++              "id": "home_door_door_light"
++              "size": "small"
++              "tone": "warning"
++              "a11y":
++                "label": "Door open"
++              "bindings":
++                "on": "(machine.door ?? \"\") == \"open\""
++              "visible_when": "(machine.door ?? \"\") == \"open\""
++            - "kind": "status_led"
++              "id": "home_door_door_light_closed"
++              "size": "small"
++              "tone": "warning"
++              "a11y":
++                "label": "Door closed"
++              "bindings":
++                "on": "(machine.door ?? \"\") == \"open\""
++              "visible_when": "(machine.door ?? \"\") == \"closed\""
++            - "kind": "text"
++              "id": "home_door"
++              "text": "Door"
++              "text_align": "center"
++              "bindings":
++                "text": "(machine.door ?? \"\") == \"open\" ? \"Door open\" : (machine.door ?? \"\") == \"closed\" ? \"Door closed\" : \"Door No reading\""
++              "layout":
++                "shrink": 0
++              "style":
++                "foreground": "foreground"
++                "background": "transparent"
++                "text_role": "tiny_button"
+            style: {"background":"transparent"}
+-         visible_when: >-
+-          machine.interface_profile.laser == true && ((machine.door ?? "") ==
+-          "open" || (machine.door ?? "") == "closed")
++         visible_when: "machine.interface_profile.laser == true"
+       -
+        kind: "container"
+        children:
+@@ -1901,27 +1921,39 @@
+              id: "n39_door_state"
+              layout: {"direction":"row","gap":4,"align":"center","shrink":0,"justify":"center"}
+              children:
+-              -
+-               kind: "status_led"
+-               id: "n39_door_light"
+-               size: "small"
+-               tone: "warning"
+-               a11y: {"label":"Door open"}
+-               bindings:
+-                on: "(machine.door ?? \"\") == \"open\""
+-               visible_when: "(machine.door ?? \"\") == \"open\" || (machine.door ?? \"\") == \"closed\""
+-              -
+-               kind: "text"
+-               text: "—"
+-               wrap: "none"
+-               layout: {"shrink":0}
+-               style: {"text_role":"caption","foreground":"foreground","background":"transparent"}
+-               bindings:
+-                text: "concat(\"Door \", text(machine.door ?? \"No reading\"))"
+-               id: "n39"
+-               max_lines: 1
+-               overflow: "ellipsis"
+-               text_align: "center"
++              - "kind": "status_led"
++                "id": "n39_door_light"
++                "size": "small"
++                "tone": "warning"
++                "a11y":
++                  "label": "Door open"
++                "bindings":
++                  "on": "(machine.door ?? \"\") == \"open\""
++                "visible_when": "(machine.door ?? \"\") == \"open\""
++              - "kind": "status_led"
++                "id": "n39_door_light_closed"
++                "size": "small"
++                "tone": "warning"
++                "a11y":
++                  "label": "Door closed"
++                "bindings":
++                  "on": "(machine.door ?? \"\") == \"open\""
++                "visible_when": "(machine.door ?? \"\") == \"closed\""
++              - "kind": "text"
++                "text": "—"
++                "wrap": "none"
++                "layout":
++                  "shrink": 0
++                "style":
++                  "text_role": "caption"
++                  "foreground": "foreground"
++                  "background": "transparent"
++                "bindings":
++                  "text": "(machine.door ?? \"\") == \"open\" ? \"Door open\" : (machine.door ?? \"\") == \"closed\" ? \"Door closed\" : \"Door No reading\""
++                "id": "n39"
++                "max_lines": 1
++                "overflow": "ellipsis"
++                "text_align": "center"
+              style: {"background":"transparent"}
+             -
+              kind: "text"
+@@ -3768,24 +3800,40 @@
+            id: "n44_door_state"
+            layout: {"direction":"row","gap":4,"align":"center","shrink":0}
+            children:
+-            -
+-             kind: "status_led"
+-             id: "n44_door_light"
+-             size: "small"
+-             tone: "warning"
+-             a11y: {"label":"Door open"}
+-             bindings:
+-              on: "(machine.door ?? \"\") == \"open\""
+-             visible_when: "(machine.door ?? \"\") == \"open\" || (machine.door ?? \"\") == \"closed\""
+-            -
+-             kind: "text"
+-             text: "—"
+-             wrap: "word"
+-             layout: {"height":"auto","shrink":0,"grow":1,"basis":0,"min_width":0}
+-             style: {"text_role":"caption","foreground":"foreground","background":"transparent"}
+-             bindings:
+-              text: "concat(text(machine.door ?? \"No reading\"), \"\")"
+-             id: "n44"
++            - "kind": "status_led"
++              "id": "n44_door_light"
++              "size": "small"
++              "tone": "warning"
++              "a11y":
++                "label": "Door open"
++              "bindings":
++                "on": "(machine.door ?? \"\") == \"open\""
++              "visible_when": "(machine.door ?? \"\") == \"open\""
++            - "kind": "status_led"
++              "id": "n44_door_light_closed"
++              "size": "small"
++              "tone": "warning"
++              "a11y":
++                "label": "Door closed"
++              "bindings":
++                "on": "(machine.door ?? \"\") == \"open\""
++              "visible_when": "(machine.door ?? \"\") == \"closed\""
++            - "kind": "text"
++              "text": "—"
++              "wrap": "word"
++              "layout":
++                "height": "auto"
++                "shrink": 0
++                "grow": 1
++                "basis": 0
++                "min_width": 0
++              "style":
++                "text_role": "caption"
++                "foreground": "foreground"
++                "background": "transparent"
++              "bindings":
++                "text": "(machine.door ?? \"\") == \"open\" ? \"open\" : (machine.door ?? \"\") == \"closed\" ? \"closed\" : \"No reading\""
++              "id": "n44"
+          layout: {"gap":1,"padding":{"top":2,"right":6,"bottom":2,"left":6},"shrink":0,"grow":1,"basis":{"percent":45}}
+          style: {"background":"surface","radius":12}
+          visible_when: "machine.interface_profile.laser == true"
+@@ -4116,24 +4164,40 @@
+            id: "n20_door_state"
+            layout: {"direction":"row","gap":4,"align":"center","shrink":0}
+            children:
+-            -
+-             kind: "status_led"
+-             id: "n20_door_light"
+-             size: "small"
+-             tone: "warning"
+-             a11y: {"label":"Door open"}
+-             bindings:
+-              on: "(machine.door ?? \"\") == \"open\""
+-             visible_when: "(machine.door ?? \"\") == \"open\" || (machine.door ?? \"\") == \"closed\""
+-            -
+-             kind: "text"
+-             text: "—"
+-             wrap: "word"
+-             layout: {"height":"auto","shrink":0,"grow":1,"basis":0,"min_width":0}
+-             style: {"text_role":"caption","foreground":"foreground","background":"transparent"}
+-             bindings:
+-              text: "concat(text(machine.door ?? \"No reading\"), \"\")"
+-             id: "n20"
++            - "kind": "status_led"
++              "id": "n20_door_light"
++              "size": "small"
++              "tone": "warning"
++              "a11y":
++                "label": "Door open"
++              "bindings":
++                "on": "(machine.door ?? \"\") == \"open\""
++              "visible_when": "(machine.door ?? \"\") == \"open\""
++            - "kind": "status_led"
++              "id": "n20_door_light_closed"
++              "size": "small"
++              "tone": "warning"
++              "a11y":
++                "label": "Door closed"
++              "bindings":
++                "on": "(machine.door ?? \"\") == \"open\""
++              "visible_when": "(machine.door ?? \"\") == \"closed\""
++            - "kind": "text"
++              "text": "—"
++              "wrap": "word"
++              "layout":
++                "height": "auto"
++                "shrink": 0
++                "grow": 1
++                "basis": 0
++                "min_width": 0
++              "style":
++                "text_role": "caption"
++                "foreground": "foreground"
++                "background": "transparent"
++              "bindings":
++                "text": "(machine.door ?? \"\") == \"open\" ? \"open\" : (machine.door ?? \"\") == \"closed\" ? \"closed\" : \"No reading\""
++              "id": "n20"
+          layout: {"gap":6,"padding":8,"shrink":0,"grow":1,"basis":{"percent":45}}
+          style: {"background":"surface","radius":12}
+          visible_when: "machine.interface_profile.laser == true"
+@@ -4567,24 +4631,40 @@
+            id: "n20_door_state"
+            layout: {"direction":"row","gap":4,"align":"center","shrink":0}
+            children:
+-            -
+-             kind: "status_led"
+-             id: "n20_door_light"
+-             size: "small"
+-             tone: "warning"
+-             a11y: {"label":"Door open"}
+-             bindings:
+-              on: "(machine.door ?? \"\") == \"open\""
+-             visible_when: "(machine.door ?? \"\") == \"open\" || (machine.door ?? \"\") == \"closed\""
+-            -
+-             kind: "text"
+-             text: "—"
+-             wrap: "word"
+-             layout: {"height":"auto","shrink":0,"grow":1,"basis":0,"min_width":0}
+-             style: {"text_role":"caption","foreground":"foreground","background":"transparent"}
+-             bindings:
+-              text: "concat(text(machine.door ?? \"No reading\"), \"\")"
+-             id: "n20"
++            - "kind": "status_led"
++              "id": "n20_door_light"
++              "size": "small"
++              "tone": "warning"
++              "a11y":
++                "label": "Door open"
++              "bindings":
++                "on": "(machine.door ?? \"\") == \"open\""
++              "visible_when": "(machine.door ?? \"\") == \"open\""
++            - "kind": "status_led"
++              "id": "n20_door_light_closed"
++              "size": "small"
++              "tone": "warning"
++              "a11y":
++                "label": "Door closed"
++              "bindings":
++                "on": "(machine.door ?? \"\") == \"open\""
++              "visible_when": "(machine.door ?? \"\") == \"closed\""
++            - "kind": "text"
++              "text": "—"
++              "wrap": "word"
++              "layout":
++                "height": "auto"
++                "shrink": 0
++                "grow": 1
++                "basis": 0
++                "min_width": 0
++              "style":
++                "text_role": "caption"
++                "foreground": "foreground"
++                "background": "transparent"
++              "bindings":
++                "text": "(machine.door ?? \"\") == \"open\" ? \"open\" : (machine.door ?? \"\") == \"closed\" ? \"closed\" : \"No reading\""
++              "id": "n20"
+          layout: {"gap":6,"padding":8,"shrink":0,"grow":1,"basis":{"percent":45}}
+          style: {"background":"surface","radius":12}
+          visible_when: "machine.interface_profile.laser == true"

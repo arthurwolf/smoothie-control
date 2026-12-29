@@ -1,3 +1,4 @@
+# Historical screen authoring only. Do not run or import. Edit the saved YAML and its size variants directly.
 """Restore title icons after the responsive screen chrome is assembled."""
 
 from copy import deepcopy

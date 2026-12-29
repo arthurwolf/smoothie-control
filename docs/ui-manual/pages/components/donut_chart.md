@@ -28,6 +28,149 @@ a11y: {label: Share per tool}
 
 This is a node fragment. Put it in a screen's `root` or in the `children` of a container or another library component. Library props are written directly on the node next to `kind`.
 
+## Screenshots
+
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `donut_chart` component with different settings, themes, panel shapes and neighbours.
+
+{% endraw %}
+<div class="shot-list">
+<section class="shot" id="shot-legend_right_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/donut_chart/legend_right_light.png' | relative_url }}" alt="Ring with percent legend: Each slice is drawn clockwise from the top, the legend lists its colour, name and share, and the total sits in the middle." loading="lazy" width="508" height="288"><figcaption>light theme, 420 x 200 panel</figcaption></figure>
+<div class="shot-code"><h3>Ring with percent legend</h3><p>Each slice is drawn clockwise from the top, the legend lists its colour, name and share, and the total sits in the middle.</p><pre><code class="language-yaml">content:
+  - id: tool_share
+    kind: donut_chart
+    variant: solid
+    size: medium
+    values: [40, 35, 25]
+    labels: [Hotend, Bed, Fan]
+    legend: right
+    legend_detail: percent
+    decimals: 0
+    center_label: Total
+    a11y: {label: Share of power per output}</code></pre></div>
+</section>
+<section class="shot" id="shot-round_hero_material">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/donut_chart/round_hero_material.png' | relative_url }}" alt="Soft hero ring on a round panel: With the legend off and a large soft ring the chart is centred on the circle and the total replaces the legend." loading="lazy" width="388" height="388"><figcaption>material-dark theme, 300 x 300 round panel</figcaption></figure>
+<div class="shot-code"><h3>Soft hero ring on a round panel</h3><p>With the legend off and a large soft ring the chart is centred on the circle and the total replaces the legend.</p><pre><code class="language-yaml">content:
+  - id: spool_hero
+    kind: donut_chart
+    variant: soft
+    size: large
+    values: [120, 80, 45, 15]
+    legend: none
+    center_label: Grams
+    start_angle: -90
+    gap: 3
+    a11y: {label: Filament used per spool}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_values_cyber">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/donut_chart/small_values_cyber.png' | relative_url }}" alt="Small ring with exact values: Size small with four slices and short names fits a 360 by 150 strip; the legend prints the sizes instead of percentages." loading="lazy" width="448" height="238"><figcaption>cyberpunk-dark theme, 360 x 150 panel</figcaption></figure>
+<div class="shot-code"><h3>Small ring with exact values</h3><p>Size small with four slices and short names fits a 360 by 150 strip; the legend prints the sizes instead of percentages.</p><pre><code class="language-yaml">content:
+  - id: small_usage
+    kind: donut_chart
+    variant: solid
+    size: small
+    values: [12, 8, 5, 2]
+    labels: [PLA, PETG, ABS, TPU]
+    legend: right
+    legend_detail: value
+    decimals: 1
+    show_total: false
+    gap: 3
+    a11y: {label: Filament kinds used}</code></pre></div>
+</section>
+<section class="shot" id="shot-live_series_blueprint">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/donut_chart/live_series_blueprint.png' | relative_url }}" alt="Live series beside a summary: The slice sizes come from a state list that an action writes; the text below reads the same list in words so the two can be compared." loading="lazy" width="508" height="368"><figcaption>blueprint-dark theme, 420 x 280 panel</figcaption></figure>
+<div class="shot-code"><h3>Live series beside a summary</h3><p>The slice sizes come from a state list that an action writes; the text below reads the same list in words so the two can be compared.</p><pre><code class="language-yaml">state_defaults:
+  minutes_series: [48, 22, 14, 6]
+  minutes_names: [Printing, Heating, Idle, Paused]
+container: {direction: row, padding: 12, gap: 14, align: center}
+content:
+  - id: live_minutes
+    kind: donut_chart
+    variant: solid
+    size: medium
+    values: [30, 20, 10]
+    series_key: minutes_series
+    labels: [Printing, Heating, Idle]
+    labels_key: minutes_names
+    legend: right
+    legend_detail: percent
+    center_label: Minutes
+    a11y: {label: Minutes per state}
+  - id: live_hint
+    kind: text
+    text: "Live: writes update the ring"
+    wrap: none
+    layout: {shrink: 0}</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_panel_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/donut_chart/portrait_panel_light.png' | relative_url }}" alt="Donut in a portrait usage panel: The chart sits in a usage panel with a title and a button, giving the legend room beside a medium ring on a tall screen." loading="lazy" width="478" height="608"><figcaption>light theme, 390 x 520 panel</figcaption></figure>
+<div class="shot-code"><h3>Donut in a portrait usage panel</h3><p>The chart sits in a usage panel with a title and a button, giving the legend room beside a medium ring on a tall screen.</p><pre><code class="language-yaml">container: {direction: column, padding: 16, gap: 12}
+content:
+  - id: usage_title
+    kind: text
+    text: Storage use
+    wrap: none
+    layout: {shrink: 0}
+  - id: storage_donut
+    kind: donut_chart
+    variant: solid
+    size: medium
+    values: [55, 25, 15, 5]
+    labels: [Gcode, Logs, Config, Free]
+    legend: right
+    legend_detail: percent
+    center_label: Used
+    a11y: {label: Storage use by kind}
+  - {id: usage_btn, kind: button, text: Clear logs}</code></pre></div>
+</section>
+<section class="shot" id="shot-empty_state_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/donut_chart/empty_state_light.png' | relative_url }}" alt="Empty ring before any data: With every slice at zero the ring shows its grey track and the empty text in the middle instead of a total." loading="lazy" width="388" height="268"><figcaption>light theme, 300 x 180 panel</figcaption></figure>
+<div class="shot-code"><h3>Empty ring before any data</h3><p>With every slice at zero the ring shows its grey track and the empty text in the middle instead of a total.</p><pre><code class="language-yaml">content:
+  - id: no_filament
+    kind: donut_chart
+    variant: solid
+    size: small
+    values: [0, 0, 0]
+    labels: [Black, White, Red]
+    legend: none
+    empty_text: No filament loaded
+    a11y: {label: "Filament used per spool, no data yet"}</code></pre></div>
+</section>
+<section class="shot" id="shot-start_angle_soft_material">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/donut_chart/start_angle_soft_material.png' | relative_url }}" alt="Quarter-turn start and no legend: The first slice starts at the right-hand side instead of the top, the variant is soft, and the legend is off so the ring is the only figure." loading="lazy" width="508" height="288"><figcaption>material-dark theme, 420 x 200 panel</figcaption></figure>
+<div class="shot-code"><h3>Quarter-turn start and no legend</h3><p>The first slice starts at the right-hand side instead of the top, the variant is soft, and the legend is off so the ring is the only figure.</p><pre><code class="language-yaml">content:
+  - id: quarter_ring
+    kind: donut_chart
+    variant: soft
+    size: medium
+    values: [25, 25, 30, 20]
+    start_angle: 0
+    legend: none
+    show_total: false
+    gap: 4
+    a11y: {label: Four equal shares of a print job}</code></pre></div>
+</section>
+<section class="shot" id="shot-eight_slices_value_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/donut_chart/eight_slices_value_light.png' | relative_url }}" alt="Eight slices with exact values: The list is cut after the eighth slice; here all eight fit beside the legend, which prints each size with one decimal place." loading="lazy" width="508" height="308"><figcaption>light theme, 420 x 220 panel</figcaption></figure>
+<div class="shot-code"><h3>Eight slices with exact values</h3><p>The list is cut after the eighth slice; here all eight fit beside the legend, which prints each size with one decimal place.</p><pre><code class="language-yaml">content:
+  - id: eight_slices
+    kind: donut_chart
+    variant: solid
+    size: medium
+    values: [18.5, 14, 11.2, 9, 7.5, 5.3, 3.1, 2]
+    labels: [PLA, PETG, ABS, TPU, Nylon, PC, PVA, Other]
+    legend: right
+    legend_detail: value
+    decimals: 1
+    center_label: Kg used
+    gap: 2
+    a11y: {label: Material use per type in kilograms}</code></pre></div>
+</section>
+</div>
+{% raw %}
+
 ## Props
 
 | Prop | Type | Default | Bindable | Description |

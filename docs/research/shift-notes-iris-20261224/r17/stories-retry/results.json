@@ -1,0 +1,2446 @@
+[
+  {
+    "case": {
+      "id": "universal-small-joystick-same-route",
+      "family": "universal-small",
+      "preset": "esp-round",
+      "title": "Round panel: override simulated joystick availability and return to Auto",
+      "fixture": "no-controller",
+      "route": [
+        {
+          "to": "settings.yaml",
+          "action": "settings.yaml",
+          "node_ids": [
+            "n13",
+            "n23",
+            "n41",
+            "n46"
+          ],
+          "source": "examples/interface-sets/universal-small/home.yaml",
+          "source_sha256": "a2219af4ecff685f34756388f052c8898fa8df93a4325f74ad9b00c006735724",
+          "from": "home.yaml",
+          "target_source": "examples/interface-sets/universal-small/settings.yaml",
+          "target_sha256": "bb24fac42e7ef2ad395059f6298e4f5531aab3a705a0215fd30e25315a6dd121"
+        },
+        {
+          "to": "shared/device-v1/responsive/input-capabilities.yaml",
+          "action": "shared/device-v1/responsive/input-capabilities.yaml",
+          "node_ids": [
+            "n15"
+          ],
+          "source": "examples/interface-sets/universal-small/settings.yaml",
+          "source_sha256": "bb24fac42e7ef2ad395059f6298e4f5531aab3a705a0215fd30e25315a6dd121",
+          "from": "settings.yaml",
+          "target_source": "examples/shared-screens/device-v1/responsive/input-capabilities.yaml",
+          "target_sha256": "217b28920adff0010089618e4df02a45bd4369917d476924b9a1689aec87e93a"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "choice",
+          "id": "input_joystick_available",
+          "key": "inputs.joystick",
+          "before": "auto",
+          "after": "available",
+          "source": "examples/shared-screens/device-v1/responsive/input-capabilities.yaml",
+          "source_sha256": "217b28920adff0010089618e4df02a45bd4369917d476924b9a1689aec87e93a",
+          "authored_nodes": 5,
+          "event_kinds": [
+            "set_setting"
+          ],
+          "path": "shared/device-v1/responsive/input-capabilities.yaml"
+        },
+        {
+          "kind": "choice",
+          "id": "input_joystick_unavailable",
+          "key": "inputs.joystick",
+          "before": "available",
+          "after": "unavailable",
+          "source": "examples/shared-screens/device-v1/responsive/input-capabilities.yaml",
+          "source_sha256": "217b28920adff0010089618e4df02a45bd4369917d476924b9a1689aec87e93a",
+          "authored_nodes": 5,
+          "event_kinds": [
+            "set_setting"
+          ],
+          "path": "shared/device-v1/responsive/input-capabilities.yaml"
+        },
+        {
+          "kind": "choice",
+          "id": "input_joystick",
+          "key": "inputs.joystick",
+          "before": "unavailable",
+          "after": "auto",
+          "source": "examples/shared-screens/device-v1/responsive/input-capabilities.yaml",
+          "source_sha256": "217b28920adff0010089618e4df02a45bd4369917d476924b9a1689aec87e93a",
+          "authored_nodes": 5,
+          "event_kinds": [
+            "set_setting"
+          ],
+          "path": "shared/device-v1/responsive/input-capabilities.yaml"
+        }
+      ],
+      "returns": [
+        {
+          "to": "settings.yaml",
+          "action": "back",
+          "node_ids": [
+            "shared_back"
+          ],
+          "source": "examples/shared-screens/device-v1/responsive/input-capabilities.yaml",
+          "source_sha256": "217b28920adff0010089618e4df02a45bd4369917d476924b9a1689aec87e93a",
+          "from": "shared/device-v1/responsive/input-capabilities.yaml",
+          "target_source": "examples/interface-sets/universal-small/settings.yaml",
+          "target_sha256": "bb24fac42e7ef2ad395059f6298e4f5531aab3a705a0215fd30e25315a6dd121"
+        },
+        {
+          "to": "home.yaml",
+          "action": "back",
+          "node_ids": [
+            "n28"
+          ],
+          "source": "examples/interface-sets/universal-small/settings.yaml",
+          "source_sha256": "bb24fac42e7ef2ad395059f6298e4f5531aab3a705a0215fd30e25315a6dd121",
+          "from": "settings.yaml",
+          "target_source": "examples/interface-sets/universal-small/home.yaml",
+          "target_sha256": "a2219af4ecff685f34756388f052c8898fa8df93a4325f74ad9b00c006735724"
+        }
+      ],
+      "file_path": "shared/device-v1/responsive/input-capabilities.yaml"
+    },
+    "fixture": {
+      "type": "cnc",
+      "axes": [
+        "X",
+        "Y",
+        "Z"
+      ],
+      "kind": "no-controller",
+      "readOnly": true
+    },
+    "steps": [
+      {
+        "action": "Home on selected panel",
+        "ms": 4024,
+        "png": "universal-small-joystick-same-route-00.png",
+        "sha256": "0194672e1c82d721ddaca0db82d5518166d07e850fa9f4400521cf5e434f0fbe",
+        "state": {
+          "path": "home.yaml",
+          "screen": "universal-small-home",
+          "pending": 0,
+          "phase": "ready",
+          "connection": "connected",
+          "selected": "builtin:universal-small",
+          "profile": "ready",
+          "capabilities": {
+            "protocol.grbl_mode": false,
+            "home": false,
+            "jog": false,
+            "set_output": false,
+            "override": false,
+            "job.list": false,
+            "job.select": false,
+            "job.start": false,
+            "job.move": false,
+            "job.delete": false,
+            "query.status": true,
+            "query.position": true,
+            "query.temperature": true,
+            "query.modal_state": true,
+            "query.machine_config": true,
+            "query.firmware_identity": false,
+            "query.job_time": false,
+            "query.endstops": false,
+            "query.homing": false,
+            "query.job_progress": false,
+            "move_absolute_xy": false,
+            "job.pause": false,
+            "job.resume": false,
+            "job.cancel": false,
+            "stop": false,
+            "babystep": false,
+            "z_offset": false,
+            "tool": false,
+            "work_offset": false,
+            "console": false,
+            "probe_search": false,
+            "query.work_systems": false,
+            "query.installation_identity": false
+          },
+          "listing": {
+            "entries": [],
+            "complete": false
+          },
+          "job": {
+            "state": "unknown"
+          },
+          "machine": "Idle",
+          "previewSettings": {
+            "inputs": {
+              "keyboard": "auto",
+              "touch": "auto",
+              "pointer": "auto",
+              "buttons": "auto",
+              "encoder": "auto",
+              "joystick": "auto",
+              "gamepad": "auto"
+            },
+            "display": {
+              "brightness": 80,
+              "reduced_motion": false,
+              "timeout_s": 0
+            },
+            "sound": {
+              "enabled": true,
+              "volume_percent": 100
+            },
+            "wifi": {
+              "enabled": true,
+              "ssid": "",
+              "password": ""
+            },
+            "network": {
+              "hostname": "smoothie-control"
+            },
+            "live": {
+              "enabled": true
+            },
+            "probe": {
+              "owner": "",
+              "status": "Session only",
+              "values": {},
+              "retry": false
+            },
+            "available": true,
+            "interfaces": {
+              "count": 12,
+              "active": "universal-small",
+              "entries": {
+                "0": {
+                  "id": "demo",
+                  "title": "3D printer demonstration",
+                  "description": "Illustrative printer workflows and device settings."
+                },
+                "1": {
+                  "id": "cnc",
+                  "title": "CNC mill / router",
+                  "description": "Work position and shortcuts for jogging, setup and programs."
+                },
+                "2": {
+                  "id": "laser",
+                  "title": "Laser",
+                  "description": "Check the enclosure, focus and work origin before choosing artwork."
+                },
+                "3": {
+                  "id": "lathe",
+                  "title": "Lathe",
+                  "description": "Radial X and longitudinal Z controls alongside turning setup."
+                },
+                "4": {
+                  "id": "marlin",
+                  "title": "Marlin-inspired",
+                  "description": "Open the printer menu or tune a job from the status view."
+                },
+                "5": {
+                  "id": "plotter",
+                  "title": "Plotter",
+                  "description": "Follow media alignment, pen setup and drawing selection."
+                },
+                "6": {
+                  "id": "printer",
+                  "title": "3D printer",
+                  "description": "Open temperatures, filament and the current print from Home."
+                },
+                "7": {
+                  "id": "prusa",
+                  "title": "Prusa-inspired",
+                  "description": "Home tiles open preheat, filament, file selection and tuning."
+                },
+                "8": {
+                  "id": "smoothie-glcd",
+                  "title": "Smoothieware GLCD-inspired",
+                  "description": "Watch the job, then open a menu with jog increments and probe readings."
+                },
+                "9": {
+                  "id": "universal",
+                  "title": "Universal",
+                  "description": "Dashboard tiles adapt to the detected machine and its available tools."
+                },
+                "10": {
+                  "id": "universal-large",
+                  "title": "Universal / large workspace",
+                  "description": "A side menu keeps status and navigation beside the current task."
+                },
+                "11": {
+                  "id": "universal-small",
+                  "title": "Universal / small panel",
+                  "description": "Compact controls leave more room for readings on small panels."
+                }
+              }
+            }
+          },
+          "storageAvailable": true
+        },
+        "text": "CNC\nMACHINE STATE\nIdle\nPrepare\nFiles\nJob\nMove\nX position\n10 mm\nY position\n20 mm\nZ position\n30 mm\nSpindle\nNo reading\nSettings\nBack\nHome"
+      }
+    ],
+    "proofs": [],
+    "status": "blocked",
+    "errors": [],
+    "networkRefusals": [],
+    "hostSetupShot": "universal-small-joystick-same-route-host-setup.png",
+    "hostSetup": {
+      "transport": "loopback websocket",
+      "allControlPermissionsUnchecked": true,
+      "capabilities": {
+        "protocol.grbl_mode": false,
+        "home": false,
+        "jog": false,
+        "set_output": false,
+        "override": false,
+        "job.list": false,
+        "job.select": false,
+        "job.start": false,
+        "job.move": false,
+        "job.delete": false,
+        "query.status": true,
+        "query.position": true,
+        "query.temperature": true,
+        "query.modal_state": true,
+        "query.machine_config": true,
+        "query.firmware_identity": false,
+        "query.job_time": false,
+        "query.endstops": false,
+        "query.homing": false,
+        "query.job_progress": false,
+        "move_absolute_xy": false,
+        "job.pause": false,
+        "job.resume": false,
+        "job.cancel": false,
+        "stop": false,
+        "babystep": false,
+        "z_offset": false,
+        "tool": false,
+        "work_offset": false,
+        "console": false,
+        "probe_search": false,
+        "query.work_systems": false,
+        "query.installation_identity": false
+      }
+    },
+    "failure": "TimeoutError: waitForFunction: Timeout 14000ms exceeded.",
+    "blockedFrame": "universal-small-joystick-same-route-blocked.png",
+    "blockedState": {
+      "path": "home.yaml",
+      "screen": "universal-small-home",
+      "pending": 0,
+      "phase": "ready",
+      "connection": "connected",
+      "selected": "builtin:universal-small",
+      "profile": "ready",
+      "capabilities": {
+        "protocol.grbl_mode": false,
+        "home": false,
+        "jog": false,
+        "set_output": false,
+        "override": false,
+        "job.list": false,
+        "job.select": false,
+        "job.start": false,
+        "job.move": false,
+        "job.delete": false,
+        "query.status": true,
+        "query.position": true,
+        "query.temperature": true,
+        "query.modal_state": true,
+        "query.machine_config": true,
+        "query.firmware_identity": false,
+        "query.job_time": false,
+        "query.endstops": false,
+        "query.homing": false,
+        "query.job_progress": false,
+        "move_absolute_xy": false,
+        "job.pause": false,
+        "job.resume": false,
+        "job.cancel": false,
+        "stop": false,
+        "babystep": false,
+        "z_offset": false,
+        "tool": false,
+        "work_offset": false,
+        "console": false,
+        "probe_search": false,
+        "query.work_systems": false,
+        "query.installation_identity": false
+      },
+      "listing": {
+        "entries": [],
+        "complete": false
+      },
+      "job": {
+        "state": "unknown"
+      },
+      "machine": "Idle",
+      "previewSettings": {
+        "inputs": {
+          "keyboard": "auto",
+          "touch": "auto",
+          "pointer": "auto",
+          "buttons": "auto",
+          "encoder": "auto",
+          "joystick": "auto",
+          "gamepad": "auto"
+        },
+        "display": {
+          "brightness": 80,
+          "reduced_motion": false,
+          "timeout_s": 0
+        },
+        "sound": {
+          "enabled": true,
+          "volume_percent": 100
+        },
+        "wifi": {
+          "enabled": true,
+          "ssid": "",
+          "password": ""
+        },
+        "network": {
+          "hostname": "smoothie-control"
+        },
+        "live": {
+          "enabled": true
+        },
+        "probe": {
+          "owner": "",
+          "status": "Session only",
+          "values": {},
+          "retry": false
+        },
+        "available": true,
+        "interfaces": {
+          "count": 12,
+          "active": "universal-small",
+          "entries": {
+            "0": {
+              "id": "demo",
+              "title": "3D printer demonstration",
+              "description": "Illustrative printer workflows and device settings."
+            },
+            "1": {
+              "id": "cnc",
+              "title": "CNC mill / router",
+              "description": "Work position and shortcuts for jogging, setup and programs."
+            },
+            "2": {
+              "id": "laser",
+              "title": "Laser",
+              "description": "Check the enclosure, focus and work origin before choosing artwork."
+            },
+            "3": {
+              "id": "lathe",
+              "title": "Lathe",
+              "description": "Radial X and longitudinal Z controls alongside turning setup."
+            },
+            "4": {
+              "id": "marlin",
+              "title": "Marlin-inspired",
+              "description": "Open the printer menu or tune a job from the status view."
+            },
+            "5": {
+              "id": "plotter",
+              "title": "Plotter",
+              "description": "Follow media alignment, pen setup and drawing selection."
+            },
+            "6": {
+              "id": "printer",
+              "title": "3D printer",
+              "description": "Open temperatures, filament and the current print from Home."
+            },
+            "7": {
+              "id": "prusa",
+              "title": "Prusa-inspired",
+              "description": "Home tiles open preheat, filament, file selection and tuning."
+            },
+            "8": {
+              "id": "smoothie-glcd",
+              "title": "Smoothieware GLCD-inspired",
+              "description": "Watch the job, then open a menu with jog increments and probe readings."
+            },
+            "9": {
+              "id": "universal",
+              "title": "Universal",
+              "description": "Dashboard tiles adapt to the detected machine and its available tools."
+            },
+            "10": {
+              "id": "universal-large",
+              "title": "Universal / large workspace",
+              "description": "A side menu keeps status and navigation beside the current task."
+            },
+            "11": {
+              "id": "universal-small",
+              "title": "Universal / small panel",
+              "description": "Compact controls leave more room for readings on small panels."
+            }
+          }
+        }
+      },
+      "storageAvailable": true
+    },
+    "wire": [
+      {
+        "cmd": "cat /sd/config.ini -d",
+        "allowed": true,
+        "received_ms": 3901.808957,
+        "response": "ui.machine_type cnc\nspindle.enable true\nzprobe.enable true\n\u001a",
+        "replied_ms": 4022.450396
+      },
+      {
+        "cmd": "$G",
+        "allowed": true,
+        "received_ms": 4918.714879,
+        "response": "[GC:G21]\nok\n",
+        "replied_ms": 5039.585755
+      },
+      {
+        "cmd": "get status",
+        "allowed": true,
+        "received_ms": 5053.725377,
+        "response": "Idle|WPos:10,20,30\nok\n",
+        "replied_ms": 5186.495746
+      },
+      {
+        "cmd": "$G",
+        "allowed": true,
+        "received_ms": 5934.95565,
+        "response": "[GC:G21]\nok\n",
+        "replied_ms": 6055.272945
+      },
+      {
+        "cmd": "M114",
+        "allowed": true,
+        "received_ms": 6079.21237,
+        "response": "X:10 Y:20 Z:30\nok\n",
+        "replied_ms": 6199.29435
+      },
+      {
+        "cmd": "M105",
+        "allowed": true,
+        "received_ms": 6941.393892,
+        "response": "T:24 /0 B:22 /0\nok\n",
+        "replied_ms": 7062.16431
+      },
+      {
+        "cmd": "$G",
+        "allowed": true,
+        "received_ms": 7957.960694,
+        "response": "[GC:G21]\nok\n",
+        "replied_ms": 8078.278433
+      },
+      {
+        "cmd": "get status",
+        "allowed": true,
+        "received_ms": 8122.24447,
+        "response": "Idle|WPos:10,20,30\nok\n",
+        "replied_ms": 8242.490021
+      },
+      {
+        "cmd": "$G",
+        "allowed": true,
+        "received_ms": 8958.971284,
+        "response": "[GC:G21]\nok\n",
+        "replied_ms": 9079.466564
+      },
+      {
+        "cmd": "M114",
+        "allowed": true,
+        "received_ms": 9107.121159,
+        "response": "X:10 Y:20 Z:30\nok\n",
+        "replied_ms": 9227.484912
+      },
+      {
+        "cmd": "M105",
+        "allowed": true,
+        "received_ms": 9963.141681,
+        "response": "T:24 /0 B:22 /0\nok\n",
+        "replied_ms": 10083.62296
+      },
+      {
+        "cmd": "$G",
+        "allowed": true,
+        "received_ms": 10973.016202,
+        "response": "[GC:G21]\nok\n",
+        "replied_ms": 11093.221942
+      },
+      {
+        "cmd": "get status",
+        "allowed": true,
+        "received_ms": 11128.259113,
+        "response": "Idle|WPos:10,20,30\nok\n",
+        "replied_ms": 11248.469816
+      },
+      {
+        "cmd": "$G",
+        "allowed": true,
+        "received_ms": 11993.169321,
+        "response": "[GC:G21]\nok\n",
+        "replied_ms": 12113.388388
+      },
+      {
+        "cmd": "M114",
+        "allowed": true,
+        "received_ms": 12128.718947,
+        "response": "X:10 Y:20 Z:30\nok\n",
+        "replied_ms": 12248.94117
+      },
+      {
+        "cmd": "M105",
+        "allowed": true,
+        "received_ms": 13002.604686,
+        "response": "T:24 /0 B:22 /0\nok\n",
+        "replied_ms": 13122.897666
+      },
+      {
+        "cmd": "$G",
+        "allowed": true,
+        "received_ms": 14020.692764,
+        "response": "[GC:G21]\nok\n",
+        "replied_ms": 14141.025651
+      },
+      {
+        "cmd": "get status",
+        "allowed": true,
+        "received_ms": 14175.066909,
+        "response": "Idle|WPos:10,20,30\nok\n",
+        "replied_ms": 14295.410874
+      },
+      {
+        "cmd": "$G",
+        "allowed": true,
+        "received_ms": 15042.022921,
+        "response": "[GC:G21]\nok\n",
+        "replied_ms": 15167.803366
+      },
+      {
+        "cmd": "M114",
+        "allowed": true,
+        "received_ms": 15186.905148,
+        "response": "X:10 Y:20 Z:30\nok\n",
+        "replied_ms": 15307.111333
+      },
+      {
+        "cmd": "M105",
+        "allowed": true,
+        "received_ms": 16044.787831,
+        "response": "T:24 /0 B:22 /0\nok\n",
+        "replied_ms": 16170.739482
+      },
+      {
+        "cmd": "$G",
+        "allowed": true,
+        "received_ms": 17060.134032,
+        "response": "[GC:G21]\nok\n",
+        "replied_ms": 17180.332545
+      },
+      {
+        "cmd": "get status",
+        "allowed": true,
+        "received_ms": 17207.40663,
+        "response": "Idle|WPos:10,20,30\nok\n",
+        "replied_ms": 17327.815735
+      },
+      {
+        "cmd": "$G",
+        "allowed": true,
+        "received_ms": 18059.182075,
+        "response": "[GC:G21]\nok\n",
+        "replied_ms": 18179.355714
+      },
+      {
+        "cmd": "M114",
+        "allowed": true,
+        "received_ms": 18196.440294,
+        "response": "X:10 Y:20 Z:30\nok\n",
+        "replied_ms": 18324.910984
+      },
+      {
+        "cmd": "M105",
+        "allowed": true,
+        "received_ms": 19070.137217,
+        "response": "T:24 /0 B:22 /0\nok\n",
+        "replied_ms": 19190.327394
+      },
+      {
+        "cmd": "$G",
+        "allowed": true,
+        "received_ms": 20095.672863,
+        "response": "[GC:G21]\nok\n",
+        "replied_ms": 20216.305263
+      },
+      {
+        "cmd": "get status",
+        "allowed": true,
+        "received_ms": 20231.690553,
+        "response": "Idle|WPos:10,20,30\nok\n",
+        "replied_ms": 20353.42077
+      }
+    ],
+    "unexpectedWire": [],
+    "elapsed_ms": 18505,
+    "video": "universal-small-joystick-same-route.webm"
+  },
+  {
+    "case": {
+      "id": "universal-large-screen-limit-same-route",
+      "family": "universal-large",
+      "preset": "wide",
+      "title": "Wide console: display timeout maximum and zero",
+      "fixture": "no-controller",
+      "route": [
+        {
+          "to": "settings.yaml",
+          "action": "settings.yaml",
+          "node_ids": [
+            "n19.destination",
+            "n32",
+            "n50",
+            "n55"
+          ],
+          "source": "examples/interface-sets/universal-large/home.yaml",
+          "source_sha256": "dc200bf1787e843eae984d973c2f983023516dbc22c538ee23b2851583103e18",
+          "from": "home.yaml",
+          "target_source": "examples/interface-sets/universal-large/settings.yaml",
+          "target_sha256": "3ad73a065d43b707a19bf0f87cdbe3275980fe9ebbbdce8ec4675e1db42bde63"
+        },
+        {
+          "to": "shared/device-v1/responsive/display-settings.yaml",
+          "action": "shared/device-v1/responsive/display-settings.yaml",
+          "node_ids": [
+            "n30"
+          ],
+          "source": "examples/interface-sets/universal-large/settings.yaml",
+          "source_sha256": "3ad73a065d43b707a19bf0f87cdbe3275980fe9ebbbdce8ec4675e1db42bde63",
+          "from": "settings.yaml",
+          "target_source": "examples/shared-screens/device-v1/responsive/display-settings.yaml",
+          "target_sha256": "dfbff33199882ee1b97cc72babc5b7c6fad76bdd87ed4130bbc7109e64dfc845"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "number",
+          "id": "screen_timeout",
+          "key": "display.timeout_s",
+          "before": 0,
+          "after": 3600,
+          "source": "examples/shared-screens/device-v1/responsive/display-settings.yaml",
+          "source_sha256": "dfbff33199882ee1b97cc72babc5b7c6fad76bdd87ed4130bbc7109e64dfc845",
+          "authored_nodes": 9,
+          "event_kinds": [
+            "set_setting"
+          ],
+          "path": "shared/device-v1/responsive/display-settings.yaml"
+        },
+        {
+          "kind": "number",
+          "id": "screen_timeout",
+          "key": "display.timeout_s",
+          "before": 3600,
+          "after": 0,
+          "source": "examples/shared-screens/device-v1/responsive/display-settings.yaml",
+          "source_sha256": "dfbff33199882ee1b97cc72babc5b7c6fad76bdd87ed4130bbc7109e64dfc845",
+          "authored_nodes": 9,
+          "event_kinds": [
+            "set_setting"
+          ],
+          "path": "shared/device-v1/responsive/display-settings.yaml"
+        }
+      ],
+      "returns": [
+        {
+          "to": "settings.yaml",
+          "action": "back",
+          "node_ids": [
+            "shared_back"
+          ],
+          "source": "examples/shared-screens/device-v1/responsive/display-settings.yaml",
+          "source_sha256": "dfbff33199882ee1b97cc72babc5b7c6fad76bdd87ed4130bbc7109e64dfc845",
+          "from": "shared/device-v1/responsive/display-settings.yaml",
+          "target_source": "examples/interface-sets/universal-large/settings.yaml",
+          "target_sha256": "3ad73a065d43b707a19bf0f87cdbe3275980fe9ebbbdce8ec4675e1db42bde63"
+        },
+        {
+          "to": "home.yaml",
+          "action": "back",
+          "node_ids": [
+            "n44"
+          ],
+          "source": "examples/interface-sets/universal-large/settings.yaml",
+          "source_sha256": "3ad73a065d43b707a19bf0f87cdbe3275980fe9ebbbdce8ec4675e1db42bde63",
+          "from": "settings.yaml",
+          "target_source": "examples/interface-sets/universal-large/home.yaml",
+          "target_sha256": "dc200bf1787e843eae984d973c2f983023516dbc22c538ee23b2851583103e18"
+        }
+      ],
+      "file_path": "shared/device-v1/responsive/display-settings.yaml"
+    },
+    "fixture": {
+      "type": "cnc",
+      "axes": [
+        "X",
+        "Y",
+        "Z"
+      ],
+      "kind": "no-controller",
+      "readOnly": true
+    },
+    "steps": [
+      {
+        "action": "Home on selected panel",
+        "ms": 3565,
+        "png": "universal-large-screen-limit-same-route-00.png",
+        "sha256": "971bde9cd44423da049abf3281579342d1c884c94056d69a59551816251332c8",
+        "state": {
+          "path": "home.yaml",
+          "screen": "universal-large-home",
+          "pending": 0,
+          "phase": "ready",
+          "connection": "connected",
+          "selected": "builtin:universal-large",
+          "profile": "ready",
+          "capabilities": {
+            "protocol.grbl_mode": false,
+            "home": false,
+            "jog": false,
+            "set_output": false,
+            "override": false,
+            "job.list": false,
+            "job.select": false,
+            "job.start": false,
+            "job.move": false,
+            "job.delete": false,
+            "query.status": true,
+            "query.position": true,
+            "query.temperature": true,
+            "query.modal_state": true,
+            "query.machine_config": true,
+            "query.firmware_identity": false,
+            "query.job_time": false,
+            "query.endstops": false,
+            "query.homing": false,
+            "query.job_progress": false,
+            "move_absolute_xy": false,
+            "job.pause": false,
+            "job.resume": false,
+            "job.cancel": false,
+            "stop": false,
+            "babystep": false,
+            "z_offset": false,
+            "tool": false,
+            "work_offset": false,
+            "console": false,
+            "probe_search": false,
+            "query.work_systems": false,
+            "query.installation_identity": false
+          },
+          "listing": {
+            "entries": [],
+            "complete": false
+          },
+          "job": {
+            "state": "unknown"
+          },
+          "machine": "Idle",
+          "previewSettings": {
+            "inputs": {
+              "keyboard": "auto",
+              "touch": "auto",
+              "pointer": "auto",
+              "buttons": "auto",
+              "encoder": "auto",
+              "joystick": "auto",
+              "gamepad": "auto"
+            },
+            "display": {
+              "brightness": 80,
+              "reduced_motion": false,
+              "timeout_s": 0
+            },
+            "sound": {
+              "enabled": true,
+              "volume_percent": 100
+            },
+            "wifi": {
+              "enabled": true,
+              "ssid": "",
+              "password": ""
+            },
+            "network": {
+              "hostname": "smoothie-control"
+            },
+            "live": {
+              "enabled": true
+            },
+            "probe": {
+              "owner": "",
+              "status": "Session only",
+              "values": {},
+              "retry": false
+            },
+            "available": true,
+            "interfaces": {
+              "count": 12,
+              "active": "universal-large",
+              "entries": {
+                "0": {
+                  "id": "demo",
+                  "title": "3D printer demonstration",
+                  "description": "Illustrative printer workflows and device settings."
+                },
+                "1": {
+                  "id": "cnc",
+                  "title": "CNC mill / router",
+                  "description": "Work position and shortcuts for jogging, setup and programs."
+                },
+                "2": {
+                  "id": "laser",
+                  "title": "Laser",
+                  "description": "Check the enclosure, focus and work origin before choosing artwork."
+                },
+                "3": {
+                  "id": "lathe",
+                  "title": "Lathe",
+                  "description": "Radial X and longitudinal Z controls alongside turning setup."
+                },
+                "4": {
+                  "id": "marlin",
+                  "title": "Marlin-inspired",
+                  "description": "Open the printer menu or tune a job from the status view."
+                },
+                "5": {
+                  "id": "plotter",
+                  "title": "Plotter",
+                  "description": "Follow media alignment, pen setup and drawing selection."
+                },
+                "6": {
+                  "id": "printer",
+                  "title": "3D printer",
+                  "description": "Open temperatures, filament and the current print from Home."
+                },
+                "7": {
+                  "id": "prusa",
+                  "title": "Prusa-inspired",
+                  "description": "Home tiles open preheat, filament, file selection and tuning."
+                },
+                "8": {
+                  "id": "smoothie-glcd",
+                  "title": "Smoothieware GLCD-inspired",
+                  "description": "Watch the job, then open a menu with jog increments and probe readings."
+                },
+                "9": {
+                  "id": "universal",
+                  "title": "Universal",
+                  "description": "Dashboard tiles adapt to the detected machine and its available tools."
+                },
+                "10": {
+                  "id": "universal-large",
+                  "title": "Universal / large workspace",
+                  "description": "A side menu keeps status and navigation beside the current task."
+                },
+                "11": {
+                  "id": "universal-small",
+                  "title": "Universal / small panel",
+                  "description": "Compact controls leave more room for readings on small panels."
+                }
+              }
+            }
+          },
+          "storageAvailable": true
+        },
+        "text": "CNC\nState\nIdle\nFile\nNot reported\nProgress (%)\nNo reading\nJob\nCoordinates\nMotion\nSettings\nPrepare\nFiles\nJob\nMove\nX position\n10 mm\nY position\n20 mm\nZ position\n30 mm\nSpindle\nNo reading\nSettings\nBack\nHome"
+      },
+      {
+        "action": "Visible navigation: settings.yaml",
+        "ms": 4048,
+        "png": "universal-large-screen-limit-same-route-01.png",
+        "sha256": "3cbed23f687e8c1c3704953fd563601601b3d81802055daee8439f62d58a9d1b",
+        "state": {
+          "path": "settings.yaml",
+          "screen": "universal-large-settings",
+          "pending": 0,
+          "phase": "ready",
+          "connection": "connected",
+          "selected": "builtin:universal-large",
+          "profile": "ready",
+          "capabilities": {
+            "protocol.grbl_mode": false,
+            "home": false,
+            "jog": false,
+            "set_output": false,
+            "override": false,
+            "job.list": false,
+            "job.select": false,
+            "job.start": false,
+            "job.move": false,
+            "job.delete": false,
+            "query.status": true,
+            "query.position": true,
+            "query.temperature": true,
+            "query.modal_state": true,
+            "query.machine_config": true,
+            "query.firmware_identity": false,
+            "query.job_time": false,
+            "query.endstops": false,
+            "query.homing": false,
+            "query.job_progress": false,
+            "move_absolute_xy": false,
+            "job.pause": false,
+            "job.resume": false,
+            "job.cancel": false,
+            "stop": false,
+            "babystep": false,
+            "z_offset": false,
+            "tool": false,
+            "work_offset": false,
+            "console": false,
+            "probe_search": false,
+            "query.work_systems": false,
+            "query.installation_identity": false
+          },
+          "listing": {
+            "entries": [],
+            "complete": false
+          },
+          "job": {
+            "state": "unknown"
+          },
+          "machine": "Idle",
+          "previewSettings": {
+            "inputs": {
+              "keyboard": "auto",
+              "touch": "auto",
+              "pointer": "auto",
+              "buttons": "auto",
+              "encoder": "auto",
+              "joystick": "auto",
+              "gamepad": "auto"
+            },
+            "display": {
+              "brightness": 80,
+              "reduced_motion": false,
+              "timeout_s": 0
+            },
+            "sound": {
+              "enabled": true,
+              "volume_percent": 100
+            },
+            "wifi": {
+              "enabled": true,
+              "ssid": "",
+              "password": ""
+            },
+            "network": {
+              "hostname": "smoothie-control"
+            },
+            "live": {
+              "enabled": true
+            },
+            "probe": {
+              "owner": "",
+              "status": "Session only",
+              "values": {},
+              "retry": false
+            },
+            "available": true,
+            "interfaces": {
+              "count": 12,
+              "active": "universal-large",
+              "entries": {
+                "0": {
+                  "id": "demo",
+                  "title": "3D printer demonstration",
+                  "description": "Illustrative printer workflows and device settings."
+                },
+                "1": {
+                  "id": "cnc",
+                  "title": "CNC mill / router",
+                  "description": "Work position and shortcuts for jogging, setup and programs."
+                },
+                "2": {
+                  "id": "laser",
+                  "title": "Laser",
+                  "description": "Check the enclosure, focus and work origin before choosing artwork."
+                },
+                "3": {
+                  "id": "lathe",
+                  "title": "Lathe",
+                  "description": "Radial X and longitudinal Z controls alongside turning setup."
+                },
+                "4": {
+                  "id": "marlin",
+                  "title": "Marlin-inspired",
+                  "description": "Open the printer menu or tune a job from the status view."
+                },
+                "5": {
+                  "id": "plotter",
+                  "title": "Plotter",
+                  "description": "Follow media alignment, pen setup and drawing selection."
+                },
+                "6": {
+                  "id": "printer",
+                  "title": "3D printer",
+                  "description": "Open temperatures, filament and the current print from Home."
+                },
+                "7": {
+                  "id": "prusa",
+                  "title": "Prusa-inspired",
+                  "description": "Home tiles open preheat, filament, file selection and tuning."
+                },
+                "8": {
+                  "id": "smoothie-glcd",
+                  "title": "Smoothieware GLCD-inspired",
+                  "description": "Watch the job, then open a menu with jog increments and probe readings."
+                },
+                "9": {
+                  "id": "universal",
+                  "title": "Universal",
+                  "description": "Dashboard tiles adapt to the detected machine and its available tools."
+                },
+                "10": {
+                  "id": "universal-large",
+                  "title": "Universal / large workspace",
+                  "description": "A side menu keeps status and navigation beside the current task."
+                },
+                "11": {
+                  "id": "universal-small",
+                  "title": "Universal / small panel",
+                  "description": "Compact controls leave more room for readings on small panels."
+                }
+              }
+            }
+          },
+          "storageAvailable": true
+        },
+        "text": "Settings and information\nState\nIdle\nFile\nNot reported\nProgress (%)\nNo reading\nJob\nCoordinates\nMotion\nSettings\nPanel and connection\nHealth\nConnection\nInterface\nWi-Fi\nDisplay and sound\nInput capabilities\nSpecial presses\nMachine and tools\nAll tasks\nDetect machine\nInterface preferences\nTools and coordinates\nManual console\nDiagnostics\nBack\nHome",
+        "source": "examples/interface-sets/universal-large/home.yaml",
+        "source_sha256": "dc200bf1787e843eae984d973c2f983023516dbc22c538ee23b2851583103e18",
+        "target_source": "examples/interface-sets/universal-large/settings.yaml",
+        "target_sha256": "3ad73a065d43b707a19bf0f87cdbe3275980fe9ebbbdce8ec4675e1db42bde63"
+      },
+      {
+        "action": "Visible navigation: shared/device-v1/responsive/display-settings.yaml",
+        "ms": 4613,
+        "png": "universal-large-screen-limit-same-route-02.png",
+        "sha256": "d3d25a90054a24e0faafdc94d71c739de92199a3374c9c690ca4d3c2e0f8f7ee",
+        "state": {
+          "path": "shared/device-v1/responsive/display-settings.yaml",
+          "screen": "shared-display-settings",
+          "pending": 0,
+          "phase": "ready",
+          "connection": "connected",
+          "selected": "builtin:universal-large",
+          "profile": "ready",
+          "capabilities": {
+            "protocol.grbl_mode": false,
+            "home": false,
+            "jog": false,
+            "set_output": false,
+            "override": false,
+            "job.list": false,
+            "job.select": false,
+            "job.start": false,
+            "job.move": false,
+            "job.delete": false,
+            "query.status": true,
+            "query.position": true,
+            "query.temperature": true,
+            "query.modal_state": true,
+            "query.machine_config": true,
+            "query.firmware_identity": false,
+            "query.job_time": false,
+            "query.endstops": false,
+            "query.homing": false,
+            "query.job_progress": false,
+            "move_absolute_xy": false,
+            "job.pause": false,
+            "job.resume": false,
+            "job.cancel": false,
+            "stop": false,
+            "babystep": false,
+            "z_offset": false,
+            "tool": false,
+            "work_offset": false,
+            "console": false,
+            "probe_search": false,
+            "query.work_systems": false,
+            "query.installation_identity": false
+          },
+          "listing": {
+            "entries": [],
+            "complete": false
+          },
+          "job": {
+            "state": "unknown"
+          },
+          "machine": "Idle",
+          "previewSettings": {
+            "inputs": {
+              "keyboard": "auto",
+              "touch": "auto",
+              "pointer": "auto",
+              "buttons": "auto",
+              "encoder": "auto",
+              "joystick": "auto",
+              "gamepad": "auto"
+            },
+            "display": {
+              "brightness": 80,
+              "reduced_motion": false,
+              "timeout_s": 0
+            },
+            "sound": {
+              "enabled": true,
+              "volume_percent": 100
+            },
+            "wifi": {
+              "enabled": true,
+              "ssid": "",
+              "password": ""
+            },
+            "network": {
+              "hostname": "smoothie-control"
+            },
+            "live": {
+              "enabled": true
+            },
+            "probe": {
+              "owner": "",
+              "status": "Session only",
+              "values": {},
+              "retry": false
+            },
+            "available": true,
+            "interfaces": {
+              "count": 12,
+              "active": "universal-large",
+              "entries": {
+                "0": {
+                  "id": "demo",
+                  "title": "3D printer demonstration",
+                  "description": "Illustrative printer workflows and device settings."
+                },
+                "1": {
+                  "id": "cnc",
+                  "title": "CNC mill / router",
+                  "description": "Work position and shortcuts for jogging, setup and programs."
+                },
+                "2": {
+                  "id": "laser",
+                  "title": "Laser",
+                  "description": "Check the enclosure, focus and work origin before choosing artwork."
+                },
+                "3": {
+                  "id": "lathe",
+                  "title": "Lathe",
+                  "description": "Radial X and longitudinal Z controls alongside turning setup."
+                },
+                "4": {
+                  "id": "marlin",
+                  "title": "Marlin-inspired",
+                  "description": "Open the printer menu or tune a job from the status view."
+                },
+                "5": {
+                  "id": "plotter",
+                  "title": "Plotter",
+                  "description": "Follow media alignment, pen setup and drawing selection."
+                },
+                "6": {
+                  "id": "printer",
+                  "title": "3D printer",
+                  "description": "Open temperatures, filament and the current print from Home."
+                },
+                "7": {
+                  "id": "prusa",
+                  "title": "Prusa-inspired",
+                  "description": "Home tiles open preheat, filament, file selection and tuning."
+                },
+                "8": {
+                  "id": "smoothie-glcd",
+                  "title": "Smoothieware GLCD-inspired",
+                  "description": "Watch the job, then open a menu with jog increments and probe readings."
+                },
+                "9": {
+                  "id": "universal",
+                  "title": "Universal",
+                  "description": "Dashboard tiles adapt to the detected machine and its available tools."
+                },
+                "10": {
+                  "id": "universal-large",
+                  "title": "Universal / large workspace",
+                  "description": "A side menu keeps status and navigation beside the current task."
+                },
+                "11": {
+                  "id": "universal-small",
+                  "title": "Universal / small panel",
+                  "description": "Compact controls leave more room for readings on small panels."
+                }
+              }
+            }
+          },
+          "storageAvailable": true
+        },
+        "text": "Panel · Display and sound\n80 %\nScreen timeout (seconds, 0 = never)\nScreen stays on\nReduced motion\nSound\nBack\nHome",
+        "source": "examples/interface-sets/universal-large/settings.yaml",
+        "source_sha256": "3ad73a065d43b707a19bf0f87cdbe3275980fe9ebbbdce8ec4675e1db42bde63",
+        "target_source": "examples/shared-screens/device-v1/responsive/display-settings.yaml",
+        "target_sha256": "dfbff33199882ee1b97cc72babc5b7c6fad76bdd87ed4130bbc7109e64dfc845"
+      },
+      {
+        "action": "Typed numeric preference 3600",
+        "ms": 5106,
+        "png": "universal-large-screen-limit-same-route-03.png",
+        "sha256": "84cc6d2783a306c566036a840c4e26d25530474a8bb9e65bbf4fee18166077de",
+        "state": {
+          "path": "shared/device-v1/responsive/display-settings.yaml",
+          "screen": "shared-display-settings",
+          "pending": 0,
+          "phase": "ready",
+          "connection": "connected",
+          "selected": "builtin:universal-large",
+          "profile": "ready",
+          "capabilities": {
+            "protocol.grbl_mode": false,
+            "home": false,
+            "jog": false,
+            "set_output": false,
+            "override": false,
+            "job.list": false,
+            "job.select": false,
+            "job.start": false,
+            "job.move": false,
+            "job.delete": false,
+            "query.status": true,
+            "query.position": true,
+            "query.temperature": true,
+            "query.modal_state": true,
+            "query.machine_config": true,
+            "query.firmware_identity": false,
+            "query.job_time": false,
+            "query.endstops": false,
+            "query.homing": false,
+            "query.job_progress": false,
+            "move_absolute_xy": false,
+            "job.pause": false,
+            "job.resume": false,
+            "job.cancel": false,
+            "stop": false,
+            "babystep": false,
+            "z_offset": false,
+            "tool": false,
+            "work_offset": false,
+            "console": false,
+            "probe_search": false,
+            "query.work_systems": false,
+            "query.installation_identity": false
+          },
+          "listing": {
+            "entries": [],
+            "complete": false
+          },
+          "job": {
+            "state": "unknown"
+          },
+          "machine": "Idle",
+          "focus": "screen_timeout",
+          "previewSettings": {
+            "inputs": {
+              "keyboard": "auto",
+              "touch": "auto",
+              "pointer": "auto",
+              "buttons": "auto",
+              "encoder": "auto",
+              "joystick": "auto",
+              "gamepad": "auto"
+            },
+            "display": {
+              "brightness": 80,
+              "reduced_motion": false,
+              "timeout_s": 0
+            },
+            "sound": {
+              "enabled": true,
+              "volume_percent": 100
+            },
+            "wifi": {
+              "enabled": true,
+              "ssid": "",
+              "password": ""
+            },
+            "network": {
+              "hostname": "smoothie-control"
+            },
+            "live": {
+              "enabled": true
+            },
+            "probe": {
+              "owner": "",
+              "status": "Session only",
+              "values": {},
+              "retry": false
+            },
+            "available": true,
+            "interfaces": {
+              "count": 12,
+              "active": "universal-large",
+              "entries": {
+                "0": {
+                  "id": "demo",
+                  "title": "3D printer demonstration",
+                  "description": "Illustrative printer workflows and device settings."
+                },
+                "1": {
+                  "id": "cnc",
+                  "title": "CNC mill / router",
+                  "description": "Work position and shortcuts for jogging, setup and programs."
+                },
+                "2": {
+                  "id": "laser",
+                  "title": "Laser",
+                  "description": "Check the enclosure, focus and work origin before choosing artwork."
+                },
+                "3": {
+                  "id": "lathe",
+                  "title": "Lathe",
+                  "description": "Radial X and longitudinal Z controls alongside turning setup."
+                },
+                "4": {
+                  "id": "marlin",
+                  "title": "Marlin-inspired",
+                  "description": "Open the printer menu or tune a job from the status view."
+                },
+                "5": {
+                  "id": "plotter",
+                  "title": "Plotter",
+                  "description": "Follow media alignment, pen setup and drawing selection."
+                },
+                "6": {
+                  "id": "printer",
+                  "title": "3D printer",
+                  "description": "Open temperatures, filament and the current print from Home."
+                },
+                "7": {
+                  "id": "prusa",
+                  "title": "Prusa-inspired",
+                  "description": "Home tiles open preheat, filament, file selection and tuning."
+                },
+                "8": {
+                  "id": "smoothie-glcd",
+                  "title": "Smoothieware GLCD-inspired",
+                  "description": "Watch the job, then open a menu with jog increments and probe readings."
+                },
+                "9": {
+                  "id": "universal",
+                  "title": "Universal",
+                  "description": "Dashboard tiles adapt to the detected machine and its available tools."
+                },
+                "10": {
+                  "id": "universal-large",
+                  "title": "Universal / large workspace",
+                  "description": "A side menu keeps status and navigation beside the current task."
+                },
+                "11": {
+                  "id": "universal-small",
+                  "title": "Universal / small panel",
+                  "description": "Compact controls leave more room for readings on small panels."
+                }
+              }
+            }
+          },
+          "storageAvailable": true
+        },
+        "text": "Panel · Display and sound\n80 %\nScreen timeout (seconds, 0 = never)\nScreen stays on\nReduced motion\nSound\nBack\nHome\nScreen timeout seconds, zero means never\n3600|\n1\n2\n3\n4\n5\n6\n7\n8\n9\n0\n.\n-\n+\ne\nE\nEsc\nDel\nDone"
+      },
+      {
+        "action": "Verified display.timeout_s = 3600",
+        "ms": 5405,
+        "png": "universal-large-screen-limit-same-route-04.png",
+        "sha256": "f3b976cbdee3d8a1976490e44f16df026b90a89d01b295a492fb1907eae53237",
+        "state": {
+          "path": "shared/device-v1/responsive/display-settings.yaml",
+          "screen": "shared-display-settings",
+          "pending": 0,
+          "phase": "ready",
+          "connection": "connected",
+          "selected": "builtin:universal-large",
+          "profile": "ready",
+          "capabilities": {
+            "protocol.grbl_mode": false,
+            "home": false,
+            "jog": false,
+            "set_output": false,
+            "override": false,
+            "job.list": false,
+            "job.select": false,
+            "job.start": false,
+            "job.move": false,
+            "job.delete": false,
+            "query.status": true,
+            "query.position": true,
+            "query.temperature": true,
+            "query.modal_state": true,
+            "query.machine_config": true,
+            "query.firmware_identity": false,
+            "query.job_time": false,
+            "query.endstops": false,
+            "query.homing": false,
+            "query.job_progress": false,
+            "move_absolute_xy": false,
+            "job.pause": false,
+            "job.resume": false,
+            "job.cancel": false,
+            "stop": false,
+            "babystep": false,
+            "z_offset": false,
+            "tool": false,
+            "work_offset": false,
+            "console": false,
+            "probe_search": false,
+            "query.work_systems": false,
+            "query.installation_identity": false
+          },
+          "listing": {
+            "entries": [],
+            "complete": false
+          },
+          "job": {
+            "state": "unknown"
+          },
+          "machine": "Idle",
+          "focus": "screen_timeout",
+          "previewSettings": {
+            "inputs": {
+              "keyboard": "auto",
+              "touch": "auto",
+              "pointer": "auto",
+              "buttons": "auto",
+              "encoder": "auto",
+              "joystick": "auto",
+              "gamepad": "auto"
+            },
+            "display": {
+              "brightness": 80,
+              "reduced_motion": false,
+              "timeout_s": 3600
+            },
+            "sound": {
+              "enabled": true,
+              "volume_percent": 100
+            },
+            "wifi": {
+              "enabled": true,
+              "ssid": "",
+              "password": ""
+            },
+            "network": {
+              "hostname": "smoothie-control"
+            },
+            "live": {
+              "enabled": true
+            },
+            "probe": {
+              "owner": "",
+              "status": "Session only",
+              "values": {},
+              "retry": false
+            },
+            "available": true,
+            "interfaces": {
+              "count": 12,
+              "active": "universal-large",
+              "entries": {
+                "0": {
+                  "id": "demo",
+                  "title": "3D printer demonstration",
+                  "description": "Illustrative printer workflows and device settings."
+                },
+                "1": {
+                  "id": "cnc",
+                  "title": "CNC mill / router",
+                  "description": "Work position and shortcuts for jogging, setup and programs."
+                },
+                "2": {
+                  "id": "laser",
+                  "title": "Laser",
+                  "description": "Check the enclosure, focus and work origin before choosing artwork."
+                },
+                "3": {
+                  "id": "lathe",
+                  "title": "Lathe",
+                  "description": "Radial X and longitudinal Z controls alongside turning setup."
+                },
+                "4": {
+                  "id": "marlin",
+                  "title": "Marlin-inspired",
+                  "description": "Open the printer menu or tune a job from the status view."
+                },
+                "5": {
+                  "id": "plotter",
+                  "title": "Plotter",
+                  "description": "Follow media alignment, pen setup and drawing selection."
+                },
+                "6": {
+                  "id": "printer",
+                  "title": "3D printer",
+                  "description": "Open temperatures, filament and the current print from Home."
+                },
+                "7": {
+                  "id": "prusa",
+                  "title": "Prusa-inspired",
+                  "description": "Home tiles open preheat, filament, file selection and tuning."
+                },
+                "8": {
+                  "id": "smoothie-glcd",
+                  "title": "Smoothieware GLCD-inspired",
+                  "description": "Watch the job, then open a menu with jog increments and probe readings."
+                },
+                "9": {
+                  "id": "universal",
+                  "title": "Universal",
+                  "description": "Dashboard tiles adapt to the detected machine and its available tools."
+                },
+                "10": {
+                  "id": "universal-large",
+                  "title": "Universal / large workspace",
+                  "description": "A side menu keeps status and navigation beside the current task."
+                },
+                "11": {
+                  "id": "universal-small",
+                  "title": "Universal / small panel",
+                  "description": "Compact controls leave more room for readings on small panels."
+                }
+              }
+            }
+          },
+          "storageAvailable": true
+        },
+        "text": "Panel · Display and sound\n80 %\nScreen timeout (seconds, 0 = never)\nOff after 60 min 0 s\nReduced motion\nSound\nBack\nHome",
+        "source": "examples/shared-screens/device-v1/responsive/display-settings.yaml",
+        "source_sha256": "dfbff33199882ee1b97cc72babc5b7c6fad76bdd87ed4130bbc7109e64dfc845",
+        "proof": {
+          "label": "local preference",
+          "key": "display.timeout_s",
+          "before": 0,
+          "after": 3600,
+          "allExpected": {
+            "display.timeout_s": 3600
+          },
+          "noNonTelemetryTraffic": true
+        }
+      },
+      {
+        "action": "Typed numeric preference 0",
+        "ms": 5730,
+        "png": "universal-large-screen-limit-same-route-05.png",
+        "sha256": "bf1e482b65a10ebaa70b1e58a60291824217443f70d0f513d56a4083fb093623",
+        "state": {
+          "path": "shared/device-v1/responsive/display-settings.yaml",
+          "screen": "shared-display-settings",
+          "pending": 0,
+          "phase": "ready",
+          "connection": "connected",
+          "selected": "builtin:universal-large",
+          "profile": "ready",
+          "capabilities": {
+            "protocol.grbl_mode": false,
+            "home": false,
+            "jog": false,
+            "set_output": false,
+            "override": false,
+            "job.list": false,
+            "job.select": false,
+            "job.start": false,
+            "job.move": false,
+            "job.delete": false,
+            "query.status": true,
+            "query.position": true,
+            "query.temperature": true,
+            "query.modal_state": true,
+            "query.machine_config": true,
+            "query.firmware_identity": false,
+            "query.job_time": false,
+            "query.endstops": false,
+            "query.homing": false,
+            "query.job_progress": false,
+            "move_absolute_xy": false,
+            "job.pause": false,
+            "job.resume": false,
+            "job.cancel": false,
+            "stop": false,
+            "babystep": false,
+            "z_offset": false,
+            "tool": false,
+            "work_offset": false,
+            "console": false,
+            "probe_search": false,
+            "query.work_systems": false,
+            "query.installation_identity": false
+          },
+          "listing": {
+            "entries": [],
+            "complete": false
+          },
+          "job": {
+            "state": "unknown"
+          },
+          "machine": "Idle",
+          "focus": "screen_timeout",
+          "previewSettings": {
+            "inputs": {
+              "keyboard": "auto",
+              "touch": "auto",
+              "pointer": "auto",
+              "buttons": "auto",
+              "encoder": "auto",
+              "joystick": "auto",
+              "gamepad": "auto"
+            },
+            "display": {
+              "brightness": 80,
+              "reduced_motion": false,
+              "timeout_s": 3600
+            },
+            "sound": {
+              "enabled": true,
+              "volume_percent": 100
+            },
+            "wifi": {
+              "enabled": true,
+              "ssid": "",
+              "password": ""
+            },
+            "network": {
+              "hostname": "smoothie-control"
+            },
+            "live": {
+              "enabled": true
+            },
+            "probe": {
+              "owner": "",
+              "status": "Session only",
+              "values": {},
+              "retry": false
+            },
+            "available": true,
+            "interfaces": {
+              "count": 12,
+              "active": "universal-large",
+              "entries": {
+                "0": {
+                  "id": "demo",
+                  "title": "3D printer demonstration",
+                  "description": "Illustrative printer workflows and device settings."
+                },
+                "1": {
+                  "id": "cnc",
+                  "title": "CNC mill / router",
+                  "description": "Work position and shortcuts for jogging, setup and programs."
+                },
+                "2": {
+                  "id": "laser",
+                  "title": "Laser",
+                  "description": "Check the enclosure, focus and work origin before choosing artwork."
+                },
+                "3": {
+                  "id": "lathe",
+                  "title": "Lathe",
+                  "description": "Radial X and longitudinal Z controls alongside turning setup."
+                },
+                "4": {
+                  "id": "marlin",
+                  "title": "Marlin-inspired",
+                  "description": "Open the printer menu or tune a job from the status view."
+                },
+                "5": {
+                  "id": "plotter",
+                  "title": "Plotter",
+                  "description": "Follow media alignment, pen setup and drawing selection."
+                },
+                "6": {
+                  "id": "printer",
+                  "title": "3D printer",
+                  "description": "Open temperatures, filament and the current print from Home."
+                },
+                "7": {
+                  "id": "prusa",
+                  "title": "Prusa-inspired",
+                  "description": "Home tiles open preheat, filament, file selection and tuning."
+                },
+                "8": {
+                  "id": "smoothie-glcd",
+                  "title": "Smoothieware GLCD-inspired",
+                  "description": "Watch the job, then open a menu with jog increments and probe readings."
+                },
+                "9": {
+                  "id": "universal",
+                  "title": "Universal",
+                  "description": "Dashboard tiles adapt to the detected machine and its available tools."
+                },
+                "10": {
+                  "id": "universal-large",
+                  "title": "Universal / large workspace",
+                  "description": "A side menu keeps status and navigation beside the current task."
+                },
+                "11": {
+                  "id": "universal-small",
+                  "title": "Universal / small panel",
+                  "description": "Compact controls leave more room for readings on small panels."
+                }
+              }
+            }
+          },
+          "storageAvailable": true
+        },
+        "text": "Panel · Display and sound\n80 %\nScreen timeout (seconds, 0 = never)\nOff after 60 min 0 s\nReduced motion\nSound\nBack\nHome\nScreen timeout seconds, zero means never\n0|\n1\n2\n3\n4\n5\n6\n7\n8\n9\n0\n.\n-\n+\ne\nE\nEsc\nDel\nDone"
+      },
+      {
+        "action": "Verified display.timeout_s = 0",
+        "ms": 6044,
+        "png": "universal-large-screen-limit-same-route-06.png",
+        "sha256": "157f1dc089d94a13fc0626dd064ea1f672212a6607a2e4aaaa35ad488b8e8090",
+        "state": {
+          "path": "shared/device-v1/responsive/display-settings.yaml",
+          "screen": "shared-display-settings",
+          "pending": 0,
+          "phase": "ready",
+          "connection": "connected",
+          "selected": "builtin:universal-large",
+          "profile": "ready",
+          "capabilities": {
+            "protocol.grbl_mode": false,
+            "home": false,
+            "jog": false,
+            "set_output": false,
+            "override": false,
+            "job.list": false,
+            "job.select": false,
+            "job.start": false,
+            "job.move": false,
+            "job.delete": false,
+            "query.status": true,
+            "query.position": true,
+            "query.temperature": true,
+            "query.modal_state": true,
+            "query.machine_config": true,
+            "query.firmware_identity": false,
+            "query.job_time": false,
+            "query.endstops": false,
+            "query.homing": false,
+            "query.job_progress": false,
+            "move_absolute_xy": false,
+            "job.pause": false,
+            "job.resume": false,
+            "job.cancel": false,
+            "stop": false,
+            "babystep": false,
+            "z_offset": false,
+            "tool": false,
+            "work_offset": false,
+            "console": false,
+            "probe_search": false,
+            "query.work_systems": false,
+            "query.installation_identity": false
+          },
+          "listing": {
+            "entries": [],
+            "complete": false
+          },
+          "job": {
+            "state": "unknown"
+          },
+          "machine": "Idle",
+          "focus": "screen_timeout",
+          "previewSettings": {
+            "inputs": {
+              "keyboard": "auto",
+              "touch": "auto",
+              "pointer": "auto",
+              "buttons": "auto",
+              "encoder": "auto",
+              "joystick": "auto",
+              "gamepad": "auto"
+            },
+            "display": {
+              "brightness": 80,
+              "reduced_motion": false,
+              "timeout_s": 0
+            },
+            "sound": {
+              "enabled": true,
+              "volume_percent": 100
+            },
+            "wifi": {
+              "enabled": true,
+              "ssid": "",
+              "password": ""
+            },
+            "network": {
+              "hostname": "smoothie-control"
+            },
+            "live": {
+              "enabled": true
+            },
+            "probe": {
+              "owner": "",
+              "status": "Session only",
+              "values": {},
+              "retry": false
+            },
+            "available": true,
+            "interfaces": {
+              "count": 12,
+              "active": "universal-large",
+              "entries": {
+                "0": {
+                  "id": "demo",
+                  "title": "3D printer demonstration",
+                  "description": "Illustrative printer workflows and device settings."
+                },
+                "1": {
+                  "id": "cnc",
+                  "title": "CNC mill / router",
+                  "description": "Work position and shortcuts for jogging, setup and programs."
+                },
+                "2": {
+                  "id": "laser",
+                  "title": "Laser",
+                  "description": "Check the enclosure, focus and work origin before choosing artwork."
+                },
+                "3": {
+                  "id": "lathe",
+                  "title": "Lathe",
+                  "description": "Radial X and longitudinal Z controls alongside turning setup."
+                },
+                "4": {
+                  "id": "marlin",
+                  "title": "Marlin-inspired",
+                  "description": "Open the printer menu or tune a job from the status view."
+                },
+                "5": {
+                  "id": "plotter",
+                  "title": "Plotter",
+                  "description": "Follow media alignment, pen setup and drawing selection."
+                },
+                "6": {
+                  "id": "printer",
+                  "title": "3D printer",
+                  "description": "Open temperatures, filament and the current print from Home."
+                },
+                "7": {
+                  "id": "prusa",
+                  "title": "Prusa-inspired",
+                  "description": "Home tiles open preheat, filament, file selection and tuning."
+                },
+                "8": {
+                  "id": "smoothie-glcd",
+                  "title": "Smoothieware GLCD-inspired",
+                  "description": "Watch the job, then open a menu with jog increments and probe readings."
+                },
+                "9": {
+                  "id": "universal",
+                  "title": "Universal",
+                  "description": "Dashboard tiles adapt to the detected machine and its available tools."
+                },
+                "10": {
+                  "id": "universal-large",
+                  "title": "Universal / large workspace",
+                  "description": "A side menu keeps status and navigation beside the current task."
+                },
+                "11": {
+                  "id": "universal-small",
+                  "title": "Universal / small panel",
+                  "description": "Compact controls leave more room for readings on small panels."
+                }
+              }
+            }
+          },
+          "storageAvailable": true
+        },
+        "text": "Panel · Display and sound\n80 %\nScreen timeout (seconds, 0 = never)\nScreen stays on\nReduced motion\nSound\nBack\nHome",
+        "source": "examples/shared-screens/device-v1/responsive/display-settings.yaml",
+        "source_sha256": "dfbff33199882ee1b97cc72babc5b7c6fad76bdd87ed4130bbc7109e64dfc845",
+        "proof": {
+          "label": "local preference",
+          "key": "display.timeout_s",
+          "before": 3600,
+          "after": 0,
+          "allExpected": {
+            "display.timeout_s": 0
+          },
+          "noNonTelemetryTraffic": true
+        }
+      },
+      {
+        "action": "Visible navigation: back",
+        "ms": 6460,
+        "png": "universal-large-screen-limit-same-route-07.png",
+        "sha256": "7c4a6ecd0fa79e47e87d3db94f79a73db1a9c668420ee065ef6adf2a5834d884",
+        "state": {
+          "path": "settings.yaml",
+          "screen": "universal-large-settings",
+          "pending": 0,
+          "phase": "ready",
+          "connection": "connected",
+          "selected": "builtin:universal-large",
+          "profile": "ready",
+          "capabilities": {
+            "protocol.grbl_mode": false,
+            "home": false,
+            "jog": false,
+            "set_output": false,
+            "override": false,
+            "job.list": false,
+            "job.select": false,
+            "job.start": false,
+            "job.move": false,
+            "job.delete": false,
+            "query.status": true,
+            "query.position": true,
+            "query.temperature": true,
+            "query.modal_state": true,
+            "query.machine_config": true,
+            "query.firmware_identity": false,
+            "query.job_time": false,
+            "query.endstops": false,
+            "query.homing": false,
+            "query.job_progress": false,
+            "move_absolute_xy": false,
+            "job.pause": false,
+            "job.resume": false,
+            "job.cancel": false,
+            "stop": false,
+            "babystep": false,
+            "z_offset": false,
+            "tool": false,
+            "work_offset": false,
+            "console": false,
+            "probe_search": false,
+            "query.work_systems": false,
+            "query.installation_identity": false
+          },
+          "listing": {
+            "entries": [],
+            "complete": false
+          },
+          "job": {
+            "state": "unknown"
+          },
+          "machine": "Idle",
+          "focus": "n30",
+          "previewSettings": {
+            "inputs": {
+              "keyboard": "auto",
+              "touch": "auto",
+              "pointer": "auto",
+              "buttons": "auto",
+              "encoder": "auto",
+              "joystick": "auto",
+              "gamepad": "auto"
+            },
+            "display": {
+              "brightness": 80,
+              "reduced_motion": false,
+              "timeout_s": 0
+            },
+            "sound": {
+              "enabled": true,
+              "volume_percent": 100
+            },
+            "wifi": {
+              "enabled": true,
+              "ssid": "",
+              "password": ""
+            },
+            "network": {
+              "hostname": "smoothie-control"
+            },
+            "live": {
+              "enabled": true
+            },
+            "probe": {
+              "owner": "",
+              "status": "Session only",
+              "values": {},
+              "retry": false
+            },
+            "available": true,
+            "interfaces": {
+              "count": 12,
+              "active": "universal-large",
+              "entries": {
+                "0": {
+                  "id": "demo",
+                  "title": "3D printer demonstration",
+                  "description": "Illustrative printer workflows and device settings."
+                },
+                "1": {
+                  "id": "cnc",
+                  "title": "CNC mill / router",
+                  "description": "Work position and shortcuts for jogging, setup and programs."
+                },
+                "2": {
+                  "id": "laser",
+                  "title": "Laser",
+                  "description": "Check the enclosure, focus and work origin before choosing artwork."
+                },
+                "3": {
+                  "id": "lathe",
+                  "title": "Lathe",
+                  "description": "Radial X and longitudinal Z controls alongside turning setup."
+                },
+                "4": {
+                  "id": "marlin",
+                  "title": "Marlin-inspired",
+                  "description": "Open the printer menu or tune a job from the status view."
+                },
+                "5": {
+                  "id": "plotter",
+                  "title": "Plotter",
+                  "description": "Follow media alignment, pen setup and drawing selection."
+                },
+                "6": {
+                  "id": "printer",
+                  "title": "3D printer",
+                  "description": "Open temperatures, filament and the current print from Home."
+                },
+                "7": {
+                  "id": "prusa",
+                  "title": "Prusa-inspired",
+                  "description": "Home tiles open preheat, filament, file selection and tuning."
+                },
+                "8": {
+                  "id": "smoothie-glcd",
+                  "title": "Smoothieware GLCD-inspired",
+                  "description": "Watch the job, then open a menu with jog increments and probe readings."
+                },
+                "9": {
+                  "id": "universal",
+                  "title": "Universal",
+                  "description": "Dashboard tiles adapt to the detected machine and its available tools."
+                },
+                "10": {
+                  "id": "universal-large",
+                  "title": "Universal / large workspace",
+                  "description": "A side menu keeps status and navigation beside the current task."
+                },
+                "11": {
+                  "id": "universal-small",
+                  "title": "Universal / small panel",
+                  "description": "Compact controls leave more room for readings on small panels."
+                }
+              }
+            }
+          },
+          "storageAvailable": true
+        },
+        "text": "Settings and information\nState\nIdle\nFile\nNot reported\nProgress (%)\nNo reading\nJob\nCoordinates\nMotion\nSettings\nPanel and connection\nHealth\nConnection\nInterface\nWi-Fi\nDisplay and sound\nInput capabilities\nSpecial presses\nMachine and tools\nAll tasks\nDetect machine\nInterface preferences\nTools and coordinates\nManual console\nDiagnostics\nBack\nHome",
+        "source": "examples/shared-screens/device-v1/responsive/display-settings.yaml",
+        "source_sha256": "dfbff33199882ee1b97cc72babc5b7c6fad76bdd87ed4130bbc7109e64dfc845",
+        "target_source": "examples/interface-sets/universal-large/settings.yaml",
+        "target_sha256": "3ad73a065d43b707a19bf0f87cdbe3275980fe9ebbbdce8ec4675e1db42bde63"
+      },
+      {
+        "action": "Visible navigation: back",
+        "ms": 6775,
+        "png": "universal-large-screen-limit-same-route-08.png",
+        "sha256": "eb9450a6a9480b3d003d2792cf285ac902698f5f4227485bec6e8534dd532868",
+        "state": {
+          "path": "home.yaml",
+          "screen": "universal-large-home",
+          "pending": 0,
+          "phase": "ready",
+          "connection": "connected",
+          "selected": "builtin:universal-large",
+          "profile": "ready",
+          "capabilities": {
+            "protocol.grbl_mode": false,
+            "home": false,
+            "jog": false,
+            "set_output": false,
+            "override": false,
+            "job.list": false,
+            "job.select": false,
+            "job.start": false,
+            "job.move": false,
+            "job.delete": false,
+            "query.status": true,
+            "query.position": true,
+            "query.temperature": true,
+            "query.modal_state": true,
+            "query.machine_config": true,
+            "query.firmware_identity": false,
+            "query.job_time": false,
+            "query.endstops": false,
+            "query.homing": false,
+            "query.job_progress": false,
+            "move_absolute_xy": false,
+            "job.pause": false,
+            "job.resume": false,
+            "job.cancel": false,
+            "stop": false,
+            "babystep": false,
+            "z_offset": false,
+            "tool": false,
+            "work_offset": false,
+            "console": false,
+            "probe_search": false,
+            "query.work_systems": false,
+            "query.installation_identity": false
+          },
+          "listing": {
+            "entries": [],
+            "complete": false
+          },
+          "job": {
+            "state": "unknown"
+          },
+          "machine": "Idle",
+          "focus": "n19.destination",
+          "previewSettings": {
+            "inputs": {
+              "keyboard": "auto",
+              "touch": "auto",
+              "pointer": "auto",
+              "buttons": "auto",
+              "encoder": "auto",
+              "joystick": "auto",
+              "gamepad": "auto"
+            },
+            "display": {
+              "brightness": 80,
+              "reduced_motion": false,
+              "timeout_s": 0
+            },
+            "sound": {
+              "enabled": true,
+              "volume_percent": 100
+            },
+            "wifi": {
+              "enabled": true,
+              "ssid": "",
+              "password": ""
+            },
+            "network": {
+              "hostname": "smoothie-control"
+            },
+            "live": {
+              "enabled": true
+            },
+            "probe": {
+              "owner": "",
+              "status": "Session only",
+              "values": {},
+              "retry": false
+            },
+            "available": true,
+            "interfaces": {
+              "count": 12,
+              "active": "universal-large",
+              "entries": {
+                "0": {
+                  "id": "demo",
+                  "title": "3D printer demonstration",
+                  "description": "Illustrative printer workflows and device settings."
+                },
+                "1": {
+                  "id": "cnc",
+                  "title": "CNC mill / router",
+                  "description": "Work position and shortcuts for jogging, setup and programs."
+                },
+                "2": {
+                  "id": "laser",
+                  "title": "Laser",
+                  "description": "Check the enclosure, focus and work origin before choosing artwork."
+                },
+                "3": {
+                  "id": "lathe",
+                  "title": "Lathe",
+                  "description": "Radial X and longitudinal Z controls alongside turning setup."
+                },
+                "4": {
+                  "id": "marlin",
+                  "title": "Marlin-inspired",
+                  "description": "Open the printer menu or tune a job from the status view."
+                },
+                "5": {
+                  "id": "plotter",
+                  "title": "Plotter",
+                  "description": "Follow media alignment, pen setup and drawing selection."
+                },
+                "6": {
+                  "id": "printer",
+                  "title": "3D printer",
+                  "description": "Open temperatures, filament and the current print from Home."
+                },
+                "7": {
+                  "id": "prusa",
+                  "title": "Prusa-inspired",
+                  "description": "Home tiles open preheat, filament, file selection and tuning."
+                },
+                "8": {
+                  "id": "smoothie-glcd",
+                  "title": "Smoothieware GLCD-inspired",
+                  "description": "Watch the job, then open a menu with jog increments and probe readings."
+                },
+                "9": {
+                  "id": "universal",
+                  "title": "Universal",
+                  "description": "Dashboard tiles adapt to the detected machine and its available tools."
+                },
+                "10": {
+                  "id": "universal-large",
+                  "title": "Universal / large workspace",
+                  "description": "A side menu keeps status and navigation beside the current task."
+                },
+                "11": {
+                  "id": "universal-small",
+                  "title": "Universal / small panel",
+                  "description": "Compact controls leave more room for readings on small panels."
+                }
+              }
+            }
+          },
+          "storageAvailable": true
+        },
+        "text": "CNC\nState\nIdle\nFile\nNot reported\nProgress (%)\nNo reading\nJob\nCoordinates\nMotion\nSettings\nPrepare\nFiles\nJob\nMove\nX position\n10 mm\nY position\n20 mm\nZ position\n30 mm\nSpindle\nNo reading\nSettings\nBack\nHome",
+        "source": "examples/interface-sets/universal-large/settings.yaml",
+        "source_sha256": "3ad73a065d43b707a19bf0f87cdbe3275980fe9ebbbdce8ec4675e1db42bde63",
+        "target_source": "examples/interface-sets/universal-large/home.yaml",
+        "target_sha256": "dc200bf1787e843eae984d973c2f983023516dbc22c538ee23b2851583103e18"
+      }
+    ],
+    "proofs": [
+      {
+        "label": "local preference",
+        "key": "display.timeout_s",
+        "before": 0,
+        "after": 3600,
+        "allExpected": {
+          "display.timeout_s": 3600
+        },
+        "noNonTelemetryTraffic": true
+      },
+      {
+        "label": "local preference",
+        "key": "display.timeout_s",
+        "before": 3600,
+        "after": 0,
+        "allExpected": {
+          "display.timeout_s": 0
+        },
+        "noNonTelemetryTraffic": true
+      }
+    ],
+    "status": "completed",
+    "errors": [],
+    "networkRefusals": [],
+    "hostSetupShot": "universal-large-screen-limit-same-route-host-setup.png",
+    "hostSetup": {
+      "transport": "loopback websocket",
+      "allControlPermissionsUnchecked": true,
+      "capabilities": {
+        "protocol.grbl_mode": false,
+        "home": false,
+        "jog": false,
+        "set_output": false,
+        "override": false,
+        "job.list": false,
+        "job.select": false,
+        "job.start": false,
+        "job.move": false,
+        "job.delete": false,
+        "query.status": true,
+        "query.position": true,
+        "query.temperature": true,
+        "query.modal_state": true,
+        "query.machine_config": true,
+        "query.firmware_identity": false,
+        "query.job_time": false,
+        "query.endstops": false,
+        "query.homing": false,
+        "query.job_progress": false,
+        "move_absolute_xy": false,
+        "job.pause": false,
+        "job.resume": false,
+        "job.cancel": false,
+        "stop": false,
+        "babystep": false,
+        "z_offset": false,
+        "tool": false,
+        "work_offset": false,
+        "console": false,
+        "probe_search": false,
+        "query.work_systems": false,
+        "query.installation_identity": false
+      }
+    },
+    "wire": [
+      {
+        "cmd": "cat /sd/config.ini -d",
+        "allowed": true,
+        "received_ms": 22482.901192,
+        "response": "ui.machine_type cnc\nspindle.enable true\nzprobe.enable true\n\u001a",
+        "replied_ms": 22603.338544
+      },
+      {
+        "cmd": "$G",
+        "allowed": true,
+        "received_ms": 23727.47052,
+        "response": "[GC:G21]\nok\n",
+        "replied_ms": 23847.911924
+      },
+      {
+        "cmd": "get status",
+        "allowed": true,
+        "received_ms": 23859.710462,
+        "response": "Idle|WPos:10,20,30\nok\n",
+        "replied_ms": 23980.045743
+      },
+      {
+        "cmd": "$G",
+        "allowed": true,
+        "received_ms": 24897.045024,
+        "response": "[GC:G21]\nok\n",
+        "replied_ms": 25020.84589
+      },
+      {
+        "cmd": "M114",
+        "allowed": true,
+        "received_ms": 25057.730921,
+        "response": "X:10 Y:20 Z:30\nok\n",
+        "replied_ms": 25177.81211
+      },
+      {
+        "cmd": "M105",
+        "allowed": true,
+        "received_ms": 25938.33134,
+        "response": "T:24 /0 B:22 /0\nok\n",
+        "replied_ms": 26058.646283
+      },
+      {
+        "cmd": "$G",
+        "allowed": true,
+        "received_ms": 26982.182585,
+        "response": "[GC:G21]\nok\n",
+        "replied_ms": 27102.288
+      },
+      {
+        "cmd": "get status",
+        "allowed": true,
+        "received_ms": 27116.686517,
+        "response": "Idle|WPos:10,20,30\nok\n",
+        "replied_ms": 27237.711901
+      }
+    ],
+    "unexpectedWire": [],
+    "elapsed_ms": 6786,
+    "video": "universal-large-screen-limit-same-route.webm"
+  }
+]

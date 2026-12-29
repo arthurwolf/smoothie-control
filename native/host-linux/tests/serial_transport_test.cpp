@@ -1,11 +1,14 @@
 // Serial transport contract test over a pseudo-terminal: the test is the "Smoothieboard" on the master end.
 #include "../transport/serial_transport.hpp"
+#include "../transport/serial_consoles.hpp"
+#include <sstream>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <fcntl.h>
 #include <string>
 #include <sys/file.h>
+#include <sys/inotify.h>
 #include <unistd.h>
 #include <vector>
 using namespace smoothie_control;
@@ -29,8 +32,9 @@ static OpenTransport open_request(const std::string& port, unsigned baud = 11520
     OpenTransport r; r.key = {1, 1}; r.config.kind = TransportConfig::Kind::serial; r.config.port_id = port; r.config.baud_rate = baud; return r;
 }
 static std::string link_to(const std::string& target, const char* name) {
-    const std::string link = std::string("/tmp/") + name + "-" + std::to_string(getpid());
-    unlink(link.c_str()); CHECK(symlink(target.c_str(), link.c_str()) == 0); return link;
+    const char* temp = std::getenv("TMPDIR");
+    const std::string link = std::string(temp && *temp ? temp : "/tmp") + "/" + name + "-" + std::to_string(getpid());
+    CHECK(symlink(target.c_str(), link.c_str()) == 0); return link;
 }
 static void open_write_read_through_by_id_symlink() {
     Pty pty; Recorder rec; SerialTransport t([&](MachineEvent e) { return rec.sink(std::move(e)); }, TransportLimits{});
@@ -71,12 +75,89 @@ static void busy_cooperative_lock_leaves_tty_reopenable() {
 }
 static void missing_device_reports_unavailable_then_reconnects_when_it_appears() {
     Recorder rec; SerialTransport t([&](MachineEvent e) { return rec.sink(std::move(e)); }, TransportLimits{});
-    const std::string link = std::string("/tmp/sc-missing-") + std::to_string(getpid()); unlink(link.c_str());
+    const char* temp = std::getenv("TMPDIR");
+    const std::string link = std::string(temp && *temp ? temp : "/tmp") + "/sc-missing-" + std::to_string(getpid());
+    CHECK(access(link.c_str(), F_OK) != 0 && errno == ENOENT);
     t.open(open_request(link));
     CHECK(!t.is_open() && rec.last<TransportError>() && rec.last<TransportError>()->error.code == "transport_unavailable" && rec.last<TransportError>()->error.retryable);
     Pty pty; CHECK(symlink(pty.slave.c_str(), link.c_str()) == 0); // the board is plugged in
     t.open(open_request(link)); CHECK(t.is_open() && rec.count<TransportOpened>() == 1);
     unlink(link.c_str());
+}
+static void stalled_write_retires_the_channel() {
+    Pty pty;
+    Recorder rec;
+    TransportLimits limits;
+    limits.write_timeout_ms = 25;
+    limits.max_write_bytes = 1024 * 1024;
+    SerialTransport transport([&](MachineEvent e) { return rec.sink(std::move(e)); }, limits);
+    const auto connection = open_request(pty.slave);
+    transport.open(connection);
+    CHECK(transport.is_open());
+    WriteBytes write;
+    write.key = {1, 25};
+    write.bytes.assign(limits.max_write_bytes, 'x');
+    transport.write(write);
+    const auto* error = rec.last<TransportError>();
+    CHECK(error && error->key == write.key && error->error.code == "timeout");
+    CHECK(error && error->delivery_state == DeliveryState::partially_sent);
+    CHECK(!transport.is_open() && !rec.last<TransportWriteCompleted>());
+    CHECK(rec.last<TransportClosed>() && rec.last<TransportClosed>()->key == connection.key);
+    write.key = {1, 26};
+    write.bytes = {'?', '\n'};
+    transport.write(write);
+    CHECK(rec.last<TransportError>()->delivery_state == DeliveryState::not_sent);
+    CHECK(rec.count<TransportClosed>() == 1 && !rec.last<TransportWriteCompleted>());
+}
+static void usb_serial_requires_the_entire_attribute() {
+    const auto parse = [](const std::string& value) {
+        std::istringstream input(value);
+        return usb_identity_detail::read_usb_serial(input);
+    };
+    CHECK(parse("board-1\n") == "board-1");
+    CHECK(parse("board-1") == "board-1");
+    CHECK(parse(std::string(256, 'x') + "\n") == std::string(256, 'x'));
+    CHECK(!parse(std::string(257, 'x')));
+    CHECK(!parse(std::string(257, 'x') + "\n"));
+    CHECK(!parse(""));
+    CHECK(!parse("\n"));
+    CHECK(!parse("board-1\nother"));
+    CHECK(!parse("board-1\r\n"));
+    CHECK(!parse(std::string("board-1\0other", 13)));
+}
+static void console_filter_follows_device_numbers() {
+    const auto resolve = [](const std::string& name) -> std::optional<dev_t> {
+        if (name == "ttyAMA0") return makedev(204, 64);
+        if (name == "tty0") return makedev(4, 0);
+        return {};
+    };
+    std::istringstream active("tty0 ttyAMA0\n");
+    const auto consoles = serial_consoles(active, resolve);
+    CHECK(consoles && consoles->size() == 2);
+    CHECK(reserved_terminal(makedev(204, 64), *consoles));
+    CHECK(reserved_terminal(makedev(4, 1), *consoles));
+    CHECK(reserved_terminal(makedev(5, 1), *consoles));
+    CHECK(!reserved_terminal(makedev(4, 64), *consoles));
+    CHECK(!reserved_terminal(makedev(204, 65), *consoles));
+    std::istringstream incomplete("tty0 unknown");
+    CHECK(!serial_consoles(incomplete, resolve));
+    std::istringstream failed;
+    failed.setstate(std::ios::badbit);
+    CHECK(!serial_consoles(failed, resolve));
+}
+static void invalid_endpoints_are_not_busy_controllers() {
+    Recorder rec;
+    SerialTransport transport([&](MachineEvent e) { return rec.sink(std::move(e)); }, TransportLimits{});
+    Pty pty;
+    for (const auto& endpoint : {std::string("/dev/null"), std::string("/dev/tty"),
+                                 std::string("/dev/ptmx"), pty.slave + std::string("\0other", 6)}) {
+        transport.open(open_request(endpoint));
+        const auto* error = rec.last<TransportError>();
+        CHECK(!transport.is_open() && error && error->error.code == "invalid_transport");
+        CHECK(error && error->delivery_state == DeliveryState::not_sent);
+    }
+    transport.open(open_request(pty.slave));
+    CHECK(transport.is_open() && rec.count<TransportOpened>() == 1);
 }
 static void device_removal_is_reported_as_error_then_closed() {
     auto pty = std::make_unique<Pty>(); Recorder rec; SerialTransport t([&](MachineEvent e) { return rec.sink(std::move(e)); }, TransportLimits{});
@@ -102,6 +183,10 @@ static void oversize_write_is_refused_before_any_byte_leaves() {
 }
 static void missing_usb_identity_prevents_connection() {
     Pty pty;
+    const int watcher = inotify_init1(IN_CLOEXEC | IN_NONBLOCK);
+    CHECK(watcher >= 0);
+    const int watch = inotify_add_watch(watcher, pty.slave.c_str(), IN_OPEN);
+    CHECK(watch >= 0);
     Recorder rec;
     SerialTransport transport([&](MachineEvent event) { return rec.sink(std::move(event)); },
                               TransportLimits{}, std::string("expected-board"));
@@ -109,6 +194,13 @@ static void missing_usb_identity_prevents_connection() {
     CHECK(!transport.is_open() && !rec.last<TransportOpened>());
     const auto* error = rec.last<TransportError>();
     CHECK(error && error->error.code == "controller_identity_mismatch");
+    struct inotify_event event {};
+    CHECK(::read(watcher, &event, sizeof event) == -1 && errno == EAGAIN);
+    const int control = ::open(pty.slave.c_str(), O_RDONLY | O_NONBLOCK | O_NOCTTY);
+    CHECK(control >= 0);
+    CHECK(::read(watcher, &event, sizeof event) == sizeof event && event.wd == watch && (event.mask & IN_OPEN));
+    ::close(control);
+    ::close(watcher);
     CHECK(error->delivery_state == DeliveryState::not_sent && pty.read_all().empty());
 }
 static void unpinned_serial_cannot_claim_mounted_files() {
@@ -128,6 +220,10 @@ static void unpinned_serial_cannot_claim_mounted_files() {
 int main() {
     open_write_read_through_by_id_symlink(); second_open_is_refused_while_first_holds_the_port();
     busy_cooperative_lock_leaves_tty_reopenable();
+    console_filter_follows_device_numbers();
+    usb_serial_requires_the_entire_attribute();
+    invalid_endpoints_are_not_busy_controllers();
+    stalled_write_retires_the_channel();
     missing_device_reports_unavailable_then_reconnects_when_it_appears(); device_removal_is_reported_as_error_then_closed();
     write_without_open_port_and_bad_baud_are_rejected_without_sending(); oversize_write_is_refused_before_any_byte_leaves();
     missing_usb_identity_prevents_connection();

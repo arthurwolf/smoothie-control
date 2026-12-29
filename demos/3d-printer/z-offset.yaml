@@ -5,7 +5,7 @@
 # --- end screen notes ---
 schema_version: "0.1"
 id: "z-offset"
-title: "Live Z offset"
+title: "Z offset"
 state_defaults: {local_z_offset: 0}
 root:
   kind: "container"
@@ -15,11 +15,11 @@ root:
       children:
         -
           kind: "container"
-          children: [{kind: "icon", asset: "icons/ruler-measure.png", layout: {width: 26, height: 26, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "ruler measure"}, id: "standard-13"}, {kind: "text", text: "Live Z offset", layout: {height: 38, shrink: 0, grow: 1, basis: 0}, style: {text_role: "title", foreground: "foreground", background: "transparent"}, id: "n2"}]
+          children: [{kind: "icon", asset: "icons/ruler-measure.png", layout: {width: 26, height: 26, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "ruler measure"}, id: "standard-13"}, {kind: "text", text: "Z offset", layout: {height: 38, shrink: 0, grow: 1, basis: 0}, style: {text_role: "title", foreground: "foreground", background: "transparent"}, id: "n2"}]
           layout: {direction: "row", align: "center", gap: 8, height: 38, shrink: 0}
           style: {background: "transparent"}
           id: "standard-12"
-        - {kind: "text", text: "DEMO · No machine commands", layout: {height: 18, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+        - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 18, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "small"}, {kind: "text", id: "demo_notice", text: "No machine commands", style: {text_role: "caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
       layout: {direction: "column", gap: 3, shrink: 0}
       style: {background: "transparent"}
       id: "standard-11"
@@ -27,13 +27,15 @@ root:
       kind: "container"
       children:
         -
-          kind: "container"
+          kind: stack
+          direction: column
+          align: stretch
+          gap: medium
           children:
-            - {kind: "text", text: "Local offset (mm)", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, id: "standard-15"}
+            - {kind: "label", text: "Local offset · 0.01 mm steps", layout: {height: "auto", min_height: 26, shrink: 0}, role: body, tone: foreground, id: "standard-15"}
             -
               kind: "number_input"
               style: {background: "raised", foreground: "foreground", text_role: "metric", border_color: "border", border_width: 1, radius: 8}
-              value: 0
               min: -2
               max: 2
               step: 0.01
@@ -42,7 +44,23 @@ root:
               id: "local_z_offset_input"
               bindings: {value: "screen.local_z_offset"}
               events: {change: [{kind: "set_state", scope: "screen", key: "local_z_offset", value: {expr: "screen.draft_local_z_offset_input"}}]}
-          layout: {direction: "column", gap: 8, shrink: 0}
+            -
+              kind: "stepper_input"
+              id: "local_z_offset_nudge"
+              label: "Fine Z offset · 0.01 mm"
+              show_label: false
+              min: -2
+              max: 2
+              step: 0.01
+              initial: 0
+              decimals: 2
+              unit: " mm"
+              size: "medium"
+              bind: "local_z_offset_nudge_value"
+              bindings: {value: "screen.local_z_offset"}
+              events: {change: [{kind: "set_state", scope: "screen", key: "local_z_offset", value: {expr: "screen.local_z_offset_nudge_value"}}]}
+              layout: {height: 44, width: {percent: 100}, min_width: 0, shrink: 0}
+          layout: {shrink: 0}
           style: {background: "transparent"}
           id: "standard-14"
         -
@@ -57,7 +75,6 @@ root:
     -
       kind: "container"
       children:
-        - {kind: "text", text: "First-layer adjustment", layout: {height: 36, shrink: 0, grow: 3, basis: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "standard-21"}
         -
           kind: "button"
           asset: "icons/arrow-left.png"
@@ -107,11 +124,11 @@ variants:
               children:
                 -
                   kind: "container"
-                  children: [{kind: "icon", asset: "icons/ruler-measure.png", layout: {width: 26, height: 26, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "ruler measure"}, id: "wide-24"}, {kind: "text", text: "Live Z offset", layout: {height: 38, shrink: 0, grow: 1, basis: 0}, style: {text_role: "title", foreground: "foreground", background: "transparent"}, id: "n2"}]
+                  children: [{kind: "icon", asset: "icons/ruler-measure.png", layout: {width: 26, height: 26, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "ruler measure"}, id: "wide-24"}, {kind: "text", text: "Z offset", layout: {height: 38, shrink: 0, grow: 1, basis: 0}, style: {text_role: "title", foreground: "foreground", background: "transparent"}, id: "n2"}]
                   layout: {direction: "row", align: "center", gap: 8, height: 38, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-23"
-                - {kind: "text", text: "DEMO · No machine commands", layout: {height: 18, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+                - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 18, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "small"}, {kind: "text", id: "demo_notice", text: "No machine commands", style: {text_role: "caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
               layout: {direction: "column", gap: 3, shrink: 0}
               style: {background: "transparent"}
               id: "wide-22"
@@ -119,13 +136,15 @@ variants:
               kind: "container"
               children:
                 -
-                  kind: "container"
+                  kind: stack
+                  direction: column
+                  align: stretch
+                  gap: medium
                   children:
-                    - {kind: "text", text: "Local offset (mm)", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, id: "wide-26"}
+                    - {kind: "label", text: "Local offset · 0.01 mm steps", layout: {height: "auto", min_height: 26, shrink: 0}, role: body, tone: foreground, id: "wide-26"}
                     -
                       kind: "number_input"
                       style: {background: "raised", foreground: "foreground", text_role: "metric", border_color: "border", border_width: 1, radius: 8}
-                      value: 0
                       min: -2
                       max: 2
                       step: 0.01
@@ -134,7 +153,23 @@ variants:
                       id: "local_z_offset_input"
                       bindings: {value: "screen.local_z_offset"}
                       events: {change: [{kind: "set_state", scope: "screen", key: "local_z_offset", value: {expr: "screen.draft_local_z_offset_input"}}]}
-                  layout: {direction: "column", gap: 8, shrink: 0}
+                    -
+                      kind: "stepper_input"
+                      id: "local_z_offset_nudge"
+                      label: "Fine Z offset · 0.01 mm"
+                      show_label: false
+                      min: -2
+                      max: 2
+                      step: 0.01
+                      initial: 0
+                      decimals: 2
+                      unit: " mm"
+                      size: "medium"
+                      bind: "local_z_offset_nudge_value"
+                      bindings: {value: "screen.local_z_offset"}
+                      events: {change: [{kind: "set_state", scope: "screen", key: "local_z_offset", value: {expr: "screen.local_z_offset_nudge_value"}}]}
+                      layout: {height: 44, width: {percent: 100}, min_width: 0, shrink: 0}
+                  layout: {shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-25"
                 -
@@ -161,7 +196,6 @@ variants:
             -
               kind: "container"
               children:
-                - {kind: "text", text: "First-layer adjustment", layout: {height: 36, shrink: 0, grow: 3, basis: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "wide-32"}
                 -
                   kind: "button"
                   asset: "icons/arrow-left.png"
@@ -226,11 +260,11 @@ variants:
                   kind: "container"
                   children:
                     - {kind: "icon", asset: "icons/ruler-measure.png", layout: {width: 36.4, height: 36.4, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "ruler measure"}, id: "wide-24"}
-                    - {kind: "text", text: "Live Z offset", layout: {height: 53.2, shrink: 0, grow: 1, basis: 0.0}, style: {text_role: "medium_title", foreground: "foreground", background: "transparent"}, id: "n2"}
+                    - {kind: "text", text: "Z offset", layout: {height: 53.2, shrink: 0, grow: 1, basis: 0.0}, style: {text_role: "medium_title", foreground: "foreground", background: "transparent"}, id: "n2"}
                   layout: {direction: "row", align: "center", gap: 11.2, height: 53.2, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-23"
-                - {kind: "text", text: "DEMO · No machine commands", layout: {height: 25.2, shrink: 0}, style: {text_role: "medium_caption", foreground: "muted", background: "transparent"}, id: "n3"}
+                - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 25.2, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "medium"}, {kind: "text", id: "demo_notice", text: "No machine commands", style: {text_role: "medium_caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
               layout: {direction: "column", gap: 4.2, shrink: 0}
               style: {background: "transparent"}
               id: "wide-22"
@@ -238,13 +272,15 @@ variants:
               kind: "container"
               children:
                 -
-                  kind: "container"
+                  kind: stack
+                  direction: column
+                  align: stretch
+                  gap: medium
                   children:
-                    - {kind: "text", text: "Local offset (mm)", layout: {height: "auto", min_height: 36.4, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "medium_body"}, id: "wide-26"}
+                    - {kind: "text", text: "Local offset · 0.01 mm steps", layout: {height: "auto", min_height: 36.4, shrink: 0}, style: {background: "transparent", foreground: "foreground", text_role: "medium_body"}, id: "wide-26"}
                     -
                       kind: "number_input"
                       style: {background: "raised", foreground: "foreground", text_role: "medium_metric", border_color: "border", border_width: 1.4, radius: 11.2}
-                      value: 0
                       min: -2
                       max: 2
                       step: 0.01
@@ -253,7 +289,23 @@ variants:
                       id: "local_z_offset_input"
                       bindings: {value: "screen.local_z_offset"}
                       events: {change: [{kind: "set_state", scope: "screen", key: "local_z_offset", value: {expr: "screen.draft_local_z_offset_input"}}]}
-                  layout: {direction: "column", gap: 11.2, shrink: 0}
+                    -
+                      kind: "stepper_input"
+                      id: "local_z_offset_nudge"
+                      label: "Fine Z offset · 0.01 mm"
+                      show_label: false
+                      min: -2
+                      max: 2
+                      step: 0.01
+                      initial: 0
+                      decimals: 2
+                      unit: " mm"
+                      size: "medium"
+                      bind: "local_z_offset_nudge_value"
+                      bindings: {value: "screen.local_z_offset"}
+                      events: {change: [{kind: "set_state", scope: "screen", key: "local_z_offset", value: {expr: "screen.local_z_offset_nudge_value"}}]}
+                      layout: {height: 44, width: {percent: 100}, min_width: 0, shrink: 0}
+                  layout: {shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-25"
                 -
@@ -280,7 +332,6 @@ variants:
             -
               kind: "container"
               children:
-                - {kind: "text", text: "First-layer adjustment", layout: {height: 50.4, shrink: 0, grow: 3, basis: 0.0}, style: {text_role: "medium_caption", foreground: "muted", background: "transparent"}, id: "wide-32"}
                 -
                   kind: "button"
                   asset: "icons/arrow-left.png"
@@ -345,11 +396,11 @@ variants:
                   kind: "container"
                   children:
                     - {kind: "icon", asset: "icons/ruler-measure.png", layout: {width: 46.8, height: 46.8, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "ruler measure"}, id: "wide-24"}
-                    - {kind: "text", text: "Live Z offset", layout: {height: 68.4, shrink: 0, grow: 1, basis: 0.0}, style: {text_role: "large_title", foreground: "foreground", background: "transparent"}, id: "n2"}
+                    - {kind: "text", text: "Z offset", layout: {height: 68.4, shrink: 0, grow: 1, basis: 0.0}, style: {text_role: "large_title", foreground: "foreground", background: "transparent"}, id: "n2"}
                   layout: {direction: "row", align: "center", gap: 14.4, height: 68.4, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-23"
-                - {kind: "text", text: "DEMO · No machine commands", layout: {height: 32.4, shrink: 0}, style: {text_role: "large_caption", foreground: "muted", background: "transparent"}, id: "n3"}
+                - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 32.4, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "medium"}, {kind: "text", id: "demo_notice", text: "No machine commands", style: {text_role: "large_caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
               layout: {direction: "column", gap: 5.4, shrink: 0}
               style: {background: "transparent"}
               id: "wide-22"
@@ -357,13 +408,15 @@ variants:
               kind: "container"
               children:
                 -
-                  kind: "container"
+                  kind: stack
+                  direction: column
+                  align: stretch
+                  gap: medium
                   children:
-                    - {kind: "text", text: "Local offset (mm)", layout: {height: "auto", min_height: 46.8, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "large_body"}, id: "wide-26"}
+                    - {kind: "text", text: "Local offset · 0.01 mm steps", layout: {height: "auto", min_height: 46.8, shrink: 0}, style: {background: "transparent", foreground: "foreground", text_role: "large_body"}, id: "wide-26"}
                     -
                       kind: "number_input"
                       style: {background: "raised", foreground: "foreground", text_role: "large_metric", border_color: "border", border_width: 1.8, radius: 14.4}
-                      value: 0
                       min: -2
                       max: 2
                       step: 0.01
@@ -372,7 +425,23 @@ variants:
                       id: "local_z_offset_input"
                       bindings: {value: "screen.local_z_offset"}
                       events: {change: [{kind: "set_state", scope: "screen", key: "local_z_offset", value: {expr: "screen.draft_local_z_offset_input"}}]}
-                  layout: {direction: "column", gap: 14.4, shrink: 0}
+                    -
+                      kind: "stepper_input"
+                      id: "local_z_offset_nudge"
+                      label: "Fine Z offset · 0.01 mm"
+                      show_label: false
+                      min: -2
+                      max: 2
+                      step: 0.01
+                      initial: 0
+                      decimals: 2
+                      unit: " mm"
+                      size: "medium"
+                      bind: "local_z_offset_nudge_value"
+                      bindings: {value: "screen.local_z_offset"}
+                      events: {change: [{kind: "set_state", scope: "screen", key: "local_z_offset", value: {expr: "screen.local_z_offset_nudge_value"}}]}
+                      layout: {height: 44, width: {percent: 100}, min_width: 0, shrink: 0}
+                  layout: {shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-25"
                 -
@@ -399,7 +468,6 @@ variants:
             -
               kind: "container"
               children:
-                - {kind: "text", text: "First-layer adjustment", layout: {height: 64.8, shrink: 0, grow: 3, basis: 0.0}, style: {text_role: "large_caption", foreground: "muted", background: "transparent"}, id: "wide-32"}
                 -
                   kind: "button"
                   asset: "icons/arrow-left.png"
@@ -464,11 +532,11 @@ variants:
                   kind: "container"
                   children:
                     - {kind: "icon", asset: "icons/ruler-measure.png", layout: {width: 65.0, height: 65.0, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "ruler measure"}, id: "wide-24"}
-                    - {kind: "text", text: "Live Z offset", layout: {height: 95.0, shrink: 0, grow: 1, basis: 0.0}, style: {text_role: "huge_title", foreground: "foreground", background: "transparent"}, id: "n2"}
+                    - {kind: "text", text: "Z offset", layout: {height: 95.0, shrink: 0, grow: 1, basis: 0.0}, style: {text_role: "huge_title", foreground: "foreground", background: "transparent"}, id: "n2"}
                   layout: {direction: "row", align: "center", gap: 20.0, height: 95.0, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-23"
-                - {kind: "text", text: "DEMO · No machine commands", layout: {height: 45.0, shrink: 0}, style: {text_role: "huge_caption", foreground: "muted", background: "transparent"}, id: "n3"}
+                - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 45.0, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "medium"}, {kind: "text", id: "demo_notice", text: "No machine commands", style: {text_role: "huge_caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
               layout: {direction: "column", gap: 7.5, shrink: 0}
               style: {background: "transparent"}
               id: "wide-22"
@@ -476,13 +544,15 @@ variants:
               kind: "container"
               children:
                 -
-                  kind: "container"
+                  kind: stack
+                  direction: column
+                  align: stretch
+                  gap: medium
                   children:
-                    - {kind: "text", text: "Local offset (mm)", layout: {height: "auto", min_height: 65.0, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "huge_body"}, id: "wide-26"}
+                    - {kind: "text", text: "Local offset · 0.01 mm steps", layout: {height: "auto", min_height: 65.0, shrink: 0}, style: {background: "transparent", foreground: "foreground", text_role: "huge_body"}, id: "wide-26"}
                     -
                       kind: "number_input"
                       style: {background: "raised", foreground: "foreground", text_role: "huge_metric", border_color: "border", border_width: 2.5, radius: 20.0}
-                      value: 0
                       min: -2
                       max: 2
                       step: 0.01
@@ -491,7 +561,23 @@ variants:
                       id: "local_z_offset_input"
                       bindings: {value: "screen.local_z_offset"}
                       events: {change: [{kind: "set_state", scope: "screen", key: "local_z_offset", value: {expr: "screen.draft_local_z_offset_input"}}]}
-                  layout: {direction: "column", gap: 20.0, shrink: 0}
+                    -
+                      kind: "stepper_input"
+                      id: "local_z_offset_nudge"
+                      label: "Fine Z offset · 0.01 mm"
+                      show_label: false
+                      min: -2
+                      max: 2
+                      step: 0.01
+                      initial: 0
+                      decimals: 2
+                      unit: " mm"
+                      size: "medium"
+                      bind: "local_z_offset_nudge_value"
+                      bindings: {value: "screen.local_z_offset"}
+                      events: {change: [{kind: "set_state", scope: "screen", key: "local_z_offset", value: {expr: "screen.local_z_offset_nudge_value"}}]}
+                      layout: {height: 44, width: {percent: 100}, min_width: 0, shrink: 0}
+                  layout: {shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-25"
                 -
@@ -506,7 +592,6 @@ variants:
             -
               kind: "container"
               children:
-                - {kind: "text", text: "First-layer adjustment", layout: {height: 90.0, shrink: 0, grow: 3, basis: 0.0}, style: {text_role: "huge_caption", foreground: "muted", background: "transparent"}, id: "wide-32"}
                 -
                   kind: "button"
                   asset: "icons/arrow-left.png"
@@ -548,30 +633,52 @@ variants:
           children:
             -
               kind: "container"
-              children: [{kind: "icon", asset: "icons/ruler-measure.png", layout: {width: 18, height: 18, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "ruler measure"}, id: "compact-13"}, {kind: "text", text: "Live Z offset", layout: {height: 26, shrink: 0, grow: 1, basis: 0}, style: {text_role: "compact_title", foreground: "foreground", background: "transparent"}, id: "n2"}]
+              children: [{kind: "icon", asset: "icons/ruler-measure.png", layout: {width: 18, height: 18, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "ruler measure"}, id: "compact-13"}, {kind: "text", text: "Z offset", layout: {height: 26, shrink: 0, grow: 1, basis: 0}, style: {text_role: "compact_title", foreground: "foreground", background: "transparent"}, id: "n2"}]
               layout: {direction: "row", align: "center", gap: 8, height: 26, shrink: 0}
               style: {background: "transparent"}
               id: "compact-12"
-            - {kind: "text", text: "Demo: no commands", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+            - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 16, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "small"}, {kind: "text", id: "demo_notice", text: "No commands", style: {text_role: "caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
           id: "compact-11"
         -
           kind: "container"
           children:
-            - {kind: "text", text: "Local offset (mm)", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-14"}
-            -
-              kind: "number_input"
-              style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}
-              value: 0
-              min: -2
-              max: 2
-              step: 0.01
-              layout: {height: 36, shrink: 0}
-              a11y: {label: "Z offset mm"}
-              id: "local_z_offset_input"
-              bindings: {value: "screen.local_z_offset"}
-              events: {change: [{kind: "set_state", scope: "screen", key: "local_z_offset", value: {expr: "screen.draft_local_z_offset_input"}}]}
+            - kind: stack
+              id: local_z_offset_controls
+              direction: column
+              align: stretch
+              gap: small
+              layout: {shrink: 0}
+              children:
+                - {kind: "label", text: "Local offset · 0.01 mm steps", layout: {height: "auto", min_height: 16, shrink: 0}, role: caption, tone: foreground, id: "compact-14"}
+                -
+                  kind: "number_input"
+                  style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}
+                  min: -2
+                  max: 2
+                  step: 0.01
+                  layout: {height: 36, shrink: 0}
+                  a11y: {label: "Z offset mm"}
+                  id: "local_z_offset_input"
+                  bindings: {value: "screen.local_z_offset"}
+                  events: {change: [{kind: "set_state", scope: "screen", key: "local_z_offset", value: {expr: "screen.draft_local_z_offset_input"}}]}
+                -
+                  kind: "stepper_input"
+                  id: "local_z_offset_nudge"
+                  label: "Fine Z offset · 0.01 mm"
+                  show_label: false
+                  min: -2
+                  max: 2
+                  step: 0.01
+                  initial: 0
+                  decimals: 2
+                  unit: " mm"
+                  size: "small"
+                  bind: "local_z_offset_nudge_value"
+                  bindings: {value: "screen.local_z_offset"}
+                  events: {change: [{kind: "set_state", scope: "screen", key: "local_z_offset", value: {expr: "screen.local_z_offset_nudge_value"}}]}
+                  layout: {height: 32, width: {percent: 100}, min_width: 0, shrink: 0}
             - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "compact_title", radius: 6}, text: "Bed leveling", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "leveling.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Bed leveling"}, asset: "icons/border-all.png", id: "compact-17"}
           layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll"}
           style: {background: "transparent"}
@@ -606,30 +713,52 @@ variants:
           children:
             -
               kind: "container"
-              children: [{kind: "icon", asset: "icons/ruler-measure.png", layout: {width: 18, height: 18, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "ruler measure"}, id: "compact-13"}, {kind: "text", text: "Live Z offset", layout: {height: 26, shrink: 0, grow: 1, basis: 0}, style: {text_role: "compact_title", foreground: "foreground", background: "transparent"}, id: "n2"}]
+              children: [{kind: "icon", asset: "icons/ruler-measure.png", layout: {width: 18, height: 18, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "ruler measure"}, id: "compact-13"}, {kind: "text", text: "Z offset", layout: {height: 26, shrink: 0, grow: 1, basis: 0}, style: {text_role: "compact_title", foreground: "foreground", background: "transparent"}, id: "n2"}]
               layout: {direction: "row", align: "center", gap: 8, height: 26, shrink: 0}
               style: {background: "transparent"}
               id: "compact-12"
-            - {kind: "text", text: "Demo: no commands", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+            - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 16, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "small"}, {kind: "text", id: "demo_notice", text: "No commands", style: {text_role: "caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
           id: "compact-11"
         -
           kind: "container"
           children:
-            - {kind: "text", text: "Local offset (mm)", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-14"}
-            -
-              kind: "number_input"
-              style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}
-              value: 0
-              min: -2
-              max: 2
-              step: 0.01
-              layout: {height: 36, shrink: 0}
-              a11y: {label: "Z offset mm"}
-              id: "local_z_offset_input"
-              bindings: {value: "screen.local_z_offset"}
-              events: {change: [{kind: "set_state", scope: "screen", key: "local_z_offset", value: {expr: "screen.draft_local_z_offset_input"}}]}
+            - kind: stack
+              id: local_z_offset_controls
+              direction: column
+              align: stretch
+              gap: small
+              layout: {shrink: 0}
+              children:
+                - {kind: "label", text: "Local offset · 0.01 mm steps", layout: {height: "auto", min_height: 16, shrink: 0}, role: caption, tone: foreground, id: "compact-14"}
+                -
+                  kind: "number_input"
+                  style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}
+                  min: -2
+                  max: 2
+                  step: 0.01
+                  layout: {height: 36, shrink: 0}
+                  a11y: {label: "Z offset mm"}
+                  id: "local_z_offset_input"
+                  bindings: {value: "screen.local_z_offset"}
+                  events: {change: [{kind: "set_state", scope: "screen", key: "local_z_offset", value: {expr: "screen.draft_local_z_offset_input"}}]}
+                -
+                  kind: "stepper_input"
+                  id: "local_z_offset_nudge"
+                  label: "Fine Z offset · 0.01 mm"
+                  show_label: false
+                  min: -2
+                  max: 2
+                  step: 0.01
+                  initial: 0
+                  decimals: 2
+                  unit: " mm"
+                  size: "small"
+                  bind: "local_z_offset_nudge_value"
+                  bindings: {value: "screen.local_z_offset"}
+                  events: {change: [{kind: "set_state", scope: "screen", key: "local_z_offset", value: {expr: "screen.local_z_offset_nudge_value"}}]}
+                  layout: {height: 32, width: {percent: 100}, min_width: 0, shrink: 0}
             -
               kind: "button"
               style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}
@@ -678,30 +807,52 @@ variants:
           children:
             -
               kind: "container"
-              children: [{kind: "icon", asset: "icons/ruler-measure.png", layout: {width: 18, height: 18, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "ruler measure"}, id: "compact-13"}, {kind: "text", text: "Live Z offset", layout: {height: 26, shrink: 0, grow: 1, basis: 0}, style: {text_role: "compact_title", foreground: "foreground", background: "transparent"}, id: "n2"}]
+              children: [{kind: "icon", asset: "icons/ruler-measure.png", layout: {width: 18, height: 18, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "ruler measure"}, id: "compact-13"}, {kind: "text", text: "Z offset", layout: {height: 26, shrink: 0, grow: 1, basis: 0}, style: {text_role: "compact_title", foreground: "foreground", background: "transparent"}, id: "n2"}]
               layout: {direction: "row", align: "center", gap: 8, height: 26, shrink: 0}
               style: {background: "transparent"}
               id: "compact-12"
-            - {kind: "text", text: "Demo: no commands", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+            - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 16, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "small"}, {kind: "text", id: "demo_notice", text: "No commands", style: {text_role: "caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
           id: "compact-11"
         -
           kind: "container"
           children:
-            - {kind: "text", text: "Local offset (mm)", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-14"}
-            -
-              kind: "number_input"
-              style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}
-              value: 0
-              min: -2
-              max: 2
-              step: 0.01
-              layout: {height: 36, shrink: 0}
-              a11y: {label: "Z offset mm"}
-              id: "local_z_offset_input"
-              bindings: {value: "screen.local_z_offset"}
-              events: {change: [{kind: "set_state", scope: "screen", key: "local_z_offset", value: {expr: "screen.draft_local_z_offset_input"}}]}
+            - kind: stack
+              id: local_z_offset_controls
+              direction: column
+              align: stretch
+              gap: small
+              layout: {shrink: 0}
+              children:
+                - {kind: "label", text: "Local offset · 0.01 mm steps", layout: {height: "auto", min_height: 16, shrink: 0}, role: caption, tone: foreground, id: "compact-14"}
+                -
+                  kind: "number_input"
+                  style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}
+                  min: -2
+                  max: 2
+                  step: 0.01
+                  layout: {height: 36, shrink: 0}
+                  a11y: {label: "Z offset mm"}
+                  id: "local_z_offset_input"
+                  bindings: {value: "screen.local_z_offset"}
+                  events: {change: [{kind: "set_state", scope: "screen", key: "local_z_offset", value: {expr: "screen.draft_local_z_offset_input"}}]}
+                -
+                  kind: "stepper_input"
+                  id: "local_z_offset_nudge"
+                  label: "Fine Z offset · 0.01 mm"
+                  show_label: false
+                  min: -2
+                  max: 2
+                  step: 0.01
+                  initial: 0
+                  decimals: 2
+                  unit: " mm"
+                  size: "small"
+                  bind: "local_z_offset_nudge_value"
+                  bindings: {value: "screen.local_z_offset"}
+                  events: {change: [{kind: "set_state", scope: "screen", key: "local_z_offset", value: {expr: "screen.local_z_offset_nudge_value"}}]}
+                  layout: {height: 32, width: {percent: 100}, min_width: 0, shrink: 0}
             - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Bed leveling", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "leveling.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Bed leveling"}, asset: "icons/border-all.png", id: "compact-17"}
           layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll"}
           style: {background: "transparent"}
@@ -736,7 +887,7 @@ variants:
           children:
             -
               kind: "container"
-              children: [{kind: "icon", asset: "icons/ruler-measure.png", layout: {width: 12, height: 12, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "ruler measure"}, id: "compact-13"}, {kind: "text", text: "Live Z offset", layout: {height: 20, shrink: 0, grow: 1, basis: 0}, style: {text_role: "tiny_title", foreground: "foreground", background: "transparent"}, id: "n2"}]
+              children: [{kind: "icon", asset: "icons/ruler-measure.png", layout: {width: 12, height: 12, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "ruler measure"}, id: "compact-13"}, {kind: "text", text: "Z offset", layout: {height: 20, shrink: 0, grow: 1, basis: 0}, style: {text_role: "tiny_title", foreground: "foreground", background: "transparent"}, id: "n2"}]
               layout: {direction: "row", align: "center", gap: 4, height: 20, shrink: 0}
               style: {background: "transparent"}
               id: "compact-12"
@@ -747,19 +898,41 @@ variants:
         -
           kind: "container"
           children:
-            - {kind: "text", text: "Offset (mm)", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-14"}
-            -
-              kind: "number_input"
-              style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}
-              value: 0
-              min: -2
-              max: 2
-              step: 0.01
-              layout: {height: 36, shrink: 0}
-              a11y: {label: "Z offset mm"}
-              id: "local_z_offset_input"
-              bindings: {value: "screen.local_z_offset"}
-              events: {change: [{kind: "set_state", scope: "screen", key: "local_z_offset", value: {expr: "screen.draft_local_z_offset_input"}}]}
+            - kind: stack
+              id: local_z_offset_controls
+              direction: column
+              align: stretch
+              gap: small
+              layout: {shrink: 0}
+              children:
+                - {kind: "label", text: "Local offset · 0.01 mm steps", layout: {height: "auto", min_height: 16, shrink: 0}, role: caption, tone: foreground, id: "compact-14"}
+                -
+                  kind: "number_input"
+                  style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}
+                  min: -2
+                  max: 2
+                  step: 0.01
+                  layout: {height: 36, shrink: 0}
+                  a11y: {label: "Z offset mm"}
+                  id: "local_z_offset_input"
+                  bindings: {value: "screen.local_z_offset"}
+                  events: {change: [{kind: "set_state", scope: "screen", key: "local_z_offset", value: {expr: "screen.draft_local_z_offset_input"}}]}
+                -
+                  kind: "stepper_input"
+                  id: "local_z_offset_nudge"
+                  label: "Fine Z offset · 0.01 mm"
+                  show_label: false
+                  min: -2
+                  max: 2
+                  step: 0.01
+                  initial: 0
+                  decimals: 2
+                  unit: " mm"
+                  size: "small"
+                  bind: "local_z_offset_nudge_value"
+                  bindings: {value: "screen.local_z_offset"}
+                  events: {change: [{kind: "set_state", scope: "screen", key: "local_z_offset", value: {expr: "screen.local_z_offset_nudge_value"}}]}
+                  layout: {height: 32, width: {percent: 100}, min_width: 0, shrink: 0}
             -
               kind: "button"
               style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}
@@ -828,19 +1001,41 @@ variants:
         -
           kind: "container"
           children:
-            - {kind: "text", text: "Negative: closer", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-14"}
-            -
-              kind: "number_input"
-              style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}
-              value: 0
-              min: -2
-              max: 2
-              step: 0.01
-              layout: {height: 28, shrink: 0}
-              a11y: {label: "Z offset mm"}
-              id: "local_z_offset_input"
-              bindings: {value: "screen.local_z_offset"}
-              events: {change: [{kind: "set_state", scope: "screen", key: "local_z_offset", value: {expr: "screen.draft_local_z_offset_input"}}]}
+            - kind: stack
+              id: local_z_offset_controls
+              direction: column
+              align: stretch
+              gap: small
+              layout: {shrink: 0}
+              children:
+                - {kind: "label", text: "0.01 mm · − closer", layout: {height: "auto", min_height: 16, shrink: 0}, role: caption, tone: foreground, id: "compact-14"}
+                -
+                  kind: "number_input"
+                  style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}
+                  min: -2
+                  max: 2
+                  step: 0.01
+                  layout: {height: 28, shrink: 0}
+                  a11y: {label: "Z offset mm"}
+                  id: "local_z_offset_input"
+                  bindings: {value: "screen.local_z_offset"}
+                  events: {change: [{kind: "set_state", scope: "screen", key: "local_z_offset", value: {expr: "screen.draft_local_z_offset_input"}}]}
+                -
+                  kind: "stepper_input"
+                  id: "local_z_offset_nudge"
+                  label: "Fine Z offset · 0.01 mm"
+                  show_label: false
+                  min: -2
+                  max: 2
+                  step: 0.01
+                  initial: 0
+                  decimals: 2
+                  unit: " mm"
+                  size: "small"
+                  bind: "local_z_offset_nudge_value"
+                  bindings: {value: "screen.local_z_offset"}
+                  events: {change: [{kind: "set_state", scope: "screen", key: "local_z_offset", value: {expr: "screen.local_z_offset_nudge_value"}}]}
+                  layout: {height: 32, width: {percent: 100}, min_width: 0, shrink: 0}
             - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}, text: "Bed leveling", layout: {height: 32, shrink: 0}, events: {activate: [{kind: "navigate", target: "leveling.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Bed leveling"}, id: "compact-17"}
           layout: {direction: "column", grow: 1, gap: 4, overflow: "scroll"}
           style: {background: "transparent"}

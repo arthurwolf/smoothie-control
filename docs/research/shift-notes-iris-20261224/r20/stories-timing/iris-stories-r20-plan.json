@@ -1,0 +1,118 @@
+[
+  {
+    "id": "cnc-running-time-retry4",
+    "family": "cnc",
+    "preset": "panel-landscape",
+    "title": "Inspect reported job duration and estimated remaining time",
+    "fixture": "read-only-job-observations",
+    "profile": {
+      "mode": "running",
+      "status": "Run",
+      "modal": "G54",
+      "axes": [
+        "X",
+        "Y",
+        "Z"
+      ],
+      "probe": false
+    },
+    "route": [],
+    "actions": [
+      {
+        "kind": "nav",
+        "path": "job.yaml",
+        "label": "Job",
+        "edge": {
+          "from": "home.yaml",
+          "to": "job.yaml",
+          "action": "job.yaml",
+          "node_ids": [
+            "n18",
+            "n18-active"
+          ],
+          "source": "examples/interface-sets/cnc/home.yaml",
+          "source_sha256": "23144d0143a8a295fbb718874a282f4086fba226f65c0ea1cbb0e33664461f7b",
+          "target_source": "examples/interface-sets/cnc/job.yaml",
+          "target_sha256": "ffeba8cf48ccf01bb347a102c9fc519d9b2756ce082b0978c4ca77d37f3d1e9d",
+          "param": null,
+          "label": "Job"
+        }
+      },
+      {
+        "kind": "check",
+        "job_state": "running",
+        "text": [
+          "Job control not permitted"
+        ],
+        "disable": [
+          "Pause"
+        ],
+        "path": "job.yaml",
+        "source": "examples/interface-sets/cnc/job.yaml",
+        "source_sha256": "ffeba8cf48ccf01bb347a102c9fc519d9b2756ce082b0978c4ca77d37f3d1e9d"
+      },
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/information/live-job-time.yaml",
+        "label": "Detailed timing",
+        "edge": {
+          "from": "job.yaml",
+          "to": "shared/machine-v1/information/live-job-time.yaml",
+          "action": "shared/machine-v1/information/live-job-time.yaml",
+          "node_ids": [
+            "n74"
+          ],
+          "source": "examples/interface-sets/cnc/job.yaml",
+          "source_sha256": "ffeba8cf48ccf01bb347a102c9fc519d9b2756ce082b0978c4ca77d37f3d1e9d",
+          "target_source": "examples/shared-screens/machine-v1/information/live-job-time.yaml",
+          "target_sha256": "f1865054eb3bbea44f651faa8d5e6f6a88623942eecfd00787cbbbfaa9366cbd",
+          "param": null,
+          "label": null
+        }
+      },
+      {
+        "kind": "check",
+        "job_state": "running",
+        "text": [
+          "Job timing",
+          "0:02:05",
+          "0:04:10"
+        ],
+        "observed_time": true,
+        "path": "shared/machine-v1/information/live-job-time.yaml",
+        "source": "examples/shared-screens/machine-v1/information/live-job-time.yaml",
+        "source_sha256": "f1865054eb3bbea44f651faa8d5e6f6a88623942eecfd00787cbbbfaa9366cbd"
+      }
+    ],
+    "returns": [
+      {
+        "from": "shared/machine-v1/information/live-job-time.yaml",
+        "to": "job.yaml",
+        "action": "back",
+        "node_ids": [
+          "n22"
+        ],
+        "source": "examples/shared-screens/machine-v1/information/live-job-time.yaml",
+        "source_sha256": "f1865054eb3bbea44f651faa8d5e6f6a88623942eecfd00787cbbbfaa9366cbd",
+        "target_source": "examples/interface-sets/cnc/job.yaml",
+        "target_sha256": "ffeba8cf48ccf01bb347a102c9fc519d9b2756ce082b0978c4ca77d37f3d1e9d",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "job.yaml",
+        "to": "home.yaml",
+        "action": "back",
+        "node_ids": [
+          "n78"
+        ],
+        "source": "examples/interface-sets/cnc/job.yaml",
+        "source_sha256": "ffeba8cf48ccf01bb347a102c9fc519d9b2756ce082b0978c4ca77d37f3d1e9d",
+        "target_source": "examples/interface-sets/cnc/home.yaml",
+        "target_sha256": "23144d0143a8a295fbb718874a282f4086fba226f65c0ea1cbb0e33664461f7b",
+        "param": null,
+        "label": "Back"
+      }
+    ]
+  }
+]

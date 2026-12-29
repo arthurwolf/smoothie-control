@@ -1,0 +1,25 @@
+--- a/examples/interface-sets/universal-large/absolute-move.yaml
++++ b/examples/interface-sets/universal-large/absolute-move.yaml
+@@ -163,7 +163,21 @@
+                       machine.work_offset.value <= 9 &&
+                       trunc(machine.work_offset.value) ==
+                       machine.work_offset.value) ?? false) ? "Work system not
+-                      reported" : "Refresh XY position"
++                      reported" :
++                      ((machine.axis_slots.X.work.validity ?? "") == "known" &&
++                      (machine.axis_slots.X.work.unit ?? "") != "" &&
++                      machine.axis_slots.X.work.unit != "mm") ||
++                      ((machine.axis_slots.Y.work.validity ?? "") == "known" &&
++                      (machine.axis_slots.Y.work.unit ?? "") != "" &&
++                      machine.axis_slots.Y.work.unit != "mm") ?
++                      "XY units unavailable for map" :
++                      ((machine.axis_slots.X.work.validity ?? "") == "known" &&
++                      (machine.axis_slots.Y.work.validity ?? "") == "known" &&
++                      (machine.axis_slots.X.work.observed_at ?? 0) > 0 &&
++                      (machine.axis_slots.Y.work.observed_at ?? 0) > 0 &&
++                      machine.axis_slots.X.work.observed_at !=
++                      machine.axis_slots.Y.work.observed_at) ?
++                      "XY samples do not match" : "XY position unavailable"
+                   visible_when: >-
+                     !(((machine.axis_slots.X.limits.max ?? -1000000000) >
+                     (machine.axis_slots.X.limits.min ?? 1000000000) &&

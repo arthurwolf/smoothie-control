@@ -1,3 +1,4 @@
+#include "controller_identity.hpp"
 #include "machine_profile.hpp"
 #include "../transport/network_transport.hpp"
 #include "../transport/serial_transport.hpp"
@@ -14,14 +15,10 @@ Result<Profile> invalid(const char* message) {
     return Result<Profile>::failure(sc_error("invalid_machine_profile", message));
 }
 
-bool valid_installation_id(std::string_view value) {
-    return value.size() == 32 && value.find_first_not_of("0123456789abcdef") == std::string_view::npos;
-}
-
 } // namespace
 
 Result<std::string> encode_machine_profile_form(std::string_view form) {
-    std::array<std::string_view, 9> fields{"", "", "", "", "", "", "off", "off", ""};
+    std::array<std::string_view, 12> fields{"", "", "", "", "", "", "off", "off", "", "off", "off", ""};
     for (std::size_t i = 0; i < fields.size(); ++i) {
         const auto newline = form.find('\n');
         if ((newline == std::string_view::npos && i < 5) ||
@@ -34,11 +31,17 @@ Result<std::string> encode_machine_profile_form(std::string_view form) {
         if (newline == std::string_view::npos) break;
         form.remove_prefix(newline + 1);
     }
-    const auto& [generation, transport, endpoint, baud, usb, axes, observations, pause, installation] = fields;
+    const auto& [generation, transport, endpoint, baud, usb, axes, observations, pause, installation, stop, cancel, firmware] = fields;
+    if (!firmware.empty() && !valid_firmware_version(firmware))
+        return invalid<std::string>("Enter the exact firmware version without commas or outer spaces");
+    if (cancel != "off" && cancel != "on")
+        return invalid<std::string>("Select whether to enable job cancellation");
     if (observations != "off" && observations != "on")
         return invalid<std::string>("Select whether to observe homing and endstops");
     if (pause != "off" && pause != "on")
         return invalid<std::string>("Select whether to enable job pause");
+    if (stop != "off" && stop != "on")
+        return invalid<std::string>("Select whether to enable software stop");
     if (!baud.empty() && baud.find_first_not_of("0123456789") != std::string_view::npos)
         return invalid<std::string>("Enter a decimal baud rate");
     if (!installation.empty() &&
@@ -59,9 +62,12 @@ Result<std::string> encode_machine_profile_form(std::string_view form) {
         if (!usb.empty()) document += "usb_serial: " + quote(usb) + "\n";
     }
     if (!installation.empty()) document += "installation_id: " + quote(installation) + "\n";
+    if (!firmware.empty()) document += "firmware_version: " + quote(firmware) + "\n";
     if (!axes.empty()) document += "axes: " + quote(axes) + "\n";
     if (observations == "on") document += "observe_endstops: true\n";
     if (pause == "on") document += "allow_job_pause: true\n";
+    if (stop == "on") document += "allow_software_stop: true\n";
+    if (cancel == "on") document += "allow_job_cancel: true\n";
     return Result<std::string>::success(std::move(document));
 }
 
@@ -102,6 +108,12 @@ Result<MachineConfig> make_read_only_machine_profile(std::string_view generation
         profile.capabilities[capability] = true;
     // Keep the full round-robin cycle within the three-second freshness window.
     config.telemetry_policy.poll_interval_ms = 650;
+    if (generation == "v2" && transport == "serial") {
+        // The delayed configuration transfer occupies the command channel.
+        // Never initiate it at boot, on reconnect or from periodic polling.
+        profile.capabilities["query.machine_config"] = true;
+        profile.capabilities["query.machine_config.manual_idle"] = true;
+    }
     if (generation == "v1") profile.capabilities["job.list"] = true;
     return Result<MachineConfig>::success(std::move(config));
 }
@@ -119,7 +131,8 @@ Result<SavedMachineProfile> decode_machine_profile(const Bytes& bytes) {
     for (const auto& [key, value] : *fields) {
         if (key != "version" && key != "generation" && key != "transport" &&
             key != "endpoint" && key != "baud_rate" && key != "usb_serial" && key != "axes" &&
-            key != "observe_endstops" && key != "allow_job_pause" && key != "installation_id")
+            key != "observe_endstops" && key != "allow_job_pause" && key != "installation_id" &&
+            key != "allow_software_stop" && key != "allow_job_cancel" && key != "firmware_version")
             return invalid<SavedMachineProfile>("Unknown controller profile field");
     }
     auto get = [&](const char* key) -> const JsonValue* {
@@ -146,13 +159,18 @@ Result<SavedMachineProfile> decode_machine_profile(const Bytes& bytes) {
     std::optional<std::string> expected_usb_serial;
     if (const auto* field = get("usb_serial")) {
         const auto* serial = std::get_if<std::string>(&field->data);
-        if (transport != "serial" || !serial || serial->empty() || serial->size() > 256 ||
-            serial->find_first_of("\r\n") != std::string::npos || serial->find('\0') != std::string::npos)
+        if (transport != "serial" || !serial || !valid_usb_identity(*serial))
             return invalid<SavedMachineProfile>("USB serial requires a nonempty serial identity on a serial profile");
         expected_usb_serial = *serial;
     }
     auto config = make_read_only_machine_profile(text("generation"), transport, text("endpoint"), baud_rate);
     if (!config.ok) return Result<SavedMachineProfile>::failure(config.error);
+    if (get("firmware_version")) {
+        const auto firmware = text("firmware_version");
+        if (!valid_firmware_version(firmware))
+            return invalid<SavedMachineProfile>("Invalid expected firmware version");
+        config.value.profile.firmware_version = firmware;
+    }
     std::optional<std::string> expected_installation_id;
     if (const auto* field = get("installation_id")) {
         const auto* id = std::get_if<std::string>(&field->data);
@@ -195,6 +213,24 @@ Result<SavedMachineProfile> decode_machine_profile(const Bytes& bytes) {
             if (!expected_usb_serial || config.value.profile.firmware_generation != MachineProfile::Generation::v1)
                 return invalid<SavedMachineProfile>("Job pause requires Smoothieware V1 and an expected USB serial");
             config.value.profile.capabilities["job.pause"] = true;
+        }
+    }
+    if (const auto* field = get("allow_job_cancel")) {
+        const auto* enabled = std::get_if<bool>(&field->data);
+        if (!enabled) return invalid<SavedMachineProfile>("Job cancellation must be true or false");
+        if (*enabled) {
+            if (!expected_usb_serial || config.value.profile.firmware_generation != MachineProfile::Generation::v1)
+                return invalid<SavedMachineProfile>("Job cancellation requires Smoothieware V1 and an expected USB serial");
+            config.value.profile.capabilities["job.cancel"] = true;
+        }
+    }
+    if (const auto* field = get("allow_software_stop")) {
+        const auto* enabled = std::get_if<bool>(&field->data);
+        if (!enabled) return invalid<SavedMachineProfile>("Software stop must be true or false");
+        if (*enabled) {
+            if (!expected_usb_serial || config.value.profile.firmware_generation != MachineProfile::Generation::v1)
+                return invalid<SavedMachineProfile>("Software stop requires Smoothieware V1 and an expected USB serial");
+            config.value.profile.capabilities["stop"] = true;
         }
     }
     return Result<SavedMachineProfile>::success({std::move(config.value), std::move(expected_usb_serial),

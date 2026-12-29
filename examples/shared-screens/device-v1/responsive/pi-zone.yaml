@@ -1,0 +1,124 @@
+schema_version: "0.1"
+id: pi-zone
+title: Time zone
+root:
+  kind: container
+  id: pi_zone_root
+  layout: {direction: column, height: {percent: 100}, width: {percent: 100}, gap: 6, padding: 8}
+  style: {background: background}
+  children:
+    - kind: container
+      id: pi_zone_body
+      layout: {direction: column, grow: 1, min_height: 0, overflow: scroll, gap: 8}
+      children:
+        - kind: text
+          id: pi_zone_title
+          text: Time zone
+          style: {text_role: title, foreground: foreground}
+          layout: {height: auto, shrink: 0}
+        - kind: text
+          id: pi_zone_status
+          text: Local time not checked
+          visible_when: '(live.pi_zone.pending ?? false) || (live.pi_zone.observation_stale ?? true)'
+          bindings:
+            text: >-
+              (live.pi_zone.pending ?? false) ?
+              ((live.pi_zone.applying ?? false) ? "Updating time zone…" : "Checking time zone…") :
+              "Local time not checked"
+          wrap: word
+          layout: {height: auto, shrink: 0}
+        - kind: alert
+          id: pi_zone_error
+          dismiss_key: pi_zone_error_dismissed
+          closable: false
+          size: small
+          tone: error
+          visible_when: '!(live.pi_zone.pending ?? false) && (live.pi_zone.error ?? "") != ""'
+          bindings:
+            text: 'len(live.pi_zone.error ?? "") > 200 ? "Time zone error" : (live.pi_zone.error ?? "")'
+          layout: {height: auto, shrink: 0}
+        - kind: text
+          id: pi_zone_error_detail
+          text: ""
+          visible_when: '!(live.pi_zone.pending ?? false) && len(live.pi_zone.error ?? "") > 200'
+          bindings:
+            text: 'live.pi_zone.error ?? ""'
+          wrap: word
+          layout: {height: auto, shrink: 0}
+        - kind: key_value
+          id: pi_zone_saved
+          label: Saved
+          layout_mode: stacked
+          visible_when: '!(live.pi_zone.pending ?? false) && !(live.pi_zone.observation_stale ?? true) && len(live.pi_zone.saved ?? "") <= 80'
+          bindings:
+            value: '(live.pi_zone.saved ?? "") == "" ? "No reading" : live.pi_zone.saved'
+          layout: {height: auto, shrink: 0}
+        - kind: text
+          id: pi_zone_saved_detail
+          text: ""
+          visible_when: '!(live.pi_zone.pending ?? false) && !(live.pi_zone.observation_stale ?? true) && len(live.pi_zone.saved ?? "") > 80'
+          bindings:
+            text: 'concat("Saved: ", live.pi_zone.saved ?? "")'
+          wrap: word
+          layout: {height: auto, shrink: 0}
+        - kind: key_value
+          id: pi_zone_observation
+          label: At last check
+          layout_mode: stacked
+          visible_when: '!(live.pi_zone.pending ?? false) && !(live.pi_zone.observation_stale ?? true) && len(live.pi_zone.active ?? "") <= 80'
+          bindings:
+            value: '(live.pi_zone.active ?? "") == "" ? "No reading" : live.pi_zone.active'
+          layout: {height: auto, shrink: 0}
+        - kind: text
+          id: pi_zone_observation_detail
+          text: ""
+          visible_when: '!(live.pi_zone.pending ?? false) && !(live.pi_zone.observation_stale ?? true) && len(live.pi_zone.active ?? "") > 80'
+          bindings:
+            text: 'concat("At last check: ", live.pi_zone.active ?? "")'
+          wrap: word
+          layout: {height: auto, shrink: 0}
+        - kind: text
+          id: pi_clock_sync
+          text: Clock sync unknown
+          visible_when: '!(live.pi_zone.pending ?? false) && !(live.pi_zone.observation_stale ?? true)'
+          bindings:
+            text: >-
+              (live.pi_zone.synchronized ?? false) == true ? "Clock synchronized at last check" :
+              (live.pi_zone.synchronized ?? true) == false ? "Clock unsynchronized at last check" : "Clock sync unknown"
+          wrap: word
+          layout: {height: auto, shrink: 0}
+        - kind: label
+          id: pi_zone_label
+          text: New zone · Region/city or UTC
+          tone: foreground
+          role: label
+          layout: {height: auto, shrink: 0}
+        - kind: text_input
+          id: pi_zone_name
+          placeholder: Europe/Paris
+          value: ""
+          max_length: 80
+          a11y: {label: New time zone}
+          enabled_when: '!(live.pi_zone.pending ?? false)'
+          layout: {height: 46, shrink: 0}
+          style: {background: raised, foreground: foreground, border_color: border, border_width: 1, radius: 8}
+        - kind: button
+          id: pi_zone_apply
+          text: Set time zone
+          enabled_when: '(screen.draft_pi_zone_name ?? "") != "" && !(live.pi_zone.pending ?? false)'
+          layout: {height: 46, shrink: 0}
+          style: {background: accent, foreground: on_accent, radius: 8}
+          events: {activate: [{kind: set_setting, key: pi_zone.apply, value_expr: screen.draft_pi_zone_name}]}
+        - kind: button
+          id: pi_zone_check
+          text: Check again
+          enabled_when: '!(live.pi_zone.pending ?? false)'
+          layout: {height: 46, shrink: 0}
+          style: {background: raised, foreground: foreground, radius: 8}
+          events: {activate: [{kind: set_setting, key: pi_zone.check, value: true}]}
+    - kind: button
+      id: pi_zone_back
+      text: Back
+      layout: {height: 46, shrink: 0}
+      style: {background: raised, foreground: foreground, radius: 8}
+      events: {activate: [{kind: back}]}

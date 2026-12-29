@@ -1,5 +1,8 @@
 import type { Result } from '@smoothie-control/contracts';
 import { failure } from '../diagnostics';
+// Every decode consumes one complete line without streaming or retaining partial input.
+const LINE_TEXT = new TextDecoder('utf-8',{fatal:true,ignoreBOM:true});
+
 /** Copied wire bytes, LF/CRLF framing, and strict UTF-8 text. Ambiguity retires the session. */
 export class LineDecoder {
   private pending: number[] = [];
@@ -18,7 +21,7 @@ export class LineDecoder {
       const byte = this.pending[consumed++];
       if (this.carriage_return && byte !== 10) return failure('malformed_response','Bare CR inside protocol text');
       if (byte === 26 && config_eof) {
-        try { if (this.line.length) lines.push(new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(new Uint8Array(this.line))); }
+        try { if (this.line.length) lines.push(LINE_TEXT.decode(new Uint8Array(this.line))); }
         catch { return failure('malformed_response','Invalid UTF-8 configuration text'); }
         this.line = [];
         if (lines.length >= max_lines) { consumed--; break; }
@@ -27,7 +30,7 @@ export class LineDecoder {
       if (byte === 13) { this.carriage_return = true; continue; }
       if (byte === 10) {
         this.carriage_return = false;
-        try { lines.push(new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(new Uint8Array(this.line))); }
+        try { lines.push(LINE_TEXT.decode(new Uint8Array(this.line))); }
         catch { return failure('malformed_response','Invalid UTF-8 protocol text'); }
         this.line = []; continue;
       }

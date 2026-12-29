@@ -1,6 +1,6 @@
 import type { MachineIntent } from '@smoothie-control/contracts';
 export interface OperationSpec {
-  readonly kind: MachineIntent['kind'] | 'position' | 'temperature' | 'endstops' | 'status' | 'job_progress' | 'job_time' | 'homing' | 'modal_state' | 'machine_config' | 'firmware_identity' | 'installation_identity';
+  readonly kind: MachineIntent['kind'] | 'position' | 'temperature' | 'endstops' | 'status' | 'job_progress' | 'job_time' | 'homing' | 'modal_state' | 'machine_config' | 'firmware_identity' | 'installation_identity' | 'work_systems';
   readonly capability: string;
   readonly mutating: boolean;
   readonly evidence: string;

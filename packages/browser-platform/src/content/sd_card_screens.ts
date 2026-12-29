@@ -67,8 +67,8 @@ export async function save_card_source(request: CardSaveRequest): Promise<Result
         };
         const written: string[] = [];
         const diagnostics: CardDiagnostic[] = [];
-        for (const target of existing.length ? existing : [request.preview_target]) {
-            const result = await compiler.compile_with_loader({ source_path: below, target, pc_stamps: true }, load);
+        const targets = existing.length ? existing : [request.preview_target];
+        for await (const { target, result } of compiler.compile_targets({ source_path: below, targets, pc_stamps: true, load })) {
             if (!result.ok) { diagnostics.push(...result.diagnostics.map(diagnostic => ({ ...diagnostic, target }))); continue; }
             await write_file(root, pack_path(target), result.pack, { create_directories: true });
             written.push(target);

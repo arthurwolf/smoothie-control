@@ -1,29 +1,23 @@
 import {expect,it} from 'bun:test';
 import {decode_screen} from '@smoothie-control/core';
-import {DEFAULT_LIMITS,type CoreEffect,type JsonValue,type RenderFrame,type ScreenDefinition} from '@smoothie-control/contracts';
+import {COMPONENT_REGISTRY,DEFAULT_LIMITS,type CoreEffect,type JsonValue,type RenderFrame,type ScreenDefinition} from '@smoothie-control/contracts';
 import {Driver,screen,config} from '../../../core/src/test/runtime_helpers';
 
-// Import authoring without running its writer; generated files/manifests remain parent-owned.
-const authored=Bun.spawnSync(['python3','-c',`import importlib.util,json,pathlib,yaml
-p=pathlib.Path('examples/shared-screens/author.py')
-s=importlib.util.spec_from_file_location('shared_author',p);m=importlib.util.module_from_spec(s);s.loader.exec_module(m)
-data=m.build_library(pathlib.Path.cwd())[m.PREFIX+'wifi-networks.yaml'].decode()
-print(json.dumps({'screen':yaml.safe_load(data),'yaml':data}))`]);
-if(authored.exitCode!==0)throw new Error(new TextDecoder().decode(authored.stderr));
-const authoring=JSON.parse(new TextDecoder().decode(authored.stdout)) as {screen:ScreenDefinition;yaml:string};
-const definition=authoring.screen;
-it('should decode the entire shared network authoring with existing schema and default limits',()=>{expect(decode_screen(new TextEncoder().encode(authoring.yaml),DEFAULT_LIMITS,'shared/device-v1/responsive/wifi-networks.yaml').ok).toBe(true);});
+// Read the actual installed source, preserving the unexpanded document for variant tests.
+const yaml = await Bun.file('examples/shared-screens/device-v1/responsive/wifi-networks.yaml').text();
+const definition = Bun.YAML.parse(yaml) as ScreenDefinition;
+it('should decode the entire shared network authoring with existing schema and default limits',()=>{expect(decode_screen(new TextEncoder().encode(yaml),DEFAULT_LIMITS,'shared/device-v1/responsive/wifi-networks.yaml',{registry:COMPONENT_REGISTRY}).ok).toBe(true);});
 const roots=[definition.root,...(definition.variants??[]).map(variant=>variant.root)];
 it('should match the native scan capacity without relaxing the document limit',async()=>{
  const native_source=await Bun.file('firmware/components/sc_platform/include/sc_platform/network.hpp').text();
  const capacity=Number(/max_scan_results\s*=\s*(\d+)/.exec(native_source)?.[1]);
  expect(Number.isSafeInteger(capacity)&&capacity>0).toBe(true);
  for(const root of roots)expect(JSON.stringify(root).match(/"id":"network_slot_\d+"/g)?.length).toBe(capacity);
- expect(new TextEncoder().encode(authoring.yaml).length).toBeLessThanOrEqual(DEFAULT_LIMITS.max_document_bytes);
+ expect(new TextEncoder().encode(yaml).length).toBeLessThanOrEqual(DEFAULT_LIMITS.max_document_bytes);
 });
 /** Exercise each authored root directly, including variants whose normal viewport guards overlap. */
 function harness(root:ScreenDefinition['root']){
- const driver=new Driver({viewport:{...config().viewport,width:1280,height:1000}});let frame:RenderFrame|undefined;let effects:readonly CoreEffect[]=[];
+ const driver=new Driver({registry:COMPONENT_REGISTRY,viewport:{...config().viewport,width:1280,height:1000}});let frame:RenderFrame|undefined;let effects:readonly CoreEffect[]=[];
  const send=(next:readonly CoreEffect[])=>{effects=next;for(const item of next){expect(item.kind).not.toBe('machine_request');if(item.kind==='render')frame=item.frame;}};
  send(driver.load(screen('wifi',[]),'wifi.yaml'));
  send(driver.load({...definition,root,variants:[]},'networks.yaml'));

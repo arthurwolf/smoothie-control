@@ -62,7 +62,10 @@ SC_FIELDS(Tone, frequency_hz, duration_ms)
 // Preserve the layout of previously packed intents. Absolute XY appends a variant payload.
 SC_FIELDS(AbsoluteMoveTarget, x, y, origin_x, origin_y, session_id, work_offset)
 template <class Intent> auto machine_intent_pack_fields(Intent& v) {
- return std::tie(v.kind, v.query_kind, v.axis, v.output_id, v.unit, v.path, v.text, v.axes, v.zero_axes, v.delta,
+ // The existing string slot carries either a console command or a listing prefix.
+ // They are mutually exclusive, so older records keep the same field positions.
+ auto& text = v.kind == MachineIntent::Kind::job_list ? v.prefix : v.text;
+ return std::tie(v.kind, v.query_kind, v.axis, v.output_id, v.unit, v.path, text, v.axes, v.zero_axes, v.delta,
                  v.feed_rate, v.value, v.percent, v.tool, v.index, v.target, v.zero_axes_present);
 }
 auto fields(MachineIntent& v) { return machine_intent_pack_fields(v); }
@@ -115,7 +118,9 @@ SC_ENUM(Action::NavigationMode, replace)
 SC_ENUM(Action::Scope, session)
 SC_ENUM(GestureAction::Kind, screen_context_menu)
 SC_ENUM(GestureAction::ReorderOperation, cancel)
-SC_ENUM(MachineIntent::Kind, move_absolute_xy)
+template <> struct enum_size<MachineIntent::Kind> {
+ static constexpr std::size_t value = std::extent_v<decltype(MachineIntent::names)>;
+};
 SC_ENUM(DialogInput::Kind, number)
 SC_ENUM(ThemeCorners::Mode, rounded)
 #undef SC_ENUM
@@ -480,6 +485,8 @@ struct Reader {
    ++node_depth; const bool ok = record(value); --node_depth; return ok;
   } else if constexpr (std::is_same_v<T, MachineIntent>) {
    if (!record(value)) return false;
+   // record() binds the fields before reading the discriminant.
+   if (value.kind == MachineIntent::Kind::job_list) value.prefix.swap(value.text);
    if (value.kind != MachineIntent::Kind::move_absolute_xy) return true;
    return get(value.absolute_target.emplace());
   } else if constexpr (has_fields<T>::value) return record(value);

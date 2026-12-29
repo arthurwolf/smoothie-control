@@ -23,5 +23,22 @@ int main(){
     const auto second=document("schema_version: '0.1'\nid: other\nroot: {id: root, kind: container}\nextensions:\n  smoothie:gestures:\n    macros:\n      park: [{kind: back}]\n");
     CHECK(catalogue.add("other.yaml",second,limits).ok());CHECK(catalogue.macros().size()==1);
     CHECK(catalogue.screens().size()==2);
+    PreferenceTargetCatalogue::Batch pending;
+    CHECK(pending.add("next.yaml",screen,limits).ok());
+    CHECK(pending.add("other.yaml",second,limits).ok());
+    CHECK(!pending.add("../invalid.yaml",screen,limits).ok());
+    CHECK(!catalogue.contains_screen("next.yaml"));
+    CHECK(catalogue.append(std::move(pending)));
+    CHECK(catalogue.contains_screen("next.yaml"));
+    CHECK(catalogue.screens().size()==3 && catalogue.macros().size()==1);
+    PreferenceTargetCatalogue::Batch repeated;
+    CHECK(repeated.add("next.yaml",screen,limits).ok());
+    CHECK(!catalogue.append(std::move(repeated)));
+    PreferenceTargetCatalogue::Batch large;
+    for(int i=0;i<256;++i) CHECK(large.add("example-"+std::to_string(i)+".yaml",second,limits).ok());
+    CHECK(catalogue.append(std::move(large)));
+    CHECK(catalogue.full() && catalogue.screens().size()==256);
+    CHECK(catalogue.contains_screen("example-252.yaml") && !catalogue.contains_screen("example-253.yaml"));
+    CHECK(!catalogue.add("past-limit.yaml",second,limits).ok());
     std::cout<<"{\"type\":\"result\",\"suite\":\"preference_targets\",\"checks\":"<<checks<<",\"status\":\"passed\"}\n";
 }

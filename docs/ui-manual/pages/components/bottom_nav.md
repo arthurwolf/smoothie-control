@@ -29,6 +29,206 @@ a11y: {label: Main navigation}
 
 This is a node fragment. Put it in a screen's `root` or in the `children` of a container or another library component. Library props are written directly on the node next to `kind`.
 
+## Screenshots
+
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `bottom_nav` component with different settings, themes, panel shapes and neighbours.
+
+{% endraw %}
+<div class="shot-list">
+<section class="shot" id="shot-filled_four">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/bottom_nav/filled_four.png' | relative_url }}" alt="Four destinations, filled bar: The accent bar on the top edge marks Jog as the current destination. This is the default filled variant, with a text label under each destination." loading="lazy" width="508" height="258"><figcaption>light theme, 420 x 170 panel</figcaption></figure>
+<div class="shot-code"><h3>Four destinations, filled bar</h3><p>The accent bar on the top edge marks Jog as the current destination. This is the default filled variant, with a text label under each destination.</p><pre><code class="language-yaml">state_defaults: {main_nav_current: jog}
+content:
+  - id: filled_heading
+    kind: label
+    text: Jog panel
+    tone: accent
+    layout: {shrink: 0}
+  - id: filled_status
+    kind: label
+    text: "Machine idle, X 0.0 Y 0.0"
+    layout: {shrink: 0}
+  - id: filled_spacer
+    kind: container
+    layout: {grow: 1, basis: 0}
+    children: []
+  - id: nav_filled
+    kind: bottom_nav
+    select_key: main_nav_current
+    initial: home
+    variant: filled
+    items:
+      - {key: home, text: Home}
+      - {key: jog, text: Jog}
+      - {key: files, text: Files}
+      - {key: settings, text: Settings}
+    a11y: {label: Main navigation}</code></pre></div>
+</section>
+<section class="shot" id="shot-tonal_small_icons">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/bottom_nav/tonal_small_icons.png' | relative_url }}" alt="Small size without labels: On a narrow panel the small size drops the labels, and the tonal surface lifts the bar off the screen behind it." loading="lazy" width="388" height="208"><figcaption>cyberpunk-dark theme, 300 x 120 panel</figcaption></figure>
+<div class="shot-code"><h3>Small size without labels</h3><p>On a narrow panel the small size drops the labels, and the tonal surface lifts the bar off the screen behind it.</p><pre><code class="language-yaml">state_defaults: {small_nav_current: files}
+content:
+  - id: nav_tonal
+    kind: bottom_nav
+    select_key: small_nav_current
+    variant: tonal
+    size: small
+    show_labels: false
+    items:
+      - {key: home, text: Home}
+      - {key: jog, text: Jog}
+      - {key: files, text: Files}
+      - {key: tools, text: Tools}
+      - {key: alarms, text: Alarms}
+    a11y: {label: Main navigation}</code></pre></div>
+</section>
+<section class="shot" id="shot-outlined_round">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/bottom_nav/outlined_round.png' | relative_url }}" alt="Round panel with four destinations: On a round panel the bar sits inside the safe square and uses four destinations, so each cell stays wide enough to tap." loading="lazy" width="388" height="388"><figcaption>blueprint-dark theme, 300 x 300 round panel</figcaption></figure>
+<div class="shot-code"><h3>Round panel with four destinations</h3><p>On a round panel the bar sits inside the safe square and uses four destinations, so each cell stays wide enough to tap.</p><pre><code class="language-yaml">state_defaults: {round_nav_current: home}
+content:
+  - id: round_nav
+    kind: bottom_nav
+    select_key: round_nav_current
+    variant: outlined
+    items:
+      - {key: home, text: Home}
+      - {key: jog, text: Jog}
+      - {key: files, text: Files}
+      - {key: settings, text: Set}
+    a11y: {label: Main navigation}</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_panel">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/bottom_nav/portrait_panel.png' | relative_url }}" alt="Bar in a portrait panel context: The bar stays pinned at the bottom of a portrait screen while a status card above it stays readable and unclipped." loading="lazy" width="328" height="448"><figcaption>material-dark theme, 240 x 360 panel</figcaption></figure>
+<div class="shot-code"><h3>Bar in a portrait panel context</h3><p>The bar stays pinned at the bottom of a portrait screen while a status card above it stays readable and unclipped.</p><pre><code class="language-yaml">state_defaults: {portrait_nav_current: settings}
+content:
+  - id: portrait_column
+    kind: container
+    layout: {direction: column, gap: 8, align: stretch, grow: 1, basis: 0}
+    children:
+      - id: portrait_heading
+        kind: label
+        text: Printer status
+        tone: accent
+      - {id: portrait_state, kind: label, text: "Idle at 24 °C"}
+      - id: portrait_nav
+        kind: bottom_nav
+        select_key: portrait_nav_current
+        variant: filled
+        items:
+          - {key: home, text: Home}
+          - {key: jog, text: Jog}
+          - {key: files, text: Files}
+          - {key: settings, text: Settings}
+        a11y: {label: Main navigation}</code></pre></div>
+</section>
+<section class="shot" id="shot-warning_tone_disabled">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/bottom_nav/warning_tone_disabled.png' | relative_url }}" alt="Warning marker with a greyed destination: The marker turns amber because the machine needs attention, and Settings is greyed out, so the operator cannot tap it while the job runs." loading="lazy" width="508" height="258"><figcaption>light theme, 420 x 170 panel</figcaption></figure>
+<div class="shot-code"><h3>Warning marker with a greyed destination</h3><p>The marker turns amber because the machine needs attention, and Settings is greyed out, so the operator cannot tap it while the job runs.</p><pre><code class="language-yaml">state_defaults: {warning_nav_current: files}
+content:
+  - id: warning_heading
+    kind: label
+    text: Files panel
+    tone: warning
+    layout: {shrink: 0}
+  - id: warning_status
+    kind: label
+    text: "Job paused, filament sensor"
+    layout: {shrink: 0}
+  - id: warning_spacer
+    kind: container
+    layout: {grow: 1, basis: 0}
+    children: []
+  - id: nav_warning
+    kind: bottom_nav
+    select_key: warning_nav_current
+    tone: warning
+    variant: filled
+    items:
+      - {key: home, text: Home}
+      - {key: jog, text: Jog}
+      - {key: files, text: Files}
+      - {key: settings, text: Settings, enabled: false}
+    a11y: {label: Main navigation}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport_icons">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/bottom_nav/small_viewport_icons.png' | relative_url }}" alt="Four destinations on a very small panel: On a 180 px panel the small size without labels keeps four equal cells, and the outlined bar separates itself with a thin top border." loading="lazy" width="268" height="198"><figcaption>material-dark theme, 180 x 110 panel</figcaption></figure>
+<div class="shot-code"><h3>Four destinations on a very small panel</h3><p>On a 180 px panel the small size without labels keeps four equal cells, and the outlined bar separates itself with a thin top border.</p><pre><code class="language-yaml">state_defaults: {tiny_nav_current: jog}
+content:
+  - id: tiny_nav
+    kind: bottom_nav
+    select_key: tiny_nav_current
+    variant: outlined
+    size: small
+    show_labels: false
+    items:
+      - {key: home, text: Home}
+      - {key: jog, text: Jog}
+      - {key: files, text: Files}
+      - {key: tools, text: Tools}
+    a11y: {label: Main navigation}</code></pre></div>
+</section>
+<section class="shot" id="shot-unset_state_first_marked">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/bottom_nav/unset_state_first_marked.png' | relative_url }}" alt="No destination chosen yet: Nothing has been stored in the state key yet, so the first destination carries the success marker until the operator taps another one." loading="lazy" width="448" height="238"><figcaption>cyberpunk-dark theme, 360 x 150 panel</figcaption></figure>
+<div class="shot-code"><h3>No destination chosen yet</h3><p>Nothing has been stored in the state key yet, so the first destination carries the success marker until the operator taps another one.</p><pre><code class="language-yaml">content:
+  - id: unset_heading
+    kind: label
+    text: Welcome
+    tone: success
+    layout: {shrink: 0}
+  - id: unset_spacer
+    kind: container
+    layout: {grow: 1, basis: 0}
+    children: []
+  - id: nav_unset
+    kind: bottom_nav
+    select_key: unset_nav_current
+    tone: success
+    items:
+      - {key: home, text: Home}
+      - {key: jog, text: Jog}
+      - {key: files, text: Files}
+    a11y: {label: Main navigation}</code></pre></div>
+</section>
+<section class="shot" id="shot-jog_panel_context">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/bottom_nav/jog_panel_context.png' | relative_url }}" alt="Bar under a jog screen with neighbours: The bar sits under a title, a status line and a Stop button on a landscape panel, and the Jog destination is marked as the current screen." loading="lazy" width="568" height="388"><figcaption>material-dark theme, 480 x 300 panel</figcaption></figure>
+<div class="shot-code"><h3>Bar under a jog screen with neighbours</h3><p>The bar sits under a title, a status line and a Stop button on a landscape panel, and the Jog destination is marked as the current screen.</p><pre><code class="language-yaml">state_defaults: {jog_context_nav_current: jog}
+content:
+  - id: jog_context_column
+    kind: container
+    layout: {direction: column, gap: 8, align: stretch, grow: 1, basis: 0}
+    children:
+      - id: jog_context_heading
+        kind: label
+        text: Jog panel
+        tone: accent
+        layout: {shrink: 0}
+      - id: jog_context_status
+        kind: label
+        text: "Idle, X 12.5 Y -4.0 Z 0.2"
+        layout: {shrink: 0}
+      - id: jog_context_stop
+        kind: button
+        text: Stop motion
+        a11y: {label: Stop motion}
+        layout: {shrink: 0}
+      - id: jog_context_spacer
+        kind: container
+        layout: {grow: 1, basis: 0}
+        children: []
+      - id: jog_context_nav
+        kind: bottom_nav
+        select_key: jog_context_nav_current
+        variant: filled
+        items:
+          - {key: home, text: Home}
+          - {key: jog, text: Jog}
+          - {key: files, text: Files}
+          - {key: settings, text: Settings}
+        a11y: {label: Main navigation}</code></pre></div>
+</section>
+</div>
+{% raw %}
+
 ## Props
 
 | Prop | Type | Default | Bindable | Description |

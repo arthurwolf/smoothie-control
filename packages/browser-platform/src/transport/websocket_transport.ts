@@ -4,7 +4,8 @@ import type { RawTransport, BrowserTransportEnvironment, TransportContext } from
 /** WebSocket Origin is a handshake policy, distinct from fetch CORS. */
 export class WebsocketTransport implements RawTransport {
  private socket?:WebSocket;private generation=0;private opening_cancel?:()=>void;private receive:Promise<void>=Promise.resolve();private queued_messages=0;
- constructor(private readonly environment:BrowserTransportEnvironment,private readonly context:TransportContext){}
+ constructor(private readonly environment:BrowserTransportEnvironment,private readonly context:TransportContext,
+             private readonly refresh_probe_observation?:(queued_ms?:number)=>Promise<void>){}
  private emit(event:MachineEvent):void{const accepted=this.context.emit(event);if(!accepted.ok)void this.dispose();}
  async open(key:RequestKey,config:TransportConfig):Promise<Result<void>>{
   if(config.kind!=='websocket')return failure('transport_configuration','Expected WebSocket profile.',false);
@@ -18,9 +19,12 @@ export class WebsocketTransport implements RawTransport {
     socket.onopen=()=>{if(generation!==this.generation){socket.close();finish(failure('cancelled','Stale WebSocket connection.'));return;}opened=true;this.emit({kind:'transport_opened',key,now_ms:this.context.now_ms()});finish(success(undefined));};
     socket.onerror=()=>{if(generation!==this.generation)return;const error={code:'websocket_error',message:'WebSocket failed; check endpoint, Origin, TLS and browser local-network policy.',retryable:true};if(!settled)finish({ok:false,error});else this.emit({kind:'transport_error',key,error,delivery_state:'outcome_unknown',now_ms:this.context.now_ms()});};
     socket.onclose=()=>{finish(failure('connection_closed','WebSocket closed before opening.'));if(opened&&generation===this.generation)this.emit({kind:'transport_closed',key,now_ms:this.context.now_ms()});};
+    let line_started:number|undefined;
+    let refreshed=false;
     socket.onmessage=event=>{
      if(generation!==this.generation)return;
      if(this.queued_messages>=this.context.limits.max_queue_depth){this.emit({kind:'transport_error',key,error:{code:'receive_queue_full',message:'WebSocket receive queue exceeded host bounds.',retryable:false},delivery_state:'outcome_unknown',now_ms:this.context.now_ms()});socket.close();return;}
+     const arrived=this.context.now_ms();
      const data:unknown=event.data;this.queued_messages++;
      this.receive=this.receive.then(async()=>{
       if(generation!==this.generation)return;
@@ -28,6 +32,20 @@ export class WebsocketTransport implements RawTransport {
       if(typeof data==='string'){if(data.length>this.context.limits.max_receive_bytes)throw new Error('Message limit');bytes=new TextEncoder().encode(data);}
       else if(data instanceof ArrayBuffer)bytes=new Uint8Array(data);else if(data instanceof Blob){if(data.size>this.context.limits.max_receive_bytes)throw new Error('Message limit');bytes=new Uint8Array(await data.arrayBuffer());}else throw new Error('Unsupported message');
       if(bytes.byteLength>this.context.limits.max_receive_bytes)throw new Error('Message limit');
+      // V2 "get status" sends Idle|MPos:... without angle brackets.
+      // Both formats delimit fields with |, even across socket fragments.
+      // Refresh before delivery. Only the machine service can accept a report.
+      if(this.refresh_probe_observation && generation===this.generation){
+       // A fragmented report must not reset its own clock on each field.
+       // Count time waiting behind earlier asynchronous reads as well.
+       let started:number|undefined;
+       for(const byte of bytes){
+        if(byte===10||byte===13){line_started=undefined;refreshed=false;continue;}
+        line_started??=arrived;
+        if(byte===0x7c&&!refreshed){started??=line_started;refreshed=true;}
+       }
+       if(started!==undefined)await this.refresh_probe_observation(this.context.now_ms()-started);
+      }
       if(generation===this.generation)this.emit({kind:'transport_data',key,bytes:bytes.slice(),now_ms:this.context.now_ms()});
      }).catch(error=>{if(generation===this.generation){this.emit({kind:'transport_error',key,error:boundary_error(error,'Read WebSocket message'),delivery_state:'outcome_unknown',now_ms:this.context.now_ms()});socket.close();}}).finally(()=>{this.queued_messages--;});
     };

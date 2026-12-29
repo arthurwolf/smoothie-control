@@ -13,6 +13,10 @@ const lay = (text: string, max_chars: number, extra: Parameters<typeof lay_out_t
  lay_out_text(text, { max_width: max_chars * CHAR, ...extra }, measure);
 
 describe('text breaking (components-v0.1 section 10.2)', () => {
+ it('should trim whole Unicode scalars and spaces before the ellipsis', () => {
+  expect(lay('a😀   xy', 5, { wrap: 'none', overflow: 'ellipsis' }).lines).toEqual(['a😀...']);
+  expect(lay('a😀😀😀😀', 4, { wrap: 'none', overflow: 'ellipsis' }).lines).toEqual(['a...']);
+ });
  it('should break words greedily and consume the space at a break', () => {
   const laid = lay('one two three four five', 10, { wrap: 'word' });
   expect(laid.lines).toEqual(['one two', 'three four', 'five']);
@@ -214,6 +218,19 @@ describe('scene renderer text', () => {
   expect(rows[1]?.style.whiteSpace).toBe('nowrap');
   expect(rows[2]?.dataset.itemKey).toBe('cover.gcode');
  });
+ it.each(['controller_files','local_programs_entries','mounted_programs_entries'])('keeps row 170 aligned with the engine in a bordered %s table',id=>{
+  const {renderer,element}=renderer_environment(false);
+  const list_items=Array.from({length:200},(_,i)=>({key:String(i+1),text:'part '+(i+1)+'.nc'}));
+  renderer.render(frame([node(id,'list',{
+   list_items,style:{border_width:1},bounds:{x:0,y:-169*56,width:160,height:200*56},
+   clip:{x:0,y:0,width:160,height:72},
+  })]));
+  const rows=Array.from(element(id).children) as HTMLElement[];
+  expect(rows[0]?.style.marginTop).toBe('-1px');
+  expect(rows.slice(0,169).reduce((sum,row)=>sum+parseFloat(row.style.height),0)).toBe(169*56);
+  expect(rows[169]?.dataset.itemKey).toBe('170');
+  expect(rows[169]?.style.lineHeight).toBe('56px');
+ });
  it('should keep list options attached through repaints with the same keys', () => {
   const { renderer, element } = renderer_environment(false);
   const first = { key: 'first', text: 'First' };
@@ -222,6 +239,7 @@ describe('scene renderer text', () => {
   const list = element('list');
   const first_option = list.children[0];
   const second_option = list.children[1];
+  if (!first_option || !second_option) throw new Error('Expected two rendered list entries');
 
   renderer.render({ ...frame([node('list', 'list', {
    list_items: [first, { ...second, text: 'Second updated' }], selected_key: second.key,
@@ -235,7 +253,32 @@ describe('scene renderer text', () => {
 
   renderer.render({ ...frame([node('list', 'list', { list_items: [second] })]), revision: 3 });
   expect(list.children).toHaveLength(1);
-  expect(list.children[0].textContent).toBe('Second');
+  expect(list.children[0]?.textContent).toBe('Second');
+  expect(list.getAttribute('aria-activedescendant')).toBeNull();
+ });
+ it('should keep overlapping file rows through scrolling and changes of selection', () => {
+  const { renderer, element } = renderer_environment(false);
+  const first = { key: 'first', text: 'First.nc' };
+  const middle = { key: 'middle', text: '›  Work/' };
+  const last = { key: 'last', text: 'Last.nc' };
+  const paint = (list_items: typeof first[], selected_key: string, width = 300): void => {
+   renderer.render(frame([node('controller_files', 'list', {
+    list_items, selected_key, style: { border_width: 1 }, bounds: { x: 0, y: -56, width, height: 112 },
+   })]));
+  };
+  paint([first, middle], first.key);
+  const list = element('controller_files');
+  const row = list.children[1] as HTMLElement;
+  expect(row.textContent).toBe('Work/');
+  paint([middle, last], middle.key);
+  expect(list.children[0] === row).toBe(true);
+  expect(row.getAttribute('aria-selected')).toBe('true');
+  expect(row.style.marginTop).toBe('-1px');
+  paint([last, middle], first.key, 160);
+  expect(list.children[1] === row).toBe(true);
+  expect(row.style.marginTop).toBe('');
+  expect(row.textContent).toBe(middle.text);
+  expect(row.getAttribute('aria-selected')).toBe('false');
   expect(list.getAttribute('aria-activedescendant')).toBeNull();
  });
  it('should keep button content clear of the hint gutter and reset it when the node loses the field', () => {
@@ -247,4 +290,34 @@ describe('scene renderer text', () => {
   expect(element('legacy').style.paddingRight).toBe('');
   expect(element('wrapped').style.paddingRight).toBe('0px');
  });
+});
+
+describe('reusing measured text', () => {
+    it('reuses short widths while the box changes and forgets them on a font change', () => {
+        const log: string[] = [];
+        const port = new TextMeasurement(fake_document(log), theme, () => undefined, () => undefined);
+        for (let width = 64; width < 128; ++width) {
+            expect(port.layout('hello', theme.text.body!, { max_width: width, wrap: 'none' })?.widest).toBe(5 * CHAR);
+        }
+        expect(log.length).toBe(1);
+        port.layout('hello', theme.text.title!, { max_width: 128, wrap: 'none' });
+        expect(log.length).toBe(2);
+        port.set_environment(2, 'fr');
+        port.layout('hello', theme.text.title!, { max_width: 128, wrap: 'none' });
+        expect(log.length).toBe(3);
+        port.dispose();
+    });
+
+    it('preserves line counts for many hard breaks even when only two lines are visible', () => {
+        const lines = lay('one\r\ntwo\n' + 'x\n'.repeat(4096), 8, { max_lines: 2, overflow: 'ellipsis' });
+        expect(lines.total_lines).toBe(4099);
+        expect(lines.lines).toEqual(['one', 'two...']);
+        expect(lines.widest).toBe(6 * CHAR);
+    });
+
+    it('keeps exact reverse search for a face with non-monotonic advances', () => {
+        const measured = lay_out_text('abcde', { max_width: 6, wrap: 'none', overflow: 'ellipsis' },
+            text => text === 'abcd...' ? 5 : text === 'a...' ? 4 : 9);
+        expect(measured).toEqual({ lines: ['abcd...'], widest: 5, total_lines: 1 });
+    });
 });

@@ -27,6 +27,147 @@ a11y: {label: Connection status}
 
 This is a node fragment. Put it in a screen's `root` or in the `children` of a container or another library component. Library props are written directly on the node next to `kind`.
 
+## Screenshots
+
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `banner` component with different settings, themes, panel shapes and neighbours.
+
+{% endraw %}
+<div class="shot-list">
+<section class="shot" id="shot-tones_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/banner/tones_light.png' | relative_url }}" alt="The four status tones on the light theme: Accent informs, success confirms a healthy state, warning asks for attention soon and error marks a blocked state." loading="lazy" width="508" height="318"><figcaption>light theme, 420 x 230 panel</figcaption></figure>
+<div class="shot-code"><h3>The four status tones on the light theme</h3><p>Accent informs, success confirms a healthy state, warning asks for attention soon and error marks a blocked state.</p><pre><code class="language-yaml">content:
+  - id: b_accent
+    kind: banner
+    text: Connected to the printer
+    tone: accent
+    a11y: {label: Connection information}
+  - id: b_success
+    kind: banner
+    text: Calibration saved
+    tone: success
+    a11y: {label: Calibration saved}
+  - id: b_warning
+    kind: banner
+    text: Filament almost empty
+    tone: warning
+    a11y: {label: Filament warning}
+  - id: b_error
+    kind: banner
+    text: Heater fault
+    tone: error
+    a11y: {label: Heater fault}</code></pre></div>
+</section>
+<section class="shot" id="shot-closable_action_cyberpunk">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/banner/closable_action_cyberpunk.png' | relative_url }}" alt="Closable warning with an action, above a panel: The banner is the first child of the column so it spans the top edge; Retry is the single action and the close control hides it." loading="lazy" width="478" height="448"><figcaption>cyberpunk-dark theme, 390 x 360 panel</figcaption></figure>
+<div class="shot-code"><h3>Closable warning with an action, above a panel</h3><p>The banner is the first child of the column so it spans the top edge; Retry is the single action and the close control hides it.</p><pre><code class="language-yaml">content:
+  - id: offline
+    kind: banner
+    text: Offline mode
+    tone: warning
+    action_text: Retry
+    closable: true
+    dismiss_key: offline_dismissed
+    a11y: {label: Connection status}
+  - id: panel
+    kind: panel
+    direction: column
+    gap: medium
+    padding: medium
+    children:
+      - {id: title, kind: heading, text: Machine}
+      - {id: status, kind: label, text: "Last seen 14:02"}</code></pre></div>
+</section>
+<section class="shot" id="shot-emergency_material">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/banner/emergency_material.png' | relative_url }}" alt="Emergency stop filled banner: A filled error banner for a state that blocks every move until it is cleared; it has no close control because the state must be resolved first." loading="lazy" width="568" height="288"><figcaption>material-dark theme, 480 x 200 panel</figcaption></figure>
+<div class="shot-code"><h3>Emergency stop filled banner</h3><p>A filled error banner for a state that blocks every move until it is cleared; it has no close control because the state must be resolved first.</p><pre><code class="language-yaml">content:
+  - id: estop
+    kind: banner
+    text: Emergency stop active
+    tone: error
+    variant: filled
+    size: medium
+    a11y: {label: Emergency stop active}
+  - id: note
+    kind: label
+    text: "Release the stop button, then press Reset."</code></pre></div>
+</section>
+<section class="shot" id="shot-tonal_small_blueprint">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/banner/tonal_small_blueprint.png' | relative_url }}" alt="Small tonal banner on a compact panel: The tonal variant keeps a raised surface with tone-colored text, and the small size gives a 28 px strip for a narrow panel." loading="lazy" width="388" height="208"><figcaption>blueprint-dark theme, 300 x 120 panel</figcaption></figure>
+<div class="shot-code"><h3>Small tonal banner on a compact panel</h3><p>The tonal variant keeps a raised surface with tone-colored text, and the small size gives a 28 px strip for a narrow panel.</p><pre><code class="language-yaml">content:
+  - id: update
+    kind: banner
+    text: Update ready
+    tone: success
+    variant: tonal
+    size: small
+    a11y: {label: Update ready}</code></pre></div>
+</section>
+<section class="shot" id="shot-round_short_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/banner/round_short_light.png' | relative_url }}" alt="Banner on a round display with a short message: On a round display the full-width strip is cut by the circle, so the message stays under about 22 characters and the hint sits lower in the safe square." loading="lazy" width="368" height="368"><figcaption>light theme, 280 x 280 round panel</figcaption></figure>
+<div class="shot-code"><h3>Banner on a round display with a short message</h3><p>On a round display the full-width strip is cut by the circle, so the message stays under about 22 characters and the hint sits lower in the safe square.</p><pre><code class="language-yaml">content:
+  - id: link_round
+    kind: banner
+    text: Link lost
+    tone: error
+    a11y: {label: Link status}
+  - {id: round_hint, kind: label, text: Check the USB cable}</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_panel_material">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/banner/portrait_panel_material.png' | relative_url }}" alt="Portrait panel with a warning and its neighbours: In portrait the banner spans the top edge, Load is its single action, and the heading and key-value rows below keep the spool readings in view." loading="lazy" width="408" height="648"><figcaption>material-dark theme, 320 x 560 panel</figcaption></figure>
+<div class="shot-code"><h3>Portrait panel with a warning and its neighbours</h3><p>In portrait the banner spans the top edge, Load is its single action, and the heading and key-value rows below keep the spool readings in view.</p><pre><code class="language-yaml">content:
+  - id: filament_low
+    kind: banner
+    text: Filament almost empty
+    tone: warning
+    action_text: Load
+    a11y: {label: Filament warning}
+  - id: panel_portrait
+    kind: panel
+    direction: column
+    gap: medium
+    padding: medium
+    children:
+      - {id: heading_spool, kind: heading, text: Spool}
+      - {id: kv_material, kind: key_value, label: Material, value: PLA}
+      - {id: kv_weight, kind: key_value, label: Remaining, value: "90 g"}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_idle_cyberpunk">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/banner/small_idle_cyberpunk.png' | relative_url }}" alt="Small banner on a tiny viewport: At 160 by 100 pixels the small size gives a 28 px strip with caption text, and the message is short enough to stay on one line." loading="lazy" width="248" height="188"><figcaption>cyberpunk-dark theme, 160 x 100 panel</figcaption></figure>
+<div class="shot-code"><h3>Small banner on a tiny viewport</h3><p>At 160 by 100 pixels the small size gives a 28 px strip with caption text, and the message is short enough to stay on one line.</p><pre><code class="language-yaml">content:
+  - id: idle_small
+    kind: banner
+    text: Idle
+    tone: accent
+    size: small
+    a11y: {label: Machine idle}
+  - {id: idle_note, kind: label, text: Waiting for a job}</code></pre></div>
+</section>
+<section class="shot" id="shot-panel_context_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/banner/panel_context_light.png' | relative_url }}" alt="Closable warning with an icon above a status panel: The icon and Reconnect action lead the strip, the close control hides it, and the status panel beneath lists the live readings the warning refers to." loading="lazy" width="508" height="408"><figcaption>light theme, 420 x 320 panel</figcaption></figure>
+<div class="shot-code"><h3>Closable warning with an icon above a status panel</h3><p>The icon and Reconnect action lead the strip, the close control hides it, and the status panel beneath lists the live readings the warning refers to.</p><pre><code class="language-yaml">content:
+  - id: banner_context
+    kind: banner
+    text: Connection unstable
+    tone: warning
+    variant: tonal
+    icon: icons/alert-triangle.png
+    action_text: Reconnect
+    closable: true
+    dismiss_key: link_warning_dismissed
+    a11y: {label: Connection status}
+  - id: panel_context
+    kind: panel
+    direction: column
+    gap: medium
+    padding: medium
+    children:
+      - {id: heading_machine, kind: heading, text: Smoothieboard}
+      - {id: kv_firmware, kind: key_value, label: Firmware, value: "1.1.5"}
+      - {id: kv_position, kind: key_value, label: Position, value: X 120.0}</code></pre></div>
+</section>
+</div>
+{% raw %}
+
 ## Props
 
 | Prop | Type | Default | Bindable | Description |

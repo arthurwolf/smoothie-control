@@ -4,7 +4,7 @@
 #include "sc_platform/builtin_content.hpp"
 namespace smoothie_control::platform {
 void Application::preference_targets_view(JsonValue::Object& view)const{
-    const bool current=last_snapshot_.interface_id==std::optional<std::string>{preference_targets_revision_};
+    const bool current=preference_revision_==interface_changes_.destinations() && last_snapshot_.interface_id==std::optional<std::string>{preference_targets_revision_};
     view["destinations"]=current?preference_targets_.screens():JsonValue::Array{};
     view["macros"]=current?preference_targets_.macros():JsonValue::Array{};
     view["targets_status"]=current?preference_targets_status_:"Destinations have not been loaded for this interface";
@@ -12,7 +12,7 @@ void Application::preference_targets_view(JsonValue::Object& view)const{
 Status Application::validate_preference_target(const GestureAction& action)const{
     using K=GestureAction::Kind;
     if(action.kind!=K::open_screen&&action.kind!=K::run_macro)return {};
-    if(last_snapshot_.interface_id!=std::optional<std::string>{preference_targets_revision_})
+    if(preference_revision_!=interface_changes_.destinations() || last_snapshot_.interface_id!=std::optional<std::string>{preference_targets_revision_})
         return Status::failure("targets_loading","Wait for this interface's destinations to load");
     const bool found=action.kind==K::open_screen?preference_targets_.contains_screen(action.path):preference_targets_.contains_macro(action.macro_id);
     if(found)return {};
@@ -25,7 +25,7 @@ Status list_folder_documents(const ContentFiles& files,const ContentPath& base,c
                              std::vector<std::string>& paths){
     std::vector<std::pair<std::string,unsigned>> pending{{"",0}};
     while(!pending.empty()){
-        const auto [relative,depth]=pending.back();pending.pop_back();
+        auto [relative,depth]=std::move(pending.back());pending.pop_back();
         std::vector<DirectoryEntry> listing;
         const auto status=files.list({base.root,base.relative+(relative.empty()?"":"/"+relative)},256,listing);
         if(!status.ok())return relative.empty()&&status.code=="content_not_found"?Status{}:status;
@@ -37,10 +37,7 @@ Status list_folder_documents(const ContentFiles& files,const ContentPath& base,c
                 pending.push_back({child,depth+1});
                 continue;
             }
-            const auto dot=child.rfind('.');
-            if(dot==std::string::npos)continue;
-            const auto suffix=child.substr(dot);
-            if(suffix!=".yaml"&&suffix!=".yml")continue;
+            if(!content_layout::is_yaml_name(child))continue;
             if(paths.size()>=max)return Status::failure("resource_limit","Interface has too many YAML documents");
             paths.push_back(prefix+child);
         }
@@ -53,7 +50,9 @@ void Application::preference_targets_turn(uint64_t now){
     if((screen!="gesture_settings"&&screen!="favorite_settings")||preference_targets_busy_||!storage_worker_.available())return;
     const auto revision=last_snapshot_.interface_id.value_or("");
     if(revision.empty()||!metadata_.count(revision))return;
-    if(revision!=preference_targets_revision_){
+    const auto revision_number=interface_changes_.destinations();
+    if(revision!=preference_targets_revision_ || preference_revision_!=revision_number){
+        preference_revision_=revision_number;
         preference_targets_revision_=revision;preference_targets_={};
         preference_targets_index_=0;preference_targets_complete_=false;
         preference_target_paths_.reset();
@@ -69,7 +68,7 @@ void Application::preference_targets_turn(uint64_t now){
             auto finish=[this,revision,operation](Status status,std::vector<std::string> paths){
                 enqueue(AdminFinished{[this,revision,status,paths=std::move(paths)](AdminResult)mutable{
                     preference_targets_busy_=false;
-                    if(preference_targets_revision_!=revision)return;
+                    if(preference_targets_revision_!=revision || preference_revision_!=interface_changes_.destinations())return;
                     if(status.ok())preference_target_paths_=std::move(paths);
                     else{preference_targets_complete_=true;preference_targets_status_="Cannot list destinations: "+status.message;}
                     settings_publish_pending_=true;
@@ -91,49 +90,59 @@ void Application::preference_targets_turn(uint64_t now){
         }
     }
     const auto& files=*preference_target_paths_;
-    if(preference_targets_index_>=files.size()){
+    if(preference_targets_index_>=files.size() || preference_targets_.full()){
         preference_targets_complete_=true;
-        preference_targets_status_="Validated interface choices. Macros run only where authored.";
+        preference_targets_status_=preference_targets_index_<files.size()
+            ? "Showing the first 256 validated destinations."
+            : "Validated interface choices. Macros run only where authored.";
+        preference_target_paths_.reset();
         settings_publish_pending_=true;return;
     }
     const auto end=std::min(files.size(),preference_targets_index_+4);
     std::vector<InterfaceRead> batch;
+    batch.reserve(end - preference_targets_index_);
     for(size_t i=preference_targets_index_;i<end;++i){
         const auto& path=files[i];
-        const auto dot=path.rfind('.');
-        if(dot==std::string::npos)continue;
-        const auto suffix=path.substr(dot);
-        if(suffix!=".yaml"&&suffix!=".yml")continue;
+        if(!content_layout::is_yaml_name(path))continue;
         ScError refused;
         if(auto prepared=prepare_read(revision,path,refused))batch.push_back(std::move(*prepared));
     }
-    auto candidate=std::make_shared<PreferenceTargetCatalogue>(preference_targets_);
-    preference_targets_busy_=true;preference_targets_status_="Loading interface destinations";
-    settings_publish_pending_=true;
+    if(batch.empty()){
+        preference_targets_index_=end;
+        return;
+    }
+    auto candidate=std::make_shared<PreferenceTargetCatalogue::Batch>();
+    preference_targets_busy_=true;
+    if(preference_targets_status_!="Loading interface destinations"){
+        preference_targets_status_="Loading interface destinations";
+        settings_publish_pending_=true;
+    }
     auto completion=[this,revision,end,candidate,operation](Status status){
         enqueue(AdminFinished{[this,revision,end,candidate,status](AdminResult){
             preference_targets_busy_=false;
-            if(last_snapshot_.interface_id!=std::optional<std::string>{revision})return;
+            if(last_snapshot_.interface_id!=std::optional<std::string>{revision} || preference_revision_!=interface_changes_.destinations())return;
             if(status.ok()){
-                preference_targets_=std::move(*candidate);preference_targets_index_=end;
+                preference_targets_index_=end;
+                if(!preference_targets_.append(std::move(*candidate)))return;
             }else{
                 preference_targets_complete_=true;preference_targets_status_="Destination read failed: "+status.message;
+                preference_target_paths_.reset();
             }
             settings_publish_pending_=true;
         },{operation,"preference_targets",status.ok()?Result<JsonValue>::success(JsonValue{}):Result<JsonValue>::failure(sc_error(status.code,status.message))}});
     };
     const auto limits=runtime_configuration_.limits;const auto registry=runtime_configuration_.registry;
     auto op=std::make_shared<Operation>(OperationId{operation.session_id,operation.request_id},now+30000);
-    if(!storage_work(op,[this,batch,candidate,limits,registry,op,completion]{
+    if(!storage_work(op,[this,batch=std::move(batch),candidate,limits,registry,op,completion]{
+        Bytes document;
         for(const auto& read:batch){
-            FileInfo info;
-            const auto status=read_interface(read,limits.max_document_bytes,info,op.get());
+            const auto status=read_document(read,limits.max_document_bytes,document,op.get());
             // An oversized document is skipped like before; anything else stops the catalogue.
             if(status.code=="content_too_large")continue;
             if(!status.ok()){completion(status);return;}
             // Themes and other YAML documents are deliberately excluded by the
             // screen decoder. Invalid macros do not invalidate a valid screen.
-            candidate->add(read.path,info.document,limits,registry);
+            candidate->add(read.path,document,limits,registry);
         }
         completion({});
     },[completion]{completion(Status::failure("resource_limit","Destination read allocation failed"));}))

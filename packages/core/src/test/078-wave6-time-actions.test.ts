@@ -180,3 +180,21 @@ describe("session scope seeding", () => {
   expect(value_of(effects, "r")).toBe(4);
  });
 });
+
+it('isolates repeated snapshot reads and refreshes the deadline after dispatch', () => {
+    const driver = new Driver();
+    driver.load(make([clock, button([])], { animate: { fps: 5 } }));
+    const first = driver.runtime.get_snapshot();
+    const before = first.next_deadline_ms;
+    expect(before).toBeDefined();
+    Object.assign(first, { next_deadline_ms: -1 });
+    expect(driver.runtime.get_snapshot().next_deadline_ms).toBe(before);
+    driver.send({ kind: 'tick' }, 200);
+    expect(driver.runtime.get_snapshot().next_deadline_ms).toBeGreaterThan(before!);
+    driver.runtime.dispose();
+    const final = driver.runtime.get_snapshot();
+    expect(final.stack_depth).toBe(0);
+    Object.assign(final, { stack_depth: 42 });
+    driver.runtime.dispose();
+    expect(driver.runtime.get_snapshot().stack_depth).toBe(0);
+});

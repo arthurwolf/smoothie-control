@@ -1,0 +1,13 @@
+--- a/examples/interface-sets/universal-large/switches.yaml
++++ b/examples/interface-sets/universal-large/switches.yaml
+@@ -391,7 +391,9 @@
+                         background: "transparent"
+                       id: "switch_name"
+                       bindings:
+-                        text: "$item.label"
++                        text: >-
++                          (machine.connection_state == "connected" && (at(machine.outputs, $item.id).unit ?? "") == "switch" && ($item.unit ?? "") == "switch" && ($item.validity ?? "") == "known" && (($item.value ?? -1) == 0 || ($item.value ?? -1) == 1)) ?
++                          concat($item.label, " · ", ($item.value == 0 ? "Off" : "On")) : $item.label
+                     - id: "output_status"
+                       visible_when: >-
+                         (at(screen.output_requests, concat("id:", $item.id)) ?? "") != "" ||

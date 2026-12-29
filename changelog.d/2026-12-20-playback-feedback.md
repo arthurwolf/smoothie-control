@@ -1,0 +1,16 @@
+### Fixed
+- Job monitors reserve a line for Pause and Resume feedback and reject another tap while the request is pending.
+- Stop… opens a review. Send stop requests a software halt. Loss of an active connection shows that motion is unknown and keeps the last reported job visible.
+- Byte counts no longer confirm or undo a pending Pause on controllers without named timing reports.
+- The printer demo shows heater targets before printing and the last simulated reference after homing. It preserves paused jobs when declining Stop and prevents session reset during a print.
+- The demo movement wheel and exact position editor now keep jog signs and target labels separate from numeric input values.
+- A late timing report no longer clears pending Pause. A replacement file drops the previous byte count and invalidates queued Pause or Resume tied to the old path.
+- Find in folder matches filename prefixes while the controller listing arrives, before the panel fills its result buffer.
+- Files checks an unknown directory on entry when listing is available. It distinguishes refusal, timeout and unreadable results from an empty folder.
+- Jog buttons announce the axis before the signed distance. Stepper controls show their increment with units. Outlined controls distinguish adjacent touch targets.
+- Alarm recovery separates unlocking from axis selection and discards pending confirmations when the controller session changes.
+- Tap a controller filename to review its path or copy it into Find. A late file report after a failed selection leaves Start disabled until a successful retry.
+- Job monitors distinguish feed hold from paused playback. Pause and Resume share a slot. The controller’s reported filename stays separate from a selected path.
+- Alarm controls stack on portrait bars. The panel shows pending unlock and discards a held press on resize.
+- A held button loses its press if it moves or becomes unavailable, even if it returns before release.
+- Cancel review distinguishes a reported filename from a verified job identity.

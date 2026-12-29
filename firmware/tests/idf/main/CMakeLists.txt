@@ -1,4 +1,4 @@
-idf_component_register(SRCS platform_primitives.test.cpp signed_approval.test.cpp headless_renderer.test.cpp screen_decode_stack.test.cpp
+idf_component_register(SRCS platform_primitives.test.cpp signed_approval.test.cpp headless_renderer.test.cpp screen_decode_stack.test.cpp probe_projection.test.cpp
     ../../../components/sc_platform/system/allocation.cpp
     ../../../components/sc_platform/system/lvgl_allocator.cpp
     ../../../components/sc_platform/system/boot_trace.cpp
@@ -31,4 +31,11 @@ if(NOT CMAKE_BUILD_EARLY_EXPANSION)
     string(REGEX REPLACE "(..)" "0x\\1," icon_bytes "${icon_hex}")
     file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/test_home_png.hpp" "static const uint8_t test_home_png[]={${icon_bytes}};\n")
     target_include_directories(${COMPONENT_LIB} PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
+endif()
+
+if(NOT CMAKE_BUILD_EARLY_EXPANSION)
+    set(review "${CMAKE_CURRENT_LIST_DIR}/../../../../examples/shared-screens/machine-v1/probing/review.yaml")
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${review}")
+    file(READ "${review}" review_yaml)
+    file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/test_review.hpp" "static constexpr char review_yaml[]=R\"review(${review_yaml})review\";\n")
 endif()

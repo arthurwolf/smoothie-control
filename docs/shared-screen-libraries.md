@@ -11,6 +11,8 @@ The SD card stores common screens separately from machine-specific screens.
 Different device geometries may have separate shared implementations. Geometry
 selection belongs to the device/content configuration, not the machine category.
 
+When user feedback applies to a shared workflow or presentation, audit every consumer and effective authored root, including separate family bodies and alias arguments. Fix the shared design where it truly fits and record explicit exceptions; do not rely on a one-off plotter screen change or overwrite unrelated independent variants. Verify actual family/geometry/state coverage as described in [screen design rules](screen-design-rules.md) and [operator recording guidance](operator-recording-guidance.md).
+
 ## Content path contract
 
 Use normalized logical paths such as `shared/device-v1/responsive/wifi.yaml` from

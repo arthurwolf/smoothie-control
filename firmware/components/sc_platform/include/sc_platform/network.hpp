@@ -90,10 +90,21 @@ class Network {
     }
     bool radio_started() const { return started_.load(); }
     NetworkStatus status() const;
+    // A coherent snapshot for periodic work. Leave the scan list, text and
+    // disconnect history in place until the UI actually needs them.
+    struct Link {
+        NetworkStatus::State state;
+        NetworkStatus::Internet internet;
+        uint32_t generation;
+        bool current(uint32_t expected) const {
+            return state == NetworkStatus::State::connected && generation == expected;
+        }
+    };
+    Link link() const;
     // True once after any visible status change; the application then publishes the `network` root.
     bool take_dirty() { return dirty_.exchange(false); }
     uint32_t ip_generation() const { return ip_generation_.load(); }
-    void set_internet(NetworkStatus::Internet value);
+    bool set_internet(NetworkStatus::Internet value, uint32_t generation);
     void set_hostname(const std::string &name);
     // Install before admitting scans; the executor must outlive all submitted work.
     void set_scan_submit(std::function<bool(std::function<void()>, std::function<void()>)> submit) { scan_submit_ = std::move(submit); }

@@ -26,6 +26,132 @@ label: Hold to move
 
 This is a node fragment. Put it in a screen's `root` or in the `children` of a container or another library component. Library props are written directly on the node next to `kind`.
 
+## Screenshots
+
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `hold_button` component with different settings, themes, panel shapes and neighbours.
+
+{% endraw %}
+<div class="shot-list">
+<section class="shot" id="shot-filled_idle_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/hold_button/filled_idle_light.png' | relative_url }}" alt="Filled hold button at rest: At rest the face shows its label in the accent tone; it stays active only while a finger rests on it, and the hint appears after a tap that was too short to count as a hold." loading="lazy" width="508" height="248"><figcaption>light theme, 420 x 160 panel</figcaption></figure>
+<div class="shot-code"><h3>Filled hold button at rest</h3><p>At rest the face shows its label in the accent tone; it stays active only while a finger rests on it, and the hint appears after a tap that was too short to count as a hold.</p><pre><code class="language-yaml">content:
+  - id: jog_hold
+    kind: hold_button
+    label: Hold to jog
+    held_label: Jogging
+    hint: Keep holding
+    tone: accent
+    a11y: {label: Hold to jog}
+after: [{tap: jog_hold}, {wait_ms: 300}]</code></pre></div>
+</section>
+<section class="shot" id="shot-outlined_interlock_cyber">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/hold_button/outlined_interlock_cyber.png' | relative_url }}" alt="Outlined hold button held back by an interlock: While the machine is not connected the button is greyed out and ignores touch, so the operator cannot start the action by mistake." loading="lazy" width="508" height="288"><figcaption>cyberpunk-dark theme, 420 x 200 panel</figcaption></figure>
+<div class="shot-code"><h3>Outlined hold button held back by an interlock</h3><p>While the machine is not connected the button is greyed out and ignores touch, so the operator cannot start the action by mistake.</p><pre><code class="language-yaml">state_defaults: {machine_link: false}
+content:
+  - {id: interlock_note, kind: label, text: Machine not connected}
+  - id: test_fire_hold
+    kind: hold_button
+    label: Hold to test fire
+    held_label: Firing 5 percent
+    variant: outlined
+    tone: error
+    size: large
+    bindings: {disabled: "screen.machine_link != true"}
+    a11y: {label: Hold to test fire}</code></pre></div>
+</section>
+<section class="shot" id="shot-round_large_blueprint">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/hold_button/round_large_blueprint.png' | relative_url }}" alt="Large hold button on a round panel: The large size gives a wide target across the middle band of the circle, with a short label that fits inside the rim." loading="lazy" width="388" height="388"><figcaption>blueprint-dark theme, 300 x 300 round panel</figcaption></figure>
+<div class="shot-code"><h3>Large hold button on a round panel</h3><p>The large size gives a wide target across the middle band of the circle, with a short label that fits inside the rim.</p><pre><code class="language-yaml">content:
+  - id: spin_hold
+    kind: hold_button
+    label: Hold to spin
+    held_label: Spinning
+    tone: warning
+    size: large
+    a11y: {label: Hold to spin}</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_panel_material">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/hold_button/portrait_panel_material.png' | relative_url }}" alt="Hold button beside a stop button on a portrait screen: The hold button for the Z move sits above the stop button, so the action that moves the axis and the action that ends the move are read together." loading="lazy" width="328" height="468"><figcaption>material-dark theme, 240 x 380 panel</figcaption></figure>
+<div class="shot-code"><h3>Hold button beside a stop button on a portrait screen</h3><p>The hold button for the Z move sits above the stop button, so the action that moves the axis and the action that ends the move are read together.</p><pre><code class="language-yaml">content:
+  - id: portrait_controls
+    kind: container
+    layout: {direction: column, gap: 8, align: stretch}
+    children:
+      - {id: z_label, kind: label, text: Z axis}
+      - id: z_hold
+        kind: hold_button
+        label: Hold to lower
+        held_label: Lowering
+        hint: Keep holding
+        size: medium
+        a11y: {label: Hold to lower Z}
+      - id: z_stop
+        kind: button
+        text: Stop
+        events: {activate: []}
+after: [{tap: z_hold}, {wait_ms: 300}]</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport_success_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/hold_button/small_viewport_success_light.png' | relative_url }}" alt="Small hold button on a small panel: On a small panel the small size keeps the target at 44 px high, and the caption text fits the narrow face with the success tone." loading="lazy" width="268" height="198"><figcaption>light theme, 180 x 110 panel</figcaption></figure>
+<div class="shot-code"><h3>Small hold button on a small panel</h3><p>On a small panel the small size keeps the target at 44 px high, and the caption text fits the narrow face with the success tone.</p><pre><code class="language-yaml">content:
+  - id: feed_hold
+    kind: hold_button
+    label: Hold to feed
+    held_label: Feeding
+    tone: success
+    size: small
+    a11y: {label: Hold to feed}</code></pre></div>
+</section>
+<section class="shot" id="shot-min_hold_outlined_blueprint">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/hold_button/min_hold_outlined_blueprint.png' | relative_url }}" alt="Outlined hold button that needs a long hold: With min_hold_ms set, a tap shorter than 1.5 seconds shows the hint Keep holding instead of raising hold_complete, so the confirmed action needs a deliberate hold." loading="lazy" width="508" height="248"><figcaption>blueprint-dark theme, 420 x 160 panel</figcaption></figure>
+<div class="shot-code"><h3>Outlined hold button that needs a long hold</h3><p>With min_hold_ms set, a tap shorter than 1.5 seconds shows the hint Keep holding instead of raising hold_complete, so the confirmed action needs a deliberate hold.</p><pre><code class="language-yaml">content:
+  - id: confirm_hold
+    kind: hold_button
+    label: Hold to confirm
+    held_label: Confirming
+    hint: Keep holding
+    min_hold_ms: 1500
+    variant: outlined
+    tone: accent
+    a11y: {label: Hold to confirm}
+after: [{tap: confirm_hold}, {wait_ms: 300}]</code></pre></div>
+</section>
+<section class="shot" id="shot-round_small_cyber">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/hold_button/round_small_cyber.png' | relative_url }}" alt="Small hold button on a small round panel: A small hold button in the middle band of a round panel stays readable with a short label, while the rim keeps the rest of the circle clear." loading="lazy" width="328" height="328"><figcaption>cyberpunk-dark theme, 240 x 240 round panel</figcaption></figure>
+<div class="shot-code"><h3>Small hold button on a small round panel</h3><p>A small hold button in the middle band of a round panel stays readable with a short label, while the rim keeps the rest of the circle clear.</p><pre><code class="language-yaml">content:
+  - id: lamp_hold
+    kind: hold_button
+    label: Hold lamp
+    held_label: Lamp on
+    tone: accent
+    size: small
+    a11y: {label: Hold lamp}</code></pre></div>
+</section>
+<section class="shot" id="shot-row_context_material">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/hold_button/row_context_material.png' | relative_url }}" alt="Hold button in a jog row with a stop button: In a row on a wide panel the hold jog sits beside a plain stop button and a status label, so the operator sees the move and the way to end it together." loading="lazy" width="648" height="208"><figcaption>material-dark theme, 560 x 120 panel</figcaption></figure>
+<div class="shot-code"><h3>Hold button in a jog row with a stop button</h3><p>In a row on a wide panel the hold jog sits beside a plain stop button and a status label, so the operator sees the move and the way to end it together.</p><pre><code class="language-yaml">content:
+  - id: jog_row
+    kind: container
+    layout: {direction: row, gap: 8, align: center}
+    children:
+      - {id: jog_label, kind: label, text: X jog}
+      - id: x_hold
+        kind: hold_button
+        label: Hold to jog
+        held_label: Jogging
+        hint: Keep holding
+        size: medium
+        layout: {grow: 1}
+        a11y: {label: Hold to jog X}
+      - id: jog_stop
+        kind: button
+        text: Stop
+        events: {activate: []}
+after: [{tap: x_hold}, {wait_ms: 300}]</code></pre></div>
+</section>
+</div>
+{% raw %}
+
 ## Props
 
 | Prop | Type | Default | Bindable | Description |

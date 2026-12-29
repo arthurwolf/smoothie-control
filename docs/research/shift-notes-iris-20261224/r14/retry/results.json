@@ -1,0 +1,880 @@
+[
+  {
+    "case": {
+      "id": "glcd-more-controls-retry",
+      "family": "smoothie-glcd",
+      "preset": "long-bar-portrait",
+      "title": "Inspect the additional controls menu without invoking any control",
+      "steps": [
+        {
+          "from": "home.yaml",
+          "to": "main.yaml",
+          "action": "main.yaml",
+          "node_ids": [
+            "n16"
+          ],
+          "source": "examples/interface-sets/smoothie-glcd/home.yaml",
+          "source_sha256": "6428e460fea0076b3a021735a56055079913693a6b3745327c65e2b597c1c917",
+          "target_source": "examples/interface-sets/smoothie-glcd/main.yaml",
+          "target_sha256": "38f35231e384ef5fdabe7d8f92e4948eff71a1d618410cc8169ed4f0f02bf25e"
+        },
+        {
+          "from": "main.yaml",
+          "to": "shared/machine-v1/extensions.yaml",
+          "action": "shared/machine-v1/extensions.yaml",
+          "node_ids": [
+            "n14"
+          ],
+          "source": "examples/interface-sets/smoothie-glcd/main.yaml",
+          "source_sha256": "38f35231e384ef5fdabe7d8f92e4948eff71a1d618410cc8169ed4f0f02bf25e",
+          "target_source": "examples/shared-screens/machine-v1/extensions.yaml",
+          "target_sha256": "97e5db9bca3113a49d677a77023861eb20ebc5175d15711ade9e3ab554a79018"
+        },
+        {
+          "from": "shared/machine-v1/extensions.yaml",
+          "to": "main.yaml",
+          "action": "back",
+          "node_ids": [
+            "n15"
+          ],
+          "source": "examples/shared-screens/machine-v1/extensions.yaml",
+          "source_sha256": "97e5db9bca3113a49d677a77023861eb20ebc5175d15711ade9e3ab554a79018",
+          "target_source": "examples/interface-sets/smoothie-glcd/main.yaml",
+          "target_sha256": "38f35231e384ef5fdabe7d8f92e4948eff71a1d618410cc8169ed4f0f02bf25e"
+        },
+        {
+          "from": "main.yaml",
+          "to": "home.yaml",
+          "action": "back",
+          "node_ids": [
+            "n16"
+          ],
+          "source": "examples/interface-sets/smoothie-glcd/main.yaml",
+          "source_sha256": "38f35231e384ef5fdabe7d8f92e4948eff71a1d618410cc8169ed4f0f02bf25e",
+          "target_source": "examples/interface-sets/smoothie-glcd/home.yaml",
+          "target_sha256": "6428e460fea0076b3a021735a56055079913693a6b3745327c65e2b597c1c917"
+        }
+      ]
+    },
+    "fixture": {
+      "type": "cnc",
+      "axes": [
+        "X",
+        "Y",
+        "Z"
+      ],
+      "readOnly": true
+    },
+    "steps": [
+      {
+        "action": "Home on selected panel",
+        "ms": 3716,
+        "png": "glcd-more-controls-retry-00.png",
+        "sha256": "d0adec85cc7db5cdbbd0a88f9c4ded1b6e005b4a98305728b9640c788b5ef074",
+        "state": {
+          "path": "home.yaml",
+          "screen": "smoothie-glcd-home",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:smoothie-glcd",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Watch\nIdle\nJob state\nNot reported\nProgress\nNo reading\nFile · Not reporte\nd\nMenu\nTune\nSettings\nBack\nHome"
+      },
+      {
+        "action": "Visible navigation: main.yaml",
+        "ms": 4213,
+        "png": "glcd-more-controls-retry-01.png",
+        "sha256": "b3dd489afe1a572944b041f5e8e02950d22a98ad10b7b5e05bcd41e64ffc02e7",
+        "state": {
+          "path": "main.yaml",
+          "screen": "smoothie-glcd-main",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:smoothie-glcd",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Main menu\nWatch\nFiles\nJog\nPrepare\nCustom · em...\nConfigure\nMore controls\nBack\nHome",
+        "node": "n16",
+        "from": "home.yaml",
+        "expected": "main.yaml",
+        "source": "examples/interface-sets/smoothie-glcd/home.yaml",
+        "source_sha256": "6428e460fea0076b3a021735a56055079913693a6b3745327c65e2b597c1c917",
+        "target_source": "examples/interface-sets/smoothie-glcd/main.yaml",
+        "target_sha256": "38f35231e384ef5fdabe7d8f92e4948eff71a1d618410cc8169ed4f0f02bf25e"
+      },
+      {
+        "action": "Visible navigation: shared/machine-v1/extensions.yaml",
+        "ms": 4644,
+        "png": "glcd-more-controls-retry-02.png",
+        "sha256": "bf6cde3e3d202fd1b9a38121e54e8ea25ce50b4be45a8925d21941d14c69da72",
+        "state": {
+          "path": "shared/machine-v1/extensions.yaml",
+          "screen": "machine-v1-extensions",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:smoothie-glcd",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "More controls\nAll tasks\nStatus\nFiles\nAll preparation\nMotion / offsets\nInstalled peripherals\nTune\nSettings\nBack\nHome",
+        "node": "n14",
+        "from": "main.yaml",
+        "expected": "shared/machine-v1/extensions.yaml",
+        "source": "examples/interface-sets/smoothie-glcd/main.yaml",
+        "source_sha256": "38f35231e384ef5fdabe7d8f92e4948eff71a1d618410cc8169ed4f0f02bf25e",
+        "target_source": "examples/shared-screens/machine-v1/extensions.yaml",
+        "target_sha256": "97e5db9bca3113a49d677a77023861eb20ebc5175d15711ade9e3ab554a79018"
+      },
+      {
+        "action": "Visible navigation: back",
+        "ms": 5047,
+        "png": "glcd-more-controls-retry-03.png",
+        "sha256": "8283c99c917d1d6261a1fe8f00499251af5f6209a12acddf96046d69f06de83e",
+        "state": {
+          "path": "main.yaml",
+          "screen": "smoothie-glcd-main",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:smoothie-glcd",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Main menu\nWatch\nFiles\nJog\nPrepare\nCustom · em...\nConfigure\nMore controls\nBack\nHome",
+        "node": "n15",
+        "from": "shared/machine-v1/extensions.yaml",
+        "expected": "main.yaml",
+        "source": "examples/shared-screens/machine-v1/extensions.yaml",
+        "source_sha256": "97e5db9bca3113a49d677a77023861eb20ebc5175d15711ade9e3ab554a79018",
+        "target_source": "examples/interface-sets/smoothie-glcd/main.yaml",
+        "target_sha256": "38f35231e384ef5fdabe7d8f92e4948eff71a1d618410cc8169ed4f0f02bf25e"
+      },
+      {
+        "action": "Visible navigation: back",
+        "ms": 5453,
+        "png": "glcd-more-controls-retry-04.png",
+        "sha256": "77797deafc285839f50f7279c1a8d9d5b3887f1d2cb555b079db333c8c14ecaa",
+        "state": {
+          "path": "home.yaml",
+          "screen": "smoothie-glcd-home",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:smoothie-glcd",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Watch\nIdle\nJob state\nNot reported\nProgress\nNo reading\nFile · Not reporte\nd\nMenu\nTune\nSettings\nBack\nHome",
+        "node": "n16",
+        "from": "main.yaml",
+        "expected": "home.yaml",
+        "source": "examples/interface-sets/smoothie-glcd/main.yaml",
+        "source_sha256": "38f35231e384ef5fdabe7d8f92e4948eff71a1d618410cc8169ed4f0f02bf25e",
+        "target_source": "examples/interface-sets/smoothie-glcd/home.yaml",
+        "target_sha256": "6428e460fea0076b3a021735a56055079913693a6b3745327c65e2b597c1c917"
+      }
+    ],
+    "status": "completed",
+    "errors": [],
+    "networkRefusals": [],
+    "wire": [
+      {
+        "cmd": "cat /sd/config.ini -d",
+        "allowed": true
+      },
+      {
+        "cmd": "$G",
+        "allowed": true
+      },
+      {
+        "cmd": "get status",
+        "allowed": true
+      },
+      {
+        "cmd": "$G",
+        "allowed": true
+      },
+      {
+        "cmd": "M114",
+        "allowed": true
+      },
+      {
+        "cmd": "M105",
+        "allowed": true
+      }
+    ],
+    "unexpectedWire": [],
+    "elapsed_ms": 5467,
+    "video": "glcd-more-controls-retry.webm"
+  },
+  {
+    "case": {
+      "id": "marlin-advanced-retry",
+      "family": "marlin",
+      "preset": "long-bar-landscape",
+      "title": "Inspect Marlin-style advanced configuration and diagnostics",
+      "steps": [
+        {
+          "from": "home.yaml",
+          "to": "main.yaml",
+          "action": "main.yaml",
+          "node_ids": [
+            "n16"
+          ],
+          "source": "examples/interface-sets/marlin/home.yaml",
+          "source_sha256": "69df83c738004cb730c2e03eabaef879b10fa743fdd649f2480e9f6ee509c9d9",
+          "target_source": "examples/interface-sets/marlin/main.yaml",
+          "target_sha256": "52655d840eb1ff42243b116cfef444bb31f4dd760aa083b18ed9306591ce42a8"
+        },
+        {
+          "from": "main.yaml",
+          "to": "configuration.yaml",
+          "action": "configuration.yaml",
+          "node_ids": [
+            "n12"
+          ],
+          "source": "examples/interface-sets/marlin/main.yaml",
+          "source_sha256": "52655d840eb1ff42243b116cfef444bb31f4dd760aa083b18ed9306591ce42a8",
+          "target_source": "examples/interface-sets/marlin/configuration.yaml",
+          "target_sha256": "d611814e8c178b85bffd78e6158e866fcdf0cd9b3abc5d60965c0779826f6fa6"
+        },
+        {
+          "from": "configuration.yaml",
+          "to": "advanced.yaml",
+          "action": "advanced.yaml",
+          "node_ids": [
+            "n6"
+          ],
+          "source": "examples/interface-sets/marlin/configuration.yaml",
+          "source_sha256": "d611814e8c178b85bffd78e6158e866fcdf0cd9b3abc5d60965c0779826f6fa6",
+          "target_source": "examples/interface-sets/marlin/advanced.yaml",
+          "target_sha256": "5f922da278e1aa186001b15252d13cb6c1dbe73918cc4ace221f6d1b63520250"
+        },
+        {
+          "from": "advanced.yaml",
+          "to": "shared/machine-v1/diagnostics/overview.yaml",
+          "action": "shared/machine-v1/diagnostics/overview.yaml",
+          "node_ids": [
+            "n8"
+          ],
+          "source": "examples/interface-sets/marlin/advanced.yaml",
+          "source_sha256": "5f922da278e1aa186001b15252d13cb6c1dbe73918cc4ace221f6d1b63520250",
+          "target_source": "examples/shared-screens/machine-v1/diagnostics/overview.yaml",
+          "target_sha256": "601480596f767b26d2f3aee83e8fbdffc9864ed33af22d721ee15721983093a5"
+        },
+        {
+          "from": "shared/machine-v1/diagnostics/overview.yaml",
+          "to": "advanced.yaml",
+          "action": "back",
+          "node_ids": [
+            "n29"
+          ],
+          "source": "examples/shared-screens/machine-v1/diagnostics/overview.yaml",
+          "source_sha256": "601480596f767b26d2f3aee83e8fbdffc9864ed33af22d721ee15721983093a5",
+          "target_source": "examples/interface-sets/marlin/advanced.yaml",
+          "target_sha256": "5f922da278e1aa186001b15252d13cb6c1dbe73918cc4ace221f6d1b63520250"
+        },
+        {
+          "from": "advanced.yaml",
+          "to": "configuration.yaml",
+          "action": "back",
+          "node_ids": [
+            "n10"
+          ],
+          "source": "examples/interface-sets/marlin/advanced.yaml",
+          "source_sha256": "5f922da278e1aa186001b15252d13cb6c1dbe73918cc4ace221f6d1b63520250",
+          "target_source": "examples/interface-sets/marlin/configuration.yaml",
+          "target_sha256": "d611814e8c178b85bffd78e6158e866fcdf0cd9b3abc5d60965c0779826f6fa6"
+        },
+        {
+          "from": "configuration.yaml",
+          "to": "main.yaml",
+          "action": "back",
+          "node_ids": [
+            "n11"
+          ],
+          "source": "examples/interface-sets/marlin/configuration.yaml",
+          "source_sha256": "d611814e8c178b85bffd78e6158e866fcdf0cd9b3abc5d60965c0779826f6fa6",
+          "target_source": "examples/interface-sets/marlin/main.yaml",
+          "target_sha256": "52655d840eb1ff42243b116cfef444bb31f4dd760aa083b18ed9306591ce42a8"
+        },
+        {
+          "from": "main.yaml",
+          "to": "home.yaml",
+          "action": "back",
+          "node_ids": [
+            "n14"
+          ],
+          "source": "examples/interface-sets/marlin/main.yaml",
+          "source_sha256": "52655d840eb1ff42243b116cfef444bb31f4dd760aa083b18ed9306591ce42a8",
+          "target_source": "examples/interface-sets/marlin/home.yaml",
+          "target_sha256": "69df83c738004cb730c2e03eabaef879b10fa743fdd649f2480e9f6ee509c9d9"
+        }
+      ]
+    },
+    "fixture": {
+      "type": "printer",
+      "axes": [
+        "X",
+        "Y",
+        "Z"
+      ],
+      "readOnly": true
+    },
+    "steps": [
+      {
+        "action": "Home on selected panel",
+        "ms": 3353,
+        "png": "marlin-advanced-retry-00.png",
+        "sha256": "fd975b188d871166776b1c764fb6a9f42b8597a6ea18bed1496f681be1cfb6bc",
+        "state": {
+          "path": "home.yaml",
+          "screen": "marlin-home",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:marlin",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Info screen\nIdle\nJob state\nNot reported\nProgress\nNo reading\nFile · Not reported\nMenu\nTune\nSettings\nBack\nHome"
+      },
+      {
+        "action": "Visible navigation: main.yaml",
+        "ms": 3751,
+        "png": "marlin-advanced-retry-01.png",
+        "sha256": "cf59fb54f2da58dd7415d40311a416d2c4a46de7188139a56b2e1dd7c2d523dd",
+        "state": {
+          "path": "main.yaml",
+          "screen": "marlin-main",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:marlin",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Main\nFiles\nTune\nMotion\nInfo screen\nConfiguration\nBack\nHome",
+        "node": "n16",
+        "from": "home.yaml",
+        "expected": "main.yaml",
+        "source": "examples/interface-sets/marlin/home.yaml",
+        "source_sha256": "69df83c738004cb730c2e03eabaef879b10fa743fdd649f2480e9f6ee509c9d9",
+        "target_source": "examples/interface-sets/marlin/main.yaml",
+        "target_sha256": "52655d840eb1ff42243b116cfef444bb31f4dd760aa083b18ed9306591ce42a8"
+      },
+      {
+        "action": "Visible navigation: configuration.yaml",
+        "ms": 4066,
+        "png": "marlin-advanced-retry-02.png",
+        "sha256": "46a389b850211e934dbe5c6e80f4db5c632ce51b008b990a57ee65f4189e9a4c",
+        "state": {
+          "path": "configuration.yaml",
+          "screen": "marlin-configuration",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:marlin",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Configuration\nAdvanced settings\nMachine detection\nUI preferences\nMore controls\nBack\nHome",
+        "node": "n12",
+        "from": "main.yaml",
+        "expected": "configuration.yaml",
+        "source": "examples/interface-sets/marlin/main.yaml",
+        "source_sha256": "52655d840eb1ff42243b116cfef444bb31f4dd760aa083b18ed9306591ce42a8",
+        "target_source": "examples/interface-sets/marlin/configuration.yaml",
+        "target_sha256": "d611814e8c178b85bffd78e6158e866fcdf0cd9b3abc5d60965c0779826f6fa6"
+      },
+      {
+        "action": "Visible navigation: advanced.yaml",
+        "ms": 4452,
+        "png": "marlin-advanced-retry-03.png",
+        "sha256": "08285021c22130562b093123b61b67286e4ca8e091b5a4b7fc5d34e95e3d6a15",
+        "state": {
+          "path": "advanced.yaml",
+          "screen": "marlin-advanced",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:marlin",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Advanced settings\nTools\nWork system\nDiagnostics\nBack\nHome",
+        "node": "n6",
+        "from": "configuration.yaml",
+        "expected": "advanced.yaml",
+        "source": "examples/interface-sets/marlin/configuration.yaml",
+        "source_sha256": "d611814e8c178b85bffd78e6158e866fcdf0cd9b3abc5d60965c0779826f6fa6",
+        "target_source": "examples/interface-sets/marlin/advanced.yaml",
+        "target_sha256": "5f922da278e1aa186001b15252d13cb6c1dbe73918cc4ace221f6d1b63520250"
+      },
+      {
+        "action": "Visible navigation: shared/machine-v1/diagnostics/overview.yaml",
+        "ms": 4894,
+        "png": "marlin-advanced-retry-04.png",
+        "sha256": "5aaa917663146a27813e423c52ddfe6a4bdae6d82c0522f0d79aa93702a76a38",
+        "state": {
+          "path": "shared/machine-v1/diagnostics/overview.yaml",
+          "screen": "machine-v1-diagnostics-overview",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:marlin",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Diagnostics\nIdle\nRefresh\nConnection\nAlarms\nInputs\nPower\nNetwork\nHost SD card\nUnknown\nNetwork address\nNo reading\nVoltage (V)\nNo reading\nAxis observations\nDetect machine\nBack\nHome",
+        "node": "n8",
+        "from": "advanced.yaml",
+        "expected": "shared/machine-v1/diagnostics/overview.yaml",
+        "source": "examples/interface-sets/marlin/advanced.yaml",
+        "source_sha256": "5f922da278e1aa186001b15252d13cb6c1dbe73918cc4ace221f6d1b63520250",
+        "target_source": "examples/shared-screens/machine-v1/diagnostics/overview.yaml",
+        "target_sha256": "601480596f767b26d2f3aee83e8fbdffc9864ed33af22d721ee15721983093a5"
+      },
+      {
+        "action": "Visible navigation: back",
+        "ms": 5298,
+        "png": "marlin-advanced-retry-05.png",
+        "sha256": "dfc4ae94cdcebe4755176a8a22e4fe02fce870f07bc14ad64a5d524d130545b5",
+        "state": {
+          "path": "advanced.yaml",
+          "screen": "marlin-advanced",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:marlin",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Advanced settings\nTools\nWork system\nDiagnostics\nBack\nHome",
+        "node": "n29",
+        "from": "shared/machine-v1/diagnostics/overview.yaml",
+        "expected": "advanced.yaml",
+        "source": "examples/shared-screens/machine-v1/diagnostics/overview.yaml",
+        "source_sha256": "601480596f767b26d2f3aee83e8fbdffc9864ed33af22d721ee15721983093a5",
+        "target_source": "examples/interface-sets/marlin/advanced.yaml",
+        "target_sha256": "5f922da278e1aa186001b15252d13cb6c1dbe73918cc4ace221f6d1b63520250"
+      },
+      {
+        "action": "Visible navigation: back",
+        "ms": 5721,
+        "png": "marlin-advanced-retry-06.png",
+        "sha256": "966cd809fcc3e000c04ebec31b7e1faedec2dc04e895bd17a98a6507bc9863f7",
+        "state": {
+          "path": "configuration.yaml",
+          "screen": "marlin-configuration",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:marlin",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Configuration\nAdvanced settings\nMachine detection\nUI preferences\nMore controls\nBack\nHome",
+        "node": "n10",
+        "from": "advanced.yaml",
+        "expected": "configuration.yaml",
+        "source": "examples/interface-sets/marlin/advanced.yaml",
+        "source_sha256": "5f922da278e1aa186001b15252d13cb6c1dbe73918cc4ace221f6d1b63520250",
+        "target_source": "examples/interface-sets/marlin/configuration.yaml",
+        "target_sha256": "d611814e8c178b85bffd78e6158e866fcdf0cd9b3abc5d60965c0779826f6fa6"
+      },
+      {
+        "action": "Visible navigation: back",
+        "ms": 6236,
+        "png": "marlin-advanced-retry-07.png",
+        "sha256": "1ebc23138748b37046690dbcec30dc94e6f176b248fb5e9f25b338c7de840f02",
+        "state": {
+          "path": "main.yaml",
+          "screen": "marlin-main",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:marlin",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Main\nFiles\nTune\nMotion\nInfo screen\nConfiguration\nBack\nHome",
+        "node": "n11",
+        "from": "configuration.yaml",
+        "expected": "main.yaml",
+        "source": "examples/interface-sets/marlin/configuration.yaml",
+        "source_sha256": "d611814e8c178b85bffd78e6158e866fcdf0cd9b3abc5d60965c0779826f6fa6",
+        "target_source": "examples/interface-sets/marlin/main.yaml",
+        "target_sha256": "52655d840eb1ff42243b116cfef444bb31f4dd760aa083b18ed9306591ce42a8"
+      },
+      {
+        "action": "Visible navigation: back",
+        "ms": 6654,
+        "png": "marlin-advanced-retry-08.png",
+        "sha256": "1201181cbcfab748a70a5d720a2f01c5344100c3008173557771cdd330094419",
+        "state": {
+          "path": "home.yaml",
+          "screen": "marlin-home",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:marlin",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Info screen\nIdle\nJob state\nNot reported\nProgress\nNo reading\nFile · Not reported\nMenu\nTune\nSettings\nBack\nHome",
+        "node": "n14",
+        "from": "main.yaml",
+        "expected": "home.yaml",
+        "source": "examples/interface-sets/marlin/main.yaml",
+        "source_sha256": "52655d840eb1ff42243b116cfef444bb31f4dd760aa083b18ed9306591ce42a8",
+        "target_source": "examples/interface-sets/marlin/home.yaml",
+        "target_sha256": "69df83c738004cb730c2e03eabaef879b10fa743fdd649f2480e9f6ee509c9d9"
+      }
+    ],
+    "status": "completed",
+    "errors": [],
+    "networkRefusals": [],
+    "wire": [
+      {
+        "cmd": "cat /sd/config.ini -d",
+        "allowed": true
+      },
+      {
+        "cmd": "$G",
+        "allowed": true
+      },
+      {
+        "cmd": "get status",
+        "allowed": true
+      },
+      {
+        "cmd": "$G",
+        "allowed": true
+      },
+      {
+        "cmd": "M114",
+        "allowed": true
+      },
+      {
+        "cmd": "M105",
+        "allowed": true
+      },
+      {
+        "cmd": "$G",
+        "allowed": true
+      },
+      {
+        "cmd": "get status",
+        "allowed": true
+      },
+      {
+        "cmd": "$G",
+        "allowed": true
+      }
+    ],
+    "unexpectedWire": [],
+    "elapsed_ms": 6662,
+    "video": "marlin-advanced-retry.webm"
+  },
+  {
+    "case": {
+      "id": "marlin-preferences-retry",
+      "family": "marlin",
+      "preset": "pi-touch",
+      "title": "Inspect firmware-style configuration preferences without changing them",
+      "steps": [
+        {
+          "from": "home.yaml",
+          "to": "main.yaml",
+          "action": "main.yaml",
+          "node_ids": [
+            "n16"
+          ],
+          "source": "examples/interface-sets/marlin/home.yaml",
+          "source_sha256": "69df83c738004cb730c2e03eabaef879b10fa743fdd649f2480e9f6ee509c9d9",
+          "target_source": "examples/interface-sets/marlin/main.yaml",
+          "target_sha256": "52655d840eb1ff42243b116cfef444bb31f4dd760aa083b18ed9306591ce42a8"
+        },
+        {
+          "from": "main.yaml",
+          "to": "configuration.yaml",
+          "action": "configuration.yaml",
+          "node_ids": [
+            "n12"
+          ],
+          "source": "examples/interface-sets/marlin/main.yaml",
+          "source_sha256": "52655d840eb1ff42243b116cfef444bb31f4dd760aa083b18ed9306591ce42a8",
+          "target_source": "examples/interface-sets/marlin/configuration.yaml",
+          "target_sha256": "d611814e8c178b85bffd78e6158e866fcdf0cd9b3abc5d60965c0779826f6fa6"
+        },
+        {
+          "from": "configuration.yaml",
+          "to": "shared/machine-v1/preferences.yaml",
+          "action": "shared/machine-v1/preferences.yaml",
+          "node_ids": [
+            "n8"
+          ],
+          "source": "examples/interface-sets/marlin/configuration.yaml",
+          "source_sha256": "d611814e8c178b85bffd78e6158e866fcdf0cd9b3abc5d60965c0779826f6fa6",
+          "target_source": "examples/shared-screens/machine-v1/preferences.yaml",
+          "target_sha256": "b860b5537cdf86c0a71e0670cdf8032f040c2fa96d29f0c7377f1d2e3546d0ae"
+        },
+        {
+          "from": "shared/machine-v1/preferences.yaml",
+          "to": "configuration.yaml",
+          "action": "back",
+          "node_ids": [
+            "n22"
+          ],
+          "source": "examples/shared-screens/machine-v1/preferences.yaml",
+          "source_sha256": "b860b5537cdf86c0a71e0670cdf8032f040c2fa96d29f0c7377f1d2e3546d0ae",
+          "target_source": "examples/interface-sets/marlin/configuration.yaml",
+          "target_sha256": "d611814e8c178b85bffd78e6158e866fcdf0cd9b3abc5d60965c0779826f6fa6"
+        },
+        {
+          "from": "configuration.yaml",
+          "to": "main.yaml",
+          "action": "back",
+          "node_ids": [
+            "n11"
+          ],
+          "source": "examples/interface-sets/marlin/configuration.yaml",
+          "source_sha256": "d611814e8c178b85bffd78e6158e866fcdf0cd9b3abc5d60965c0779826f6fa6",
+          "target_source": "examples/interface-sets/marlin/main.yaml",
+          "target_sha256": "52655d840eb1ff42243b116cfef444bb31f4dd760aa083b18ed9306591ce42a8"
+        },
+        {
+          "from": "main.yaml",
+          "to": "home.yaml",
+          "action": "back",
+          "node_ids": [
+            "n14"
+          ],
+          "source": "examples/interface-sets/marlin/main.yaml",
+          "source_sha256": "52655d840eb1ff42243b116cfef444bb31f4dd760aa083b18ed9306591ce42a8",
+          "target_source": "examples/interface-sets/marlin/home.yaml",
+          "target_sha256": "69df83c738004cb730c2e03eabaef879b10fa743fdd649f2480e9f6ee509c9d9"
+        }
+      ]
+    },
+    "fixture": {
+      "type": "printer",
+      "axes": [
+        "X",
+        "Y",
+        "Z"
+      ],
+      "readOnly": true
+    },
+    "steps": [
+      {
+        "action": "Home on selected panel",
+        "ms": 3424,
+        "png": "marlin-preferences-retry-00.png",
+        "sha256": "ba531b78ce3bb9e97a654789259f5e5a47fc4286cb7daf2bdc8467daaf715e5a",
+        "state": {
+          "path": "home.yaml",
+          "screen": "marlin-home",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:marlin",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Info screen\nIdle\nJob state\nNot reported\nProgress\nNo reading\nFile · Not reported\nMenu\nTune\nSettings\nBack\nHome"
+      },
+      {
+        "action": "Visible navigation: main.yaml",
+        "ms": 3811,
+        "png": "marlin-preferences-retry-01.png",
+        "sha256": "8241972cfe76e50ee774b7e58acefaf560fc9558fc70d4bdd402396686972aa6",
+        "state": {
+          "path": "main.yaml",
+          "screen": "marlin-main",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:marlin",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Main\nFiles\nTune\nMotion\nInfo screen\nConfiguration\nBack\nHome",
+        "node": "n16",
+        "from": "home.yaml",
+        "expected": "main.yaml",
+        "source": "examples/interface-sets/marlin/home.yaml",
+        "source_sha256": "69df83c738004cb730c2e03eabaef879b10fa743fdd649f2480e9f6ee509c9d9",
+        "target_source": "examples/interface-sets/marlin/main.yaml",
+        "target_sha256": "52655d840eb1ff42243b116cfef444bb31f4dd760aa083b18ed9306591ce42a8"
+      },
+      {
+        "action": "Visible navigation: configuration.yaml",
+        "ms": 4239,
+        "png": "marlin-preferences-retry-02.png",
+        "sha256": "5f6bc2ae4f3158b54020418aa6d1f11764b2c55089a633415b10aa124e5d438e",
+        "state": {
+          "path": "configuration.yaml",
+          "screen": "marlin-configuration",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:marlin",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Configuration\nAdvanced settings\nMachine detection\nUI preferences\nMore controls\nBack\nHome",
+        "node": "n12",
+        "from": "main.yaml",
+        "expected": "configuration.yaml",
+        "source": "examples/interface-sets/marlin/main.yaml",
+        "source_sha256": "52655d840eb1ff42243b116cfef444bb31f4dd760aa083b18ed9306591ce42a8",
+        "target_source": "examples/interface-sets/marlin/configuration.yaml",
+        "target_sha256": "d611814e8c178b85bffd78e6158e866fcdf0cd9b3abc5d60965c0779826f6fa6"
+      },
+      {
+        "action": "Visible navigation: shared/machine-v1/preferences.yaml",
+        "ms": 4677,
+        "png": "marlin-preferences-retry-03.png",
+        "sha256": "35cf482416ee03a992a5ad290c292287c6ad36cff70a05fb1a8acddd159ed123",
+        "state": {
+          "path": "shared/machine-v1/preferences.yaml",
+          "screen": "machine-v1-preferences",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:marlin",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Interface preferences\nExact preset · X, Y, Z\n0.1 mm\n0.01\n0.1\n1\n10\nTest feedback tone\nBack\nHome",
+        "node": "n8",
+        "from": "configuration.yaml",
+        "expected": "shared/machine-v1/preferences.yaml",
+        "source": "examples/interface-sets/marlin/configuration.yaml",
+        "source_sha256": "d611814e8c178b85bffd78e6158e866fcdf0cd9b3abc5d60965c0779826f6fa6",
+        "target_source": "examples/shared-screens/machine-v1/preferences.yaml",
+        "target_sha256": "b860b5537cdf86c0a71e0670cdf8032f040c2fa96d29f0c7377f1d2e3546d0ae"
+      },
+      {
+        "action": "Visible navigation: back",
+        "ms": 5140,
+        "png": "marlin-preferences-retry-04.png",
+        "sha256": "02cd04ce2524ed6ae90f2447785ec71c5d61452a46c7a31986b6aa1f728f9785",
+        "state": {
+          "path": "configuration.yaml",
+          "screen": "marlin-configuration",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:marlin",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Configuration\nAdvanced settings\nMachine detection\nUI preferences\nMore controls\nBack\nHome",
+        "node": "n22",
+        "from": "shared/machine-v1/preferences.yaml",
+        "expected": "configuration.yaml",
+        "source": "examples/shared-screens/machine-v1/preferences.yaml",
+        "source_sha256": "b860b5537cdf86c0a71e0670cdf8032f040c2fa96d29f0c7377f1d2e3546d0ae",
+        "target_source": "examples/interface-sets/marlin/configuration.yaml",
+        "target_sha256": "d611814e8c178b85bffd78e6158e866fcdf0cd9b3abc5d60965c0779826f6fa6"
+      },
+      {
+        "action": "Visible navigation: back",
+        "ms": 5641,
+        "png": "marlin-preferences-retry-05.png",
+        "sha256": "66ee8669fd67b1d78692661d45802f854f1ed22ccd57f32d426f0bc02753169d",
+        "state": {
+          "path": "main.yaml",
+          "screen": "marlin-main",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:marlin",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Main\nFiles\nTune\nMotion\nInfo screen\nConfiguration\nBack\nHome",
+        "node": "n11",
+        "from": "configuration.yaml",
+        "expected": "main.yaml",
+        "source": "examples/interface-sets/marlin/configuration.yaml",
+        "source_sha256": "d611814e8c178b85bffd78e6158e866fcdf0cd9b3abc5d60965c0779826f6fa6",
+        "target_source": "examples/interface-sets/marlin/main.yaml",
+        "target_sha256": "52655d840eb1ff42243b116cfef444bb31f4dd760aa083b18ed9306591ce42a8"
+      },
+      {
+        "action": "Visible navigation: back",
+        "ms": 6134,
+        "png": "marlin-preferences-retry-06.png",
+        "sha256": "3360da6d9fd8f8d6b26b31140a71ba734bcacfb390cad82d30cbca2bfbde51c0",
+        "state": {
+          "path": "home.yaml",
+          "screen": "marlin-home",
+          "phase": "ready",
+          "pending": 0,
+          "selected": "builtin:marlin",
+          "machine": "Idle",
+          "connection": "connected",
+          "profile": "ready"
+        },
+        "text": "Info screen\nIdle\nJob state\nNot reported\nProgress\nNo reading\nFile · Not reported\nMenu\nTune\nSettings\nBack\nHome",
+        "node": "n14",
+        "from": "main.yaml",
+        "expected": "home.yaml",
+        "source": "examples/interface-sets/marlin/main.yaml",
+        "source_sha256": "52655d840eb1ff42243b116cfef444bb31f4dd760aa083b18ed9306591ce42a8",
+        "target_source": "examples/interface-sets/marlin/home.yaml",
+        "target_sha256": "69df83c738004cb730c2e03eabaef879b10fa743fdd649f2480e9f6ee509c9d9"
+      }
+    ],
+    "status": "completed",
+    "errors": [],
+    "networkRefusals": [],
+    "wire": [
+      {
+        "cmd": "cat /sd/config.ini -d",
+        "allowed": true
+      },
+      {
+        "cmd": "$G",
+        "allowed": true
+      },
+      {
+        "cmd": "get status",
+        "allowed": true
+      },
+      {
+        "cmd": "$G",
+        "allowed": true
+      },
+      {
+        "cmd": "M114",
+        "allowed": true
+      },
+      {
+        "cmd": "M105",
+        "allowed": true
+      },
+      {
+        "cmd": "$G",
+        "allowed": true
+      },
+      {
+        "cmd": "get status",
+        "allowed": true
+      }
+    ],
+    "unexpectedWire": [],
+    "elapsed_ms": 6145,
+    "video": "marlin-preferences-retry.webm"
+  }
+]

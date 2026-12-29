@@ -1,0 +1,32 @@
+{
+  "schema": "proof-receipt/v1",
+  "id": "pi-startup-shutdown-v1-20261226-power",
+  "case": "control.pi.startup.shutdown",
+  "fixture": "pi-startup-shutdown-v1",
+  "scope": "source",
+  "criterion": "Use a stub to verify the shutdown request on an unconfigured Pi and refusal for missing data, locked settings, saved profiles, dangling profile links and controller environment overrides.",
+  "run": "2026-12-26 05:21 Europe/Paris local one-core fallback",
+  "recorded_at": "2026-12-26T04:22:56.275267+00:00",
+  "revision": "0a747aefd65f02e150485ea8abe2a69671b493e27a91ee076f7a1a45b60a2468",
+  "inputs": {
+    "distribution/pi-image/overlay/usr/libexec/smoothie-panel-poweroff": "0c39ca4c4adf6872eab8f5f2129025123aa8203fafb46293248d2788d366440b",
+    "distribution/pi-image/overlay/etc/smoothie-control/host.env": "019df976a87bfcf781462b3149a8488886566bbf6e0665376f6b582e436d1572",
+    "distribution/pi-image/test_startup.py": "66d2b1657da7a9852f5ff1c01c36fabdc5c1acc80c1d03b3d29161aee50d2022"
+  },
+  "outcome": "passed",
+  "summary": "Only the unconfigured fixture requested shutdown through a stub. A missing mount, held directory lock, regular or dangling profile and all four host overrides blocked the request. No system service or power command ran.",
+  "evidence": [
+    {
+      "path": "docs/proof-matrix/pi-startup-shutdown-v1-20261226-power.json",
+      "sha256": "0a747aefd65f02e150485ea8abe2a69671b493e27a91ee076f7a1a45b60a2468",
+      "label": "Pi startup fixture"
+    }
+  ],
+  "assertions": [
+    {
+      "check": "Use a stub to verify the shutdown request on an unconfigured Pi and refusal for missing data, locked settings, saved profiles, dangling profile links and controller environment overrides.",
+      "observed": "Only the unconfigured fixture requested shutdown through a stub. A missing mount, held directory lock, regular or dangling profile and all four host overrides blocked the request. No system service or power command ran.",
+      "result": "met"
+    }
+  ]
+}

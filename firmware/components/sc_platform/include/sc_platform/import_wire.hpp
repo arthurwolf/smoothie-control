@@ -1,5 +1,6 @@
 #pragma once
 #include "sd_font_descriptor.hpp"
+#include "transfer_base64.hpp"
 #include <charconv>
 #include <cstdint>
 #include <limits>
@@ -29,12 +30,20 @@ inline bool import_wire_payload(const std::string& text, std::string& result) {
         return -1;
     };
     result.clear();
+    result.reserve(text.size() / 2);
     for (size_t i = 0; i < text.size(); i += 2) {
         int high = nibble(text[i]), low = nibble(text[i + 1]);
         if (high < 0 || low < 0) return false;
         result.push_back(static_cast<char>((high << 4) | low));
     }
     return true;
+}
+// Only folder and path fragments negotiate the denser encoding. A 144-character
+// payload carries 108 bytes and leaves room for the marker and all request IDs.
+inline bool import_folder_payload(const std::string& text, std::string& result) {
+    if (text.empty() || text.front() != '@') return import_wire_payload(text, result);
+    return text.size() > 1 && text.size() <= 145 &&
+           decode_transfer_base64(std::string_view(text).substr(1), result);
 }
 inline bool parse_import_wire(const std::vector<std::string>& args, ImportWireRequest& output) {
     ImportWireRequest request;
@@ -66,12 +75,12 @@ inline bool parse_import_wire(const std::vector<std::string>& args, ImportWireRe
     } else if (request.operation == "path-begin" && args.size() == 6) {
         if (!import_wire_number(args[5], request.length, true) || request.length > 512) return false;
     } else if (request.operation == "path-fragment" && args.size() == 7) {
-        if (!import_wire_number(args[5], request.offset) || !import_wire_payload(args[6], request.payload)) return false;
+        if (!import_wire_number(args[5], request.offset) || !import_folder_payload(args[6], request.payload)) return false;
     } else if (request.operation == "chunk" && args.size() == 8) {
         if (!import_wire_number(args[5], request.offset) || (args[6] != "0" && args[6] != "1")) return false;
         request.last = args[6] == "1";
         if (args[7] == "-") { if (!request.last) return false; }
-        else if (!import_wire_payload(args[7], request.payload)) return false;
+        else if (!import_folder_payload(args[7], request.payload)) return false;
     } else return false;
     output = std::move(request);
     return true;

@@ -1,0 +1,3692 @@
+# --- screen notes ---
+# description: "Machine health readings in one place, with links to alarms, inputs, power, network and detection."
+# paths:
+#   - "CNC: CNC operating modes > [Settings] Settings and information > [Diagnostics] Machine diagnostics"
+#   - "Prusa: Home > [Info] Info > [Sensor info] Machine diagnostics"
+#   - "CNC: CNC operating modes > [Settings] Settings and information > [Health] Machine health > [Diagnostics] Machine diagnostics"
+# --- end screen notes ---
+# Edit this YAML directly, including individual size variants.
+schema_version: "0.1"
+id: "machine-v1-diagnostics-overview"
+title: "Machine diagnostics"
+session_defaults:
+  jog_step: 0.1
+  job_path: ""
+root:
+  kind: "container"
+  children:
+    -
+      kind: "container"
+      children:
+        -
+          kind: "icon"
+          asset: "shared/icons/stethoscope.png"
+          layout:
+            width: 24
+            height: 24
+            shrink: 0
+          style:
+            foreground: "accent"
+            background: "transparent"
+          a11y:
+            label: "Machine diagnostics"
+          id: "n3"
+        -
+          kind: "text"
+          text: "Machine diagnostics"
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 1
+            min_width: 0
+          style:
+            text_role: "section"
+            foreground: "foreground"
+            background: "transparent"
+          max_lines: 2
+          overflow: "ellipsis"
+          id: "n4"
+          short_text: "Diagnostics"
+      layout:
+        direction: "row"
+        align: "center"
+        justify: "center"
+        gap: 6
+        height: "auto"
+        shrink: 0
+        min_height: 34
+        padding:
+          top: 0
+          right: 8
+          bottom: 0
+          left: 8
+      style:
+        background: "transparent"
+      id: "n2"
+    -
+      kind: "container"
+      children:
+        - kind: text
+          text: Waiting for status
+          wrap: word
+          layout:
+            height: auto
+            shrink: 0
+          style:
+            text_role: body
+            foreground: foreground
+            background: transparent
+          bindings:
+            text: '(machine.machine_state ?? "unknown") == "unknown" ? "Waiting for status" : text(machine.machine_state)'
+          id: n6
+          text_align: center
+        - kind: container
+          children:
+            - kind: button
+              text: Refresh
+              layout:
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: button
+                background: raised
+                foreground: foreground
+                radius: 8
+              a11y:
+                label: Refresh status
+                disabled_reason: Requires the appropriate observed state, connection, capability and host authorization.
+              events:
+                activate:
+                  - kind: machine_request
+                    intent:
+                      kind: refresh_status
+              id: n8
+              asset: shared/icons/refresh.png
+              bindings:
+                text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : "Refresh"'
+            - kind: button
+              text: Connection
+              layout:
+                shrink: 0
+                grow: 1.2
+                basis: 0
+              style:
+                text_role: button
+                background: surface
+                foreground: foreground
+                radius: 8
+              events:
+                activate:
+                  - kind: navigate
+                    target: connection.yaml
+                    mode: push
+              id: n9
+              asset: shared/icons/plug-connected.png
+            - kind: button
+              text: Alarms
+              layout:
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: button
+                background: surface
+                foreground: foreground
+                radius: 8
+              events:
+                activate:
+                  - kind: navigate
+                    target: shared/machine-v1/diagnostics/alarms.yaml
+                    mode: push
+              id: n10
+              asset: shared/icons/alert-triangle.png
+          layout:
+            direction: row
+            gap: 6
+            shrink: 0
+            basis: 46
+            min_height: 46
+            max_height: 96
+            grow: 1
+          id: n7
+          style:
+            background: transparent
+        - kind: container
+          id: diagnostic_links
+          layout:
+            direction: row
+            gap: 6
+            shrink: 0
+            basis: 46
+            min_height: 46
+            max_height: 96
+            grow: 1
+          style:
+            background: transparent
+          children:
+            - kind: button
+              text: Inputs
+              layout:
+                grow: 1
+                basis: 0
+                shrink: 0
+                min_width: 0
+              style:
+                text_role: button
+                background: surface
+                foreground: foreground
+                radius: 8
+              events:
+                activate:
+                  - kind: navigate
+                    target: shared/machine-v1/information/live-inputs.yaml
+                    mode: push
+              id: n11
+              text_align: center
+              asset: shared/icons/toggle-left.png
+            - kind: button
+              text: Power
+              layout:
+                grow: 1
+                basis: 0
+                shrink: 0
+                min_width: 0
+              style:
+                text_role: button
+                background: surface
+                foreground: foreground
+                radius: 8
+              events:
+                activate:
+                  - kind: navigate
+                    target: shared/machine-v1/information/live-power.yaml
+                    mode: push
+              id: n12
+              text_align: center
+              asset: shared/icons/bolt.png
+            - kind: button
+              text: Network
+              layout:
+                grow: 1
+                basis: 0
+                shrink: 0
+                min_width: 0
+              style:
+                text_role: button
+                background: surface
+                foreground: foreground
+                radius: 8
+              events:
+                activate:
+                  - kind: navigate
+                    target: shared/machine-v1/information/live-network.yaml
+                    mode: push
+              id: n13
+              text_align: center
+              asset: shared/icons/network.png
+        - kind: container
+          children:
+            - kind: sd_status
+              id: n16
+              label: Host SD card
+              size: small
+              visible_when: (machine.sd_present ?? false) == false
+            - kind: key_value
+              id: host_card_present
+              label: Host SD card
+              value: Present
+              visible_when: (machine.sd_present ?? false) == true
+          layout:
+            gap: 3
+            padding:
+              top: 4
+              bottom: 4
+              left: 8
+              right: 8
+            shrink: 0
+          style:
+            background: surface
+            radius: 10
+          id: n14
+        - kind: container
+          children:
+            - kind: key_value
+              id: n19
+              label: Network address
+              layout_mode: stacked
+              bindings:
+                value: text(machine.network.ip ?? "No reading")
+          layout:
+            gap: 3
+            padding:
+              top: 4
+              bottom: 4
+              left: 8
+              right: 8
+            shrink: 0
+          style:
+            background: surface
+            radius: 10
+          id: n17
+        - kind: container
+          children:
+            - kind: key_value
+              id: n22
+              label: Probe
+              layout_mode: inline
+              bindings:
+                value: text(machine.probe ?? "No reading")
+          layout:
+            gap: 3
+            padding:
+              top: 4
+              bottom: 4
+              left: 8
+              right: 8
+            shrink: 0
+          style:
+            background: surface
+            radius: 10
+          visible_when: machine.interface_profile.probe == true
+          id: n20
+        - kind: container
+          children:
+            - kind: key_value
+              id: n25
+              label: Voltage (V)
+              layout_mode: inline
+              bindings:
+                value: '(machine.power.voltage.validity ?? "") == "known" && (machine.power.voltage.unit ?? "") == "volt" && (machine.power.voltage.value ?? null) != null ? concat(text(machine.power.voltage.value), " V") : (machine.power.voltage.validity ?? "") == "stale" ? ((machine.power.voltage.observed_at ?? 0) > 0 && (time.ms ?? 0) >= (machine.power.voltage.observed_at ?? 0) ? concat("Stale · ", text(floor((time.ms - (machine.power.voltage.observed_at ?? 0)) / 1000)), " s") : "Stale") : "No reading"'
+          layout:
+            gap: 3
+            padding:
+              top: 4
+              bottom: 4
+              left: 8
+              right: 8
+            shrink: 0
+          style:
+            background: surface
+            radius: 10
+          id: n23
+        - kind: container
+          id: diagnostic_actions
+          layout:
+            direction: row
+            gap: 6
+            shrink: 0
+            basis: 46
+            min_height: 46
+            max_height: 96
+            grow: 1
+          style:
+            background: transparent
+          children:
+            - kind: button
+              text: Axis observations
+              layout:
+                grow: 1
+                basis: 0
+                shrink: 0
+                min_width: 0
+              style:
+                text_role: button
+                background: surface
+                foreground: foreground
+                radius: 8
+              events:
+                activate:
+                  - kind: navigate
+                    target: axis-info.yaml
+                    mode: push
+              id: n26
+              text_align: center
+              asset: shared/icons/ruler-measure.png
+            - kind: button
+              text: Detect machine
+              layout:
+                grow: 1
+                basis: 0
+                shrink: 0
+                min_width: 0
+              style:
+                text_role: button
+                background: surface
+                foreground: foreground
+                radius: 8
+              events:
+                activate:
+                  - kind: navigate
+                    target: shared/machine-v1/connection/discovery.yaml
+                    mode: push
+              id: n27
+              text_align: center
+              asset: shared/icons/search.png
+      layout:
+        gap: 7
+        grow: 1
+        basis: 0
+        overflow: "scroll"
+      style:
+        background: "transparent"
+      id: "n5"
+    -
+      kind: "container"
+      children:
+        -
+          kind: "button"
+          text: "Back"
+          layout:
+            height: 40
+            shrink: 0
+            grow: 1
+            basis: 0
+          style:
+            text_role: "button"
+            background: "raised"
+            foreground: "foreground"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "back"
+          id: "n29"
+          asset: "shared/icons/arrow-left.png"
+        -
+          kind: "button"
+          text: "Stop"
+          layout:
+            height: 40
+            shrink: 0
+            grow: 1
+            basis: 0
+          style:
+            text_role: "button"
+            background: "danger_surface"
+            foreground: "error"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "navigate"
+                target: "shared/machine-v1/common/stop.yaml"
+                mode: "push"
+          id: "n30"
+          asset: "shared/icons/player-stop.png"
+      layout:
+        direction: "row"
+        gap: 6
+        shrink: 0
+        height: 40
+      style:
+        background: "transparent"
+      id: "n28"
+  layout:
+    width:
+      percent: 100
+    height:
+      percent: 100
+    gap: 3
+    padding: 8
+  style:
+    background: "background"
+  id: "n1"
+variants:
+  -
+    shape: "rect"
+    min_width: 700
+    min_height: 400
+    priority: 9
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/stethoscope.png"
+              layout:
+                width: 34
+                height: 34
+                shrink: 0
+              style:
+                foreground: "accent"
+                background: "transparent"
+              a11y:
+                label: "Machine diagnostics"
+              id: "n3"
+            -
+              kind: "text"
+              text: "Machine diagnostics"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 1
+                min_width: 0
+              style:
+                text_role: "medium_section"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 2
+              overflow: "ellipsis"
+              id: "n4"
+              short_text: "Diagnostics"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 8
+            height: "auto"
+            shrink: 0
+            min_height: 48
+            padding:
+              top: 0
+              right: 8
+              bottom: 0
+              left: 8
+          style:
+            background: "transparent"
+          id: "n2"
+        -
+          kind: "container"
+          children:
+            - kind: text
+              text: Waiting for status
+              wrap: word
+              layout:
+                height: auto
+                shrink: 0
+              style:
+                text_role: medium_body
+                foreground: foreground
+                background: transparent
+              bindings:
+                text: '(machine.machine_state ?? "unknown") == "unknown" ? "Waiting for status" : text(machine.machine_state)'
+              id: n6
+              text_align: center
+            - kind: container
+              children:
+                - kind: button
+                  text: Refresh
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: medium_button
+                    background: raised
+                    foreground: foreground
+                    radius: 11
+                  a11y:
+                    label: Refresh status
+                    disabled_reason: Requires the appropriate observed state, connection, capability and host authorization.
+                  events:
+                    activate:
+                      - kind: machine_request
+                        intent:
+                          kind: refresh_status
+                  id: n8
+                  asset: shared/icons/refresh.png
+                  bindings:
+                    text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : "Refresh"'
+                - kind: button
+                  text: Connection
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: medium_button
+                    background: surface
+                    foreground: foreground
+                    radius: 11
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: connection.yaml
+                        mode: push
+                  id: n9
+                  asset: shared/icons/plug-connected.png
+                - kind: button
+                  text: Alarms
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: medium_button
+                    background: surface
+                    foreground: foreground
+                    radius: 11
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: shared/machine-v1/diagnostics/alarms.yaml
+                        mode: push
+                  id: n10
+                  asset: shared/icons/alert-triangle.png
+              layout:
+                direction: row
+                gap: 8
+                shrink: 0
+                basis: 64
+                min_height: 64
+                max_height: 104
+                grow: 1
+              id: n7
+              style:
+                background: transparent
+            - kind: stack
+              id: diagnostic_links
+              direction: row
+              gap: small
+              align: stretch
+              layout:
+                shrink: 0
+                basis: 64
+                min_height: 64
+                max_height: 104
+                grow: 1
+              children:
+                - kind: button
+                  text: Inputs
+                  layout:
+                    shrink: 0
+                    basis: 0
+                    min_height: 64
+                    max_height: 104
+                    grow: 1
+                    min_width: 0
+                  style:
+                    text_role: medium_button
+                    background: surface
+                    foreground: foreground
+                    radius: 11
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: shared/machine-v1/information/live-inputs.yaml
+                        mode: push
+                  id: n11
+                  text_align: center
+                  asset: shared/icons/toggle-left.png
+                - kind: button
+                  text: Power
+                  layout:
+                    shrink: 0
+                    basis: 0
+                    min_height: 64
+                    max_height: 104
+                    grow: 1
+                    min_width: 0
+                  style:
+                    text_role: medium_button
+                    background: surface
+                    foreground: foreground
+                    radius: 11
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: shared/machine-v1/information/live-power.yaml
+                        mode: push
+                  id: n12
+                  text_align: center
+                  asset: shared/icons/bolt.png
+                - kind: button
+                  text: Network
+                  layout:
+                    shrink: 0
+                    basis: 0
+                    min_height: 64
+                    max_height: 104
+                    grow: 1
+                    min_width: 0
+                  style:
+                    text_role: medium_button
+                    background: surface
+                    foreground: foreground
+                    radius: 11
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: shared/machine-v1/information/live-network.yaml
+                        mode: push
+                  id: n13
+                  text_align: center
+                  asset: shared/icons/network.png
+            - kind: stack
+              id: host_readings
+              direction: row
+              gap: small
+              align: stretch
+              layout:
+                shrink: 0
+              children:
+                - kind: container
+                  children:
+                    - kind: sd_status
+                      id: n16
+                      label: Host SD card
+                      size: small
+                      visible_when: (machine.sd_present ?? false) == false
+                    - kind: key_value
+                      id: host_card_present
+                      label: Host SD card
+                      value: Present
+                      visible_when: (machine.sd_present ?? false) == true
+                  layout:
+                    gap: 3
+                    padding:
+                      top: 4
+                      bottom: 4
+                      left: 8
+                      right: 8
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    background: surface
+                    radius: 14
+                  id: n14
+                - kind: container
+                  children:
+                    - kind: key_value
+                      id: n19
+                      label: Network address
+                      layout_mode: inline
+                      bindings:
+                        value: text(machine.network.ip ?? "No reading")
+                  layout:
+                    gap: 3
+                    padding:
+                      top: 4
+                      bottom: 4
+                      left: 8
+                      right: 8
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    background: surface
+                    radius: 14
+                  id: n17
+            - kind: stack
+              id: machine_readings
+              direction: row
+              gap: small
+              align: stretch
+              layout:
+                shrink: 0
+              children:
+                - kind: container
+                  children:
+                    - kind: key_value
+                      id: n22
+                      label: Probe
+                      layout_mode: inline
+                      bindings:
+                        value: text(machine.probe ?? "No reading")
+                  layout:
+                    gap: 3
+                    padding:
+                      top: 4
+                      bottom: 4
+                      left: 8
+                      right: 8
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    background: surface
+                    radius: 14
+                  visible_when: machine.interface_profile.probe == true
+                  id: n20
+                - kind: container
+                  children:
+                    - kind: key_value
+                      id: n25
+                      label: Voltage (V)
+                      layout_mode: inline
+                      bindings:
+                        value: '(machine.power.voltage.validity ?? "") == "known" && (machine.power.voltage.unit ?? "") == "volt" && (machine.power.voltage.value ?? null) != null ? concat(text(machine.power.voltage.value), " V") : (machine.power.voltage.validity ?? "") == "stale" ? ((machine.power.voltage.observed_at ?? 0) > 0 && (time.ms ?? 0) >= (machine.power.voltage.observed_at ?? 0) ? concat("Stale · ", text(floor((time.ms - (machine.power.voltage.observed_at ?? 0)) / 1000)), " s") : "Stale") : "No reading"'
+                  layout:
+                    gap: 3
+                    padding:
+                      top: 4
+                      bottom: 4
+                      left: 8
+                      right: 8
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                  style:
+                    background: surface
+                    radius: 14
+                  id: n23
+            - kind: stack
+              id: diagnostic_actions
+              direction: row
+              gap: small
+              align: stretch
+              layout:
+                shrink: 0
+                basis: 64
+                min_height: 64
+                max_height: 104
+                grow: 1
+              children:
+                - kind: button
+                  text: Axis observations
+                  layout:
+                    shrink: 0
+                    basis: 0
+                    min_height: 64
+                    max_height: 104
+                    grow: 1
+                    min_width: 0
+                  style:
+                    text_role: medium_button
+                    background: surface
+                    foreground: foreground
+                    radius: 11
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: axis-info.yaml
+                        mode: push
+                  id: n26
+                  text_align: start
+                  asset: shared/icons/ruler-measure.png
+                - kind: button
+                  text: Detect machine
+                  layout:
+                    shrink: 0
+                    basis: 0
+                    min_height: 64
+                    max_height: 104
+                    grow: 1
+                    min_width: 0
+                  style:
+                    text_role: medium_button
+                    background: surface
+                    foreground: foreground
+                    radius: 11
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: shared/machine-v1/connection/discovery.yaml
+                        mode: push
+                  id: n27
+                  text_align: start
+                  asset: shared/icons/search.png
+          layout:
+            gap: 7
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n5"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 56
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "medium_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 11
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n29"
+              asset: "shared/icons/arrow-left.png"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 56
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "medium_button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 11
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/common/stop.yaml"
+                    mode: "push"
+              id: "n30"
+              asset: "shared/icons/player-stop.png"
+          layout:
+            direction: "row"
+            gap: 8
+            shrink: 0
+            height: 56
+          style:
+            background: "transparent"
+          id: "n28"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 4
+        padding: 11
+      style:
+        background: "background"
+      id: "n1"
+  -
+    max_width: 319
+    priority: 10
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "text"
+              text: "Machine diagnostics"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 1
+                min_width: 0
+              style:
+                text_role: "tiny_title"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 2
+              overflow: "ellipsis"
+              id: "n4"
+              short_text: "Diagnostics"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 6
+            height: "auto"
+            shrink: 0
+            min_height: 20
+            padding:
+              top: 0
+              right: 8
+              bottom: 0
+              left: 8
+          style:
+            background: "transparent"
+          id: "n2"
+        -
+          kind: "container"
+          children:
+            - kind: text
+              text: Waiting for status
+              wrap: word
+              layout:
+                height: auto
+                shrink: 0
+              style:
+                text_role: caption
+                foreground: foreground
+                background: transparent
+              bindings:
+                text: '(machine.machine_state ?? "unknown") == "unknown" ? "Waiting for status" : text(machine.machine_state)'
+              id: n6
+              text_align: center
+            - kind: container
+              children:
+                - kind: button
+                  text: Refresh
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_height: 32
+                  style:
+                    text_role: tiny_button
+                    background: raised
+                    foreground: foreground
+                    radius: 8
+                  a11y:
+                    label: Refresh status
+                    disabled_reason: Requires the appropriate observed state, connection, capability and host authorization.
+                  events:
+                    activate:
+                      - kind: machine_request
+                        intent:
+                          kind: refresh_status
+                  id: n8
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+                  asset: shared/icons/refresh.png
+                  icon_stack: false
+                  bindings:
+                    text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : "Refresh"'
+                - kind: button
+                  text: Connection
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_height: 32
+                  style:
+                    text_role: tiny_button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: connection.yaml
+                        mode: push
+                  id: n9
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+                  asset: shared/icons/plug-connected.png
+                  icon_stack: false
+                  extensions:
+                    smoothie:font-size: 11
+                    smoothie:icon-size: 14
+                - kind: button
+                  text: Alarms
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                    min_height: 32
+                  style:
+                    text_role: tiny_button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: shared/machine-v1/diagnostics/alarms.yaml
+                        mode: push
+                  id: n10
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+                  asset: shared/icons/alert-triangle.png
+                  icon_stack: false
+                  extensions:
+                    smoothie:font-size: 11
+                    smoothie:icon-size: 14
+              layout:
+                direction: column
+                gap: 4
+                shrink: 0
+                basis: 104
+                min_height: 104
+                max_height: 104
+                grow: 0
+              id: n7
+              style:
+                background: transparent
+            - kind: button
+              text: Inputs
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 60
+                grow: 1
+              style:
+                text_role: tiny_button
+                background: surface
+                foreground: foreground
+                radius: 8
+              events:
+                activate:
+                  - kind: navigate
+                    target: shared/machine-v1/information/live-inputs.yaml
+                    mode: push
+              id: n11
+              wrap: none
+              max_lines: 1
+              overflow: ellipsis
+              text_align: start
+              asset: shared/icons/toggle-left.png
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
+            - kind: button
+              text: Power
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 60
+                grow: 1
+              style:
+                text_role: tiny_button
+                background: surface
+                foreground: foreground
+                radius: 8
+              events:
+                activate:
+                  - kind: navigate
+                    target: shared/machine-v1/information/live-power.yaml
+                    mode: push
+              id: n12
+              wrap: none
+              max_lines: 1
+              overflow: ellipsis
+              text_align: start
+              asset: shared/icons/bolt.png
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
+            - kind: button
+              text: Network
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 60
+                grow: 1
+              style:
+                text_role: tiny_button
+                background: surface
+                foreground: foreground
+                radius: 8
+              events:
+                activate:
+                  - kind: navigate
+                    target: shared/machine-v1/information/live-network.yaml
+                    mode: push
+              id: n13
+              wrap: none
+              max_lines: 1
+              overflow: ellipsis
+              text_align: start
+              asset: shared/icons/network.png
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
+            - kind: container
+              children:
+                - kind: sd_status
+                  id: n16
+                  label: Host SD card
+                  size: small
+                  visible_when: (machine.sd_present ?? false) == false
+                - kind: key_value
+                  id: host_card_present
+                  label: Host SD card
+                  value: Present
+                  visible_when: (machine.sd_present ?? false) == true
+              layout:
+                gap: 2
+                padding: 5
+                shrink: 0
+              style:
+                background: surface
+                radius: 10
+              id: n14
+            - kind: container
+              children:
+                - kind: text
+                  text: Network address
+                  wrap: word
+                  layout:
+                    height: auto
+                    shrink: 0
+                  style:
+                    text_role: caption
+                    foreground: muted
+                    background: transparent
+                  id: n18
+                - kind: text
+                  text: —
+                  wrap: word
+                  layout:
+                    height: auto
+                    shrink: 0
+                  style:
+                    text_role: caption
+                    foreground: foreground
+                    background: transparent
+                  bindings:
+                    text: text(machine.network.ip ?? "No reading")
+                  id: n19
+              layout:
+                gap: 2
+                padding: 5
+                shrink: 0
+              style:
+                background: surface
+                radius: 10
+              id: n17
+            - kind: container
+              children:
+                - kind: text
+                  text: Probe
+                  wrap: word
+                  layout:
+                    height: auto
+                    shrink: 0
+                  style:
+                    text_role: caption
+                    foreground: muted
+                    background: transparent
+                  id: n21
+                - kind: text
+                  text: —
+                  wrap: word
+                  layout:
+                    height: auto
+                    shrink: 0
+                  style:
+                    text_role: caption
+                    foreground: foreground
+                    background: transparent
+                  bindings:
+                    text: text(machine.probe ?? "No reading")
+                  id: n22
+              layout:
+                gap: 2
+                padding: 5
+                shrink: 0
+              style:
+                background: surface
+                radius: 10
+              visible_when: machine.interface_profile.probe == true
+              id: n20
+            - kind: container
+              children:
+                - kind: text
+                  text: Voltage (V)
+                  wrap: word
+                  layout:
+                    height: auto
+                    shrink: 0
+                  style:
+                    text_role: caption
+                    foreground: muted
+                    background: transparent
+                  id: n24
+                - kind: text
+                  text: —
+                  wrap: word
+                  layout:
+                    height: auto
+                    shrink: 0
+                  style:
+                    text_role: caption
+                    foreground: foreground
+                    background: transparent
+                  bindings:
+                    text: '(machine.power.voltage.validity ?? "") == "known" && (machine.power.voltage.unit ?? "") == "volt" && (machine.power.voltage.value ?? null) != null ? concat(text(machine.power.voltage.value), " V") : (machine.power.voltage.validity ?? "") == "stale" ? ((machine.power.voltage.observed_at ?? 0) > 0 && (time.ms ?? 0) >= (machine.power.voltage.observed_at ?? 0) ? concat("Stale · ", text(floor((time.ms - (machine.power.voltage.observed_at ?? 0)) / 1000)), " s") : "Stale") : "No reading"'
+                  id: n25
+              layout:
+                gap: 2
+                padding: 5
+                shrink: 0
+              style:
+                background: surface
+                radius: 10
+              id: n23
+            - kind: button
+              text: Axis observations
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 60
+                grow: 1
+              style:
+                text_role: tiny_button
+                background: surface
+                foreground: foreground
+                radius: 8
+              events:
+                activate:
+                  - kind: navigate
+                    target: axis-info.yaml
+                    mode: push
+              id: n26
+              wrap: none
+              max_lines: 1
+              overflow: ellipsis
+              text_align: start
+              asset: shared/icons/ruler-measure.png
+              extensions:
+                smoothie:font-size: 11
+                smoothie:icon-size: 14
+            - kind: button
+              text: Detect machine
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 60
+                grow: 1
+              style:
+                text_role: tiny_button
+                background: surface
+                foreground: foreground
+                radius: 8
+              events:
+                activate:
+                  - kind: navigate
+                    target: shared/machine-v1/connection/discovery.yaml
+                    mode: push
+              id: n27
+              wrap: none
+              max_lines: 1
+              overflow: ellipsis
+              text_align: start
+              asset: shared/icons/search.png
+          layout:
+            gap: 4
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n5"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n29"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/arrow-left.png"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/common/stop.yaml"
+                    mode: "push"
+              id: "n30"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/player-stop.png"
+          layout:
+            direction: "row"
+            gap: 6
+            shrink: 0
+            height: 28
+          style:
+            background: "transparent"
+          id: "n28"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 3
+        padding: 3
+      style:
+        background: "background"
+      id: "n1"
+  -
+    max_height: 159
+    priority: 20
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/stethoscope.png"
+              layout:
+                width: 12
+                height: 12
+                shrink: 0
+              style:
+                foreground: "accent"
+                background: "transparent"
+              id: "n2-title-icon"
+            -
+              kind: "text"
+              text: "Machine diagnostics"
+              wrap: "word"
+              layout:
+                height: 12
+                shrink: 1
+                min_width: 0
+              style:
+                text_role: "tiny_button"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 1
+              overflow: "ellipsis"
+              id: "n3"
+              short_text: "Diagnostics"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 6
+            height: 12
+            shrink: 0
+            padding:
+              top: 0
+              right: 3
+              bottom: 0
+              left: 3
+          style:
+            background: "transparent"
+          id: "n2"
+        -
+          kind: "container"
+          children:
+            - kind: text
+              text: Waiting for status
+              wrap: word
+              layout:
+                height: auto
+                shrink: 0
+              style:
+                text_role: tiny_button
+                foreground: foreground
+                background: transparent
+              bindings:
+                text: '(machine.machine_state ?? "unknown") == "unknown" ? "Waiting for status" : text(machine.machine_state)'
+              id: n5
+              text_align: center
+            - kind: container
+              children:
+                - kind: button
+                  text: Refresh
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: tiny_button
+                    background: raised
+                    foreground: foreground
+                    radius: 8
+                  a11y:
+                    label: Refresh status
+                    disabled_reason: Requires the appropriate observed state, connection, capability and host authorization.
+                  events:
+                    activate:
+                      - kind: machine_request
+                        intent:
+                          kind: refresh_status
+                  id: n7
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+                  bindings:
+                    text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : "Refresh"'
+                - kind: button
+                  text: Connection
+                  layout:
+                    shrink: 0
+                    grow: 1.2
+                    basis: 0
+                  style:
+                    text_role: tiny_button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: connection.yaml
+                        mode: push
+                  id: n8
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+                  asset: shared/icons/plug-connected.png
+                - kind: button
+                  text: Alarms
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: tiny_button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: shared/machine-v1/diagnostics/alarms.yaml
+                        mode: push
+                  id: n9
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+                  asset: shared/icons/alert-triangle.png
+              layout:
+                direction: row
+                gap: 3
+                shrink: 0
+                basis: 18
+                min_height: 18
+                max_height: 30
+                grow: 1
+              id: n6
+              style:
+                background: transparent
+            - kind: stack
+              id: diagnostic_links
+              direction: row
+              gap: small
+              align: stretch
+              layout:
+                shrink: 0
+                basis: 24
+                min_height: 24
+                max_height: 30
+                grow: 1
+              children:
+                - kind: button
+                  text: Inputs
+                  layout:
+                    shrink: 0
+                    basis: 0
+                    min_height: 18
+                    max_height: 30
+                    grow: 1
+                    min_width: 0
+                  style:
+                    text_role: tiny_button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: shared/machine-v1/information/live-inputs.yaml
+                        mode: push
+                  id: n10
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+                  text_align: center
+                  asset: shared/icons/toggle-left.png
+                - kind: button
+                  text: Power
+                  layout:
+                    shrink: 0
+                    basis: 0
+                    min_height: 18
+                    max_height: 30
+                    grow: 1
+                    min_width: 0
+                  style:
+                    text_role: tiny_button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: shared/machine-v1/information/live-power.yaml
+                        mode: push
+                  id: n11
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+                  text_align: center
+                  asset: shared/icons/bolt.png
+                - kind: button
+                  text: Network
+                  layout:
+                    shrink: 0
+                    basis: 0
+                    min_height: 18
+                    max_height: 30
+                    grow: 1
+                    min_width: 0
+                  style:
+                    text_role: tiny_button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: shared/machine-v1/information/live-network.yaml
+                        mode: push
+                  id: n12
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+                  text_align: center
+                  asset: shared/icons/network.png
+            - kind: container
+              children:
+                - kind: sd_status
+                  id: n15
+                  label: Host SD card
+                  size: small
+                  visible_when: (machine.sd_present ?? false) == false
+                - kind: key_value
+                  id: host_card_present
+                  label: Host SD card
+                  value: Present
+                  visible_when: (machine.sd_present ?? false) == true
+              layout:
+                gap: 1
+                padding: 3
+                shrink: 0
+              style:
+                background: surface
+                radius: 10
+              id: n13
+            - kind: container
+              children:
+                - kind: text
+                  text: Network address
+                  wrap: word
+                  layout:
+                    height: auto
+                    shrink: 0
+                  style:
+                    text_role: tiny_button
+                    foreground: muted
+                    background: transparent
+                  id: n17
+                - kind: text
+                  text: —
+                  wrap: word
+                  layout:
+                    height: auto
+                    shrink: 0
+                  style:
+                    text_role: tiny_button
+                    foreground: foreground
+                    background: transparent
+                  bindings:
+                    text: text(machine.network.ip ?? "No reading")
+                  id: n18
+              layout:
+                gap: 1
+                padding: 3
+                shrink: 0
+              style:
+                background: surface
+                radius: 10
+              id: n16
+            - kind: container
+              children:
+                - kind: text
+                  text: Probe
+                  wrap: word
+                  layout:
+                    height: auto
+                    shrink: 0
+                  style:
+                    text_role: tiny_button
+                    foreground: muted
+                    background: transparent
+                  id: n20
+                - kind: text
+                  text: —
+                  wrap: word
+                  layout:
+                    height: auto
+                    shrink: 0
+                  style:
+                    text_role: tiny_button
+                    foreground: foreground
+                    background: transparent
+                  bindings:
+                    text: text(machine.probe ?? "No reading")
+                  id: n21
+              layout:
+                gap: 1
+                padding: 3
+                shrink: 0
+              style:
+                background: surface
+                radius: 10
+              visible_when: machine.interface_profile.probe == true
+              id: n19
+            - kind: container
+              children:
+                - kind: text
+                  text: Voltage (V)
+                  wrap: word
+                  layout:
+                    height: auto
+                    shrink: 0
+                  style:
+                    text_role: tiny_button
+                    foreground: muted
+                    background: transparent
+                  id: n23
+                - kind: text
+                  text: —
+                  wrap: word
+                  layout:
+                    height: auto
+                    shrink: 0
+                  style:
+                    text_role: tiny_button
+                    foreground: foreground
+                    background: transparent
+                  bindings:
+                    text: '(machine.power.voltage.validity ?? "") == "known" && (machine.power.voltage.unit ?? "") == "volt" && (machine.power.voltage.value ?? null) != null ? concat(text(machine.power.voltage.value), " V") : (machine.power.voltage.validity ?? "") == "stale" ? ((machine.power.voltage.observed_at ?? 0) > 0 && (time.ms ?? 0) >= (machine.power.voltage.observed_at ?? 0) ? concat("Stale · ", text(floor((time.ms - (machine.power.voltage.observed_at ?? 0)) / 1000)), " s") : "Stale") : "No reading"'
+                  id: n24
+              layout:
+                gap: 1
+                padding: 3
+                shrink: 0
+              style:
+                background: surface
+                radius: 10
+              id: n22
+            - kind: button
+              text: Axis observations
+              layout:
+                shrink: 0
+                basis: 18
+                min_height: 18
+                max_height: 30
+                grow: 1
+              style:
+                text_role: tiny_button
+                background: surface
+                foreground: foreground
+                radius: 8
+              events:
+                activate:
+                  - kind: navigate
+                    target: axis-info.yaml
+                    mode: push
+              id: n25
+              wrap: none
+              max_lines: 1
+              overflow: ellipsis
+              text_align: start
+              asset: shared/icons/ruler-measure.png
+            - kind: button
+              text: Detect machine
+              layout:
+                shrink: 0
+                basis: 18
+                min_height: 18
+                max_height: 30
+                grow: 1
+              style:
+                text_role: tiny_button
+                background: surface
+                foreground: foreground
+                radius: 8
+              events:
+                activate:
+                  - kind: navigate
+                    target: shared/machine-v1/connection/discovery.yaml
+                    mode: push
+              id: n26
+              wrap: none
+              max_lines: 1
+              overflow: ellipsis
+              text_align: start
+              asset: shared/icons/search.png
+          layout:
+            gap: 4
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n4"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 18
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n28"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 18
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/common/stop.yaml"
+                    mode: "push"
+              id: "n29"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+          layout:
+            direction: "row"
+            gap: 6
+            shrink: 0
+            height: 18
+          style:
+            background: "transparent"
+          id: "n27"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 1
+        padding: 1
+      style:
+        background: "background"
+      id: "n1"
+  -
+    min_height: 160
+    max_height: 240
+    priority: 25
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/stethoscope.png"
+              layout:
+                width: 20
+                height: 20
+                shrink: 0
+              style:
+                foreground: "accent"
+                background: "transparent"
+              a11y:
+                label: "Machine diagnostics"
+              id: "n3"
+            -
+              kind: "text"
+              text: "Machine diagnostics"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 1
+                min_width: 0
+              style:
+                text_role: "tiny_title"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 2
+              overflow: "ellipsis"
+              id: "n4"
+              short_text: "Diagnostics"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 6
+            height: "auto"
+            shrink: 0
+            min_height: 20
+            padding:
+              top: 0
+              right: 8
+              bottom: 0
+              left: 8
+          style:
+            background: "transparent"
+          id: "n2"
+        -
+          kind: "container"
+          children:
+            - kind: text
+              text: Waiting for status
+              wrap: word
+              layout:
+                height: auto
+                shrink: 0
+              style:
+                text_role: caption
+                foreground: foreground
+                background: transparent
+              bindings:
+                text: '(machine.machine_state ?? "unknown") == "unknown" ? "Waiting for status" : text(machine.machine_state)'
+              id: n6
+              text_align: center
+            - kind: container
+              children:
+                - kind: button
+                  text: Refresh
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: tiny_button
+                    background: raised
+                    foreground: foreground
+                    radius: 8
+                  a11y:
+                    label: Refresh status
+                    disabled_reason: Requires the appropriate observed state, connection, capability and host authorization.
+                  events:
+                    activate:
+                      - kind: machine_request
+                        intent:
+                          kind: refresh_status
+                  id: n8
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+                  asset: shared/icons/refresh.png
+                  bindings:
+                    text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : "Refresh"'
+                - kind: button
+                  text: Connection
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: tiny_button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: connection.yaml
+                        mode: push
+                  id: n9
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+                  asset: shared/icons/plug-connected.png
+                - kind: button
+                  text: Alarms
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: tiny_button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: shared/machine-v1/diagnostics/alarms.yaml
+                        mode: push
+                  id: n10
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+                  asset: shared/icons/alert-triangle.png
+              layout:
+                direction: row
+                gap: 6
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 52
+                grow: 1
+              id: n7
+              style:
+                background: transparent
+            - kind: container
+              id: diagnostic_links
+              layout:
+                direction: row
+                gap: 6
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 52
+                grow: 1
+              style:
+                background: transparent
+              children:
+                - kind: button
+                  text: Inputs
+                  layout:
+                    grow: 1
+                    basis: 0
+                    shrink: 0
+                    min_width: 0
+                  style:
+                    text_role: tiny_button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: shared/machine-v1/information/live-inputs.yaml
+                        mode: push
+                  id: n11
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+                  text_align: center
+                  asset: shared/icons/toggle-left.png
+                - kind: button
+                  text: Power
+                  layout:
+                    grow: 1
+                    basis: 0
+                    shrink: 0
+                    min_width: 0
+                  style:
+                    text_role: tiny_button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: shared/machine-v1/information/live-power.yaml
+                        mode: push
+                  id: n12
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+                  text_align: center
+                  asset: shared/icons/bolt.png
+                - kind: button
+                  text: Network
+                  layout:
+                    grow: 1
+                    basis: 0
+                    shrink: 0
+                    min_width: 0
+                  style:
+                    text_role: tiny_button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: shared/machine-v1/information/live-network.yaml
+                        mode: push
+                  id: n13
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+                  text_align: center
+                  asset: shared/icons/network.png
+            - kind: container
+              children:
+                - kind: sd_status
+                  id: n16
+                  label: Host SD card
+                  size: small
+                  visible_when: (machine.sd_present ?? false) == false
+                - kind: key_value
+                  id: host_card_present
+                  label: Host SD card
+                  value: Present
+                  visible_when: (machine.sd_present ?? false) == true
+              layout:
+                gap: 2
+                padding: 5
+                shrink: 0
+              style:
+                background: surface
+                radius: 10
+              id: n14
+            - kind: container
+              children:
+                - kind: text
+                  text: Network address
+                  wrap: word
+                  layout:
+                    height: auto
+                    shrink: 0
+                  style:
+                    text_role: caption
+                    foreground: muted
+                    background: transparent
+                  id: n18
+                - kind: text
+                  text: —
+                  wrap: word
+                  layout:
+                    height: auto
+                    shrink: 0
+                  style:
+                    text_role: caption
+                    foreground: foreground
+                    background: transparent
+                  bindings:
+                    text: text(machine.network.ip ?? "No reading")
+                  id: n19
+              layout:
+                gap: 2
+                padding: 5
+                shrink: 0
+              style:
+                background: surface
+                radius: 10
+              id: n17
+            - kind: container
+              children:
+                - kind: text
+                  text: Probe
+                  wrap: word
+                  layout:
+                    height: auto
+                    shrink: 0
+                  style:
+                    text_role: caption
+                    foreground: muted
+                    background: transparent
+                  id: n21
+                - kind: text
+                  text: —
+                  wrap: word
+                  layout:
+                    height: auto
+                    shrink: 0
+                  style:
+                    text_role: caption
+                    foreground: foreground
+                    background: transparent
+                  bindings:
+                    text: text(machine.probe ?? "No reading")
+                  id: n22
+              layout:
+                gap: 2
+                padding: 5
+                shrink: 0
+              style:
+                background: surface
+                radius: 10
+              visible_when: machine.interface_profile.probe == true
+              id: n20
+            - kind: container
+              children:
+                - kind: text
+                  text: Voltage (V)
+                  wrap: word
+                  layout:
+                    height: auto
+                    shrink: 0
+                  style:
+                    text_role: caption
+                    foreground: muted
+                    background: transparent
+                  id: n24
+                - kind: text
+                  text: —
+                  wrap: word
+                  layout:
+                    height: auto
+                    shrink: 0
+                  style:
+                    text_role: caption
+                    foreground: foreground
+                    background: transparent
+                  bindings:
+                    text: '(machine.power.voltage.validity ?? "") == "known" && (machine.power.voltage.unit ?? "") == "volt" && (machine.power.voltage.value ?? null) != null ? concat(text(machine.power.voltage.value), " V") : (machine.power.voltage.validity ?? "") == "stale" ? ((machine.power.voltage.observed_at ?? 0) > 0 && (time.ms ?? 0) >= (machine.power.voltage.observed_at ?? 0) ? concat("Stale · ", text(floor((time.ms - (machine.power.voltage.observed_at ?? 0)) / 1000)), " s") : "Stale") : "No reading"'
+                  id: n25
+              layout:
+                gap: 2
+                padding: 5
+                shrink: 0
+              style:
+                background: surface
+                radius: 10
+              id: n23
+            - kind: button
+              text: Axis observations
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 52
+                grow: 1
+              style:
+                text_role: tiny_button
+                background: surface
+                foreground: foreground
+                radius: 8
+              events:
+                activate:
+                  - kind: navigate
+                    target: axis-info.yaml
+                    mode: push
+              id: n26
+              wrap: none
+              max_lines: 1
+              overflow: ellipsis
+              text_align: start
+              asset: shared/icons/ruler-measure.png
+            - kind: button
+              text: Detect machine
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 52
+                grow: 1
+              style:
+                text_role: tiny_button
+                background: surface
+                foreground: foreground
+                radius: 8
+              events:
+                activate:
+                  - kind: navigate
+                    target: shared/machine-v1/connection/discovery.yaml
+                    mode: push
+              id: n27
+              wrap: none
+              max_lines: 1
+              overflow: ellipsis
+              text_align: start
+              asset: shared/icons/search.png
+          layout:
+            gap: 4
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n5"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n29"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/arrow-left.png"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/common/stop.yaml"
+                    mode: "push"
+              id: "n30"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/player-stop.png"
+          layout:
+            direction: "row"
+            gap: 6
+            shrink: 0
+            height: 28
+          style:
+            background: "transparent"
+          id: "n28"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 3
+        padding: 3
+      style:
+        background: "background"
+      id: "n1"
+  -
+    max_width: 319
+    priority: 40
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "text"
+              text: "Diagnostics"
+              wrap: "none"
+              layout:
+                height: "auto"
+                shrink: 1
+                min_width: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 1
+              overflow: "ellipsis"
+              id: "n4"
+              a11y:
+                label: "Machine diagnostics"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 6
+            height: "auto"
+            shrink: 0
+            min_height: 14
+          style:
+            background: "transparent"
+          id: "n2"
+        -
+          kind: "container"
+          children:
+            - kind: text
+              text: Waiting for status
+              wrap: word
+              layout:
+                height: auto
+                shrink: 0
+              style:
+                text_role: caption
+                foreground: foreground
+                background: transparent
+              bindings:
+                text: '(machine.machine_state ?? "unknown") == "unknown" ? "Waiting for status" : text(machine.machine_state)'
+              id: n6
+              text_align: center
+            - kind: button
+              text: Refresh
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 40
+                grow: 1
+              style:
+                text_role: caption
+                background: raised
+                foreground: foreground
+                radius: 8
+              a11y:
+                label: Refresh status
+                disabled_reason: Requires the appropriate observed state, connection, capability and host authorization.
+              events:
+                activate:
+                  - kind: machine_request
+                    intent:
+                      kind: refresh_status
+              id: n8
+              wrap: none
+              max_lines: 1
+              text_align: center
+              asset: shared/icons/refresh.png
+              bindings:
+                text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : "Refresh"'
+            - kind: button
+              text: Connection
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 40
+                grow: 1
+              style:
+                text_role: caption
+                background: surface
+                foreground: foreground
+                radius: 8
+              events:
+                activate:
+                  - kind: navigate
+                    target: connection.yaml
+                    mode: push
+              id: n9
+              wrap: none
+              max_lines: 1
+              text_align: center
+              asset: shared/icons/plug-connected.png
+            - kind: button
+              text: Alarms
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 40
+                grow: 1
+              style:
+                text_role: caption
+                background: surface
+                foreground: foreground
+                radius: 8
+              events:
+                activate:
+                  - kind: navigate
+                    target: shared/machine-v1/diagnostics/alarms.yaml
+                    mode: push
+              id: n10
+              wrap: none
+              max_lines: 1
+              text_align: center
+              asset: shared/icons/alert-triangle.png
+            - kind: button
+              text: Inputs
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 40
+                grow: 1
+              style:
+                text_role: tiny_button
+                background: surface
+                foreground: foreground
+                radius: 8
+              events:
+                activate:
+                  - kind: navigate
+                    target: shared/machine-v1/information/live-inputs.yaml
+                    mode: push
+              id: n11
+              wrap: none
+              max_lines: 1
+              overflow: ellipsis
+              text_align: center
+              asset: shared/icons/toggle-left.png
+            - kind: button
+              text: Power
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 40
+                grow: 1
+              style:
+                text_role: tiny_button
+                background: surface
+                foreground: foreground
+                radius: 8
+              events:
+                activate:
+                  - kind: navigate
+                    target: shared/machine-v1/information/live-power.yaml
+                    mode: push
+              id: n12
+              wrap: none
+              max_lines: 1
+              overflow: ellipsis
+              text_align: center
+              asset: shared/icons/bolt.png
+            - kind: button
+              text: Network
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 40
+                grow: 1
+              style:
+                text_role: tiny_button
+                background: surface
+                foreground: foreground
+                radius: 8
+              events:
+                activate:
+                  - kind: navigate
+                    target: shared/machine-v1/information/live-network.yaml
+                    mode: push
+              id: n13
+              wrap: none
+              max_lines: 1
+              overflow: ellipsis
+              text_align: center
+              asset: shared/icons/network.png
+            - kind: container
+              children:
+                - kind: sd_status
+                  id: n16
+                  label: Host SD card
+                  size: small
+                  visible_when: (machine.sd_present ?? false) == false
+                - kind: key_value
+                  id: host_card_present
+                  label: Host SD card
+                  value: Present
+                  visible_when: (machine.sd_present ?? false) == true
+              layout:
+                gap: 2
+                padding: 5
+                shrink: 0
+              style:
+                background: surface
+                radius: 10
+              id: n14
+            - kind: container
+              children:
+                - kind: text
+                  text: Network address
+                  wrap: word
+                  layout:
+                    height: auto
+                    shrink: 0
+                  style:
+                    text_role: caption
+                    foreground: muted
+                    background: transparent
+                  id: n18
+                - kind: text
+                  text: —
+                  wrap: word
+                  layout:
+                    height: auto
+                    shrink: 0
+                  style:
+                    text_role: caption
+                    foreground: foreground
+                    background: transparent
+                  bindings:
+                    text: text(machine.network.ip ?? "No reading")
+                  id: n19
+              layout:
+                gap: 2
+                padding: 5
+                shrink: 0
+              style:
+                background: surface
+                radius: 10
+              id: n17
+            - kind: container
+              children:
+                - kind: text
+                  text: Probe
+                  wrap: word
+                  layout:
+                    height: auto
+                    shrink: 0
+                  style:
+                    text_role: caption
+                    foreground: muted
+                    background: transparent
+                  id: n21
+                - kind: text
+                  text: —
+                  wrap: word
+                  layout:
+                    height: auto
+                    shrink: 0
+                  style:
+                    text_role: caption
+                    foreground: foreground
+                    background: transparent
+                  bindings:
+                    text: text(machine.probe ?? "No reading")
+                  id: n22
+              layout:
+                gap: 2
+                padding: 5
+                shrink: 0
+              style:
+                background: surface
+                radius: 10
+              visible_when: machine.interface_profile.probe == true
+              id: n20
+            - kind: container
+              children:
+                - kind: text
+                  text: Voltage (V)
+                  wrap: word
+                  layout:
+                    height: auto
+                    shrink: 0
+                  style:
+                    text_role: caption
+                    foreground: muted
+                    background: transparent
+                  id: n24
+                - kind: text
+                  text: —
+                  wrap: word
+                  layout:
+                    height: auto
+                    shrink: 0
+                  style:
+                    text_role: caption
+                    foreground: foreground
+                    background: transparent
+                  bindings:
+                    text: '(machine.power.voltage.validity ?? "") == "known" && (machine.power.voltage.unit ?? "") == "volt" && (machine.power.voltage.value ?? null) != null ? concat(text(machine.power.voltage.value), " V") : (machine.power.voltage.validity ?? "") == "stale" ? ((machine.power.voltage.observed_at ?? 0) > 0 && (time.ms ?? 0) >= (machine.power.voltage.observed_at ?? 0) ? concat("Stale · ", text(floor((time.ms - (machine.power.voltage.observed_at ?? 0)) / 1000)), " s") : "Stale") : "No reading"'
+                  id: n25
+              layout:
+                gap: 2
+                padding: 5
+                shrink: 0
+              style:
+                background: surface
+                radius: 10
+              id: n23
+            - kind: button
+              text: Axis observations
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 40
+                grow: 1
+              style:
+                text_role: tiny_button
+                background: surface
+                foreground: foreground
+                radius: 8
+              events:
+                activate:
+                  - kind: navigate
+                    target: axis-info.yaml
+                    mode: push
+              id: n26
+              wrap: none
+              max_lines: 1
+              overflow: ellipsis
+              text_align: center
+              asset: shared/icons/ruler-measure.png
+            - kind: button
+              text: Detect machine
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 40
+                grow: 1
+              style:
+                text_role: tiny_button
+                background: surface
+                foreground: foreground
+                radius: 8
+              events:
+                activate:
+                  - kind: navigate
+                    target: shared/machine-v1/connection/discovery.yaml
+                    mode: push
+              id: n27
+              wrap: none
+              max_lines: 1
+              overflow: ellipsis
+              text_align: center
+              asset: shared/icons/search.png
+          layout:
+            gap: 4
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n5"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 22
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "caption"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n29"
+              wrap: "none"
+              max_lines: 1
+              text_align: "center"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 22
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "caption"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/common/stop.yaml"
+                    mode: "push"
+              id: "n30"
+              wrap: "none"
+              max_lines: 1
+              text_align: "center"
+          layout:
+            direction: "row"
+            gap: 2
+            shrink: 0
+            height: 22
+          style:
+            background: "transparent"
+          id: "n28"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 0
+        padding:
+          top: 10
+          right: 0
+          bottom: 4
+          left: 0
+      style:
+        background: "background"
+      id: "n1"
+    shape: "round"
+    min_height: 160
+    max_height: 319
+  -
+    shape: "round"
+    min_width: 320
+    min_height: 320
+    priority: 40
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/stethoscope.png"
+              layout:
+                width: 12
+                height: 12
+                shrink: 0
+              style:
+                foreground: "accent"
+                background: "transparent"
+              id: "n2-title-icon"
+            -
+              kind: "text"
+              text: "Diagnostics"
+              wrap: "none"
+              layout:
+                height: "auto"
+                shrink: 1
+                min_width: 0
+              style:
+                text_role: "tiny_title"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 1
+              overflow: "ellipsis"
+              id: "n4"
+              a11y:
+                label: "Machine diagnostics"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 6
+            height: "auto"
+            shrink: 0
+            min_height: 34
+          style:
+            background: "transparent"
+          id: "n2"
+        -
+          kind: "container"
+          children:
+            - kind: text
+              text: Waiting for status
+              wrap: word
+              layout:
+                height: auto
+                shrink: 0
+              style:
+                text_role: body
+                foreground: foreground
+                background: transparent
+              bindings:
+                text: '(machine.machine_state ?? "unknown") == "unknown" ? "Waiting for status" : text(machine.machine_state)'
+              id: n6
+              text_align: center
+            - kind: container
+              children:
+                - kind: button
+                  text: Refresh
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: tiny_button
+                    background: raised
+                    foreground: foreground
+                    radius: 8
+                  a11y:
+                    label: Refresh status
+                    disabled_reason: Requires the appropriate observed state, connection, capability and host authorization.
+                  events:
+                    activate:
+                      - kind: machine_request
+                        intent:
+                          kind: refresh_status
+                  id: n8
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+                  asset: shared/icons/refresh.png
+                  icon_stack: false
+                  bindings:
+                    text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : "Refresh"'
+                - kind: button
+                  text: Connection
+                  layout:
+                    shrink: 0
+                    grow: 1.4
+                    basis: 0
+                  style:
+                    text_role: tiny_button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: connection.yaml
+                        mode: push
+                  id: n9
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+                  asset: shared/icons/plug-connected.png
+                  icon_stack: false
+                - kind: button
+                  text: Alarms
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: tiny_button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: shared/machine-v1/diagnostics/alarms.yaml
+                        mode: push
+                  id: n10
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+                  asset: shared/icons/alert-triangle.png
+                  icon_stack: false
+              layout:
+                direction: row
+                gap: 4
+                shrink: 0
+                basis: 32
+                min_height: 32
+                max_height: 48
+                grow: 1
+              id: n7
+              style:
+                background: transparent
+            - kind: container
+              id: diagnostic_links
+              layout:
+                direction: row
+                gap: 4
+                shrink: 0
+                basis: 32
+                min_height: 32
+                max_height: 48
+                grow: 1
+              style:
+                background: transparent
+              children:
+                - kind: button
+                  text: Inputs
+                  layout:
+                    grow: 1
+                    basis: 0
+                    shrink: 0
+                    min_width: 0
+                  style:
+                    text_role: button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: shared/machine-v1/information/live-inputs.yaml
+                        mode: push
+                  id: n11
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+                  text_align: center
+                  asset: shared/icons/toggle-left.png
+                - kind: button
+                  text: Power
+                  layout:
+                    grow: 1
+                    basis: 0
+                    shrink: 0
+                    min_width: 0
+                  style:
+                    text_role: button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: shared/machine-v1/information/live-power.yaml
+                        mode: push
+                  id: n12
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+                  text_align: center
+                  asset: shared/icons/bolt.png
+                - kind: button
+                  text: Network
+                  layout:
+                    grow: 1
+                    basis: 0
+                    shrink: 0
+                    min_width: 0
+                  style:
+                    text_role: button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: shared/machine-v1/information/live-network.yaml
+                        mode: push
+                  id: n13
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+                  text_align: center
+                  asset: shared/icons/network.png
+            - kind: container
+              children:
+                - kind: sd_status
+                  id: n16
+                  label: Host SD card
+                  size: small
+                  visible_when: (machine.sd_present ?? false) == false
+                - kind: key_value
+                  id: host_card_present
+                  label: Host SD card
+                  value: Present
+                  visible_when: (machine.sd_present ?? false) == true
+              layout:
+                gap: 2
+                padding: 5
+                shrink: 0
+              style:
+                background: surface
+                radius: 10
+              id: n14
+            - kind: container
+              children:
+                - kind: key_value
+                  id: n19
+                  label: Network address
+                  layout_mode: stacked
+                  bindings:
+                    value: text(machine.network.ip ?? "No reading")
+              layout:
+                gap: 2
+                padding: 5
+                shrink: 0
+              style:
+                background: surface
+                radius: 10
+              id: n17
+            - kind: container
+              children:
+                - kind: key_value
+                  id: n22
+                  label: Probe
+                  layout_mode: inline
+                  bindings:
+                    value: text(machine.probe ?? "No reading")
+              layout:
+                gap: 2
+                padding: 5
+                shrink: 0
+              style:
+                background: surface
+                radius: 10
+              visible_when: machine.interface_profile.probe == true
+              id: n20
+            - kind: container
+              children:
+                - kind: key_value
+                  id: n25
+                  label: Voltage (V)
+                  layout_mode: inline
+                  bindings:
+                    value: '(machine.power.voltage.validity ?? "") == "known" && (machine.power.voltage.unit ?? "") == "volt" && (machine.power.voltage.value ?? null) != null ? concat(text(machine.power.voltage.value), " V") : (machine.power.voltage.validity ?? "") == "stale" ? ((machine.power.voltage.observed_at ?? 0) > 0 && (time.ms ?? 0) >= (machine.power.voltage.observed_at ?? 0) ? concat("Stale · ", text(floor((time.ms - (machine.power.voltage.observed_at ?? 0)) / 1000)), " s") : "Stale") : "No reading"'
+              layout:
+                gap: 2
+                padding: 5
+                shrink: 0
+              style:
+                background: surface
+                radius: 10
+              id: n23
+            - kind: button
+              text: Axis observations
+              layout:
+                shrink: 0
+                basis: 32
+                min_height: 32
+                max_height: 48
+                grow: 1
+              style:
+                text_role: button
+                background: surface
+                foreground: foreground
+                radius: 8
+              events:
+                activate:
+                  - kind: navigate
+                    target: axis-info.yaml
+                    mode: push
+              id: n26
+              wrap: none
+              max_lines: 1
+              overflow: ellipsis
+              text_align: start
+              asset: shared/icons/ruler-measure.png
+            - kind: button
+              text: Detect machine
+              layout:
+                shrink: 0
+                basis: 32
+                min_height: 32
+                max_height: 48
+                grow: 1
+              style:
+                text_role: button
+                background: surface
+                foreground: foreground
+                radius: 8
+              events:
+                activate:
+                  - kind: navigate
+                    target: shared/machine-v1/connection/discovery.yaml
+                    mode: push
+              id: n27
+              wrap: none
+              max_lines: 1
+              overflow: ellipsis
+              text_align: start
+              asset: shared/icons/search.png
+          layout:
+            gap: 8
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n5"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 40
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n29"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/arrow-left.png"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 40
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/common/stop.yaml"
+                    mode: "push"
+              id: "n30"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/player-stop.png"
+          layout:
+            direction: "row"
+            gap: 6
+            shrink: 0
+            height: 40
+          style:
+            background: "transparent"
+          id: "n28"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 3
+        padding: 8
+      style:
+        background: "background"
+      id: "n1"
+  -
+    shape: "rect"
+    min_width: 640
+    max_width: 640
+    min_height: 172
+    max_height: 172
+    priority: 42
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/stethoscope.png"
+              layout:
+                width: 18
+                height: 18
+                shrink: 0
+              style:
+                foreground: "accent"
+                background: "transparent"
+              a11y:
+                label: "Machine diagnostics"
+              id: "n3"
+            -
+              kind: "text"
+              text: "Diagnostics"
+              wrap: "none"
+              layout:
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 1
+              overflow: "ellipsis"
+              id: "n4"
+              text_rotation: -90
+          layout:
+            align: "center"
+            justify: "center"
+            gap: 6
+            padding: 6
+            shrink: 0
+          style:
+            background: "surface"
+            radius: 8
+          id: "n2"
+        -
+          kind: "container"
+          children:
+            - kind: text
+              text: Waiting for status
+              wrap: word
+              layout:
+                height: auto
+                shrink: 0
+              style:
+                text_role: caption
+                foreground: foreground
+                background: transparent
+              bindings:
+                text: '(machine.machine_state ?? "unknown") == "unknown" ? "Waiting for status" : text(machine.machine_state)'
+              id: n6
+              text_align: center
+            - kind: container
+              children:
+                - kind: button
+                  text: Refresh
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: tiny_button
+                    background: raised
+                    foreground: foreground
+                    radius: 8
+                  a11y:
+                    label: Refresh status
+                    disabled_reason: Requires the appropriate observed state, connection, capability and host authorization.
+                  events:
+                    activate:
+                      - kind: machine_request
+                        intent:
+                          kind: refresh_status
+                  id: n8
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+                  asset: shared/icons/refresh.png
+                  bindings:
+                    text: '(screen.status_refresh_delivery ?? "") == "pending" ? "Checking…" : (screen.status_refresh_delivery ?? "") == "uncertain" ? "No reply" : (screen.status_refresh_delivery ?? "") == "not_sent" ? "Not sent" : "Refresh"'
+                - kind: button
+                  text: Connection
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: tiny_button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: connection.yaml
+                        mode: push
+                  id: n9
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+                  asset: shared/icons/plug-connected.png
+                - kind: button
+                  text: Alarms
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: tiny_button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: shared/machine-v1/diagnostics/alarms.yaml
+                        mode: push
+                  id: n10
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+                  asset: shared/icons/alert-triangle.png
+              layout:
+                direction: row
+                gap: 6
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 44
+                grow: 1
+              id: n7
+              style:
+                background: transparent
+            - kind: container
+              id: diagnostic_links
+              layout:
+                direction: row
+                gap: 6
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 44
+                grow: 1
+              style:
+                background: transparent
+              children:
+                - kind: button
+                  text: Inputs
+                  layout:
+                    grow: 1
+                    basis: 0
+                    shrink: 0
+                    min_width: 0
+                  style:
+                    text_role: tiny_button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: shared/machine-v1/information/live-inputs.yaml
+                        mode: push
+                  id: n11
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+                  text_align: center
+                  asset: shared/icons/toggle-left.png
+                - kind: button
+                  text: Power
+                  layout:
+                    grow: 1
+                    basis: 0
+                    shrink: 0
+                    min_width: 0
+                  style:
+                    text_role: tiny_button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: shared/machine-v1/information/live-power.yaml
+                        mode: push
+                  id: n12
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+                  text_align: center
+                  asset: shared/icons/bolt.png
+                - kind: button
+                  text: Network
+                  layout:
+                    grow: 1
+                    basis: 0
+                    shrink: 0
+                    min_width: 0
+                  style:
+                    text_role: tiny_button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: shared/machine-v1/information/live-network.yaml
+                        mode: push
+                  id: n13
+                  wrap: none
+                  max_lines: 1
+                  overflow: ellipsis
+                  text_align: center
+                  asset: shared/icons/network.png
+            - kind: container
+              children:
+                - kind: sd_status
+                  id: n16
+                  label: Host SD card
+                  size: small
+                  visible_when: (machine.sd_present ?? false) == false
+                - kind: key_value
+                  id: host_card_present
+                  label: Host SD card
+                  value: Present
+                  visible_when: (machine.sd_present ?? false) == true
+              layout:
+                gap: 2
+                padding: 5
+                shrink: 0
+              style:
+                background: surface
+                radius: 10
+              id: n14
+            - kind: container
+              children:
+                - kind: text
+                  text: Network address
+                  wrap: word
+                  layout:
+                    height: auto
+                    shrink: 0
+                  style:
+                    text_role: caption
+                    foreground: muted
+                    background: transparent
+                  id: n18
+                - kind: text
+                  text: —
+                  wrap: word
+                  layout:
+                    height: auto
+                    shrink: 0
+                  style:
+                    text_role: caption
+                    foreground: foreground
+                    background: transparent
+                  bindings:
+                    text: text(machine.network.ip ?? "No reading")
+                  id: n19
+              layout:
+                gap: 2
+                padding: 5
+                shrink: 0
+              style:
+                background: surface
+                radius: 10
+              id: n17
+            - kind: container
+              children:
+                - kind: text
+                  text: Probe
+                  wrap: word
+                  layout:
+                    height: auto
+                    shrink: 0
+                  style:
+                    text_role: caption
+                    foreground: muted
+                    background: transparent
+                  id: n21
+                - kind: text
+                  text: —
+                  wrap: word
+                  layout:
+                    height: auto
+                    shrink: 0
+                  style:
+                    text_role: caption
+                    foreground: foreground
+                    background: transparent
+                  bindings:
+                    text: text(machine.probe ?? "No reading")
+                  id: n22
+              layout:
+                gap: 2
+                padding: 5
+                shrink: 0
+              style:
+                background: surface
+                radius: 10
+              visible_when: machine.interface_profile.probe == true
+              id: n20
+            - kind: container
+              children:
+                - kind: text
+                  text: Voltage (V)
+                  wrap: word
+                  layout:
+                    height: auto
+                    shrink: 0
+                  style:
+                    text_role: caption
+                    foreground: muted
+                    background: transparent
+                  id: n24
+                - kind: text
+                  text: —
+                  wrap: word
+                  layout:
+                    height: auto
+                    shrink: 0
+                  style:
+                    text_role: caption
+                    foreground: foreground
+                    background: transparent
+                  bindings:
+                    text: '(machine.power.voltage.validity ?? "") == "known" && (machine.power.voltage.unit ?? "") == "volt" && (machine.power.voltage.value ?? null) != null ? concat(text(machine.power.voltage.value), " V") : (machine.power.voltage.validity ?? "") == "stale" ? ((machine.power.voltage.observed_at ?? 0) > 0 && (time.ms ?? 0) >= (machine.power.voltage.observed_at ?? 0) ? concat("Stale · ", text(floor((time.ms - (machine.power.voltage.observed_at ?? 0)) / 1000)), " s") : "Stale") : "No reading"'
+                  id: n25
+              layout:
+                gap: 2
+                padding: 5
+                shrink: 0
+              style:
+                background: surface
+                radius: 10
+              id: n23
+            - kind: button
+              text: Axis observations
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 44
+                grow: 1
+              style:
+                text_role: tiny_button
+                background: surface
+                foreground: foreground
+                radius: 8
+              events:
+                activate:
+                  - kind: navigate
+                    target: axis-info.yaml
+                    mode: push
+              id: n26
+              wrap: none
+              max_lines: 1
+              overflow: ellipsis
+              text_align: start
+              asset: shared/icons/ruler-measure.png
+            - kind: button
+              text: Detect machine
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 44
+                grow: 1
+              style:
+                text_role: tiny_button
+                background: surface
+                foreground: foreground
+                radius: 8
+              events:
+                activate:
+                  - kind: navigate
+                    target: shared/machine-v1/connection/discovery.yaml
+                    mode: push
+              id: n27
+              wrap: none
+              max_lines: 1
+              overflow: ellipsis
+              text_align: start
+              asset: shared/icons/search.png
+          layout:
+            gap: 4
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n5"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                basis: 0
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n29"
+              asset: "shared/icons/arrow-left.png"
+              icon_stack: true
+              wrap: "none"
+              max_lines: 1
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                basis: 0
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/common/stop.yaml"
+                    mode: "push"
+              id: "n30"
+              asset: "shared/icons/player-stop.png"
+              icon_stack: true
+              wrap: "none"
+              max_lines: 1
+          layout:
+            shrink: 0
+            gap: 6
+          style:
+            background: "transparent"
+          id: "n28"
+      layout:
+        direction: "row"
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 8
+        padding: 8
+      style:
+        background: "background"
+      id: "n1"
+extensions:
+  smoothie:button-fit: "page"
+  smoothie-control:short-display-rail:
+    home: "home.yaml"
+    icons: "shared/icons/"
+    machine_status: true
+state_defaults:
+  status_refresh_delivery: ""

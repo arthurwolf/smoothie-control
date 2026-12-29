@@ -1,3 +1,4 @@
+# Historical screen authoring only. Do not run or import. Edit the saved YAML and its size variants directly.
 """Shared page-wide button sizing and the 480 × 220 navigation rail."""
 
 EXTENSION = 'smoothie-control:short-display-rail'

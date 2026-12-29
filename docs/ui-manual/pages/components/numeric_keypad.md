@@ -26,6 +26,197 @@ label: Tool number
 
 This is a node fragment. Put it in a screen's `root` or in the `children` of a container or another library component. Library props are written directly on the node next to `kind`.
 
+## Screenshots
+
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `numeric_keypad` component with different settings, themes, panel shapes and neighbours.
+
+{% endraw %}
+<div class="shot-list">
+<section class="shot" id="shot-variants">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/numeric_keypad/variants.png' | relative_url }}" alt="The three key variants side by side: Filled keys are raised, tonal keys sit on the surface with a thin border, and outlined keys are transparent. Each pad is the default small size and types into its own state key." loading="lazy" width="988" height="408"><figcaption>light theme, 900 x 320 panel</figcaption></figure>
+<div class="shot-code"><h3>The three key variants side by side</h3><p>Filled keys are raised, tonal keys sit on the surface with a thin border, and outlined keys are transparent. Each pad is the default small size and types into its own state key.</p><pre><code class="language-yaml">container:
+  direction: row
+  justify: center
+  align: start
+  padding: 16
+  gap: 24
+content:
+  - id: kv_filled
+    kind: numeric_keypad
+    label: Filled pad
+    variant: filled
+    max_digits: 4
+    bind: kv_filled_value
+    a11y: {label: Filled keypad}
+  - id: kv_tonal
+    kind: numeric_keypad
+    label: Tonal pad
+    variant: tonal
+    max_digits: 4
+    bind: kv_tonal_value
+    a11y: {label: Tonal keypad}
+  - id: kv_outlined
+    kind: numeric_keypad
+    label: Outlined pad
+    variant: outlined
+    max_digits: 4
+    bind: kv_outlined_value
+    a11y: {label: Outlined keypad}</code></pre></div>
+</section>
+<section class="shot" id="shot-feed_rate_dark">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/numeric_keypad/feed_rate_dark.png' | relative_url }}" alt="Feed rate with a decimal point and sign: This medium success pad types one decimal place and a sign key, clamps the result between minus 500 and 3000 when Set is tapped, and shows the unit after the number." loading="lazy" width="508" height="548"><figcaption>cyberpunk-dark theme, 420 x 460 panel</figcaption></figure>
+<div class="shot-code"><h3>Feed rate with a decimal point and sign</h3><p>This medium success pad types one decimal place and a sign key, clamps the result between minus 500 and 3000 when Set is tapped, and shows the unit after the number.</p><pre><code class="language-yaml">content:
+  - id: feed_pad
+    kind: numeric_keypad
+    label: Feed rate
+    variant: tonal
+    tone: success
+    size: medium
+    decimals: 1
+    allow_negative: true
+    max_digits: 5
+    min: -500
+    max: 3000
+    unit: " mm/min"
+    ok_label: Set
+    bind: feed_value
+    initial: 120.5
+    a11y: {label: Feed rate keypad}</code></pre></div>
+</section>
+<section class="shot" id="shot-round_small">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/numeric_keypad/round_small.png' | relative_url }}" alt="Compact pad on a round panel: The small pad is about 220 pixels wide, so it fits inside the chord of a 300 pixel round display with the display line still readable." loading="lazy" width="388" height="388"><figcaption>material-dark theme, 300 x 300 round panel</figcaption></figure>
+<div class="shot-code"><h3>Compact pad on a round panel</h3><p>The small pad is about 220 pixels wide, so it fits inside the chord of a 300 pixel round display with the display line still readable.</p><pre><code class="language-yaml">container: {padding: 4, gap: 4, justify: center, align: center}
+content:
+  - id: round_pad
+    kind: numeric_keypad
+    label: Count
+    variant: outlined
+    size: small
+    max_digits: 3
+    ok_label: Set
+    bind: round_count
+    a11y: {label: Round count keypad}</code></pre></div>
+</section>
+<section class="shot" id="shot-offset_panel">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/numeric_keypad/offset_panel.png' | relative_url }}" alt="Z offset entry in a settings panel: A signed two-decimal pad sits under a heading and a short instruction, the way a probe offset screen would show it on a phone-width panel." loading="lazy" width="478" height="728"><figcaption>blueprint-dark theme, 390 x 640 panel</figcaption></figure>
+<div class="shot-code"><h3>Z offset entry in a settings panel</h3><p>A signed two-decimal pad sits under a heading and a short instruction, the way a probe offset screen would show it on a phone-width panel.</p><pre><code class="language-yaml">content:
+  - id: off_heading
+    kind: heading
+    text: Probe offset
+    a11y: {label: Probe offset heading}
+  - id: off_hint
+    kind: label
+    text: "Enter the Z offset in millimetres, then tap Set."
+    a11y: {label: Offset instruction}
+  - id: off_pad
+    kind: numeric_keypad
+    label: Z offset
+    variant: filled
+    tone: warning
+    size: small
+    decimals: 2
+    allow_negative: true
+    max_digits: 2
+    min: -5
+    max: 5
+    unit: " mm"
+    ok_label: Set
+    bind: z_offset
+    initial: 0.25
+    a11y: {label: Z offset keypad}</code></pre></div>
+</section>
+<section class="shot" id="shot-disabled_state">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/numeric_keypad/disabled_state.png' | relative_url }}" alt="Disabled pad while a job runs: With disabled set, every key is greyed out and ignores taps, so the number stays readable while a job is running. Compare it with the enabled pad in the first shot." loading="lazy" width="448" height="388"><figcaption>light theme, 360 x 300 panel</figcaption></figure>
+<div class="shot-code"><h3>Disabled pad while a job runs</h3><p>With disabled set, every key is greyed out and ignores taps, so the number stays readable while a job is running. Compare it with the enabled pad in the first shot.</p><pre><code class="language-yaml">container:
+  direction: column
+  justify: center
+  align: center
+  padding: 16
+  gap: 10
+content:
+  - id: dis_pad
+    kind: numeric_keypad
+    label: Job speed
+    variant: tonal
+    max_digits: 4
+    disabled: true
+    bind: dis_value
+    initial: 1500
+    a11y: {label: Disabled job speed keypad}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/numeric_keypad/small_viewport.png' | relative_url }}" alt="Pad on a 260 pixel square panel: The small pad with its display fits a 260 by 290 pixel panel without scrolling, so it can sit beside a readout on a compact touch screen." loading="lazy" width="348" height="378"><figcaption>cyberpunk-dark theme, 260 x 290 panel</figcaption></figure>
+<div class="shot-code"><h3>Pad on a 260 pixel square panel</h3><p>The small pad with its display fits a 260 by 290 pixel panel without scrolling, so it can sit beside a readout on a compact touch screen.</p><pre><code class="language-yaml">container: {padding: 8, gap: 6, justify: start, align: stretch}
+content:
+  - id: small_pad
+    kind: numeric_keypad
+    label: Count
+    variant: filled
+    tone: neutral
+    size: small
+    max_digits: 3
+    ok_label: Set
+    bind: small_count
+    a11y: {label: Small panel count keypad}</code></pre></div>
+</section>
+<section class="shot" id="shot-prefilled_signed">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/numeric_keypad/prefilled_signed.png' | relative_url }}" alt="Signed value prefilled from state: The pad starts at minus 12 from its state key, shows the sign while the number is still zero, and clamps to minus 50 through 50 when Set is tapped." loading="lazy" width="388" height="428"><figcaption>material-dark theme, 300 x 340 panel</figcaption></figure>
+<div class="shot-code"><h3>Signed value prefilled from state</h3><p>The pad starts at minus 12 from its state key, shows the sign while the number is still zero, and clamps to minus 50 through 50 when Set is tapped.</p><pre><code class="language-yaml">state_defaults: {offset_pre: -12}
+container: {padding: 12, gap: 8, justify: center, align: center}
+content:
+  - id: pre_pad
+    kind: numeric_keypad
+    label: Jog offset
+    variant: outlined
+    tone: accent
+    size: small
+    allow_negative: true
+    min: -50
+    max: 50
+    ok_label: Set
+    bind: offset_pre
+    initial: -12
+    a11y: {label: Jog offset keypad}</code></pre></div>
+</section>
+<section class="shot" id="shot-panel_context">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/numeric_keypad/panel_context.png' | relative_url }}" alt="Keypad beside a readout and a slider: In a realistic settings panel the pad sits under its heading, a live readout and a slider that reads the same state key, so the number typed on the pad moves the slider." loading="lazy" width="478" height="768"><figcaption>blueprint-dark theme, 390 x 680 panel</figcaption></figure>
+<div class="shot-code"><h3>Keypad beside a readout and a slider</h3><p>In a realistic settings panel the pad sits under its heading, a live readout and a slider that reads the same state key, so the number typed on the pad moves the slider.</p><pre><code class="language-yaml">content:
+  - id: ctx_heading
+    kind: heading
+    text: Feed override
+    a11y: {label: Feed override heading}
+  - id: ctx_slider
+    kind: slider
+    label: Feed percent
+    bind: feed_pct
+    initial: 80
+    min: 0
+    max: 150
+    unit: " %"
+    size: small
+    a11y: {label: Feed percent slider}
+  - id: ctx_pad
+    kind: numeric_keypad
+    label: Feed percent
+    variant: tonal
+    tone: success
+    size: small
+    max_digits: 3
+    min: 0
+    max: 150
+    unit: " %"
+    ok_label: Set
+    bind: feed_pct
+    initial: 80
+    a11y: {label: Feed percent keypad}
+  - id: ctx_hint
+    kind: label
+    text: Set clamps the value to 0 through 150 percent.
+    a11y: {label: Feed override hint}</code></pre></div>
+</section>
+</div>
+{% raw %}
+
 ## Props
 
 | Prop | Type | Default | Bindable | Description |

@@ -1,0 +1,44 @@
+{
+  "utc": "2026-12-29T04:30:50.028351+00:00",
+  "ids": [
+    "M189",
+    "M190",
+    "M191"
+  ],
+  "preimage": {
+    "examples/interface-sets/lathe/home.yaml": "1d5f5680e1c8d0542c24a1d171b9e004d1aa8614209bd5ffbc044851262b99a6",
+    "examples/interface-sets/plotter/home.yaml": "1c096fc1fc3cf80a18b6db66a4804406cb6ef7f16fd60295bcf1e893d537496a",
+    "examples/interface-sets/lathe/jobs.yaml": "0989b4fc008f262380fcbd31109022a28f1da72c685d5ec9412be83a56bbb897",
+    "examples/interface-sets/plotter/jobs.yaml": "2d5277e73de46dc8d36c3ea8b96a2e26f96abc3eecf10e4ff90f360de5ed499f",
+    "examples/shared-screens/machine-v1/jobs/controller-files.yaml": "d927186d9444373883fce09b4b67d4e26e59166dad2a28fc7036bfee4c8994ca",
+    "packages/core/generated/engine.mjs": "cb2ddc79715d61ffed5d895b7fe601e30f7f7813e1907af110edfb324f020c8a",
+    "packages/core/generated/screen_compiler.wasm": "2529af88135dd4504c55882b0ebe82024bafd5aae678baeb179755e5175c7273",
+    "packages/core/src/test/runtime_helpers.ts": "3ddbf58826980b4e1b4490bee788ce50e31877fe2db1b458d9383f7c70fce463"
+  },
+  "evidence_sha256": {
+    "m189-m191-current.json": "d858329ec63787684e57c3244a3a10bf9d9845413656a66d915c54d72847da1c",
+    "m191-candidate.json": "d3844adc04ede89d693cbc5e043dfb8511a6a8335c9faaa8320aff465e068299",
+    "M191-browse-only-heading-proposed.patch": "727a33276ae00840901b9eccb7cd61860380ef5417ad3e5f4e32595f890025fd",
+    "m189-home-route.json": "4e16343481e299bf3f88d4ee604c8be032c7ef3a169e7437f49dcc90cd1e2c7d",
+    "m191-candidate.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "m189-m191-v2.json": "61e16a52d938c49a38b08b9c59ff64181cee967770fd14f8b6c1cb2c940bb54a",
+    "m189-m191-current.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "verify_active_file_browsing_m189_m191_v2.ts": "ba54818de069a1b83d1aa56caea5730abc773899c86132bc20879970b0ba7e2b",
+    "verify_file_home_route_m189.ts": "10d31986eecfa18a18b0376994003de6ca41e1e0dce4696167ef426241d70464",
+    "verify_active_file_browsing_m191_candidate.ts": "4925ed8f81690b174781a7d1e39d24f335991a040facb0c01e212b677c572c70",
+    "m189-home-route.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "verify_active_file_browsing_m189_m191.ts": "7b1b9636495bc9a14752d50425f96d0cf65f9101b50220a2f940a39fc679457c",
+    "m189-m191-v2.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "M191-controller-files-compact-isolated-candidate.yaml": "1b29d797d7df492e7f7e9126fce3a244c207afca9794a052f8d342e60ff93797"
+  },
+  "scope": "Actual native lathe and plotter Home\u2192Files\u2192inspect\u2192Back, synthetic running or idle-to-running refusal race; 800\u00d7480, 256\u00d7144, 240 round each. Driver intercepts exact job_select request on idle only and returns synthetic refusal; no physical operation, no actual file selection.",
+  "M189": "12/12 journeys returned Home; Stop controls visible/enabled, refusal and abort instruction absent; six race cases synthetic File selection denied exists only in picker. Compact 256 denial line clipped, fixed in isolated proposal.",
+  "M190": "6/6 active job Home has Current job and Files, but round 240 clips Current job (both family variants); Files visible. Active picker always shows Job active \u00b7 browse only before inspect, but compact inspect loses that reason. Current-job priority and round visibility remain open.",
+  "M191": "6/6 active inspected file has single disabled Select and no request; 6/6 idle-to-active race denied then disabled, exactly one intercepted synthetic select. Compact inspect lost reason/256 denial clipped. Isolated compact heading candidate adds Files \u00b7 browse only when active and Selection denied upon refusal; 8/8 compact active/race cases heading fully visible; existing select geometry/gate, footer Stop geometry and control gates equal. 4/4 desktop UI records unchanged.",
+  "limitations": [
+    "No actual controller connection or live machine/file mutation. Synthetic request intercepted, not sent.",
+    "Native layout geometry, not real compositor or text raster; exact owner proposal only, no product source change.",
+    "Round Home Current job priority and reason accessibility (a11y disabled_reason remains general) open.",
+    "First harness guessed visible label Files rather than exact accessible name Files on the controller; failure retained, corrected before execution."
+  ]
+}

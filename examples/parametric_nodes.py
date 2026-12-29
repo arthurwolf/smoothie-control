@@ -1,3 +1,4 @@
+# Historical screen authoring only. Do not run or import. Edit the saved YAML and its size variants directly.
 """Share compatible authored nodes across a finite set of screen versions."""
 
 from collections import defaultdict

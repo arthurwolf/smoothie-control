@@ -1,0 +1,268 @@
+--- a/examples/interface-sets/lathe/home.yaml
++++ b/examples/interface-sets/lathe/home.yaml
+@@ -2541,6 +2541,60 @@
+                   children:
+                     -
+                       kind: "button"
++                      text: "Job"
++                      layout:
++                        shrink: 0
++                        grow: 1
++                        basis: 0
++                        min_width: 0
++                      style:
++                        text_role: "button"
++                        background: "accent"
++                        foreground: "on_accent"
++                        radius: 8
++                      a11y:
++                        label: "Current job"
++                      events:
++                        activate:
++                          -
++                            kind: "navigate"
++                            target: "job.yaml"
++                            mode: "push"
++                      asset: "shared/icons/list-details.png"
++                      bindings:
++                        text: >-
++                          (machine.job.state ?? "") == "running" &&
++                          (machine.job.percent.validity ?? "") == "known" &&
++                          (machine.job.percent.value ?? null) != null ?
++                          concat("Job · ",
++                          text(round(machine.job.percent.value)), "%") :
++                          (machine.job.state ?? "") == "running" ? "Job running"
++                          : (machine.job.state ?? "") == "paused" ? "Job paused"
++                          : (machine.job.state ?? "") == "suspended" ? "Job
++                          suspended" : (machine.job.state ?? "") == "starting" ?
++                          "Job starting" : (machine.job.state ?? "") ==
++                          "pause_requested" ? "Job pausing" : (machine.job.state
++                          ?? "") == "resume_requested" ? "Job resuming" :
++                          (machine.job.state ?? "") == "cancelling" ? "Job
++                          cancelling" : "Job"
++                      id: "n10-active"
++                      wrap: "none"
++                      max_lines: 1
++                      overflow: "ellipsis"
++                      icon_stack: false
++                      visible_when: >-
++                        ((machine.job.state ?? "") == "running" ||
++                        (machine.job.state ?? "") == "paused" ||
++                        (machine.job.state ?? "") == "suspended" ||
++                        (machine.job.state ?? "") == "starting" ||
++                        (machine.job.state ?? "") == "pause_requested" ||
++                        (machine.job.state ?? "") == "resume_requested" ||
++                        (machine.job.state ?? "") == "cancelling")
++                      extensions:
++                        smoothie:font-size: 16
++                        smoothie:icon-size: 23
++                    -
++                      kind: "button"
+                       text: "Prepare"
+                       layout:
+                         shrink: 0
+@@ -2560,6 +2614,7 @@
+                             mode: "push"
+                       asset: "shared/icons/cylinder.png"
+                       id: "n8"
++                      visible_when: "!(((machine.job.state ?? \"\") == \"running\" || (machine.job.state ?? \"\") == \"paused\" || (machine.job.state ?? \"\") == \"suspended\" || (machine.job.state ?? \"\") == \"starting\" || (machine.job.state ?? \"\") == \"pause_requested\" || (machine.job.state ?? \"\") == \"resume_requested\" || (machine.job.state ?? \"\") == \"cancelling\"))"
+                       wrap: "none"
+                       max_lines: 1
+                       overflow: "ellipsis"
+@@ -2667,7 +2722,7 @@
+                         smoothie:icon-size: 23
+                     -
+                       kind: "button"
+-                      text: "Job"
++                      text: "Prepare"
+                       layout:
+                         shrink: 0
+                         grow: 1
+@@ -2675,47 +2730,22 @@
+                         min_width: 0
+                       style:
+                         text_role: "button"
+-                        background: "accent"
+-                        foreground: "on_accent"
++                        background: "raised"
++                        foreground: "foreground"
+                         radius: 8
+-                      a11y:
+-                        label: "Current job"
+                       events:
+                         activate:
+                           -
+                             kind: "navigate"
+-                            target: "job.yaml"
++                            target: "turning-preflight.yaml"
+                             mode: "push"
+-                      asset: "shared/icons/list-details.png"
+-                      bindings:
+-                        text: >-
+-                          (machine.job.state ?? "") == "running" &&
+-                          (machine.job.percent.validity ?? "") == "known" &&
+-                          (machine.job.percent.value ?? null) != null ?
+-                          concat("Job · ",
+-                          text(round(machine.job.percent.value)), "%") :
+-                          (machine.job.state ?? "") == "running" ? "Job running"
+-                          : (machine.job.state ?? "") == "paused" ? "Job paused"
+-                          : (machine.job.state ?? "") == "suspended" ? "Job
+-                          suspended" : (machine.job.state ?? "") == "starting" ?
+-                          "Job starting" : (machine.job.state ?? "") ==
+-                          "pause_requested" ? "Job pausing" : (machine.job.state
+-                          ?? "") == "resume_requested" ? "Job resuming" :
+-                          (machine.job.state ?? "") == "cancelling" ? "Job
+-                          cancelling" : "Job"
+-                      id: "n10-active"
++                      asset: "shared/icons/cylinder.png"
++                      id: "n8-active-prepare"
++                      visible_when: "((machine.job.state ?? \"\") == \"running\" || (machine.job.state ?? \"\") == \"paused\" || (machine.job.state ?? \"\") == \"suspended\" || (machine.job.state ?? \"\") == \"starting\" || (machine.job.state ?? \"\") == \"pause_requested\" || (machine.job.state ?? \"\") == \"resume_requested\" || (machine.job.state ?? \"\") == \"cancelling\")"
+                       wrap: "none"
+                       max_lines: 1
+                       overflow: "ellipsis"
+                       icon_stack: false
+-                      visible_when: >-
+-                        ((machine.job.state ?? "") == "running" ||
+-                        (machine.job.state ?? "") == "paused" ||
+-                        (machine.job.state ?? "") == "suspended" ||
+-                        (machine.job.state ?? "") == "starting" ||
+-                        (machine.job.state ?? "") == "pause_requested" ||
+-                        (machine.job.state ?? "") == "resume_requested" ||
+-                        (machine.job.state ?? "") == "cancelling")
+                       extensions:
+                         smoothie:font-size: 16
+                         smoothie:icon-size: 23
+--- a/examples/interface-sets/plotter/home.yaml
++++ b/examples/interface-sets/plotter/home.yaml
+@@ -2530,6 +2530,60 @@
+                   children:
+                     -
+                       kind: "button"
++                      text: "Job"
++                      layout:
++                        shrink: 0
++                        grow: 1
++                        basis: 0
++                        min_width: 0
++                      style:
++                        text_role: "button"
++                        background: "accent"
++                        foreground: "on_accent"
++                        radius: 8
++                      a11y:
++                        label: "Current job"
++                      events:
++                        activate:
++                          -
++                            kind: "navigate"
++                            target: "job.yaml"
++                            mode: "push"
++                      asset: "shared/icons/list-details.png"
++                      bindings:
++                        text: >-
++                          (machine.job.state ?? "") == "running" &&
++                          (machine.job.percent.validity ?? "") == "known" &&
++                          (machine.job.percent.value ?? null) != null ?
++                          concat("Job · ",
++                          text(round(machine.job.percent.value)), "%") :
++                          (machine.job.state ?? "") == "running" ? "Job running"
++                          : (machine.job.state ?? "") == "paused" ? "Job paused"
++                          : (machine.job.state ?? "") == "suspended" ? "Job
++                          suspended" : (machine.job.state ?? "") == "starting" ?
++                          "Job starting" : (machine.job.state ?? "") ==
++                          "pause_requested" ? "Job pausing" : (machine.job.state
++                          ?? "") == "resume_requested" ? "Job resuming" :
++                          (machine.job.state ?? "") == "cancelling" ? "Job
++                          cancelling" : "Job"
++                      id: "n10-active"
++                      wrap: "none"
++                      max_lines: 1
++                      overflow: "ellipsis"
++                      icon_stack: false
++                      visible_when: >-
++                        ((machine.job.state ?? "") == "running" ||
++                        (machine.job.state ?? "") == "paused" ||
++                        (machine.job.state ?? "") == "suspended" ||
++                        (machine.job.state ?? "") == "starting" ||
++                        (machine.job.state ?? "") == "pause_requested" ||
++                        (machine.job.state ?? "") == "resume_requested" ||
++                        (machine.job.state ?? "") == "cancelling")
++                      extensions:
++                        smoothie:font-size: 16
++                        smoothie:icon-size: 23
++                    -
++                      kind: "button"
+                       text: "Prepare"
+                       layout:
+                         shrink: 0
+@@ -2549,6 +2603,7 @@
+                             mode: "push"
+                       asset: "shared/icons/ballpen.png"
+                       id: "n8"
++                      visible_when: "!(((machine.job.state ?? \"\") == \"running\" || (machine.job.state ?? \"\") == \"paused\" || (machine.job.state ?? \"\") == \"suspended\" || (machine.job.state ?? \"\") == \"starting\" || (machine.job.state ?? \"\") == \"pause_requested\" || (machine.job.state ?? \"\") == \"resume_requested\" || (machine.job.state ?? \"\") == \"cancelling\"))"
+                       wrap: "none"
+                       max_lines: 1
+                       overflow: "ellipsis"
+@@ -2656,7 +2711,7 @@
+                         smoothie:icon-size: 23
+                     -
+                       kind: "button"
+-                      text: "Job"
++                      text: "Prepare"
+                       layout:
+                         shrink: 0
+                         grow: 1
+@@ -2664,47 +2719,22 @@
+                         min_width: 0
+                       style:
+                         text_role: "button"
+-                        background: "accent"
+-                        foreground: "on_accent"
++                        background: "raised"
++                        foreground: "foreground"
+                         radius: 8
+-                      a11y:
+-                        label: "Current job"
+                       events:
+                         activate:
+                           -
+                             kind: "navigate"
+-                            target: "job.yaml"
++                            target: "drawing-preflight.yaml"
+                             mode: "push"
+-                      asset: "shared/icons/list-details.png"
+-                      bindings:
+-                        text: >-
+-                          (machine.job.state ?? "") == "running" &&
+-                          (machine.job.percent.validity ?? "") == "known" &&
+-                          (machine.job.percent.value ?? null) != null ?
+-                          concat("Job · ",
+-                          text(round(machine.job.percent.value)), "%") :
+-                          (machine.job.state ?? "") == "running" ? "Job running"
+-                          : (machine.job.state ?? "") == "paused" ? "Job paused"
+-                          : (machine.job.state ?? "") == "suspended" ? "Job
+-                          suspended" : (machine.job.state ?? "") == "starting" ?
+-                          "Job starting" : (machine.job.state ?? "") ==
+-                          "pause_requested" ? "Job pausing" : (machine.job.state
+-                          ?? "") == "resume_requested" ? "Job resuming" :
+-                          (machine.job.state ?? "") == "cancelling" ? "Job
+-                          cancelling" : "Job"
+-                      id: "n10-active"
++                      asset: "shared/icons/ballpen.png"
++                      id: "n8-active-prepare"
++                      visible_when: "((machine.job.state ?? \"\") == \"running\" || (machine.job.state ?? \"\") == \"paused\" || (machine.job.state ?? \"\") == \"suspended\" || (machine.job.state ?? \"\") == \"starting\" || (machine.job.state ?? \"\") == \"pause_requested\" || (machine.job.state ?? \"\") == \"resume_requested\" || (machine.job.state ?? \"\") == \"cancelling\")"
+                       wrap: "none"
+                       max_lines: 1
+                       overflow: "ellipsis"
+                       icon_stack: false
+-                      visible_when: >-
+-                        ((machine.job.state ?? "") == "running" ||
+-                        (machine.job.state ?? "") == "paused" ||
+-                        (machine.job.state ?? "") == "suspended" ||
+-                        (machine.job.state ?? "") == "starting" ||
+-                        (machine.job.state ?? "") == "pause_requested" ||
+-                        (machine.job.state ?? "") == "resume_requested" ||
+-                        (machine.job.state ?? "") == "cancelling")
+                       extensions:
+                         smoothie:font-size: 16
+                         smoothie:icon-size: 23

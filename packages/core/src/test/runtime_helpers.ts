@@ -18,7 +18,12 @@ export function screen(id:string,children:readonly NodeDefinition[]=[],extra:Par
 }
 /** Require the complete frame returned by a mutation, rather than inspecting internals. */
 export function frame(effects:readonly CoreEffect[]):RenderFrame {
- const render=effects.find(effect=>effect.kind==="render");if(!render||render.kind!=="render")throw new Error("Expected a rendered frame");return render.frame;
+ const render=effects.find(effect=>effect.kind==="render");
+ if(!render||render.kind!=="render") {
+  const diagnostics=effects.flatMap(effect=>effect.kind==="diagnostic"?[`${effect.error.code} ${effect.error.path??""}:${effect.error.source_line??"?"}:${effect.error.source_column??"?"}: ${effect.error.message}`]:[]);
+  throw new Error(diagnostics.length?`Expected a rendered frame; ${diagnostics.join("; ")}`:"Expected a rendered frame");
+ }
+ return render.frame;
 }
 /** Read a checked-out screen using the same family and shared roots as the staged card. */
 export function authored_screen_bytes(request:Extract<CoreEffect,{kind:"read_content"}>):Promise<Uint8Array> {

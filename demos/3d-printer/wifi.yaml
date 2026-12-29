@@ -19,9 +19,9 @@ root:
           layout: {direction: "row", align: "center", gap: 8, height: 38, shrink: 0}
           style: {background: "transparent"}
           id: "standard-12"
-        - {kind: "text", text: "Device settings", layout: {height: 18, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
       layout: {direction: "column", gap: 3, shrink: 0}
       style: {background: "transparent"}
+      visible_when: '(screen.wifi_forget_target ?? "") == ""'
       id: "standard-11"
     -
       kind: "container"
@@ -86,96 +86,149 @@ root:
           layout: {direction: "row", align: "start", gap: 12, shrink: 0}
           style: {background: "transparent"}
           id: "wifi_action_row"
-        - {kind: "text", id: "wifi_error_text", text: "", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, bindings: {text: "network.error ?? \"\""}, visible_when: "(network.error ?? \"\") != \"\""}
-        - {kind: "text", id: "wifi_persistence_error", text: "", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, bindings: {text: "settings.wifi_persistence_error ?? \"\""}, visible_when: "(settings.wifi_persistence_error ?? \"\") != \"\""}
-        -
-          kind: "container"
+        - kind: alert
+          id: wifi_error_text
+          size: small
+          tone: error
+          title: "Connection failed"
+          layout:
+            height: auto
+            min_height: 26
+            shrink: 0
+          bindings:
+            text: network.error ?? ""
+          visible_when: (network.error ?? "") != ""
+        - kind: alert
+          id: wifi_persistence_error
+          size: small
+          tone: error
+          title: "Settings not saved"
+          layout:
+            height: auto
+            min_height: 26
+            shrink: 0
+          bindings:
+            text: settings.wifi_persistence_error ?? ""
+          visible_when: (settings.wifi_persistence_error ?? "") != ""
+        - kind: stack
+          id: wifi_credentials
+          direction: column
+          align: stretch
+          gap: medium
+          layout: {shrink: 0}
           children:
             -
-              kind: "text_input"
-              id: "wifi_ssid"
-              bindings: {value: "settings.wifi.ssid ?? \"\""}
-              placeholder: "Network name"
-              max_length: 32
-              charset: "ssid"
-              layout: {height: 52, shrink: 0, grow: 1, basis: 0}
-              style: {background: "raised", foreground: "foreground", border_color: "border", border_width: 1, radius: 8, text_role: "section"}
-              a11y: {label: "Network name"}
-              events: {change: [{kind: "set_setting", key: "wifi.ssid", value_expr: "screen.draft_wifi_ssid"}]}
+              kind: "container"
+              children:
+                - kind: container
+                  id: wifi_ssid_field
+                  layout: {direction: column, gap: 2, grow: 1, basis: 0, min_width: 120, shrink: 0}
+                  children:
+                    - kind: label
+                      id: wifi_ssid_caption
+                      role: caption
+                      tone: foreground
+                      text: "Network name"
+                      layout: {height: auto, shrink: 0}
+                    -
+                      kind: "text_input"
+                      id: "wifi_ssid"
+                      bindings: {value: "settings.wifi.ssid ?? \"\""}
+                      placeholder: "Network name"
+                      max_length: 32
+                      charset: "ssid"
+                      layout: {height: 52, shrink: 0, grow: 1, basis: 0}
+                      style: {background: "raised", foreground: "foreground", border_color: "border", border_width: 1, radius: 8, text_role: "section"}
+                      a11y: {label: "Network name"}
+                      events: {change: [{kind: "set_setting", key: "wifi.ssid", value_expr: "screen.draft_wifi_ssid"}]}
+                - kind: container
+                  id: wifi_password_field
+                  layout: {direction: column, gap: 2, grow: 1, basis: 0, min_width: 120, shrink: 0}
+                  children:
+                    - kind: label
+                      id: wifi_password_caption
+                      role: caption
+                      tone: foreground
+                      text: "Password"
+                      layout: {height: auto, shrink: 0}
+                    -
+                      kind: "text_input"
+                      id: "wifi_password"
+                      bindings: {value: "settings.wifi.password ?? \"\""}
+                      placeholder: "Password"
+                      max_length: 63
+                      charset: "password"
+                      layout: {height: 52, shrink: 0, grow: 1, basis: 0}
+                      style: {background: "raised", foreground: "foreground", border_color: "border", border_width: 1, radius: 8, text_role: "section"}
+                      a11y: {label: "Password"}
+                      events: {change: [{kind: "set_setting", key: "wifi.password", value_expr: "screen.draft_wifi_password"}]}
+                      secret: true
+              layout: {direction: "row", align: "start", gap: 12, shrink: 0}
+              style: {background: "transparent"}
+              id: "wifi_entry_row"
             -
-              kind: "text_input"
-              id: "wifi_password"
-              bindings: {value: "settings.wifi.password ?? \"\""}
-              placeholder: "Password"
-              max_length: 63
-              charset: "password"
-              layout: {height: 52, shrink: 0, grow: 1, basis: 0}
-              style: {background: "raised", foreground: "foreground", border_color: "border", border_width: 1, radius: 8, text_role: "section"}
-              a11y: {label: "Password"}
-              events: {change: [{kind: "set_setting", key: "wifi.password", value_expr: "screen.draft_wifi_password"}]}
-              secret: true
-          layout: {direction: "row", align: "start", gap: 12, shrink: 0}
-          style: {background: "transparent"}
-          id: "wifi_entry_row"
-        -
-          kind: "container"
-          children:
+              kind: "container"
+              children:
+                -
+                  kind: "button"
+                  asset: "icons/wifi.png"
+                  text: "Connect"
+                  layout: {height: 52, shrink: 0, grow: 1, basis: 0}
+                  style: {background: "accent", foreground: "on_accent", radius: 10, text_role: "button"}
+                  a11y: {label: "Connect", disabled_reason: "Turn Wi-Fi on and choose a network first."}
+                  events: {activate: [{kind: "set_setting", key: "network.connect", value: true}]}
+                  id: "wifi_connect"
+                  enabled_when: >-
+                    (settings.wifi.enabled ?? true) && (settings.wifi.ssid ?? "") !=
+                    "" && network.state != "connecting"
+                  bindings:
+                    text: >-
+                      (network.state ?? "") == "connected" && (network.ssid ?? "") != "" && network.ssid == (settings.wifi.ssid ?? "") ? "Reconnect" : "Connect"
+                -
+                  kind: "button"
+                  asset: "icons/plug-x.png"
+                  text: "Disconnect"
+                  layout: {height: 52, shrink: 0, grow: 1, basis: 0}
+                  style: {background: "transparent", foreground: "foreground", radius: 10, text_role: "button"}
+                  a11y: {label: "Disconnect"}
+                  events: {activate: [{kind: "set_setting", key: "network.disconnect", value: true}]}
+                  id: "wifi_disconnect"
+                  enabled_when: "network.state == \"connected\" || network.state == \"connecting\""
+              layout: {direction: "row", align: "start", gap: 12, shrink: 0}
+              style: {background: "transparent"}
+              id: "wifi_connection_row"
             -
-              kind: "button"
-              asset: "icons/wifi.png"
-              text: "Connect"
-              layout: {height: 52, shrink: 0, grow: 1, basis: 0}
-              style: {background: "accent", foreground: "on_accent", radius: 10, text_role: "button"}
-              a11y: {label: "Connect", disabled_reason: "Turn Wi-Fi on and choose a network first."}
-              events: {activate: [{kind: "set_setting", key: "network.connect", value: true}]}
-              id: "wifi_connect"
-              enabled_when: >-
-                (settings.wifi.enabled ?? true) && (settings.wifi.ssid ?? "") !=
-                "" && network.state != "connecting"
-              bindings:
-                text: >-
-                  network.state == "connected" && network.ssid ==
-                  settings.wifi.ssid ? "Reconnect" : "Connect"
-            -
-              kind: "button"
-              asset: "icons/plug-x.png"
-              text: "Disconnect"
-              layout: {height: 52, shrink: 0, grow: 1, basis: 0}
-              style: {background: "transparent", foreground: "foreground", radius: 10, text_role: "button"}
-              a11y: {label: "Disconnect"}
-              events: {activate: [{kind: "set_setting", key: "network.disconnect", value: true}]}
-              id: "wifi_disconnect"
-              enabled_when: "network.state == \"connected\" || network.state == \"connecting\""
-          layout: {direction: "row", align: "start", gap: 12, shrink: 0}
-          style: {background: "transparent"}
-          id: "wifi_connection_row"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "button"
-              asset: "icons/activity.png"
-              text: "Test Wi-Fi"
-              layout: {height: 52, shrink: 0, grow: 1, basis: 0}
-              style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}
-              a11y: {label: "Test Wi-Fi"}
-              events: {activate: [{kind: "set_setting", key: "network.test", value: true}]}
-              id: "wifi_test"
-              bindings: {text: "(live.ip_test ?? \"\") == \"checking\" ? \"Testing…\" : \"Test Wi-Fi\""}
-              enabled_when: "(live.ip_test ?? \"\") != \"checking\""
-            -
-              kind: "button"
-              asset: "icons/trash.png"
-              text: "Forget"
-              layout: {height: 52, shrink: 0, grow: 1, basis: 0}
-              style: {background: "transparent", foreground: "foreground", radius: 10, text_role: "button"}
-              a11y: {label: "Forget"}
-              events: {activate: [{kind: "set_setting", key: "wifi.password", value: ""}, {kind: "set_setting", key: "wifi.ssid", value: ""}]}
-              id: "wifi_forget"
-              enabled_when: "(settings.wifi.ssid ?? \"\") != \"\""
-          layout: {direction: "row", align: "start", gap: 12, shrink: 0}
-          style: {background: "transparent"}
-          id: "wifi_test_row"
+              kind: "container"
+              children:
+                -
+                  kind: "button"
+                  asset: "icons/activity.png"
+                  text: "Test Wi-Fi"
+                  layout: {height: 52, shrink: 0, grow: 1, basis: 0}
+                  style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}
+                  a11y: {label: "Test Wi-Fi"}
+                  events: {activate: [{kind: "set_setting", key: "network.test", value: true}]}
+                  id: "wifi_test"
+                  bindings: {text: "(live.ip_test ?? \"\") == \"checking\" ? \"Testing…\" : \"Test Wi-Fi\""}
+                  enabled_when: "(live.ip_test ?? \"\") != \"checking\""
+                -
+                  kind: "button"
+                  asset: "icons/trash.png"
+                  text: "Forget"
+                  layout: {height: 52, shrink: 0, grow: 1, basis: 0}
+                  style: {background: "transparent", foreground: "foreground", radius: 10, text_role: "button"}
+                  a11y: {label: "Forget"}
+                  events:
+                    activate:
+                      - kind: set_state
+                        scope: screen
+                        key: wifi_forget_target
+                        value: {expr: 'settings.wifi.ssid ?? ""'}
+                  id: "wifi_forget"
+                  enabled_when: "(settings.wifi.ssid ?? \"\") != \"\""
+              layout: {direction: "row", align: "start", gap: 12, shrink: 0}
+              style: {background: "transparent"}
+              id: "wifi_test_row"
         -
           kind: "container"
           children:
@@ -272,13 +325,13 @@ root:
           layout: {direction: "column", gap: 12, padding: 16, shrink: 0}
           style: {background: "raised", radius: 12}
           id: "wifi_status_card"
-      layout: {direction: "column", grow: 1, gap: 16, overflow: "scroll", padding: 20}
+      layout: {direction: "column", grow: 1, gap: 10, overflow: "scroll", padding: 14}
       style: {background: "surface", radius: 14}
+      visible_when: '(screen.wifi_forget_target ?? "") == ""'
       id: "n4"
     -
       kind: "container"
       children:
-        - {kind: "text", text: "Printer controls", layout: {height: 36, shrink: 0, grow: 3, basis: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "standard-15"}
         -
           kind: "button"
           asset: "icons/arrow-left.png"
@@ -291,8 +344,67 @@ root:
         - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "standard-17"}
       layout: {direction: "row", height: 44, gap: 8, shrink: 0}
       style: {background: "transparent"}
+      visible_when: '(screen.wifi_forget_target ?? "") == ""'
       id: "standard-14"
-  layout: {direction: "column", grow: 1, gap: 18, padding: 24, width: {percent: 100}, height: {percent: 100}}
+    - kind: container
+      id: wifi_forget_confirmation
+      visible_when: '(screen.wifi_forget_target ?? "") != ""'
+      layout: {direction: column, grow: 1, basis: 0, min_height: 0, min_width: 0, gap: 6}
+      children:
+        - kind: scroll_area
+          id: wifi_forget_review
+          axis: vertical
+          sizing: fill
+          gap: small
+          a11y: {label: Forget network?}
+          children:
+            - kind: heading
+              id: wifi_forget_heading
+              text: Forget network?
+              level: h4
+              layout: {shrink: 0}
+            - kind: text
+              id: wifi_forget_summary
+              wrap: char
+              layout: {height: auto, shrink: 0}
+              bindings:
+                text: 'concat("Saved name and password for ", screen.wifi_forget_target ?? "", " will be cleared.")'
+            - kind: alert
+              id: wifi_forget_changed
+              size: small
+              tone: warning
+              closable: false
+              text: "The saved network changed. Cancel and reopen to review it."
+              layout: {shrink: 0}
+              visible_when: '(settings.wifi.ssid ?? "") != (screen.wifi_forget_target ?? "")'
+        - kind: stack
+          id: wifi_forget_actions
+          direction: row
+          gap: small
+          align: stretch
+          layout: {height: 46, shrink: 0}
+          children:
+            - kind: button
+              id: wifi_forget_cancel
+              text: Cancel
+              layout: {grow: 1, basis: 0, min_width: 0}
+              style: {background: raised, foreground: foreground, radius: 8}
+              events:
+                activate:
+                  - {kind: set_state, scope: screen, key: wifi_forget_target, value: ""}
+            - kind: button
+              id: wifi_forget_confirm
+              text: Forget
+              a11y: {label: Forget selected network and clear its saved password}
+              layout: {grow: 1, basis: 0, min_width: 0}
+              style: {background: danger_surface, foreground: error, radius: 8}
+              enabled_when: '(screen.wifi_forget_target ?? "") != "" && (settings.wifi.ssid ?? "") == (screen.wifi_forget_target ?? "")'
+              events:
+                activate:
+                  - {kind: set_setting, key: wifi.password, value: ""}
+                  - {kind: set_setting, key: wifi.ssid, value: ""}
+                  - {kind: set_state, scope: screen, key: wifi_forget_target, value: ""}
+  layout: {direction: "column", grow: 1, gap: 8, padding: 12, width: {percent: 100}, height: {percent: 100}}
   style: {background: "background"}
   id: "n1"
 variants:
@@ -318,8 +430,9 @@ variants:
             - {kind: "text", text: "Illustrative values", layout: {height: 24, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "wide-19"}
           layout: {direction: "column", width: 200, padding: 10, gap: 6, shrink: 0}
           style: {background: "surface"}
+          visible_when: '(screen.wifi_forget_target ?? "") == ""'
           id: "wide-11"
-        - {kind: "divider", orientation: "vertical", size: "medium", layout: {shrink: 0}, id: "wide-20"}
+        - {visible_when: '(screen.wifi_forget_target ?? "") == ""', kind: "divider", orientation: "vertical", size: "medium", layout: {shrink: 0}, id: "wide-20"}
         -
           kind: "container"
           children:
@@ -411,108 +524,161 @@ variants:
                   layout: {direction: "row", align: "start", gap: 12, shrink: 0}
                   style: {background: "transparent"}
                   id: "wifi_action_row"
-                - {kind: "text", id: "wifi_error_text", text: "", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, bindings: {text: "network.error ?? \"\""}, visible_when: "(network.error ?? \"\") != \"\""}
-                - {kind: "text", id: "wifi_persistence_error", text: "", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, bindings: {text: "settings.wifi_persistence_error ?? \"\""}, visible_when: "(settings.wifi_persistence_error ?? \"\") != \"\""}
-                -
-                  kind: "container"
+                - kind: alert
+                  id: wifi_error_text
+                  size: small
+                  tone: error
+                  title: "Connection failed"
+                  layout:
+                    height: auto
+                    min_height: 26
+                    shrink: 0
+                  bindings:
+                    text: network.error ?? ""
+                  visible_when: (network.error ?? "") != ""
+                - kind: alert
+                  id: wifi_persistence_error
+                  size: small
+                  tone: error
+                  title: "Settings not saved"
+                  layout:
+                    height: auto
+                    min_height: 26
+                    shrink: 0
+                  bindings:
+                    text: settings.wifi_persistence_error ?? ""
+                  visible_when: (settings.wifi_persistence_error ?? "") != ""
+                - kind: stack
+                  id: wifi_credentials
+                  direction: column
+                  align: stretch
+                  gap: medium
+                  layout: {shrink: 0}
                   children:
                     -
-                      kind: "text_input"
-                      id: "wifi_ssid"
-                      bindings: {value: "settings.wifi.ssid ?? \"\""}
-                      placeholder: "Network name"
-                      max_length: 32
-                      charset: "ssid"
-                      layout: {height: 52, shrink: 0, grow: 1, basis: 0}
-                      style: {background: "raised", foreground: "foreground", border_color: "border", border_width: 1, radius: 8, text_role: "section"}
-                      a11y: {label: "Network name"}
-                      events: {change: [{kind: "set_setting", key: "wifi.ssid", value_expr: "screen.draft_wifi_ssid"}]}
+                      kind: "container"
+                      children:
+                        - kind: container
+                          id: wifi_ssid_field
+                          layout: {direction: column, gap: 2, grow: 1, basis: 0, min_width: 120, shrink: 0}
+                          children:
+                            - kind: label
+                              id: wifi_ssid_caption
+                              role: caption
+                              tone: foreground
+                              text: "Network name"
+                              layout: {height: auto, shrink: 0}
+                            -
+                              kind: "text_input"
+                              id: "wifi_ssid"
+                              bindings: {value: "settings.wifi.ssid ?? \"\""}
+                              placeholder: "Network name"
+                              max_length: 32
+                              charset: "ssid"
+                              layout: {height: 52, shrink: 0, grow: 1, basis: 0}
+                              style: {background: "raised", foreground: "foreground", border_color: "border", border_width: 1, radius: 8, text_role: "section"}
+                              a11y: {label: "Network name"}
+                              events: {change: [{kind: "set_setting", key: "wifi.ssid", value_expr: "screen.draft_wifi_ssid"}]}
+                        - kind: container
+                          id: wifi_password_field
+                          layout: {direction: column, gap: 2, grow: 1, basis: 0, min_width: 120, shrink: 0}
+                          children:
+                            - kind: label
+                              id: wifi_password_caption
+                              role: caption
+                              tone: foreground
+                              text: "Password"
+                              layout: {height: auto, shrink: 0}
+                            -
+                              kind: "text_input"
+                              id: "wifi_password"
+                              bindings: {value: "settings.wifi.password ?? \"\""}
+                              placeholder: "Password"
+                              max_length: 63
+                              charset: "password"
+                              layout: {height: 52, shrink: 0, grow: 1, basis: 0}
+                              style: {background: "raised", foreground: "foreground", border_color: "border", border_width: 1, radius: 8, text_role: "section"}
+                              a11y: {label: "Password"}
+                              events: {change: [{kind: "set_setting", key: "wifi.password", value_expr: "screen.draft_wifi_password"}]}
+                              secret: true
+                      layout: {direction: "row", align: "start", gap: 12, shrink: 0}
+                      style: {background: "transparent"}
+                      id: "wifi_entry_row"
                     -
-                      kind: "text_input"
-                      id: "wifi_password"
-                      bindings: {value: "settings.wifi.password ?? \"\""}
-                      placeholder: "Password"
-                      max_length: 63
-                      charset: "password"
-                      layout: {height: 52, shrink: 0, grow: 1, basis: 0}
-                      style: {background: "raised", foreground: "foreground", border_color: "border", border_width: 1, radius: 8, text_role: "section"}
-                      a11y: {label: "Password"}
-                      events: {change: [{kind: "set_setting", key: "wifi.password", value_expr: "screen.draft_wifi_password"}]}
-                      secret: true
-                  layout: {direction: "row", align: "start", gap: 12, shrink: 0}
-                  style: {background: "transparent"}
-                  id: "wifi_entry_row"
-                -
-                  kind: "container"
-                  children:
+                      kind: "container"
+                      children:
+                        -
+                          kind: "button"
+                          asset: "icons/wifi.png"
+                          text: "Connect"
+                          layout: {height: 52, shrink: 0, grow: 1, basis: 0}
+                          style: {background: "accent", foreground: "on_accent", radius: 10, text_role: "section"}
+                          a11y: {label: "Connect", disabled_reason: "Turn Wi-Fi on and choose a network first."}
+                          events: {activate: [{kind: "set_setting", key: "network.connect", value: true}]}
+                          id: "wifi_connect"
+                          enabled_when: >-
+                            (settings.wifi.enabled ?? true) && (settings.wifi.ssid
+                            ?? "") != "" && network.state != "connecting"
+                          bindings:
+                            text: >-
+                              (network.state ?? "") == "connected" && (network.ssid ?? "") != "" && network.ssid == (settings.wifi.ssid ?? "") ? "Reconnect" : "Connect"
+                          extensions:
+                            smoothie:font-size: 21
+                            smoothie:icon-size: 30
+                        -
+                          kind: "button"
+                          asset: "icons/plug-x.png"
+                          text: "Disconnect"
+                          layout: {height: 52, shrink: 0, grow: 1, basis: 0}
+                          style: {background: "transparent", foreground: "foreground", radius: 10, text_role: "section"}
+                          a11y: {label: "Disconnect"}
+                          events: {activate: [{kind: "set_setting", key: "network.disconnect", value: true}]}
+                          id: "wifi_disconnect"
+                          enabled_when: "network.state == \"connected\" || network.state == \"connecting\""
+                          extensions:
+                            smoothie:font-size: 21
+                            smoothie:icon-size: 30
+                      layout: {direction: "row", align: "start", gap: 12, shrink: 0}
+                      style: {background: "transparent"}
+                      id: "wifi_connection_row"
                     -
-                      kind: "button"
-                      asset: "icons/wifi.png"
-                      text: "Connect"
-                      layout: {height: 52, shrink: 0, grow: 1, basis: 0}
-                      style: {background: "accent", foreground: "on_accent", radius: 10, text_role: "section"}
-                      a11y: {label: "Connect", disabled_reason: "Turn Wi-Fi on and choose a network first."}
-                      events: {activate: [{kind: "set_setting", key: "network.connect", value: true}]}
-                      id: "wifi_connect"
-                      enabled_when: >-
-                        (settings.wifi.enabled ?? true) && (settings.wifi.ssid
-                        ?? "") != "" && network.state != "connecting"
-                      bindings:
-                        text: >-
-                          network.state == "connected" && network.ssid ==
-                          settings.wifi.ssid ? "Reconnect" : "Connect"
-                      extensions:
-                        smoothie:font-size: 21
-                        smoothie:icon-size: 30
-                    -
-                      kind: "button"
-                      asset: "icons/plug-x.png"
-                      text: "Disconnect"
-                      layout: {height: 52, shrink: 0, grow: 1, basis: 0}
-                      style: {background: "transparent", foreground: "foreground", radius: 10, text_role: "section"}
-                      a11y: {label: "Disconnect"}
-                      events: {activate: [{kind: "set_setting", key: "network.disconnect", value: true}]}
-                      id: "wifi_disconnect"
-                      enabled_when: "network.state == \"connected\" || network.state == \"connecting\""
-                      extensions:
-                        smoothie:font-size: 21
-                        smoothie:icon-size: 30
-                  layout: {direction: "row", align: "start", gap: 12, shrink: 0}
-                  style: {background: "transparent"}
-                  id: "wifi_connection_row"
-                -
-                  kind: "container"
-                  children:
-                    -
-                      kind: "button"
-                      asset: "icons/activity.png"
-                      text: "Test Wi-Fi"
-                      layout: {height: 52, shrink: 0, grow: 1, basis: 0}
-                      style: {background: "raised", foreground: "foreground", radius: 10, text_role: "section"}
-                      a11y: {label: "Test Wi-Fi"}
-                      events: {activate: [{kind: "set_setting", key: "network.test", value: true}]}
-                      id: "wifi_test"
-                      bindings: {text: "(live.ip_test ?? \"\") == \"checking\" ? \"Testing…\" : \"Test Wi-Fi\""}
-                      enabled_when: "(live.ip_test ?? \"\") != \"checking\""
-                      extensions:
-                        smoothie:font-size: 21
-                        smoothie:icon-size: 30
-                    -
-                      kind: "button"
-                      asset: "icons/trash.png"
-                      text: "Forget"
-                      layout: {height: 52, shrink: 0, grow: 1, basis: 0}
-                      style: {background: "transparent", foreground: "foreground", radius: 10, text_role: "section"}
-                      a11y: {label: "Forget"}
-                      events: {activate: [{kind: "set_setting", key: "wifi.password", value: ""}, {kind: "set_setting", key: "wifi.ssid", value: ""}]}
-                      id: "wifi_forget"
-                      enabled_when: "(settings.wifi.ssid ?? \"\") != \"\""
-                      extensions:
-                        smoothie:font-size: 21
-                        smoothie:icon-size: 30
-                  layout: {direction: "row", align: "start", gap: 12, shrink: 0}
-                  style: {background: "transparent"}
-                  id: "wifi_test_row"
+                      kind: "container"
+                      children:
+                        -
+                          kind: "button"
+                          asset: "icons/activity.png"
+                          text: "Test Wi-Fi"
+                          layout: {height: 52, shrink: 0, grow: 1, basis: 0}
+                          style: {background: "raised", foreground: "foreground", radius: 10, text_role: "section"}
+                          a11y: {label: "Test Wi-Fi"}
+                          events: {activate: [{kind: "set_setting", key: "network.test", value: true}]}
+                          id: "wifi_test"
+                          bindings: {text: "(live.ip_test ?? \"\") == \"checking\" ? \"Testing…\" : \"Test Wi-Fi\""}
+                          enabled_when: "(live.ip_test ?? \"\") != \"checking\""
+                          extensions:
+                            smoothie:font-size: 21
+                            smoothie:icon-size: 30
+                        -
+                          kind: "button"
+                          asset: "icons/trash.png"
+                          text: "Forget"
+                          layout: {height: 52, shrink: 0, grow: 1, basis: 0}
+                          style: {background: "transparent", foreground: "foreground", radius: 10, text_role: "section"}
+                          a11y: {label: "Forget"}
+                          events:
+                            activate:
+                              - kind: set_state
+                                scope: screen
+                                key: wifi_forget_target
+                                value: {expr: 'settings.wifi.ssid ?? ""'}
+                          id: "wifi_forget"
+                          enabled_when: "(settings.wifi.ssid ?? \"\") != \"\""
+                          extensions:
+                            smoothie:font-size: 21
+                            smoothie:icon-size: 30
+                      layout: {direction: "row", align: "start", gap: 12, shrink: 0}
+                      style: {background: "transparent"}
+                      id: "wifi_test_row"
                 -
                   kind: "container"
                   children:
@@ -642,7 +808,66 @@ variants:
               id: "wide-25"
           layout: {direction: "column", grow: 1, gap: 18, padding: 24}
           style: {background: "background"}
+          visible_when: '(screen.wifi_forget_target ?? "") == ""'
           id: "wide-21"
+        - kind: container
+          id: wifi_forget_confirmation
+          visible_when: '(screen.wifi_forget_target ?? "") != ""'
+          layout: {direction: column, grow: 1, basis: 0, min_height: 0, min_width: 0, gap: 6}
+          children:
+            - kind: scroll_area
+              id: wifi_forget_review
+              axis: vertical
+              sizing: fill
+              gap: small
+              a11y: {label: Forget network?}
+              children:
+                - kind: heading
+                  id: wifi_forget_heading
+                  text: Forget network?
+                  level: h4
+                  layout: {shrink: 0}
+                - kind: text
+                  id: wifi_forget_summary
+                  wrap: char
+                  layout: {height: auto, shrink: 0}
+                  bindings:
+                    text: 'concat("Saved name and password for ", screen.wifi_forget_target ?? "", " will be cleared.")'
+                - kind: alert
+                  id: wifi_forget_changed
+                  size: small
+                  tone: warning
+                  closable: false
+                  text: "The saved network changed. Cancel and reopen to review it."
+                  layout: {shrink: 0}
+                  visible_when: '(settings.wifi.ssid ?? "") != (screen.wifi_forget_target ?? "")'
+            - kind: stack
+              id: wifi_forget_actions
+              direction: row
+              gap: small
+              align: stretch
+              layout: {height: 46, shrink: 0}
+              children:
+                - kind: button
+                  id: wifi_forget_cancel
+                  text: Cancel
+                  layout: {grow: 1, basis: 0, min_width: 0}
+                  style: {background: raised, foreground: foreground, radius: 8}
+                  events:
+                    activate:
+                      - {kind: set_state, scope: screen, key: wifi_forget_target, value: ""}
+                - kind: button
+                  id: wifi_forget_confirm
+                  text: Forget
+                  a11y: {label: Forget selected network and clear its saved password}
+                  layout: {grow: 1, basis: 0, min_width: 0}
+                  style: {background: danger_surface, foreground: error, radius: 8}
+                  enabled_when: '(screen.wifi_forget_target ?? "") != "" && (settings.wifi.ssid ?? "") == (screen.wifi_forget_target ?? "")'
+                  events:
+                    activate:
+                      - {kind: set_setting, key: wifi.password, value: ""}
+                      - {kind: set_setting, key: wifi.ssid, value: ""}
+                      - {kind: set_state, scope: screen, key: wifi_forget_target, value: ""}
       layout: {direction: "row", width: {percent: 100}, height: {percent: 100}}
       style: {background: "background"}
       id: "n1"
@@ -664,6 +889,7 @@ variants:
             - {kind: "text", text: "Device settings", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
+          visible_when: '(screen.wifi_forget_target ?? "") == ""'
           id: "compact-11"
         -
           kind: "container"
@@ -736,38 +962,80 @@ variants:
                   wrap: "word"
                   max_lines: 2
                   overflow: "ellipsis"
-              layout: {direction: "row", align: "start", gap: 6, shrink: 0, wrap: true}
+              layout: {direction: "row", align: "start", gap: 4, shrink: 0, wrap: true}
               style: {background: "transparent"}
               id: "wifi_action_row"
-            - {kind: "text", id: "wifi_error_text", text: "", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, bindings: {text: "network.error ?? \"\""}, visible_when: "(network.error ?? \"\") != \"\""}
-            - {kind: "text", id: "wifi_persistence_error", text: "", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, bindings: {text: "settings.wifi_persistence_error ?? \"\""}, visible_when: "(settings.wifi_persistence_error ?? \"\") != \"\""}
+            - kind: alert
+              id: wifi_error_text
+              size: small
+              tone: error
+              title: "Connection failed"
+              layout:
+                height: auto
+                min_height: 16
+                shrink: 0
+              bindings:
+                text: network.error ?? ""
+              visible_when: (network.error ?? "") != ""
+            - kind: alert
+              id: wifi_persistence_error
+              size: small
+              tone: error
+              title: "Settings not saved"
+              layout:
+                height: auto
+                min_height: 16
+                shrink: 0
+              bindings:
+                text: settings.wifi_persistence_error ?? ""
+              visible_when: (settings.wifi_persistence_error ?? "") != ""
             -
               kind: "container"
               children:
-                -
-                  kind: "text_input"
-                  id: "wifi_ssid"
-                  bindings: {value: "settings.wifi.ssid ?? \"\""}
-                  placeholder: "Wi-Fi name"
-                  max_length: 32
-                  charset: "ssid"
-                  layout: {height: 36, shrink: 0, grow: 1, basis: 0, min_width: 120}
-                  style: {background: "raised", foreground: "foreground", border_color: "border", border_width: 1, radius: 8, text_role: "label"}
-                  a11y: {label: "Network name"}
-                  events: {change: [{kind: "set_setting", key: "wifi.ssid", value_expr: "screen.draft_wifi_ssid"}]}
-                -
-                  kind: "text_input"
-                  id: "wifi_password"
-                  bindings: {value: "settings.wifi.password ?? \"\""}
-                  placeholder: "Password"
-                  max_length: 63
-                  charset: "password"
-                  layout: {height: 36, shrink: 0, grow: 1, basis: 0, min_width: 120}
-                  style: {background: "raised", foreground: "foreground", border_color: "border", border_width: 1, radius: 8, text_role: "label"}
-                  a11y: {label: "Password"}
-                  events: {change: [{kind: "set_setting", key: "wifi.password", value_expr: "screen.draft_wifi_password"}]}
-                  secret: true
-              layout: {direction: "row", align: "start", gap: 6, shrink: 0, wrap: true}
+                - kind: container
+                  id: wifi_ssid_field
+                  layout: {direction: column, gap: 2, grow: 1, basis: 0, min_width: 120, shrink: 0}
+                  children:
+                    - kind: label
+                      id: wifi_ssid_caption
+                      role: caption
+                      tone: foreground
+                      text: "Network name"
+                      layout: {height: auto, shrink: 0}
+                    -
+                      kind: "text_input"
+                      id: "wifi_ssid"
+                      bindings: {value: "settings.wifi.ssid ?? \"\""}
+                      placeholder: "Wi-Fi name"
+                      max_length: 32
+                      charset: "ssid"
+                      layout: {height: 36, shrink: 0, grow: 1, basis: 0, min_width: 120}
+                      style: {background: "raised", foreground: "foreground", border_color: "border", border_width: 1, radius: 8, text_role: "label"}
+                      a11y: {label: "Network name"}
+                      events: {change: [{kind: "set_setting", key: "wifi.ssid", value_expr: "screen.draft_wifi_ssid"}]}
+                - kind: container
+                  id: wifi_password_field
+                  layout: {direction: column, gap: 2, grow: 1, basis: 0, min_width: 120, shrink: 0}
+                  children:
+                    - kind: label
+                      id: wifi_password_caption
+                      role: caption
+                      tone: foreground
+                      text: "Password"
+                      layout: {height: auto, shrink: 0}
+                    -
+                      kind: "text_input"
+                      id: "wifi_password"
+                      bindings: {value: "settings.wifi.password ?? \"\""}
+                      placeholder: "Password"
+                      max_length: 63
+                      charset: "password"
+                      layout: {height: 36, shrink: 0, grow: 1, basis: 0, min_width: 120}
+                      style: {background: "raised", foreground: "foreground", border_color: "border", border_width: 1, radius: 8, text_role: "label"}
+                      a11y: {label: "Password"}
+                      events: {change: [{kind: "set_setting", key: "wifi.password", value_expr: "screen.draft_wifi_password"}]}
+                      secret: true
+              layout: {direction: "row", align: "start", gap: 4, shrink: 0, wrap: true}
               style: {background: "transparent"}
               id: "wifi_entry_row"
             -
@@ -787,8 +1055,7 @@ variants:
                     "") != "" && network.state != "connecting"
                   bindings:
                     text: >-
-                      network.state == "connected" && network.ssid ==
-                      settings.wifi.ssid ? "Reconnect" : "Connect"
+                      (network.state ?? "") == "connected" && (network.ssid ?? "") != "" && network.ssid == (settings.wifi.ssid ?? "") ? "Reconnect" : "Connect"
                   wrap: "word"
                   max_lines: 2
                   overflow: "ellipsis"
@@ -805,7 +1072,7 @@ variants:
                   wrap: "word"
                   max_lines: 2
                   overflow: "ellipsis"
-              layout: {direction: "row", align: "start", gap: 6, shrink: 0, wrap: true}
+              layout: {direction: "row", align: "start", gap: 4, shrink: 0, wrap: true}
               style: {background: "transparent"}
               id: "wifi_connection_row"
             -
@@ -832,13 +1099,18 @@ variants:
                   layout: {height: 40, shrink: 0, grow: 1, basis: 0, min_width: 120}
                   style: {background: "transparent", foreground: "foreground", radius: 10, text_role: "label"}
                   a11y: {label: "Forget"}
-                  events: {activate: [{kind: "set_setting", key: "wifi.password", value: ""}, {kind: "set_setting", key: "wifi.ssid", value: ""}]}
+                  events:
+                    activate:
+                      - kind: set_state
+                        scope: screen
+                        key: wifi_forget_target
+                        value: {expr: 'settings.wifi.ssid ?? ""'}
                   id: "wifi_forget"
                   enabled_when: "(settings.wifi.ssid ?? \"\") != \"\""
                   wrap: "word"
                   max_lines: 2
                   overflow: "ellipsis"
-              layout: {direction: "row", align: "start", gap: 6, shrink: 0, wrap: true}
+              layout: {direction: "row", align: "start", gap: 4, shrink: 0, wrap: true}
               style: {background: "transparent"}
               id: "wifi_test_row"
             -
@@ -937,8 +1209,9 @@ variants:
               layout: {direction: "column", gap: 6, padding: 8, shrink: 0}
               style: {background: "raised", radius: 6}
               id: "wifi_status_card"
-          layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll"}
+          layout: {direction: "column", grow: 1, gap: 5, overflow: "scroll"}
           style: {background: "transparent"}
+          visible_when: '(screen.wifi_forget_target ?? "") == ""'
           id: "n4"
         -
           kind: "container"
@@ -958,7 +1231,66 @@ variants:
             - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-16", wrap: "word", max_lines: 2, overflow: "ellipsis"}
           layout: {direction: "row", height: 44, gap: 8, shrink: 0}
           style: {background: "transparent"}
+          visible_when: '(screen.wifi_forget_target ?? "") == ""'
           id: "compact-14"
+        - kind: container
+          id: wifi_forget_confirmation
+          visible_when: '(screen.wifi_forget_target ?? "") != ""'
+          layout: {direction: column, grow: 1, basis: 0, min_height: 0, min_width: 0, gap: 6}
+          children:
+            - kind: scroll_area
+              id: wifi_forget_review
+              axis: vertical
+              sizing: fill
+              gap: small
+              a11y: {label: Forget network?}
+              children:
+                - kind: heading
+                  id: wifi_forget_heading
+                  text: Forget network?
+                  level: h4
+                  layout: {shrink: 0}
+                - kind: text
+                  id: wifi_forget_summary
+                  wrap: char
+                  layout: {height: auto, shrink: 0}
+                  bindings:
+                    text: 'concat("Saved name and password for ", screen.wifi_forget_target ?? "", " will be cleared.")'
+                - kind: alert
+                  id: wifi_forget_changed
+                  size: small
+                  tone: warning
+                  closable: false
+                  text: "The saved network changed. Cancel and reopen to review it."
+                  layout: {shrink: 0}
+                  visible_when: '(settings.wifi.ssid ?? "") != (screen.wifi_forget_target ?? "")'
+            - kind: stack
+              id: wifi_forget_actions
+              direction: row
+              gap: small
+              align: stretch
+              layout: {height: 46, shrink: 0}
+              children:
+                - kind: button
+                  id: wifi_forget_cancel
+                  text: Cancel
+                  layout: {grow: 1, basis: 0, min_width: 0}
+                  style: {background: raised, foreground: foreground, radius: 8}
+                  events:
+                    activate:
+                      - {kind: set_state, scope: screen, key: wifi_forget_target, value: ""}
+                - kind: button
+                  id: wifi_forget_confirm
+                  text: Forget
+                  a11y: {label: Forget selected network and clear its saved password}
+                  layout: {grow: 1, basis: 0, min_width: 0}
+                  style: {background: danger_surface, foreground: error, radius: 8}
+                  enabled_when: '(screen.wifi_forget_target ?? "") != "" && (settings.wifi.ssid ?? "") == (screen.wifi_forget_target ?? "")'
+                  events:
+                    activate:
+                      - {kind: set_setting, key: wifi.password, value: ""}
+                      - {kind: set_setting, key: wifi.ssid, value: ""}
+                      - {kind: set_state, scope: screen, key: wifi_forget_target, value: ""}
       layout: {direction: "column", grow: 1, gap: 6, padding: 6, width: {percent: 100}, height: {percent: 100}}
       style: {background: "background"}
       id: "n1"
@@ -980,6 +1312,7 @@ variants:
             - {kind: "text", text: "Device settings", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
+          visible_when: '(screen.wifi_forget_target ?? "") == ""'
           id: "compact-11"
         -
           kind: "container"
@@ -1044,34 +1377,76 @@ variants:
               layout: {direction: "row", align: "start", gap: 6, shrink: 0}
               style: {background: "transparent"}
               id: "wifi_action_row"
-            - {kind: "text", id: "wifi_error_text", text: "", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, bindings: {text: "network.error ?? \"\""}, visible_when: "(network.error ?? \"\") != \"\""}
-            - {kind: "text", id: "wifi_persistence_error", text: "", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, bindings: {text: "settings.wifi_persistence_error ?? \"\""}, visible_when: "(settings.wifi_persistence_error ?? \"\") != \"\""}
+            - kind: alert
+              id: wifi_error_text
+              size: small
+              tone: error
+              title: "Connection failed"
+              layout:
+                height: auto
+                min_height: 16
+                shrink: 0
+              bindings:
+                text: network.error ?? ""
+              visible_when: (network.error ?? "") != ""
+            - kind: alert
+              id: wifi_persistence_error
+              size: small
+              tone: error
+              title: "Settings not saved"
+              layout:
+                height: auto
+                min_height: 16
+                shrink: 0
+              bindings:
+                text: settings.wifi_persistence_error ?? ""
+              visible_when: (settings.wifi_persistence_error ?? "") != ""
             -
               kind: "container"
               children:
-                -
-                  kind: "text_input"
-                  id: "wifi_ssid"
-                  bindings: {value: "settings.wifi.ssid ?? \"\""}
-                  placeholder: "Wi-Fi name"
-                  max_length: 32
-                  charset: "ssid"
-                  layout: {height: 36, shrink: 0, grow: 1, basis: 0}
-                  style: {background: "raised", foreground: "foreground", border_color: "border", border_width: 1, radius: 8, text_role: "label"}
-                  a11y: {label: "Network name"}
-                  events: {change: [{kind: "set_setting", key: "wifi.ssid", value_expr: "screen.draft_wifi_ssid"}]}
-                -
-                  kind: "text_input"
-                  id: "wifi_password"
-                  bindings: {value: "settings.wifi.password ?? \"\""}
-                  placeholder: "Password"
-                  max_length: 63
-                  charset: "password"
-                  layout: {height: 36, shrink: 0, grow: 1, basis: 0}
-                  style: {background: "raised", foreground: "foreground", border_color: "border", border_width: 1, radius: 8, text_role: "label"}
-                  a11y: {label: "Password"}
-                  events: {change: [{kind: "set_setting", key: "wifi.password", value_expr: "screen.draft_wifi_password"}]}
-                  secret: true
+                - kind: container
+                  id: wifi_ssid_field
+                  layout: {direction: column, gap: 2, grow: 1, basis: 0, min_width: 120, shrink: 0}
+                  children:
+                    - kind: label
+                      id: wifi_ssid_caption
+                      role: caption
+                      tone: foreground
+                      text: "Network name"
+                      layout: {height: auto, shrink: 0}
+                    -
+                      kind: "text_input"
+                      id: "wifi_ssid"
+                      bindings: {value: "settings.wifi.ssid ?? \"\""}
+                      placeholder: "Wi-Fi name"
+                      max_length: 32
+                      charset: "ssid"
+                      layout: {height: 36, shrink: 0, grow: 1, basis: 0}
+                      style: {background: "raised", foreground: "foreground", border_color: "border", border_width: 1, radius: 8, text_role: "label"}
+                      a11y: {label: "Network name"}
+                      events: {change: [{kind: "set_setting", key: "wifi.ssid", value_expr: "screen.draft_wifi_ssid"}]}
+                - kind: container
+                  id: wifi_password_field
+                  layout: {direction: column, gap: 2, grow: 1, basis: 0, min_width: 120, shrink: 0}
+                  children:
+                    - kind: label
+                      id: wifi_password_caption
+                      role: caption
+                      tone: foreground
+                      text: "Password"
+                      layout: {height: auto, shrink: 0}
+                    -
+                      kind: "text_input"
+                      id: "wifi_password"
+                      bindings: {value: "settings.wifi.password ?? \"\""}
+                      placeholder: "Password"
+                      max_length: 63
+                      charset: "password"
+                      layout: {height: 36, shrink: 0, grow: 1, basis: 0}
+                      style: {background: "raised", foreground: "foreground", border_color: "border", border_width: 1, radius: 8, text_role: "label"}
+                      a11y: {label: "Password"}
+                      events: {change: [{kind: "set_setting", key: "wifi.password", value_expr: "screen.draft_wifi_password"}]}
+                      secret: true
               layout: {direction: "row", align: "start", gap: 6, shrink: 0}
               style: {background: "transparent"}
               id: "wifi_entry_row"
@@ -1092,8 +1467,7 @@ variants:
                     "") != "" && network.state != "connecting"
                   bindings:
                     text: >-
-                      network.state == "connected" && network.ssid ==
-                      settings.wifi.ssid ? "Reconnect" : "Connect"
+                      (network.state ?? "") == "connected" && (network.ssid ?? "") != "" && network.ssid == (settings.wifi.ssid ?? "") ? "Reconnect" : "Connect"
                 -
                   kind: "button"
                   asset: "icons/plug-x.png"
@@ -1128,7 +1502,12 @@ variants:
                   layout: {height: 40, shrink: 0, grow: 1, basis: 0}
                   style: {background: "transparent", foreground: "foreground", radius: 10, text_role: "label"}
                   a11y: {label: "Forget"}
-                  events: {activate: [{kind: "set_setting", key: "wifi.password", value: ""}, {kind: "set_setting", key: "wifi.ssid", value: ""}]}
+                  events:
+                    activate:
+                      - kind: set_state
+                        scope: screen
+                        key: wifi_forget_target
+                        value: {expr: 'settings.wifi.ssid ?? ""'}
                   id: "wifi_forget"
                   enabled_when: "(settings.wifi.ssid ?? \"\") != \"\""
               layout: {direction: "row", align: "start", gap: 6, shrink: 0}
@@ -1232,6 +1611,7 @@ variants:
               id: "wifi_status_card"
           layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll"}
           style: {background: "transparent"}
+          visible_when: '(screen.wifi_forget_target ?? "") == ""'
           id: "n4"
         -
           kind: "container"
@@ -1248,7 +1628,66 @@ variants:
             - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-16"}
           layout: {direction: "row", height: 44, gap: 8, shrink: 0}
           style: {background: "transparent"}
+          visible_when: '(screen.wifi_forget_target ?? "") == ""'
           id: "compact-14"
+        - kind: container
+          id: wifi_forget_confirmation
+          visible_when: '(screen.wifi_forget_target ?? "") != ""'
+          layout: {direction: column, grow: 1, basis: 0, min_height: 0, min_width: 0, gap: 6}
+          children:
+            - kind: scroll_area
+              id: wifi_forget_review
+              axis: vertical
+              sizing: fill
+              gap: small
+              a11y: {label: Forget network?}
+              children:
+                - kind: heading
+                  id: wifi_forget_heading
+                  text: Forget network?
+                  level: h4
+                  layout: {shrink: 0}
+                - kind: text
+                  id: wifi_forget_summary
+                  wrap: char
+                  layout: {height: auto, shrink: 0}
+                  bindings:
+                    text: 'concat("Saved name and password for ", screen.wifi_forget_target ?? "", " will be cleared.")'
+                - kind: alert
+                  id: wifi_forget_changed
+                  size: small
+                  tone: warning
+                  closable: false
+                  text: "The saved network changed. Cancel and reopen to review it."
+                  layout: {shrink: 0}
+                  visible_when: '(settings.wifi.ssid ?? "") != (screen.wifi_forget_target ?? "")'
+            - kind: stack
+              id: wifi_forget_actions
+              direction: row
+              gap: small
+              align: stretch
+              layout: {height: 46, shrink: 0}
+              children:
+                - kind: button
+                  id: wifi_forget_cancel
+                  text: Cancel
+                  layout: {grow: 1, basis: 0, min_width: 0}
+                  style: {background: raised, foreground: foreground, radius: 8}
+                  events:
+                    activate:
+                      - {kind: set_state, scope: screen, key: wifi_forget_target, value: ""}
+                - kind: button
+                  id: wifi_forget_confirm
+                  text: Forget
+                  a11y: {label: Forget selected network and clear its saved password}
+                  layout: {grow: 1, basis: 0, min_width: 0}
+                  style: {background: danger_surface, foreground: error, radius: 8}
+                  enabled_when: '(screen.wifi_forget_target ?? "") != "" && (settings.wifi.ssid ?? "") == (screen.wifi_forget_target ?? "")'
+                  events:
+                    activate:
+                      - {kind: set_setting, key: wifi.password, value: ""}
+                      - {kind: set_setting, key: wifi.ssid, value: ""}
+                      - {kind: set_state, scope: screen, key: wifi_forget_target, value: ""}
       layout: {direction: "column", grow: 1, gap: 6, padding: 6, width: {percent: 100}, height: {percent: 100}}
       style: {background: "background"}
       id: "n1"
@@ -1270,6 +1709,7 @@ variants:
             - {kind: "text", text: "Device settings", layout: {height: 14, shrink: 0}, style: {text_role: "micro", foreground: "muted", background: "transparent"}, id: "n3"}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
+          visible_when: '(screen.wifi_forget_target ?? "") == ""'
           id: "compact-11"
         -
           kind: "container"
@@ -1345,34 +1785,76 @@ variants:
               layout: {direction: "row", align: "start", gap: 4, shrink: 0}
               style: {background: "transparent"}
               id: "wifi_action_row"
-            - {kind: "text", id: "wifi_error_text", text: "", layout: {height: "auto", min_height: 14, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "micro"}, bindings: {text: "network.error ?? \"\""}, visible_when: "(network.error ?? \"\") != \"\""}
-            - {kind: "text", id: "wifi_persistence_error", text: "", layout: {height: "auto", min_height: 14, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "micro"}, bindings: {text: "settings.wifi_persistence_error ?? \"\""}, visible_when: "(settings.wifi_persistence_error ?? \"\") != \"\""}
+            - kind: alert
+              id: wifi_error_text
+              size: small
+              tone: error
+              title: "Connection failed"
+              layout:
+                height: auto
+                min_height: 14
+                shrink: 0
+              bindings:
+                text: network.error ?? ""
+              visible_when: (network.error ?? "") != ""
+            - kind: alert
+              id: wifi_persistence_error
+              size: small
+              tone: error
+              title: "Settings not saved"
+              layout:
+                height: auto
+                min_height: 14
+                shrink: 0
+              bindings:
+                text: settings.wifi_persistence_error ?? ""
+              visible_when: (settings.wifi_persistence_error ?? "") != ""
             -
               kind: "container"
               children:
-                -
-                  kind: "text_input"
-                  id: "wifi_ssid"
-                  bindings: {value: "settings.wifi.ssid ?? \"\""}
-                  placeholder: "Wi-Fi name"
-                  max_length: 32
-                  charset: "ssid"
-                  layout: {height: 28, shrink: 0, grow: 1, basis: 0}
-                  style: {background: "raised", foreground: "foreground", border_color: "border", border_width: 1, radius: 8, text_role: "tiny_button"}
-                  a11y: {label: "Network name"}
-                  events: {change: [{kind: "set_setting", key: "wifi.ssid", value_expr: "screen.draft_wifi_ssid"}]}
-                -
-                  kind: "text_input"
-                  id: "wifi_password"
-                  bindings: {value: "settings.wifi.password ?? \"\""}
-                  placeholder: "Password"
-                  max_length: 63
-                  charset: "password"
-                  layout: {height: 28, shrink: 0, grow: 1, basis: 0}
-                  style: {background: "raised", foreground: "foreground", border_color: "border", border_width: 1, radius: 8, text_role: "tiny_button"}
-                  a11y: {label: "Password"}
-                  events: {change: [{kind: "set_setting", key: "wifi.password", value_expr: "screen.draft_wifi_password"}]}
-                  secret: true
+                - kind: container
+                  id: wifi_ssid_field
+                  layout: {direction: column, gap: 2, grow: 1, basis: 0, min_width: 120, shrink: 0}
+                  children:
+                    - kind: label
+                      id: wifi_ssid_caption
+                      role: caption
+                      tone: foreground
+                      text: "Network name"
+                      layout: {height: auto, shrink: 0}
+                    -
+                      kind: "text_input"
+                      id: "wifi_ssid"
+                      bindings: {value: "settings.wifi.ssid ?? \"\""}
+                      placeholder: "Wi-Fi name"
+                      max_length: 32
+                      charset: "ssid"
+                      layout: {height: 28, shrink: 0, grow: 1, basis: 0}
+                      style: {background: "raised", foreground: "foreground", border_color: "border", border_width: 1, radius: 8, text_role: "tiny_button"}
+                      a11y: {label: "Network name"}
+                      events: {change: [{kind: "set_setting", key: "wifi.ssid", value_expr: "screen.draft_wifi_ssid"}]}
+                - kind: container
+                  id: wifi_password_field
+                  layout: {direction: column, gap: 2, grow: 1, basis: 0, min_width: 120, shrink: 0}
+                  children:
+                    - kind: label
+                      id: wifi_password_caption
+                      role: caption
+                      tone: foreground
+                      text: "Password"
+                      layout: {height: auto, shrink: 0}
+                    -
+                      kind: "text_input"
+                      id: "wifi_password"
+                      bindings: {value: "settings.wifi.password ?? \"\""}
+                      placeholder: "Password"
+                      max_length: 63
+                      charset: "password"
+                      layout: {height: 28, shrink: 0, grow: 1, basis: 0}
+                      style: {background: "raised", foreground: "foreground", border_color: "border", border_width: 1, radius: 8, text_role: "tiny_button"}
+                      a11y: {label: "Password"}
+                      events: {change: [{kind: "set_setting", key: "wifi.password", value_expr: "screen.draft_wifi_password"}]}
+                      secret: true
               layout: {direction: "row", align: "start", gap: 4, shrink: 0}
               style: {background: "transparent"}
               id: "wifi_entry_row"
@@ -1393,8 +1875,7 @@ variants:
                     "") != "" && network.state != "connecting"
                   bindings:
                     text: >-
-                      network.state == "connected" && network.ssid ==
-                      settings.wifi.ssid ? "Reconnect" : "Connect"
+                      (network.state ?? "") == "connected" && (network.ssid ?? "") != "" && network.ssid == (settings.wifi.ssid ?? "") ? "Reconnect" : "Connect"
                   extensions:
                     smoothie:font-size: 11
                     smoothie:icon-size: 14
@@ -1438,7 +1919,12 @@ variants:
                   layout: {height: 28, shrink: 0, grow: 1, basis: 0}
                   style: {background: "transparent", foreground: "foreground", radius: 10, text_role: "tiny_button"}
                   a11y: {label: "Forget"}
-                  events: {activate: [{kind: "set_setting", key: "wifi.password", value: ""}, {kind: "set_setting", key: "wifi.ssid", value: ""}]}
+                  events:
+                    activate:
+                      - kind: set_state
+                        scope: screen
+                        key: wifi_forget_target
+                        value: {expr: 'settings.wifi.ssid ?? ""'}
                   id: "wifi_forget"
                   enabled_when: "(settings.wifi.ssid ?? \"\") != \"\""
                   extensions:
@@ -1545,6 +2031,7 @@ variants:
               id: "wifi_status_card"
           layout: {direction: "column", grow: 1, gap: 4, overflow: "scroll"}
           style: {background: "transparent"}
+          visible_when: '(screen.wifi_forget_target ?? "") == ""'
           id: "n4"
         -
           kind: "container"
@@ -1572,7 +2059,66 @@ variants:
                 smoothie:icon-size: 14
           layout: {direction: "row", height: 28, gap: 8, shrink: 0}
           style: {background: "transparent"}
+          visible_when: '(screen.wifi_forget_target ?? "") == ""'
           id: "compact-14"
+        - kind: container
+          id: wifi_forget_confirmation
+          visible_when: '(screen.wifi_forget_target ?? "") != ""'
+          layout: {direction: column, grow: 1, basis: 0, min_height: 0, min_width: 0, gap: 6}
+          children:
+            - kind: scroll_area
+              id: wifi_forget_review
+              axis: vertical
+              sizing: fill
+              gap: small
+              a11y: {label: Forget network?}
+              children:
+                - kind: heading
+                  id: wifi_forget_heading
+                  text: Forget network?
+                  level: h4
+                  layout: {shrink: 0}
+                - kind: text
+                  id: wifi_forget_summary
+                  wrap: char
+                  layout: {height: auto, shrink: 0}
+                  bindings:
+                    text: 'concat("Saved name and password for ", screen.wifi_forget_target ?? "", " will be cleared.")'
+                - kind: alert
+                  id: wifi_forget_changed
+                  size: small
+                  tone: warning
+                  closable: false
+                  text: "The saved network changed. Cancel and reopen to review it."
+                  layout: {shrink: 0}
+                  visible_when: '(settings.wifi.ssid ?? "") != (screen.wifi_forget_target ?? "")'
+            - kind: stack
+              id: wifi_forget_actions
+              direction: row
+              gap: small
+              align: stretch
+              layout: {height: 46, shrink: 0}
+              children:
+                - kind: button
+                  id: wifi_forget_cancel
+                  text: Cancel
+                  layout: {grow: 1, basis: 0, min_width: 0}
+                  style: {background: raised, foreground: foreground, radius: 8}
+                  events:
+                    activate:
+                      - {kind: set_state, scope: screen, key: wifi_forget_target, value: ""}
+                - kind: button
+                  id: wifi_forget_confirm
+                  text: Forget
+                  a11y: {label: Forget selected network and clear its saved password}
+                  layout: {grow: 1, basis: 0, min_width: 0}
+                  style: {background: danger_surface, foreground: error, radius: 8}
+                  enabled_when: '(screen.wifi_forget_target ?? "") != "" && (settings.wifi.ssid ?? "") == (screen.wifi_forget_target ?? "")'
+                  events:
+                    activate:
+                      - {kind: set_setting, key: wifi.password, value: ""}
+                      - {kind: set_setting, key: wifi.ssid, value: ""}
+                      - {kind: set_state, scope: screen, key: wifi_forget_target, value: ""}
       layout: {direction: "column", grow: 1, gap: 4, padding: 4, width: {percent: 100}, height: {percent: 100}}
       style: {background: "background"}
       id: "n1"
@@ -1595,6 +2141,7 @@ variants:
             - {kind: "text", text: "Device settings", layout: {height: 14, shrink: 0}, style: {text_role: "micro", foreground: "muted", background: "transparent"}, id: "n3"}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
+          visible_when: '(screen.wifi_forget_target ?? "") == ""'
           id: "compact-11"
         -
           kind: "container"
@@ -1653,31 +2200,73 @@ variants:
               wrap: "word"
             - {kind: "switch", id: "wifi_enabled", label: "Wi-Fi", bindings: {value: "settings.wifi.enabled ?? true"}, layout: {min_height: 28, shrink: 0, width: {percent: 100}}, events: {change: [{kind: "set_setting", key: "wifi.enabled", value: {expr: "!(settings.wifi.enabled ?? true)"}}]}}
             - {kind: "button", text: "Scan", layout: {height: 28, shrink: 0, width: {percent: 100}}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}, a11y: {label: "Scan"}, events: {activate: [{kind: "set_setting", key: "network.scan", value: true}, {kind: "navigate", target: "wifi-networks.yaml", mode: "push"}]}, id: "wifi_scan"}
-            - {kind: "text", id: "wifi_error_text", text: "", layout: {height: "auto", min_height: 14, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "micro"}, bindings: {text: "network.error ?? \"\""}, visible_when: "(network.error ?? \"\") != \"\""}
-            - {kind: "text", id: "wifi_persistence_error", text: "", layout: {height: "auto", min_height: 14, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "micro"}, bindings: {text: "settings.wifi_persistence_error ?? \"\""}, visible_when: "(settings.wifi_persistence_error ?? \"\") != \"\""}
-            -
-              kind: "text_input"
-              id: "wifi_ssid"
-              bindings: {value: "settings.wifi.ssid ?? \"\""}
-              placeholder: "Wi-Fi name"
-              max_length: 32
-              charset: "ssid"
-              layout: {height: 28, shrink: 0, width: {percent: 100}}
-              style: {background: "raised", foreground: "foreground", border_color: "border", border_width: 1, radius: 8, text_role: "tiny_button"}
-              a11y: {label: "Network name"}
-              events: {change: [{kind: "set_setting", key: "wifi.ssid", value_expr: "screen.draft_wifi_ssid"}]}
-            -
-              kind: "text_input"
-              id: "wifi_password"
-              bindings: {value: "settings.wifi.password ?? \"\""}
-              placeholder: "Password"
-              max_length: 63
-              charset: "password"
-              layout: {height: 28, shrink: 0, width: {percent: 100}}
-              style: {background: "raised", foreground: "foreground", border_color: "border", border_width: 1, radius: 8, text_role: "tiny_button"}
-              a11y: {label: "Password"}
-              events: {change: [{kind: "set_setting", key: "wifi.password", value_expr: "screen.draft_wifi_password"}]}
-              secret: true
+            - kind: alert
+              id: wifi_error_text
+              size: small
+              tone: error
+              title: "Connection failed"
+              layout:
+                height: auto
+                min_height: 14
+                shrink: 0
+              bindings:
+                text: network.error ?? ""
+              visible_when: (network.error ?? "") != ""
+            - kind: alert
+              id: wifi_persistence_error
+              size: small
+              tone: error
+              title: "Settings not saved"
+              layout:
+                height: auto
+                min_height: 14
+                shrink: 0
+              bindings:
+                text: settings.wifi_persistence_error ?? ""
+              visible_when: (settings.wifi_persistence_error ?? "") != ""
+            - kind: container
+              id: wifi_ssid_field
+              layout: {direction: column, gap: 2, grow: 1, basis: 0, min_width: 120, shrink: 0}
+              children:
+                - kind: label
+                  id: wifi_ssid_caption
+                  role: caption
+                  tone: foreground
+                  text: "Network name"
+                  layout: {height: auto, shrink: 0}
+                -
+                  kind: "text_input"
+                  id: "wifi_ssid"
+                  bindings: {value: "settings.wifi.ssid ?? \"\""}
+                  placeholder: "Wi-Fi name"
+                  max_length: 32
+                  charset: "ssid"
+                  layout: {height: 28, shrink: 0, width: {percent: 100}}
+                  style: {background: "raised", foreground: "foreground", border_color: "border", border_width: 1, radius: 8, text_role: "tiny_button"}
+                  a11y: {label: "Network name"}
+                  events: {change: [{kind: "set_setting", key: "wifi.ssid", value_expr: "screen.draft_wifi_ssid"}]}
+            - kind: container
+              id: wifi_password_field
+              layout: {direction: column, gap: 2, grow: 1, basis: 0, min_width: 120, shrink: 0}
+              children:
+                - kind: label
+                  id: wifi_password_caption
+                  role: caption
+                  tone: foreground
+                  text: "Password"
+                  layout: {height: auto, shrink: 0}
+                -
+                  kind: "text_input"
+                  id: "wifi_password"
+                  bindings: {value: "settings.wifi.password ?? \"\""}
+                  placeholder: "Password"
+                  max_length: 63
+                  charset: "password"
+                  layout: {height: 28, shrink: 0, width: {percent: 100}}
+                  style: {background: "raised", foreground: "foreground", border_color: "border", border_width: 1, radius: 8, text_role: "tiny_button"}
+                  a11y: {label: "Password"}
+                  events: {change: [{kind: "set_setting", key: "wifi.password", value_expr: "screen.draft_wifi_password"}]}
+                  secret: true
             -
               kind: "button"
               text: "Connect"
@@ -1691,8 +2280,7 @@ variants:
                 "" && network.state != "connecting"
               bindings:
                 text: >-
-                  network.state == "connected" && network.ssid ==
-                  settings.wifi.ssid ? "Reconnect" : "Connect"
+                  (network.state ?? "") == "connected" && (network.ssid ?? "") != "" && network.ssid == (settings.wifi.ssid ?? "") ? "Reconnect" : "Connect"
             -
               kind: "button"
               text: "Disconnect"
@@ -1718,7 +2306,12 @@ variants:
               layout: {height: 28, shrink: 0, width: {percent: 100}}
               style: {background: "transparent", foreground: "foreground", radius: 10, text_role: "tiny_button"}
               a11y: {label: "Forget"}
-              events: {activate: [{kind: "set_setting", key: "wifi.password", value: ""}, {kind: "set_setting", key: "wifi.ssid", value: ""}]}
+              events:
+                activate:
+                  - kind: set_state
+                    scope: screen
+                    key: wifi_forget_target
+                    value: {expr: 'settings.wifi.ssid ?? ""'}
               id: "wifi_forget"
               enabled_when: "(settings.wifi.ssid ?? \"\") != \"\""
             -
@@ -1819,6 +2412,7 @@ variants:
               id: "wifi_status_card"
           layout: {direction: "column", grow: 1, gap: 4, overflow: "scroll"}
           style: {background: "transparent"}
+          visible_when: '(screen.wifi_forget_target ?? "") == ""'
           id: "n4"
         -
           kind: "container"
@@ -1836,7 +2430,66 @@ variants:
             - {kind: "button", text: "Home", layout: {height: 24, shrink: 0, grow: 1, basis: 0, max_width: 47}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-16", wrap: "none", max_lines: 1}
           layout: {direction: "row", height: 24, gap: 4, shrink: 0, justify: "center"}
           style: {background: "transparent"}
+          visible_when: '(screen.wifi_forget_target ?? "") == ""'
           id: "compact-14"
+        - kind: container
+          id: wifi_forget_confirmation
+          visible_when: '(screen.wifi_forget_target ?? "") != ""'
+          layout: {direction: column, grow: 1, basis: 0, min_height: 0, min_width: 0, gap: 6}
+          children:
+            - kind: scroll_area
+              id: wifi_forget_review
+              axis: vertical
+              sizing: fill
+              gap: small
+              a11y: {label: Forget network?}
+              children:
+                - kind: heading
+                  id: wifi_forget_heading
+                  text: Forget network?
+                  level: h4
+                  layout: {shrink: 0}
+                - kind: text
+                  id: wifi_forget_summary
+                  wrap: char
+                  layout: {height: auto, shrink: 0}
+                  bindings:
+                    text: 'concat("Saved name and password for ", screen.wifi_forget_target ?? "", " will be cleared.")'
+                - kind: alert
+                  id: wifi_forget_changed
+                  size: small
+                  tone: warning
+                  closable: false
+                  text: "The saved network changed. Cancel and reopen to review it."
+                  layout: {shrink: 0}
+                  visible_when: '(settings.wifi.ssid ?? "") != (screen.wifi_forget_target ?? "")'
+            - kind: stack
+              id: wifi_forget_actions
+              direction: row
+              gap: small
+              align: stretch
+              layout: {height: 46, shrink: 0}
+              children:
+                - kind: button
+                  id: wifi_forget_cancel
+                  text: Cancel
+                  layout: {grow: 1, basis: 0, min_width: 0}
+                  style: {background: raised, foreground: foreground, radius: 8}
+                  events:
+                    activate:
+                      - {kind: set_state, scope: screen, key: wifi_forget_target, value: ""}
+                - kind: button
+                  id: wifi_forget_confirm
+                  text: Forget
+                  a11y: {label: Forget selected network and clear its saved password}
+                  layout: {grow: 1, basis: 0, min_width: 0}
+                  style: {background: danger_surface, foreground: error, radius: 8}
+                  enabled_when: '(screen.wifi_forget_target ?? "") != "" && (settings.wifi.ssid ?? "") == (screen.wifi_forget_target ?? "")'
+                  events:
+                    activate:
+                      - {kind: set_setting, key: wifi.password, value: ""}
+                      - {kind: set_setting, key: wifi.ssid, value: ""}
+                      - {kind: set_state, scope: screen, key: wifi_forget_target, value: ""}
       layout: {direction: "column", grow: 1, gap: 0, padding: {top: 14, right: 3, bottom: 12, left: 3}, width: {percent: 100}, height: {percent: 100}}
       style: {background: "background"}
       id: "n1"

@@ -110,6 +110,37 @@ class ScreenCompilerCli(unittest.TestCase):
         self.assertEqual(self.run_cli()[0], 3)
         self.assertEqual(self.run_cli('--target', 'round-360', '--only', '3d-printer/none.yaml')[0], 3)
 
+    def test_repeat_preserves_equal_outputs_and_repairs_same_length_damage(self):
+        args = ('--target', 'round-360', '--only', '3d-printer/home.yaml')
+        self.assertEqual(self.run_cli(*args)[0], 0)
+        pack = self.card / 'compiled/round-360/3d-printer/home.scpk'
+        marker = self.card / 'compiled/FORMAT'
+        original = pack.read_bytes()
+        for path in (pack, marker):
+            os.utime(path, (1234567890, 1234567890))
+        self.assertEqual(self.run_cli(*args)[0], 0)
+        self.assertEqual([path.stat().st_mtime for path in (pack, marker)], [1234567890] * 2)
+        pack.write_bytes(original[:-1] + bytes([original[-1] ^ 1]))
+        busy = pack.with_name('.home.scpk.sc-tmp.0')
+        busy.write_bytes(b'other writer')
+        self.assertEqual(self.run_cli(*args)[0], 0)
+        self.assertEqual(pack.read_bytes(), original)
+        self.assertEqual(busy.read_bytes(), b'other writer')
+
+    def test_only_requires_a_relative_member(self):
+        member = self.card / 'src/3d-printer/home.yaml'
+        for name in (str(member), '3d-printer/../3d-printer/home.yaml', '3d-printer//home.yaml'):
+            self.assertEqual(self.run_cli('--target', 'round-360', '--only', name)[0], 3)
+        self.assertFalse((self.card / 'compiled').exists())
+
+    def test_conflicting_extensions_fail_before_writing(self):
+        home = self.card / 'src/3d-printer/home.yaml'
+        home.with_suffix('.yml').write_bytes(home.read_bytes())
+        code, lines, _ = self.run_cli('--target', 'round-360')
+        self.assertEqual(code, 3)
+        self.assertIn('Multiple sources', lines[0]['message'])
+        self.assertFalse((self.card / 'compiled').exists())
+
     def test_adaptive_target_writes_a_separate_pack(self):
         code, lines, _ = self.run_cli('--target', 'adaptive', '--target', 'round-360', '--only', '3d-printer/home.yaml')
         self.assertEqual(code, 0, lines)

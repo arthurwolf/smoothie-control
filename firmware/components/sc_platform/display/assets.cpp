@@ -2,32 +2,24 @@
 #include "sc_platform/renderer.hpp"
 #include <cstring>
 namespace smoothie_control::platform {
-namespace {
-std::string cache_key(const AssetReference &ref) {
-    std::string key;
-    key.reserve(ref.interface_id.size() + 1 + ref.path.size());
-    key.append(ref.interface_id).append("\n").append(ref.path);
-    return key;
-}
-}
-std::shared_ptr<AssetCache::Entry> AssetCache::find(const AssetReference &r) {
-    auto i = entries_.find(cache_key(r));
-    if (i == entries_.end())
-        return {};
+std::shared_ptr<AssetCache::Entry> AssetCache::find(std::string_view interface_id, std::string_view path) {
+    auto i = entries_.find(Lookup{interface_id, path});
+    if (i == entries_.end()) return {};
     i->second->used = ++sequence_;
     return i->second;
 }
+bool AssetCache::evict_oldest() {
+    auto victim = entries_.end();
+    for (auto i = entries_.begin(); i != entries_.end(); ++i)
+        if (i->second.use_count() == 1 && (victim == entries_.end() || i->second->used < victim->second->used))
+            victim = i;
+    if (victim == entries_.end()) return false;
+    bytes_ -= victim->second->cost;
+    entries_.erase(victim);
+    return true;
+}
 void AssetCache::trim() {
-    while (bytes_ > limit_) {
-        auto victim = entries_.end();
-        for (auto i = entries_.begin(); i != entries_.end(); ++i)
-            if (i->second.use_count() == 1 && (victim == entries_.end() || i->second->used < victim->second->used))
-                victim = i;
-        if (victim == entries_.end())
-            break;
-        bytes_ -= victim->second->cost;
-        entries_.erase(victim);
-    }
+    while (bytes_ > limit_ && evict_oldest()) {}
 }
 Status AssetCache::ingest(const AssetReference &reference, const std::string &expected, Bytes bytes,
                           std::shared_ptr<Entry> &out) {
@@ -48,7 +40,6 @@ Status AssetCache::ingest(const AssetReference &reference, const std::string &ex
     if (!png && !jpeg)
         return Status::failure("asset_format_unsupported", "Only PNG and baseline JPEG are enabled");
     auto entry = std::make_shared<Entry>();
-    entry->reference = reference;
     entry->digest = expected;
     entry->encoded = std::move(bytes);
     // The native LVGL binary-image envelope points to encoded PNG/JPEG bytes.
@@ -69,16 +60,8 @@ Status AssetCache::ingest(const AssetReference &reference, const std::string &ex
     // Pinned frame entries cannot be evicted. Reserve both byte and entry
     // capacity before publishing; visiting many small icons must not exhaust
     // the entry limit while unused older images remain available for eviction.
-    while (bytes_ + entry->cost > limit_ || entries_.size() >= 64) {
-        auto victim = entries_.end();
-        for (auto i = entries_.begin(); i != entries_.end(); ++i)
-            if (i->second.use_count() == 1 && (victim == entries_.end() || i->second->used < victim->second->used))
-                victim = i;
-        if (victim == entries_.end())
-            return Status::failure("resource_limit", "Asset cache pinned capacity");
-        bytes_ -= victim->second->cost;
-        entries_.erase(victim);
-    }
+    while (bytes_ > limit_ - entry->cost || entries_.size() >= 64)
+        if (!evict_oldest()) return Status::failure("resource_limit", "Asset cache pinned capacity");
     // Decode once during admitted asset arrival, never during measurement.
     // Transient decode admission is separate from the retained cache charge.
     // A C allocation failure also latches host retirement through the heap hook.
@@ -104,8 +87,8 @@ Status AssetCache::ingest(const AssetReference &reference, const std::string &ex
     }
     entry->use_decoded_image();
     entry->used = ++sequence_;
+    entries_.emplace(Name{reference.interface_id, reference.path}, entry);
     bytes_ += entry->cost;
-    entries_[cache_key(reference)] = entry;
     out = std::move(entry);
     return {};
 }

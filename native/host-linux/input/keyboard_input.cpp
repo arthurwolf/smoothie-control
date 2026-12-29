@@ -68,9 +68,36 @@ bool is_letter(const char* text) { return text && text[0] && !text[1] && ((text[
 
 KeyTranslator::KeyTranslator(std::string layout) : layout_(layout == "fr" ? "fr" : "us") {}
 
+bool KeyTranslator::set_layout(const std::string& layout) {
+    if (layout != "us" && layout != "fr") return false;
+    if (layout == layout_) return true;
+    layout_ = layout;
+    suppress_held_keys();
+    return true;
+}
+
+void KeyTranslator::suppress_held_keys() {
+    suppressed_ |= down_;
+    shift_[0] = shift_[1] = control_[0] = control_[1] = alt_ = altgr_ = caps_ = false;
+    need_fresh_press_ = true;
+}
+
+bool KeyTranslator::retire_discontinuity() {
+    if (!discontinuity_) return false;
+    discontinuity_ = false;
+    shift_[0] = shift_[1] = control_[0] = control_[1] = alt_ = altgr_ = caps_ = false;
+    down_.reset();
+    suppressed_.reset();
+    need_fresh_press_ = true;
+    return true;
+}
+
 void KeyTranslator::feed(const input_event& ev, std::vector<HostKey>& out) {
     if (ev.type == EV_SYN && ev.code == SYN_DROPPED) {
+        discontinuity_ = true;
         shift_[0] = shift_[1] = control_[0] = control_[1] = alt_ = altgr_ = caps_ = false;
+        down_.reset();
+        suppressed_.reset();
         discard_report_ = need_fresh_press_ = true;
         return;
     }
@@ -79,8 +106,16 @@ void KeyTranslator::feed(const input_event& ev, std::vector<HostKey>& out) {
         return;
     }
     if (ev.type != EV_KEY || ev.code >= 128 || ev.value < 0 || ev.value > 2) return;
+    if (suppressed_.test(ev.code)) {
+        if (ev.value == 0) { suppressed_.reset(ev.code); down_.reset(ev.code); }
+        return;
+    }
     if (need_fresh_press_ && ev.value != 1) return;
+    // A repeat or release is trustworthy only after this device delivered that key's press.
+    if (ev.value != 1 && !down_.test(ev.code)) return;
     need_fresh_press_ = false;
+    if (ev.value == 1) down_.set(ev.code);
+    else if (ev.value == 0) down_.reset(ev.code);
     const bool down = ev.value != 0, repeat = ev.value == 2;
     switch (ev.code) {
         case KEY_LEFTSHIFT: shift_[0] = down; return; case KEY_RIGHTSHIFT: shift_[1] = down; return;
@@ -104,6 +139,14 @@ void KeyTranslator::feed(const input_event& ev, std::vector<HostKey>& out) {
     out.push_back(std::move(key));
 }
 
+bool EvdevKeyboards::set_layout(const std::string& layout) {
+    if (layout != "us" && layout != "fr") return false;
+    if (layout == layout_) return true;
+    layout_ = layout;
+    for (auto& device : devices_) device.translator.set_layout(layout);
+    return true;
+}
+
 bool EvdevKeyboards::scan() {
     const std::size_t before = devices_.size();
     if (DIR* dir = ::opendir(root_.c_str())) {
@@ -117,7 +160,7 @@ bool EvdevKeyboards::scan() {
             const bool has = ioctl(fd, EVIOCGBIT(EV_KEY, sizeof keys), keys) >= 0;
             auto test = [&](unsigned code) { return (keys[code / 8] >> (code % 8)) & 1; };
             if (has && test(KEY_A) && test(KEY_ENTER) && test(KEY_SPACE))
-                devices_.push_back({path, fd, KeyTranslator(layout_)});
+                devices_.push_back({path, fd, KeyTranslator(layout_), test(KEY_F2) && test(KEY_F3), use_monotonic_events(fd)});
             else ::close(fd);
         }
         ::closedir(dir);
@@ -126,9 +169,9 @@ bool EvdevKeyboards::scan() {
 }
 
 bool EvdevKeyboards::poll(std::vector<HostKey>& out) {
-    bool removed = false;
+    const auto first_key = out.size();
+    bool interrupted = false;
     for (auto it = devices_.begin(); it != devices_.end();) {
-        const auto first_key = out.size();
         input_event events[64];
         bool gone = false;
         for (unsigned batch = 0; batch < 8; ++batch) {
@@ -139,17 +182,26 @@ bool EvdevKeyboards::poll(std::vector<HostKey>& out) {
                 gone = true;
                 break;
             }
-            for (std::size_t i = 0; i < std::size_t(count) / sizeof(input_event); ++i)
+            for (std::size_t i = 0; i < std::size_t(count) / sizeof(input_event); ++i) {
+                const auto before = out.size();
                 it->translator.feed(events[i], out);
+                if (before != out.size()) out.back().observed_at = input_stamp(events[i], it->monotonic);
+            }
         }
+        const bool lost_sync = it->translator.retire_discontinuity();
+        if (gone || lost_sync) interrupted = true;
         if (gone) {
-            out.resize(first_key);
             ::close(it->fd);
             it = devices_.erase(it);
-            removed = true;
         } else ++it;
     }
-    return removed;
+    if (interrupted) {
+        // Device iteration order cannot establish which press followed the
+        // change. In particular a two-keyboard F2 must not become a shortcut.
+        out.resize(first_key);
+        for (auto& device : devices_) device.translator.suppress_held_keys();
+    }
+    return interrupted;
 }
 
 void EvdevKeyboards::close() { for (auto& d : devices_) ::close(d.fd); devices_.clear(); }

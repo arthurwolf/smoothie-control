@@ -1,0 +1,995 @@
+schema_version: "0.1"
+id: "probe-setter"
+title: "Tool setter"
+root:
+  kind: "container"
+  layout:
+    gap: 4
+    padding: 4
+  children:
+    -
+      kind: "text"
+      text: "Tool setter"
+      wrap: "word"
+      layout:
+        height: "auto"
+        shrink: 0
+      style:
+        text_role: "section"
+        foreground: "foreground"
+      id: "root_0"
+    -
+      kind: "container"
+      layout:
+        grow: 2
+        basis: 0
+        gap: 5
+        overflow: "scroll"
+      children:
+        -
+          kind: "container"
+          layout:
+            direction: "row"
+            gap: 4
+            height: 50
+            shrink: 0
+          children:
+            -
+              kind: "button"
+              text: "Tool length"
+              layout:
+                height: 48
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                label: "Tool length"
+              events:
+                activate:
+                  -
+                    kind: "set_state"
+                    scope: "session"
+                    key: "probe_routine"
+                    value: "tool_length"
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/probing/tool_length.yaml"
+                    mode: "push"
+              id: "root_1_0_0"
+            -
+              kind: "canvas"
+              id: "picture_tool_length"
+              view_box:
+                - 0
+                - 0
+                - 52
+                - 44
+              fit: "meet"
+              layout:
+                width: 52
+                shrink: 0
+              draw:
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 5
+                      y: 30
+                    -
+                      x: 25
+                      y: 23
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 25
+                      y: 23
+                    -
+                      x: 48
+                      y: 30
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 48
+                      y: 30
+                    -
+                      x: 28
+                      y: 38
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 28
+                      y: 38
+                    -
+                      x: 5
+                      y: 30
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 5
+                      y: 30
+                    -
+                      x: 5
+                      y: 35
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 5
+                      y: 35
+                    -
+                      x: 28
+                      y: 43
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 28
+                      y: 43
+                    -
+                      x: 48
+                      y: 35
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 48
+                      y: 35
+                    -
+                      x: 48
+                      y: 30
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 26
+                      y: 6
+                    -
+                      x: 26
+                      y: 20
+                  width: 2
+                  color: "accent"
+                -
+                  kind: "circle"
+                  x: 26
+                  y: 20
+                  radius: 3.5
+                  fill: "#ee365d"
+              a11y:
+                label: "setter"
+          visible_when: >-
+            machine.interface_profile.probe == true && at(machine.capabilities,
+            "probing.tool_length") == true
+          id: "root_1_0"
+        -
+          kind: "container"
+          layout:
+            direction: "row"
+            gap: 4
+            height: 50
+            shrink: 0
+          children:
+            -
+              kind: "button"
+              text: "Tool diameter"
+              layout:
+                height: 48
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                label: "Tool diameter"
+              events:
+                activate:
+                  -
+                    kind: "set_state"
+                    scope: "session"
+                    key: "probe_routine"
+                    value: "tool_diameter"
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/probing/tool_diameter.yaml"
+                    mode: "push"
+              id: "root_1_1_0"
+            -
+              kind: "canvas"
+              id: "picture_tool_diameter"
+              view_box:
+                - 0
+                - 0
+                - 52
+                - 44
+              fit: "meet"
+              layout:
+                width: 52
+                shrink: 0
+              draw:
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 5
+                      y: 30
+                    -
+                      x: 25
+                      y: 23
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 25
+                      y: 23
+                    -
+                      x: 48
+                      y: 30
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 48
+                      y: 30
+                    -
+                      x: 28
+                      y: 38
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 28
+                      y: 38
+                    -
+                      x: 5
+                      y: 30
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 5
+                      y: 30
+                    -
+                      x: 5
+                      y: 35
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 5
+                      y: 35
+                    -
+                      x: 28
+                      y: 43
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 28
+                      y: 43
+                    -
+                      x: 48
+                      y: 35
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 48
+                      y: 35
+                    -
+                      x: 48
+                      y: 30
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 26
+                      y: 6
+                    -
+                      x: 26
+                      y: 20
+                  width: 2
+                  color: "accent"
+                -
+                  kind: "circle"
+                  x: 26
+                  y: 20
+                  radius: 3.5
+                  fill: "#ee365d"
+              a11y:
+                label: "cutter"
+          visible_when: >-
+            machine.interface_profile.probe == true && at(machine.capabilities,
+            "probing.tool_diameter") == true
+          id: "root_1_1"
+        -
+          kind: "container"
+          layout:
+            direction: "row"
+            gap: 4
+            height: 50
+            shrink: 0
+          children:
+            -
+              kind: "button"
+              text: "Length compensation"
+              layout:
+                height: 48
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                label: "Length compensation"
+              events:
+                activate:
+                  -
+                    kind: "set_state"
+                    scope: "session"
+                    key: "probe_routine"
+                    value: "length_compensation"
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/probing/length_compensation.yaml"
+                    mode: "push"
+              id: "root_1_2_0"
+            -
+              kind: "canvas"
+              id: "picture_length_compensation"
+              view_box:
+                - 0
+                - 0
+                - 52
+                - 44
+              fit: "meet"
+              layout:
+                width: 52
+                shrink: 0
+              draw:
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 5
+                      y: 30
+                    -
+                      x: 25
+                      y: 23
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 25
+                      y: 23
+                    -
+                      x: 48
+                      y: 30
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 48
+                      y: 30
+                    -
+                      x: 28
+                      y: 38
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 28
+                      y: 38
+                    -
+                      x: 5
+                      y: 30
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 5
+                      y: 30
+                    -
+                      x: 5
+                      y: 35
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 5
+                      y: 35
+                    -
+                      x: 28
+                      y: 43
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 28
+                      y: 43
+                    -
+                      x: 48
+                      y: 35
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 48
+                      y: 35
+                    -
+                      x: 48
+                      y: 30
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 26
+                      y: 6
+                    -
+                      x: 26
+                      y: 20
+                  width: 2
+                  color: "accent"
+                -
+                  kind: "circle"
+                  x: 26
+                  y: 20
+                  radius: 3.5
+                  fill: "#ee365d"
+              a11y:
+                label: "setter"
+          visible_when: >-
+            machine.interface_profile.probe == true && at(machine.capabilities,
+            "probing.length_compensation") == true
+          id: "root_1_2"
+        -
+          kind: "container"
+          layout:
+            direction: "row"
+            gap: 4
+            height: 50
+            shrink: 0
+          children:
+            -
+              kind: "button"
+              text: "Breakage check"
+              layout:
+                height: 48
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                label: "Breakage check"
+              events:
+                activate:
+                  -
+                    kind: "set_state"
+                    scope: "session"
+                    key: "probe_routine"
+                    value: "breakage_check"
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/probing/breakage_check.yaml"
+                    mode: "push"
+              id: "root_1_3_0"
+            -
+              kind: "canvas"
+              id: "picture_breakage_check"
+              view_box:
+                - 0
+                - 0
+                - 52
+                - 44
+              fit: "meet"
+              layout:
+                width: 52
+                shrink: 0
+              draw:
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 5
+                      y: 30
+                    -
+                      x: 25
+                      y: 23
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 25
+                      y: 23
+                    -
+                      x: 48
+                      y: 30
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 48
+                      y: 30
+                    -
+                      x: 28
+                      y: 38
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 28
+                      y: 38
+                    -
+                      x: 5
+                      y: 30
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 5
+                      y: 30
+                    -
+                      x: 5
+                      y: 35
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 5
+                      y: 35
+                    -
+                      x: 28
+                      y: 43
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 28
+                      y: 43
+                    -
+                      x: 48
+                      y: 35
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 48
+                      y: 35
+                    -
+                      x: 48
+                      y: 30
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 26
+                      y: 6
+                    -
+                      x: 26
+                      y: 20
+                  width: 2
+                  color: "accent"
+                -
+                  kind: "circle"
+                  x: 26
+                  y: 20
+                  radius: 3.5
+                  fill: "#ee365d"
+              a11y:
+                label: "setter"
+          visible_when: >-
+            machine.interface_profile.probe == true && at(machine.capabilities,
+            "probing.breakage_check") == true
+          id: "root_1_3"
+        -
+          kind: "container"
+          layout:
+            direction: "row"
+            gap: 4
+            height: 50
+            shrink: 0
+          children:
+            -
+              kind: "button"
+              text: "Tool wear"
+              layout:
+                height: 48
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                label: "Tool wear"
+              events:
+                activate:
+                  -
+                    kind: "set_state"
+                    scope: "session"
+                    key: "probe_routine"
+                    value: "tool_wear"
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/probing/tool_wear.yaml"
+                    mode: "push"
+              id: "root_1_4_0"
+            -
+              kind: "canvas"
+              id: "picture_tool_wear"
+              view_box:
+                - 0
+                - 0
+                - 52
+                - 44
+              fit: "meet"
+              layout:
+                width: 52
+                shrink: 0
+              draw:
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 5
+                      y: 30
+                    -
+                      x: 25
+                      y: 23
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 25
+                      y: 23
+                    -
+                      x: 48
+                      y: 30
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 48
+                      y: 30
+                    -
+                      x: 28
+                      y: 38
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 28
+                      y: 38
+                    -
+                      x: 5
+                      y: 30
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 5
+                      y: 30
+                    -
+                      x: 5
+                      y: 35
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 5
+                      y: 35
+                    -
+                      x: 28
+                      y: 43
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 28
+                      y: 43
+                    -
+                      x: 48
+                      y: 35
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 48
+                      y: 35
+                    -
+                      x: 48
+                      y: 30
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 26
+                      y: 6
+                    -
+                      x: 26
+                      y: 20
+                  width: 2
+                  color: "accent"
+                -
+                  kind: "circle"
+                  x: 26
+                  y: 20
+                  radius: 3.5
+                  fill: "#ee365d"
+              a11y:
+                label: "setter"
+          visible_when: >-
+            machine.interface_profile.probe == true && at(machine.capabilities,
+            "probing.tool_wear") == true
+          id: "root_1_4"
+        -
+          kind: "container"
+          layout:
+            direction: "row"
+            gap: 4
+            height: 50
+            shrink: 0
+          children:
+            -
+              kind: "button"
+              text: "Measure tool rack"
+              layout:
+                height: 48
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                label: "Measure tool rack"
+              events:
+                activate:
+                  -
+                    kind: "set_state"
+                    scope: "session"
+                    key: "probe_routine"
+                    value: "measure_tool_rack"
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/probing/measure_tool_rack_geometry.yaml"
+                    mode: "push"
+              id: "root_1_5_0"
+            -
+              kind: "canvas"
+              id: "picture_measure_tool_rack"
+              view_box:
+                - 0
+                - 0
+                - 52
+                - 44
+              fit: "meet"
+              layout:
+                width: 52
+                shrink: 0
+              draw:
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 5
+                      y: 30
+                    -
+                      x: 25
+                      y: 23
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 25
+                      y: 23
+                    -
+                      x: 48
+                      y: 30
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 48
+                      y: 30
+                    -
+                      x: 28
+                      y: 38
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 28
+                      y: 38
+                    -
+                      x: 5
+                      y: 30
+                  width: 2
+                  color: "foreground"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 14
+                      y: 26
+                    -
+                      x: 14
+                      y: 34
+                  width: 2
+                  color: "success"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 26
+                      y: 26
+                    -
+                      x: 26
+                      y: 34
+                  width: 2
+                  color: "success"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 38
+                      y: 26
+                    -
+                      x: 38
+                      y: 34
+                  width: 2
+                  color: "success"
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: 26
+                      y: 6
+                    -
+                      x: 26
+                      y: 20
+                  width: 2
+                  color: "accent"
+                -
+                  kind: "circle"
+                  x: 26
+                  y: 20
+                  radius: 3.5
+                  fill: "#ee365d"
+              a11y:
+                label: "rack"
+          visible_when: >-
+            machine.interface_profile.probe == true && at(machine.capabilities,
+            "probing.measure_tool_rack") == true
+          id: "root_1_5"
+      visible_when: >-
+        machine.interface_profile.probe == true && at(machine.capabilities,
+        "probing.setter") == true
+      id: "root_1"
+    -
+      kind: "button"
+      text: "Back"
+      layout:
+        height: 48
+        shrink: 0
+      style:
+        text_role: "button"
+        background: "raised"
+        foreground: "foreground"
+        radius: 8
+      a11y:
+        label: "Back"
+      events:
+        activate:
+          -
+            kind: "back"
+      id: "root_2"
+  id: "root"
+requires: 'machine.interface_profile.probe == true && at(machine.capabilities, "probing.setter") == true'

@@ -1,0 +1,20 @@
+--- a/examples/interface-sets/lathe/job.yaml
++++ b/examples/interface-sets/lathe/job.yaml
+@@ -2208,6 +2208,7 @@
+              ? "Suspended" : machine.job.state == "cancelling" ? "Cancelling" :
+              machine.job.state == "complete" ? "Complete" : machine.job.state ==
+              "failed" ? "Failed" : "Not reported")
++           visible_when: "!((machine.timestamp ?? 0) > 0 && machine.job.state == \"running\" && (at(split(machine.machine_state ?? \"\", \":\"), 0) ?? \"\") != \"Hold\")"
+            id: "n53"
+          layout: {"gap":6,"padding":8,"shrink":0}
+          style: {"background":"surface","radius":12}
+--- a/examples/interface-sets/plotter/job.yaml
++++ b/examples/interface-sets/plotter/job.yaml
+@@ -2208,6 +2208,7 @@
+              ? "Suspended" : machine.job.state == "cancelling" ? "Cancelling" :
+              machine.job.state == "complete" ? "Complete" : machine.job.state ==
+              "failed" ? "Failed" : "Not reported")
++           visible_when: "!((machine.timestamp ?? 0) > 0 && machine.job.state == \"running\" && (at(split(machine.machine_state ?? \"\", \":\"), 0) ?? \"\") != \"Hold\")"
+            id: "n53"
+          layout: {"gap":6,"padding":8,"shrink":0}
+          style: {"background":"surface","radius":12}

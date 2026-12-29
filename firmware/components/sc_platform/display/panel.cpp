@@ -320,8 +320,9 @@ Status Renderer::initialize(unsigned lines) {
         // board has before the driver's own pulse and software reset. The reason is logged for the record.
         ESP_LOGI("sc_display", "panel bring-up after reset reason %d", int(esp_reset_reason()));
         vTaskDelay(pdMS_TO_TICKS(100));
-        board_.pulse_alt_lcd_reset();
-        s = idf_status(esp_lcd_panel_reset(panel_), "AXS15231B reset");
+        s = board_.pulse_alt_lcd_reset();
+        if (s.ok() && p.lcd_reset.number >= 0)
+            s = idf_status(esp_lcd_panel_reset(panel_), "AXS15231B reset");
         if (!s.ok())
             return s;
         s = idf_status(esp_lcd_panel_init(panel_), "AXS15231B initialize");
@@ -466,16 +467,6 @@ Status Renderer::initialize(unsigned lines) {
     else
         lv_display_set_buffers(display_, first_.get(), second_.get(), buffer_bytes_, LV_DISPLAY_RENDER_MODE_PARTIAL);
     lv_display_set_flush_cb(display_, &Renderer::flush);
-#if CONFIG_SC_BOARD_WS_349_BAR
-    // The AXS15231B advances rows sequentially. Every refresh must start at
-    // row zero and finish the last row, including editor and focus updates.
-    lv_display_add_event_cb(display_, [](lv_event_t *event) {
-        auto *self = static_cast<Renderer *>(lv_event_get_user_data(event));
-        auto *area = static_cast<lv_area_t *>(lv_event_get_param(event));
-        const auto &panel = self->board_.profile();
-        *area = {0, 0, int32_t(panel.width) - 1, int32_t(panel.height) - 1};
-    }, LV_EVENT_INVALIDATE_AREA, this);
-#endif
 #if CONFIG_SC_BOARD_CROWPANEL_ADVANCE_50 && CONFIG_SC_CROW_DOUBLE_BUFFER && CONFIG_SC_CROW_ALIGN_DIRTY_AREAS
     // Whole-cache-line repaint areas: the scan-out interrupt reads the same PSRAM while LVGL and its buffer sync write.
     if (direct_mode_)

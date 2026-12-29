@@ -188,6 +188,21 @@ void pc_stamps_force_one_hash_then_restamp() {
     CHECK(f.store.reads_under("data/screens/src/") == 0);
     CHECK(f.loader->counters().stamp_hits == 1);
 }
+void large_inputs_are_hashed_in_blocks() {
+    Fixture f;
+    std::string padding;
+    for (unsigned line = 0; line < 768; ++line) padding += "# " + std::string(96, 'a') + "\n";
+    put(f.root / "data/screens/src/cnc/home.yaml", screen_yaml("home", true) + padding);
+    put(f.root / "data/screens/src/cnc/frame.yaml", std::string(kFrame) + padding);
+    f.pc_compile("cnc/home.yaml");
+    f.store.reset_counts();
+    const auto got = f.load("cnc/home.yaml");
+    CHECK(got.size() == 1 && got[0].kind == LoadedContent::Kind::pack && id_of(got[0]) == "home");
+    CHECK(f.store.largest_range > 0 && f.store.largest_range <= 4096);
+    CHECK(f.loader->counters().hash_restamps == 1);
+    CHECK(f.backend.calls == 0);
+}
+
 void stamp_differs_hash_equal_restamps_no_compile() {
     Fixture f;
     f.device_compile("cnc/home.yaml");
@@ -248,6 +263,34 @@ void compile_failure_delivers_error_screen() {
     CHECK(!fs::exists(f.pack("cnc/broken")));
     CHECK(!f.checked.contains(ContentRoot::sd, f.gen(), f.key("cnc/broken.yaml")));
 }
+void different_screen_at_a_checked_path_is_recompiled() {
+    Fixture f;
+    f.device_compile("cnc/home.yaml");
+    f.device_compile("cnc/plain.yaml");
+    CHECK(f.checked.contains(ContentRoot::sd, f.gen(), f.key("cnc/plain.yaml")));
+    put(f.pack("cnc/plain"), get(f.pack("cnc/home")));
+    const auto got = f.load("cnc/plain.yaml");
+    CHECK(got.size() == 2 && got.back().kind == LoadedContent::Kind::pack && id_of(got.back()) == "plain");
+    CHECK(f.loader->counters().bit_hits == 0 && f.loader->counters().compiles == 1);
+}
+
+void format_changed_on_the_same_card_is_rechecked() {
+    Fixture f;
+    f.device_compile("cnc/plain.yaml");
+    f.checked.clear(ContentRoot::sd);
+    CHECK(f.load("cnc/plain.yaml").size() == 1);
+    CHECK(f.loader->counters().stamp_hits == 1);
+    const auto generation = f.gen();
+    CHECK(f.files.write_atomic({ContentRoot::sd, "data/screens/compiled/FORMAT"},
+                               bytes_of("other-format"), ChangeOrigin::mtp).ok());
+    CHECK(f.gen() == generation);
+    f.store.reset_counts();
+    const auto got = f.load("cnc/plain.yaml");
+    CHECK(got.size() == 2 && id_of(got.back()) == "plain");
+    CHECK(f.loader->counters().stamp_hits == 1 && f.loader->counters().compiles == 1);
+    CHECK(f.store.reads["data/screens/compiled/FORMAT"] >= 1);
+}
+
 void foreign_target_or_abi_is_stale() {
     {
         // A pack for another target copied to this target's path.
@@ -371,6 +414,10 @@ struct HookStore final : ContentStore {
     Status read(const ContentPath& p, size_t limit, std::vector<uint8_t>& out) const override {
         if (during_read) during_read();
         return inner.read(p, limit, out);
+    }
+    Status read_blocks(const ContentPath& p, const FileStamp& stamp,
+                       const std::function<void(const uint8_t*, size_t)>& consume) const override {
+        return inner.read_blocks(p, stamp, consume);
     }
     Status read_range(const ContentPath& p, uint64_t o, size_t c, std::vector<uint8_t>& out) const override { return inner.read_range(p, o, c, out); }
     Status stat(const ContentPath& p, FileStamp& out) const override { return inner.stat(p, out); }
@@ -502,6 +549,18 @@ void read_ahead_never_serves_a_pack_whose_source_was_rewritten_unnoticeably() {
     mbedtls_sha256(reinterpret_cast<const uint8_t*>(text.data()), text.size(), digest.data(), 0);
     CHECK(!got.empty() && got.back().kind == LoadedContent::Kind::pack && got.back().header.source.sha256 == digest);
 }
+void unrelated_compilation_keeps_prefetched_bytes() {
+    Fixture f;
+    f.device_compile("cnc/plain.yaml");
+    PackReadAhead ahead;
+    ahead.want(ContentRoot::sd, "round-360", "cnc/home.yaml", {"cnc/plain.yaml"});
+    CHECK(ahead.fill_one(f.store));
+    ahead.on_change({{ContentRoot::flash, ""}, ChangeKind::volume_reset, ChangeOrigin::unknown, 1});
+    ahead.on_change({{ContentRoot::sd, kHomePack}, ChangeKind::written, ChangeOrigin::compiler, 0});
+    std::vector<uint8_t> out;
+    CHECK(ahead.take({ContentRoot::sd, kPlainPack}, f.gen(), out) && !out.empty());
+}
+
 void read_ahead_drops_a_read_raced_by_a_change() {
     Fixture f;
     PackReadAhead ahead;
@@ -534,10 +593,13 @@ int main() {
     checked_file_loads_with_zero_source_reads_and_zero_stats();
     unchecked_matching_stamp_loads_without_source_read();
     pc_stamps_force_one_hash_then_restamp();
+    large_inputs_are_hashed_in_blocks();
     stamp_differs_hash_equal_restamps_no_compile();
     hash_differs_compiles_foreground_and_delivers_placeholder_then_screen();
     dependency_stamp_change_recompiles();
     compile_failure_delivers_error_screen();
+    different_screen_at_a_checked_path_is_recompiled();
+    format_changed_on_the_same_card_is_rechecked();
     foreign_target_or_abi_is_stale();
     missing_source_with_pack_is_not_found();
     builtin_root_never_stats_or_marks();
@@ -550,6 +612,7 @@ int main() {
     read_ahead_evicts_only_the_oldest_transition();
     read_ahead_never_serves_bytes_older_than_a_pack_write();
     read_ahead_never_serves_a_pack_whose_source_was_rewritten_unnoticeably();
+    unrelated_compilation_keeps_prefetched_bytes();
     read_ahead_drops_a_read_raced_by_a_change();
     return finish("pack-loader");
 }

@@ -1,0 +1,82 @@
+--- a/examples/interface-sets/universal-small/heaters.yaml
++++ b/examples/interface-sets/universal-small/heaters.yaml
+@@ -246,13 +246,13 @@
+             padding: 6
+             shrink: 0
+           visible_when: >-
+-            !(((len(machine.devices.hotend) ?? 0) > 0 && (machine.interface_profile.extruder == true)) || (machine.interface_profile.heated_bed == true && (machine.interface_profile.bed_output ?? "") != "" && (at(machine.device, machine.interface_profile.bed_output).role ?? "") == "bed"))
++            !(((len(machine.devices.hotend) ?? 0) > 0 && (machine.interface_profile.extruder == true)) || (machine.interface_profile.heated_bed == true && ((at(machine.devices.heater, 0).role ?? "") == "bed" || (at(machine.devices.heater, 1).role ?? "") == "bed" || (at(machine.devices.heater, 2).role ?? "") == "bed" || (at(machine.devices.heater, 3).role ?? "") == "bed" || (at(machine.devices.heater, 4).role ?? "") == "bed" || (at(machine.devices.heater, 5).role ?? "") == "bed" || (at(machine.devices.heater, 6).role ?? "") == "bed" || (at(machine.devices.heater, 7).role ?? "") == "bed" || (at(machine.devices.heater, 8).role ?? "") == "bed" || (at(machine.devices.heater, 9).role ?? "") == "bed" || (at(machine.devices.heater, 10).role ?? "") == "bed" || (at(machine.devices.heater, 11).role ?? "") == "bed" || (at(machine.devices.heater, 12).role ?? "") == "bed" || (at(machine.devices.heater, 13).role ?? "") == "bed" || (at(machine.devices.heater, 14).role ?? "") == "bed" || (at(machine.devices.heater, 15).role ?? "") == "bed")))
+           bindings:
+             title: >-
+               (machine.interface_profile.status ?? "") == "loading" ?
+               "Reading configuration…" : (machine.interface_profile.status
+               ?? "") == "error" ? "Cannot read configuration" :
+-              (machine.interface_profile.status ?? "") == "ready" ? "No bed heaters available" : "Configuration unavailable"
++              (machine.interface_profile.status ?? "") == "ready" ? "No heaters available" : "Configuration unavailable"
+       layout:
+         gap: 4
+         grow: 1
+@@ -561,13 +561,13 @@
+                 padding: 6
+                 shrink: 0
+               visible_when: >-
+-                !(((len(machine.devices.hotend) ?? 0) > 0 && (machine.interface_profile.extruder == true)) || (machine.interface_profile.heated_bed == true && (machine.interface_profile.bed_output ?? "") != "" && (at(machine.device, machine.interface_profile.bed_output).role ?? "") == "bed"))
++                !(((len(machine.devices.hotend) ?? 0) > 0 && (machine.interface_profile.extruder == true)) || (machine.interface_profile.heated_bed == true && ((at(machine.devices.heater, 0).role ?? "") == "bed" || (at(machine.devices.heater, 1).role ?? "") == "bed" || (at(machine.devices.heater, 2).role ?? "") == "bed" || (at(machine.devices.heater, 3).role ?? "") == "bed" || (at(machine.devices.heater, 4).role ?? "") == "bed" || (at(machine.devices.heater, 5).role ?? "") == "bed" || (at(machine.devices.heater, 6).role ?? "") == "bed" || (at(machine.devices.heater, 7).role ?? "") == "bed" || (at(machine.devices.heater, 8).role ?? "") == "bed" || (at(machine.devices.heater, 9).role ?? "") == "bed" || (at(machine.devices.heater, 10).role ?? "") == "bed" || (at(machine.devices.heater, 11).role ?? "") == "bed" || (at(machine.devices.heater, 12).role ?? "") == "bed" || (at(machine.devices.heater, 13).role ?? "") == "bed" || (at(machine.devices.heater, 14).role ?? "") == "bed" || (at(machine.devices.heater, 15).role ?? "") == "bed")))
+               bindings:
+                 title: >-
+                   (machine.interface_profile.status ?? "") == "loading" ? "Reading
+                   configuration…" : (machine.interface_profile.status ?? "") ==
+                   "error" ? "Cannot read configuration" :
+-                  (machine.interface_profile.status ?? "") == "ready" ? "No bed heaters available" : "Configuration unavailable"
++                  (machine.interface_profile.status ?? "") == "ready" ? "No heaters available" : "Configuration unavailable"
+           layout:
+             gap: 4
+             grow: 1
+@@ -870,13 +870,13 @@
+                 padding: 6
+                 shrink: 0
+               visible_when: >-
+-                !(((len(machine.devices.hotend) ?? 0) > 0 && (machine.interface_profile.extruder == true)) || (machine.interface_profile.heated_bed == true && (machine.interface_profile.bed_output ?? "") != "" && (at(machine.device, machine.interface_profile.bed_output).role ?? "") == "bed"))
++                !(((len(machine.devices.hotend) ?? 0) > 0 && (machine.interface_profile.extruder == true)) || (machine.interface_profile.heated_bed == true && ((at(machine.devices.heater, 0).role ?? "") == "bed" || (at(machine.devices.heater, 1).role ?? "") == "bed" || (at(machine.devices.heater, 2).role ?? "") == "bed" || (at(machine.devices.heater, 3).role ?? "") == "bed" || (at(machine.devices.heater, 4).role ?? "") == "bed" || (at(machine.devices.heater, 5).role ?? "") == "bed" || (at(machine.devices.heater, 6).role ?? "") == "bed" || (at(machine.devices.heater, 7).role ?? "") == "bed" || (at(machine.devices.heater, 8).role ?? "") == "bed" || (at(machine.devices.heater, 9).role ?? "") == "bed" || (at(machine.devices.heater, 10).role ?? "") == "bed" || (at(machine.devices.heater, 11).role ?? "") == "bed" || (at(machine.devices.heater, 12).role ?? "") == "bed" || (at(machine.devices.heater, 13).role ?? "") == "bed" || (at(machine.devices.heater, 14).role ?? "") == "bed" || (at(machine.devices.heater, 15).role ?? "") == "bed")))
+               bindings:
+                 title: >-
+                   (machine.interface_profile.status ?? "") == "loading" ?
+                   "Reading configuration…" : (machine.interface_profile.status
+                   ?? "") == "error" ? "Cannot read configuration" :
+-                  (machine.interface_profile.status ?? "") == "ready" ? "No bed heaters available" : "Configuration unavailable"
++                  (machine.interface_profile.status ?? "") == "ready" ? "No heaters available" : "Configuration unavailable"
+           layout:
+             gap: 4
+             grow: 1
+@@ -1179,13 +1179,13 @@
+                 padding: 6
+                 shrink: 0
+               visible_when: >-
+-                !(((len(machine.devices.hotend) ?? 0) > 0 && (machine.interface_profile.extruder == true)) || (machine.interface_profile.heated_bed == true && (machine.interface_profile.bed_output ?? "") != "" && (at(machine.device, machine.interface_profile.bed_output).role ?? "") == "bed"))
++                !(((len(machine.devices.hotend) ?? 0) > 0 && (machine.interface_profile.extruder == true)) || (machine.interface_profile.heated_bed == true && ((at(machine.devices.heater, 0).role ?? "") == "bed" || (at(machine.devices.heater, 1).role ?? "") == "bed" || (at(machine.devices.heater, 2).role ?? "") == "bed" || (at(machine.devices.heater, 3).role ?? "") == "bed" || (at(machine.devices.heater, 4).role ?? "") == "bed" || (at(machine.devices.heater, 5).role ?? "") == "bed" || (at(machine.devices.heater, 6).role ?? "") == "bed" || (at(machine.devices.heater, 7).role ?? "") == "bed" || (at(machine.devices.heater, 8).role ?? "") == "bed" || (at(machine.devices.heater, 9).role ?? "") == "bed" || (at(machine.devices.heater, 10).role ?? "") == "bed" || (at(machine.devices.heater, 11).role ?? "") == "bed" || (at(machine.devices.heater, 12).role ?? "") == "bed" || (at(machine.devices.heater, 13).role ?? "") == "bed" || (at(machine.devices.heater, 14).role ?? "") == "bed" || (at(machine.devices.heater, 15).role ?? "") == "bed")))
+               bindings:
+                 title: >-
+                   (machine.interface_profile.status ?? "") == "loading" ?
+                   "Reading configuration…" : (machine.interface_profile.status
+                   ?? "") == "error" ? "Cannot read configuration" :
+-                  (machine.interface_profile.status ?? "") == "ready" ? "No bed heaters available" : "Configuration unavailable"
++                  (machine.interface_profile.status ?? "") == "ready" ? "No heaters available" : "Configuration unavailable"
+           layout:
+             gap: 4
+             grow: 1
+@@ -1486,13 +1486,13 @@
+                 padding: 6
+                 shrink: 0
+               visible_when: >-
+-                !(((len(machine.devices.hotend) ?? 0) > 0 && (machine.interface_profile.extruder == true)) || (machine.interface_profile.heated_bed == true && (machine.interface_profile.bed_output ?? "") != "" && (at(machine.device, machine.interface_profile.bed_output).role ?? "") == "bed"))
++                !(((len(machine.devices.hotend) ?? 0) > 0 && (machine.interface_profile.extruder == true)) || (machine.interface_profile.heated_bed == true && ((at(machine.devices.heater, 0).role ?? "") == "bed" || (at(machine.devices.heater, 1).role ?? "") == "bed" || (at(machine.devices.heater, 2).role ?? "") == "bed" || (at(machine.devices.heater, 3).role ?? "") == "bed" || (at(machine.devices.heater, 4).role ?? "") == "bed" || (at(machine.devices.heater, 5).role ?? "") == "bed" || (at(machine.devices.heater, 6).role ?? "") == "bed" || (at(machine.devices.heater, 7).role ?? "") == "bed" || (at(machine.devices.heater, 8).role ?? "") == "bed" || (at(machine.devices.heater, 9).role ?? "") == "bed" || (at(machine.devices.heater, 10).role ?? "") == "bed" || (at(machine.devices.heater, 11).role ?? "") == "bed" || (at(machine.devices.heater, 12).role ?? "") == "bed" || (at(machine.devices.heater, 13).role ?? "") == "bed" || (at(machine.devices.heater, 14).role ?? "") == "bed" || (at(machine.devices.heater, 15).role ?? "") == "bed")))
+               bindings:
+                 title: >-
+                   (machine.interface_profile.status ?? "") == "loading" ?
+                   "Reading configuration…" : (machine.interface_profile.status
+                   ?? "") == "error" ? "Cannot read configuration" :
+-                  (machine.interface_profile.status ?? "") == "ready" ? "No bed heaters available" : "Configuration unavailable"
++                  (machine.interface_profile.status ?? "") == "ready" ? "No heaters available" : "Configuration unavailable"
+           layout:
+             gap: 4
+             grow: 1

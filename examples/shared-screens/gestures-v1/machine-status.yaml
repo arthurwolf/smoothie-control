@@ -21,8 +21,15 @@ root:
           kind: text
           text: Alarm status unavailable
           wrap: word
-          bindings: {text: '(machine.timestamp ?? 0) <= 0 ? "Alarm status unavailable" : (len(machine.alarms) ?? -1) == 0 ? "No active alarms" : (machine.alarms.0.message ?? machine.alarms.0.code ?? "Alarm status unavailable")'}
-        - id: machine_status_job
+          bindings:
+            text: >-
+              (len(machine.alarm_messages) ?? 0) > 0 ? machine.alarm_messages.0 :
+              substr(lower(machine.machine_state ?? ""), 0, 5) == "alarm" ? "Alarm · cause unknown" :
+              (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? "") == "" ||
+              lower(machine.machine_state ?? "") == "unknown" || (len(machine.alarm_messages) ?? -1) < 0 ?
+              "Alarm status unavailable" : "No alarms reported"
+        - style: {"text_role":"file_name"}
+          id: machine_status_job
           kind: text
           text: Job unavailable
           wrap: word
@@ -74,9 +81,11 @@ variants:
               wrap: "word"
               bindings:
                 text: >-
-                  (machine.timestamp ?? 0) <= 0 ? "Alarms unknown" : (len(machine.alarms) ?? -1) == 0 ? "No
-                  active alarms" : (machine.alarms.0.message ??
-                  machine.alarms.0.code ?? "Alarms unknown")
+                  (len(machine.alarm_messages) ?? 0) > 0 ? machine.alarm_messages.0 :
+                  substr(lower(machine.machine_state ?? ""), 0, 5) == "alarm" ? "Alarm · cause unknown" :
+                  (machine.timestamp ?? 0) <= 0 || (machine.machine_state ?? "") == "" ||
+                  lower(machine.machine_state ?? "") == "unknown" || (len(machine.alarm_messages) ?? -1) < 0 ?
+                  "Alarm status unavailable" : "No alarms reported"
               style:
                 text_role: "caption"
             -
@@ -87,7 +96,7 @@ variants:
               bindings:
                 text: "concat(\"Job: \", machine.job.path ?? machine.job.state ?? \"Unavailable\")"
               style:
-                text_role: "caption"
+                {"text_role":"file_name"}
         -
           id: "machine_status_close"
           kind: "button"

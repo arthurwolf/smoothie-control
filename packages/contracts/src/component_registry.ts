@@ -4,7 +4,7 @@
 import type {ComponentRegistry} from "./components.ts";
 
 /** sha256 of the canonical full registry (contracts/components/registry.json). Identical in the C++ bundle. */
-export const COMPONENT_REGISTRY_SHA256 = "f57203372700d425be7133d1977868be37169538a5555fcec8cc069f4aa38590";
+export const COMPONENT_REGISTRY_SHA256 = "6a6fa630c044ed0738c037a6c91de1d97df37fcb4eabb71a454529b71eb605c0";
 /** The registry injected into the core: schema version, sorted kinds, hash and the runtime projection of every kind. */
 export const COMPONENT_REGISTRY: ComponentRegistry = {
  "schema_version": "0.1",
@@ -124,7 +124,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
   "wizard",
   "z_control"
  ],
- "sha256": "f57203372700d425be7133d1977868be37169538a5555fcec8cc069f4aa38590",
+ "sha256": "6a6fa630c044ed0738c037a6c91de1d97df37fcb4eabb71a454529b71eb605c0",
  "components": {
   "accordion": {
    "a11y": {
@@ -1982,6 +1982,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
          "disabled_reason": "Requires an idle controller and a current reading in the configured units.",
          "label": "Jog {{label}} −{{distance}} {{unit_suffix}}"
         },
+        "asset": "shared/icons/square-rounded-minus.png",
         "enabled_when": "{{unit}} == 'mm' ?\n  ((at(at(machine.configured_axis_limits, {{axis}}), 'min') ?? -1000000001) == -1000000001 ||\n   (at((({{axis}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis}}) : at(machine.axes, {{axis}})), 'validity') == 'known' && at((({{axis}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis}}) : at(machine.axes, {{axis}})), 'unit') == 'mm' &&\n    at((({{axis}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis}}) : at(machine.axes, {{axis}})), 'value') - max({{distance}}, floor({{distance}} * 1000000 + 0.5) / 1000000) >= at(at(machine.configured_axis_limits, {{axis}}), 'min'))) :\n  at(at(machine.status_machine_axes, {{axis}}), 'value') - max({{distance}}, floor({{distance}} * 1000000 + 0.5) / 1000000) >= at(at(machine.configured_axis_limits, {{axis}}), 'min')",
         "events": {
          "activate": [
@@ -2002,6 +2003,9 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
           }
          ]
         },
+        "extensions": {
+         "smoothie:step-sign": "−"
+        },
         "kind": "button",
         "layout": {
          "basis": 0,
@@ -2010,13 +2014,14 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
          "shrink": 0
         },
         "part": "negative",
-        "text": "−{{distance}} {{unit_suffix}}"
+        "text": "{{distance}} {{unit_suffix}}"
        },
        {
         "a11y": {
          "disabled_reason": "Requires an idle controller and a current reading in the configured units.",
          "label": "Jog {{label}} +{{distance}} {{unit_suffix}}"
         },
+        "asset": "shared/icons/square-rounded-plus.png",
         "enabled_when": "{{unit}} == 'mm' ?\n  ((at(at(machine.configured_axis_limits, {{axis}}), 'max') ?? 1000000001) == 1000000001 ||\n   (at((({{axis}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis}}) : at(machine.axes, {{axis}})), 'validity') == 'known' && at((({{axis}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis}}) : at(machine.axes, {{axis}})), 'unit') == 'mm' &&\n    at((({{axis}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis}}) : at(machine.axes, {{axis}})), 'value') + max({{distance}}, floor({{distance}} * 1000000 + 0.5) / 1000000) <= at(at(machine.configured_axis_limits, {{axis}}), 'max'))) :\n  at(at(machine.status_machine_axes, {{axis}}), 'value') + max({{distance}}, floor({{distance}} * 1000000 + 0.5) / 1000000) <= at(at(machine.configured_axis_limits, {{axis}}), 'max')",
         "events": {
          "activate": [
@@ -2037,6 +2042,9 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
           }
          ]
         },
+        "extensions": {
+         "smoothie:step-sign": "+"
+        },
         "kind": "button",
         "layout": {
          "basis": 0,
@@ -2045,10 +2053,10 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
          "shrink": 0
         },
         "part": "positive",
-        "text": "+{{distance}} {{unit_suffix}}"
+        "text": "{{distance}} {{unit_suffix}}"
        }
       ],
-      "enabled_when": "machine.connection_state == 'connected' && (machine.machine_state == 'Idle' || machine.machine_state == 'Jog') && (machine.timestamp ?? 0) > 0 && machine.capabilities.jog == true && !contains(split('running starting pause_requested resume_requested cancelling suspended paused', ' '), machine.job.state ?? '') && ({{unit}} == 'mm'\n    ? at(at(machine.axes, {{axis}}), 'unit') == 'mm'\n      && at(at(machine.axes, {{axis}}), 'validity') == 'known'\n    : at(machine.capabilities, 'jog.rotary') == true\n      && at(at(machine.status_machine_axes, {{axis}}), 'unit') == 'degree'\n      && at(at(machine.status_machine_axes, {{axis}}), 'validity') == 'known'\n      && at(at(machine.status_machine_axes, {{axis}}), 'observed_at') == machine.timestamp\n      && at(at(machine.configured_axis_limits, {{axis}}), 'min') != null\n      && at(at(machine.configured_axis_limits, {{axis}}), 'max') != null\n      && (at(at(machine.configured_axis_limits, {{axis}}), 'max_feed_rate') ?? 0) > 0)\n&& (at(at(machine.configured_axis_limits, {{axis}}), 'max_feed_rate') ?? {{feed_rate}}) >= 0.000001 && {{distance}} > 0 && {{distance}} <= 10",
+      "enabled_when": "machine.connection_state == 'connected' && (machine.machine_state == 'Idle' || machine.machine_state == 'Jog') && (machine.timestamp ?? 0) > 0 && machine.capabilities.jog == true && !contains(split('running starting pause_requested resume_requested cancelling suspended paused', ' '), machine.job.state ?? '') && ({{unit}} == 'mm'\n    ? at(at(machine.axes, {{axis}}), 'unit') == 'mm'\n      && at(at(machine.axes, {{axis}}), 'validity') == 'known'\n    : at(machine.capabilities, 'jog.rotary') == true\n      && at(at(machine.status_machine_axes, {{axis}}), 'unit') == 'degree'\n      && at(at(machine.status_machine_axes, {{axis}}), 'validity') == 'known'\n      && at(at(machine.status_machine_axes, {{axis}}), 'observed_at') == machine.status_observed_at\n      && at(at(machine.configured_axis_limits, {{axis}}), 'min') != null\n      && at(at(machine.configured_axis_limits, {{axis}}), 'max') != null\n      && (at(at(machine.configured_axis_limits, {{axis}}), 'max_feed_rate') ?? 0) > 0)\n&& (at(at(machine.configured_axis_limits, {{axis}}), 'max_feed_rate') ?? {{feed_rate}}) >= 0.000001 && {{distance}} > 0 && {{distance}} <= 10",
       "for": {
        "as": "distance",
        "each": "steps"
@@ -16072,63 +16080,63 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
         "kind": "rounded_rect",
         "radius": 4,
         "when": "{{value}} != unset && {{orientation}} == 'horizontal'",
-        "width": "=max(0, w * clamp(({{value}} - {{min}}) / ({{max}} - {{min}}), 0, 1))",
+        "width": "=max(0, w * clamp((({{value}} ?? {{min}}) - {{min}}) / ({{max}} - {{min}}), 0, 1))",
         "x": 0,
         "y": 0
        },
        {
         "color": "part:warn_fill",
         "height": "=h",
-        "if": "=({{invert}}) ? ({{value}} <= {{warn_at}}) : ({{value}} >= {{warn_at}})",
+        "if": "=({{value}} != null) && (({{invert}}) ? ({{value}} <= {{warn_at}}) : ({{value}} >= {{warn_at}}))",
         "kind": "rounded_rect",
         "radius": 4,
         "when": "{{value}} != unset && {{warn_at}} != unset && {{orientation}} == 'horizontal'",
-        "width": "=max(0, w * clamp(({{value}} - {{min}}) / ({{max}} - {{min}}), 0, 1))",
+        "width": "=max(0, w * clamp((({{value}} ?? {{min}}) - {{min}}) / ({{max}} - {{min}}), 0, 1))",
         "x": 0,
         "y": 0
        },
        {
         "color": "part:error_fill",
         "height": "=h",
-        "if": "=({{invert}}) ? ({{value}} <= {{error_at}}) : ({{value}} >= {{error_at}})",
+        "if": "=({{value}} != null) && (({{invert}}) ? ({{value}} <= {{error_at}}) : ({{value}} >= {{error_at}}))",
         "kind": "rounded_rect",
         "radius": 4,
         "when": "{{value}} != unset && {{error_at}} != unset && {{orientation}} == 'horizontal'",
-        "width": "=max(0, w * clamp(({{value}} - {{min}}) / ({{max}} - {{min}}), 0, 1))",
+        "width": "=max(0, w * clamp((({{value}} ?? {{min}}) - {{min}}) / ({{max}} - {{min}}), 0, 1))",
         "x": 0,
         "y": 0
        },
        {
         "color": "part:fill",
-        "height": "=max(0, h * clamp(({{value}} - {{min}}) / ({{max}} - {{min}}), 0, 1))",
+        "height": "=max(0, h * clamp((({{value}} ?? {{min}}) - {{min}}) / ({{max}} - {{min}}), 0, 1))",
         "kind": "rounded_rect",
         "radius": 4,
         "when": "{{value}} != unset && {{orientation}} == 'vertical'",
         "width": "=w",
         "x": 0,
-        "y": "=h * (1 - clamp(({{value}} - {{min}}) / ({{max}} - {{min}}), 0, 1))"
+        "y": "=h * (1 - clamp((({{value}} ?? {{min}}) - {{min}}) / ({{max}} - {{min}}), 0, 1))"
        },
        {
         "color": "part:warn_fill",
-        "height": "=max(0, h * clamp(({{value}} - {{min}}) / ({{max}} - {{min}}), 0, 1))",
-        "if": "=({{invert}}) ? ({{value}} <= {{warn_at}}) : ({{value}} >= {{warn_at}})",
+        "height": "=max(0, h * clamp((({{value}} ?? {{min}}) - {{min}}) / ({{max}} - {{min}}), 0, 1))",
+        "if": "=({{value}} != null) && (({{invert}}) ? ({{value}} <= {{warn_at}}) : ({{value}} >= {{warn_at}}))",
         "kind": "rounded_rect",
         "radius": 4,
         "when": "{{value}} != unset && {{warn_at}} != unset && {{orientation}} == 'vertical'",
         "width": "=w",
         "x": 0,
-        "y": "=h * (1 - clamp(({{value}} - {{min}}) / ({{max}} - {{min}}), 0, 1))"
+        "y": "=h * (1 - clamp((({{value}} ?? {{min}}) - {{min}}) / ({{max}} - {{min}}), 0, 1))"
        },
        {
         "color": "part:error_fill",
-        "height": "=max(0, h * clamp(({{value}} - {{min}}) / ({{max}} - {{min}}), 0, 1))",
-        "if": "=({{invert}}) ? ({{value}} <= {{error_at}}) : ({{value}} >= {{error_at}})",
+        "height": "=max(0, h * clamp((({{value}} ?? {{min}}) - {{min}}) / ({{max}} - {{min}}), 0, 1))",
+        "if": "=({{value}} != null) && (({{invert}}) ? ({{value}} <= {{error_at}}) : ({{value}} >= {{error_at}}))",
         "kind": "rounded_rect",
         "radius": 4,
         "when": "{{value}} != unset && {{error_at}} != unset && {{orientation}} == 'vertical'",
         "width": "=w",
         "x": 0,
-        "y": "=h * (1 - clamp(({{value}} - {{min}}) / ({{max}} - {{min}}), 0, 1))"
+        "y": "=h * (1 - clamp((({{value}} ?? {{min}}) - {{min}}) / ({{max}} - {{min}}), 0, 1))"
        },
        {
         "count": "{{ticks}}",
@@ -16174,18 +16182,20 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
      },
      {
       "bindings": {
-       "text": "concat(fmt({{value}}, {{decimals}}), {{unit}})"
+       "text": "concat(fmt(({{value}}) ?? {{min}}, {{decimals}}), {{unit}})"
       },
-      "if": "{{show_value}} == true && {{value}} != unset",
+      "if": "{{show_value}} == true",
       "kind": "text",
       "part": "readout",
-      "text": "--"
+      "text": "--",
+      "visible_when": "({{value}}) != null"
      },
      {
-      "if": "{{show_value}} == true && {{value}} == unset",
+      "if": "{{show_value}} == true",
       "kind": "text",
       "part": "readout_none",
-      "text": "--"
+      "text": "--",
+      "visible_when": "(({{value}}) ?? null) == null"
      }
     ],
     "kind": "container",
@@ -29042,6 +29052,10 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
        "label": "Decrease",
        "role": "button"
       },
+      "asset": "shared/icons/square-rounded-minus.png",
+      "bindings": {
+       "text": "concat(text({{step}}), {{unit}})"
+      },
       "enabled_when": "!({{disabled}}) && ({{wrap}} == true || clamp(({{value}}) ?? ({{state.v}}) ?? {{initial}}, {{min}}, {{max}}) > {{min}})",
       "events": {
        "activate": [
@@ -29058,15 +29072,17 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
         }
        ]
       },
+      "extensions": {
+       "smoothie:step-sign": "−"
+      },
       "if": "{{readonly}} == false",
       "kind": "button",
       "layout": {
        "height": "{{size_px}}",
-       "shrink": 0,
-       "width": "{{size_px}}"
+       "min_width": "{{size_px}}",
+       "shrink": 0
       },
-      "part": "minus",
-      "text": "-"
+      "part": "minus"
      },
      {
       "children": [
@@ -29076,7 +29092,8 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
         },
         "kind": "text",
         "part": "value_text",
-        "text": ""
+        "text": "",
+        "text_align": "center"
        }
       ],
       "kind": "container",
@@ -29094,6 +29111,10 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
        "label": "Increase",
        "role": "button"
       },
+      "asset": "shared/icons/square-rounded-plus.png",
+      "bindings": {
+       "text": "concat(text({{step}}), {{unit}})"
+      },
       "enabled_when": "!({{disabled}}) && ({{wrap}} == true || clamp(({{value}}) ?? ({{state.v}}) ?? {{initial}}, {{min}}, {{max}}) < {{max}})",
       "events": {
        "activate": [
@@ -29110,15 +29131,17 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
         }
        ]
       },
+      "extensions": {
+       "smoothie:step-sign": "+"
+      },
       "if": "{{readonly}} == false",
       "kind": "button",
       "layout": {
        "height": "{{size_px}}",
-       "shrink": 0,
-       "width": "{{size_px}}"
+       "min_width": "{{size_px}}",
+       "shrink": 0
       },
-      "part": "plus",
-      "text": "+"
+      "part": "plus"
      }
     ],
     "kind": "container",
@@ -35795,8 +35818,9 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
       "a11y": {
        "label": "Raise Z by one step"
       },
+      "asset": "shared/icons/square-rounded-plus.png",
       "bindings": {
-       "text": "{{state.armed}} == {{state.step}} ? concat('Confirm Z+', fmt({{state.step}})) : concat('Z+', fmt({{state.step}}))"
+       "text": "{{state.armed}} == {{state.step}} ? concat('Confirm Z+', fmt({{state.step}})) : concat('Z ', fmt({{state.step}}))"
       },
       "enabled_when": "{{disabled}} == false && machine.connection_state == 'connected' && (machine.machine_state == 'Idle' || machine.machine_state == 'Jog') && (at(at(machine.configured_axis_limits, {{axis}}), 'max_feed_rate') ?? {{feed_rate}}) >= 0.000001 && {{state.step}} <= {{max_step}} && ((at(at(machine.configured_axis_limits, {{axis}}), 'max') ?? 1000000001) == 1000000001 || (at((({{axis}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis}}) : at(machine.axes, {{axis}})), 'validity') == 'known' && at((({{axis}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis}}) : at(machine.axes, {{axis}})), 'unit') == 'mm' && at((({{axis}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis}}) : at(machine.axes, {{axis}})), 'value') + max({{state.step}}, floor({{state.step}} * 1000000 + 0.5) / 1000000) <= at(at(machine.configured_axis_limits, {{axis}}), 'max')))",
       "events": {
@@ -35830,13 +35854,16 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
         }
        ]
       },
+      "extensions": {
+       "smoothie:step-sign": "+"
+      },
       "if": "{{direct_steps}} == false",
       "kind": "button",
       "layout": {
        "height": "{{size_px}}"
       },
       "part": "up",
-      "text": "Z+"
+      "text": "Z"
      },
      {
       "children": [
@@ -35844,8 +35871,9 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
         "a11y": {
          "label": "Raise Z by {{amount}} {{unit_suffix}}"
         },
+        "asset": "shared/icons/square-rounded-plus.png",
         "bindings": {
-         "text": "{{state.armed}} == {{amount}} ? 'Confirm' : '+{{amount}}'"
+         "text": "{{state.armed}} == {{amount}} ? 'Confirm' : '{{amount}}'"
         },
         "enabled_when": "{{disabled}} == false && machine.connection_state == 'connected' && (machine.machine_state == 'Idle' || machine.machine_state == 'Jog') && (at(at(machine.configured_axis_limits, {{axis}}), 'max_feed_rate') ?? {{feed_rate}}) >= 0.000001 && {{amount}} > 0 && {{amount}} <= {{max_step}} && ((at(at(machine.configured_axis_limits, {{axis}}), 'max') ?? 1000000001) == 1000000001 || (at((({{axis}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis}}) : at(machine.axes, {{axis}})), 'validity') == 'known' && at((({{axis}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis}}) : at(machine.axes, {{axis}})), 'unit') == 'mm' && at((({{axis}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis}}) : at(machine.axes, {{axis}})), 'value') + max({{amount}}, floor({{amount}} * 1000000 + 0.5) / 1000000) <= at(at(machine.configured_axis_limits, {{axis}}), 'max')))",
         "events": {
@@ -35879,6 +35907,9 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
           }
          ]
         },
+        "extensions": {
+         "smoothie:step-sign": "+"
+        },
         "for": {
          "as": "amount",
          "each": "steps"
@@ -35890,7 +35921,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
          "height": "{{size_px}}"
         },
         "part": "raise_step",
-        "text": "+{{amount}}"
+        "text": "{{amount}}"
        }
       ],
       "if": "{{direct_steps}} == true",
@@ -35936,8 +35967,9 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
       "a11y": {
        "label": "Lower Z by one step"
       },
+      "asset": "shared/icons/square-rounded-minus.png",
       "bindings": {
-       "text": "{{state.armed}} == -{{state.step}} ? concat('Confirm Z-', fmt({{state.step}})) : concat('Z-', fmt({{state.step}}))"
+       "text": "{{state.armed}} == -{{state.step}} ? concat('Confirm Z-', fmt({{state.step}})) : concat('Z ', fmt({{state.step}}))"
       },
       "enabled_when": "{{disabled}} == false && machine.connection_state == 'connected' && (machine.machine_state == 'Idle' || machine.machine_state == 'Jog') && (at(at(machine.configured_axis_limits, {{axis}}), 'max_feed_rate') ?? {{feed_rate}}) >= 0.000001 && {{state.step}} <= {{max_step}} && (({{value}} ?? at(at(machine.axes, {{axis}}), 'value')) ?? -99999) - {{state.step}} >= {{min_z}} && ((at(at(machine.configured_axis_limits, {{axis}}), 'min') ?? -1000000001) == -1000000001 || (at((({{axis}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis}}) : at(machine.axes, {{axis}})), 'validity') == 'known' && at((({{axis}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis}}) : at(machine.axes, {{axis}})), 'unit') == 'mm' && at((({{axis}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis}}) : at(machine.axes, {{axis}})), 'value') - max({{state.step}}, floor({{state.step}} * 1000000 + 0.5) / 1000000) >= at(at(machine.configured_axis_limits, {{axis}}), 'min')))",
       "events": {
@@ -35971,13 +36003,16 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
         }
        ]
       },
+      "extensions": {
+       "smoothie:step-sign": "−"
+      },
       "if": "{{direct_steps}} == false",
       "kind": "button",
       "layout": {
        "height": "{{size_px}}"
       },
       "part": "down",
-      "text": "Z-"
+      "text": "Z"
      },
      {
       "children": [
@@ -35985,8 +36020,9 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
         "a11y": {
          "label": "Lower Z by {{amount}} {{unit_suffix}}"
         },
+        "asset": "shared/icons/square-rounded-minus.png",
         "bindings": {
-         "text": "{{state.armed}} == -{{amount}} ? 'Confirm' : '−{{amount}}'"
+         "text": "{{state.armed}} == -{{amount}} ? 'Confirm' : '{{amount}}'"
         },
         "enabled_when": "{{disabled}} == false && machine.connection_state == 'connected' && (machine.machine_state == 'Idle' || machine.machine_state == 'Jog') && (at(at(machine.configured_axis_limits, {{axis}}), 'max_feed_rate') ?? {{feed_rate}}) >= 0.000001 && {{amount}} > 0 && {{amount}} <= {{max_step}} && (({{value}} ?? at(at(machine.axes, {{axis}}), 'value')) ?? -99999) - {{amount}} >= {{min_z}} && ((at(at(machine.configured_axis_limits, {{axis}}), 'min') ?? -1000000001) == -1000000001 || (at((({{axis}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis}}) : at(machine.axes, {{axis}})), 'validity') == 'known' && at((({{axis}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis}}) : at(machine.axes, {{axis}})), 'unit') == 'mm' && at((({{axis}} == (at(machine.configured_axes, 'A') ?? 'a') || {{axis}} == (at(machine.configured_axes, 'B') ?? 'b') || {{axis}} == (at(machine.configured_axes, 'C') ?? 'c')) ? at(machine.machine_axes, {{axis}}) : at(machine.axes, {{axis}})), 'value') - max({{amount}}, floor({{amount}} * 1000000 + 0.5) / 1000000) >= at(at(machine.configured_axis_limits, {{axis}}), 'min')))",
         "events": {
@@ -36020,6 +36056,9 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
           }
          ]
         },
+        "extensions": {
+         "smoothie:step-sign": "−"
+        },
         "for": {
          "as": "amount",
          "each": "steps"
@@ -36031,7 +36070,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
          "height": "{{size_px}}"
         },
         "part": "lower_step",
-        "text": "−{{amount}}"
+        "text": "{{amount}}"
        }
       ],
       "if": "{{direct_steps}} == true",

@@ -9,7 +9,7 @@ initial_focus: start
 root:
   id: root
   kind: container
-  layout: {direction: column, gap: 8, padding: 8}
+  layout: {direction: column, gap: 8, padding: 8, overflow: scroll}
   children:
     - id: title
       kind: text
@@ -23,6 +23,14 @@ root:
       events:
         activate:
           - {kind: run_plugin, plugin_id: hello, entry: main, payload: {}}
+    - id: plugin_interfaces
+      kind: button
+      text: "Choose interface"
+      visible_when: "capabilities.target_pi ?? false"
+      layout: {height: 48, shrink: 0}
+      events:
+        activate:
+          - {kind: navigate, target: "shared/device-v1/responsive/interfaces.yaml"}
 extensions:
   smoothie:button-fit: "page"
   smoothie-control:short-display-rail: {"home": "home.yaml", "icons": "icons/", "machine_status": false}

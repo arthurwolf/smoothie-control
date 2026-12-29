@@ -29,6 +29,183 @@ items:
 
 This is a node fragment. Put it in a screen's `root` or in the `children` of a container or another library component. Library props are written directly on the node next to `kind`.
 
+## Screenshots
+
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `autocomplete` component with different settings, themes, panel shapes and neighbours.
+
+{% endraw %}
+<div class="shot-list">
+<section class="shot" id="shot-closed_field_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/autocomplete/closed_field_light.png' | relative_url }}" alt="Closed field with a starting text: The closed field shows its label and the current text; the list stays hidden until the operator opens it." loading="lazy" width="508" height="288"><figcaption>light theme, 420 x 200 panel</figcaption></figure>
+<div class="shot-code"><h3>Closed field with a starting text</h3><p>The closed field shows its label and the current text; the list stays hidden until the operator opens it.</p><pre><code class="language-yaml">content:
+  - id: preset_field
+    kind: autocomplete
+    label: Preset
+    placeholder: Choose a preset
+    initial: Draft
+    bind: preset_text
+    items:
+      - {key: draft, text: Draft}
+      - {key: fine, text: Fine}
+      - {key: fast, text: Fast}
+    a11y: {label: Preset}</code></pre></div>
+</section>
+<section class="shot" id="shot-open_list_cyberpunk">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/autocomplete/open_list_cyberpunk.png' | relative_url }}" alt="Open suggestion list pinned to the top: With placement top the suggestions sit under the status area, and a disabled suggestion is greyed out and cannot be picked." loading="lazy" width="508" height="508"><figcaption>cyberpunk-dark theme, 420 x 420 panel</figcaption></figure>
+<div class="shot-code"><h3>Open suggestion list pinned to the top</h3><p>With placement top the suggestions sit under the status area, and a disabled suggestion is greyed out and cannot be picked.</p><pre><code class="language-yaml">content:
+  - id: file_picker
+    kind: autocomplete
+    label: File name
+    variant: outlined
+    tone: success
+    size: medium
+    placement: top
+    open: true
+    placeholder: Choose a file
+    entry_hint: Or type a name
+    max_length: 32
+    bind: file_name_text
+    initial: part_01.gcode
+    items:
+      - {key: f1, text: part_01.gcode}
+      - {key: f2, text: part_02.gcode}
+      - {key: f3, text: bracket.gcode, enabled: false}
+      - {key: f4, text: lid.gcode}
+    a11y: {label: File name}</code></pre></div>
+</section>
+<section class="shot" id="shot-plain_small_material">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/autocomplete/plain_small_material.png' | relative_url }}" alt="Plain small field for a dense panel: The plain variant has no frame, only the text and the caret; the small size keeps each row compact, so two fields and the open list fit one dense panel." loading="lazy" width="388" height="348"><figcaption>material-dark theme, 300 x 260 panel</figcaption></figure>
+<div class="shot-code"><h3>Plain small field for a dense panel</h3><p>The plain variant has no frame, only the text and the caret; the small size keeps each row compact, so two fields and the open list fit one dense panel.</p><pre><code class="language-yaml">content:
+  - {id: dense_title, kind: label, text: Machine settings}
+  - id: mode_field
+    kind: autocomplete
+    label: Mode
+    variant: plain
+    tone: neutral
+    size: small
+    open: true
+    initial: Normal
+    bind: mode_text
+    items:
+      - {key: normal, text: Normal}
+      - {key: eco, text: Eco}
+      - {key: turbo, text: Turbo}
+      - {key: quiet, text: Quiet}
+    a11y: {label: Mode}
+  - id: axis_field
+    kind: autocomplete
+    label: Axis
+    variant: plain
+    tone: neutral
+    size: small
+    initial: X
+    bind: axis_text
+    items: [{key: x, text: X}, {key: y, text: Y}]
+    a11y: {label: Axis}
+  - {id: dense_apply, kind: button, text: Apply}</code></pre></div>
+</section>
+<section class="shot" id="shot-large_round_blueprint">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/autocomplete/large_round_blueprint.png' | relative_url }}" alt="Large field on a round panel: On a round panel use the large size with the list centered, which is the easiest place to reach and read." loading="lazy" width="388" height="388"><figcaption>blueprint-dark theme, 300 x 300 round panel</figcaption></figure>
+<div class="shot-code"><h3>Large field on a round panel</h3><p>On a round panel use the large size with the list centered, which is the easiest place to reach and read.</p><pre><code class="language-yaml">content:
+  - id: round_speed_field
+    kind: autocomplete
+    label: Speed
+    size: large
+    placement: center
+    initial: Fine
+    bind: round_speed_text
+    items:
+      - {key: fine, text: Fine}
+      - {key: normal, text: Normal}
+      - {key: fast, text: Fast}
+    a11y: {label: Speed}</code></pre></div>
+</section>
+<section class="shot" id="shot-panel_context_portrait">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/autocomplete/panel_context_portrait.png' | relative_url }}" alt="Read-only field in a job panel: A read-only field still shows its text but cannot be opened, so the operator sees the file a job uses without changing it." loading="lazy" width="388" height="468"><figcaption>light theme, 300 x 380 panel</figcaption></figure>
+<div class="shot-code"><h3>Read-only field in a job panel</h3><p>A read-only field still shows its text but cannot be opened, so the operator sees the file a job uses without changing it.</p><pre><code class="language-yaml">content:
+  - {id: job_title, kind: label, text: Current job}
+  - id: job_file
+    kind: autocomplete
+    label: File
+    readonly: true
+    initial: part_01.gcode
+    bind: job_file_text
+    items:
+      - {key: f1, text: part_01.gcode}
+      - {key: f2, text: part_02.gcode}
+    a11y: {label: Job file}
+  - {id: job_qty, kind: key_value, label: Copies, value: "4"}
+  - {id: job_start, kind: button, text: Start job}</code></pre></div>
+</section>
+<section class="shot" id="shot-bottom_sheet_warning_blueprint">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/autocomplete/bottom_sheet_warning_blueprint.png' | relative_url }}" alt="Pinned to the bottom with a warning tone: With placement bottom the list rises from the lower edge like a sheet, within thumb reach, and the warning tone marks a choice that needs care." loading="lazy" width="508" height="528"><figcaption>blueprint-dark theme, 420 x 440 panel</figcaption></figure>
+<div class="shot-code"><h3>Pinned to the bottom with a warning tone</h3><p>With placement bottom the list rises from the lower edge like a sheet, within thumb reach, and the warning tone marks a choice that needs care.</p><pre><code class="language-yaml">content:
+  - {id: feed_label, kind: label, text: Feed override}
+  - id: feed_field
+    kind: autocomplete
+    label: Feed rate
+    show_label: false
+    variant: outlined
+    tone: warning
+    size: medium
+    placement: bottom
+    open: true
+    placeholder: Choose a rate
+    entry_hint: Or type a percent
+    max_length: 8
+    bind: feed_text
+    initial: "100%"
+    items:
+      - {key: p50, text: "50%"}
+      - {key: p100, text: "100%"}
+      - {key: p150, text: "150%"}
+    a11y: {label: Feed rate}</code></pre></div>
+</section>
+<section class="shot" id="shot-disabled_error_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/autocomplete/disabled_error_light.png' | relative_url }}" alt="Disabled risky field in a settings panel: A disabled field is greyed out, ignores taps and keeps its text; the error tone on an enabled field would mark a risky choice, here it is locked by the controller." loading="lazy" width="448" height="308"><figcaption>light theme, 360 x 220 panel</figcaption></figure>
+<div class="shot-code"><h3>Disabled risky field in a settings panel</h3><p>A disabled field is greyed out, ignores taps and keeps its text; the error tone on an enabled field would mark a risky choice, here it is locked by the controller.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 10}
+content:
+  - {id: limit_title, kind: label, text: Speed limit}
+  - id: speed_limit_field
+    kind: autocomplete
+    label: Speed limit
+    show_label: false
+    tone: error
+    size: medium
+    disabled: true
+    initial: Fast
+    bind: speed_limit_text
+    items:
+      - {key: fine, text: Fine}
+      - {key: fast, text: Fast}
+    a11y: {label: Speed limit}
+  - {id: limit_note, kind: label, text: Locked while a job runs.}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_open_cyberpunk">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/autocomplete/small_open_cyberpunk.png' | relative_url }}" alt="Small field with its list opened by a tap: The small size keeps each suggestion row at 32 px, so the narrow panel shows the typed entry and the short list of names together." loading="lazy" width="288" height="388"><figcaption>cyberpunk-dark theme, 200 x 300 panel</figcaption></figure>
+<div class="shot-code"><h3>Small field with its list opened by a tap</h3><p>The small size keeps each suggestion row at 32 px, so the narrow panel shows the typed entry and the short list of names together.</p><pre><code class="language-yaml">content:
+  - id: small_profile_field
+    kind: autocomplete
+    label: Profile
+    size: small
+    variant: plain
+    tone: accent
+    placement: top
+    placeholder: Pick one
+    entry_hint: Type a name
+    max_length: 12
+    bind: profile_text
+    initial: Default
+    items:
+      - {key: def, text: Default}
+      - {key: eco, text: Eco}
+      - {key: fast, text: Fast}
+    a11y: {label: Profile}
+after: [{tap: small_profile_field}]</code></pre></div>
+</section>
+</div>
+{% raw %}
+
 ## Props
 
 | Prop | Type | Default | Bindable | Description |

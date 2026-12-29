@@ -5,7 +5,7 @@ export { BrowserDatabase } from './storage/browser_database';
 export { ContentFiles, type ContentFileWrite } from './content/content_files';
 export { interface_content_path, interface_id_for, parse_interface_id, choose_interface, browser_interface_id, shared_package_path, valid_interface_folder, BUILTIN_INTERFACE_ID, type InterfaceRoot } from './content/interface_ids';
 export { media_type_for } from './content/media_types';
-export { file_list_source } from './content/file_list_source';
+export { file_list_source, type DownloadedFile } from './content/file_list_source';
 export { directory_source } from './content/directory_source';
 export type { DirectoryHandle } from './content/directory_source';
 export { http_package_source } from './content/http_package_source';
@@ -27,3 +27,6 @@ export type { HostPreviewState, HostPreviewPorts, NetworkOverride, LiveSource, S
 export { MACHINE_PREVIEW_FLAGS, EMPTY_PREVIEW_FLAGS } from './composition/machine_preview';
 export type { MachinePreview, MachinePreviewFlags, MachinePreviewFlag } from './composition/machine_preview';
 export {discover_sd_interfaces,type InterfaceCatalogue,type InstalledInterface,type RejectedInterface} from './content/interface_catalogue';
+export { THEMES } from './theme_catalogue';
+export { RASTER_TYPES } from './content/media_types';
+export { validate_transport } from '@smoothie-control/machine';

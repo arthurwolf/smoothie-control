@@ -8,12 +8,12 @@ import {
 /**
  * Preview counterpart of the firmware entry screen (docs/wifi-setup/DESIGN.md section 1).
  *
- * While a control scheme is simulated, activating a focused text or number field opens this screen instead of the
+ * Tapping a text field or activating an editable field with simulated controls opens this screen instead of the
  * browser's native input; every input event is consumed until Done or Cancel. Done emits focus, text(replace) and
  * activate, exactly the sequence the firmware stages, and Cancel emits nothing. All rectangles come from the shared
  * `EntryModel` layout; the DOM only paints them at absolute positions.
  *
- * Preview-only differences: scheme `none` keeps the native input, and mouse clicks on a key pick it directly in both
+ * Preview-only differences: scheme `none` keeps native keyboard activation, and mouse clicks on a key pick it directly in both
  * modes (the firmware needs a touch panel for that).
  */
 export interface EntryScreenConfig {
@@ -75,7 +75,7 @@ export class EntryScreenController {
 
  private try_open(event: InputEvent): boolean {
   const scheme = this.config.controls();
-  if (scheme === 'none') return false;
+  if (scheme === 'none' && event.kind !== 'pointer_up') return false;
   const frame = this.config.frame();
   if (!frame) return false;
   let target: RenderNode | undefined;
@@ -85,9 +85,10 @@ export class EntryScreenController {
   } else if (event.kind === 'pointer_up') {
    by_pointer = true;
    target = [...frame.nodes].reverse().find(node => is_entry_target(node)
+    && event.x >= node.clip.x && event.x < node.clip.x + node.clip.width && event.y >= node.clip.y && event.y < node.clip.y + node.clip.height
     && event.x >= node.bounds.x && event.x < node.bounds.x + node.bounds.width && event.y >= node.bounds.y && event.y < node.bounds.y + node.bounds.height);
   }
-  if (!is_entry_target(target)) return false;
+  if (!is_entry_target(target) || (scheme === 'none' && target.kind === 'number_input')) return false;
   if (event.kind === 'pointer_up') {
    // The engine received the press. Release its capture without activating the
    // field, since this interceptor owns the editor for this gesture.
@@ -136,7 +137,7 @@ export class EntryScreenController {
   return true;
  }
 
- private handle_key(key: string, modifiers: readonly string[]): void {
+ handle_key(key: string, modifiers: readonly string[]): void {
   if (key === 'Backspace') this.apply({ op: 'backspace' });
   else if (key === 'Enter') this.apply({ op: 'done' });
   else if (key === 'Escape') this.apply({ op: 'back' });
@@ -217,7 +218,7 @@ function same_keyboard(a: EntryView, b: EntryView): boolean {
   same_box(a.draft_box, b.draft_box) && same_box(a.counter_box, b.counter_box) && same_box(a.hint_box, b.hint_box) &&
   a.cells.length === b.cells.length && a.cells.every((cell, index) => {
    const next = b.cells[index]!;
-   return cell.label === next.label && cell.kind === next.kind && cell.selected === next.selected && same_box(cell.box, next.box);
+   return cell.label === next.label && cell.kind === next.kind && cell.selected === next.selected && cell.active === next.active && same_box(cell.box, next.box);
   });
 }
 
@@ -225,12 +226,19 @@ function same_keyboard(a: EntryView, b: EntryView): boolean {
 export class EntryOverlay {
  private readonly root: HTMLElement;
  private painted?: { view: EntryView; viewport: string; draft: HTMLElement; counter?: HTMLElement };
- constructor(private readonly host: HTMLElement, private readonly controller: EntryScreenController, private readonly frame: () => RenderFrame | undefined) {
+ constructor(private readonly host: HTMLElement, private readonly controller: Pick<EntryScreenController, 'view' | 'title' | 'description' | 'pick'> & Partial<Pick<EntryScreenController, 'handle_key'>>, private readonly frame: () => Pick<RenderFrame, 'viewport'> | undefined) {
   const document = host.ownerDocument;
   this.root = document.createElement('div');
   this.root.className = 'entry-screen';
   this.root.hidden = true;
   Object.assign(this.root.style, { position: 'absolute', left: '0', top: '0', zIndex: '20', overflow: 'hidden', boxSizing: 'border-box', fontFamily: 'inherit', background: 'var(--surface, #12151c)', color: 'var(--foreground, #e6e9f0)' });
+  this.root.tabIndex = -1;
+  this.root.addEventListener('keydown', event => {
+   if (!controller.handle_key || event.altKey || event.ctrlKey || event.metaKey || event.isComposing) return;
+   event.stopPropagation();
+   event.preventDefault();
+   controller.handle_key(event.key, event.shiftKey ? ['Shift'] : []);
+  });
   this.root.setAttribute('role', 'dialog');
   this.root.setAttribute('aria-modal', 'true');
   host.append(this.root);
@@ -259,6 +267,7 @@ export class EntryOverlay {
    previous.view = view;
    return;
   }
+  const take_focus = this.root.hidden || this.root.contains(document.activeElement);
   this.root.hidden = false;
   this.root.dataset.mode = view.mode;
   Object.assign(this.root.style, { width: `${width}px`, height: `${height}px`, borderRadius: shape === 'round' ? '50%' : '0' });
@@ -288,16 +297,31 @@ export class EntryOverlay {
    key.textContent = cell.label;
    key.dataset.kind = cell.kind;
    key.dataset.selected = String(cell.selected);
-   key.setAttribute('aria-label', cell.label);
+   if (cell.kind === 'page' || cell.kind === 'shift') key.setAttribute('aria-pressed',String(cell.active));
+   const font = Math.max(8,Math.min(cell.kind==='character'?24:16,Math.floor(cell.box.h*.58),Math.floor((cell.box.w-2)/(Math.max(1,cell.label.length)*.64))));
+   key.setAttribute('aria-label', cell.kind === 'cursor_left' ? 'Cursor left' : cell.kind === 'cursor_right' ? 'Cursor right' : cell.label);
    place(key, cell.box);
    Object.assign(key.style, {
-    padding: '0', fontSize: '13px', cursor: 'pointer', borderRadius: '5px', border: '1px solid var(--border, #39404f)',
-    background: cell.selected ? 'var(--accent, #6ea8fe)' : 'var(--raised, #1c212b)', color: cell.selected ? 'var(--on-accent, #0b0e14)' : 'inherit',
+    minHeight: '0', minWidth: '0', padding: '0', fontSize: font+'px', touchAction: 'manipulation', cursor: 'pointer', borderRadius: '5px', border: '1px solid var(--border, #39404f)',
+    outline: cell.selected ? '2px solid var(--accent, #6ea8fe)' : 'none', outlineOffset: '-2px',
+    background: cell.active ? 'var(--accent, #6ea8fe)' : 'var(--raised, #1c212b)', color: cell.active ? 'var(--on-accent, #0b0e14)' : 'inherit',
    });
-   key.addEventListener('click', event => { event.preventDefault(); event.stopPropagation(); this.controller.pick(index); });
+   // A touch release can open the overlay before Chromium dispatches the
+   // synthetic click. Only accept pointer clicks that began on this key.
+   let pressed = false;
+   key.addEventListener('pointerdown', () => { pressed = true; });
+   key.addEventListener('pointercancel', () => { pressed = false; });
+   key.addEventListener('click', event => {
+    event.preventDefault();
+    event.stopPropagation();
+    const activate = pressed || event.detail === 0;
+    pressed = false;
+    if (activate) this.controller.pick(index);
+   });
    children.push(key);
   });
   this.root.replaceChildren(...children);
+  if (take_focus && this.controller.handle_key) this.root.focus({ preventScroll: true });
   this.painted = { view, viewport, draft: children[1]!, counter: view.counter ? children[2] : undefined };
  }
 }

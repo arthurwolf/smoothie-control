@@ -20,51 +20,56 @@ root:
           layout: {direction: "row", align: "center", gap: 8, height: 38, shrink: 0}
           style: {background: "transparent"}
           id: "standard-12"
-        - {kind: "text", text: "DEMO · No machine commands", layout: {height: 18, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+        - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 18, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "small"}, {kind: "text", id: "demo_notice", text: "No machine commands", style: {text_role: "caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
       layout: {direction: "column", gap: 3, shrink: 0}
       style: {background: "transparent"}
       id: "standard-11"
     -
       kind: "container"
       children:
-        -
-          kind: "container"
+        - kind: stack
+          id: temperature_fields
+          direction: row
+          align: stretch
+          gap: medium
+          layout: {shrink: 0}
           children:
-            - {kind: "text", text: "Nozzle target (°C)", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, id: "standard-16"}
             -
-              kind: "number_input"
-              style: {background: "raised", foreground: "foreground", text_role: "metric", border_color: "border", border_width: 1, radius: 8}
-              value: 200
-              min: 0
-              max: 280
-              step: 1
-              layout: {height: 58, shrink: 0}
-              a11y: {label: "Nozzle target °C"}
-              id: "demo_adjust_nozzle"
-              bindings: {value: "session.nozzle ?? 200"}
-              events: {change: [{kind: "set_state", scope: "session", key: "nozzle", value: {expr: "screen.draft_demo_adjust_nozzle"}}]}
-          layout: {direction: "column", gap: 8, shrink: 0}
-          style: {background: "transparent"}
-          id: "standard-15"
-        -
-          kind: "container"
-          children:
-            - {kind: "text", text: "Bed target (°C)", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, id: "standard-18"}
+              kind: "container"
+              children:
+                - {kind: "label", bindings: {text: '(session.nozzle ?? null) == null ? "Nozzle · No target (°C)" : "Nozzle target (°C)"'}, layout: {height: "auto", min_height: 26, shrink: 0}, role: body, tone: foreground, id: "standard-16"}
+                -
+                  kind: "number_input"
+                  style: {background: "raised", foreground: "foreground", text_role: "metric", border_color: "border", border_width: 1, radius: 8}
+                  min: 0
+                  max: 280
+                  step: 1
+                  layout: {height: 58, shrink: 0}
+                  a11y: {label: "Nozzle target °C"}
+                  id: "demo_adjust_nozzle"
+                  bindings: {value: "session.nozzle ?? null"}
+                  events: {change: [{kind: "set_state", scope: "session", key: "nozzle", value: {expr: "screen.draft_demo_adjust_nozzle"}}]}
+              layout: {direction: column, gap: 4, grow: 1, basis: 0, shrink: 0}
+              style: {background: "transparent"}
+              id: "standard-15"
             -
-              kind: "number_input"
-              style: {background: "raised", foreground: "foreground", text_role: "metric", border_color: "border", border_width: 1, radius: 8}
-              value: 60
-              min: 0
-              max: 110
-              step: 1
-              layout: {height: 58, shrink: 0}
-              a11y: {label: "Bed target °C"}
-              id: "demo_adjust_bed"
-              bindings: {value: "session.bed ?? 60"}
-              events: {change: [{kind: "set_state", scope: "session", key: "bed", value: {expr: "screen.draft_demo_adjust_bed"}}]}
-          layout: {direction: "column", gap: 8, shrink: 0}
-          style: {background: "transparent"}
-          id: "standard-17"
+              kind: "container"
+              children:
+                - {kind: "label", bindings: {text: '(session.bed ?? null) == null ? "Bed · No target (°C)" : "Bed target (°C)"'}, layout: {height: "auto", min_height: 26, shrink: 0}, role: body, tone: foreground, id: "standard-18"}
+                -
+                  kind: "number_input"
+                  style: {background: "raised", foreground: "foreground", text_role: "metric", border_color: "border", border_width: 1, radius: 8}
+                  min: 0
+                  max: 110
+                  step: 1
+                  layout: {height: 58, shrink: 0}
+                  a11y: {label: "Bed target °C"}
+                  id: "demo_adjust_bed"
+                  bindings: {value: "session.bed ?? null"}
+                  events: {change: [{kind: "set_state", scope: "session", key: "bed", value: {expr: "screen.draft_demo_adjust_bed"}}]}
+              layout: {direction: column, gap: 4, grow: 1, basis: 0, shrink: 0}
+              style: {background: "transparent"}
+              id: "standard-17"
         -
           kind: "container"
           children:
@@ -95,7 +100,6 @@ root:
     -
       kind: "container"
       children:
-        - {kind: "text", text: "Thermal controls", layout: {height: 36, shrink: 0, grow: 3, basis: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "standard-23"}
         -
           kind: "button"
           asset: "icons/arrow-left.png"
@@ -149,51 +153,56 @@ variants:
                   layout: {direction: "row", align: "center", gap: 8, height: 38, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-23"
-                - {kind: "text", text: "DEMO · No machine commands", layout: {height: 18, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+                - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 18, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "small"}, {kind: "text", id: "demo_notice", text: "No machine commands", style: {text_role: "caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
               layout: {direction: "column", gap: 3, shrink: 0}
               style: {background: "transparent"}
               id: "wide-22"
             -
               kind: "container"
               children:
-                -
-                  kind: "container"
+                - kind: stack
+                  id: temperature_fields
+                  direction: row
+                  align: stretch
+                  gap: medium
+                  layout: {shrink: 0}
                   children:
-                    - {kind: "text", text: "Nozzle target (°C)", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, id: "wide-27"}
                     -
-                      kind: "number_input"
-                      style: {background: "raised", foreground: "foreground", text_role: "metric", border_color: "border", border_width: 1, radius: 8}
-                      value: 200
-                      min: 0
-                      max: 280
-                      step: 1
-                      layout: {height: 58, shrink: 0}
-                      a11y: {label: "Nozzle target °C"}
-                      id: "demo_adjust_nozzle"
-                      bindings: {value: "session.nozzle ?? 200"}
-                      events: {change: [{kind: "set_state", scope: "session", key: "nozzle", value: {expr: "screen.draft_demo_adjust_nozzle"}}]}
-                  layout: {direction: "column", gap: 8, shrink: 0}
-                  style: {background: "transparent"}
-                  id: "wide-26"
-                -
-                  kind: "container"
-                  children:
-                    - {kind: "text", text: "Bed target (°C)", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, id: "wide-29"}
+                      kind: "container"
+                      children:
+                        - {kind: "label", bindings: {text: '(session.nozzle ?? null) == null ? "Nozzle · No target (°C)" : "Nozzle target (°C)"'}, layout: {height: "auto", min_height: 26, shrink: 0}, role: body, tone: foreground, id: "wide-27"}
+                        -
+                          kind: "number_input"
+                          style: {background: "raised", foreground: "foreground", text_role: "metric", border_color: "border", border_width: 1, radius: 8}
+                          min: 0
+                          max: 280
+                          step: 1
+                          layout: {height: 58, shrink: 0}
+                          a11y: {label: "Nozzle target °C"}
+                          id: "demo_adjust_nozzle"
+                          bindings: {value: "session.nozzle ?? null"}
+                          events: {change: [{kind: "set_state", scope: "session", key: "nozzle", value: {expr: "screen.draft_demo_adjust_nozzle"}}]}
+                      layout: {direction: column, gap: 4, grow: 1, basis: 0, shrink: 0}
+                      style: {background: "transparent"}
+                      id: "wide-26"
                     -
-                      kind: "number_input"
-                      style: {background: "raised", foreground: "foreground", text_role: "metric", border_color: "border", border_width: 1, radius: 8}
-                      value: 60
-                      min: 0
-                      max: 110
-                      step: 1
-                      layout: {height: 58, shrink: 0}
-                      a11y: {label: "Bed target °C"}
-                      id: "demo_adjust_bed"
-                      bindings: {value: "session.bed ?? 60"}
-                      events: {change: [{kind: "set_state", scope: "session", key: "bed", value: {expr: "screen.draft_demo_adjust_bed"}}]}
-                  layout: {direction: "column", gap: 8, shrink: 0}
-                  style: {background: "transparent"}
-                  id: "wide-28"
+                      kind: "container"
+                      children:
+                        - {kind: "label", bindings: {text: '(session.bed ?? null) == null ? "Bed · No target (°C)" : "Bed target (°C)"'}, layout: {height: "auto", min_height: 26, shrink: 0}, role: body, tone: foreground, id: "wide-29"}
+                        -
+                          kind: "number_input"
+                          style: {background: "raised", foreground: "foreground", text_role: "metric", border_color: "border", border_width: 1, radius: 8}
+                          min: 0
+                          max: 110
+                          step: 1
+                          layout: {height: 58, shrink: 0}
+                          a11y: {label: "Bed target °C"}
+                          id: "demo_adjust_bed"
+                          bindings: {value: "session.bed ?? null"}
+                          events: {change: [{kind: "set_state", scope: "session", key: "bed", value: {expr: "screen.draft_demo_adjust_bed"}}]}
+                      layout: {direction: column, gap: 4, grow: 1, basis: 0, shrink: 0}
+                      style: {background: "transparent"}
+                      id: "wide-28"
                 -
                   kind: "container"
                   children:
@@ -230,7 +239,6 @@ variants:
             -
               kind: "container"
               children:
-                - {kind: "text", text: "Thermal controls", layout: {height: 36, shrink: 0, grow: 3, basis: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "wide-34"}
                 -
                   kind: "button"
                   asset: "icons/arrow-left.png"
@@ -297,51 +305,56 @@ variants:
                   layout: {direction: "row", align: "center", gap: 11.2, height: 53.2, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-23"
-                - {kind: "text", text: "DEMO · No machine commands", layout: {height: 25.2, shrink: 0}, style: {text_role: "medium_caption", foreground: "muted", background: "transparent"}, id: "n3"}
+                - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 25.2, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "medium"}, {kind: "text", id: "demo_notice", text: "No machine commands", style: {text_role: "medium_caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
               layout: {direction: "column", gap: 4.2, shrink: 0}
               style: {background: "transparent"}
               id: "wide-22"
             -
               kind: "container"
               children:
-                -
-                  kind: "container"
+                - kind: stack
+                  id: temperature_fields
+                  direction: row
+                  align: stretch
+                  gap: medium
+                  layout: {shrink: 0}
                   children:
-                    - {kind: "text", text: "Nozzle target (°C)", layout: {height: "auto", min_height: 36.4, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "medium_body"}, id: "wide-27"}
                     -
-                      kind: "number_input"
-                      style: {background: "raised", foreground: "foreground", text_role: "medium_metric", border_color: "border", border_width: 1.4, radius: 11.2}
-                      value: 200
-                      min: 0
-                      max: 280
-                      step: 1
-                      layout: {height: 81.2, shrink: 0}
-                      a11y: {label: "Nozzle target °C"}
-                      id: "demo_adjust_nozzle"
-                      bindings: {value: "session.nozzle ?? 200"}
-                      events: {change: [{kind: "set_state", scope: "session", key: "nozzle", value: {expr: "screen.draft_demo_adjust_nozzle"}}]}
-                  layout: {direction: "column", gap: 11.2, shrink: 0}
-                  style: {background: "transparent"}
-                  id: "wide-26"
-                -
-                  kind: "container"
-                  children:
-                    - {kind: "text", text: "Bed target (°C)", layout: {height: "auto", min_height: 36.4, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "medium_body"}, id: "wide-29"}
+                      kind: "container"
+                      children:
+                        - {kind: "text", bindings: {text: '(session.nozzle ?? null) == null ? "Nozzle · No target (°C)" : "Nozzle target (°C)"'}, layout: {height: "auto", min_height: 36.4, shrink: 0}, style: {background: "transparent", foreground: "foreground", text_role: "medium_body"}, id: "wide-27"}
+                        -
+                          kind: "number_input"
+                          style: {background: "raised", foreground: "foreground", text_role: "medium_metric", border_color: "border", border_width: 1.4, radius: 11.2}
+                          min: 0
+                          max: 280
+                          step: 1
+                          layout: {height: 81.2, shrink: 0}
+                          a11y: {label: "Nozzle target °C"}
+                          id: "demo_adjust_nozzle"
+                          bindings: {value: "session.nozzle ?? null"}
+                          events: {change: [{kind: "set_state", scope: "session", key: "nozzle", value: {expr: "screen.draft_demo_adjust_nozzle"}}]}
+                      layout: {direction: column, gap: 4, grow: 1, basis: 0, shrink: 0}
+                      style: {background: "transparent"}
+                      id: "wide-26"
                     -
-                      kind: "number_input"
-                      style: {background: "raised", foreground: "foreground", text_role: "medium_metric", border_color: "border", border_width: 1.4, radius: 11.2}
-                      value: 60
-                      min: 0
-                      max: 110
-                      step: 1
-                      layout: {height: 81.2, shrink: 0}
-                      a11y: {label: "Bed target °C"}
-                      id: "demo_adjust_bed"
-                      bindings: {value: "session.bed ?? 60"}
-                      events: {change: [{kind: "set_state", scope: "session", key: "bed", value: {expr: "screen.draft_demo_adjust_bed"}}]}
-                  layout: {direction: "column", gap: 11.2, shrink: 0}
-                  style: {background: "transparent"}
-                  id: "wide-28"
+                      kind: "container"
+                      children:
+                        - {kind: "text", bindings: {text: '(session.bed ?? null) == null ? "Bed · No target (°C)" : "Bed target (°C)"'}, layout: {height: "auto", min_height: 36.4, shrink: 0}, style: {background: "transparent", foreground: "foreground", text_role: "medium_body"}, id: "wide-29"}
+                        -
+                          kind: "number_input"
+                          style: {background: "raised", foreground: "foreground", text_role: "medium_metric", border_color: "border", border_width: 1.4, radius: 11.2}
+                          min: 0
+                          max: 110
+                          step: 1
+                          layout: {height: 81.2, shrink: 0}
+                          a11y: {label: "Bed target °C"}
+                          id: "demo_adjust_bed"
+                          bindings: {value: "session.bed ?? null"}
+                          events: {change: [{kind: "set_state", scope: "session", key: "bed", value: {expr: "screen.draft_demo_adjust_bed"}}]}
+                      layout: {direction: column, gap: 4, grow: 1, basis: 0, shrink: 0}
+                      style: {background: "transparent"}
+                      id: "wide-28"
                 -
                   kind: "container"
                   children:
@@ -378,7 +391,6 @@ variants:
             -
               kind: "container"
               children:
-                - {kind: "text", text: "Thermal controls", layout: {height: 50.4, shrink: 0, grow: 3, basis: 0.0}, style: {text_role: "medium_caption", foreground: "muted", background: "transparent"}, id: "wide-34"}
                 -
                   kind: "button"
                   asset: "icons/arrow-left.png"
@@ -445,51 +457,56 @@ variants:
                   layout: {direction: "row", align: "center", gap: 14.4, height: 68.4, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-23"
-                - {kind: "text", text: "DEMO · No machine commands", layout: {height: 32.4, shrink: 0}, style: {text_role: "large_caption", foreground: "muted", background: "transparent"}, id: "n3"}
+                - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 32.4, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "medium"}, {kind: "text", id: "demo_notice", text: "No machine commands", style: {text_role: "large_caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
               layout: {direction: "column", gap: 5.4, shrink: 0}
               style: {background: "transparent"}
               id: "wide-22"
             -
               kind: "container"
               children:
-                -
-                  kind: "container"
+                - kind: stack
+                  id: temperature_fields
+                  direction: row
+                  align: stretch
+                  gap: medium
+                  layout: {shrink: 0}
                   children:
-                    - {kind: "text", text: "Nozzle target (°C)", layout: {height: "auto", min_height: 46.8, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "large_body"}, id: "wide-27"}
                     -
-                      kind: "number_input"
-                      style: {background: "raised", foreground: "foreground", text_role: "large_metric", border_color: "border", border_width: 1.8, radius: 14.4}
-                      value: 200
-                      min: 0
-                      max: 280
-                      step: 1
-                      layout: {height: 104.4, shrink: 0}
-                      a11y: {label: "Nozzle target °C"}
-                      id: "demo_adjust_nozzle"
-                      bindings: {value: "session.nozzle ?? 200"}
-                      events: {change: [{kind: "set_state", scope: "session", key: "nozzle", value: {expr: "screen.draft_demo_adjust_nozzle"}}]}
-                  layout: {direction: "column", gap: 14.4, shrink: 0}
-                  style: {background: "transparent"}
-                  id: "wide-26"
-                -
-                  kind: "container"
-                  children:
-                    - {kind: "text", text: "Bed target (°C)", layout: {height: "auto", min_height: 46.8, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "large_body"}, id: "wide-29"}
+                      kind: "container"
+                      children:
+                        - {kind: "text", bindings: {text: '(session.nozzle ?? null) == null ? "Nozzle · No target (°C)" : "Nozzle target (°C)"'}, layout: {height: "auto", min_height: 46.8, shrink: 0}, style: {background: "transparent", foreground: "foreground", text_role: "large_body"}, id: "wide-27"}
+                        -
+                          kind: "number_input"
+                          style: {background: "raised", foreground: "foreground", text_role: "large_metric", border_color: "border", border_width: 1.8, radius: 14.4}
+                          min: 0
+                          max: 280
+                          step: 1
+                          layout: {height: 104.4, shrink: 0}
+                          a11y: {label: "Nozzle target °C"}
+                          id: "demo_adjust_nozzle"
+                          bindings: {value: "session.nozzle ?? null"}
+                          events: {change: [{kind: "set_state", scope: "session", key: "nozzle", value: {expr: "screen.draft_demo_adjust_nozzle"}}]}
+                      layout: {direction: column, gap: 4, grow: 1, basis: 0, shrink: 0}
+                      style: {background: "transparent"}
+                      id: "wide-26"
                     -
-                      kind: "number_input"
-                      style: {background: "raised", foreground: "foreground", text_role: "large_metric", border_color: "border", border_width: 1.8, radius: 14.4}
-                      value: 60
-                      min: 0
-                      max: 110
-                      step: 1
-                      layout: {height: 104.4, shrink: 0}
-                      a11y: {label: "Bed target °C"}
-                      id: "demo_adjust_bed"
-                      bindings: {value: "session.bed ?? 60"}
-                      events: {change: [{kind: "set_state", scope: "session", key: "bed", value: {expr: "screen.draft_demo_adjust_bed"}}]}
-                  layout: {direction: "column", gap: 14.4, shrink: 0}
-                  style: {background: "transparent"}
-                  id: "wide-28"
+                      kind: "container"
+                      children:
+                        - {kind: "text", bindings: {text: '(session.bed ?? null) == null ? "Bed · No target (°C)" : "Bed target (°C)"'}, layout: {height: "auto", min_height: 46.8, shrink: 0}, style: {background: "transparent", foreground: "foreground", text_role: "large_body"}, id: "wide-29"}
+                        -
+                          kind: "number_input"
+                          style: {background: "raised", foreground: "foreground", text_role: "large_metric", border_color: "border", border_width: 1.8, radius: 14.4}
+                          min: 0
+                          max: 110
+                          step: 1
+                          layout: {height: 104.4, shrink: 0}
+                          a11y: {label: "Bed target °C"}
+                          id: "demo_adjust_bed"
+                          bindings: {value: "session.bed ?? null"}
+                          events: {change: [{kind: "set_state", scope: "session", key: "bed", value: {expr: "screen.draft_demo_adjust_bed"}}]}
+                      layout: {direction: column, gap: 4, grow: 1, basis: 0, shrink: 0}
+                      style: {background: "transparent"}
+                      id: "wide-28"
                 -
                   kind: "container"
                   children:
@@ -526,7 +543,6 @@ variants:
             -
               kind: "container"
               children:
-                - {kind: "text", text: "Thermal controls", layout: {height: 64.8, shrink: 0, grow: 3, basis: 0.0}, style: {text_role: "large_caption", foreground: "muted", background: "transparent"}, id: "wide-34"}
                 -
                   kind: "button"
                   asset: "icons/arrow-left.png"
@@ -593,51 +609,56 @@ variants:
                   layout: {direction: "row", align: "center", gap: 20.0, height: 95.0, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-23"
-                - {kind: "text", text: "DEMO · No machine commands", layout: {height: 45.0, shrink: 0}, style: {text_role: "huge_caption", foreground: "muted", background: "transparent"}, id: "n3"}
+                - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 45.0, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "medium"}, {kind: "text", id: "demo_notice", text: "No machine commands", style: {text_role: "huge_caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
               layout: {direction: "column", gap: 7.5, shrink: 0}
               style: {background: "transparent"}
               id: "wide-22"
             -
               kind: "container"
               children:
-                -
-                  kind: "container"
+                - kind: stack
+                  id: temperature_fields
+                  direction: row
+                  align: stretch
+                  gap: medium
+                  layout: {shrink: 0}
                   children:
-                    - {kind: "text", text: "Nozzle target (°C)", layout: {height: "auto", min_height: 65.0, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "huge_body"}, id: "wide-27"}
                     -
-                      kind: "number_input"
-                      style: {background: "raised", foreground: "foreground", text_role: "huge_metric", border_color: "border", border_width: 2.5, radius: 20.0}
-                      value: 200
-                      min: 0
-                      max: 280
-                      step: 1
-                      layout: {height: 145.0, shrink: 0}
-                      a11y: {label: "Nozzle target °C"}
-                      id: "demo_adjust_nozzle"
-                      bindings: {value: "session.nozzle ?? 200"}
-                      events: {change: [{kind: "set_state", scope: "session", key: "nozzle", value: {expr: "screen.draft_demo_adjust_nozzle"}}]}
-                  layout: {direction: "column", gap: 20.0, shrink: 0}
-                  style: {background: "transparent"}
-                  id: "wide-26"
-                -
-                  kind: "container"
-                  children:
-                    - {kind: "text", text: "Bed target (°C)", layout: {height: "auto", min_height: 65.0, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "huge_body"}, id: "wide-29"}
+                      kind: "container"
+                      children:
+                        - {kind: "text", bindings: {text: '(session.nozzle ?? null) == null ? "Nozzle · No target (°C)" : "Nozzle target (°C)"'}, layout: {height: "auto", min_height: 65.0, shrink: 0}, style: {background: "transparent", foreground: "foreground", text_role: "huge_body"}, id: "wide-27"}
+                        -
+                          kind: "number_input"
+                          style: {background: "raised", foreground: "foreground", text_role: "huge_metric", border_color: "border", border_width: 2.5, radius: 20.0}
+                          min: 0
+                          max: 280
+                          step: 1
+                          layout: {height: 145.0, shrink: 0}
+                          a11y: {label: "Nozzle target °C"}
+                          id: "demo_adjust_nozzle"
+                          bindings: {value: "session.nozzle ?? null"}
+                          events: {change: [{kind: "set_state", scope: "session", key: "nozzle", value: {expr: "screen.draft_demo_adjust_nozzle"}}]}
+                      layout: {direction: column, gap: 4, grow: 1, basis: 0, shrink: 0}
+                      style: {background: "transparent"}
+                      id: "wide-26"
                     -
-                      kind: "number_input"
-                      style: {background: "raised", foreground: "foreground", text_role: "huge_metric", border_color: "border", border_width: 2.5, radius: 20.0}
-                      value: 60
-                      min: 0
-                      max: 110
-                      step: 1
-                      layout: {height: 145.0, shrink: 0}
-                      a11y: {label: "Bed target °C"}
-                      id: "demo_adjust_bed"
-                      bindings: {value: "session.bed ?? 60"}
-                      events: {change: [{kind: "set_state", scope: "session", key: "bed", value: {expr: "screen.draft_demo_adjust_bed"}}]}
-                  layout: {direction: "column", gap: 20.0, shrink: 0}
-                  style: {background: "transparent"}
-                  id: "wide-28"
+                      kind: "container"
+                      children:
+                        - {kind: "text", bindings: {text: '(session.bed ?? null) == null ? "Bed · No target (°C)" : "Bed target (°C)"'}, layout: {height: "auto", min_height: 65.0, shrink: 0}, style: {background: "transparent", foreground: "foreground", text_role: "huge_body"}, id: "wide-29"}
+                        -
+                          kind: "number_input"
+                          style: {background: "raised", foreground: "foreground", text_role: "huge_metric", border_color: "border", border_width: 2.5, radius: 20.0}
+                          min: 0
+                          max: 110
+                          step: 1
+                          layout: {height: 145.0, shrink: 0}
+                          a11y: {label: "Bed target °C"}
+                          id: "demo_adjust_bed"
+                          bindings: {value: "session.bed ?? null"}
+                          events: {change: [{kind: "set_state", scope: "session", key: "bed", value: {expr: "screen.draft_demo_adjust_bed"}}]}
+                      layout: {direction: column, gap: 4, grow: 1, basis: 0, shrink: 0}
+                      style: {background: "transparent"}
+                      id: "wide-28"
                 -
                   kind: "container"
                   children:
@@ -668,7 +689,6 @@ variants:
             -
               kind: "container"
               children:
-                - {kind: "text", text: "Thermal controls", layout: {height: 90.0, shrink: 0, grow: 3, basis: 0.0}, style: {text_role: "huge_caption", foreground: "muted", background: "transparent"}, id: "wide-34"}
                 -
                   kind: "button"
                   asset: "icons/arrow-left.png"
@@ -714,39 +734,51 @@ variants:
               layout: {direction: "row", align: "center", gap: 8, height: 26, shrink: 0}
               style: {background: "transparent"}
               id: "compact-12"
-            - {kind: "text", text: "Demo: no commands", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+            - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 16, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "small"}, {kind: "text", id: "demo_notice", text: "No commands", style: {text_role: "caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
           id: "compact-11"
         -
           kind: "container"
           children:
-            - {kind: "text", text: "Nozzle target (°C)", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-15"}
-            -
-              kind: "number_input"
-              style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}
-              value: 200
-              min: 0
-              max: 280
-              step: 1
-              layout: {height: 36, shrink: 0}
-              a11y: {label: "Nozzle target °C"}
-              id: "demo_adjust_nozzle"
-              bindings: {value: "session.nozzle ?? 200"}
-              events: {change: [{kind: "set_state", scope: "session", key: "nozzle", value: {expr: "screen.draft_demo_adjust_nozzle"}}]}
-            - {kind: "text", text: "Bed target (°C)", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-16"}
-            -
-              kind: "number_input"
-              style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}
-              value: 60
-              min: 0
-              max: 110
-              step: 1
-              layout: {height: 36, shrink: 0}
-              a11y: {label: "Bed target °C"}
-              id: "demo_adjust_bed"
-              bindings: {value: "session.bed ?? 60"}
-              events: {change: [{kind: "set_state", scope: "session", key: "bed", value: {expr: "screen.draft_demo_adjust_bed"}}]}
+            - kind: stack
+              id: nozzle_field
+              direction: column
+              align: stretch
+              gap: small
+              layout: {shrink: 0}
+              children:
+                - {kind: "label", bindings: {text: '(session.nozzle ?? null) == null ? "Nozzle · No target (°C)" : "Nozzle target (°C)"'}, layout: {height: "auto", min_height: 16, shrink: 0}, role: caption, tone: foreground, id: "compact-15"}
+                -
+                  kind: "number_input"
+                  style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}
+                  min: 0
+                  max: 280
+                  step: 1
+                  layout: {height: 36, shrink: 0}
+                  a11y: {label: "Nozzle target °C"}
+                  id: "demo_adjust_nozzle"
+                  bindings: {value: "session.nozzle ?? null"}
+                  events: {change: [{kind: "set_state", scope: "session", key: "nozzle", value: {expr: "screen.draft_demo_adjust_nozzle"}}]}
+            - kind: stack
+              id: bed_field
+              direction: column
+              align: stretch
+              gap: small
+              layout: {shrink: 0}
+              children:
+                - {kind: "label", bindings: {text: '(session.bed ?? null) == null ? "Bed · No target (°C)" : "Bed target (°C)"'}, layout: {height: "auto", min_height: 16, shrink: 0}, role: caption, tone: foreground, id: "compact-16"}
+                -
+                  kind: "number_input"
+                  style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}
+                  min: 0
+                  max: 110
+                  step: 1
+                  layout: {height: 36, shrink: 0}
+                  a11y: {label: "Bed target °C"}
+                  id: "demo_adjust_bed"
+                  bindings: {value: "session.bed ?? null"}
+                  events: {change: [{kind: "set_state", scope: "session", key: "bed", value: {expr: "screen.draft_demo_adjust_bed"}}]}
             -
               kind: "button"
               style: {background: "raised", foreground: "foreground", text_role: "compact_title", radius: 6}
@@ -802,39 +834,51 @@ variants:
               layout: {direction: "row", align: "center", gap: 8, height: 26, shrink: 0}
               style: {background: "transparent"}
               id: "compact-12"
-            - {kind: "text", text: "Demo: no commands", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+            - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 16, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "small"}, {kind: "text", id: "demo_notice", text: "No commands", style: {text_role: "caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
           id: "compact-11"
         -
           kind: "container"
           children:
-            - {kind: "text", text: "Nozzle target (°C)", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-15"}
-            -
-              kind: "number_input"
-              style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}
-              value: 200
-              min: 0
-              max: 280
-              step: 1
-              layout: {height: 36, shrink: 0}
-              a11y: {label: "Nozzle target °C"}
-              id: "demo_adjust_nozzle"
-              bindings: {value: "session.nozzle ?? 200"}
-              events: {change: [{kind: "set_state", scope: "session", key: "nozzle", value: {expr: "screen.draft_demo_adjust_nozzle"}}]}
-            - {kind: "text", text: "Bed target (°C)", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-16"}
-            -
-              kind: "number_input"
-              style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}
-              value: 60
-              min: 0
-              max: 110
-              step: 1
-              layout: {height: 36, shrink: 0}
-              a11y: {label: "Bed target °C"}
-              id: "demo_adjust_bed"
-              bindings: {value: "session.bed ?? 60"}
-              events: {change: [{kind: "set_state", scope: "session", key: "bed", value: {expr: "screen.draft_demo_adjust_bed"}}]}
+            - kind: stack
+              id: nozzle_field
+              direction: column
+              align: stretch
+              gap: small
+              layout: {shrink: 0}
+              children:
+                - {kind: "label", bindings: {text: '(session.nozzle ?? null) == null ? "Nozzle · No target (°C)" : "Nozzle target (°C)"'}, layout: {height: "auto", min_height: 16, shrink: 0}, role: caption, tone: foreground, id: "compact-15"}
+                -
+                  kind: "number_input"
+                  style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}
+                  min: 0
+                  max: 280
+                  step: 1
+                  layout: {height: 36, shrink: 0}
+                  a11y: {label: "Nozzle target °C"}
+                  id: "demo_adjust_nozzle"
+                  bindings: {value: "session.nozzle ?? null"}
+                  events: {change: [{kind: "set_state", scope: "session", key: "nozzle", value: {expr: "screen.draft_demo_adjust_nozzle"}}]}
+            - kind: stack
+              id: bed_field
+              direction: column
+              align: stretch
+              gap: small
+              layout: {shrink: 0}
+              children:
+                - {kind: "label", bindings: {text: '(session.bed ?? null) == null ? "Bed · No target (°C)" : "Bed target (°C)"'}, layout: {height: "auto", min_height: 16, shrink: 0}, role: caption, tone: foreground, id: "compact-16"}
+                -
+                  kind: "number_input"
+                  style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}
+                  min: 0
+                  max: 110
+                  step: 1
+                  layout: {height: 36, shrink: 0}
+                  a11y: {label: "Bed target °C"}
+                  id: "demo_adjust_bed"
+                  bindings: {value: "session.bed ?? null"}
+                  events: {change: [{kind: "set_state", scope: "session", key: "bed", value: {expr: "screen.draft_demo_adjust_bed"}}]}
             -
               kind: "button"
               style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}
@@ -897,39 +941,51 @@ variants:
               layout: {direction: "row", align: "center", gap: 8, height: 26, shrink: 0}
               style: {background: "transparent"}
               id: "compact-12"
-            - {kind: "text", text: "Demo: no commands", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+            - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 16, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "small"}, {kind: "text", id: "demo_notice", text: "No commands", style: {text_role: "caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
           id: "compact-11"
         -
           kind: "container"
           children:
-            - {kind: "text", text: "Nozzle target (°C)", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-15"}
-            -
-              kind: "number_input"
-              style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}
-              value: 200
-              min: 0
-              max: 280
-              step: 1
-              layout: {height: 36, shrink: 0}
-              a11y: {label: "Nozzle target °C"}
-              id: "demo_adjust_nozzle"
-              bindings: {value: "session.nozzle ?? 200"}
-              events: {change: [{kind: "set_state", scope: "session", key: "nozzle", value: {expr: "screen.draft_demo_adjust_nozzle"}}]}
-            - {kind: "text", text: "Bed target (°C)", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-16"}
-            -
-              kind: "number_input"
-              style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}
-              value: 60
-              min: 0
-              max: 110
-              step: 1
-              layout: {height: 36, shrink: 0}
-              a11y: {label: "Bed target °C"}
-              id: "demo_adjust_bed"
-              bindings: {value: "session.bed ?? 60"}
-              events: {change: [{kind: "set_state", scope: "session", key: "bed", value: {expr: "screen.draft_demo_adjust_bed"}}]}
+            - kind: stack
+              id: nozzle_field
+              direction: column
+              align: stretch
+              gap: small
+              layout: {shrink: 0}
+              children:
+                - {kind: "label", bindings: {text: '(session.nozzle ?? null) == null ? "Nozzle · No target (°C)" : "Nozzle target (°C)"'}, layout: {height: "auto", min_height: 16, shrink: 0}, role: caption, tone: foreground, id: "compact-15"}
+                -
+                  kind: "number_input"
+                  style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}
+                  min: 0
+                  max: 280
+                  step: 1
+                  layout: {height: 36, shrink: 0}
+                  a11y: {label: "Nozzle target °C"}
+                  id: "demo_adjust_nozzle"
+                  bindings: {value: "session.nozzle ?? null"}
+                  events: {change: [{kind: "set_state", scope: "session", key: "nozzle", value: {expr: "screen.draft_demo_adjust_nozzle"}}]}
+            - kind: stack
+              id: bed_field
+              direction: column
+              align: stretch
+              gap: small
+              layout: {shrink: 0}
+              children:
+                - {kind: "label", bindings: {text: '(session.bed ?? null) == null ? "Bed · No target (°C)" : "Bed target (°C)"'}, layout: {height: "auto", min_height: 16, shrink: 0}, role: caption, tone: foreground, id: "compact-16"}
+                -
+                  kind: "number_input"
+                  style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}
+                  min: 0
+                  max: 110
+                  step: 1
+                  layout: {height: 36, shrink: 0}
+                  a11y: {label: "Bed target °C"}
+                  id: "demo_adjust_bed"
+                  bindings: {value: "session.bed ?? null"}
+                  events: {change: [{kind: "set_state", scope: "session", key: "bed", value: {expr: "screen.draft_demo_adjust_bed"}}]}
             - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Sim. heaters off", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "set_state", scope: "session", key: "nozzle", value: 0}, {kind: "set_state", scope: "session", key: "bed", value: 0}]}, a11y: {label: "Disable simulated heaters"}, asset: "icons/thermometer.png", id: "compact-17"}
             -
               kind: "button"
@@ -984,32 +1040,44 @@ variants:
         -
           kind: "container"
           children:
-            - {kind: "text", text: "Nozzle target (°C)", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-15"}
-            -
-              kind: "number_input"
-              style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}
-              value: 200
-              min: 0
-              max: 280
-              step: 1
-              layout: {height: 36, shrink: 0}
-              a11y: {label: "Nozzle target °C"}
-              id: "demo_adjust_nozzle"
-              bindings: {value: "session.nozzle ?? 200"}
-              events: {change: [{kind: "set_state", scope: "session", key: "nozzle", value: {expr: "screen.draft_demo_adjust_nozzle"}}]}
-            - {kind: "text", text: "Bed target (°C)", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-16"}
-            -
-              kind: "number_input"
-              style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}
-              value: 60
-              min: 0
-              max: 110
-              step: 1
-              layout: {height: 36, shrink: 0}
-              a11y: {label: "Bed target °C"}
-              id: "demo_adjust_bed"
-              bindings: {value: "session.bed ?? 60"}
-              events: {change: [{kind: "set_state", scope: "session", key: "bed", value: {expr: "screen.draft_demo_adjust_bed"}}]}
+            - kind: stack
+              id: nozzle_field
+              direction: column
+              align: stretch
+              gap: small
+              layout: {shrink: 0}
+              children:
+                - {kind: "label", bindings: {text: '(session.nozzle ?? null) == null ? "Nozzle · No target (°C)" : "Nozzle target (°C)"'}, layout: {height: "auto", min_height: 16, shrink: 0}, role: caption, tone: foreground, id: "compact-15"}
+                -
+                  kind: "number_input"
+                  style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}
+                  min: 0
+                  max: 280
+                  step: 1
+                  layout: {height: 36, shrink: 0}
+                  a11y: {label: "Nozzle target °C"}
+                  id: "demo_adjust_nozzle"
+                  bindings: {value: "session.nozzle ?? null"}
+                  events: {change: [{kind: "set_state", scope: "session", key: "nozzle", value: {expr: "screen.draft_demo_adjust_nozzle"}}]}
+            - kind: stack
+              id: bed_field
+              direction: column
+              align: stretch
+              gap: small
+              layout: {shrink: 0}
+              children:
+                - {kind: "label", bindings: {text: '(session.bed ?? null) == null ? "Bed · No target (°C)" : "Bed target (°C)"'}, layout: {height: "auto", min_height: 16, shrink: 0}, role: caption, tone: foreground, id: "compact-16"}
+                -
+                  kind: "number_input"
+                  style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}
+                  min: 0
+                  max: 110
+                  step: 1
+                  layout: {height: 36, shrink: 0}
+                  a11y: {label: "Bed target °C"}
+                  id: "demo_adjust_bed"
+                  bindings: {value: "session.bed ?? null"}
+                  events: {change: [{kind: "set_state", scope: "session", key: "bed", value: {expr: "screen.draft_demo_adjust_bed"}}]}
             -
               kind: "button"
               style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}
@@ -1090,32 +1158,44 @@ variants:
         -
           kind: "container"
           children:
-            - {kind: "text", text: "Nozzle target (°C)", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-15"}
-            -
-              kind: "number_input"
-              style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}
-              value: 200
-              min: 0
-              max: 280
-              step: 1
-              layout: {height: 36, shrink: 0}
-              a11y: {label: "Nozzle target °C"}
-              id: "demo_adjust_nozzle"
-              bindings: {value: "session.nozzle ?? 200"}
-              events: {change: [{kind: "set_state", scope: "session", key: "nozzle", value: {expr: "screen.draft_demo_adjust_nozzle"}}]}
-            - {kind: "text", text: "Bed target (°C)", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-16"}
-            -
-              kind: "number_input"
-              style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}
-              value: 60
-              min: 0
-              max: 110
-              step: 1
-              layout: {height: 36, shrink: 0}
-              a11y: {label: "Bed target °C"}
-              id: "demo_adjust_bed"
-              bindings: {value: "session.bed ?? 60"}
-              events: {change: [{kind: "set_state", scope: "session", key: "bed", value: {expr: "screen.draft_demo_adjust_bed"}}]}
+            - kind: stack
+              id: nozzle_field
+              direction: column
+              align: stretch
+              gap: small
+              layout: {shrink: 0}
+              children:
+                - {kind: "label", bindings: {text: '(session.nozzle ?? null) == null ? "Nozzle · No target (°C)" : "Nozzle target (°C)"'}, layout: {height: "auto", min_height: 16, shrink: 0}, role: caption, tone: foreground, id: "compact-15"}
+                -
+                  kind: "number_input"
+                  style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}
+                  min: 0
+                  max: 280
+                  step: 1
+                  layout: {height: 36, shrink: 0}
+                  a11y: {label: "Nozzle target °C"}
+                  id: "demo_adjust_nozzle"
+                  bindings: {value: "session.nozzle ?? null"}
+                  events: {change: [{kind: "set_state", scope: "session", key: "nozzle", value: {expr: "screen.draft_demo_adjust_nozzle"}}]}
+            - kind: stack
+              id: bed_field
+              direction: column
+              align: stretch
+              gap: small
+              layout: {shrink: 0}
+              children:
+                - {kind: "label", bindings: {text: '(session.bed ?? null) == null ? "Bed · No target (°C)" : "Bed target (°C)"'}, layout: {height: "auto", min_height: 16, shrink: 0}, role: caption, tone: foreground, id: "compact-16"}
+                -
+                  kind: "number_input"
+                  style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}
+                  min: 0
+                  max: 110
+                  step: 1
+                  layout: {height: 36, shrink: 0}
+                  a11y: {label: "Bed target °C"}
+                  id: "demo_adjust_bed"
+                  bindings: {value: "session.bed ?? null"}
+                  events: {change: [{kind: "set_state", scope: "session", key: "bed", value: {expr: "screen.draft_demo_adjust_bed"}}]}
             -
               kind: "button"
               style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}

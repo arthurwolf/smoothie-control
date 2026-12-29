@@ -22,6 +22,21 @@ int run_adaptive_variant_cases(const std::string& root){
  auto lookup=evaluate_binding(required(parse_binding("at(screen.map, screen.key)",config.limits)),snapshot,config.limits);check(lookup.known&&lookup.value==JsonValue(true),"dynamic dotted key");
  lookup=evaluate_binding(required(parse_binding("at(screen.map, 'job.resume')",config.limits)),snapshot,config.limits);check(lookup.known&&lookup.value==JsonValue(false),"false mapping value");
  lookup=evaluate_binding(required(parse_binding("at(screen.map, 'missing')",config.limits)),snapshot,config.limits);check(!lookup.known,"missing mapping unknown");
+ snapshot.screen["preview"]=Object{{"path",Array{1,2,3}}};
+ snapshot.session["coords"]=Array{4,5};
+ const auto last=required(parse_binding("at(screen.preview.path, len(session.coords))",config.limits));
+ const auto coordinate=evaluate_binding(last,snapshot,config.limits);
+ check(coordinate.known&&coordinate.value==JsonValue(3),"borrowed list index and length");
+ auto limited=config.limits;
+ limited.max_binding_operations=3;
+ const auto rejected=evaluate_binding(last,snapshot,limited);
+ check(!rejected.known&&rejected.reason.code=="limit_exceeded","borrowed lookup operation budget");
+ limited=config.limits;limited.max_binding_depth=1;
+ check(!evaluate_binding(last,snapshot,limited).known,"borrowed lookup depth budget");
+ for(const auto* index:{"-1","1.5","3","'0'","screen.unknown"}){
+  auto invalid=required(parse_binding(std::string("at(screen.preview.path, ")+index+")",config.limits));
+  check(!evaluate_binding(invalid,snapshot,config.limits).known,"invalid borrowed list index");
+ }
  BindingCache cache;snapshot.machine=Object{{"capabilities",Object{{"laser",false}}}};
  const auto machine_definition=required(decode(R"JSON({"schema_version":"0.1","id":"machine","root":{"id":"root","kind":"container"},"variants":[{"when":"at(machine.capabilities, 'laser')","root":{"id":"root","kind":"container"}}]})JSON"));
  check(select_screen_variant(machine_definition,config.viewport,snapshot,config.limits)==0,"machine base");snapshot.machine=Object{{"capabilities",Object{{"laser",true}}}};check(select_screen_variant(machine_definition,config.viewport,snapshot,config.limits)==1,"machine update");
@@ -63,13 +78,13 @@ root:
   kind: container
   children:
     - {id: title, kind: text, text: Observations}
-    - {id: warning, kind: text, text: "Position data is stale", visible_when: screen.stale}
+    - {id: position_stale, kind: text, text: "Position ancienne", visible_when: screen.stale}
     - id: footer
       kind: container
       children:
         - id: back
           kind: button
-          text: Back
+          text: Retour
           events: {activate: [{kind: back}]}
         - {id: apply, kind: button, text: Apply}
         - id: stop
@@ -81,6 +96,23 @@ root:
   const Bytes bytes(source.begin(),source.end());
   const auto screen=required(decode_screen_bytes(bytes,Limits{},"rail.yaml",nullptr));
   const auto& footer=screen.root.children.back().children;
+  check(footer.back().text=="Stop…"&&footer.back().a11y.label=="Stop…","Stop review caption");
+  RenderNode stop_review;
+  stop_review.kind=PrimitiveKind::button;
+  stop_review.text=footer.back().text;
+  stop_review.asset=AssetReference{"","shared/icons/player-stop.png"};
+  const auto measure_stop=[](const std::string&,const std::string&){
+   TextMetrics metrics;metrics.width=47;metrics.height=21;
+   return Result<TextMetrics>::success(metrics);
+  };
+  stop_review.bounds={0,0,61.25,34};
+  apply_content_boxes(stop_review,ThemeTokens{},measure_stop,0);
+  check(stop_review.label_box&&stop_review.label_box->width>=47&&stop_review.icon_box&&stop_review.icon_box->width==0,
+        "Stop review keeps its full caption on the round footer");
+  stop_review.bounds.width=150;
+  apply_content_boxes(stop_review,ThemeTokens{},measure_stop,0);
+  check(stop_review.label_box&&stop_review.label_box->width>=47&&stop_review.icon_box&&stop_review.icon_box->width>0,
+        "Stop review retains the icon when both fit");
   check(footer.size()==3&&footer[0].id=="back"&&footer[1].text=="Home"&&footer[2].id=="stop","bottom navigation order");
   auto show=required(parse_binding(footer.back().visible_when.value(),config.limits));
   BindingSnapshot live;
@@ -89,6 +121,9 @@ root:
    return value.known&&value.value==JsonValue(expected);
   };
   check(visible(true),"missing state exposes Stop");
+  live.machine=Object{{"machine_state","Idle"},{"timestamp",1.0},{"connection_state","connected"},
+                      {"job",Object{{"state","unknown"}}},{"capabilities",Object{{"job.playback_disputed",true}}}};
+  check(visible(true),"idle motion cannot hide Stop while playback is disputed");
   for(const auto& job:{"idle","running","paused","starting","complete"}){
    live.machine=Object{{"machine_state","Idle"},{"timestamp",1.0},{"connection_state","connected"},{"job",Object{{"state",job}}}};
    check(visible(std::string(job)!="idle"&&std::string(job)!="complete"),"job activity overrides idle motion");
@@ -102,7 +137,7 @@ root:
    const auto& rail=screen.variants[short_index-1].root.children.back();
    const auto& control=rail.children.back();
    check(rail.children.size()==3&&control.id=="stop"&&control.visible_when==footer.back().visible_when&&control.text_rotation==-90&&
-         control.events.at("activate").front().target=="stop.yaml"&&control.enabled_when=="screen.authorized",
+         control.text=="Stop…"&&control.events.at("activate").front().target=="stop.yaml"&&control.enabled_when=="screen.authorized",
          "rail keeps original Stop identity, action and guard");
    check(rail.children[1].events.at("activate").front().target=="home.yaml",
          "rail Home targets interface home");
@@ -116,6 +151,39 @@ root:
   check(decode(R"JSON({"schema_version":"0.1","id":"rotation","root":{"id":"button","kind":"button","text":"Home","text_rotation":-90}})JSON").ok,
         "authored button supports rotation");
  }
+ {
+  const std::string source=R"YAML(schema_version: "0.1"
+id: demo-return
+extensions:
+  smoothie-control:short-display-rail: {home: home.yaml, icons: icons/, machine_status: false}
+  smoothie-control:simulated-print: true
+root:
+  kind: container
+  id: root
+  children:
+    - {kind: text, id: title, text: Demo}
+    - kind: container
+      id: footer
+      children:
+        - {kind: button, id: demo-back, text: Back, events: {activate: [{kind: navigate, target: home.yaml, mode: replace}]}}
+        - {kind: button, id: demo-home, text: Home, events: {activate: [{kind: navigate, target: home.yaml, mode: replace}]}}
+)YAML";
+  const auto screen=required(decode_screen_bytes(Bytes(source.begin(),source.end()),Limits{},"demo-return.yaml",nullptr));
+  Viewport viewport;viewport.width=480;viewport.height=220;viewport.shape=Viewport::Shape::rect;
+  const auto selected=select_screen_variant(screen,viewport,BindingSnapshot{},Limits{});
+  check(selected>0,"demo short rail selected");
+  if(selected){
+   const auto& rail=screen.variants[selected-1].root.children.back();
+   check(rail.children.size()==3&&rail.children[0].id=="demo-back"&&rail.children[1].id=="demo-home"&&
+         rail.children[0].events.at("activate").front().kind==Action::Kind::navigate&&
+         rail.children[1].events.at("activate").front().kind==Action::Kind::navigate&&
+         rail.children[0].events.at("activate").front().mode==Action::NavigationMode::replace&&
+         rail.children[1].events.at("activate").front().mode==Action::NavigationMode::replace&&
+         rail.children[0].events.at("activate").front().target=="home.yaml"&&
+         rail.children[1].events.at("activate").front().target=="home.yaml",
+         "short rail preserves distinct demo return controls to the same target");
+  }
+ }
  // Inspect the materialized tree, including generated rails, for every packaged layout.
  std::size_t pages=0,layouts=0;
  for(const auto* folder:{"examples/interface-sets","examples/shared-screens","demos/3d-printer"}){
@@ -127,9 +195,33 @@ root:
    if(!result.ok){std::cerr<<file.path()<<": "<<result.error.message<<"\n";check(false,"navigation decode");continue;}
    ++pages;
    auto inspect=[&](const NodeDefinition& tree){
+    if(folder==std::string("demos/3d-printer")){
+     const auto& id=result.value.id;
+     if(id=="printing"||id=="paused"||id=="stop-confirm"){
+      int reviews=0;
+      auto inspect_review=[&](const auto& self,const NodeDefinition& node)->void{
+       const auto actions=node.events.find("activate");
+       if(actions!=node.events.end())for(const auto& step:actions->second){
+        if(step.kind!=Action::Kind::navigate)continue;
+        if(step.target=="stop.yaml")
+         check(id=="stop-confirm"&&node.visible_when=="false","no redundant demo Stop link");
+        if(step.target!="stop-confirm.yaml")continue;
+        ++reviews;
+        const auto origin=step.arguments.find("job_screen");
+        check(origin!=step.arguments.end()&&origin->second==id&&step.mode==Action::NavigationMode::replace,
+              "demo Stop keeps the reviewed job and return mode");
+        check(node.visible_when.has_value()&&node.id!="operator-Stop","demo Stop keeps the authored control identity");
+       }
+       for(const auto& child:node.children)self(self,child);
+      };
+      inspect_review(inspect_review,tree);
+      check(reviews==(id=="stop-confirm"?0:1),"one demo Stop review from each playback layout");
+     }
+    }
     auto count=[](const auto& self,const NodeDefinition& node)->int{
      const auto& row=node.children;
-     int bars=row.size()==3&&row[0].text=="Back"&&row[1].text=="Home"&&row[2].text=="Stop"&&row[2].visible_when.has_value();
+     int bars=row.size()==3&&row[0].text=="Back"&&row[1].text=="Home"&&
+       (row[2].text=="Stop…"||row[2].text=="Send stop")&&row[2].visible_when.has_value();
      for(const auto& child:row)bars+=self(self,child);
      return bars;
     };

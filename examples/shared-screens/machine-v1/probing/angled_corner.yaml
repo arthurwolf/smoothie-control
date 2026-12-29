@@ -1,0 +1,701 @@
+schema_version: "0.1"
+id: "probe-angled-corner"
+title: "Angled corner"
+root:
+  kind: "container"
+  layout:
+    gap: 2
+    padding: {top: 2, right: 4, bottom: 4, left: 4}
+  children:
+    -
+      kind: "text"
+      text: "Angled corner"
+      wrap: "word"
+      layout:
+        height: "auto"
+        shrink: 0
+      style:
+        text_role: "section"
+        foreground: "foreground"
+      id: "root_0"
+    -
+      kind: "container"
+      layout:
+        direction: "row"
+        gap: 4
+        grow: 1
+        basis: 0
+      children:
+        -
+          kind: panel
+          grow: 2
+          padding: none
+          gap: small
+          overflow: scroll
+          children:
+            -
+              kind: container
+              id: row_p_angled_corner_ball
+              layout: {direction: row, wrap: true, gap: 4, align: center, shrink: 0}
+              children:
+                -
+                  kind: "text"
+                  text: "Ball radius · mm"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    grow: 1
+                    basis: 196
+                    min_width: 0
+                  style:
+                    text_role: "body"
+                    foreground: "foreground"
+                  id: "root_1_0_0"
+                -
+                  kind: "number_input"
+                  id: "p_angled_corner_ball"
+                  value: 1
+                  layout:
+                    height: 44
+                    grow: 1
+                    basis: 110
+                    min_width: 0
+                  style: {background: "raised", foreground: "foreground", radius: 6}
+                  a11y:
+                    label: "Ball radius · mm"
+                  bindings:
+                    value: "session.p_angled_corner_ball ?? 1"
+                  events:
+                    change:
+                      -
+                        kind: "set_state"
+                        scope: "session"
+                        key: "p_angled_corner_ball"
+                        value:
+                          expr: "screen.draft_p_angled_corner_ball"
+                  min: 0.01
+                  max: 50
+                  step: 0.01
+            -
+              kind: container
+              id: row_p_angled_corner_travel
+              layout: {direction: row, wrap: true, gap: 4, align: center, shrink: 0}
+              children:
+                -
+                  kind: "text"
+                  text: "Search · mm"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    grow: 1
+                    basis: 196
+                    min_width: 0
+                  style:
+                    text_role: "body"
+                    foreground: "foreground"
+                  id: "root_1_0_2"
+                -
+                  kind: "number_input"
+                  id: "p_angled_corner_travel"
+                  value: 15
+                  layout:
+                    height: 44
+                    grow: 1
+                    basis: 110
+                    min_width: 0
+                  style: {background: "raised", foreground: "foreground", radius: 6}
+                  a11y:
+                    label: "Search · mm"
+                  bindings:
+                    value: "session.p_angled_corner_travel ?? 15"
+                  events:
+                    change:
+                      -
+                        kind: "set_state"
+                        scope: "session"
+                        key: "p_angled_corner_travel"
+                        value:
+                          expr: "screen.draft_p_angled_corner_travel"
+                  min: 0.01
+                  max: 500
+                  step: 0.01
+            -
+              kind: container
+              id: row_p_angled_corner_feed
+              layout: {direction: row, wrap: true, gap: 4, align: center, shrink: 0}
+              children:
+                -
+                  kind: "text"
+                  text: "Feed · mm/min"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    grow: 1
+                    basis: 196
+                    min_width: 0
+                  style:
+                    text_role: "body"
+                    foreground: "foreground"
+                  id: "root_1_0_4"
+                -
+                  kind: "number_input"
+                  id: "p_angled_corner_feed"
+                  value: 60
+                  layout:
+                    height: 44
+                    grow: 1
+                    basis: 110
+                    min_width: 0
+                  style: {background: "raised", foreground: "foreground", radius: 6}
+                  a11y:
+                    label: "Feed · mm/min"
+                  bindings:
+                    value: "session.p_angled_corner_feed ?? 60"
+                  events:
+                    change:
+                      -
+                        kind: "set_state"
+                        scope: "session"
+                        key: "p_angled_corner_feed"
+                        value:
+                          expr: "screen.draft_p_angled_corner_feed"
+                  min: 1
+                  max: 10000
+                  step: 1
+            -
+              kind: container
+              id: row_p_angled_corner_retract
+              layout: {direction: row, wrap: true, gap: 4, align: center, shrink: 0}
+              children:
+                -
+                  kind: "text"
+                  text: "Retract · mm"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    grow: 1
+                    basis: 196
+                    min_width: 0
+                  style:
+                    text_role: "body"
+                    foreground: "foreground"
+                  id: "root_1_0_6"
+                -
+                  kind: "number_input"
+                  id: "p_angled_corner_retract"
+                  value: 2
+                  layout:
+                    height: 44
+                    grow: 1
+                    basis: 110
+                    min_width: 0
+                  style: {background: "raised", foreground: "foreground", radius: 6}
+                  a11y:
+                    label: "Retract · mm"
+                  bindings:
+                    value: "session.p_angled_corner_retract ?? 2"
+                  events:
+                    change:
+                      -
+                        kind: "set_state"
+                        scope: "session"
+                        key: "p_angled_corner_retract"
+                        value:
+                          expr: "screen.draft_p_angled_corner_retract"
+                  min: 0.1
+                  max: 100
+                  step: 0.1
+            -
+              kind: container
+              id: row_p_angled_corner_safe_z
+              layout: {direction: row, wrap: true, gap: 4, align: center, shrink: 0}
+              children:
+                -
+                  kind: "text"
+                  text: "Clearance Z · mm"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    grow: 1
+                    basis: 196
+                    min_width: 0
+                  style:
+                    text_role: "body"
+                    foreground: "foreground"
+                  id: "root_1_0_8"
+                -
+                  kind: "number_input"
+                  id: "p_angled_corner_safe_z"
+                  value: 0
+                  layout:
+                    height: 44
+                    grow: 1
+                    basis: 110
+                    min_width: 0
+                  style: {background: "raised", foreground: "foreground", radius: 6}
+                  a11y:
+                    label: "Clearance Z · mm"
+                  bindings:
+                    value: "session.p_angled_corner_safe_z ?? 0"
+                  events:
+                    change:
+                      -
+                        kind: "set_state"
+                        scope: "session"
+                        key: "p_angled_corner_safe_z"
+                        value:
+                          expr: "screen.draft_p_angled_corner_safe_z"
+                  min: -9999
+                  max: 9999
+                  step: 0.1
+            -
+              kind: container
+              id: row_p_angled_corner_depth
+              layout: {direction: row, wrap: true, gap: 4, align: center, shrink: 0}
+              children:
+                -
+                  kind: "text"
+                  text: "Depth · mm"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    grow: 1
+                    basis: 196
+                    min_width: 0
+                  style:
+                    text_role: "body"
+                    foreground: "foreground"
+                  id: "root_1_0_10"
+                -
+                  kind: "number_input"
+                  id: "p_angled_corner_depth"
+                  value: 4
+                  layout:
+                    height: 44
+                    grow: 1
+                    basis: 110
+                    min_width: 0
+                  style: {background: "raised", foreground: "foreground", radius: 6}
+                  a11y:
+                    label: "Depth · mm"
+                  bindings:
+                    value: "session.p_angled_corner_depth ?? 4"
+                  events:
+                    change:
+                      -
+                        kind: "set_state"
+                        scope: "session"
+                        key: "p_angled_corner_depth"
+                        value:
+                          expr: "screen.draft_p_angled_corner_depth"
+                  min: 0.1
+                  max: 500
+                  step: 0.1
+            -
+              kind: container
+              id: row_p_angled_corner_error
+              layout: {direction: row, wrap: true, gap: 4, align: center, shrink: 0}
+              children:
+                -
+                  kind: "text"
+                  text: "Start uncertainty · mm"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    grow: 1
+                    basis: 196
+                    min_width: 0
+                  style:
+                    text_role: "body"
+                    foreground: "foreground"
+                  id: "root_1_0_12"
+                -
+                  kind: "number_input"
+                  id: "p_angled_corner_error"
+                  value: 3
+                  layout:
+                    height: 44
+                    grow: 1
+                    basis: 110
+                    min_width: 0
+                  style: {background: "raised", foreground: "foreground", radius: 6}
+                  a11y:
+                    label: "Start uncertainty · mm"
+                  bindings:
+                    value: "session.p_angled_corner_error ?? 3"
+                  events:
+                    change:
+                      -
+                        kind: "set_state"
+                        scope: "session"
+                        key: "p_angled_corner_error"
+                        value:
+                          expr: "screen.draft_p_angled_corner_error"
+                  min: 0
+                  max: 100
+                  step: 0.1
+            -
+              kind: container
+              id: row_p_angled_corner_system
+              layout: {direction: row, wrap: true, gap: 4, align: center, shrink: 0}
+              children:
+                -
+                  kind: "text"
+                  text: "Work system · G"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    grow: 1
+                    basis: 196
+                    min_width: 0
+                  style:
+                    text_role: "body"
+                    foreground: "foreground"
+                  id: "root_1_0_14"
+                -
+                  kind: "number_input"
+                  id: "p_angled_corner_system"
+                  value: 54
+                  layout:
+                    height: 44
+                    grow: 1
+                    basis: 110
+                    min_width: 0
+                  style: {background: "raised", foreground: "foreground", radius: 6}
+                  a11y:
+                    label: "Work system · G"
+                  bindings:
+                    value: "session.p_angled_corner_system ?? 54"
+                  events:
+                    change:
+                      -
+                        kind: "set_state"
+                        scope: "session"
+                        key: "p_angled_corner_system"
+                        value:
+                          expr: "screen.draft_p_angled_corner_system"
+                  min: 54
+                  max: 59
+                  step: 1
+            -
+              kind: "button"
+              text: "Extra settings"
+              layout:
+                height: 48
+                shrink: 0
+              style:
+                text_role: "button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                label: "Extra settings"
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "shared/machine-v1/probing/angled_corner_extra.yaml"
+                    mode: "push"
+              id: "root_1_0_16"
+          visible_when: >-
+            machine.interface_profile.probe == true && at(machine.capabilities,
+            "probing.angled_corner") == true
+          id: "root_1_0"
+        -
+          id: "probe_preview"
+          kind: "canvas"
+          view_box:
+            - 0
+            - 0
+            - 120
+            - 100
+          fit: "meet"
+          a11y:
+            label: "Angled corner"
+          layout:
+            grow: 1
+            basis: 0
+          draw:
+            -
+              kind: "repeat"
+              var: "i"
+              count: >-
+                =(len(screen.preview.faces) ?? 0) <= 432 &&
+                mod((len(screen.preview.faces) ?? 0), 6) == 0 ?
+                (len(screen.preview.faces) ?? 0) / 6 : 0
+              items:
+                -
+                  kind: "triangle"
+                  points:
+                    -
+                      x: "=at(screen.preview.faces, i * 6 + 0)"
+                      y: "=at(screen.preview.faces, i * 6 + 1)"
+                    -
+                      x: "=at(screen.preview.faces, i * 6 + 2)"
+                      y: "=at(screen.preview.faces, i * 6 + 3)"
+                    -
+                      x: "=at(screen.preview.faces, i * 6 + 4)"
+                      y: "=at(screen.preview.faces, i * 6 + 5)"
+                  fill: "#41697b"
+            -
+              kind: "repeat"
+              var: "i"
+              count: >-
+                =(len(screen.preview.hatch) ?? 0) <= 128 &&
+                mod((len(screen.preview.hatch) ?? 0), 4) == 0 ?
+                (len(screen.preview.hatch) ?? 0) / 4 : 0
+              items:
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: "=at(screen.preview.hatch, i * 4 + 0)"
+                      y: "=at(screen.preview.hatch, i * 4 + 1)"
+                    -
+                      x: "=at(screen.preview.hatch, i * 4 + 2)"
+                      y: "=at(screen.preview.hatch, i * 4 + 3)"
+                  color: "warning"
+                  width: 0.65
+            -
+              kind: "repeat"
+              var: "i"
+              count: >-
+                =(len(screen.preview.holes) ?? 0) <= 96 &&
+                mod((len(screen.preview.holes) ?? 0), 4) == 0 ?
+                (len(screen.preview.holes) ?? 0) / 4 : 0
+              items:
+                -
+                  kind: "ellipse"
+                  x: "=at(screen.preview.holes, i * 4 + 0)"
+                  y: "=at(screen.preview.holes, i * 4 + 1)"
+                  rx: "=at(screen.preview.holes, i * 4 + 2)"
+                  ry: "=at(screen.preview.holes, i * 4 + 3)"
+                  fill: "background"
+            -
+              kind: "repeat"
+              var: "i"
+              count: >-
+                =(len(screen.preview.sphere) ?? 0) <= 3 &&
+                mod((len(screen.preview.sphere) ?? 0), 3) == 0 ?
+                (len(screen.preview.sphere) ?? 0) / 3 : 0
+              items:
+                -
+                  kind: "circle"
+                  x: >-
+                    =at(screen.preview.sphere, i * 3 + 0) - 0 *
+                    at(screen.preview.sphere, i * 3 + 2)
+                  y: >-
+                    =at(screen.preview.sphere, i * 3 + 1) - 0 *
+                    at(screen.preview.sphere, i * 3 + 2)
+                  radius: "=at(screen.preview.sphere, i * 3 + 2) * 1"
+                  fill: "#316579"
+                -
+                  kind: "circle"
+                  x: >-
+                    =at(screen.preview.sphere, i * 3 + 0) - 0.08 *
+                    at(screen.preview.sphere, i * 3 + 2)
+                  y: >-
+                    =at(screen.preview.sphere, i * 3 + 1) - 0.08 *
+                    at(screen.preview.sphere, i * 3 + 2)
+                  radius: "=at(screen.preview.sphere, i * 3 + 2) * 0.87"
+                  fill: "#468a99"
+                -
+                  kind: "circle"
+                  x: >-
+                    =at(screen.preview.sphere, i * 3 + 0) - 0.16 *
+                    at(screen.preview.sphere, i * 3 + 2)
+                  y: >-
+                    =at(screen.preview.sphere, i * 3 + 1) - 0.16 *
+                    at(screen.preview.sphere, i * 3 + 2)
+                  radius: "=at(screen.preview.sphere, i * 3 + 2) * 0.69"
+                  fill: "#65aeb6"
+                -
+                  kind: "circle"
+                  x: >-
+                    =at(screen.preview.sphere, i * 3 + 0) - 0.24 *
+                    at(screen.preview.sphere, i * 3 + 2)
+                  y: >-
+                    =at(screen.preview.sphere, i * 3 + 1) - 0.24 *
+                    at(screen.preview.sphere, i * 3 + 2)
+                  radius: "=at(screen.preview.sphere, i * 3 + 2) * 0.48"
+                  fill: "#90cdd0"
+                -
+                  kind: "circle"
+                  x: >-
+                    =at(screen.preview.sphere, i * 3 + 0) - 0.32 *
+                    at(screen.preview.sphere, i * 3 + 2)
+                  y: >-
+                    =at(screen.preview.sphere, i * 3 + 1) - 0.32 *
+                    at(screen.preview.sphere, i * 3 + 2)
+                  radius: "=at(screen.preview.sphere, i * 3 + 2) * 0.25"
+                  fill: "#bde7e4"
+                -
+                  kind: "circle"
+                  x: >-
+                    =at(screen.preview.sphere, i * 3 + 0) - 0.39 *
+                    at(screen.preview.sphere, i * 3 + 2)
+                  y: >-
+                    =at(screen.preview.sphere, i * 3 + 1) - 0.39 *
+                    at(screen.preview.sphere, i * 3 + 2)
+                  radius: "=at(screen.preview.sphere, i * 3 + 2) * 0.09"
+                  fill: "#efffff"
+            -
+              kind: "repeat"
+              var: "i"
+              count: >-
+                =(len(screen.preview.edges) ?? 0) <= 256 &&
+                mod((len(screen.preview.edges) ?? 0), 4) == 0 ?
+                (len(screen.preview.edges) ?? 0) / 4 : 0
+              items:
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: "=at(screen.preview.edges, i * 4 + 0)"
+                      y: "=at(screen.preview.edges, i * 4 + 1)"
+                    -
+                      x: "=at(screen.preview.edges, i * 4 + 2)"
+                      y: "=at(screen.preview.edges, i * 4 + 3)"
+                  color: "success"
+                  width: 1.1
+            -
+              kind: "repeat"
+              var: "i"
+              count: >-
+                =(len(screen.preview.path) ?? 0) <= 48 &&
+                mod((len(screen.preview.path) ?? 0), 4) == 0 ?
+                (len(screen.preview.path) ?? 0) / 4 : 0
+              items:
+                -
+                  kind: "line"
+                  points:
+                    -
+                      x: "=at(screen.preview.path, i * 4 + 0)"
+                      y: "=at(screen.preview.path, i * 4 + 1)"
+                    -
+                      x: "=at(screen.preview.path, i * 4 + 2)"
+                      y: "=at(screen.preview.path, i * 4 + 3)"
+                  color: "warning"
+                  width: 1
+            -
+              kind: "repeat"
+              var: "i"
+              count: >-
+                =(len(screen.preview.contacts) ?? 0) <= 192 &&
+                mod((len(screen.preview.contacts) ?? 0), 2) == 0 ?
+                (len(screen.preview.contacts) ?? 0) / 2 : 0
+              items:
+                -
+                  kind: "circle"
+                  x: "=at(screen.preview.contacts, i * 2 + 0)"
+                  y: "=at(screen.preview.contacts, i * 2 + 1)"
+                  radius: 1.5
+                  fill: "success"
+            -
+              kind: "repeat"
+              var: "i"
+              count: >-
+                =(len(screen.preview.tip) ?? 0) <= 2 &&
+                mod((len(screen.preview.tip) ?? 0), 2) == 0 ?
+                (len(screen.preview.tip) ?? 0) / 2 : 0
+              items:
+                -
+                  kind: "group"
+                  transform:
+                    translate:
+                      - "=at(screen.preview.tip, i * 2 + 0)"
+                      - "=at(screen.preview.tip, i * 2 + 1)"
+                  draw:
+                    -
+                      kind: "rect"
+                      x: -0.65
+                      y: -17
+                      width: 1.3
+                      height: 17
+                      fill: "#b9dbe6"
+                    -
+                      kind: "rect"
+                      x: -3
+                      y: -21
+                      width: 6
+                      height: 5
+                      fill: "#7693a5"
+                    -
+                      kind: "rect"
+                      x: -4
+                      y: -32
+                      width: 8
+                      height: 12
+                      fill: "#455f74"
+                    -
+                      kind: "rect"
+                      x: -4
+                      y: -23
+                      width: 8
+                      height: 1.5
+                      fill: "#65e8c1"
+                    -
+                      kind: "circle"
+                      x: 0
+                      y: 0
+                      radius: 2.6
+                      fill: "#ea2857"
+                    -
+                      kind: "circle"
+                      x: -0.8
+                      y: -0.9
+                      radius: 0.8
+                      fill: "#fff4f8"
+      id: "root_1"
+    -
+      kind: "footer"
+      id: "probe_actions"
+      a11y: {label: "Probe setup actions"}
+      layout: {height: 48, padding: 0, shrink: 0}
+      children:
+        -
+          kind: "button"
+          text: "Back"
+          layout:
+            height: 48
+            grow: 1
+            basis: 0
+            min_width: 0
+            shrink: 0
+          style:
+            text_role: "button"
+            background: "raised"
+            foreground: "foreground"
+            radius: 8
+          a11y:
+            label: "Back"
+          events:
+            activate:
+              -
+                kind: "back"
+          id: "root_2"
+        -
+          kind: "button"
+          text: "Review"
+          layout:
+            height: 48
+            grow: 1
+            basis: 0
+            min_width: 0
+            shrink: 0
+          style:
+            text_role: "button"
+            background: "raised"
+            foreground: "foreground"
+            radius: 8
+          a11y:
+            label: "Review"
+          events:
+            activate:
+              -
+                kind: "navigate"
+                target: "shared/machine-v1/probing/review.yaml"
+                mode: "push"
+          id: "root_1_0_17"
+  id: "root"
+requires: 'machine.interface_profile.probe == true && at(machine.capabilities, "probing.angled_corner") == true'

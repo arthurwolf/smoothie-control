@@ -26,6 +26,120 @@ label: Unlock code
 
 This is a node fragment. Put it in a screen's `root` or in the `children` of a container or another library component. Library props are written directly on the node next to `kind`.
 
+## Screenshots
+
+7 pictures of the real web renderer, each with the YAML it was made from. They show the `pin_input` component with different settings, themes, panel shapes and neighbours.
+
+{% endraw %}
+<div class="shot-list">
+<section class="shot" id="shot-variants">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/pin_input/variants.png' | relative_url }}" alt="The three key variants: Filled keys are raised, tonal keys sit on the surface with a thin border and outlined keys are transparent with a border." loading="lazy" width="388" height="428"><figcaption>light theme, 300 x 340 panel</figcaption></figure>
+<div class="shot-code"><h3>The three key variants</h3><p>Filled keys are raised, tonal keys sit on the surface with a thin border and outlined keys are transparent with a border.</p><pre><code class="language-yaml">content:
+  - id: pin_filled
+    kind: pin_input
+    label: Filled code
+    length: 4
+    variant: filled
+    a11y: {label: Filled code pad}
+after: [{wait_ms: 100}]</code></pre></div>
+</section>
+<section class="shot" id="shot-small_partial">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/pin_input/small_partial.png' | relative_url }}" alt="Partly typed code on a dense panel: The cells show stars for the digits already typed and underscores for the rest; OK stays off until every digit is in." loading="lazy" width="328" height="388"><figcaption>material-dark theme, 240 x 300 panel</figcaption></figure>
+<div class="shot-code"><h3>Partly typed code on a dense panel</h3><p>The cells show stars for the digits already typed and underscores for the rest; OK stays off until every digit is in.</p><pre><code class="language-yaml">state_defaults: {unlock_small_text: "12"}
+content:
+  - id: pin_small
+    kind: pin_input
+    label: Unlock code
+    length: 4
+    size: small
+    variant: tonal
+    initial: "12"
+    bind: unlock_small_text
+    a11y: {label: Unlock code small}</code></pre></div>
+</section>
+<section class="shot" id="shot-round_revealed">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/pin_input/round_revealed.png' | relative_url }}" alt="Six digits revealed on a round panel: On a round panel the pad sits inside the safe circle; reveal shows the six typed digits and the success tone marks the OK key." loading="lazy" width="408" height="408"><figcaption>cyberpunk-dark theme, 320 x 320 round panel</figcaption></figure>
+<div class="shot-code"><h3>Six digits revealed on a round panel</h3><p>On a round panel the pad sits inside the safe circle; reveal shows the six typed digits and the success tone marks the OK key.</p><pre><code class="language-yaml">content:
+  - id: pin_round
+    kind: pin_input
+    label: Service code
+    length: 6
+    reveal: true
+    tone: success
+    size: small
+    variant: outlined
+    initial: "4821"
+    ok_label: Enter
+    a11y: {label: Service code round}</code></pre></div>
+</section>
+<section class="shot" id="shot-panel_context">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/pin_input/panel_context.png' | relative_url }}" alt="In a machine access panel: Beside a heading and a status line, the pad sits below the label, so the operator sees what the code unlocks before typing it." loading="lazy" width="428" height="608"><figcaption>blueprint-dark theme, 340 x 520 panel</figcaption></figure>
+<div class="shot-code"><h3>In a machine access panel</h3><p>Beside a heading and a status line, the pad sits below the label, so the operator sees what the code unlocks before typing it.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 12}
+content:
+  - id: access_heading
+    kind: heading
+    text: Machine access
+    a11y: {label: Access heading}
+  - id: access_status
+    kind: label
+    text: Locked until a code is entered
+    layout: {shrink: 0}
+  - id: access_pin
+    kind: pin_input
+    label: Unlock code
+    length: 4
+    size: medium
+    variant: filled
+    tone: accent
+    a11y: {label: Unlock code panel}</code></pre></div>
+</section>
+<section class="shot" id="shot-disabled_locked">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/pin_input/disabled_locked.png' | relative_url }}" alt="Disabled pad while the machine is busy: When disabled is true every key is greyed out and ignores taps, so the code already entered stays visible but cannot change." loading="lazy" width="348" height="388"><figcaption>light theme, 260 x 300 panel</figcaption></figure>
+<div class="shot-code"><h3>Disabled pad while the machine is busy</h3><p>When disabled is true every key is greyed out and ignores taps, so the code already entered stays visible but cannot change.</p><pre><code class="language-yaml">state_defaults: {locked_pin_text: "42"}
+content:
+  - id: pin_disabled
+    kind: pin_input
+    label: Locked code
+    length: 4
+    size: small
+    variant: tonal
+    tone: neutral
+    disabled: true
+    initial: "42"
+    bind: locked_pin_text
+    a11y: {label: Locked code pad}</code></pre></div>
+</section>
+<section class="shot" id="shot-large_warning_desktop">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/pin_input/large_warning_desktop.png' | relative_url }}" alt="Large outlined pad with a warning key: The large size gives 52 px keys for a desktop screen, and the warning tone marks the OK key as a choice that needs care, here an override." loading="lazy" width="508" height="528"><figcaption>material-dark theme, 420 x 440 panel</figcaption></figure>
+<div class="shot-code"><h3>Large outlined pad with a warning key</h3><p>The large size gives 52 px keys for a desktop screen, and the warning tone marks the OK key as a choice that needs care, here an override.</p><pre><code class="language-yaml">content:
+  - id: pin_large
+    kind: pin_input
+    label: Override code
+    length: 3
+    size: large
+    variant: outlined
+    tone: warning
+    ok_label: Override
+    a11y: {label: Override code pad}</code></pre></div>
+</section>
+<section class="shot" id="shot-long_code_error">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/pin_input/long_code_error.png' | relative_url }}" alt="Eight-digit code with a risky key: An eight-digit code uses the widest cell row; seven digits are typed here, so OK stays off, and the error tone shows the key is risky once enabled." loading="lazy" width="388" height="448"><figcaption>blueprint-dark theme, 300 x 360 panel</figcaption></figure>
+<div class="shot-code"><h3>Eight-digit code with a risky key</h3><p>An eight-digit code uses the widest cell row; seven digits are typed here, so OK stays off, and the error tone shows the key is risky once enabled.</p><pre><code class="language-yaml">content:
+  - id: pin_long
+    kind: pin_input
+    label: Factory reset code
+    length: 8
+    reveal: true
+    size: small
+    variant: tonal
+    tone: error
+    initial: "2026102"
+    ok_label: Reset
+    a11y: {label: Factory reset code pad}</code></pre></div>
+</section>
+</div>
+{% raw %}
+
 ## Props
 
 | Prop | Type | Default | Bindable | Description |

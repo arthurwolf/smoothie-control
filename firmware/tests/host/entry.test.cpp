@@ -1,4 +1,4 @@
-// Text entry screen model: replays contracts/fixtures/entry-screen-v0.1.jsonl (shared with the TypeScript twin)
+// Text entry screen model: replays contracts/fixtures/entry-screen-v0.1.jsonl (shared with the browser adapter)
 // and checks geometry on round and rectangular viewports. Pure model, no LVGL.
 #include "sc_platform/entry_model.hpp"
 #include "components.hpp"
@@ -257,45 +257,35 @@ void run_compact_command_rows() {
     config.charset = Charset::ssid;
     config.initial = "Panel";
     Model model(config);
-    const auto grid = model.layout(172, 640, false, 0);
-    const auto first_command = grid.cells.size() - 6;
-    CHECK(grid.cells[first_command].label == "Esc" && grid.cells[first_command + 3].label == "Space",
-          "compact grid preserves flat key order");
-    CHECK(grid.cells[first_command].box.y < grid.cells[first_command + 3].box.y, "compact grid wraps commands");
-    const auto wrapped_edge = model.layout(255, 208, false, 0);
-    CHECK(wrapped_edge.cells[first_command].box.y < wrapped_edge.cells.back().box.y, "last narrow width wraps with enough height");
-    const auto wide_edge = model.layout(256, 208, false, 0);
-    CHECK(wide_edge.cells[first_command].box.y == wide_edge.cells.back().box.y, "first wider viewport fits one row");
-    model.layout(172, 640, false, 0);
-    for (size_t i = first_command; i < grid.cells.size(); ++i)
-        CHECK(grid.cells[i].box.w >= 32, "compact command %s has enough width", grid.cells[i].label.c_str());
-
-    model.apply({Op::previous, {}, 0, 0});
-    CHECK(model.focus_label() == "Done", "linear focus reaches Done");
-    model.apply({Op::right, {}, 0, 0});
-    CHECK(model.focus_label() == "Space", "Right wraps within the second command row");
-    model.apply({Op::up, {}, 0, 0});
-    CHECK(model.focus_label() == "Esc", "Up follows the visible command rows");
-    const auto landscape = model.layout(640, 172, false, 0);
-    CHECK(model.focus_label() == "Esc" && model.draft() == "Panel", "resize preserves the complete edit state");
-    CHECK(landscape.cells[first_command].box.y == landscape.cells.back().box.y, "landscape uses one command row");
-
-    auto symbols = model.layout(172, 640, false, 0);
-    model.apply({Op::pick, {}, first_command + 2, 0});
-    CHECK(model.focus_label() == "abc", "page switch retains the focused toggle");
-    symbols = model.layout(172, 640, false, 0);
-    CHECK(symbols.cells[symbols.cells.size() - 5].box.y < symbols.cells.back().box.y, "symbol commands wrap too");
-    model.apply({Op::pick, {}, symbols.cells.size() - 2, 0});
-    CHECK(model.draft() == "Pane" && model.outcome() == Outcome::editing, "touch index still addresses Del");
-    model.apply({Op::pick, {}, symbols.cells.size() - 1, 0});
-    CHECK(model.outcome() == Outcome::committed, "touch index still addresses Done");
-
-    config.charset = Charset::multiline;
-    Model multiline(config);
-    const auto lines = multiline.layout(172, 640, false, 0);
-    const auto& keys = lines.cells;
-    CHECK(keys[keys.size() - 9].box.y < keys[keys.size() - 6].box.y &&
-          keys[keys.size() - 6].box.y < keys.back().box.y, "multiline wraps nine commands over three rows");
+    for (const auto& size : {std::pair<int,int>{172,640},{360,360},{600,450},{800,480},{640,172},{255,208},{256,208},{256,144}}) {
+        const auto [w,h] = size;
+        auto view = [&]{ return model.layout(w,h,w == h,0); };
+        const auto pick = [&](const std::string& label) {
+            const auto v = view();
+            const auto it = std::find_if(v.cells.begin(),v.cells.end(),[&](const Cell& c){return c.label == label;});
+            CHECK(it != v.cells.end(), "missing %s",label.c_str());
+            if (it != v.cells.end()) model.apply({Op::pick,{},size_t(it-v.cells.begin()),0});
+        };
+        const auto grid = view();
+        std::string letters;
+        for (const auto& key : grid.cells) {
+            if (key.kind == Kind::character && key.label[0] >= 'a' && key.label[0] <= 'z') letters += key.label;
+            if (h == 144) CHECK(key.box.h >= 20, "compact target %s",key.label.c_str());
+            if (w == 172) CHECK(key.box.w >= 32 && key.box.h >= 40,"portrait target %s",key.label.c_str());
+        }
+        std::sort(letters.begin(),letters.end());
+        CHECK(letters == "abcdefghijklmnopqrstuvwxyz","one tap alphabet at %d",w);
+        pick("<"); pick("123"); pick("0"); pick("#+="); pick("!"); pick("ABC");
+        CHECK(model.draft() == "Pane0!l","insert at preserved cursor");
+        pick("Del"); pick("Del"); pick(">");
+        CHECK(model.draft() == "Panel","deletion restores draft");
+        pick("z"); pick("Del");
+        CHECK(model.focus_label() == "Del","focused delete");
+    }
+    const auto rotated = model.layout(640,172,false,0);
+    CHECK(model.focus_label() == "Del" && model.draft() == "Panel","resize retains focus and draft");
+    model.apply({Op::pick,{},rotated.cells.size()-1,0});
+    CHECK(model.outcome() == Outcome::committed,"touch Done");
 }
 void run_units() {
     CHECK(derive_mode(ControlScheme::cross, false, false) == Mode::grid, "cross grid");
@@ -320,10 +310,10 @@ void run_units() {
     model.set_mode(Mode::scan);
     CHECK(model.draft() == "keep" && model.mode() == Mode::scan && model.level() == 1 && model.focus_label() == "abc", "set_mode keeps draft");
     model.set_mode(Mode::grid);
-    CHECK(model.focus_label() == "1", "grid cursor restarts");
+    CHECK(model.focus_label() == "ABC", "grid cursor restarts");
     // Key counts per mode.
     Model grid({}), scan([] { Config c; c.mode = Mode::scan; return c; }());
-    CHECK(grid.key_count() == 45 && scan.key_count() == 26, "key counts grid %zu scan %zu", grid.key_count(), scan.key_count());
+    CHECK(grid.key_count() == 36 && scan.key_count() == 26, "key counts grid %zu scan %zu", grid.key_count(), scan.key_count());
 }
 void run_multiline() {
     for (auto mode : {Mode::grid, Mode::scan}) {

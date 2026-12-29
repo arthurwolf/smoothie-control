@@ -25,6 +25,121 @@ kind: wifi_status
 
 This is a node fragment. Put it in a screen's `root` or in the `children` of a container or another library component. Library props are written directly on the node next to `kind`.
 
+## Screenshots
+
+7 pictures of the real web renderer, each with the YAML it was made from. They show the `wifi_status` component with different settings, themes, panel shapes and neighbours.
+
+{% endraw %}
+<div class="shot-list">
+<section class="shot" id="shot-quality_levels_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/wifi_status/quality_levels_light.png' | relative_url }}" alt="Good, fair and weak links side by side: Each row fills as many bars as its quality reaches, so the three networks read as strong, fair and weak at a glance." loading="lazy" width="508" height="328"><figcaption>light theme, 420 x 240 panel</figcaption></figure>
+<div class="shot-code"><h3>Good, fair and weak links side by side</h3><p>Each row fills as many bars as its quality reaches, so the three networks read as strong, fair and weak at a glance.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 10}
+content:
+  - {id: wifi_good, kind: wifi_status, ssid: Shop-5G, quality: 88}
+  - {id: wifi_fair, kind: wifi_status, ssid: Shop-2G, quality: 52}
+  - {id: wifi_weak, kind: wifi_status, ssid: Garage, quality: 18}</code></pre></div>
+</section>
+<section class="shot" id="shot-rssi_material_panel">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/wifi_status/rssi_material_panel.png' | relative_url }}" alt="Signal in dBm beside a scan button: The raw strength in dBm appears under the network name, and a scan button sits beside the indicator." loading="lazy" width="468" height="238"><figcaption>material-dark theme, 380 x 150 panel</figcaption></figure>
+<div class="shot-code"><h3>Signal in dBm beside a scan button</h3><p>The raw strength in dBm appears under the network name, and a scan button sits beside the indicator.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 12}
+content:
+  - id: wifi_panel_row
+    kind: container
+    layout:
+      direction: row
+      align: center
+      gap: 12
+      min_height: 56
+      shrink: 0
+    children:
+      - id: wifi_rssi
+        kind: wifi_status
+        ssid: Workshop
+        rssi: -62
+        size: medium
+        layout: {grow: 1}
+      - id: wifi_scan
+        kind: button
+        text: Scan
+        layout: {shrink: 0, min_width: 84}
+  - id: wifi_panel_row2
+    kind: container
+    layout:
+      direction: row
+      align: center
+      gap: 12
+      min_height: 48
+      shrink: 0
+    children:
+      - id: wifi_rssi_weak
+        kind: wifi_status
+        ssid: Garage
+        rssi: -84
+        size: medium
+        layout: {grow: 1}
+      - id: wifi_join
+        kind: button
+        text: Join
+        layout: {shrink: 0, min_width: 84}</code></pre></div>
+</section>
+<section class="shot" id="shot-no_signal_cyber_small">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/wifi_status/no_signal_cyber_small.png' | relative_url }}" alt="No signal shown as an empty indicator: With neither quality nor rssi the bars stay empty and the text reads No signal, so a missing report never looks like a strong link." loading="lazy" width="388" height="208"><figcaption>cyberpunk-dark theme, 300 x 120 panel</figcaption></figure>
+<div class="shot-code"><h3>No signal shown as an empty indicator</h3><p>With neither quality nor rssi the bars stay empty and the text reads No signal, so a missing report never looks like a strong link.</p><pre><code class="language-yaml">content:
+  - {id: wifi_missing, kind: wifi_status, label: Wi-Fi, size: small}</code></pre></div>
+</section>
+<section class="shot" id="shot-round_small_blueprint">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/wifi_status/round_small_blueprint.png' | relative_url }}" alt="Small link status on a round panel: On a round panel the small size keeps the network name and percentage inside the central band of the circle." loading="lazy" width="388" height="388"><figcaption>blueprint-dark theme, 300 x 300 round panel</figcaption></figure>
+<div class="shot-code"><h3>Small link status on a round panel</h3><p>On a round panel the small size keeps the network name and percentage inside the central band of the circle.</p><pre><code class="language-yaml">content:
+  - id: wifi_round
+    kind: wifi_status
+    ssid: Printer AP
+    quality: 64
+    size: small
+    a11y: {label: Printer link}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport_material">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/wifi_status/small_viewport_material.png' | relative_url }}" alt="Compact link in a narrow strip: In a short strip the small size keeps the network name, the bars and the percentage on one line." loading="lazy" width="268" height="172"><figcaption>material-dark theme, 180 x 84 panel</figcaption></figure>
+<div class="shot-code"><h3>Compact link in a narrow strip</h3><p>In a short strip the small size keeps the network name, the bars and the percentage on one line.</p><pre><code class="language-yaml">container: {direction: column, padding: 8, gap: 6}
+content:
+  - id: wifi_strip
+    kind: wifi_status
+    ssid: Shop-5G
+    quality: 76
+    size: small</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_stack_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/wifi_status/portrait_stack_light.png' | relative_url }}" alt="Link list on a tall portrait screen: On a portrait screen the indicators stack in one column, each keeping its own bars, name and dBm line." loading="lazy" width="348" height="508"><figcaption>light theme, 260 x 420 panel</figcaption></figure>
+<div class="shot-code"><h3>Link list on a tall portrait screen</h3><p>On a portrait screen the indicators stack in one column, each keeping its own bars, name and dBm line.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 12}
+content:
+  - id: wifi_portrait_a
+    kind: wifi_status
+    ssid: Shop-5G
+    rssi: -48
+    size: medium
+  - id: wifi_portrait_b
+    kind: wifi_status
+    ssid: Shop-2G
+    rssi: -66
+    size: medium
+  - id: wifi_portrait_c
+    kind: wifi_status
+    ssid: Garage
+    rssi: -88
+    size: medium</code></pre></div>
+</section>
+<section class="shot" id="shot-label_fallback_zero_cyber">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/wifi_status/label_fallback_zero_cyber.png' | relative_url }}" alt="Zero quality and the label fallback: A quality of 0 fills no bars and reads 0 percent, while the empty name falls back to the label text, so the two cases are told apart." loading="lazy" width="428" height="208"><figcaption>cyberpunk-dark theme, 340 x 120 panel</figcaption></figure>
+<div class="shot-code"><h3>Zero quality and the label fallback</h3><p>A quality of 0 fills no bars and reads 0 percent, while the empty name falls back to the label text, so the two cases are told apart.</p><pre><code class="language-yaml">content:
+  - id: wifi_zero
+    kind: wifi_status
+    label: Spare AP
+    ssid: ""
+    quality: 0
+    size: medium</code></pre></div>
+</section>
+</div>
+{% raw %}
+
 ## Props
 
 | Prop | Type | Default | Bindable | Description |

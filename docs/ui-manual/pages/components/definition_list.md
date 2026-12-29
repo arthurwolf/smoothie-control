@@ -29,6 +29,172 @@ a11y: {label: Firmware details}
 
 This is a node fragment. Put it in a screen's `root` or in the `children` of a container or another library component. Library props are written directly on the node next to `kind`.
 
+## Screenshots
+
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `definition_list` component with different settings, themes, panel shapes and neighbours.
+
+{% endraw %}
+<div class="shot-list">
+<section class="shot" id="shot-side_plain_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/definition_list/side_plain_light.png' | relative_url }}" alt="Side orientation, plain: Each term sits on the left and its value on the right of the same row; the thin dividers separate the four facts." loading="lazy" width="508" height="348"><figcaption>light theme, 420 x 260 panel</figcaption></figure>
+<div class="shot-code"><h3>Side orientation, plain</h3><p>Each term sits on the left and its value on the right of the same row; the thin dividers separate the four facts.</p><pre><code class="language-yaml">content:
+  - id: firmware_info
+    kind: definition_list
+    variant: plain
+    size: medium
+    orientation: side
+    items:
+      - {key: fw, text: Firmware, value: "1.1.4"}
+      - {key: up, text: Uptime, value: "3 h 12 min"}
+      - {key: bed, text: Bed, value: "60 °C"}
+      - {key: board, text: Board, value: Smoothieboard 5X}
+    dividers: true
+    a11y: {label: Firmware details}</code></pre></div>
+</section>
+<section class="shot" id="shot-stacked_boxed_round">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/definition_list/stacked_boxed_round.png' | relative_url }}" alt="Stacked values on a round panel: The stacked orientation puts each value under its term, which keeps centred text inside the circle; the boxed frame ties the list together." loading="lazy" width="388" height="388"><figcaption>material-dark theme, 300 x 300 round panel</figcaption></figure>
+<div class="shot-code"><h3>Stacked values on a round panel</h3><p>The stacked orientation puts each value under its term, which keeps centred text inside the circle; the boxed frame ties the list together.</p><pre><code class="language-yaml">content:
+  - id: round_summary
+    kind: definition_list
+    variant: boxed
+    size: small
+    orientation: stacked
+    tone: accent
+    items:
+      - {key: state, text: State, value: Idle}
+      - {key: temp, text: Hotend, value: "24 °C"}
+      - {key: time, text: Time, value: "0 min"}
+    dividers: true
+    a11y: {label: Machine summary}</code></pre></div>
+</section>
+<section class="shot" id="shot-striped_large_live">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/definition_list/striped_large_live.png' | relative_url }}" alt="Striped large rows with live values: The values come from a live list, so the uptime and bed readings update when an action writes them; striping replaces the dividers." loading="lazy" width="548" height="388"><figcaption>cyberpunk-dark theme, 460 x 300 panel</figcaption></figure>
+<div class="shot-code"><h3>Striped large rows with live values</h3><p>The values come from a live list, so the uptime and bed readings update when an action writes them; striping replaces the dividers.</p><pre><code class="language-yaml">state_defaults:
+  report_values: ["3 h 12 min", "60 °C", benchy.gcode, "42 of 120"]
+content:
+  - id: live_report
+    kind: definition_list
+    variant: striped
+    size: large
+    orientation: side
+    live_key: report_values
+    items:
+      - {key: up, text: Uptime, value: "0 h"}
+      - {key: bed, text: Bed, value: "0 °C"}
+      - {key: job, text: Job, value: none}
+      - {key: layer, text: Layer, value: "0 of 0"}
+    a11y: {label: Live report}</code></pre></div>
+</section>
+<section class="shot" id="shot-warning_small_in_panel">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/definition_list/warning_small_in_panel.png' | relative_url }}" alt="Warning tone in a settings panel: Setting the tone to warning colours every value, which flags the whole list; the divider and title show it sits inside a larger panel." loading="lazy" width="408" height="488"><figcaption>light theme, 320 x 400 panel</figcaption></figure>
+<div class="shot-code"><h3>Warning tone in a settings panel</h3><p>Setting the tone to warning colours every value, which flags the whole list; the divider and title show it sits inside a larger panel.</p><pre><code class="language-yaml">container: {direction: column, padding: 14, gap: 10}
+content:
+  - id: panel_head
+    kind: text
+    text: Heater status
+    wrap: none
+    layout: {shrink: 0}
+  - id: heater_list
+    kind: definition_list
+    variant: boxed
+    size: small
+    orientation: side
+    tone: warning
+    items:
+      - {key: hot, text: Hotend, value: "212 °C"}
+      - {key: bed, text: Bed, value: "65 °C"}
+      - {key: fan, text: Fan, value: "40 %"}
+    a11y: {label: Heater status}
+  - {id: panel_split, kind: divider, label: Limits, size: medium}
+  - id: limits_list
+    kind: definition_list
+    size: small
+    orientation: side
+    items:
+      - {key: maxhot, text: Max hotend, value: "260 °C"}
+    a11y: {label: Heater limits}</code></pre></div>
+</section>
+<section class="shot" id="shot-stacked_blueprint_long">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/definition_list/stacked_blueprint_long.png' | relative_url }}" alt="Long values stacked under their terms: Long values such as file names wrap under the term instead of squeezing the term into a narrow column on a tall panel." loading="lazy" width="448" height="448"><figcaption>blueprint-dark theme, 360 x 360 panel</figcaption></figure>
+<div class="shot-code"><h3>Long values stacked under their terms</h3><p>Long values such as file names wrap under the term instead of squeezing the term into a narrow column on a tall panel.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 8}
+content:
+  - id: file_title
+    kind: text
+    text: Current job
+    wrap: none
+    layout: {shrink: 0}
+  - id: job_details
+    kind: definition_list
+    variant: plain
+    size: medium
+    orientation: stacked
+    items:
+      - {key: file, text: File, value: benchy_v3_calibration_cube.gcode}
+      - {key: start, text: Started, value: "2026-10-16 14:02:00"}
+      - {key: eta, text: Remaining, value: "1 h 05 min"}
+    a11y: {label: Current job details}
+  - {id: job_open, kind: button, text: Open job}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_success_tight">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/definition_list/small_success_tight.png' | relative_url }}" alt="Small viewport with the success tone: On a small rectangular screen the small size keeps all four rows visible; the success tone marks a list that reports a passed check." loading="lazy" width="328" height="238"><figcaption>light theme, 240 x 150 panel</figcaption></figure>
+<div class="shot-code"><h3>Small viewport with the success tone</h3><p>On a small rectangular screen the small size keeps all four rows visible; the success tone marks a list that reports a passed check.</p><pre><code class="language-yaml">content:
+  - id: check_result
+    kind: definition_list
+    variant: plain
+    size: small
+    orientation: side
+    tone: success
+    dividers: false
+    items:
+      - {key: probe, text: Probe, value: OK}
+      - {key: home, text: Homing, value: Done}
+      - {key: fan, text: Fan, value: "40 %"}
+      - {key: sd, text: SD card, value: Ready}
+    a11y: {label: Check result}</code></pre></div>
+</section>
+<section class="shot" id="shot-empty_placeholder_text">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/definition_list/empty_placeholder_text.png' | relative_url }}" alt="Empty list showing placeholder text: With no items the component shows its empty text instead of rows, so a panel never looks broken before a job is loaded." loading="lazy" width="448" height="268"><figcaption>blueprint-dark theme, 360 x 180 panel</figcaption></figure>
+<div class="shot-code"><h3>Empty list showing placeholder text</h3><p>With no items the component shows its empty text instead of rows, so a panel never looks broken before a job is loaded.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 8}
+content:
+  - id: job_head
+    kind: text
+    text: Current job
+    wrap: none
+    layout: {shrink: 0}
+  - id: no_job
+    kind: definition_list
+    variant: boxed
+    size: medium
+    orientation: side
+    items: []
+    empty_text: No job loaded
+    a11y: {label: Current job details}</code></pre></div>
+</section>
+<section class="shot" id="shot-error_portrait_with_button">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/definition_list/error_portrait_with_button.png' | relative_url }}" alt="Error tone in a portrait status panel: The error tone colours the whole list red, and the button under it stays readable as the action to take; the list is stacked to suit the tall narrow panel." loading="lazy" width="388" height="568"><figcaption>cyberpunk-dark theme, 300 x 480 panel</figcaption></figure>
+<div class="shot-code"><h3>Error tone in a portrait status panel</h3><p>The error tone colours the whole list red, and the button under it stays readable as the action to take; the list is stacked to suit the tall narrow panel.</p><pre><code class="language-yaml">container: {direction: column, padding: 14, gap: 12}
+content:
+  - id: fault_head
+    kind: text
+    text: Fault
+    wrap: none
+    layout: {shrink: 0}
+  - id: fault_list
+    kind: definition_list
+    variant: boxed
+    size: medium
+    orientation: stacked
+    tone: error
+    items:
+      - {key: code, text: Code, value: MAX_TEMP}
+      - {key: hot, text: Hotend, value: "288 °C"}
+      - {key: limit, text: Limit, value: "260 °C"}
+    a11y: {label: Fault details}
+  - {id: fault_clear, kind: button, text: Acknowledge}</code></pre></div>
+</section>
+</div>
+{% raw %}
+
 ## Props
 
 | Prop | Type | Default | Bindable | Description |

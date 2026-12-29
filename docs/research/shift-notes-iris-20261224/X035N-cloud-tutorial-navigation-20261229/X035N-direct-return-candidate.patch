@@ -1,0 +1,24 @@
+--- a/docs/ui-manual/examples/navigation/home.yaml
++++ b/docs/ui-manual/examples/navigation/home.yaml
+@@ -12,4 +12,4 @@
+       layout: {height: 48}
+       events:
+         activate:
+-          - {kind: navigate, target: prepare.yaml, mode: push}
++          - {kind: navigate, target: prepare.yaml, mode: push, arguments: {return_path: history}}
+--- a/docs/ui-manual/examples/navigation/prepare.yaml
++++ b/docs/ui-manual/examples/navigation/prepare.yaml
+@@ -1,5 +1,7 @@
+ schema_version: "0.1"
+ id: prepare
++parameters:
++  return_path: {values: ["direct", "history"], default: "direct"}
+ root:
+   id: page
+   kind: container
+@@ -11,4 +13,4 @@
+       kind: button
+       text: Back
+       layout: {height: 48}
+-      events: {activate: [{kind: back}]}
++      events: {activate: [{kind: back, if: 'parameters.return_path == "history"'}, {kind: navigate, target: home.yaml, mode: replace, if: 'parameters.return_path != "history"'}]}

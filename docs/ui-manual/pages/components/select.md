@@ -27,6 +27,174 @@ items: [{key: pla, text: PLA}, {key: petg, text: PETG}]
 
 This is a node fragment. Put it in a screen's `root` or in the `children` of a container or another library component. Library props are written directly on the node next to `kind`.
 
+## Screenshots
+
+7 pictures of the real web renderer, each with the YAML it was made from. They show the `select` component with different settings, themes, panel shapes and neighbours.
+
+{% endraw %}
+<div class="shot-list">
+<section class="shot" id="shot-closed_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/select/closed_light.png' | relative_url }}" alt="Closed fields with and without a choice: The outlined field shows the chosen Normal profile, while the filled field below shows its placeholder because nothing is chosen yet." loading="lazy" width="508" height="348"><figcaption>light theme, 420 x 260 panel</figcaption></figure>
+<div class="shot-code"><h3>Closed fields with and without a choice</h3><p>The outlined field shows the chosen Normal profile, while the filled field below shows its placeholder because nothing is chosen yet.</p><pre><code class="language-yaml">content:
+  - id: feed_profile_closed
+    kind: select
+    label: Feed profile
+    variant: outlined
+    placeholder: Pick a profile
+    initial: normal
+    items:
+      - {key: slow, text: Slow}
+      - {key: normal, text: Normal}
+      - {key: fast, text: Fast}
+    a11y: {label: Feed profile}
+  - id: material_closed
+    kind: select
+    label: Material
+    variant: filled
+    placeholder: Pick a material
+    items:
+      - {key: pla, text: PLA}
+      - {key: petg, text: PETG}
+      - {key: abs, text: ABS, enabled: false}
+    a11y: {label: Material}</code></pre></div>
+</section>
+<section class="shot" id="shot-open_bottom_cyberpunk">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/select/open_bottom_cyberpunk.png' | relative_url }}" alt="Open list pinned to the bottom: With placement bottom the option list opens like a sheet near the thumb; the disabled option is greyed and cannot be picked." loading="lazy" width="508" height="648"><figcaption>cyberpunk-dark theme, 420 x 560 panel</figcaption></figure>
+<div class="shot-code"><h3>Open list pinned to the bottom</h3><p>With placement bottom the option list opens like a sheet near the thumb; the disabled option is greyed and cannot be picked.</p><pre><code class="language-yaml">content:
+  - id: feed_bottom
+    kind: select
+    label: Feed profile
+    variant: outlined
+    tone: success
+    size: large
+    placement: bottom
+    open: true
+    placeholder: Pick a profile
+    initial: normal
+    items:
+      - {key: slow, text: Slow}
+      - {key: normal, text: Normal}
+      - {key: fast, text: Fast}
+      - {key: turbo, text: Turbo, enabled: false}
+    a11y: {label: Feed profile}</code></pre></div>
+</section>
+<section class="shot" id="shot-open_top_material">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/select/open_top_material.png' | relative_url }}" alt="Open list pinned to the top: The top placement pins the list under the status area, and the marker uses the warning tone to flag a choice that needs care." loading="lazy" width="508" height="508"><figcaption>material-dark theme, 420 x 420 panel</figcaption></figure>
+<div class="shot-code"><h3>Open list pinned to the top</h3><p>The top placement pins the list under the status area, and the marker uses the warning tone to flag a choice that needs care.</p><pre><code class="language-yaml">content:
+  - id: nozzle_top
+    kind: select
+    label: Nozzle size
+    variant: plain
+    tone: warning
+    placement: top
+    open: true
+    initial: n04
+    items:
+      - {key: n02, text: "0.2 mm"}
+      - {key: n04, text: "0.4 mm"}
+      - {key: n06, text: "0.6 mm"}
+    a11y: {label: Nozzle size}</code></pre></div>
+</section>
+<section class="shot" id="shot-round_small_center">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/select/round_small_center.png' | relative_url }}" alt="Small centred list on a round panel: On a round panel the list sits in the middle of the screen, and the small size keeps the field inside the safe square." loading="lazy" width="328" height="328"><figcaption>blueprint-dark theme, 240 x 240 round panel</figcaption></figure>
+<div class="shot-code"><h3>Small centred list on a round panel</h3><p>On a round panel the list sits in the middle of the screen, and the small size keeps the field inside the safe square.</p><pre><code class="language-yaml">content:
+  - id: round_speed_select
+    kind: select
+    label: Speed
+    size: small
+    placement: center
+    open: true
+    initial: normal
+    items:
+      - {key: slow, text: Slow}
+      - {key: normal, text: Normal}
+      - {key: fast, text: Fast}
+    a11y: {label: Round speed select}</code></pre></div>
+</section>
+<section class="shot" id="shot-panel_context_portrait">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/select/panel_context_portrait.png' | relative_url }}" alt="Select in a portrait settings panel: A tap on the filament field opens its list above the neighbouring locked Nozzle field and the Apply button; the heading names the field, so its own label is hidden." loading="lazy" width="428" height="448"><figcaption>light theme, 340 x 360 panel</figcaption></figure>
+<div class="shot-code"><h3>Select in a portrait settings panel</h3><p>A tap on the filament field opens its list above the neighbouring locked Nozzle field and the Apply button; the heading names the field, so its own label is hidden.</p><pre><code class="language-yaml">content:
+  - id: settings_panel
+    kind: panel
+    children:
+      - {id: settings_heading, kind: heading, text: Filament}
+      - id: filament_select
+        kind: select
+        label: Filament type
+        show_label: false
+        variant: outlined
+        placeholder: Pick a type
+        initial: petg
+        items:
+          - {key: pla, text: PLA}
+          - {key: petg, text: PETG}
+          - {key: abs, text: ABS}
+        a11y: {label: Filament type}
+      - id: locked_select
+        kind: select
+        label: Nozzle
+        readonly: true
+        variant: filled
+        initial: n04
+        items: [{key: n04, text: "0.4 mm"}]
+        a11y: {label: Nozzle (locked)}
+      - id: apply_button
+        kind: button
+        text: Apply
+        a11y: {label: Apply}
+after: [{tap: filament_select}]</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport_medium">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/select/small_viewport_medium.png' | relative_url }}" alt="Compact field on a small screen: On a 180 by 150 pixel screen the small size keeps the field and its label inside the frame, and the plain variant saves space by drawing no border." loading="lazy" width="268" height="238"><figcaption>material-dark theme, 180 x 150 panel</figcaption></figure>
+<div class="shot-code"><h3>Compact field on a small screen</h3><p>On a 180 by 150 pixel screen the small size keeps the field and its label inside the frame, and the plain variant saves space by drawing no border.</p><pre><code class="language-yaml">content:
+  - id: small_mode_select
+    kind: select
+    label: Mode
+    size: small
+    variant: plain
+    placeholder: Pick a mode
+    initial: auto
+    items:
+      - {key: auto, text: Auto}
+      - {key: manual, text: Manual}
+    a11y: {label: Mode}</code></pre></div>
+</section>
+<section class="shot" id="shot-disabled_controlled_cyberpunk">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/select/disabled_controlled_cyberpunk.png' | relative_url }}" alt="Disabled and controlled fields beside a button: The disabled field is greyed out and ignores taps, while the controlled field always shows the value passed in, so the list only changes the choice through its change event." loading="lazy" width="508" height="388"><figcaption>cyberpunk-dark theme, 420 x 300 panel</figcaption></figure>
+<div class="shot-code"><h3>Disabled and controlled fields beside a button</h3><p>The disabled field is greyed out and ignores taps, while the controlled field always shows the value passed in, so the list only changes the choice through its change event.</p><pre><code class="language-yaml">content:
+  - id: controlled_panel
+    kind: panel
+    children:
+      - {id: controlled_heading, kind: heading, text: Print job}
+      - id: material_locked_select
+        kind: select
+        label: Material
+        variant: outlined
+        tone: neutral
+        disabled: true
+        initial: pla
+        items: [{key: pla, text: PLA}, {key: petg, text: PETG}]
+        a11y: {label: Material (disabled)}
+      - id: controlled_speed_select
+        kind: select
+        label: Speed profile
+        variant: filled
+        tone: success
+        value: fast
+        initial: normal
+        items:
+          - {key: normal, text: Normal}
+          - {key: fast, text: Fast}
+        a11y: {label: Speed profile}
+      - id: controlled_apply
+        kind: button
+        text: Apply
+        a11y: {label: Apply}
+after: [{tap: controlled_speed_select}]</code></pre></div>
+</section>
+</div>
+{% raw %}
+
 ## Props
 
 | Prop | Type | Default | Bindable | Description |

@@ -1,4 +1,5 @@
 #include "internal.hpp"
+#include <smoothie_control/probe.hpp>
 namespace smoothie_control::detail {
 namespace {
 // Native hosts can construct typed values directly. Bound them before serialization
@@ -19,7 +20,7 @@ class ScreenBudget {
    for(const auto& [name,expression]:a.expressions)
     if(a.arguments.count(name)||!text(name)||!text(expression))return false;
   }
-  const auto& i=a.intent;if(!text(i.query_kind)||!text(i.axis)||!text(i.output_id)||!text(i.unit)||!text(i.path)||!text(i.text)||i.axes.size()>limits_.max_sequence_items||!text(i.target)||i.zero_axes.size()>limits_.max_sequence_items)return false;for(const auto& axis:i.axes)if(!text(axis))return false;for(const auto& axis:i.zero_axes)if(!text(axis))return false;
+  const auto& i=a.intent;if(!text(i.query_kind)||!text(i.axis)||!text(i.output_id)||!text(i.unit)||!text(i.path)||!text(i.prefix)||!text(i.text)||i.axes.size()>limits_.max_sequence_items||!text(i.target)||i.zero_axes.size()>limits_.max_sequence_items)return false;for(const auto& axis:i.axes)if(!text(axis))return false;for(const auto& axis:i.zero_axes)if(!text(axis))return false;
   const auto& d=a.dialog;if(!text(d.id)||!text(d.text)||d.choices.size()>limits_.max_sequence_items||(d.input&&!enumeration(d.input->kind,2)))return false;for(const auto& c:d.choices)if(!text(c.id)||!text(c.label))return false;return true;
  }
  bool actions(const std::vector<Action>& list){if(list.size()>limits_.max_actions_per_dispatch)return false;for(const auto& a:list)if(!action(a))return false;return true;}
@@ -71,7 +72,42 @@ Result<void> preflight_theme(const ThemeTokens& t,const Limits& limits){
  return envelope_result(valid);
 }
 Result<void> preflight_machine(const MachineSnapshot& s,const Limits& limits){
- EnvelopeBudget budget(limits);bool valid=budget.charge(512)&&std::size_t(s.connection_state)<5&&valid_time(s.timestamp)&&budget.text(s.machine_state)&&budget.text(s.job.state)&&(!s.job.path||budget.text(*s.job.path))&&(!s.job.progress||budget.measurement(*s.job.progress));
+ EnvelopeBudget budget(limits);bool valid=budget.charge(512)&&std::size_t(s.connection_state)<5&&valid_time(s.timestamp)&&(!s.status_observed_at||valid_time(*s.status_observed_at))&&budget.text(s.machine_state)&&budget.text(s.job.state)&&(!s.job.path||budget.text(*s.job.path))&&(!s.job.reported_name||budget.text(*s.job.reported_name))&&(!s.job.progress||budget.measurement(*s.job.progress));
+ if(s.probe_history){
+  unsigned reports=0,points=0;
+  std::set<U32> runs;
+  if(s.probe_history->size()>80)return envelope_result(false);
+  for(const auto& h:*s.probe_history){
+   valid=valid&&probe::find(h.routine)&&h.session==s.session_id&&h.run&&runs.insert(h.run).second&&
+    h.system>=1&&h.system<=6&&h.configuration&&h.timestamp&&valid_time(h.timestamp)&&
+    !h.machine.empty()&&budget.text(h.machine)&&budget.text(h.routine)&&budget.text(h.report)&&
+    h.report.size()<=1024&&budget.charge(96)&&h.x.has_value()==h.y.has_value()&&(h.x||!h.report.empty());
+   if(!h.report.empty())++reports;
+   if(h.x&&h.y){++points;valid=valid&&std::abs(*h.x)<=1e8&&std::abs(*h.y)<=1e8;}
+  }
+  valid=valid&&reports<=40&&points<=40;
+ }
+ if(s.probing){
+  const auto& update=*s.probing;
+  valid=valid&&update.run&&update.session==s.session_id&&(probe::find(update.routine)||update.routine=="fit_probe")&&
+   budget.text(update.routine)&&budget.text(update.stage)&&budget.text(update.review)&&
+   (update.position.empty()||update.position.size()==3)&&(update.leg_start.empty()||update.leg_start.size()==3)&&(update.destination.empty()||update.destination.size()==3)&&
+   update.contacts.size()<=576&&update.contacts.size()%6==0&&update.scan_samples.size()<=32&&update.scan_samples.size()%4==0;
+  if(!update.scan_samples.empty()){
+   valid=valid&&(update.routine=="box_centre"||update.routine=="stock_envelope"||update.routine=="outside_width");
+   unsigned sides=0;
+   for(std::size_t i=3;valid&&i<update.scan_samples.size();i+=4){
+    const auto flag=update.scan_samples[i];
+    valid=sides<(update.routine=="outside_width"?2u:4u)&&
+     (flag==0||(flag==1&&(i==3||update.scan_samples[i-4]==0)));
+    if(flag==0)++sides;
+   }
+  }
+  if(valid)for(const auto* values:{&update.position,&update.leg_start,&update.destination,&update.contacts,&update.scan_samples}){
+   valid=valid&&budget.charge(values->size()*sizeof(double));
+   for(double v:*values)if(!std::isfinite(v)||std::abs(v)>1e8)valid=false;
+  }
+ }
  valid=valid&&budget.text(s.interface_profile.status)&&budget.text(s.interface_profile.source)&&budget.text(s.interface_profile.hotend_output)&&budget.text(s.interface_profile.bed_output)&&budget.text(s.interface_profile.fan_output)&&budget.text(s.interface_profile.spindle_output)&&budget.text(s.interface_profile.hotend_unit)&&budget.text(s.interface_profile.bed_unit)&&budget.text(s.interface_profile.fan_unit)&&budget.text(s.interface_profile.spindle_unit)&&budget.charge(160);
  if(s.interface_profile.fan_outputs){
   const auto& fans=*s.interface_profile.fan_outputs;
@@ -98,7 +134,7 @@ Result<void> preflight_machine(const MachineSnapshot& s,const Limits& limits){
  if(s.power)valid=valid&&budget.charge(32)&&label(s.power->state,{"on","off","unknown"})&&measurement(s.power->voltage)&&measurement(s.power->current);
  if(s.network)valid=valid&&budget.charge(32)&&(!s.network->ssid||budget.text(*s.network->ssid))&&(!s.network->ip||budget.text(*s.network->ip))&&measurement(s.network->rssi);
  if(s.fans){if(s.fans->size()>limits.max_sequence_items)return envelope_result(false);std::set<std::string> ids;for(const auto& fan:*s.fans)valid=valid&&ids.insert(fan.id).second&&budget.text(fan.id)&&budget.charge(32)&&budget.measurement(fan.percent)&&measurement(fan.rpm);}
- if(s.job_listing){if(s.job_listing->entries.size()>limits.max_sequence_items)return envelope_result(false);valid=valid&&budget.charge(32);for(const auto& entry:s.job_listing->entries)valid=valid&&budget.text(entry.path)&&budget.text(entry.kind)&&budget.charge(32)&&(entry.kind=="directory"||entry.kind=="unknown");}
+ if(s.job_listing){if(s.job_listing->entries.size()>limits.max_sequence_items)return envelope_result(false);valid=valid&&budget.charge(32)&&(!s.job_listing->prefix||budget.text(*s.job_listing->prefix));for(const auto& entry:s.job_listing->entries)valid=valid&&budget.text(entry.path)&&budget.text(entry.kind)&&budget.charge(32)&&(entry.kind=="directory"||entry.kind=="unknown");}
  if(s.alarms.size()>limits.max_sequence_items)return envelope_result(false);
  for(const auto& alarm:s.alarms)valid=valid&&budget.text(alarm.code)&&budget.text(alarm.message)&&budget.charge(32);
  return envelope_result(valid);

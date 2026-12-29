@@ -1,0 +1,33 @@
+{
+  "schema": "proof-receipt/v1",
+  "id": "probe-travel-45b06582b3d6",
+  "case": "control.probe.travel",
+  "fixture": "review-travel-v1",
+  "criterion": "Coalesce position reports during steady travel and deliver the latest actual reading at 250 ms. Show stale position and contacts immediately. Do no idle redraw.",
+  "scope": "source",
+  "run": "ni-build 45b06582b3d64f5ebddb6e45927eea13 on ubuntu-vm",
+  "revision": "Input inventory SHA256 d046a55f960ab9ee95b92a01eab7b980e4a2f42f8faddffbf12777d88959fdb1",
+  "recorded_at": "2026-12-25T23:40:06.336443+00:00",
+  "outcome": "passed",
+  "summary": "The last of three travel observations was drawn at the deadline. The loss of position and next contact each rendered immediately.",
+  "assertions": [
+    {
+      "check": "Coalesce position reports during steady travel and deliver the latest actual reading at 250 ms. Show stale position and contacts immediately. Do no idle redraw.",
+      "observed": "The last of three travel observations was drawn at the deadline. The loss of position and next contact each rendered immediately.",
+      "result": "met"
+    }
+  ],
+  "inputs": {
+    "examples/shared-screens/machine-v1/probing/review.yaml": "09d93dc9ea337a68d51e1441022ccc17f87877188cf0e89ea4aa23b5ab7fa6af",
+    "native/core/src/probe_preview.hpp": "887c309b453c4a230bdd3001e3c245992f52c32eae673d1b6736629339562df5",
+    "native/core/src/runtime.cpp": "54ea534ef665e857669dba6809e52bb5d90dc7bf6e91b26d573839ebeb4dabd5",
+    "packages/core/src/test/252-probing-integration.test.ts": "bf71c1b111a2f8145d1d8086667254a771ff59c1b364693b330f193754913a80"
+  },
+  "evidence": [
+    {
+      "label": "Measured case results",
+      "path": "docs/proof-matrix/observations/probe-travel-45b06582b3d6.json",
+      "sha256": "3cbe58896c7c99ce41e99f6d001f5c6b7ecf0f1f92313279073cea60ece26645"
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+--- a/examples/shared-screens/machine-v1/overrides/without-extruder/override-adjust.yaml
++++ b/examples/shared-screens/machine-v1/overrides/without-extruder/override-adjust.yaml
+@@ -412,7 +412,8 @@
+                 value: >-
+                   (at(machine.overrides, parameters.override).validity ?? "") == "stale" ? "Stale" :
+                   (at(machine.overrides, parameters.override).validity ?? "") == "known" &&
+-                  (at(machine.overrides, parameters.override).value ?? null) != null ?
++                  (at(machine.overrides, parameters.override).value ?? null) != null &&
++                  (parameters.override != "feed" || ((at(machine.overrides, parameters.override).unit ?? "") == "percent" && at(machine.overrides, parameters.override).value >= 0 && at(machine.overrides, parameters.override).value <= 10000)) ?
+                   concat(text(at(machine.overrides, parameters.override).value), "%") : "No reading"
+             -
+               kind: label
+@@ -1189,7 +1190,8 @@
+                 value: >-
+                   (at(machine.overrides, parameters.override).validity ?? "") == "stale" ? "Stale" :
+                   (at(machine.overrides, parameters.override).validity ?? "") == "known" &&
+-                  (at(machine.overrides, parameters.override).value ?? null) != null ?
++                  (at(machine.overrides, parameters.override).value ?? null) != null &&
++                  (parameters.override != "feed" || ((at(machine.overrides, parameters.override).unit ?? "") == "percent" && at(machine.overrides, parameters.override).value >= 0 && at(machine.overrides, parameters.override).value <= 10000)) ?
+                   concat(text(at(machine.overrides, parameters.override).value), "%") : "No reading"
+             -
+               kind: label
+@@ -1963,7 +1965,8 @@
+                 value: >-
+                   (at(machine.overrides, parameters.override).validity ?? "") == "stale" ? "Stale" :
+                   (at(machine.overrides, parameters.override).validity ?? "") == "known" &&
+-                  (at(machine.overrides, parameters.override).value ?? null) != null ?
++                  (at(machine.overrides, parameters.override).value ?? null) != null &&
++                  (parameters.override != "feed" || ((at(machine.overrides, parameters.override).unit ?? "") == "percent" && at(machine.overrides, parameters.override).value >= 0 && at(machine.overrides, parameters.override).value <= 10000)) ?
+                   concat(text(at(machine.overrides, parameters.override).value), "%") : "No reading"
+             -
+               kind: label
+@@ -2656,7 +2659,8 @@
+                 value: >-
+                   (at(machine.overrides, parameters.override).validity ?? "") == "stale" ? "Stale" :
+                   (at(machine.overrides, parameters.override).validity ?? "") == "known" &&
+-                  (at(machine.overrides, parameters.override).value ?? null) != null ?
++                  (at(machine.overrides, parameters.override).value ?? null) != null &&
++                  (parameters.override != "feed" || ((at(machine.overrides, parameters.override).unit ?? "") == "percent" && at(machine.overrides, parameters.override).value >= 0 && at(machine.overrides, parameters.override).value <= 10000)) ?
+                   concat(text(at(machine.overrides, parameters.override).value), "%") : "No reading"
+             -
+               kind: label
+@@ -3433,7 +3437,8 @@
+                 value: >-
+                   (at(machine.overrides, parameters.override).validity ?? "") == "stale" ? "Stale" :
+                   (at(machine.overrides, parameters.override).validity ?? "") == "known" &&
+-                  (at(machine.overrides, parameters.override).value ?? null) != null ?
++                  (at(machine.overrides, parameters.override).value ?? null) != null &&
++                  (parameters.override != "feed" || ((at(machine.overrides, parameters.override).unit ?? "") == "percent" && at(machine.overrides, parameters.override).value >= 0 && at(machine.overrides, parameters.override).value <= 10000)) ?
+                   concat(text(at(machine.overrides, parameters.override).value), "%") : "No reading"
+             -
+               kind: label
+@@ -5450,7 +5455,8 @@
+                 value: >-
+                   (at(machine.overrides, parameters.override).validity ?? "") == "stale" ? "Stale" :
+                   (at(machine.overrides, parameters.override).validity ?? "") == "known" &&
+-                  (at(machine.overrides, parameters.override).value ?? null) != null ?
++                  (at(machine.overrides, parameters.override).value ?? null) != null &&
++                  (parameters.override != "feed" || ((at(machine.overrides, parameters.override).unit ?? "") == "percent" && at(machine.overrides, parameters.override).value >= 0 && at(machine.overrides, parameters.override).value <= 10000)) ?
+                   concat(text(at(machine.overrides, parameters.override).value), "%") : "No reading"
+             -
+               kind: label
+@@ -6233,7 +6239,8 @@
+                     value: >-
+                       (at(machine.overrides, parameters.override).validity ?? "") == "stale" ? "Stale" :
+                       (at(machine.overrides, parameters.override).validity ?? "") == "known" &&
+-                      (at(machine.overrides, parameters.override).value ?? null) != null ?
++                      (at(machine.overrides, parameters.override).value ?? null) != null &&
++                      (parameters.override != "feed" || ((at(machine.overrides, parameters.override).unit ?? "") == "percent" && at(machine.overrides, parameters.override).value >= 0 && at(machine.overrides, parameters.override).value <= 10000)) ?
+                       concat(text(at(machine.overrides, parameters.override).value), "%") : "No reading"
+                 -
+                   kind: label

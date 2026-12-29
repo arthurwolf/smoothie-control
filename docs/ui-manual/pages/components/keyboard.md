@@ -26,6 +26,189 @@ label: Name keyboard
 
 This is a node fragment. Put it in a screen's `root` or in the `children` of a container or another library component. Library props are written directly on the node next to `kind`.
 
+## Screenshots
+
+7 pictures of the real web renderer, each with the YAML it was made from. They show the `keyboard` component with different settings, themes, panel shapes and neighbours.
+
+{% endraw %}
+<div class="shot-list">
+<section class="shot" id="shot-default_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/keyboard/default_light.png' | relative_url }}" alt="The default keyboard: Four rows of keys, a Shift key, a space bar, a backspace key and an OK key, with the typed text shown in the field above the keys." loading="lazy" width="508" height="428"><figcaption>light theme, 420 x 340 panel</figcaption></figure>
+<div class="shot-code"><h3>The default keyboard</h3><p>Four rows of keys, a Shift key, a space bar, a backspace key and an OK key, with the typed text shown in the field above the keys.</p><pre><code class="language-yaml">container: {direction: column, padding: 10, gap: 8}
+content:
+  - id: kb_default
+    kind: keyboard
+    label: Name keyboard
+    initial: Ilium
+    a11y: {label: Name keyboard}</code></pre></div>
+</section>
+<section class="shot" id="shot-hex_outlined_material">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/keyboard/hex_outlined_material.png' | relative_url }}" alt="Hex pad with replaced rows: The rows are replaced with hexadecimal digits and the display is hidden, so a separate text node shows the value and the keyboard only enters digits." loading="lazy" width="568" height="448"><figcaption>material-dark theme, 480 x 360 panel</figcaption></figure>
+<div class="shot-code"><h3>Hex pad with replaced rows</h3><p>The rows are replaced with hexadecimal digits and the display is hidden, so a separate text node shows the value and the keyboard only enters digits.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 10}
+content:
+  - id: kb_hex_value
+    kind: key_value
+    label: Value
+    value: "1F"
+    mono: true
+    tone: accent
+    a11y: {label: Hex value}
+  - id: kb_hex
+    kind: keyboard
+    label: Hex value keyboard
+    variant: outlined
+    tone: success
+    size: small
+    max_length: 8
+    show_display: false
+    ok_label: Set
+    initial: "1F"
+    row1:
+      - {key: "1", text: "1"}
+      - {key: "2", text: "2"}
+      - {key: "3", text: "3"}
+      - {key: "4", text: "4"}
+      - {key: "5", text: "5"}
+      - {key: "6", text: "6"}
+      - {key: "7", text: "7"}
+      - {key: "8", text: "8"}
+    row2:
+      - {key: "9", text: "9"}
+      - {key: "0", text: "0"}
+      - {key: A, text: A}
+      - {key: B, text: B}
+      - {key: C, text: C}
+      - {key: D, text: D}
+      - {key: E, text: E}
+      - {key: F, text: F}
+    row3:
+      - {key: x, text: x}
+      - {key: "-", text: "-"}
+      - {key: ".", text: "."}
+    row4: [{key: "#", text: "#"}]
+    a11y: {label: Hex keyboard}</code></pre></div>
+</section>
+<section class="shot" id="shot-medium_cyber_desktop">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/keyboard/medium_cyber_desktop.png' | relative_url }}" alt="Medium keys on a desktop-size screen: Medium keys are a comfortable touch target and the whole block is about 280 pixels high, so the keyboard needs a tall or desktop screen." loading="lazy" width="728" height="508"><figcaption>cyberpunk-dark theme, 640 x 420 panel</figcaption></figure>
+<div class="shot-code"><h3>Medium keys on a desktop-size screen</h3><p>Medium keys are a comfortable touch target and the whole block is about 280 pixels high, so the keyboard needs a tall or desktop screen.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 10}
+content:
+  - id: kb_medium
+    kind: keyboard
+    label: Wi-Fi password keyboard
+    size: medium
+    variant: tonal
+    tone: accent
+    initial: smoothie
+    max_length: 16
+    ok_label: Join
+    a11y: {label: Wi-Fi keyboard}</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_small_blueprint">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/keyboard/portrait_small_blueprint.png' | relative_url }}" alt="Small keyboard in a sheet on a portrait panel: At the small size the default rows fit a 320 pixel wide panel, so the keyboard sits in a sheet under a single name field." loading="lazy" width="408" height="608"><figcaption>blueprint-dark theme, 320 x 520 panel</figcaption></figure>
+<div class="shot-code"><h3>Small keyboard in a sheet on a portrait panel</h3><p>At the small size the default rows fit a 320 pixel wide panel, so the keyboard sits in a sheet under a single name field.</p><pre><code class="language-yaml">container: {direction: column, padding: 8, gap: 8}
+content:
+  - kind: panel
+    id: kb_sheet_panel
+    layout: {direction: column, gap: 6, padding: 8}
+    children:
+      - id: kb_sheet_name
+        kind: key_value
+        label: Name
+        value: Printer 1
+        a11y: {label: Printer name}
+  - id: kb_portrait
+    kind: keyboard
+    label: Name keyboard
+    size: small
+    variant: filled
+    initial: Printer 1
+    max_length: 12
+    a11y: {label: Name keyboard portrait}</code></pre></div>
+</section>
+<section class="shot" id="shot-round_warning_tonal">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/keyboard/round_warning_tonal.png' | relative_url }}" alt="Round panel with a shortened first row: On a round panel the first row keeps eight keys and the small keyboard sits under a heading; the warning OK key marks a save that needs care." loading="lazy" width="488" height="488"><figcaption>cyberpunk-dark theme, 400 x 400 round panel</figcaption></figure>
+<div class="shot-code"><h3>Round panel with a shortened first row</h3><p>On a round panel the first row keeps eight keys and the small keyboard sits under a heading; the warning OK key marks a save that needs care.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 8}
+content:
+  - id: round_kb_title
+    kind: heading
+    text: Spindle ID
+    a11y: {label: Spindle ID heading}
+  - id: kb_round
+    kind: keyboard
+    label: Spindle ID keyboard
+    size: small
+    variant: tonal
+    tone: warning
+    max_length: 12
+    ok_label: Save
+    initial: SP-
+    row1:
+      - {key: "1", text: "1"}
+      - {key: "2", text: "2"}
+      - {key: "3", text: "3"}
+      - {key: "4", text: "4"}
+      - {key: "5", text: "5"}
+      - {key: "6", text: "6"}
+      - {key: "7", text: "7"}
+      - {key: "8", text: "8"}
+    a11y: {label: Spindle ID round keyboard}</code></pre></div>
+</section>
+<section class="shot" id="shot-locked_small_disabled">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/keyboard/locked_small_disabled.png' | relative_url }}" alt="Disabled keyboard on a small panel: While the machine runs the keys are greyed out and ignore taps, so the typed text stays as it was and the note explains why." loading="lazy" width="388" height="428"><figcaption>light theme, 300 x 340 panel</figcaption></figure>
+<div class="shot-code"><h3>Disabled keyboard on a small panel</h3><p>While the machine runs the keys are greyed out and ignore taps, so the typed text stays as it was and the note explains why.</p><pre><code class="language-yaml">state_defaults: {locked_name: Admin}
+container: {direction: column, padding: 8, gap: 8}
+content:
+  - id: locked_note
+    kind: label
+    text: Locked while the spindle runs.
+    layout: {shrink: 0}
+  - id: kb_locked
+    kind: keyboard
+    label: Operator name keyboard
+    size: small
+    variant: outlined
+    tone: neutral
+    bind: locked_name
+    initial: Admin
+    disabled: true
+    ok_label: Set
+    a11y: {label: Operator name keyboard locked}</code></pre></div>
+</section>
+<section class="shot" id="shot-wifi_panel_context">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/keyboard/wifi_panel_context.png' | relative_url }}" alt="Keyboard in a Wi-Fi setup panel: The keyboard types into the network name, a key value beside it shows the same text as it changes, and the button stays a neighbour that joins the network." loading="lazy" width="728" height="488"><figcaption>blueprint-dark theme, 640 x 400 panel</figcaption></figure>
+<div class="shot-code"><h3>Keyboard in a Wi-Fi setup panel</h3><p>The keyboard types into the network name, a key value beside it shows the same text as it changes, and the button stays a neighbour that joins the network.</p><pre><code class="language-yaml">state_defaults: {wifi_name: Workshop}
+container: {direction: column, padding: 12, gap: 10}
+content:
+  - id: wifi_heading
+    kind: heading
+    text: Wi-Fi setup
+    a11y: {label: Wi-Fi setup heading}
+  - id: wifi_name_value
+    kind: key_value
+    label: Network
+    value: "{{state.wifi_name}}"
+    mono: true
+    a11y: {label: Network name}
+  - id: kb_wifi
+    kind: keyboard
+    label: Network name keyboard
+    size: small
+    variant: filled
+    tone: accent
+    bind: wifi_name
+    initial: Workshop
+    max_length: 16
+    show_display: false
+    ok_label: Use
+    a11y: {label: Network name keyboard}
+  - id: wifi_join
+    kind: button
+    text: Join network
+    a11y: {label: Join network}</code></pre></div>
+</section>
+</div>
+{% raw %}
+
 ## Props
 
 | Prop | Type | Default | Bindable | Description |

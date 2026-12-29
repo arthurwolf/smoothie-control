@@ -174,3 +174,27 @@ button.control-key.is-lit,button.chord-key.is-lit{background:var(--accent);borde
  box-shadow:inset 4px 0 var(--runtime-focus,currentColor);
  background:color-mix(in srgb,currentColor 14%,transparent);
 }
+
+/* Keep the full label box available to the number on narrow panels. */
+.runtime-scene input[type=number] { appearance: textfield; }
+.runtime-scene input[type=number]::-webkit-inner-spin-button,
+.runtime-scene input[type=number]::-webkit-outer-spin-button { appearance: none; margin: 0; }
+
+.runtime-scene input[data-node-id="console_text"]::placeholder {
+ color: currentColor;
+ opacity: .72;
+}
+
+/* Keep both first-use choices named, even when the setup shortcut is icon-only. */
+@media(max-width:850px) {
+ .host-header .quiet-button { font-size:12px; gap:4px; padding-inline:6px; min-height:44px }
+ .host-header .setup-toggle,.host-header .connection-status { min-height:44px }
+}
+@media(max-width:480px) {
+ .host-header .quiet-button svg { display:none }
+ .host-header .quiet-button span { max-width:52px; white-space:normal; line-height:1.2 }
+ .host-header .setup-toggle { min-width:44px; justify-content:center }
+}
+@media(max-width:360px) {
+ .host-header .brand > span:not(.brand-symbol) { display:none }
+}

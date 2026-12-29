@@ -23,14 +23,14 @@ interface.yaml must exist and its id must equal the card folder name.
 Other modes: --compare-card (read-only comparison of a staged tree with a card)
 and --publish-fonts CARD (add missing validated fonts without replacing files).
 """
-import argparse, ctypes, hashlib, json, os, secrets, shutil, struct, subprocess, sys
+import argparse, ctypes, hashlib, json, os, secrets, shutil, stat, struct, subprocess, sys
 from pathlib import Path
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import content_tree  # noqa: E402
 from content_tree import (ROOT, SHARED_FOLDER, SHARED_LIBRARY, content_files, interface_sources,  # noqa: E402
-                          portable_key, reject_local_shared, safe_member)
+                          inspect_member, portable_key, read_content_members, reject_local_shared, safe_member)
 
 REQUIRED_FONT_SIZES = (12, 14, 16, 18, 20, 22, 24, 28, 32)
 METADATA_LIMIT = 262144
@@ -41,7 +41,7 @@ SYSTEM_FOLDER = 'data/system'
 def file_digest(path):
     digest = hashlib.sha256()
     with path.open('rb') as source:
-        for chunk in iter(lambda: source.read(1024 * 1024), b''):
+        while chunk := source.read(64 * 1024):
             digest.update(chunk)
     return digest.hexdigest()
 
@@ -63,26 +63,26 @@ def iter_card_comparison(staged, card, prefix=None):
         raise ValueError(f'Staged comparison scope does not exist: {prefix}')
     if not scope.is_file() and not scope.is_dir():
         raise ValueError(f'Unsupported staged comparison scope: {scope}')
-    sources = [scope] if scope.is_file() else sorted(scope.rglob('*'))
-    for source in sources:
-        if source.is_symlink():
-            raise ValueError(f'Symlink in staged tree: {source}')
-        if source.is_dir():
-            continue
-        if not source.is_file():
-            raise ValueError(f'Unsupported staged entry: {source}')
+    # Sorted siblings keep Path ordering without materializing the full tree.
+    # Recheck each path as it is consumed, including after a caller resumes.
+    pending = [scope] if scope.is_file() else sorted(scope.iterdir(), reverse=True)
+    listings = {}
+    while pending:
+        source = pending.pop()
         relative = source.relative_to(staged).as_posix()
-        safe_member(staged, relative)
-        destination = safe_member(card, relative)
-        for parent in destination.parents:
-            if parent == card:
-                break
-            if parent.exists() and not parent.is_dir():
-                raise ValueError(f'Card path parent is not a directory: {parent}')
+        _, info = inspect_member(staged, relative, listings=listings)
+        if info is None:
+            raise FileNotFoundError(f'Staged member disappeared: {source}')
+        if stat.S_ISDIR(info.st_mode):
+            pending.extend(sorted(source.iterdir(), reverse=True))
+            continue
+        if not stat.S_ISREG(info.st_mode):
+            raise ValueError(f'Unsupported staged entry: {source}')
+        destination, target = inspect_member(card, relative, listings=listings)
         source_hash = file_digest(source)
-        if not destination.exists():
+        if target is None:
             status, card_hash = 'missing', None
-        elif not destination.is_file():
+        elif not stat.S_ISREG(target.st_mode):
             status, card_hash = 'conflict', None
         else:
             card_hash = file_digest(destination)
@@ -113,20 +113,19 @@ def read_metadata(folder, name, limit=METADATA_LIMIT):
 
 def stage_folder(source, target):
     """Copy the content files of source into a new target folder; returns (files, bytes)."""
-    files = content_files(source)
-    members = []
-    total = 0
-    for relative in files:
-        data = safe_member(source, relative).read_bytes()
-        members.append((relative, data))
-        total += len(data)
+    return _stage_members(source, target, content_files(source))
+
+
+def _stage_members(source, target, files):
+    """Read the validated inventory before creating any destination files."""
+    members = read_content_members(source, files)
     target.mkdir(parents=True)  # Exclusive: never merge into an existing folder.
     for relative, data in members:
         destination = target / relative
         destination.parent.mkdir(parents=True, exist_ok=True)
         with destination.open('xb') as output:
             output.write(data)
-    return len(members), total
+    return len(members), sum(len(data) for _, data in members)
 
 
 def stage_package(source, target):
@@ -146,7 +145,7 @@ def stage_package(source, target):
     for name in [entry] + ([manifest['theme']] if isinstance(manifest.get('theme'), str) else []):
         if name not in files:
             raise ValueError(f'{source}/package.yaml names a missing file: {name}')
-    count, total = stage_folder(source, target)
+    count, total = _stage_members(source, target, files)
     return package_id, count, total
 
 
@@ -291,12 +290,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", type=Path, required=True, help="new empty staging folder, or existing staged folder for comparison/font publication")
     parser.add_argument("--fonts", type=Path, help="folder with montserrat-<N>.bin")
+    parser.add_argument("--emulate-interfaces", nargs="+", metavar="FOLDER",
+                        help="stage only these emulator interfaces and the shared library (requires --no-packs)")
     parser.add_argument("--no-packs", action="store_true",
                         help="stage source YAML only; the device compiles each screen when it is first opened")
     parser.add_argument("--compare-card", type=Path, help="read-only comparison of an existing staged --out tree with this card root")
     parser.add_argument("--compare-prefix", help="compare only this staged relative file or directory (e.g. data/screens/src/printer)")
     parser.add_argument("--publish-fonts", type=Path, metavar="CARD", help="add missing staged fonts to this card root without replacing existing files")
     args = parser.parse_args()
+    if args.emulate_interfaces and (not args.no_packs or args.compare_card or args.publish_fonts):
+        parser.error('--emulate-interfaces requires source-only staging with --no-packs')
     if args.publish_fonts is not None:
         if args.fonts is not None or args.compare_card is not None or args.compare_prefix is not None:
             parser.error('--publish-fonts excludes staging and comparison options')
@@ -336,6 +339,12 @@ def main():
         validated_fonts = [validate_font_tables(font, size)
                            for size, font in zip(REQUIRED_FONT_SIZES, font_files)]
         sources = interface_sources(ROOT)
+        if args.emulate_interfaces:
+            selected = set(args.emulate_interfaces)
+            unknown = selected.difference(sources, {SHARED_FOLDER})
+            if unknown:
+                raise ValueError(f'Unknown emulated interfaces: {sorted(unknown)}')
+            sources = {name: folder for name, folder in sources.items() if name in selected}
     except (ValueError, OSError) as error:
         sys.exit(str(error))
     screens = args.out / 'data/screens/src'

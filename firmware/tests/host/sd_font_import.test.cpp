@@ -23,6 +23,23 @@ struct MemoryFontStore final : FontImportStore {
     }
 };
 int main() {
+    // Check fractional sizes, tie direction and sparse compiled families
+    // against the previous exhaustive comparison.
+    for (unsigned mask = 1; mask < 512; ++mask) {
+        std::vector<unsigned> available;
+        for (size_t i = 0; i < sd_fonts::kSizes.size(); ++i)
+            if (mask & (1u << i)) available.push_back(sd_fonts::kSizes[i]);
+        for (size_t preferred : {size_t(0), size_t((mask & 3) == 3)}) {
+            for (int step = 0; step <= 160; ++step) {
+                const double size = step / 4.0;
+                size_t best = preferred;
+                for (size_t i = 0; i < available.size(); ++i)
+                    if (std::abs(available[i]-size) < std::abs(available[best]-size)) best = i;
+                assert(sd_fonts::closest_face(size, available.size(), [&](size_t i){return available[i];}, preferred) == best);
+            }
+        }
+    }
+
     MemoryFontStore store;
     FontImportSession session(store);
     const std::string digest(64,'a'), name(32,'b');

@@ -19,39 +19,435 @@ root:
           layout: {direction: "row", align: "center", gap: 8, height: 38, shrink: 0}
           style: {background: "transparent"}
           id: "standard-12"
-        - {kind: "text", text: "DEMO · No machine commands", layout: {height: 18, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+        - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 18, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "small"}, {kind: "text", id: "demo_notice", text: "No machine commands", style: {text_role: "caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
       layout: {direction: "column", gap: 3, shrink: 0}
       style: {background: "transparent"}
       id: "standard-11"
     -
-      kind: "container"
+      kind: "empty_state"
+      id: "sample_missing"
+      bindings:
+        title: "(session.sample_id ?? \"\") == \"\" ? \"No sample selected\" : \"Sample unavailable\""
+      icon: "icons/file-3d.png"
+      size: "medium"
+      tone: "neutral"
+      action_text: "Choose file"
+      visible_when: >-
+        !((screen.removing ?? false) || ((session.chosen_sample_id ?? "") == (session.sample_id ?? "") &&
+        (((session.sample_id ?? "") == "sample_cube" && (session.chosen_filename ?? "") == "Calibration
+        cube" && (session.chosen_duration ?? "") == "20 min" && ((session.sample_cube ?? "main") == "main"
+        || (session.sample_cube ?? "main") == "archive")) || ((session.sample_id ?? "") == "sample_boat"
+        && (session.chosen_filename ?? "") == "Benchy" && (session.chosen_duration ?? "") == "1 h 25 min"
+        && ((session.sample_boat ?? "main") == "main" || (session.sample_boat ?? "main") == "archive")) ||
+        ((session.sample_id ?? "") == "sample_bracket" && (session.chosen_filename ?? "") == "Bracket" &&
+        (session.chosen_duration ?? "") == "45 min" && ((session.sample_bracket ?? "main") == "main" ||
+        (session.sample_bracket ?? "main") == "archive")))))
+      events:
+        action:
+          - {kind: "navigate", target: "files.yaml", mode: "replace", arguments: {file_mode: "manage"}}
+      layout: {grow: 1, basis: 0}
+    -
+      kind: container
       children:
-        - {kind: "text", text: "File", layout: {height: "auto", min_height: 32, shrink: 0}, bindings: {text: "(session.chosen_filename ?? \"Calibration cube\")"}, style: {background: "transparent", foreground: "foreground", text_role: "section"}, id: "binding-f151d4c1d0ac76ee"}
-        - {kind: "text", text: "Time", layout: {height: "auto", min_height: 32, shrink: 0}, bindings: {text: "(session.chosen_duration ?? \"20 min\")"}, style: {background: "transparent", foreground: "foreground", text_role: "section"}, id: "binding-3362b4368e42dfb5"}
-        - {kind: "text", text: "PLA · 0.20 mm layers · 0.4 mm nozzle", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, id: "standard-14"}
-        -
-          kind: "container"
+        - kind: panel
+          id: selected_file_facts
+          direction: column
+          padding: small
+          gap: medium
+          grow: 1
+          overflow: clip
           children:
-            - {kind: "button", style: {background: "accent", foreground: "on_accent", text_role: "button", radius: 10}, text: "Start print…", layout: {height: 60, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "navigate", target: "print-confirm.yaml", mode: "push", arguments: {review_origin: "details"}}]}, a11y: {label: "Start print…"}, asset: "icons/player-play.png", id: "standard-17"}
-            -
-              kind: "button"
-              style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}
-              text: "Choose another file"
-              layout: {height: 60, shrink: 0, basis: {percent: 48}}
-              events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
-              a11y: {label: "Choose another file"}
-              asset: "icons/folder.png"
-              id: "standard-18"
-          layout: {direction: "row", wrap: true, gap: 12, height: 60, shrink: 0}
-          style: {background: "transparent"}
-          id: "standard-16"
-      layout: {direction: "column", grow: 1, gap: 16, overflow: "scroll", padding: 20}
-      style: {background: "surface", radius: 14}
-      id: "n4"
+            - kind: key_value
+              mono: true
+              layout:
+                height: auto
+                min_height: 24
+                shrink: 0
+              bindings:
+                value: "session.chosen_filename"
+              id: binding-f151d4c1d0ac76ee
+              label: File
+              style:
+                text_role: file_name
+              visible_when: >-
+                ((session.chosen_sample_id ?? "") == (session.sample_id ?? "") && (((session.sample_id ??
+                "") == "sample_cube" && (session.chosen_filename ?? "") == "Calibration cube" &&
+                (session.chosen_duration ?? "") == "20 min" && ((session.sample_cube ?? "main") == "main"
+                || (session.sample_cube ?? "main") == "archive")) || ((session.sample_id ?? "") ==
+                "sample_boat" && (session.chosen_filename ?? "") == "Benchy" && (session.chosen_duration
+                ?? "") == "1 h 25 min" && ((session.sample_boat ?? "main") == "main" ||
+                (session.sample_boat ?? "main") == "archive")) || ((session.sample_id ?? "") ==
+                "sample_bracket" && (session.chosen_filename ?? "") == "Bracket" &&
+                (session.chosen_duration ?? "") == "45 min" && ((session.sample_bracket ?? "main") ==
+                "main" || (session.sample_bracket ?? "main") == "archive"))))
+            - kind: tag
+              id: sample_folder_status
+              size: small
+              tone: neutral
+              layout:
+                shrink: 0
+              visible_when: >-
+                ((session.chosen_sample_id ?? "") == (session.sample_id ?? "") && (((session.sample_id ??
+                "") == "sample_cube" && (session.chosen_filename ?? "") == "Calibration cube" &&
+                (session.chosen_duration ?? "") == "20 min" && ((session.sample_cube ?? "main") == "main"
+                || (session.sample_cube ?? "main") == "archive")) || ((session.sample_id ?? "") ==
+                "sample_boat" && (session.chosen_filename ?? "") == "Benchy" && (session.chosen_duration
+                ?? "") == "1 h 25 min" && ((session.sample_boat ?? "main") == "main" ||
+                (session.sample_boat ?? "main") == "archive")) || ((session.sample_id ?? "") ==
+                "sample_bracket" && (session.chosen_filename ?? "") == "Bracket" &&
+                (session.chosen_duration ?? "") == "45 min" && ((session.sample_bracket ?? "main") ==
+                "main" || (session.sample_bracket ?? "main") == "archive"))))
+              bindings:
+                text: 'session.sample_id == "sample_cube" ? ((session.sample_cube ?? "main") == "archive" ? "Archive" : "Main") : session.sample_id == "sample_boat" ? ((session.sample_boat ?? "main") == "archive" ? "Archive" : "Main") : ((session.sample_bracket ?? "main") == "archive" ? "Archive" : "Main")'
+            - kind: key_value
+              layout:
+                height: auto
+                min_height: 24
+                shrink: 0
+              bindings:
+                value: "session.chosen_duration"
+              id: binding-3362b4368e42dfb5
+              label: Est. time
+              visible_when: >-
+                ((session.chosen_sample_id ?? "") == (session.sample_id ?? "") && (((session.sample_id ??
+                "") == "sample_cube" && (session.chosen_filename ?? "") == "Calibration cube" &&
+                (session.chosen_duration ?? "") == "20 min" && ((session.sample_cube ?? "main") == "main"
+                || (session.sample_cube ?? "main") == "archive")) || ((session.sample_id ?? "") ==
+                "sample_boat" && (session.chosen_filename ?? "") == "Benchy" && (session.chosen_duration
+                ?? "") == "1 h 25 min" && ((session.sample_boat ?? "main") == "main" ||
+                (session.sample_boat ?? "main") == "archive")) || ((session.sample_id ?? "") ==
+                "sample_bracket" && (session.chosen_filename ?? "") == "Bracket" &&
+                (session.chosen_duration ?? "") == "45 min" && ((session.sample_bracket ?? "main") ==
+                "main" || (session.sample_bracket ?? "main") == "archive"))))
+            - kind: definition_list
+              id: print_settings
+              size: small
+              a11y:
+                label: Print settings
+              layout:
+                shrink: 0
+              items:
+                - text: Material
+                  value: PLA
+                - text: Layer height
+                  value: "0.20 mm"
+                - text: Nozzle
+                  value: "0.4 mm"
+        - kind: panel
+          id: selected_file_actions
+          direction: column
+          padding: small
+          gap: medium
+          grow: 2
+          overflow: scroll
+          children:
+            - kind: stack
+              children:
+                - kind: button
+                  style:
+                    background: accent
+                    foreground: on_accent
+                    text_role: button
+                    radius: 10
+                  text: Start print…
+                  layout:
+                    height: 60
+                    shrink: 0
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: print-confirm.yaml
+                        mode: push
+                        arguments:
+                          review_origin: details
+                  a11y:
+                    label: Start print…
+                  asset: icons/player-play.png
+                  id: standard-17
+                  visible_when: '!(screen.removing ?? false) && (true)'
+                - kind: button
+                  style:
+                    background: raised
+                    foreground: foreground
+                    text_role: button
+                    radius: 10
+                  text: Choose another file
+                  layout:
+                    height: 60
+                    shrink: 0
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: files.yaml
+                        mode: push
+                        arguments:
+                          file_mode: pick
+                        if: parameters.return_path == "menu"
+                      - kind: back
+                        if: parameters.return_path == "history"
+                  a11y:
+                    label: Choose another file
+                  asset: icons/folder.png
+                  id: standard-18
+                  visible_when: '!(screen.removing ?? false)'
+              layout:
+                shrink: 0
+              style:
+                background: transparent
+              id: standard-16
+              direction: column
+              gap: medium
+              align: stretch
+            - kind: stack
+              id: selected_file_management
+              direction: column
+              gap: small
+              align: stretch
+              layout:
+                shrink: 0
+              children:
+                - kind: button
+                  id: archive_file
+                  text: Move to archive
+                  a11y:
+                    label: Move to archive
+                  layout:
+                    height: 44
+                    shrink: 0
+                  style:
+                    background: raised
+                    foreground: foreground
+                    text_role: button
+                    radius: 6
+                  events:
+                    activate:
+                      - kind: set_state
+                        scope: session
+                        key: sample_cube
+                        value: archive
+                        if: "session.sample_id == \"sample_cube\" && (session.sample_cube ?? \"main\") == \"main\""
+                      - kind: set_state
+                        scope: session
+                        key: sample_boat
+                        value: archive
+                        if: "session.sample_id == \"sample_boat\" && (session.sample_boat ?? \"main\") == \"main\""
+                      - kind: set_state
+                        scope: session
+                        key: sample_bracket
+                        value: archive
+                        if: "session.sample_id == \"sample_bracket\" && (session.sample_bracket ?? \"main\") == \"main\""
+                      - kind: navigate
+                        target: files.yaml
+                        mode: replace
+                        if: parameters.return_path == "menu"
+                      - kind: back
+                        if: parameters.return_path == "history"
+                  visible_when: '!(screen.removing ?? false) && ((session.chosen_sample_id ?? "") == (session.sample_id ?? "")) && ((session.sample_id == "sample_cube" && (session.sample_cube ?? "main") == "main") || (session.sample_id == "sample_boat" && (session.sample_boat ?? "main") == "main") || (session.sample_id == "sample_bracket" && (session.sample_bracket ?? "main") == "main"))'
+                - kind: button
+                  id: restore_file
+                  text: Move to main
+                  a11y:
+                    label: Move to main
+                  layout:
+                    height: 44
+                    shrink: 0
+                  style:
+                    background: raised
+                    foreground: foreground
+                    text_role: button
+                    radius: 6
+                  events:
+                    activate:
+                      - kind: set_state
+                        scope: session
+                        key: sample_cube
+                        value: main
+                        if: "session.sample_id == \"sample_cube\" && (session.sample_cube ?? \"main\") == \"archive\""
+                      - kind: set_state
+                        scope: session
+                        key: sample_boat
+                        value: main
+                        if: "session.sample_id == \"sample_boat\" && (session.sample_boat ?? \"main\") == \"archive\""
+                      - kind: set_state
+                        scope: session
+                        key: sample_bracket
+                        value: main
+                        if: "session.sample_id == \"sample_bracket\" && (session.sample_bracket ?? \"main\") == \"archive\""
+                      - kind: navigate
+                        target: files.yaml
+                        mode: replace
+                        if: parameters.return_path == "menu"
+                      - kind: back
+                        if: parameters.return_path == "history"
+                  visible_when: '!(screen.removing ?? false) && ((session.chosen_sample_id ?? "") == (session.sample_id ?? "")) && ((session.sample_id == "sample_cube" && (session.sample_cube ?? "main") == "archive") || (session.sample_id == "sample_boat" && (session.sample_boat ?? "main") == "archive") || (session.sample_id == "sample_bracket" && (session.sample_bracket ?? "main") == "archive"))'
+                - kind: button
+                  id: remove_sample
+                  text: Delete sample
+                  a11y:
+                    label: Delete sample
+                  layout:
+                    height: 44
+                    shrink: 0
+                  style:
+                    background: raised
+                    foreground: foreground
+                    text_role: button
+                    radius: 6
+                  events:
+                    activate:
+                      - kind: set_state
+                        scope: screen
+                        key: removing_target
+                        value:
+                          expr: session.sample_id
+                      - kind: set_state
+                        scope: screen
+                        key: removing_name
+                        value:
+                          expr: session.chosen_filename
+                      - kind: set_state
+                        scope: screen
+                        key: removing
+                        value: true
+                  visible_when: '!(screen.removing ?? false)'
+                - kind: label
+                  id: remove_confirmation_target
+                  role: label
+                  tone: foreground
+                  layout:
+                    height: auto
+                    shrink: 0
+                  visible_when: (screen.removing ?? false)
+                  bindings:
+                    text: >-
+                      ((screen.removing_target ?? "") == (session.sample_id ?? "") &&
+                      (screen.removing_name ?? "") == (session.chosen_filename ?? "") &&
+                      ((session.chosen_sample_id ?? "") == (session.sample_id ?? "") &&
+                      (((session.sample_id ?? "") == "sample_cube" && (session.chosen_filename ?? "") ==
+                      "Calibration cube" && (session.chosen_duration ?? "") == "20 min" &&
+                      ((session.sample_cube ?? "main") == "main" || (session.sample_cube ?? "main") ==
+                      "archive")) || ((session.sample_id ?? "") == "sample_boat" &&
+                      (session.chosen_filename ?? "") == "Benchy" && (session.chosen_duration ?? "") == "1
+                      h 25 min" && ((session.sample_boat ?? "main") == "main" || (session.sample_boat ??
+                      "main") == "archive")) || ((session.sample_id ?? "") == "sample_bracket" &&
+                      (session.chosen_filename ?? "") == "Bracket" && (session.chosen_duration ?? "") ==
+                      "45 min" && ((session.sample_bracket ?? "main") == "main" || (session.sample_bracket
+                      ?? "main") == "archive"))))) ? concat("Delete demo sample: ", screen.removing_name,
+                      "?") : "Sample changed. Cancel and try again."
+                - kind: button
+                  id: confirm_remove
+                  text: Confirm delete
+                  a11y:
+                    label: Confirm delete
+                  layout:
+                    height: 44
+                    shrink: 0
+                  style:
+                    background: raised
+                    foreground: foreground
+                    text_role: button
+                    radius: 6
+                  events:
+                    activate:
+                      - kind: set_state
+                        scope: session
+                        key: sample_cube
+                        value: deleted
+                        if: >-
+                          ((screen.removing_target ?? "") == (session.sample_id ?? "") &&
+                          (screen.removing_name ?? "") == (session.chosen_filename ?? "")) &&
+                          (session.chosen_sample_id ?? "") == (session.sample_id ?? "") &&
+                          (session.sample_id ?? "") == "sample_cube" && (session.chosen_filename ?? "") ==
+                          "Calibration cube" && (session.chosen_duration ?? "") == "20 min" &&
+                          ((session.sample_cube ?? "main") == "main" || (session.sample_cube ?? "main") ==
+                          "archive")
+                      - kind: set_state
+                        scope: session
+                        key: sample_boat
+                        value: deleted
+                        if: >-
+                          ((screen.removing_target ?? "") == (session.sample_id ?? "") &&
+                          (screen.removing_name ?? "") == (session.chosen_filename ?? "")) &&
+                          (session.chosen_sample_id ?? "") == (session.sample_id ?? "") &&
+                          (session.sample_id ?? "") == "sample_boat" && (session.chosen_filename ?? "") ==
+                          "Benchy" && (session.chosen_duration ?? "") == "1 h 25 min" &&
+                          ((session.sample_boat ?? "main") == "main" || (session.sample_boat ?? "main") ==
+                          "archive")
+                      - kind: set_state
+                        scope: session
+                        key: sample_bracket
+                        value: deleted
+                        if: >-
+                          ((screen.removing_target ?? "") == (session.sample_id ?? "") &&
+                          (screen.removing_name ?? "") == (session.chosen_filename ?? "")) &&
+                          (session.chosen_sample_id ?? "") == (session.sample_id ?? "") &&
+                          (session.sample_id ?? "") == "sample_bracket" && (session.chosen_filename ?? "")
+                          == "Bracket" && (session.chosen_duration ?? "") == "45 min" &&
+                          ((session.sample_bracket ?? "main") == "main" || (session.sample_bracket ??
+                          "main") == "archive")
+                      - kind: navigate
+                        target: files.yaml
+                        mode: replace
+                        if: parameters.return_path == "menu"
+                      - kind: back
+                        if: parameters.return_path == "history"
+                  enabled_when: >-
+                    ((screen.removing_target ?? "") == (session.sample_id ?? "") && (screen.removing_name
+                    ?? "") == (session.chosen_filename ?? "") && ((session.chosen_sample_id ?? "") ==
+                    (session.sample_id ?? "") && (((session.sample_id ?? "") == "sample_cube" &&
+                    (session.chosen_filename ?? "") == "Calibration cube" && (session.chosen_duration ??
+                    "") == "20 min" && ((session.sample_cube ?? "main") == "main" || (session.sample_cube
+                    ?? "main") == "archive")) || ((session.sample_id ?? "") == "sample_boat" &&
+                    (session.chosen_filename ?? "") == "Benchy" && (session.chosen_duration ?? "") == "1 h
+                    25 min" && ((session.sample_boat ?? "main") == "main" || (session.sample_boat ??
+                    "main") == "archive")) || ((session.sample_id ?? "") == "sample_bracket" &&
+                    (session.chosen_filename ?? "") == "Bracket" && (session.chosen_duration ?? "") == "45
+                    min" && ((session.sample_bracket ?? "main") == "main" || (session.sample_bracket ??
+                    "main") == "archive")))))
+                  visible_when: (screen.removing ?? false)
+                - kind: button
+                  id: cancel_remove
+                  text: Cancel
+                  a11y:
+                    label: Cancel
+                  layout:
+                    height: 44
+                    shrink: 0
+                  style:
+                    background: raised
+                    foreground: foreground
+                    text_role: button
+                    radius: 6
+                  events:
+                    activate:
+                      - kind: set_state
+                        scope: screen
+                        key: removing
+                        value: false
+                  visible_when: (screen.removing ?? false)
+      layout:
+        direction: row
+        grow: 1
+        gap: 12
+        overflow: clip
+        padding: 6
+      style:
+        background: surface
+        radius: 14
+      id: n4
+      visible_when: >-
+        ((screen.removing ?? false) || ((session.chosen_sample_id ?? "") == (session.sample_id ?? "") &&
+        (((session.sample_id ?? "") == "sample_cube" && (session.chosen_filename ?? "") == "Calibration
+        cube" && (session.chosen_duration ?? "") == "20 min" && ((session.sample_cube ?? "main") == "main"
+        || (session.sample_cube ?? "main") == "archive")) || ((session.sample_id ?? "") == "sample_boat"
+        && (session.chosen_filename ?? "") == "Benchy" && (session.chosen_duration ?? "") == "1 h 25 min"
+        && ((session.sample_boat ?? "main") == "main" || (session.sample_boat ?? "main") == "archive")) ||
+        ((session.sample_id ?? "") == "sample_bracket" && (session.chosen_filename ?? "") == "Bracket" &&
+        (session.chosen_duration ?? "") == "45 min" && ((session.sample_bracket ?? "main") == "main" ||
+        (session.sample_bracket ?? "main") == "archive")))))
     -
       kind: "container"
       children:
-        - {kind: "text", text: "Printer controls", layout: {height: 36, shrink: 0, grow: 3, basis: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "standard-20"}
         -
           kind: "button"
           asset: "icons/arrow-left.png"
@@ -103,53 +499,134 @@ variants:
                   layout: {direction: "row", align: "center", gap: 8, height: 38, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-23"
-                - {kind: "text", text: "DEMO · No machine commands", layout: {height: 18, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+                - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 18, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "small"}, {kind: "text", id: "demo_notice", text: "No machine commands", style: {text_role: "caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
               layout: {direction: "column", gap: 3, shrink: 0}
               style: {background: "transparent"}
               id: "wide-22"
             -
+              kind: "empty_state"
+              id: "sample_missing"
+              bindings:
+                title: "(session.sample_id ?? \"\") == \"\" ? \"No sample selected\" : \"Sample unavailable\""
+              icon: "icons/file-3d.png"
+              size: "medium"
+              tone: "neutral"
+              action_text: "Choose file"
+              visible_when: >-
+                !((screen.removing ?? false) || ((session.chosen_sample_id ?? "") == (session.sample_id ??
+                "") && (((session.sample_id ?? "") == "sample_cube" && (session.chosen_filename ?? "") ==
+                "Calibration cube" && (session.chosen_duration ?? "") == "20 min" && ((session.sample_cube
+                ?? "main") == "main" || (session.sample_cube ?? "main") == "archive")) ||
+                ((session.sample_id ?? "") == "sample_boat" && (session.chosen_filename ?? "") == "Benchy"
+                && (session.chosen_duration ?? "") == "1 h 25 min" && ((session.sample_boat ?? "main") ==
+                "main" || (session.sample_boat ?? "main") == "archive")) || ((session.sample_id ?? "") ==
+                "sample_bracket" && (session.chosen_filename ?? "") == "Bracket" &&
+                (session.chosen_duration ?? "") == "45 min" && ((session.sample_bracket ?? "main") ==
+                "main" || (session.sample_bracket ?? "main") == "archive")))))
+              events:
+                action:
+                  - {kind: "navigate", target: "files.yaml", mode: "replace", arguments: {file_mode: "manage"}}
+              layout: {grow: 1, basis: 0}
+            -
               kind: "container"
               children:
-                - {kind: "text", text: "File", layout: {height: "auto", min_height: 32, shrink: 0}, bindings: {text: "(session.chosen_filename ?? \"Calibration cube\")"}, style: {background: "transparent", foreground: "foreground", text_role: "section"}, id: "binding-f151d4c1d0ac76ee"}
-                - {kind: "text", text: "Time", layout: {height: "auto", min_height: 32, shrink: 0}, bindings: {text: "(session.chosen_duration ?? \"20 min\")"}, style: {background: "transparent", foreground: "foreground", text_role: "section"}, id: "binding-3362b4368e42dfb5"}
-                - {kind: "text", text: "PLA · 0.20 mm layers · 0.4 mm nozzle", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, id: "wide-25"}
+                - {kind: "key_value", mono: true, layout: {height: "auto", min_height: 24, shrink: 0}, bindings: {value: "session.chosen_filename"}, id: "binding-f151d4c1d0ac76ee", label: "File","style":{"text_role":"file_name"}, visible_when: "((session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\") && (((session.sample_id ?? \"\") == \"sample_cube\" && (session.chosen_filename ?? \"\") == \"Calibration cube\" && (session.chosen_duration ?? \"\") == \"20 min\" && ((session.sample_cube ?? \"main\") == \"main\" || (session.sample_cube ?? \"main\") == \"archive\")) || ((session.sample_id ?? \"\") == \"sample_boat\" && (session.chosen_filename ?? \"\") == \"Benchy\" && (session.chosen_duration ?? \"\") == \"1 h 25 min\" && ((session.sample_boat ?? \"main\") == \"main\" || (session.sample_boat ?? \"main\") == \"archive\")) || ((session.sample_id ?? \"\") == \"sample_bracket\" && (session.chosen_filename ?? \"\") == \"Bracket\" && (session.chosen_duration ?? \"\") == \"45 min\" && ((session.sample_bracket ?? \"main\") == \"main\" || (session.sample_bracket ?? \"main\") == \"archive\"))))"}
+                -
+                  kind: "tag"
+                  id: "sample_folder_status"
+                  size: "small"
+                  tone: "neutral"
+                  layout: {shrink: 0}
+                  visible_when: >-
+                    ((session.chosen_sample_id ?? "") == (session.sample_id ?? "") && (((session.sample_id
+                    ?? "") == "sample_cube" && (session.chosen_filename ?? "") == "Calibration cube" &&
+                    (session.chosen_duration ?? "") == "20 min" && ((session.sample_cube ?? "main") ==
+                    "main" || (session.sample_cube ?? "main") == "archive")) || ((session.sample_id ?? "")
+                    == "sample_boat" && (session.chosen_filename ?? "") == "Benchy" &&
+                    (session.chosen_duration ?? "") == "1 h 25 min" && ((session.sample_boat ?? "main") ==
+                    "main" || (session.sample_boat ?? "main") == "archive")) || ((session.sample_id ?? "")
+                    == "sample_bracket" && (session.chosen_filename ?? "") == "Bracket" &&
+                    (session.chosen_duration ?? "") == "45 min" && ((session.sample_bracket ?? "main") ==
+                    "main" || (session.sample_bracket ?? "main") == "archive"))))
+                  bindings:
+                    text: >-
+                      session.sample_id == "sample_cube" ? ((session.sample_cube ??
+                      "main") == "archive" ? "Archive" : "Main") : session.sample_id ==
+                      "sample_boat" ? ((session.sample_boat ?? "main") == "archive" ?
+                      "Archive" : "Main") : ((session.sample_bracket ?? "main") ==
+                      "archive" ? "Archive" : "Main")
+                - {kind: "key_value", layout: {height: "auto", min_height: 24, shrink: 0}, bindings: {value: "session.chosen_duration"}, id: "binding-3362b4368e42dfb5", label: "Est. time", visible_when: "((session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\") && (((session.sample_id ?? \"\") == \"sample_cube\" && (session.chosen_filename ?? \"\") == \"Calibration cube\" && (session.chosen_duration ?? \"\") == \"20 min\" && ((session.sample_cube ?? \"main\") == \"main\" || (session.sample_cube ?? \"main\") == \"archive\")) || ((session.sample_id ?? \"\") == \"sample_boat\" && (session.chosen_filename ?? \"\") == \"Benchy\" && (session.chosen_duration ?? \"\") == \"1 h 25 min\" && ((session.sample_boat ?? \"main\") == \"main\" || (session.sample_boat ?? \"main\") == \"archive\")) || ((session.sample_id ?? \"\") == \"sample_bracket\" && (session.chosen_filename ?? \"\") == \"Bracket\" && (session.chosen_duration ?? \"\") == \"45 min\" && ((session.sample_bracket ?? \"main\") == \"main\" || (session.sample_bracket ?? \"main\") == \"archive\"))))"}
                 -
                   kind: "container"
                   children:
                     -
-                      kind: "button"
-                      style: {background: "accent", foreground: "on_accent", text_role: "section", radius: 10}
-                      text: "Start print…"
-                      layout: {height: 60, shrink: 0, basis: {percent: 48}}
-                      events: {activate: [{kind: "navigate", target: "print-confirm.yaml", mode: "push", arguments: {review_origin: "details"}}]}
-                      a11y: {label: "Start print…"}
-                      asset: "icons/player-play.png"
-                      id: "wide-28"
-                      extensions:
-                        smoothie:font-size: 21
-                        smoothie:icon-size: 28
+                      {"kind":"button","style":{"background":"accent","foreground":"on_accent","text_role":"section","radius":10},"text":"Start print…","layout":{"height":60,"shrink":0,"basis":{"percent":48}},"events":{"activate":[{"kind":"navigate","target":"print-confirm.yaml","mode":"push","arguments":{"review_origin":"details"}}]},"a11y":{"label":"Start print…"},"asset":"icons/player-play.png","id":"wide-28","extensions":{"smoothie:font-size":21,"smoothie:icon-size":28},"visible_when":"!(screen.removing ?? false) && (true)"}
                     -
-                      kind: "button"
-                      style: {background: "raised", foreground: "foreground", text_role: "section", radius: 10}
-                      text: "Choose another file"
-                      layout: {height: 60, shrink: 0, basis: {percent: 48}}
-                      events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
-                      a11y: {label: "Choose another file"}
-                      asset: "icons/folder.png"
-                      id: "wide-29"
-                      extensions:
-                        smoothie:font-size: 21
-                        smoothie:icon-size: 28
+                      {"kind":"button","style":{"background":"raised","foreground":"foreground","text_role":"section","radius":10},"text":"Choose another file","layout":{"height":60,"shrink":0,"basis":{"percent":48}},"events":{"activate":[{"kind":"navigate","target":"files.yaml","mode":"push","arguments":{"file_mode":"pick"},"if":"parameters.return_path == \"menu\""},{"kind":"back","if":"parameters.return_path == \"history\""}]},"a11y":{"label":"Choose another file"},"asset":"icons/folder.png","id":"wide-29","extensions":{"smoothie:font-size":21,"smoothie:icon-size":28},"visible_when":"!(screen.removing ?? false)"}
                   layout: {direction: "row", wrap: true, gap: 12, height: 60, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-27"
-              layout: {direction: "column", grow: 1, gap: 16, overflow: "scroll", padding: 20}
+                - kind: stack
+                  id: print_settings
+                  direction: row
+                  gap: large
+                  layout: {height: 68, shrink: 0}
+                  children:
+                    - {kind: key_value, id: sample_material, label: Material, value: PLA, layout_mode: stacked, layout: {grow: 1, basis: 0, height: 68}}
+                    - {kind: key_value, id: sample_layer, label: Layer height, value: "0.20 mm", layout_mode: stacked, layout: {grow: 1, basis: 0, height: 68}}
+                    - {kind: key_value, id: sample_nozzle, label: Nozzle, value: "0.4 mm", layout_mode: stacked, layout: {grow: 1, basis: 0, height: 68}}
+                - kind: stack
+                  id: sample_actions
+                  direction: row
+                  gap: large
+                  layout: {height: 48, shrink: 0}
+                  children:
+                    - {"kind":"button","id":"archive_file","text":"Move to archive","a11y":{"label":"Move to archive"},"layout":{"height":48,"shrink":0,"basis":0,"grow":1},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"session","key":"sample_cube","value":"archive","if":"session.sample_id == \"sample_cube\" && (session.sample_cube ?? \"main\") == \"main\""},{"kind":"set_state","scope":"session","key":"sample_boat","value":"archive","if":"session.sample_id == \"sample_boat\" && (session.sample_boat ?? \"main\") == \"main\""},{"kind":"set_state","scope":"session","key":"sample_bracket","value":"archive","if":"session.sample_id == \"sample_bracket\" && (session.sample_bracket ?? \"main\") == \"main\""},{"kind":"navigate","target":"files.yaml","mode":"replace","if":"parameters.return_path == \"menu\""},{"kind":"back","if":"parameters.return_path == \"history\""}]},"visible_when":"!(screen.removing ?? false) && ((session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\")) && ((session.sample_id == \"sample_cube\" && (session.sample_cube ?? \"main\") == \"main\") || (session.sample_id == \"sample_boat\" && (session.sample_boat ?? \"main\") == \"main\") || (session.sample_id == \"sample_bracket\" && (session.sample_bracket ?? \"main\") == \"main\"))"}
+                    - {"kind":"button","id":"restore_file","text":"Move to main","a11y":{"label":"Move to main"},"layout":{"height":48,"shrink":0,"basis":0,"grow":1},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"session","key":"sample_cube","value":"main","if":"session.sample_id == \"sample_cube\" && (session.sample_cube ?? \"main\") == \"archive\""},{"kind":"set_state","scope":"session","key":"sample_boat","value":"main","if":"session.sample_id == \"sample_boat\" && (session.sample_boat ?? \"main\") == \"archive\""},{"kind":"set_state","scope":"session","key":"sample_bracket","value":"main","if":"session.sample_id == \"sample_bracket\" && (session.sample_bracket ?? \"main\") == \"archive\""},{"kind":"navigate","target":"files.yaml","mode":"replace","if":"parameters.return_path == \"menu\""},{"kind":"back","if":"parameters.return_path == \"history\""}]},"visible_when":"!(screen.removing ?? false) && ((session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\")) && ((session.sample_id == \"sample_cube\" && (session.sample_cube ?? \"main\") == \"archive\") || (session.sample_id == \"sample_boat\" && (session.sample_boat ?? \"main\") == \"archive\") || (session.sample_id == \"sample_bracket\" && (session.sample_bracket ?? \"main\") == \"archive\"))"}
+                    - {"kind":"button","id":"remove_sample","text":"Delete sample","a11y":{"label":"Delete sample"},"layout":{"height":48,"shrink":0,"basis":0,"grow":1},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"screen","key":"removing_target","value":{"expr":"session.sample_id"}},{"kind":"set_state","scope":"screen","key":"removing_name","value":{"expr":"session.chosen_filename"}},{"kind":"set_state","scope":"screen","key":"removing","value":true}]},"visible_when":"!(screen.removing ?? false)"}
+                    -
+                      kind: "label"
+                      id: "remove_confirmation_target"
+                      role: "label"
+                      tone: "foreground"
+                      layout: {height: "auto", shrink: 0}
+                      visible_when: "(screen.removing ?? false)"
+                      bindings:
+                        text: >-
+                          ((screen.removing_target ?? "") == (session.sample_id ?? "") &&
+                          (screen.removing_name ?? "") == (session.chosen_filename ?? "") &&
+                          ((session.chosen_sample_id ?? "") == (session.sample_id ?? "") &&
+                          (((session.sample_id ?? "") == "sample_cube" && (session.chosen_filename ?? "")
+                          == "Calibration cube" && (session.chosen_duration ?? "") == "20 min" &&
+                          ((session.sample_cube ?? "main") == "main" || (session.sample_cube ?? "main") ==
+                          "archive")) || ((session.sample_id ?? "") == "sample_boat" &&
+                          (session.chosen_filename ?? "") == "Benchy" && (session.chosen_duration ?? "")
+                          == "1 h 25 min" && ((session.sample_boat ?? "main") == "main" ||
+                          (session.sample_boat ?? "main") == "archive")) || ((session.sample_id ?? "") ==
+                          "sample_bracket" && (session.chosen_filename ?? "") == "Bracket" &&
+                          (session.chosen_duration ?? "") == "45 min" && ((session.sample_bracket ??
+                          "main") == "main" || (session.sample_bracket ?? "main") == "archive"))))) ?
+                          concat("Delete demo sample: ", screen.removing_name, "?") : "Sample changed.
+                          Cancel and try again."
+                    - {"kind":"button","id":"confirm_remove","text":"Confirm delete","a11y":{"label":"Confirm delete"},"layout":{"height":48,"shrink":0,"basis":0,"grow":1},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"session","key":"sample_cube","value":"deleted","if":"((screen.removing_target ?? \"\") == (session.sample_id ?? \"\") && (screen.removing_name ?? \"\") == (session.chosen_filename ?? \"\")) && (session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\") && (session.sample_id ?? \"\") == \"sample_cube\" && (session.chosen_filename ?? \"\") == \"Calibration cube\" && (session.chosen_duration ?? \"\") == \"20 min\" && ((session.sample_cube ?? \"main\") == \"main\" || (session.sample_cube ?? \"main\") == \"archive\")"},{"kind":"set_state","scope":"session","key":"sample_boat","value":"deleted","if":"((screen.removing_target ?? \"\") == (session.sample_id ?? \"\") && (screen.removing_name ?? \"\") == (session.chosen_filename ?? \"\")) && (session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\") && (session.sample_id ?? \"\") == \"sample_boat\" && (session.chosen_filename ?? \"\") == \"Benchy\" && (session.chosen_duration ?? \"\") == \"1 h 25 min\" && ((session.sample_boat ?? \"main\") == \"main\" || (session.sample_boat ?? \"main\") == \"archive\")"},{"kind":"set_state","scope":"session","key":"sample_bracket","value":"deleted","if":"((screen.removing_target ?? \"\") == (session.sample_id ?? \"\") && (screen.removing_name ?? \"\") == (session.chosen_filename ?? \"\")) && (session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\") && (session.sample_id ?? \"\") == \"sample_bracket\" && (session.chosen_filename ?? \"\") == \"Bracket\" && (session.chosen_duration ?? \"\") == \"45 min\" && ((session.sample_bracket ?? \"main\") == \"main\" || (session.sample_bracket ?? \"main\") == \"archive\")"},{"kind":"navigate","target":"files.yaml","mode":"replace","if":"parameters.return_path == \"menu\""},{"kind":"back","if":"parameters.return_path == \"history\""}]},"enabled_when":"((screen.removing_target ?? \"\") == (session.sample_id ?? \"\") && (screen.removing_name ?? \"\") == (session.chosen_filename ?? \"\") && ((session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\") && (((session.sample_id ?? \"\") == \"sample_cube\" && (session.chosen_filename ?? \"\") == \"Calibration cube\" && (session.chosen_duration ?? \"\") == \"20 min\" && ((session.sample_cube ?? \"main\") == \"main\" || (session.sample_cube ?? \"main\") == \"archive\")) || ((session.sample_id ?? \"\") == \"sample_boat\" && (session.chosen_filename ?? \"\") == \"Benchy\" && (session.chosen_duration ?? \"\") == \"1 h 25 min\" && ((session.sample_boat ?? \"main\") == \"main\" || (session.sample_boat ?? \"main\") == \"archive\")) || ((session.sample_id ?? \"\") == \"sample_bracket\" && (session.chosen_filename ?? \"\") == \"Bracket\" && (session.chosen_duration ?? \"\") == \"45 min\" && ((session.sample_bracket ?? \"main\") == \"main\" || (session.sample_bracket ?? \"main\") == \"archive\")))))","visible_when":"(screen.removing ?? false)"}
+                    - {"kind":"button","id":"cancel_remove","text":"Cancel","a11y":{"label":"Cancel"},"layout":{"height":48,"shrink":0,"basis":0,"grow":1},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"screen","key":"removing","value":false}]},"visible_when":"(screen.removing ?? false)"}
+              layout: {direction: "column", grow: 1, gap: 4, overflow: "scroll", padding: 6}
               style: {background: "surface", radius: 14}
               id: "n4"
+              visible_when: >-
+                ((screen.removing ?? false) || ((session.chosen_sample_id ?? "") == (session.sample_id ??
+                "") && (((session.sample_id ?? "") == "sample_cube" && (session.chosen_filename ?? "") ==
+                "Calibration cube" && (session.chosen_duration ?? "") == "20 min" && ((session.sample_cube
+                ?? "main") == "main" || (session.sample_cube ?? "main") == "archive")) ||
+                ((session.sample_id ?? "") == "sample_boat" && (session.chosen_filename ?? "") == "Benchy"
+                && (session.chosen_duration ?? "") == "1 h 25 min" && ((session.sample_boat ?? "main") ==
+                "main" || (session.sample_boat ?? "main") == "archive")) || ((session.sample_id ?? "") ==
+                "sample_bracket" && (session.chosen_filename ?? "") == "Bracket" &&
+                (session.chosen_duration ?? "") == "45 min" && ((session.sample_bracket ?? "main") ==
+                "main" || (session.sample_bracket ?? "main") == "archive")))))
             -
               kind: "container"
               children:
-                - {kind: "text", text: "Printer controls", layout: {height: 36, shrink: 0, grow: 3, basis: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "wide-31"}
                 -
                   kind: "button"
                   asset: "icons/arrow-left.png"
@@ -214,53 +691,134 @@ variants:
                   layout: {direction: "row", align: "center", gap: 11.2, height: 53.2, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-23"
-                - {kind: "text", text: "DEMO · No machine commands", layout: {height: 25.2, shrink: 0}, style: {text_role: "medium_caption", foreground: "muted", background: "transparent"}, id: "n3"}
+                - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 25.2, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "medium"}, {kind: "text", id: "demo_notice", text: "No machine commands", style: {text_role: "medium_caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
               layout: {direction: "column", gap: 4.2, shrink: 0}
               style: {background: "transparent"}
               id: "wide-22"
             -
+              kind: "empty_state"
+              id: "sample_missing"
+              bindings:
+                title: "(session.sample_id ?? \"\") == \"\" ? \"No sample selected\" : \"Sample unavailable\""
+              icon: "icons/file-3d.png"
+              size: "medium"
+              tone: "neutral"
+              action_text: "Choose file"
+              visible_when: >-
+                !((screen.removing ?? false) || ((session.chosen_sample_id ?? "") == (session.sample_id ??
+                "") && (((session.sample_id ?? "") == "sample_cube" && (session.chosen_filename ?? "") ==
+                "Calibration cube" && (session.chosen_duration ?? "") == "20 min" && ((session.sample_cube
+                ?? "main") == "main" || (session.sample_cube ?? "main") == "archive")) ||
+                ((session.sample_id ?? "") == "sample_boat" && (session.chosen_filename ?? "") == "Benchy"
+                && (session.chosen_duration ?? "") == "1 h 25 min" && ((session.sample_boat ?? "main") ==
+                "main" || (session.sample_boat ?? "main") == "archive")) || ((session.sample_id ?? "") ==
+                "sample_bracket" && (session.chosen_filename ?? "") == "Bracket" &&
+                (session.chosen_duration ?? "") == "45 min" && ((session.sample_bracket ?? "main") ==
+                "main" || (session.sample_bracket ?? "main") == "archive")))))
+              events:
+                action:
+                  - {kind: "navigate", target: "files.yaml", mode: "replace", arguments: {file_mode: "manage"}}
+              layout: {grow: 1, basis: 0}
+            -
               kind: "container"
               children:
-                - {kind: "text", text: "File", layout: {height: "auto", min_height: 44.8, shrink: 0}, bindings: {text: "(session.chosen_filename ?? \"Calibration cube\")"}, style: {background: "transparent", foreground: "foreground", text_role: "medium_section"}, id: "binding-f151d4c1d0ac76ee"}
-                - {kind: "text", text: "Time", layout: {height: "auto", min_height: 44.8, shrink: 0}, bindings: {text: "(session.chosen_duration ?? \"20 min\")"}, style: {background: "transparent", foreground: "foreground", text_role: "medium_section"}, id: "binding-3362b4368e42dfb5"}
-                - {kind: "text", text: "PLA · 0.20 mm layers · 0.4 mm nozzle", layout: {height: "auto", min_height: 36.4, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "medium_body"}, id: "wide-25"}
+                - {kind: "key_value", mono: true, layout: {height: "auto", min_height: 24, shrink: 0}, bindings: {value: "session.chosen_filename"}, id: "binding-f151d4c1d0ac76ee", label: "File","style":{"text_role":"file_name"}, visible_when: "((session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\") && (((session.sample_id ?? \"\") == \"sample_cube\" && (session.chosen_filename ?? \"\") == \"Calibration cube\" && (session.chosen_duration ?? \"\") == \"20 min\" && ((session.sample_cube ?? \"main\") == \"main\" || (session.sample_cube ?? \"main\") == \"archive\")) || ((session.sample_id ?? \"\") == \"sample_boat\" && (session.chosen_filename ?? \"\") == \"Benchy\" && (session.chosen_duration ?? \"\") == \"1 h 25 min\" && ((session.sample_boat ?? \"main\") == \"main\" || (session.sample_boat ?? \"main\") == \"archive\")) || ((session.sample_id ?? \"\") == \"sample_bracket\" && (session.chosen_filename ?? \"\") == \"Bracket\" && (session.chosen_duration ?? \"\") == \"45 min\" && ((session.sample_bracket ?? \"main\") == \"main\" || (session.sample_bracket ?? \"main\") == \"archive\"))))"}
+                -
+                  kind: "tag"
+                  id: "sample_folder_status"
+                  size: "small"
+                  tone: "neutral"
+                  layout: {shrink: 0}
+                  visible_when: >-
+                    ((session.chosen_sample_id ?? "") == (session.sample_id ?? "") && (((session.sample_id
+                    ?? "") == "sample_cube" && (session.chosen_filename ?? "") == "Calibration cube" &&
+                    (session.chosen_duration ?? "") == "20 min" && ((session.sample_cube ?? "main") ==
+                    "main" || (session.sample_cube ?? "main") == "archive")) || ((session.sample_id ?? "")
+                    == "sample_boat" && (session.chosen_filename ?? "") == "Benchy" &&
+                    (session.chosen_duration ?? "") == "1 h 25 min" && ((session.sample_boat ?? "main") ==
+                    "main" || (session.sample_boat ?? "main") == "archive")) || ((session.sample_id ?? "")
+                    == "sample_bracket" && (session.chosen_filename ?? "") == "Bracket" &&
+                    (session.chosen_duration ?? "") == "45 min" && ((session.sample_bracket ?? "main") ==
+                    "main" || (session.sample_bracket ?? "main") == "archive"))))
+                  bindings:
+                    text: >-
+                      session.sample_id == "sample_cube" ? ((session.sample_cube ??
+                      "main") == "archive" ? "Archive" : "Main") : session.sample_id ==
+                      "sample_boat" ? ((session.sample_boat ?? "main") == "archive" ?
+                      "Archive" : "Main") : ((session.sample_bracket ?? "main") ==
+                      "archive" ? "Archive" : "Main")
+                - {kind: "key_value", layout: {height: "auto", min_height: 24, shrink: 0}, bindings: {value: "session.chosen_duration"}, id: "binding-3362b4368e42dfb5", label: "Est. time", visible_when: "((session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\") && (((session.sample_id ?? \"\") == \"sample_cube\" && (session.chosen_filename ?? \"\") == \"Calibration cube\" && (session.chosen_duration ?? \"\") == \"20 min\" && ((session.sample_cube ?? \"main\") == \"main\" || (session.sample_cube ?? \"main\") == \"archive\")) || ((session.sample_id ?? \"\") == \"sample_boat\" && (session.chosen_filename ?? \"\") == \"Benchy\" && (session.chosen_duration ?? \"\") == \"1 h 25 min\" && ((session.sample_boat ?? \"main\") == \"main\" || (session.sample_boat ?? \"main\") == \"archive\")) || ((session.sample_id ?? \"\") == \"sample_bracket\" && (session.chosen_filename ?? \"\") == \"Bracket\" && (session.chosen_duration ?? \"\") == \"45 min\" && ((session.sample_bracket ?? \"main\") == \"main\" || (session.sample_bracket ?? \"main\") == \"archive\"))))"}
                 -
                   kind: "container"
                   children:
                     -
-                      kind: "button"
-                      style: {background: "accent", foreground: "on_accent", text_role: "large_button", radius: 14.0}
-                      text: "Start print…"
-                      layout: {height: 84.0, shrink: 0, basis: {percent: 48}}
-                      events: {activate: [{kind: "navigate", target: "print-confirm.yaml", mode: "push", arguments: {review_origin: "details"}}]}
-                      a11y: {label: "Start print…"}
-                      asset: "icons/player-play.png"
-                      id: "wide-28"
-                      extensions:
-                        smoothie:font-size: 29
-                        smoothie:icon-size: 42
+                      {"kind":"button","style":{"background":"accent","foreground":"on_accent","text_role":"large_button","radius":14.0},"text":"Start print…","layout":{"height":84.0,"shrink":0,"basis":{"percent":48}},"events":{"activate":[{"kind":"navigate","target":"print-confirm.yaml","mode":"push","arguments":{"review_origin":"details"}}]},"a11y":{"label":"Start print…"},"asset":"icons/player-play.png","id":"wide-28","extensions":{"smoothie:font-size":29,"smoothie:icon-size":42},"visible_when":"!(screen.removing ?? false) && (true)"}
                     -
-                      kind: "button"
-                      style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 14.0}
-                      text: "Choose another file"
-                      layout: {height: 84.0, shrink: 0, basis: {percent: 48}}
-                      events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
-                      a11y: {label: "Choose another file"}
-                      asset: "icons/folder.png"
-                      id: "wide-29"
-                      extensions:
-                        smoothie:font-size: 29
-                        smoothie:icon-size: 42
+                      {"kind":"button","style":{"background":"raised","foreground":"foreground","text_role":"large_button","radius":14.0},"text":"Choose another file","layout":{"height":84.0,"shrink":0,"basis":{"percent":48}},"events":{"activate":[{"kind":"navigate","target":"files.yaml","mode":"push","arguments":{"file_mode":"pick"},"if":"parameters.return_path == \"menu\""},{"kind":"back","if":"parameters.return_path == \"history\""}]},"a11y":{"label":"Choose another file"},"asset":"icons/folder.png","id":"wide-29","extensions":{"smoothie:font-size":29,"smoothie:icon-size":42},"visible_when":"!(screen.removing ?? false)"}
                   layout: {direction: "row", wrap: true, gap: 16.8, height: 84.0, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-27"
-              layout: {direction: "column", grow: 1, gap: 22.4, overflow: "scroll", padding: 28.0}
+                - kind: stack
+                  id: print_settings
+                  direction: row
+                  gap: large
+                  layout: {height: 68, shrink: 0}
+                  children:
+                    - {kind: key_value, id: sample_material, label: Material, value: PLA, layout_mode: stacked, layout: {grow: 1, basis: 0, height: 68}}
+                    - {kind: key_value, id: sample_layer, label: Layer height, value: "0.20 mm", layout_mode: stacked, layout: {grow: 1, basis: 0, height: 68}}
+                    - {kind: key_value, id: sample_nozzle, label: Nozzle, value: "0.4 mm", layout_mode: stacked, layout: {grow: 1, basis: 0, height: 68}}
+                - kind: stack
+                  id: sample_actions
+                  direction: row
+                  gap: large
+                  layout: {height: 48, shrink: 0}
+                  children:
+                    - {"kind":"button","id":"archive_file","text":"Move to archive","a11y":{"label":"Move to archive"},"layout":{"height":48,"shrink":0,"basis":0,"grow":1},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"session","key":"sample_cube","value":"archive","if":"session.sample_id == \"sample_cube\" && (session.sample_cube ?? \"main\") == \"main\""},{"kind":"set_state","scope":"session","key":"sample_boat","value":"archive","if":"session.sample_id == \"sample_boat\" && (session.sample_boat ?? \"main\") == \"main\""},{"kind":"set_state","scope":"session","key":"sample_bracket","value":"archive","if":"session.sample_id == \"sample_bracket\" && (session.sample_bracket ?? \"main\") == \"main\""},{"kind":"navigate","target":"files.yaml","mode":"replace","if":"parameters.return_path == \"menu\""},{"kind":"back","if":"parameters.return_path == \"history\""}]},"visible_when":"!(screen.removing ?? false) && ((session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\")) && ((session.sample_id == \"sample_cube\" && (session.sample_cube ?? \"main\") == \"main\") || (session.sample_id == \"sample_boat\" && (session.sample_boat ?? \"main\") == \"main\") || (session.sample_id == \"sample_bracket\" && (session.sample_bracket ?? \"main\") == \"main\"))"}
+                    - {"kind":"button","id":"restore_file","text":"Move to main","a11y":{"label":"Move to main"},"layout":{"height":48,"shrink":0,"basis":0,"grow":1},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"session","key":"sample_cube","value":"main","if":"session.sample_id == \"sample_cube\" && (session.sample_cube ?? \"main\") == \"archive\""},{"kind":"set_state","scope":"session","key":"sample_boat","value":"main","if":"session.sample_id == \"sample_boat\" && (session.sample_boat ?? \"main\") == \"archive\""},{"kind":"set_state","scope":"session","key":"sample_bracket","value":"main","if":"session.sample_id == \"sample_bracket\" && (session.sample_bracket ?? \"main\") == \"archive\""},{"kind":"navigate","target":"files.yaml","mode":"replace","if":"parameters.return_path == \"menu\""},{"kind":"back","if":"parameters.return_path == \"history\""}]},"visible_when":"!(screen.removing ?? false) && ((session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\")) && ((session.sample_id == \"sample_cube\" && (session.sample_cube ?? \"main\") == \"archive\") || (session.sample_id == \"sample_boat\" && (session.sample_boat ?? \"main\") == \"archive\") || (session.sample_id == \"sample_bracket\" && (session.sample_bracket ?? \"main\") == \"archive\"))"}
+                    - {"kind":"button","id":"remove_sample","text":"Delete sample","a11y":{"label":"Delete sample"},"layout":{"height":48,"shrink":0,"basis":0,"grow":1},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"screen","key":"removing_target","value":{"expr":"session.sample_id"}},{"kind":"set_state","scope":"screen","key":"removing_name","value":{"expr":"session.chosen_filename"}},{"kind":"set_state","scope":"screen","key":"removing","value":true}]},"visible_when":"!(screen.removing ?? false)"}
+                    -
+                      kind: "label"
+                      id: "remove_confirmation_target"
+                      role: "label"
+                      tone: "foreground"
+                      layout: {height: "auto", shrink: 0}
+                      visible_when: "(screen.removing ?? false)"
+                      bindings:
+                        text: >-
+                          ((screen.removing_target ?? "") == (session.sample_id ?? "") &&
+                          (screen.removing_name ?? "") == (session.chosen_filename ?? "") &&
+                          ((session.chosen_sample_id ?? "") == (session.sample_id ?? "") &&
+                          (((session.sample_id ?? "") == "sample_cube" && (session.chosen_filename ?? "")
+                          == "Calibration cube" && (session.chosen_duration ?? "") == "20 min" &&
+                          ((session.sample_cube ?? "main") == "main" || (session.sample_cube ?? "main") ==
+                          "archive")) || ((session.sample_id ?? "") == "sample_boat" &&
+                          (session.chosen_filename ?? "") == "Benchy" && (session.chosen_duration ?? "")
+                          == "1 h 25 min" && ((session.sample_boat ?? "main") == "main" ||
+                          (session.sample_boat ?? "main") == "archive")) || ((session.sample_id ?? "") ==
+                          "sample_bracket" && (session.chosen_filename ?? "") == "Bracket" &&
+                          (session.chosen_duration ?? "") == "45 min" && ((session.sample_bracket ??
+                          "main") == "main" || (session.sample_bracket ?? "main") == "archive"))))) ?
+                          concat("Delete demo sample: ", screen.removing_name, "?") : "Sample changed.
+                          Cancel and try again."
+                    - {"kind":"button","id":"confirm_remove","text":"Confirm delete","a11y":{"label":"Confirm delete"},"layout":{"height":48,"shrink":0,"basis":0,"grow":1},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"session","key":"sample_cube","value":"deleted","if":"((screen.removing_target ?? \"\") == (session.sample_id ?? \"\") && (screen.removing_name ?? \"\") == (session.chosen_filename ?? \"\")) && (session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\") && (session.sample_id ?? \"\") == \"sample_cube\" && (session.chosen_filename ?? \"\") == \"Calibration cube\" && (session.chosen_duration ?? \"\") == \"20 min\" && ((session.sample_cube ?? \"main\") == \"main\" || (session.sample_cube ?? \"main\") == \"archive\")"},{"kind":"set_state","scope":"session","key":"sample_boat","value":"deleted","if":"((screen.removing_target ?? \"\") == (session.sample_id ?? \"\") && (screen.removing_name ?? \"\") == (session.chosen_filename ?? \"\")) && (session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\") && (session.sample_id ?? \"\") == \"sample_boat\" && (session.chosen_filename ?? \"\") == \"Benchy\" && (session.chosen_duration ?? \"\") == \"1 h 25 min\" && ((session.sample_boat ?? \"main\") == \"main\" || (session.sample_boat ?? \"main\") == \"archive\")"},{"kind":"set_state","scope":"session","key":"sample_bracket","value":"deleted","if":"((screen.removing_target ?? \"\") == (session.sample_id ?? \"\") && (screen.removing_name ?? \"\") == (session.chosen_filename ?? \"\")) && (session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\") && (session.sample_id ?? \"\") == \"sample_bracket\" && (session.chosen_filename ?? \"\") == \"Bracket\" && (session.chosen_duration ?? \"\") == \"45 min\" && ((session.sample_bracket ?? \"main\") == \"main\" || (session.sample_bracket ?? \"main\") == \"archive\")"},{"kind":"navigate","target":"files.yaml","mode":"replace","if":"parameters.return_path == \"menu\""},{"kind":"back","if":"parameters.return_path == \"history\""}]},"enabled_when":"((screen.removing_target ?? \"\") == (session.sample_id ?? \"\") && (screen.removing_name ?? \"\") == (session.chosen_filename ?? \"\") && ((session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\") && (((session.sample_id ?? \"\") == \"sample_cube\" && (session.chosen_filename ?? \"\") == \"Calibration cube\" && (session.chosen_duration ?? \"\") == \"20 min\" && ((session.sample_cube ?? \"main\") == \"main\" || (session.sample_cube ?? \"main\") == \"archive\")) || ((session.sample_id ?? \"\") == \"sample_boat\" && (session.chosen_filename ?? \"\") == \"Benchy\" && (session.chosen_duration ?? \"\") == \"1 h 25 min\" && ((session.sample_boat ?? \"main\") == \"main\" || (session.sample_boat ?? \"main\") == \"archive\")) || ((session.sample_id ?? \"\") == \"sample_bracket\" && (session.chosen_filename ?? \"\") == \"Bracket\" && (session.chosen_duration ?? \"\") == \"45 min\" && ((session.sample_bracket ?? \"main\") == \"main\" || (session.sample_bracket ?? \"main\") == \"archive\")))))","visible_when":"(screen.removing ?? false)"}
+                    - {"kind":"button","id":"cancel_remove","text":"Cancel","a11y":{"label":"Cancel"},"layout":{"height":48,"shrink":0,"basis":0,"grow":1},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"screen","key":"removing","value":false}]},"visible_when":"(screen.removing ?? false)"}
+              layout: {direction: "column", grow: 1, gap: 4, overflow: "scroll", padding: 6}
               style: {background: "surface", radius: 19.6}
               id: "n4"
+              visible_when: >-
+                ((screen.removing ?? false) || ((session.chosen_sample_id ?? "") == (session.sample_id ??
+                "") && (((session.sample_id ?? "") == "sample_cube" && (session.chosen_filename ?? "") ==
+                "Calibration cube" && (session.chosen_duration ?? "") == "20 min" && ((session.sample_cube
+                ?? "main") == "main" || (session.sample_cube ?? "main") == "archive")) ||
+                ((session.sample_id ?? "") == "sample_boat" && (session.chosen_filename ?? "") == "Benchy"
+                && (session.chosen_duration ?? "") == "1 h 25 min" && ((session.sample_boat ?? "main") ==
+                "main" || (session.sample_boat ?? "main") == "archive")) || ((session.sample_id ?? "") ==
+                "sample_bracket" && (session.chosen_filename ?? "") == "Bracket" &&
+                (session.chosen_duration ?? "") == "45 min" && ((session.sample_bracket ?? "main") ==
+                "main" || (session.sample_bracket ?? "main") == "archive")))))
             -
               kind: "container"
               children:
-                - {kind: "text", text: "Printer controls", layout: {height: 50.4, shrink: 0, grow: 3, basis: 0.0}, style: {text_role: "medium_caption", foreground: "muted", background: "transparent"}, id: "wide-31"}
                 -
                   kind: "button"
                   asset: "icons/arrow-left.png"
@@ -325,53 +883,134 @@ variants:
                   layout: {direction: "row", align: "center", gap: 14.4, height: 68.4, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-23"
-                - {kind: "text", text: "DEMO · No machine commands", layout: {height: 32.4, shrink: 0}, style: {text_role: "large_caption", foreground: "muted", background: "transparent"}, id: "n3"}
+                - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 32.4, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "medium"}, {kind: "text", id: "demo_notice", text: "No machine commands", style: {text_role: "large_caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
               layout: {direction: "column", gap: 5.4, shrink: 0}
               style: {background: "transparent"}
               id: "wide-22"
             -
+              kind: "empty_state"
+              id: "sample_missing"
+              bindings:
+                title: "(session.sample_id ?? \"\") == \"\" ? \"No sample selected\" : \"Sample unavailable\""
+              icon: "icons/file-3d.png"
+              size: "medium"
+              tone: "neutral"
+              action_text: "Choose file"
+              visible_when: >-
+                !((screen.removing ?? false) || ((session.chosen_sample_id ?? "") == (session.sample_id ??
+                "") && (((session.sample_id ?? "") == "sample_cube" && (session.chosen_filename ?? "") ==
+                "Calibration cube" && (session.chosen_duration ?? "") == "20 min" && ((session.sample_cube
+                ?? "main") == "main" || (session.sample_cube ?? "main") == "archive")) ||
+                ((session.sample_id ?? "") == "sample_boat" && (session.chosen_filename ?? "") == "Benchy"
+                && (session.chosen_duration ?? "") == "1 h 25 min" && ((session.sample_boat ?? "main") ==
+                "main" || (session.sample_boat ?? "main") == "archive")) || ((session.sample_id ?? "") ==
+                "sample_bracket" && (session.chosen_filename ?? "") == "Bracket" &&
+                (session.chosen_duration ?? "") == "45 min" && ((session.sample_bracket ?? "main") ==
+                "main" || (session.sample_bracket ?? "main") == "archive")))))
+              events:
+                action:
+                  - {kind: "navigate", target: "files.yaml", mode: "replace", arguments: {file_mode: "manage"}}
+              layout: {grow: 1, basis: 0}
+            -
               kind: "container"
               children:
-                - {kind: "text", text: "File", layout: {height: "auto", min_height: 57.6, shrink: 0}, bindings: {text: "(session.chosen_filename ?? \"Calibration cube\")"}, style: {background: "transparent", foreground: "foreground", text_role: "large_section"}, id: "binding-f151d4c1d0ac76ee"}
-                - {kind: "text", text: "Time", layout: {height: "auto", min_height: 57.6, shrink: 0}, bindings: {text: "(session.chosen_duration ?? \"20 min\")"}, style: {background: "transparent", foreground: "foreground", text_role: "large_section"}, id: "binding-3362b4368e42dfb5"}
-                - {kind: "text", text: "PLA · 0.20 mm layers · 0.4 mm nozzle", layout: {height: "auto", min_height: 46.8, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "large_body"}, id: "wide-25"}
+                - {kind: "key_value", mono: true, layout: {height: "auto", min_height: 24, shrink: 0}, bindings: {value: "session.chosen_filename"}, id: "binding-f151d4c1d0ac76ee", label: "File","style":{"text_role":"file_name"}, visible_when: "((session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\") && (((session.sample_id ?? \"\") == \"sample_cube\" && (session.chosen_filename ?? \"\") == \"Calibration cube\" && (session.chosen_duration ?? \"\") == \"20 min\" && ((session.sample_cube ?? \"main\") == \"main\" || (session.sample_cube ?? \"main\") == \"archive\")) || ((session.sample_id ?? \"\") == \"sample_boat\" && (session.chosen_filename ?? \"\") == \"Benchy\" && (session.chosen_duration ?? \"\") == \"1 h 25 min\" && ((session.sample_boat ?? \"main\") == \"main\" || (session.sample_boat ?? \"main\") == \"archive\")) || ((session.sample_id ?? \"\") == \"sample_bracket\" && (session.chosen_filename ?? \"\") == \"Bracket\" && (session.chosen_duration ?? \"\") == \"45 min\" && ((session.sample_bracket ?? \"main\") == \"main\" || (session.sample_bracket ?? \"main\") == \"archive\"))))"}
+                -
+                  kind: "tag"
+                  id: "sample_folder_status"
+                  size: "small"
+                  tone: "neutral"
+                  layout: {shrink: 0}
+                  visible_when: >-
+                    ((session.chosen_sample_id ?? "") == (session.sample_id ?? "") && (((session.sample_id
+                    ?? "") == "sample_cube" && (session.chosen_filename ?? "") == "Calibration cube" &&
+                    (session.chosen_duration ?? "") == "20 min" && ((session.sample_cube ?? "main") ==
+                    "main" || (session.sample_cube ?? "main") == "archive")) || ((session.sample_id ?? "")
+                    == "sample_boat" && (session.chosen_filename ?? "") == "Benchy" &&
+                    (session.chosen_duration ?? "") == "1 h 25 min" && ((session.sample_boat ?? "main") ==
+                    "main" || (session.sample_boat ?? "main") == "archive")) || ((session.sample_id ?? "")
+                    == "sample_bracket" && (session.chosen_filename ?? "") == "Bracket" &&
+                    (session.chosen_duration ?? "") == "45 min" && ((session.sample_bracket ?? "main") ==
+                    "main" || (session.sample_bracket ?? "main") == "archive"))))
+                  bindings:
+                    text: >-
+                      session.sample_id == "sample_cube" ? ((session.sample_cube ??
+                      "main") == "archive" ? "Archive" : "Main") : session.sample_id ==
+                      "sample_boat" ? ((session.sample_boat ?? "main") == "archive" ?
+                      "Archive" : "Main") : ((session.sample_bracket ?? "main") ==
+                      "archive" ? "Archive" : "Main")
+                - {kind: "key_value", layout: {height: "auto", min_height: 24, shrink: 0}, bindings: {value: "session.chosen_duration"}, id: "binding-3362b4368e42dfb5", label: "Est. time", visible_when: "((session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\") && (((session.sample_id ?? \"\") == \"sample_cube\" && (session.chosen_filename ?? \"\") == \"Calibration cube\" && (session.chosen_duration ?? \"\") == \"20 min\" && ((session.sample_cube ?? \"main\") == \"main\" || (session.sample_cube ?? \"main\") == \"archive\")) || ((session.sample_id ?? \"\") == \"sample_boat\" && (session.chosen_filename ?? \"\") == \"Benchy\" && (session.chosen_duration ?? \"\") == \"1 h 25 min\" && ((session.sample_boat ?? \"main\") == \"main\" || (session.sample_boat ?? \"main\") == \"archive\")) || ((session.sample_id ?? \"\") == \"sample_bracket\" && (session.chosen_filename ?? \"\") == \"Bracket\" && (session.chosen_duration ?? \"\") == \"45 min\" && ((session.sample_bracket ?? \"main\") == \"main\" || (session.sample_bracket ?? \"main\") == \"archive\"))))"}
                 -
                   kind: "container"
                   children:
                     -
-                      kind: "button"
-                      style: {background: "accent", foreground: "on_accent", text_role: "large_button", radius: 18.0}
-                      text: "Start print…"
-                      layout: {height: 108.0, shrink: 0, basis: {percent: 48}}
-                      events: {activate: [{kind: "navigate", target: "print-confirm.yaml", mode: "push", arguments: {review_origin: "details"}}]}
-                      a11y: {label: "Start print…"}
-                      asset: "icons/player-play.png"
-                      id: "wide-28"
-                      extensions:
-                        smoothie:font-size: 29
-                        smoothie:icon-size: 42
+                      {"kind":"button","style":{"background":"accent","foreground":"on_accent","text_role":"large_button","radius":18.0},"text":"Start print…","layout":{"height":108.0,"shrink":0,"basis":{"percent":48}},"events":{"activate":[{"kind":"navigate","target":"print-confirm.yaml","mode":"push","arguments":{"review_origin":"details"}}]},"a11y":{"label":"Start print…"},"asset":"icons/player-play.png","id":"wide-28","extensions":{"smoothie:font-size":29,"smoothie:icon-size":42},"visible_when":"!(screen.removing ?? false) && (true)"}
                     -
-                      kind: "button"
-                      style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 18.0}
-                      text: "Choose another file"
-                      layout: {height: 108.0, shrink: 0, basis: {percent: 48}}
-                      events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
-                      a11y: {label: "Choose another file"}
-                      asset: "icons/folder.png"
-                      id: "wide-29"
-                      extensions:
-                        smoothie:font-size: 29
-                        smoothie:icon-size: 42
+                      {"kind":"button","style":{"background":"raised","foreground":"foreground","text_role":"large_button","radius":18.0},"text":"Choose another file","layout":{"height":108.0,"shrink":0,"basis":{"percent":48}},"events":{"activate":[{"kind":"navigate","target":"files.yaml","mode":"push","arguments":{"file_mode":"pick"},"if":"parameters.return_path == \"menu\""},{"kind":"back","if":"parameters.return_path == \"history\""}]},"a11y":{"label":"Choose another file"},"asset":"icons/folder.png","id":"wide-29","extensions":{"smoothie:font-size":29,"smoothie:icon-size":42},"visible_when":"!(screen.removing ?? false)"}
                   layout: {direction: "row", wrap: true, gap: 21.6, height: 108.0, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-27"
-              layout: {direction: "column", grow: 1, gap: 28.8, overflow: "scroll", padding: 36.0}
+                - kind: stack
+                  id: print_settings
+                  direction: row
+                  gap: large
+                  layout: {height: 68, shrink: 0}
+                  children:
+                    - {kind: key_value, id: sample_material, label: Material, value: PLA, layout_mode: stacked, layout: {grow: 1, basis: 0, height: 68}}
+                    - {kind: key_value, id: sample_layer, label: Layer height, value: "0.20 mm", layout_mode: stacked, layout: {grow: 1, basis: 0, height: 68}}
+                    - {kind: key_value, id: sample_nozzle, label: Nozzle, value: "0.4 mm", layout_mode: stacked, layout: {grow: 1, basis: 0, height: 68}}
+                - kind: stack
+                  id: sample_actions
+                  direction: row
+                  gap: large
+                  layout: {height: 48, shrink: 0}
+                  children:
+                    - {"kind":"button","id":"archive_file","text":"Move to archive","a11y":{"label":"Move to archive"},"layout":{"height":48,"shrink":0,"basis":0,"grow":1},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"session","key":"sample_cube","value":"archive","if":"session.sample_id == \"sample_cube\" && (session.sample_cube ?? \"main\") == \"main\""},{"kind":"set_state","scope":"session","key":"sample_boat","value":"archive","if":"session.sample_id == \"sample_boat\" && (session.sample_boat ?? \"main\") == \"main\""},{"kind":"set_state","scope":"session","key":"sample_bracket","value":"archive","if":"session.sample_id == \"sample_bracket\" && (session.sample_bracket ?? \"main\") == \"main\""},{"kind":"navigate","target":"files.yaml","mode":"replace","if":"parameters.return_path == \"menu\""},{"kind":"back","if":"parameters.return_path == \"history\""}]},"visible_when":"!(screen.removing ?? false) && ((session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\")) && ((session.sample_id == \"sample_cube\" && (session.sample_cube ?? \"main\") == \"main\") || (session.sample_id == \"sample_boat\" && (session.sample_boat ?? \"main\") == \"main\") || (session.sample_id == \"sample_bracket\" && (session.sample_bracket ?? \"main\") == \"main\"))"}
+                    - {"kind":"button","id":"restore_file","text":"Move to main","a11y":{"label":"Move to main"},"layout":{"height":48,"shrink":0,"basis":0,"grow":1},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"session","key":"sample_cube","value":"main","if":"session.sample_id == \"sample_cube\" && (session.sample_cube ?? \"main\") == \"archive\""},{"kind":"set_state","scope":"session","key":"sample_boat","value":"main","if":"session.sample_id == \"sample_boat\" && (session.sample_boat ?? \"main\") == \"archive\""},{"kind":"set_state","scope":"session","key":"sample_bracket","value":"main","if":"session.sample_id == \"sample_bracket\" && (session.sample_bracket ?? \"main\") == \"archive\""},{"kind":"navigate","target":"files.yaml","mode":"replace","if":"parameters.return_path == \"menu\""},{"kind":"back","if":"parameters.return_path == \"history\""}]},"visible_when":"!(screen.removing ?? false) && ((session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\")) && ((session.sample_id == \"sample_cube\" && (session.sample_cube ?? \"main\") == \"archive\") || (session.sample_id == \"sample_boat\" && (session.sample_boat ?? \"main\") == \"archive\") || (session.sample_id == \"sample_bracket\" && (session.sample_bracket ?? \"main\") == \"archive\"))"}
+                    - {"kind":"button","id":"remove_sample","text":"Delete sample","a11y":{"label":"Delete sample"},"layout":{"height":48,"shrink":0,"basis":0,"grow":1},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"screen","key":"removing_target","value":{"expr":"session.sample_id"}},{"kind":"set_state","scope":"screen","key":"removing_name","value":{"expr":"session.chosen_filename"}},{"kind":"set_state","scope":"screen","key":"removing","value":true}]},"visible_when":"!(screen.removing ?? false)"}
+                    -
+                      kind: "label"
+                      id: "remove_confirmation_target"
+                      role: "label"
+                      tone: "foreground"
+                      layout: {height: "auto", shrink: 0}
+                      visible_when: "(screen.removing ?? false)"
+                      bindings:
+                        text: >-
+                          ((screen.removing_target ?? "") == (session.sample_id ?? "") &&
+                          (screen.removing_name ?? "") == (session.chosen_filename ?? "") &&
+                          ((session.chosen_sample_id ?? "") == (session.sample_id ?? "") &&
+                          (((session.sample_id ?? "") == "sample_cube" && (session.chosen_filename ?? "")
+                          == "Calibration cube" && (session.chosen_duration ?? "") == "20 min" &&
+                          ((session.sample_cube ?? "main") == "main" || (session.sample_cube ?? "main") ==
+                          "archive")) || ((session.sample_id ?? "") == "sample_boat" &&
+                          (session.chosen_filename ?? "") == "Benchy" && (session.chosen_duration ?? "")
+                          == "1 h 25 min" && ((session.sample_boat ?? "main") == "main" ||
+                          (session.sample_boat ?? "main") == "archive")) || ((session.sample_id ?? "") ==
+                          "sample_bracket" && (session.chosen_filename ?? "") == "Bracket" &&
+                          (session.chosen_duration ?? "") == "45 min" && ((session.sample_bracket ??
+                          "main") == "main" || (session.sample_bracket ?? "main") == "archive"))))) ?
+                          concat("Delete demo sample: ", screen.removing_name, "?") : "Sample changed.
+                          Cancel and try again."
+                    - {"kind":"button","id":"confirm_remove","text":"Confirm delete","a11y":{"label":"Confirm delete"},"layout":{"height":48,"shrink":0,"basis":0,"grow":1},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"session","key":"sample_cube","value":"deleted","if":"((screen.removing_target ?? \"\") == (session.sample_id ?? \"\") && (screen.removing_name ?? \"\") == (session.chosen_filename ?? \"\")) && (session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\") && (session.sample_id ?? \"\") == \"sample_cube\" && (session.chosen_filename ?? \"\") == \"Calibration cube\" && (session.chosen_duration ?? \"\") == \"20 min\" && ((session.sample_cube ?? \"main\") == \"main\" || (session.sample_cube ?? \"main\") == \"archive\")"},{"kind":"set_state","scope":"session","key":"sample_boat","value":"deleted","if":"((screen.removing_target ?? \"\") == (session.sample_id ?? \"\") && (screen.removing_name ?? \"\") == (session.chosen_filename ?? \"\")) && (session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\") && (session.sample_id ?? \"\") == \"sample_boat\" && (session.chosen_filename ?? \"\") == \"Benchy\" && (session.chosen_duration ?? \"\") == \"1 h 25 min\" && ((session.sample_boat ?? \"main\") == \"main\" || (session.sample_boat ?? \"main\") == \"archive\")"},{"kind":"set_state","scope":"session","key":"sample_bracket","value":"deleted","if":"((screen.removing_target ?? \"\") == (session.sample_id ?? \"\") && (screen.removing_name ?? \"\") == (session.chosen_filename ?? \"\")) && (session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\") && (session.sample_id ?? \"\") == \"sample_bracket\" && (session.chosen_filename ?? \"\") == \"Bracket\" && (session.chosen_duration ?? \"\") == \"45 min\" && ((session.sample_bracket ?? \"main\") == \"main\" || (session.sample_bracket ?? \"main\") == \"archive\")"},{"kind":"navigate","target":"files.yaml","mode":"replace","if":"parameters.return_path == \"menu\""},{"kind":"back","if":"parameters.return_path == \"history\""}]},"enabled_when":"((screen.removing_target ?? \"\") == (session.sample_id ?? \"\") && (screen.removing_name ?? \"\") == (session.chosen_filename ?? \"\") && ((session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\") && (((session.sample_id ?? \"\") == \"sample_cube\" && (session.chosen_filename ?? \"\") == \"Calibration cube\" && (session.chosen_duration ?? \"\") == \"20 min\" && ((session.sample_cube ?? \"main\") == \"main\" || (session.sample_cube ?? \"main\") == \"archive\")) || ((session.sample_id ?? \"\") == \"sample_boat\" && (session.chosen_filename ?? \"\") == \"Benchy\" && (session.chosen_duration ?? \"\") == \"1 h 25 min\" && ((session.sample_boat ?? \"main\") == \"main\" || (session.sample_boat ?? \"main\") == \"archive\")) || ((session.sample_id ?? \"\") == \"sample_bracket\" && (session.chosen_filename ?? \"\") == \"Bracket\" && (session.chosen_duration ?? \"\") == \"45 min\" && ((session.sample_bracket ?? \"main\") == \"main\" || (session.sample_bracket ?? \"main\") == \"archive\")))))","visible_when":"(screen.removing ?? false)"}
+                    - {"kind":"button","id":"cancel_remove","text":"Cancel","a11y":{"label":"Cancel"},"layout":{"height":48,"shrink":0,"basis":0,"grow":1},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"screen","key":"removing","value":false}]},"visible_when":"(screen.removing ?? false)"}
+              layout: {direction: "column", grow: 1, gap: 4, overflow: "scroll", padding: 6}
               style: {background: "surface", radius: 25.2}
               id: "n4"
+              visible_when: >-
+                ((screen.removing ?? false) || ((session.chosen_sample_id ?? "") == (session.sample_id ??
+                "") && (((session.sample_id ?? "") == "sample_cube" && (session.chosen_filename ?? "") ==
+                "Calibration cube" && (session.chosen_duration ?? "") == "20 min" && ((session.sample_cube
+                ?? "main") == "main" || (session.sample_cube ?? "main") == "archive")) ||
+                ((session.sample_id ?? "") == "sample_boat" && (session.chosen_filename ?? "") == "Benchy"
+                && (session.chosen_duration ?? "") == "1 h 25 min" && ((session.sample_boat ?? "main") ==
+                "main" || (session.sample_boat ?? "main") == "archive")) || ((session.sample_id ?? "") ==
+                "sample_bracket" && (session.chosen_filename ?? "") == "Bracket" &&
+                (session.chosen_duration ?? "") == "45 min" && ((session.sample_bracket ?? "main") ==
+                "main" || (session.sample_bracket ?? "main") == "archive")))))
             -
               kind: "container"
               children:
-                - {kind: "text", text: "Printer controls", layout: {height: 64.8, shrink: 0, grow: 3, basis: 0.0}, style: {text_role: "large_caption", foreground: "muted", background: "transparent"}, id: "wide-31"}
                 -
                   kind: "button"
                   asset: "icons/arrow-left.png"
@@ -436,39 +1075,133 @@ variants:
                   layout: {direction: "row", align: "center", gap: 20.0, height: 95.0, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-23"
-                - {kind: "text", text: "DEMO · No machine commands", layout: {height: 45.0, shrink: 0}, style: {text_role: "huge_caption", foreground: "muted", background: "transparent"}, id: "n3"}
+                - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 45.0, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "medium"}, {kind: "text", id: "demo_notice", text: "No machine commands", style: {text_role: "huge_caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
               layout: {direction: "column", gap: 7.5, shrink: 0}
               style: {background: "transparent"}
               id: "wide-22"
             -
-              kind: "container"
-              children:
-                - {kind: "text", text: "File", layout: {height: "auto", min_height: 80.0, shrink: 0}, bindings: {text: "(session.chosen_filename ?? \"Calibration cube\")"}, style: {background: "transparent", foreground: "foreground", text_role: "huge_section"}, id: "binding-f151d4c1d0ac76ee"}
-                - {kind: "text", text: "Time", layout: {height: "auto", min_height: 80.0, shrink: 0}, bindings: {text: "(session.chosen_duration ?? \"20 min\")"}, style: {background: "transparent", foreground: "foreground", text_role: "huge_section"}, id: "binding-3362b4368e42dfb5"}
-                - {kind: "text", text: "PLA · 0.20 mm layers · 0.4 mm nozzle", layout: {height: "auto", min_height: 65.0, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "huge_body"}, id: "wide-25"}
-                -
-                  kind: "container"
-                  children:
-                    - {kind: "button", style: {background: "accent", foreground: "on_accent", text_role: "huge_button", radius: 25.0}, text: "Start print…", layout: {height: 150.0, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "navigate", target: "print-confirm.yaml", mode: "push", arguments: {review_origin: "details"}}]}, a11y: {label: "Start print…"}, asset: "icons/player-play.png", id: "wide-28"}
-                    -
-                      kind: "button"
-                      style: {background: "raised", foreground: "foreground", text_role: "huge_button", radius: 25.0}
-                      text: "Choose another file"
-                      layout: {height: 150.0, shrink: 0, basis: {percent: 48}}
-                      events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace", if: "parameters.return_path == \"menu\""}, {kind: "back", if: "parameters.return_path == \"history\""}]}
-                      a11y: {label: "Choose another file"}
-                      asset: "icons/folder.png"
-                      id: "wide-29"
-                  layout: {direction: "row", wrap: true, gap: 30.0, height: 150.0, shrink: 0}
-                  style: {background: "transparent"}
-                  id: "wide-27"
-              layout: {direction: "column", grow: 1, gap: 40.0, overflow: "scroll", padding: 50.0}
-              style: {background: "surface", radius: 35.0}
-              id: "n4"
+              kind: "empty_state"
+              id: "sample_missing"
+              bindings:
+                title: "(session.sample_id ?? \"\") == \"\" ? \"No sample selected\" : \"Sample unavailable\""
+              icon: "icons/file-3d.png"
+              size: "medium"
+              tone: "neutral"
+              action_text: "Choose file"
+              visible_when: >-
+                !((screen.removing ?? false) || ((session.chosen_sample_id ?? "") == (session.sample_id ??
+                "") && (((session.sample_id ?? "") == "sample_cube" && (session.chosen_filename ?? "") ==
+                "Calibration cube" && (session.chosen_duration ?? "") == "20 min" && ((session.sample_cube
+                ?? "main") == "main" || (session.sample_cube ?? "main") == "archive")) ||
+                ((session.sample_id ?? "") == "sample_boat" && (session.chosen_filename ?? "") == "Benchy"
+                && (session.chosen_duration ?? "") == "1 h 25 min" && ((session.sample_boat ?? "main") ==
+                "main" || (session.sample_boat ?? "main") == "archive")) || ((session.sample_id ?? "") ==
+                "sample_bracket" && (session.chosen_filename ?? "") == "Bracket" &&
+                (session.chosen_duration ?? "") == "45 min" && ((session.sample_bracket ?? "main") ==
+                "main" || (session.sample_bracket ?? "main") == "archive")))))
+              events:
+                action:
+                  - {kind: "navigate", target: "files.yaml", mode: "replace", arguments: {file_mode: "manage"}}
+              layout: {grow: 1, basis: 0}
             -
               kind: "container"
               children:
-                - {kind: "text", text: "Printer controls", layout: {height: 90.0, shrink: 0, grow: 3, basis: 0.0}, style: {text_role: "huge_caption", foreground: "muted", background: "transparent"}, id: "wide-31"}
+                - {kind: "key_value", mono: true, layout: {height: "auto", min_height: 24, shrink: 0}, bindings: {value: "session.chosen_filename"}, id: "binding-f151d4c1d0ac76ee", label: "File","style":{"text_role":"file_name"}, visible_when: "((session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\") && (((session.sample_id ?? \"\") == \"sample_cube\" && (session.chosen_filename ?? \"\") == \"Calibration cube\" && (session.chosen_duration ?? \"\") == \"20 min\" && ((session.sample_cube ?? \"main\") == \"main\" || (session.sample_cube ?? \"main\") == \"archive\")) || ((session.sample_id ?? \"\") == \"sample_boat\" && (session.chosen_filename ?? \"\") == \"Benchy\" && (session.chosen_duration ?? \"\") == \"1 h 25 min\" && ((session.sample_boat ?? \"main\") == \"main\" || (session.sample_boat ?? \"main\") == \"archive\")) || ((session.sample_id ?? \"\") == \"sample_bracket\" && (session.chosen_filename ?? \"\") == \"Bracket\" && (session.chosen_duration ?? \"\") == \"45 min\" && ((session.sample_bracket ?? \"main\") == \"main\" || (session.sample_bracket ?? \"main\") == \"archive\"))))"}
+                -
+                  kind: "tag"
+                  id: "sample_folder_status"
+                  size: "small"
+                  tone: "neutral"
+                  layout: {shrink: 0}
+                  visible_when: >-
+                    ((session.chosen_sample_id ?? "") == (session.sample_id ?? "") && (((session.sample_id
+                    ?? "") == "sample_cube" && (session.chosen_filename ?? "") == "Calibration cube" &&
+                    (session.chosen_duration ?? "") == "20 min" && ((session.sample_cube ?? "main") ==
+                    "main" || (session.sample_cube ?? "main") == "archive")) || ((session.sample_id ?? "")
+                    == "sample_boat" && (session.chosen_filename ?? "") == "Benchy" &&
+                    (session.chosen_duration ?? "") == "1 h 25 min" && ((session.sample_boat ?? "main") ==
+                    "main" || (session.sample_boat ?? "main") == "archive")) || ((session.sample_id ?? "")
+                    == "sample_bracket" && (session.chosen_filename ?? "") == "Bracket" &&
+                    (session.chosen_duration ?? "") == "45 min" && ((session.sample_bracket ?? "main") ==
+                    "main" || (session.sample_bracket ?? "main") == "archive"))))
+                  bindings:
+                    text: >-
+                      session.sample_id == "sample_cube" ? ((session.sample_cube ??
+                      "main") == "archive" ? "Archive" : "Main") : session.sample_id ==
+                      "sample_boat" ? ((session.sample_boat ?? "main") == "archive" ?
+                      "Archive" : "Main") : ((session.sample_bracket ?? "main") ==
+                      "archive" ? "Archive" : "Main")
+                - {kind: "key_value", layout: {height: "auto", min_height: 24, shrink: 0}, bindings: {value: "session.chosen_duration"}, id: "binding-3362b4368e42dfb5", label: "Est. time", visible_when: "((session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\") && (((session.sample_id ?? \"\") == \"sample_cube\" && (session.chosen_filename ?? \"\") == \"Calibration cube\" && (session.chosen_duration ?? \"\") == \"20 min\" && ((session.sample_cube ?? \"main\") == \"main\" || (session.sample_cube ?? \"main\") == \"archive\")) || ((session.sample_id ?? \"\") == \"sample_boat\" && (session.chosen_filename ?? \"\") == \"Benchy\" && (session.chosen_duration ?? \"\") == \"1 h 25 min\" && ((session.sample_boat ?? \"main\") == \"main\" || (session.sample_boat ?? \"main\") == \"archive\")) || ((session.sample_id ?? \"\") == \"sample_bracket\" && (session.chosen_filename ?? \"\") == \"Bracket\" && (session.chosen_duration ?? \"\") == \"45 min\" && ((session.sample_bracket ?? \"main\") == \"main\" || (session.sample_bracket ?? \"main\") == \"archive\"))))"}
+                -
+                  kind: "container"
+                  children:
+                    - {"kind":"button","style":{"background":"accent","foreground":"on_accent","text_role":"huge_button","radius":25.0},"text":"Start print…","layout":{"height":150.0,"shrink":0,"basis":{"percent":48}},"events":{"activate":[{"kind":"navigate","target":"print-confirm.yaml","mode":"push","arguments":{"review_origin":"details"}}]},"a11y":{"label":"Start print…"},"asset":"icons/player-play.png","id":"wide-28","visible_when":"!(screen.removing ?? false) && (true)"}
+                    -
+                      {"kind":"button","style":{"background":"raised","foreground":"foreground","text_role":"huge_button","radius":25.0},"text":"Choose another file","layout":{"height":150.0,"shrink":0,"basis":{"percent":48}},"events":{"activate":[{"kind":"navigate","target":"files.yaml","mode":"push","arguments":{"file_mode":"pick"},"if":"parameters.return_path == \"menu\""},{"kind":"back","if":"parameters.return_path == \"history\""}]},"a11y":{"label":"Choose another file"},"asset":"icons/folder.png","id":"wide-29","visible_when":"!(screen.removing ?? false)"}
+                  layout: {direction: "row", wrap: true, gap: 30.0, height: 150.0, shrink: 0}
+                  style: {background: "transparent"}
+                  id: "wide-27"
+                - kind: stack
+                  id: print_settings
+                  direction: row
+                  gap: large
+                  layout: {height: 68, shrink: 0}
+                  children:
+                    - {kind: key_value, id: sample_material, label: Material, value: PLA, layout_mode: stacked, layout: {grow: 1, basis: 0, height: 68}}
+                    - {kind: key_value, id: sample_layer, label: Layer height, value: "0.20 mm", layout_mode: stacked, layout: {grow: 1, basis: 0, height: 68}}
+                    - {kind: key_value, id: sample_nozzle, label: Nozzle, value: "0.4 mm", layout_mode: stacked, layout: {grow: 1, basis: 0, height: 68}}
+                - kind: stack
+                  id: sample_actions
+                  direction: row
+                  gap: large
+                  layout: {height: 48, shrink: 0}
+                  children:
+                    - {"kind":"button","id":"archive_file","text":"Move to archive","a11y":{"label":"Move to archive"},"layout":{"height":48,"shrink":0,"basis":0,"grow":1},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"session","key":"sample_cube","value":"archive","if":"session.sample_id == \"sample_cube\" && (session.sample_cube ?? \"main\") == \"main\""},{"kind":"set_state","scope":"session","key":"sample_boat","value":"archive","if":"session.sample_id == \"sample_boat\" && (session.sample_boat ?? \"main\") == \"main\""},{"kind":"set_state","scope":"session","key":"sample_bracket","value":"archive","if":"session.sample_id == \"sample_bracket\" && (session.sample_bracket ?? \"main\") == \"main\""},{"kind":"navigate","target":"files.yaml","mode":"replace","if":"parameters.return_path == \"menu\""},{"kind":"back","if":"parameters.return_path == \"history\""}]},"visible_when":"!(screen.removing ?? false) && ((session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\")) && ((session.sample_id == \"sample_cube\" && (session.sample_cube ?? \"main\") == \"main\") || (session.sample_id == \"sample_boat\" && (session.sample_boat ?? \"main\") == \"main\") || (session.sample_id == \"sample_bracket\" && (session.sample_bracket ?? \"main\") == \"main\"))"}
+                    - {"kind":"button","id":"restore_file","text":"Move to main","a11y":{"label":"Move to main"},"layout":{"height":48,"shrink":0,"basis":0,"grow":1},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"session","key":"sample_cube","value":"main","if":"session.sample_id == \"sample_cube\" && (session.sample_cube ?? \"main\") == \"archive\""},{"kind":"set_state","scope":"session","key":"sample_boat","value":"main","if":"session.sample_id == \"sample_boat\" && (session.sample_boat ?? \"main\") == \"archive\""},{"kind":"set_state","scope":"session","key":"sample_bracket","value":"main","if":"session.sample_id == \"sample_bracket\" && (session.sample_bracket ?? \"main\") == \"archive\""},{"kind":"navigate","target":"files.yaml","mode":"replace","if":"parameters.return_path == \"menu\""},{"kind":"back","if":"parameters.return_path == \"history\""}]},"visible_when":"!(screen.removing ?? false) && ((session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\")) && ((session.sample_id == \"sample_cube\" && (session.sample_cube ?? \"main\") == \"archive\") || (session.sample_id == \"sample_boat\" && (session.sample_boat ?? \"main\") == \"archive\") || (session.sample_id == \"sample_bracket\" && (session.sample_bracket ?? \"main\") == \"archive\"))"}
+                    - {"kind":"button","id":"remove_sample","text":"Delete sample","a11y":{"label":"Delete sample"},"layout":{"height":48,"shrink":0,"basis":0,"grow":1},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"screen","key":"removing_target","value":{"expr":"session.sample_id"}},{"kind":"set_state","scope":"screen","key":"removing_name","value":{"expr":"session.chosen_filename"}},{"kind":"set_state","scope":"screen","key":"removing","value":true}]},"visible_when":"!(screen.removing ?? false)"}
+                    -
+                      kind: "label"
+                      id: "remove_confirmation_target"
+                      role: "label"
+                      tone: "foreground"
+                      layout: {height: "auto", shrink: 0}
+                      visible_when: "(screen.removing ?? false)"
+                      bindings:
+                        text: >-
+                          ((screen.removing_target ?? "") == (session.sample_id ?? "") &&
+                          (screen.removing_name ?? "") == (session.chosen_filename ?? "") &&
+                          ((session.chosen_sample_id ?? "") == (session.sample_id ?? "") &&
+                          (((session.sample_id ?? "") == "sample_cube" && (session.chosen_filename ?? "")
+                          == "Calibration cube" && (session.chosen_duration ?? "") == "20 min" &&
+                          ((session.sample_cube ?? "main") == "main" || (session.sample_cube ?? "main") ==
+                          "archive")) || ((session.sample_id ?? "") == "sample_boat" &&
+                          (session.chosen_filename ?? "") == "Benchy" && (session.chosen_duration ?? "")
+                          == "1 h 25 min" && ((session.sample_boat ?? "main") == "main" ||
+                          (session.sample_boat ?? "main") == "archive")) || ((session.sample_id ?? "") ==
+                          "sample_bracket" && (session.chosen_filename ?? "") == "Bracket" &&
+                          (session.chosen_duration ?? "") == "45 min" && ((session.sample_bracket ??
+                          "main") == "main" || (session.sample_bracket ?? "main") == "archive"))))) ?
+                          concat("Delete demo sample: ", screen.removing_name, "?") : "Sample changed.
+                          Cancel and try again."
+                    - {"kind":"button","id":"confirm_remove","text":"Confirm delete","a11y":{"label":"Confirm delete"},"layout":{"height":48,"shrink":0,"basis":0,"grow":1},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"session","key":"sample_cube","value":"deleted","if":"((screen.removing_target ?? \"\") == (session.sample_id ?? \"\") && (screen.removing_name ?? \"\") == (session.chosen_filename ?? \"\")) && (session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\") && (session.sample_id ?? \"\") == \"sample_cube\" && (session.chosen_filename ?? \"\") == \"Calibration cube\" && (session.chosen_duration ?? \"\") == \"20 min\" && ((session.sample_cube ?? \"main\") == \"main\" || (session.sample_cube ?? \"main\") == \"archive\")"},{"kind":"set_state","scope":"session","key":"sample_boat","value":"deleted","if":"((screen.removing_target ?? \"\") == (session.sample_id ?? \"\") && (screen.removing_name ?? \"\") == (session.chosen_filename ?? \"\")) && (session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\") && (session.sample_id ?? \"\") == \"sample_boat\" && (session.chosen_filename ?? \"\") == \"Benchy\" && (session.chosen_duration ?? \"\") == \"1 h 25 min\" && ((session.sample_boat ?? \"main\") == \"main\" || (session.sample_boat ?? \"main\") == \"archive\")"},{"kind":"set_state","scope":"session","key":"sample_bracket","value":"deleted","if":"((screen.removing_target ?? \"\") == (session.sample_id ?? \"\") && (screen.removing_name ?? \"\") == (session.chosen_filename ?? \"\")) && (session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\") && (session.sample_id ?? \"\") == \"sample_bracket\" && (session.chosen_filename ?? \"\") == \"Bracket\" && (session.chosen_duration ?? \"\") == \"45 min\" && ((session.sample_bracket ?? \"main\") == \"main\" || (session.sample_bracket ?? \"main\") == \"archive\")"},{"kind":"navigate","target":"files.yaml","mode":"replace","if":"parameters.return_path == \"menu\""},{"kind":"back","if":"parameters.return_path == \"history\""}]},"enabled_when":"((screen.removing_target ?? \"\") == (session.sample_id ?? \"\") && (screen.removing_name ?? \"\") == (session.chosen_filename ?? \"\") && ((session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\") && (((session.sample_id ?? \"\") == \"sample_cube\" && (session.chosen_filename ?? \"\") == \"Calibration cube\" && (session.chosen_duration ?? \"\") == \"20 min\" && ((session.sample_cube ?? \"main\") == \"main\" || (session.sample_cube ?? \"main\") == \"archive\")) || ((session.sample_id ?? \"\") == \"sample_boat\" && (session.chosen_filename ?? \"\") == \"Benchy\" && (session.chosen_duration ?? \"\") == \"1 h 25 min\" && ((session.sample_boat ?? \"main\") == \"main\" || (session.sample_boat ?? \"main\") == \"archive\")) || ((session.sample_id ?? \"\") == \"sample_bracket\" && (session.chosen_filename ?? \"\") == \"Bracket\" && (session.chosen_duration ?? \"\") == \"45 min\" && ((session.sample_bracket ?? \"main\") == \"main\" || (session.sample_bracket ?? \"main\") == \"archive\")))))","visible_when":"(screen.removing ?? false)"}
+                    - {"kind":"button","id":"cancel_remove","text":"Cancel","a11y":{"label":"Cancel"},"layout":{"height":48,"shrink":0,"basis":0,"grow":1},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"screen","key":"removing","value":false}]},"visible_when":"(screen.removing ?? false)"}
+              layout: {direction: "column", grow: 1, gap: 4, overflow: "scroll", padding: 6}
+              style: {background: "surface", radius: 35.0}
+              id: "n4"
+              visible_when: >-
+                ((screen.removing ?? false) || ((session.chosen_sample_id ?? "") == (session.sample_id ??
+                "") && (((session.sample_id ?? "") == "sample_cube" && (session.chosen_filename ?? "") ==
+                "Calibration cube" && (session.chosen_duration ?? "") == "20 min" && ((session.sample_cube
+                ?? "main") == "main" || (session.sample_cube ?? "main") == "archive")) ||
+                ((session.sample_id ?? "") == "sample_boat" && (session.chosen_filename ?? "") == "Benchy"
+                && (session.chosen_duration ?? "") == "1 h 25 min" && ((session.sample_boat ?? "main") ==
+                "main" || (session.sample_boat ?? "main") == "archive")) || ((session.sample_id ?? "") ==
+                "sample_bracket" && (session.chosen_filename ?? "") == "Bracket" &&
+                (session.chosen_duration ?? "") == "45 min" && ((session.sample_bracket ?? "main") ==
+                "main" || (session.sample_bracket ?? "main") == "archive")))))
+            -
+              kind: "container"
+              children:
                 -
                   kind: "button"
                   asset: "icons/arrow-left.png"
@@ -514,20 +1247,106 @@ variants:
               layout: {direction: "row", align: "center", gap: 8, height: 26, shrink: 0}
               style: {background: "transparent"}
               id: "compact-12"
-            - {kind: "text", text: "Demo: no commands", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+            - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 16, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "small"}, {kind: "text", id: "demo_notice", text: "No commands", style: {text_role: "caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
           id: "compact-11"
         -
+          kind: "empty_state"
+          id: "sample_missing"
+          bindings:
+            title: "(session.sample_id ?? \"\") == \"\" ? \"No sample selected\" : \"Sample unavailable\""
+          icon: "icons/file-3d.png"
+          size: "small"
+          tone: "neutral"
+          action_text: "Choose file"
+          visible_when: >-
+            !((screen.removing ?? false) || ((session.chosen_sample_id ?? "") == (session.sample_id ?? "")
+            && (((session.sample_id ?? "") == "sample_cube" && (session.chosen_filename ?? "") ==
+            "Calibration cube" && (session.chosen_duration ?? "") == "20 min" && ((session.sample_cube ??
+            "main") == "main" || (session.sample_cube ?? "main") == "archive")) || ((session.sample_id ??
+            "") == "sample_boat" && (session.chosen_filename ?? "") == "Benchy" &&
+            (session.chosen_duration ?? "") == "1 h 25 min" && ((session.sample_boat ?? "main") == "main"
+            || (session.sample_boat ?? "main") == "archive")) || ((session.sample_id ?? "") ==
+            "sample_bracket" && (session.chosen_filename ?? "") == "Bracket" && (session.chosen_duration
+            ?? "") == "45 min" && ((session.sample_bracket ?? "main") == "main" || (session.sample_bracket
+            ?? "main") == "archive")))))
+          events:
+            action:
+              - {kind: "navigate", target: "files.yaml", mode: "replace", arguments: {file_mode: "manage"}}
+          layout: {grow: 1, basis: 0}
+        -
           kind: "container"
           children:
-            - {kind: "text", text: "File", layout: {height: "auto", min_height: 24, shrink: 0}, bindings: {text: "(session.chosen_filename ?? \"Calibration cube\")"}, style: {background: "transparent", foreground: "foreground", text_role: "compact_title"}, id: "binding-f151d4c1d0ac76ee"}
-            - {kind: "text", text: "Time", layout: {height: "auto", min_height: 24, shrink: 0}, bindings: {text: "(session.chosen_duration ?? \"20 min\")"}, style: {background: "transparent", foreground: "foreground", text_role: "compact_title"}, id: "binding-3362b4368e42dfb5"}
+            - {kind: "text", text: "File", layout: {height: "auto", min_height: 24, shrink: 0}, bindings: {text: "session.chosen_filename"}, style: {"background":"transparent","foreground":"foreground","text_role":"file_name"}, id: "binding-f151d4c1d0ac76ee", visible_when: "((session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\") && (((session.sample_id ?? \"\") == \"sample_cube\" && (session.chosen_filename ?? \"\") == \"Calibration cube\" && (session.chosen_duration ?? \"\") == \"20 min\" && ((session.sample_cube ?? \"main\") == \"main\" || (session.sample_cube ?? \"main\") == \"archive\")) || ((session.sample_id ?? \"\") == \"sample_boat\" && (session.chosen_filename ?? \"\") == \"Benchy\" && (session.chosen_duration ?? \"\") == \"1 h 25 min\" && ((session.sample_boat ?? \"main\") == \"main\" || (session.sample_boat ?? \"main\") == \"archive\")) || ((session.sample_id ?? \"\") == \"sample_bracket\" && (session.chosen_filename ?? \"\") == \"Bracket\" && (session.chosen_duration ?? \"\") == \"45 min\" && ((session.sample_bracket ?? \"main\") == \"main\" || (session.sample_bracket ?? \"main\") == \"archive\"))))"}
+            -
+              kind: "tag"
+              id: "sample_folder_status"
+              size: "small"
+              tone: "neutral"
+              layout: {shrink: 0}
+              visible_when: >-
+                ((session.chosen_sample_id ?? "") == (session.sample_id ?? "") && (((session.sample_id ??
+                "") == "sample_cube" && (session.chosen_filename ?? "") == "Calibration cube" &&
+                (session.chosen_duration ?? "") == "20 min" && ((session.sample_cube ?? "main") == "main"
+                || (session.sample_cube ?? "main") == "archive")) || ((session.sample_id ?? "") ==
+                "sample_boat" && (session.chosen_filename ?? "") == "Benchy" && (session.chosen_duration
+                ?? "") == "1 h 25 min" && ((session.sample_boat ?? "main") == "main" ||
+                (session.sample_boat ?? "main") == "archive")) || ((session.sample_id ?? "") ==
+                "sample_bracket" && (session.chosen_filename ?? "") == "Bracket" &&
+                (session.chosen_duration ?? "") == "45 min" && ((session.sample_bracket ?? "main") ==
+                "main" || (session.sample_bracket ?? "main") == "archive"))))
+              bindings:
+                text: >-
+                  session.sample_id == "sample_cube" ? ((session.sample_cube ?? "main") ==
+                  "archive" ? "Archive" : "Main") : session.sample_id == "sample_boat" ?
+                  ((session.sample_boat ?? "main") == "archive" ? "Archive" : "Main") :
+                  ((session.sample_bracket ?? "main") == "archive" ? "Archive" : "Main")
+            - {kind: "text", text: "Est. time", layout: {height: "auto", min_height: 24, shrink: 0}, bindings: {text: "concat(\"Est. time: \", session.chosen_duration)"}, style: {background: "transparent", foreground: "foreground", text_role: "compact_title"}, id: "binding-3362b4368e42dfb5", visible_when: "((session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\") && (((session.sample_id ?? \"\") == \"sample_cube\" && (session.chosen_filename ?? \"\") == \"Calibration cube\" && (session.chosen_duration ?? \"\") == \"20 min\" && ((session.sample_cube ?? \"main\") == \"main\" || (session.sample_cube ?? \"main\") == \"archive\")) || ((session.sample_id ?? \"\") == \"sample_boat\" && (session.chosen_filename ?? \"\") == \"Benchy\" && (session.chosen_duration ?? \"\") == \"1 h 25 min\" && ((session.sample_boat ?? \"main\") == \"main\" || (session.sample_boat ?? \"main\") == \"archive\")) || ((session.sample_id ?? \"\") == \"sample_bracket\" && (session.chosen_filename ?? \"\") == \"Bracket\" && (session.chosen_duration ?? \"\") == \"45 min\" && ((session.sample_bracket ?? \"main\") == \"main\" || (session.sample_bracket ?? \"main\") == \"archive\"))))"}
             - {kind: "text", text: "PLA · 0.20 mm layers · 0.4 mm nozzle", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-14"}
-            - {kind: "button", style: {background: "accent", foreground: "on_accent", text_role: "compact_title", radius: 6}, text: "Start print…", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "print-confirm.yaml", mode: "push", arguments: {review_origin: "details"}}]}, a11y: {label: "Start print…"}, asset: "icons/player-play.png", id: "compact-15"}
+            - {"kind":"button","style":{"background":"accent","foreground":"on_accent","text_role":"compact_title","radius":6},"text":"Start print…","layout":{"height":44,"shrink":0},"events":{"activate":[{"kind":"navigate","target":"print-confirm.yaml","mode":"push","arguments":{"review_origin":"details"}}]},"a11y":{"label":"Start print…"},"asset":"icons/player-play.png","id":"compact-15","visible_when":"!(screen.removing ?? false) && (true)"}
+            - {"kind":"button","id":"pick_another","text":"Choose another file","a11y":{"label":"Choose another file"},"layout":{"height":44,"shrink":0},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"navigate","target":"files.yaml","mode":"push","arguments":{"file_mode":"pick"},"if":"parameters.return_path == \"menu\""},{"kind":"back","if":"parameters.return_path == \"history\""}]},"visible_when":"!(screen.removing ?? false)"}
+            - {"kind":"button","id":"archive_file","text":"Move to archive","a11y":{"label":"Move to archive"},"layout":{"height":44,"shrink":0},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"session","key":"sample_cube","value":"archive","if":"session.sample_id == \"sample_cube\" && (session.sample_cube ?? \"main\") == \"main\""},{"kind":"set_state","scope":"session","key":"sample_boat","value":"archive","if":"session.sample_id == \"sample_boat\" && (session.sample_boat ?? \"main\") == \"main\""},{"kind":"set_state","scope":"session","key":"sample_bracket","value":"archive","if":"session.sample_id == \"sample_bracket\" && (session.sample_bracket ?? \"main\") == \"main\""},{"kind":"navigate","target":"files.yaml","mode":"replace","if":"parameters.return_path == \"menu\""},{"kind":"back","if":"parameters.return_path == \"history\""}]},"visible_when":"!(screen.removing ?? false) && ((session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\")) && ((session.sample_id == \"sample_cube\" && (session.sample_cube ?? \"main\") == \"main\") || (session.sample_id == \"sample_boat\" && (session.sample_boat ?? \"main\") == \"main\") || (session.sample_id == \"sample_bracket\" && (session.sample_bracket ?? \"main\") == \"main\"))"}
+            - {"kind":"button","id":"restore_file","text":"Move to main","a11y":{"label":"Move to main"},"layout":{"height":44,"shrink":0},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"session","key":"sample_cube","value":"main","if":"session.sample_id == \"sample_cube\" && (session.sample_cube ?? \"main\") == \"archive\""},{"kind":"set_state","scope":"session","key":"sample_boat","value":"main","if":"session.sample_id == \"sample_boat\" && (session.sample_boat ?? \"main\") == \"archive\""},{"kind":"set_state","scope":"session","key":"sample_bracket","value":"main","if":"session.sample_id == \"sample_bracket\" && (session.sample_bracket ?? \"main\") == \"archive\""},{"kind":"navigate","target":"files.yaml","mode":"replace","if":"parameters.return_path == \"menu\""},{"kind":"back","if":"parameters.return_path == \"history\""}]},"visible_when":"!(screen.removing ?? false) && ((session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\")) && ((session.sample_id == \"sample_cube\" && (session.sample_cube ?? \"main\") == \"archive\") || (session.sample_id == \"sample_boat\" && (session.sample_boat ?? \"main\") == \"archive\") || (session.sample_id == \"sample_bracket\" && (session.sample_bracket ?? \"main\") == \"archive\"))"}
+            - {"kind":"button","id":"remove_sample","text":"Delete sample","a11y":{"label":"Delete sample"},"layout":{"height":44,"shrink":0},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"screen","key":"removing_target","value":{"expr":"session.sample_id"}},{"kind":"set_state","scope":"screen","key":"removing_name","value":{"expr":"session.chosen_filename"}},{"kind":"set_state","scope":"screen","key":"removing","value":true}]},"visible_when":"!(screen.removing ?? false)"}
+            -
+              kind: "label"
+              id: "remove_confirmation_target"
+              role: "label"
+              tone: "foreground"
+              layout: {height: "auto", shrink: 0}
+              visible_when: "(screen.removing ?? false)"
+              bindings:
+                text: >-
+                  ((screen.removing_target ?? "") == (session.sample_id ?? "") && (screen.removing_name ??
+                  "") == (session.chosen_filename ?? "") && ((session.chosen_sample_id ?? "") ==
+                  (session.sample_id ?? "") && (((session.sample_id ?? "") == "sample_cube" &&
+                  (session.chosen_filename ?? "") == "Calibration cube" && (session.chosen_duration ?? "")
+                  == "20 min" && ((session.sample_cube ?? "main") == "main" || (session.sample_cube ??
+                  "main") == "archive")) || ((session.sample_id ?? "") == "sample_boat" &&
+                  (session.chosen_filename ?? "") == "Benchy" && (session.chosen_duration ?? "") == "1 h
+                  25 min" && ((session.sample_boat ?? "main") == "main" || (session.sample_boat ?? "main")
+                  == "archive")) || ((session.sample_id ?? "") == "sample_bracket" &&
+                  (session.chosen_filename ?? "") == "Bracket" && (session.chosen_duration ?? "") == "45
+                  min" && ((session.sample_bracket ?? "main") == "main" || (session.sample_bracket ??
+                  "main") == "archive"))))) ? concat("Delete demo sample: ", screen.removing_name, "?") :
+                  "Sample changed. Cancel and try again."
+            - {"kind":"button","id":"confirm_remove","text":"Confirm delete","a11y":{"label":"Confirm delete"},"layout":{"height":44,"shrink":0},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"session","key":"sample_cube","value":"deleted","if":"((screen.removing_target ?? \"\") == (session.sample_id ?? \"\") && (screen.removing_name ?? \"\") == (session.chosen_filename ?? \"\")) && (session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\") && (session.sample_id ?? \"\") == \"sample_cube\" && (session.chosen_filename ?? \"\") == \"Calibration cube\" && (session.chosen_duration ?? \"\") == \"20 min\" && ((session.sample_cube ?? \"main\") == \"main\" || (session.sample_cube ?? \"main\") == \"archive\")"},{"kind":"set_state","scope":"session","key":"sample_boat","value":"deleted","if":"((screen.removing_target ?? \"\") == (session.sample_id ?? \"\") && (screen.removing_name ?? \"\") == (session.chosen_filename ?? \"\")) && (session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\") && (session.sample_id ?? \"\") == \"sample_boat\" && (session.chosen_filename ?? \"\") == \"Benchy\" && (session.chosen_duration ?? \"\") == \"1 h 25 min\" && ((session.sample_boat ?? \"main\") == \"main\" || (session.sample_boat ?? \"main\") == \"archive\")"},{"kind":"set_state","scope":"session","key":"sample_bracket","value":"deleted","if":"((screen.removing_target ?? \"\") == (session.sample_id ?? \"\") && (screen.removing_name ?? \"\") == (session.chosen_filename ?? \"\")) && (session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\") && (session.sample_id ?? \"\") == \"sample_bracket\" && (session.chosen_filename ?? \"\") == \"Bracket\" && (session.chosen_duration ?? \"\") == \"45 min\" && ((session.sample_bracket ?? \"main\") == \"main\" || (session.sample_bracket ?? \"main\") == \"archive\")"},{"kind":"navigate","target":"files.yaml","mode":"replace","if":"parameters.return_path == \"menu\""},{"kind":"back","if":"parameters.return_path == \"history\""}]},"enabled_when":"((screen.removing_target ?? \"\") == (session.sample_id ?? \"\") && (screen.removing_name ?? \"\") == (session.chosen_filename ?? \"\") && ((session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\") && (((session.sample_id ?? \"\") == \"sample_cube\" && (session.chosen_filename ?? \"\") == \"Calibration cube\" && (session.chosen_duration ?? \"\") == \"20 min\" && ((session.sample_cube ?? \"main\") == \"main\" || (session.sample_cube ?? \"main\") == \"archive\")) || ((session.sample_id ?? \"\") == \"sample_boat\" && (session.chosen_filename ?? \"\") == \"Benchy\" && (session.chosen_duration ?? \"\") == \"1 h 25 min\" && ((session.sample_boat ?? \"main\") == \"main\" || (session.sample_boat ?? \"main\") == \"archive\")) || ((session.sample_id ?? \"\") == \"sample_bracket\" && (session.chosen_filename ?? \"\") == \"Bracket\" && (session.chosen_duration ?? \"\") == \"45 min\" && ((session.sample_bracket ?? \"main\") == \"main\" || (session.sample_bracket ?? \"main\") == \"archive\")))))","visible_when":"(screen.removing ?? false)"}
+            - {"kind":"button","id":"cancel_remove","text":"Cancel","a11y":{"label":"Cancel"},"layout":{"height":44,"shrink":0},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"screen","key":"removing","value":false}]},"visible_when":"(screen.removing ?? false)"}
           layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll"}
           style: {background: "transparent"}
           id: "n4"
+          visible_when: >-
+            ((screen.removing ?? false) || ((session.chosen_sample_id ?? "") == (session.sample_id ?? "")
+            && (((session.sample_id ?? "") == "sample_cube" && (session.chosen_filename ?? "") ==
+            "Calibration cube" && (session.chosen_duration ?? "") == "20 min" && ((session.sample_cube ??
+            "main") == "main" || (session.sample_cube ?? "main") == "archive")) || ((session.sample_id ??
+            "") == "sample_boat" && (session.chosen_filename ?? "") == "Benchy" &&
+            (session.chosen_duration ?? "") == "1 h 25 min" && ((session.sample_boat ?? "main") == "main"
+            || (session.sample_boat ?? "main") == "archive")) || ((session.sample_id ?? "") ==
+            "sample_bracket" && (session.chosen_filename ?? "") == "Bracket" && (session.chosen_duration
+            ?? "") == "45 min" && ((session.sample_bracket ?? "main") == "main" || (session.sample_bracket
+            ?? "main") == "archive")))))
         -
           kind: "container"
           children:
@@ -562,31 +1381,107 @@ variants:
               layout: {direction: "row", align: "center", gap: 8, height: 26, shrink: 0}
               style: {background: "transparent"}
               id: "compact-12"
-            - {kind: "text", text: "Demo: no commands", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+            - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 16, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "small"}, {kind: "text", id: "demo_notice", text: "No commands", style: {text_role: "caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
           id: "compact-11"
         -
+          kind: "empty_state"
+          id: "sample_missing"
+          bindings:
+            title: "(session.sample_id ?? \"\") == \"\" ? \"No sample selected\" : \"Sample unavailable\""
+          icon: "icons/file-3d.png"
+          size: "small"
+          tone: "neutral"
+          action_text: "Choose file"
+          visible_when: >-
+            !((screen.removing ?? false) || ((session.chosen_sample_id ?? "") == (session.sample_id ?? "")
+            && (((session.sample_id ?? "") == "sample_cube" && (session.chosen_filename ?? "") ==
+            "Calibration cube" && (session.chosen_duration ?? "") == "20 min" && ((session.sample_cube ??
+            "main") == "main" || (session.sample_cube ?? "main") == "archive")) || ((session.sample_id ??
+            "") == "sample_boat" && (session.chosen_filename ?? "") == "Benchy" &&
+            (session.chosen_duration ?? "") == "1 h 25 min" && ((session.sample_boat ?? "main") == "main"
+            || (session.sample_boat ?? "main") == "archive")) || ((session.sample_id ?? "") ==
+            "sample_bracket" && (session.chosen_filename ?? "") == "Bracket" && (session.chosen_duration
+            ?? "") == "45 min" && ((session.sample_bracket ?? "main") == "main" || (session.sample_bracket
+            ?? "main") == "archive")))))
+          events:
+            action:
+              - {kind: "navigate", target: "files.yaml", mode: "replace", arguments: {file_mode: "manage"}}
+          layout: {grow: 1, basis: 0}
+        -
           kind: "container"
           children:
-            - {kind: "text", text: "File", layout: {height: "auto", min_height: 24, shrink: 0}, bindings: {text: "(session.chosen_filename ?? \"Calibration cube\")"}, style: {background: "transparent", foreground: "foreground", text_role: "compact_title"}, id: "binding-f151d4c1d0ac76ee"}
-            - {kind: "text", text: "Time", layout: {height: "auto", min_height: 24, shrink: 0}, bindings: {text: "(session.chosen_duration ?? \"20 min\")"}, style: {background: "transparent", foreground: "foreground", text_role: "compact_title"}, id: "binding-3362b4368e42dfb5"}
+            - {kind: "text", text: "File", layout: {height: "auto", min_height: 24, shrink: 0}, bindings: {text: "session.chosen_filename"}, style: {"background":"transparent","foreground":"foreground","text_role":"file_name"}, id: "binding-f151d4c1d0ac76ee", visible_when: "((session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\") && (((session.sample_id ?? \"\") == \"sample_cube\" && (session.chosen_filename ?? \"\") == \"Calibration cube\" && (session.chosen_duration ?? \"\") == \"20 min\" && ((session.sample_cube ?? \"main\") == \"main\" || (session.sample_cube ?? \"main\") == \"archive\")) || ((session.sample_id ?? \"\") == \"sample_boat\" && (session.chosen_filename ?? \"\") == \"Benchy\" && (session.chosen_duration ?? \"\") == \"1 h 25 min\" && ((session.sample_boat ?? \"main\") == \"main\" || (session.sample_boat ?? \"main\") == \"archive\")) || ((session.sample_id ?? \"\") == \"sample_bracket\" && (session.chosen_filename ?? \"\") == \"Bracket\" && (session.chosen_duration ?? \"\") == \"45 min\" && ((session.sample_bracket ?? \"main\") == \"main\" || (session.sample_bracket ?? \"main\") == \"archive\"))))"}
+            -
+              kind: "tag"
+              id: "sample_folder_status"
+              size: "small"
+              tone: "neutral"
+              layout: {shrink: 0}
+              visible_when: >-
+                ((session.chosen_sample_id ?? "") == (session.sample_id ?? "") && (((session.sample_id ??
+                "") == "sample_cube" && (session.chosen_filename ?? "") == "Calibration cube" &&
+                (session.chosen_duration ?? "") == "20 min" && ((session.sample_cube ?? "main") == "main"
+                || (session.sample_cube ?? "main") == "archive")) || ((session.sample_id ?? "") ==
+                "sample_boat" && (session.chosen_filename ?? "") == "Benchy" && (session.chosen_duration
+                ?? "") == "1 h 25 min" && ((session.sample_boat ?? "main") == "main" ||
+                (session.sample_boat ?? "main") == "archive")) || ((session.sample_id ?? "") ==
+                "sample_bracket" && (session.chosen_filename ?? "") == "Bracket" &&
+                (session.chosen_duration ?? "") == "45 min" && ((session.sample_bracket ?? "main") ==
+                "main" || (session.sample_bracket ?? "main") == "archive"))))
+              bindings:
+                text: >-
+                  session.sample_id == "sample_cube" ? ((session.sample_cube ?? "main") ==
+                  "archive" ? "Archive" : "Main") : session.sample_id == "sample_boat" ?
+                  ((session.sample_boat ?? "main") == "archive" ? "Archive" : "Main") :
+                  ((session.sample_bracket ?? "main") == "archive" ? "Archive" : "Main")
+            - {kind: "text", text: "Est. time", layout: {height: "auto", min_height: 24, shrink: 0}, bindings: {text: "concat(\"Est. time: \", session.chosen_duration)"}, style: {background: "transparent", foreground: "foreground", text_role: "compact_title"}, id: "binding-3362b4368e42dfb5", visible_when: "((session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\") && (((session.sample_id ?? \"\") == \"sample_cube\" && (session.chosen_filename ?? \"\") == \"Calibration cube\" && (session.chosen_duration ?? \"\") == \"20 min\" && ((session.sample_cube ?? \"main\") == \"main\" || (session.sample_cube ?? \"main\") == \"archive\")) || ((session.sample_id ?? \"\") == \"sample_boat\" && (session.chosen_filename ?? \"\") == \"Benchy\" && (session.chosen_duration ?? \"\") == \"1 h 25 min\" && ((session.sample_boat ?? \"main\") == \"main\" || (session.sample_boat ?? \"main\") == \"archive\")) || ((session.sample_id ?? \"\") == \"sample_bracket\" && (session.chosen_filename ?? \"\") == \"Bracket\" && (session.chosen_duration ?? \"\") == \"45 min\" && ((session.sample_bracket ?? \"main\") == \"main\" || (session.sample_bracket ?? \"main\") == \"archive\"))))"}
             - {kind: "text", text: "PLA · 0.20 mm layers · 0.4 mm nozzle", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-14"}
             -
-              kind: "button"
-              style: {background: "accent", foreground: "on_accent", text_role: "label", radius: 6}
-              text: "Start print…"
-              layout: {height: 44, shrink: 0}
-              events: {activate: [{kind: "navigate", target: "print-confirm.yaml", mode: "push", arguments: {review_origin: "details"}}]}
-              a11y: {label: "Start print…"}
-              asset: "icons/player-play.png"
-              id: "compact-15"
-              wrap: "word"
-              max_lines: 2
-              overflow: "ellipsis"
+              {"kind":"button","style":{"background":"accent","foreground":"on_accent","text_role":"label","radius":6},"text":"Start print…","layout":{"height":44,"shrink":0},"events":{"activate":[{"kind":"navigate","target":"print-confirm.yaml","mode":"push","arguments":{"review_origin":"details"}}]},"a11y":{"label":"Start print…"},"asset":"icons/player-play.png","id":"compact-15","wrap":"word","max_lines":2,"overflow":"ellipsis","visible_when":"!(screen.removing ?? false) && (true)"}
+            - {"kind":"button","id":"pick_another","text":"Choose another file","a11y":{"label":"Choose another file"},"layout":{"height":44,"shrink":0},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"navigate","target":"files.yaml","mode":"push","arguments":{"file_mode":"pick"},"if":"parameters.return_path == \"menu\""},{"kind":"back","if":"parameters.return_path == \"history\""}]},"visible_when":"!(screen.removing ?? false)"}
+            - {"kind":"button","id":"archive_file","text":"Move to archive","a11y":{"label":"Move to archive"},"layout":{"height":44,"shrink":0},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"session","key":"sample_cube","value":"archive","if":"session.sample_id == \"sample_cube\" && (session.sample_cube ?? \"main\") == \"main\""},{"kind":"set_state","scope":"session","key":"sample_boat","value":"archive","if":"session.sample_id == \"sample_boat\" && (session.sample_boat ?? \"main\") == \"main\""},{"kind":"set_state","scope":"session","key":"sample_bracket","value":"archive","if":"session.sample_id == \"sample_bracket\" && (session.sample_bracket ?? \"main\") == \"main\""},{"kind":"navigate","target":"files.yaml","mode":"replace","if":"parameters.return_path == \"menu\""},{"kind":"back","if":"parameters.return_path == \"history\""}]},"visible_when":"!(screen.removing ?? false) && ((session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\")) && ((session.sample_id == \"sample_cube\" && (session.sample_cube ?? \"main\") == \"main\") || (session.sample_id == \"sample_boat\" && (session.sample_boat ?? \"main\") == \"main\") || (session.sample_id == \"sample_bracket\" && (session.sample_bracket ?? \"main\") == \"main\"))"}
+            - {"kind":"button","id":"restore_file","text":"Move to main","a11y":{"label":"Move to main"},"layout":{"height":44,"shrink":0},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"session","key":"sample_cube","value":"main","if":"session.sample_id == \"sample_cube\" && (session.sample_cube ?? \"main\") == \"archive\""},{"kind":"set_state","scope":"session","key":"sample_boat","value":"main","if":"session.sample_id == \"sample_boat\" && (session.sample_boat ?? \"main\") == \"archive\""},{"kind":"set_state","scope":"session","key":"sample_bracket","value":"main","if":"session.sample_id == \"sample_bracket\" && (session.sample_bracket ?? \"main\") == \"archive\""},{"kind":"navigate","target":"files.yaml","mode":"replace","if":"parameters.return_path == \"menu\""},{"kind":"back","if":"parameters.return_path == \"history\""}]},"visible_when":"!(screen.removing ?? false) && ((session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\")) && ((session.sample_id == \"sample_cube\" && (session.sample_cube ?? \"main\") == \"archive\") || (session.sample_id == \"sample_boat\" && (session.sample_boat ?? \"main\") == \"archive\") || (session.sample_id == \"sample_bracket\" && (session.sample_bracket ?? \"main\") == \"archive\"))"}
+            - {"kind":"button","id":"remove_sample","text":"Delete sample","a11y":{"label":"Delete sample"},"layout":{"height":44,"shrink":0},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"screen","key":"removing_target","value":{"expr":"session.sample_id"}},{"kind":"set_state","scope":"screen","key":"removing_name","value":{"expr":"session.chosen_filename"}},{"kind":"set_state","scope":"screen","key":"removing","value":true}]},"visible_when":"!(screen.removing ?? false)"}
+            -
+              kind: "label"
+              id: "remove_confirmation_target"
+              role: "label"
+              tone: "foreground"
+              layout: {height: "auto", shrink: 0}
+              visible_when: "(screen.removing ?? false)"
+              bindings:
+                text: >-
+                  ((screen.removing_target ?? "") == (session.sample_id ?? "") && (screen.removing_name ??
+                  "") == (session.chosen_filename ?? "") && ((session.chosen_sample_id ?? "") ==
+                  (session.sample_id ?? "") && (((session.sample_id ?? "") == "sample_cube" &&
+                  (session.chosen_filename ?? "") == "Calibration cube" && (session.chosen_duration ?? "")
+                  == "20 min" && ((session.sample_cube ?? "main") == "main" || (session.sample_cube ??
+                  "main") == "archive")) || ((session.sample_id ?? "") == "sample_boat" &&
+                  (session.chosen_filename ?? "") == "Benchy" && (session.chosen_duration ?? "") == "1 h
+                  25 min" && ((session.sample_boat ?? "main") == "main" || (session.sample_boat ?? "main")
+                  == "archive")) || ((session.sample_id ?? "") == "sample_bracket" &&
+                  (session.chosen_filename ?? "") == "Bracket" && (session.chosen_duration ?? "") == "45
+                  min" && ((session.sample_bracket ?? "main") == "main" || (session.sample_bracket ??
+                  "main") == "archive"))))) ? concat("Delete demo sample: ", screen.removing_name, "?") :
+                  "Sample changed. Cancel and try again."
+            - {"kind":"button","id":"confirm_remove","text":"Confirm delete","a11y":{"label":"Confirm delete"},"layout":{"height":44,"shrink":0},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"session","key":"sample_cube","value":"deleted","if":"((screen.removing_target ?? \"\") == (session.sample_id ?? \"\") && (screen.removing_name ?? \"\") == (session.chosen_filename ?? \"\")) && (session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\") && (session.sample_id ?? \"\") == \"sample_cube\" && (session.chosen_filename ?? \"\") == \"Calibration cube\" && (session.chosen_duration ?? \"\") == \"20 min\" && ((session.sample_cube ?? \"main\") == \"main\" || (session.sample_cube ?? \"main\") == \"archive\")"},{"kind":"set_state","scope":"session","key":"sample_boat","value":"deleted","if":"((screen.removing_target ?? \"\") == (session.sample_id ?? \"\") && (screen.removing_name ?? \"\") == (session.chosen_filename ?? \"\")) && (session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\") && (session.sample_id ?? \"\") == \"sample_boat\" && (session.chosen_filename ?? \"\") == \"Benchy\" && (session.chosen_duration ?? \"\") == \"1 h 25 min\" && ((session.sample_boat ?? \"main\") == \"main\" || (session.sample_boat ?? \"main\") == \"archive\")"},{"kind":"set_state","scope":"session","key":"sample_bracket","value":"deleted","if":"((screen.removing_target ?? \"\") == (session.sample_id ?? \"\") && (screen.removing_name ?? \"\") == (session.chosen_filename ?? \"\")) && (session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\") && (session.sample_id ?? \"\") == \"sample_bracket\" && (session.chosen_filename ?? \"\") == \"Bracket\" && (session.chosen_duration ?? \"\") == \"45 min\" && ((session.sample_bracket ?? \"main\") == \"main\" || (session.sample_bracket ?? \"main\") == \"archive\")"},{"kind":"navigate","target":"files.yaml","mode":"replace","if":"parameters.return_path == \"menu\""},{"kind":"back","if":"parameters.return_path == \"history\""}]},"enabled_when":"((screen.removing_target ?? \"\") == (session.sample_id ?? \"\") && (screen.removing_name ?? \"\") == (session.chosen_filename ?? \"\") && ((session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\") && (((session.sample_id ?? \"\") == \"sample_cube\" && (session.chosen_filename ?? \"\") == \"Calibration cube\" && (session.chosen_duration ?? \"\") == \"20 min\" && ((session.sample_cube ?? \"main\") == \"main\" || (session.sample_cube ?? \"main\") == \"archive\")) || ((session.sample_id ?? \"\") == \"sample_boat\" && (session.chosen_filename ?? \"\") == \"Benchy\" && (session.chosen_duration ?? \"\") == \"1 h 25 min\" && ((session.sample_boat ?? \"main\") == \"main\" || (session.sample_boat ?? \"main\") == \"archive\")) || ((session.sample_id ?? \"\") == \"sample_bracket\" && (session.chosen_filename ?? \"\") == \"Bracket\" && (session.chosen_duration ?? \"\") == \"45 min\" && ((session.sample_bracket ?? \"main\") == \"main\" || (session.sample_bracket ?? \"main\") == \"archive\")))))","visible_when":"(screen.removing ?? false)"}
+            - {"kind":"button","id":"cancel_remove","text":"Cancel","a11y":{"label":"Cancel"},"layout":{"height":44,"shrink":0},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"screen","key":"removing","value":false}]},"visible_when":"(screen.removing ?? false)"}
           layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll"}
           style: {background: "transparent"}
           id: "n4"
+          visible_when: >-
+            ((screen.removing ?? false) || ((session.chosen_sample_id ?? "") == (session.sample_id ?? "")
+            && (((session.sample_id ?? "") == "sample_cube" && (session.chosen_filename ?? "") ==
+            "Calibration cube" && (session.chosen_duration ?? "") == "20 min" && ((session.sample_cube ??
+            "main") == "main" || (session.sample_cube ?? "main") == "archive")) || ((session.sample_id ??
+            "") == "sample_boat" && (session.chosen_filename ?? "") == "Benchy" &&
+            (session.chosen_duration ?? "") == "1 h 25 min" && ((session.sample_boat ?? "main") == "main"
+            || (session.sample_boat ?? "main") == "archive")) || ((session.sample_id ?? "") ==
+            "sample_bracket" && (session.chosen_filename ?? "") == "Bracket" && (session.chosen_duration
+            ?? "") == "45 min" && ((session.sample_bracket ?? "main") == "main" || (session.sample_bracket
+            ?? "main") == "archive")))))
         -
           kind: "container"
           children:
@@ -624,20 +1519,106 @@ variants:
               layout: {direction: "row", align: "center", gap: 8, height: 26, shrink: 0}
               style: {background: "transparent"}
               id: "compact-12"
-            - {kind: "text", text: "Demo: no commands", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+            - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 16, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "small"}, {kind: "text", id: "demo_notice", text: "No commands", style: {text_role: "caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
           id: "compact-11"
         -
+          kind: "empty_state"
+          id: "sample_missing"
+          bindings:
+            title: "(session.sample_id ?? \"\") == \"\" ? \"No sample selected\" : \"Sample unavailable\""
+          icon: "icons/file-3d.png"
+          size: "small"
+          tone: "neutral"
+          action_text: "Choose file"
+          visible_when: >-
+            !((screen.removing ?? false) || ((session.chosen_sample_id ?? "") == (session.sample_id ?? "")
+            && (((session.sample_id ?? "") == "sample_cube" && (session.chosen_filename ?? "") ==
+            "Calibration cube" && (session.chosen_duration ?? "") == "20 min" && ((session.sample_cube ??
+            "main") == "main" || (session.sample_cube ?? "main") == "archive")) || ((session.sample_id ??
+            "") == "sample_boat" && (session.chosen_filename ?? "") == "Benchy" &&
+            (session.chosen_duration ?? "") == "1 h 25 min" && ((session.sample_boat ?? "main") == "main"
+            || (session.sample_boat ?? "main") == "archive")) || ((session.sample_id ?? "") ==
+            "sample_bracket" && (session.chosen_filename ?? "") == "Bracket" && (session.chosen_duration
+            ?? "") == "45 min" && ((session.sample_bracket ?? "main") == "main" || (session.sample_bracket
+            ?? "main") == "archive")))))
+          events:
+            action:
+              - {kind: "navigate", target: "files.yaml", mode: "replace", arguments: {file_mode: "manage"}}
+          layout: {grow: 1, basis: 0}
+        -
           kind: "container"
           children:
-            - {kind: "text", text: "File", layout: {height: "auto", min_height: 24, shrink: 0}, bindings: {text: "(session.chosen_filename ?? \"Calibration cube\")"}, style: {background: "transparent", foreground: "foreground", text_role: "compact_title"}, id: "binding-f151d4c1d0ac76ee"}
-            - {kind: "text", text: "Time", layout: {height: "auto", min_height: 24, shrink: 0}, bindings: {text: "(session.chosen_duration ?? \"20 min\")"}, style: {background: "transparent", foreground: "foreground", text_role: "compact_title"}, id: "binding-3362b4368e42dfb5"}
+            - {kind: "text", text: "File", layout: {height: "auto", min_height: 24, shrink: 0}, bindings: {text: "session.chosen_filename"}, style: {"background":"transparent","foreground":"foreground","text_role":"file_name"}, id: "binding-f151d4c1d0ac76ee", visible_when: "((session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\") && (((session.sample_id ?? \"\") == \"sample_cube\" && (session.chosen_filename ?? \"\") == \"Calibration cube\" && (session.chosen_duration ?? \"\") == \"20 min\" && ((session.sample_cube ?? \"main\") == \"main\" || (session.sample_cube ?? \"main\") == \"archive\")) || ((session.sample_id ?? \"\") == \"sample_boat\" && (session.chosen_filename ?? \"\") == \"Benchy\" && (session.chosen_duration ?? \"\") == \"1 h 25 min\" && ((session.sample_boat ?? \"main\") == \"main\" || (session.sample_boat ?? \"main\") == \"archive\")) || ((session.sample_id ?? \"\") == \"sample_bracket\" && (session.chosen_filename ?? \"\") == \"Bracket\" && (session.chosen_duration ?? \"\") == \"45 min\" && ((session.sample_bracket ?? \"main\") == \"main\" || (session.sample_bracket ?? \"main\") == \"archive\"))))"}
+            -
+              kind: "tag"
+              id: "sample_folder_status"
+              size: "small"
+              tone: "neutral"
+              layout: {shrink: 0}
+              visible_when: >-
+                ((session.chosen_sample_id ?? "") == (session.sample_id ?? "") && (((session.sample_id ??
+                "") == "sample_cube" && (session.chosen_filename ?? "") == "Calibration cube" &&
+                (session.chosen_duration ?? "") == "20 min" && ((session.sample_cube ?? "main") == "main"
+                || (session.sample_cube ?? "main") == "archive")) || ((session.sample_id ?? "") ==
+                "sample_boat" && (session.chosen_filename ?? "") == "Benchy" && (session.chosen_duration
+                ?? "") == "1 h 25 min" && ((session.sample_boat ?? "main") == "main" ||
+                (session.sample_boat ?? "main") == "archive")) || ((session.sample_id ?? "") ==
+                "sample_bracket" && (session.chosen_filename ?? "") == "Bracket" &&
+                (session.chosen_duration ?? "") == "45 min" && ((session.sample_bracket ?? "main") ==
+                "main" || (session.sample_bracket ?? "main") == "archive"))))
+              bindings:
+                text: >-
+                  session.sample_id == "sample_cube" ? ((session.sample_cube ?? "main") ==
+                  "archive" ? "Archive" : "Main") : session.sample_id == "sample_boat" ?
+                  ((session.sample_boat ?? "main") == "archive" ? "Archive" : "Main") :
+                  ((session.sample_bracket ?? "main") == "archive" ? "Archive" : "Main")
+            - {kind: "text", text: "Est. time", layout: {height: "auto", min_height: 24, shrink: 0}, bindings: {text: "concat(\"Est. time: \", session.chosen_duration)"}, style: {background: "transparent", foreground: "foreground", text_role: "compact_title"}, id: "binding-3362b4368e42dfb5", visible_when: "((session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\") && (((session.sample_id ?? \"\") == \"sample_cube\" && (session.chosen_filename ?? \"\") == \"Calibration cube\" && (session.chosen_duration ?? \"\") == \"20 min\" && ((session.sample_cube ?? \"main\") == \"main\" || (session.sample_cube ?? \"main\") == \"archive\")) || ((session.sample_id ?? \"\") == \"sample_boat\" && (session.chosen_filename ?? \"\") == \"Benchy\" && (session.chosen_duration ?? \"\") == \"1 h 25 min\" && ((session.sample_boat ?? \"main\") == \"main\" || (session.sample_boat ?? \"main\") == \"archive\")) || ((session.sample_id ?? \"\") == \"sample_bracket\" && (session.chosen_filename ?? \"\") == \"Bracket\" && (session.chosen_duration ?? \"\") == \"45 min\" && ((session.sample_bracket ?? \"main\") == \"main\" || (session.sample_bracket ?? \"main\") == \"archive\"))))"}
             - {kind: "text", text: "PLA · 0.20 mm layers · 0.4 mm nozzle", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-14"}
-            - {kind: "button", style: {background: "accent", foreground: "on_accent", text_role: "label", radius: 6}, text: "Start print…", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "print-confirm.yaml", mode: "push", arguments: {review_origin: "details"}}]}, a11y: {label: "Start print…"}, asset: "icons/player-play.png", id: "compact-15"}
+            - {"kind":"button","style":{"background":"accent","foreground":"on_accent","text_role":"label","radius":6},"text":"Start print…","layout":{"height":44,"shrink":0},"events":{"activate":[{"kind":"navigate","target":"print-confirm.yaml","mode":"push","arguments":{"review_origin":"details"}}]},"a11y":{"label":"Start print…"},"asset":"icons/player-play.png","id":"compact-15","visible_when":"!(screen.removing ?? false) && (true)"}
+            - {"kind":"button","id":"pick_another","text":"Choose another file","a11y":{"label":"Choose another file"},"layout":{"height":44,"shrink":0},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"navigate","target":"files.yaml","mode":"push","arguments":{"file_mode":"pick"},"if":"parameters.return_path == \"menu\""},{"kind":"back","if":"parameters.return_path == \"history\""}]},"visible_when":"!(screen.removing ?? false)"}
+            - {"kind":"button","id":"archive_file","text":"Move to archive","a11y":{"label":"Move to archive"},"layout":{"height":44,"shrink":0},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"session","key":"sample_cube","value":"archive","if":"session.sample_id == \"sample_cube\" && (session.sample_cube ?? \"main\") == \"main\""},{"kind":"set_state","scope":"session","key":"sample_boat","value":"archive","if":"session.sample_id == \"sample_boat\" && (session.sample_boat ?? \"main\") == \"main\""},{"kind":"set_state","scope":"session","key":"sample_bracket","value":"archive","if":"session.sample_id == \"sample_bracket\" && (session.sample_bracket ?? \"main\") == \"main\""},{"kind":"navigate","target":"files.yaml","mode":"replace","if":"parameters.return_path == \"menu\""},{"kind":"back","if":"parameters.return_path == \"history\""}]},"visible_when":"!(screen.removing ?? false) && ((session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\")) && ((session.sample_id == \"sample_cube\" && (session.sample_cube ?? \"main\") == \"main\") || (session.sample_id == \"sample_boat\" && (session.sample_boat ?? \"main\") == \"main\") || (session.sample_id == \"sample_bracket\" && (session.sample_bracket ?? \"main\") == \"main\"))"}
+            - {"kind":"button","id":"restore_file","text":"Move to main","a11y":{"label":"Move to main"},"layout":{"height":44,"shrink":0},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"session","key":"sample_cube","value":"main","if":"session.sample_id == \"sample_cube\" && (session.sample_cube ?? \"main\") == \"archive\""},{"kind":"set_state","scope":"session","key":"sample_boat","value":"main","if":"session.sample_id == \"sample_boat\" && (session.sample_boat ?? \"main\") == \"archive\""},{"kind":"set_state","scope":"session","key":"sample_bracket","value":"main","if":"session.sample_id == \"sample_bracket\" && (session.sample_bracket ?? \"main\") == \"archive\""},{"kind":"navigate","target":"files.yaml","mode":"replace","if":"parameters.return_path == \"menu\""},{"kind":"back","if":"parameters.return_path == \"history\""}]},"visible_when":"!(screen.removing ?? false) && ((session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\")) && ((session.sample_id == \"sample_cube\" && (session.sample_cube ?? \"main\") == \"archive\") || (session.sample_id == \"sample_boat\" && (session.sample_boat ?? \"main\") == \"archive\") || (session.sample_id == \"sample_bracket\" && (session.sample_bracket ?? \"main\") == \"archive\"))"}
+            - {"kind":"button","id":"remove_sample","text":"Delete sample","a11y":{"label":"Delete sample"},"layout":{"height":44,"shrink":0},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"screen","key":"removing_target","value":{"expr":"session.sample_id"}},{"kind":"set_state","scope":"screen","key":"removing_name","value":{"expr":"session.chosen_filename"}},{"kind":"set_state","scope":"screen","key":"removing","value":true}]},"visible_when":"!(screen.removing ?? false)"}
+            -
+              kind: "label"
+              id: "remove_confirmation_target"
+              role: "label"
+              tone: "foreground"
+              layout: {height: "auto", shrink: 0}
+              visible_when: "(screen.removing ?? false)"
+              bindings:
+                text: >-
+                  ((screen.removing_target ?? "") == (session.sample_id ?? "") && (screen.removing_name ??
+                  "") == (session.chosen_filename ?? "") && ((session.chosen_sample_id ?? "") ==
+                  (session.sample_id ?? "") && (((session.sample_id ?? "") == "sample_cube" &&
+                  (session.chosen_filename ?? "") == "Calibration cube" && (session.chosen_duration ?? "")
+                  == "20 min" && ((session.sample_cube ?? "main") == "main" || (session.sample_cube ??
+                  "main") == "archive")) || ((session.sample_id ?? "") == "sample_boat" &&
+                  (session.chosen_filename ?? "") == "Benchy" && (session.chosen_duration ?? "") == "1 h
+                  25 min" && ((session.sample_boat ?? "main") == "main" || (session.sample_boat ?? "main")
+                  == "archive")) || ((session.sample_id ?? "") == "sample_bracket" &&
+                  (session.chosen_filename ?? "") == "Bracket" && (session.chosen_duration ?? "") == "45
+                  min" && ((session.sample_bracket ?? "main") == "main" || (session.sample_bracket ??
+                  "main") == "archive"))))) ? concat("Delete demo sample: ", screen.removing_name, "?") :
+                  "Sample changed. Cancel and try again."
+            - {"kind":"button","id":"confirm_remove","text":"Confirm delete","a11y":{"label":"Confirm delete"},"layout":{"height":44,"shrink":0},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"session","key":"sample_cube","value":"deleted","if":"((screen.removing_target ?? \"\") == (session.sample_id ?? \"\") && (screen.removing_name ?? \"\") == (session.chosen_filename ?? \"\")) && (session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\") && (session.sample_id ?? \"\") == \"sample_cube\" && (session.chosen_filename ?? \"\") == \"Calibration cube\" && (session.chosen_duration ?? \"\") == \"20 min\" && ((session.sample_cube ?? \"main\") == \"main\" || (session.sample_cube ?? \"main\") == \"archive\")"},{"kind":"set_state","scope":"session","key":"sample_boat","value":"deleted","if":"((screen.removing_target ?? \"\") == (session.sample_id ?? \"\") && (screen.removing_name ?? \"\") == (session.chosen_filename ?? \"\")) && (session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\") && (session.sample_id ?? \"\") == \"sample_boat\" && (session.chosen_filename ?? \"\") == \"Benchy\" && (session.chosen_duration ?? \"\") == \"1 h 25 min\" && ((session.sample_boat ?? \"main\") == \"main\" || (session.sample_boat ?? \"main\") == \"archive\")"},{"kind":"set_state","scope":"session","key":"sample_bracket","value":"deleted","if":"((screen.removing_target ?? \"\") == (session.sample_id ?? \"\") && (screen.removing_name ?? \"\") == (session.chosen_filename ?? \"\")) && (session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\") && (session.sample_id ?? \"\") == \"sample_bracket\" && (session.chosen_filename ?? \"\") == \"Bracket\" && (session.chosen_duration ?? \"\") == \"45 min\" && ((session.sample_bracket ?? \"main\") == \"main\" || (session.sample_bracket ?? \"main\") == \"archive\")"},{"kind":"navigate","target":"files.yaml","mode":"replace","if":"parameters.return_path == \"menu\""},{"kind":"back","if":"parameters.return_path == \"history\""}]},"enabled_when":"((screen.removing_target ?? \"\") == (session.sample_id ?? \"\") && (screen.removing_name ?? \"\") == (session.chosen_filename ?? \"\") && ((session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\") && (((session.sample_id ?? \"\") == \"sample_cube\" && (session.chosen_filename ?? \"\") == \"Calibration cube\" && (session.chosen_duration ?? \"\") == \"20 min\" && ((session.sample_cube ?? \"main\") == \"main\" || (session.sample_cube ?? \"main\") == \"archive\")) || ((session.sample_id ?? \"\") == \"sample_boat\" && (session.chosen_filename ?? \"\") == \"Benchy\" && (session.chosen_duration ?? \"\") == \"1 h 25 min\" && ((session.sample_boat ?? \"main\") == \"main\" || (session.sample_boat ?? \"main\") == \"archive\")) || ((session.sample_id ?? \"\") == \"sample_bracket\" && (session.chosen_filename ?? \"\") == \"Bracket\" && (session.chosen_duration ?? \"\") == \"45 min\" && ((session.sample_bracket ?? \"main\") == \"main\" || (session.sample_bracket ?? \"main\") == \"archive\")))))","visible_when":"(screen.removing ?? false)"}
+            - {"kind":"button","id":"cancel_remove","text":"Cancel","a11y":{"label":"Cancel"},"layout":{"height":44,"shrink":0},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"screen","key":"removing","value":false}]},"visible_when":"(screen.removing ?? false)"}
           layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll"}
           style: {background: "transparent"}
           id: "n4"
+          visible_when: >-
+            ((screen.removing ?? false) || ((session.chosen_sample_id ?? "") == (session.sample_id ?? "")
+            && (((session.sample_id ?? "") == "sample_cube" && (session.chosen_filename ?? "") ==
+            "Calibration cube" && (session.chosen_duration ?? "") == "20 min" && ((session.sample_cube ??
+            "main") == "main" || (session.sample_cube ?? "main") == "archive")) || ((session.sample_id ??
+            "") == "sample_boat" && (session.chosen_filename ?? "") == "Benchy" &&
+            (session.chosen_duration ?? "") == "1 h 25 min" && ((session.sample_boat ?? "main") == "main"
+            || (session.sample_boat ?? "main") == "archive")) || ((session.sample_id ?? "") ==
+            "sample_bracket" && (session.chosen_filename ?? "") == "Bracket" && (session.chosen_duration
+            ?? "") == "45 min" && ((session.sample_bracket ?? "main") == "main" || (session.sample_bracket
+            ?? "main") == "archive")))))
         -
           kind: "container"
           children:
@@ -677,34 +1658,103 @@ variants:
           style: {background: "transparent"}
           id: "compact-11"
         -
+          kind: "empty_state"
+          id: "sample_missing"
+          bindings:
+            title: "(session.sample_id ?? \"\") == \"\" ? \"No sample selected\" : \"Sample unavailable\""
+          size: "small"
+          tone: "neutral"
+          action_text: "Choose file"
+          visible_when: >-
+            !((screen.removing ?? false) || ((session.chosen_sample_id ?? "") == (session.sample_id ?? "")
+            && (((session.sample_id ?? "") == "sample_cube" && (session.chosen_filename ?? "") ==
+            "Calibration cube" && (session.chosen_duration ?? "") == "20 min" && ((session.sample_cube ??
+            "main") == "main" || (session.sample_cube ?? "main") == "archive")) || ((session.sample_id ??
+            "") == "sample_boat" && (session.chosen_filename ?? "") == "Benchy" &&
+            (session.chosen_duration ?? "") == "1 h 25 min" && ((session.sample_boat ?? "main") == "main"
+            || (session.sample_boat ?? "main") == "archive")) || ((session.sample_id ?? "") ==
+            "sample_bracket" && (session.chosen_filename ?? "") == "Bracket" && (session.chosen_duration
+            ?? "") == "45 min" && ((session.sample_bracket ?? "main") == "main" || (session.sample_bracket
+            ?? "main") == "archive")))))
+          events:
+            action:
+              - {kind: "navigate", target: "files.yaml", mode: "replace", arguments: {file_mode: "manage"}}
+          layout: {grow: 1, basis: 0, padding: 0, gap: 2}
+        -
           kind: "container"
           children:
+            - kind: stack
+              id: demo_file_metadata
+              direction: column
+              gap: none
+              align: stretch
+              layout: {shrink: 0}
+              visible_when: >-
+                ((session.chosen_sample_id ?? "") == (session.sample_id ?? "") && (((session.sample_id ??
+                "") == "sample_cube" && (session.chosen_filename ?? "") == "Calibration cube" &&
+                (session.chosen_duration ?? "") == "20 min" && ((session.sample_cube ?? "main") == "main"
+                || (session.sample_cube ?? "main") == "archive")) || ((session.sample_id ?? "") ==
+                "sample_boat" && (session.chosen_filename ?? "") == "Benchy" && (session.chosen_duration
+                ?? "") == "1 h 25 min" && ((session.sample_boat ?? "main") == "main" ||
+                (session.sample_boat ?? "main") == "archive")) || ((session.sample_id ?? "") ==
+                "sample_bracket" && (session.chosen_filename ?? "") == "Bracket" &&
+                (session.chosen_duration ?? "") == "45 min" && ((session.sample_bracket ?? "main") ==
+                "main" || (session.sample_bracket ?? "main") == "archive"))))
+              children:
+                - {"kind": "text", "id": "binding-f151d4c1d0ac76ee", "bindings": {"text": "session.chosen_filename"}, "layout": {"height": "auto", "min_height": 16, "shrink": 0}, "style": {"text_role": "file_name", "foreground": "foreground", "background": "transparent"}, "wrap": "word"}
+                - kind: stack
+                  id: sample_folder_and_time
+                  direction: row
+                  gap: small
+                  align: center
+                  wrap: true
+                  children:
+                    - {"kind": "tag", "id": "sample_folder_status", "size": "small", "tone": "neutral", "layout": {"shrink": 0}, "bindings": {"text": "session.sample_id == \"sample_cube\" ? ((session.sample_cube ?? \"main\") == \"archive\" ? \"Archive\" : \"Main\") : session.sample_id == \"sample_boat\" ? ((session.sample_boat ?? \"main\") == \"archive\" ? \"Archive\" : \"Main\") : ((session.sample_bracket ?? \"main\") == \"archive\" ? \"Archive\" : \"Main\")"}}
+                    - {"kind": "text", "id": "binding-3362b4368e42dfb5", "bindings": {"text": "concat(\"Est. time: \", session.chosen_duration)"}, "layout": {"height": "auto", "min_height": 16, "shrink": 0}, "style": {"text_role": "caption", "foreground": "foreground", "background": "transparent"}, "wrap": "word"}
+            - {"kind":"button","style":{"background":"accent","foreground":"on_accent","text_role":"tiny_button","radius":6},"text":"Start print…","layout":{"height":32,"shrink":0},"events":{"activate":[{"kind":"navigate","target":"print-confirm.yaml","mode":"push","arguments":{"review_origin":"details"}}]},"a11y":{"label":"Start print…"},"asset":"icons/player-play.png","id":"compact-15","extensions":{"smoothie:font-size":11,"smoothie:icon-size":14},"visible_when":"!(screen.removing ?? false) && (true)"}
+            - {kind: "text", text: "PLA · 0.20 mm layers · 0.4 mm nozzle", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-14"}
+            - {"kind":"button","id":"pick_another","text":"Choose another file","a11y":{"label":"Choose another file"},"layout":{"height":44,"shrink":0},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"navigate","target":"files.yaml","mode":"push","arguments":{"file_mode":"pick"},"if":"parameters.return_path == \"menu\""},{"kind":"back","if":"parameters.return_path == \"history\""}]},"visible_when":"!(screen.removing ?? false)"}
+            - {"kind":"button","id":"archive_file","text":"Move to archive","a11y":{"label":"Move to archive"},"layout":{"height":44,"shrink":0},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"session","key":"sample_cube","value":"archive","if":"session.sample_id == \"sample_cube\" && (session.sample_cube ?? \"main\") == \"main\""},{"kind":"set_state","scope":"session","key":"sample_boat","value":"archive","if":"session.sample_id == \"sample_boat\" && (session.sample_boat ?? \"main\") == \"main\""},{"kind":"set_state","scope":"session","key":"sample_bracket","value":"archive","if":"session.sample_id == \"sample_bracket\" && (session.sample_bracket ?? \"main\") == \"main\""},{"kind":"navigate","target":"files.yaml","mode":"replace","if":"parameters.return_path == \"menu\""},{"kind":"back","if":"parameters.return_path == \"history\""}]},"visible_when":"!(screen.removing ?? false) && ((session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\")) && ((session.sample_id == \"sample_cube\" && (session.sample_cube ?? \"main\") == \"main\") || (session.sample_id == \"sample_boat\" && (session.sample_boat ?? \"main\") == \"main\") || (session.sample_id == \"sample_bracket\" && (session.sample_bracket ?? \"main\") == \"main\"))"}
+            - {"kind":"button","id":"restore_file","text":"Move to main","a11y":{"label":"Move to main"},"layout":{"height":44,"shrink":0},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"session","key":"sample_cube","value":"main","if":"session.sample_id == \"sample_cube\" && (session.sample_cube ?? \"main\") == \"archive\""},{"kind":"set_state","scope":"session","key":"sample_boat","value":"main","if":"session.sample_id == \"sample_boat\" && (session.sample_boat ?? \"main\") == \"archive\""},{"kind":"set_state","scope":"session","key":"sample_bracket","value":"main","if":"session.sample_id == \"sample_bracket\" && (session.sample_bracket ?? \"main\") == \"archive\""},{"kind":"navigate","target":"files.yaml","mode":"replace","if":"parameters.return_path == \"menu\""},{"kind":"back","if":"parameters.return_path == \"history\""}]},"visible_when":"!(screen.removing ?? false) && ((session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\")) && ((session.sample_id == \"sample_cube\" && (session.sample_cube ?? \"main\") == \"archive\") || (session.sample_id == \"sample_boat\" && (session.sample_boat ?? \"main\") == \"archive\") || (session.sample_id == \"sample_bracket\" && (session.sample_bracket ?? \"main\") == \"archive\"))"}
+            - {"kind":"button","id":"remove_sample","text":"Delete sample","a11y":{"label":"Delete sample"},"layout":{"height":44,"shrink":0},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"screen","key":"removing_target","value":{"expr":"session.sample_id"}},{"kind":"set_state","scope":"screen","key":"removing_name","value":{"expr":"session.chosen_filename"}},{"kind":"set_state","scope":"screen","key":"removing","value":true}]},"visible_when":"!(screen.removing ?? false)"}
             -
-              kind: "text"
-              text: "File"
-              layout: {height: "auto", min_height: 16, shrink: 0}
+              kind: "label"
+              id: "remove_confirmation_target"
+              role: "label"
+              tone: "foreground"
+              layout: {height: "auto", shrink: 0}
+              visible_when: "(screen.removing ?? false)"
               bindings:
                 text: >-
-                  concat((session.chosen_filename ?? "Calibration cube"), " · ",
-                  (session.chosen_duration ?? "20 min"))
-              style: {background: "transparent", foreground: "foreground", text_role: "caption"}
-              id: "binding-f151d4c1d0ac76ee"
-            -
-              kind: "button"
-              style: {background: "accent", foreground: "on_accent", text_role: "tiny_button", radius: 6}
-              text: "Start print…"
-              layout: {height: 32, shrink: 0}
-              events: {activate: [{kind: "navigate", target: "print-confirm.yaml", mode: "push", arguments: {review_origin: "details"}}]}
-              a11y: {label: "Start print…"}
-              asset: "icons/player-play.png"
-              id: "compact-15"
-              extensions:
-                smoothie:font-size: 11
-                smoothie:icon-size: 14
-            - {kind: "text", text: "PLA · 0.20 mm layers · 0.4 mm nozzle", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-14"}
+                  ((screen.removing_target ?? "") == (session.sample_id ?? "") && (screen.removing_name ??
+                  "") == (session.chosen_filename ?? "") && ((session.chosen_sample_id ?? "") ==
+                  (session.sample_id ?? "") && (((session.sample_id ?? "") == "sample_cube" &&
+                  (session.chosen_filename ?? "") == "Calibration cube" && (session.chosen_duration ?? "")
+                  == "20 min" && ((session.sample_cube ?? "main") == "main" || (session.sample_cube ??
+                  "main") == "archive")) || ((session.sample_id ?? "") == "sample_boat" &&
+                  (session.chosen_filename ?? "") == "Benchy" && (session.chosen_duration ?? "") == "1 h
+                  25 min" && ((session.sample_boat ?? "main") == "main" || (session.sample_boat ?? "main")
+                  == "archive")) || ((session.sample_id ?? "") == "sample_bracket" &&
+                  (session.chosen_filename ?? "") == "Bracket" && (session.chosen_duration ?? "") == "45
+                  min" && ((session.sample_bracket ?? "main") == "main" || (session.sample_bracket ??
+                  "main") == "archive"))))) ? concat("Delete demo sample: ", screen.removing_name, "?") :
+                  "Sample changed. Cancel and try again."
+            - {"kind":"button","id":"confirm_remove","text":"Confirm delete","a11y":{"label":"Confirm delete"},"layout":{"height":44,"shrink":0},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"session","key":"sample_cube","value":"deleted","if":"((screen.removing_target ?? \"\") == (session.sample_id ?? \"\") && (screen.removing_name ?? \"\") == (session.chosen_filename ?? \"\")) && (session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\") && (session.sample_id ?? \"\") == \"sample_cube\" && (session.chosen_filename ?? \"\") == \"Calibration cube\" && (session.chosen_duration ?? \"\") == \"20 min\" && ((session.sample_cube ?? \"main\") == \"main\" || (session.sample_cube ?? \"main\") == \"archive\")"},{"kind":"set_state","scope":"session","key":"sample_boat","value":"deleted","if":"((screen.removing_target ?? \"\") == (session.sample_id ?? \"\") && (screen.removing_name ?? \"\") == (session.chosen_filename ?? \"\")) && (session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\") && (session.sample_id ?? \"\") == \"sample_boat\" && (session.chosen_filename ?? \"\") == \"Benchy\" && (session.chosen_duration ?? \"\") == \"1 h 25 min\" && ((session.sample_boat ?? \"main\") == \"main\" || (session.sample_boat ?? \"main\") == \"archive\")"},{"kind":"set_state","scope":"session","key":"sample_bracket","value":"deleted","if":"((screen.removing_target ?? \"\") == (session.sample_id ?? \"\") && (screen.removing_name ?? \"\") == (session.chosen_filename ?? \"\")) && (session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\") && (session.sample_id ?? \"\") == \"sample_bracket\" && (session.chosen_filename ?? \"\") == \"Bracket\" && (session.chosen_duration ?? \"\") == \"45 min\" && ((session.sample_bracket ?? \"main\") == \"main\" || (session.sample_bracket ?? \"main\") == \"archive\")"},{"kind":"navigate","target":"files.yaml","mode":"replace","if":"parameters.return_path == \"menu\""},{"kind":"back","if":"parameters.return_path == \"history\""}]},"enabled_when":"((screen.removing_target ?? \"\") == (session.sample_id ?? \"\") && (screen.removing_name ?? \"\") == (session.chosen_filename ?? \"\") && ((session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\") && (((session.sample_id ?? \"\") == \"sample_cube\" && (session.chosen_filename ?? \"\") == \"Calibration cube\" && (session.chosen_duration ?? \"\") == \"20 min\" && ((session.sample_cube ?? \"main\") == \"main\" || (session.sample_cube ?? \"main\") == \"archive\")) || ((session.sample_id ?? \"\") == \"sample_boat\" && (session.chosen_filename ?? \"\") == \"Benchy\" && (session.chosen_duration ?? \"\") == \"1 h 25 min\" && ((session.sample_boat ?? \"main\") == \"main\" || (session.sample_boat ?? \"main\") == \"archive\")) || ((session.sample_id ?? \"\") == \"sample_bracket\" && (session.chosen_filename ?? \"\") == \"Bracket\" && (session.chosen_duration ?? \"\") == \"45 min\" && ((session.sample_bracket ?? \"main\") == \"main\" || (session.sample_bracket ?? \"main\") == \"archive\")))))","visible_when":"(screen.removing ?? false)"}
+            - {"kind":"button","id":"cancel_remove","text":"Cancel","a11y":{"label":"Cancel"},"layout":{"height":44,"shrink":0},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"screen","key":"removing","value":false}]},"visible_when":"(screen.removing ?? false)"}
           layout: {direction: "column", grow: 1, gap: 4, overflow: "scroll"}
           style: {background: "transparent"}
           id: "n4"
+          visible_when: >-
+            ((screen.removing ?? false) || ((session.chosen_sample_id ?? "") == (session.sample_id ?? "")
+            && (((session.sample_id ?? "") == "sample_cube" && (session.chosen_filename ?? "") ==
+            "Calibration cube" && (session.chosen_duration ?? "") == "20 min" && ((session.sample_cube ??
+            "main") == "main" || (session.sample_cube ?? "main") == "archive")) || ((session.sample_id ??
+            "") == "sample_boat" && (session.chosen_filename ?? "") == "Benchy" &&
+            (session.chosen_duration ?? "") == "1 h 25 min" && ((session.sample_boat ?? "main") == "main"
+            || (session.sample_boat ?? "main") == "archive")) || ((session.sample_id ?? "") ==
+            "sample_bracket" && (session.chosen_filename ?? "") == "Bracket" && (session.chosen_duration
+            ?? "") == "45 min" && ((session.sample_bracket ?? "main") == "main" || (session.sample_bracket
+            ?? "main") == "archive")))))
         -
           kind: "container"
           children:
@@ -756,31 +1806,105 @@ variants:
           style: {background: "transparent"}
           id: "compact-11"
         -
+          kind: "empty_state"
+          id: "sample_missing"
+          bindings:
+            title: "(session.sample_id ?? \"\") == \"\" ? \"No sample selected\" : \"Sample unavailable\""
+          icon: "icons/file-3d.png"
+          size: "small"
+          tone: "neutral"
+          action_text: "Choose file"
+          visible_when: >-
+            !((screen.removing ?? false) || ((session.chosen_sample_id ?? "") == (session.sample_id ?? "")
+            && (((session.sample_id ?? "") == "sample_cube" && (session.chosen_filename ?? "") ==
+            "Calibration cube" && (session.chosen_duration ?? "") == "20 min" && ((session.sample_cube ??
+            "main") == "main" || (session.sample_cube ?? "main") == "archive")) || ((session.sample_id ??
+            "") == "sample_boat" && (session.chosen_filename ?? "") == "Benchy" &&
+            (session.chosen_duration ?? "") == "1 h 25 min" && ((session.sample_boat ?? "main") == "main"
+            || (session.sample_boat ?? "main") == "archive")) || ((session.sample_id ?? "") ==
+            "sample_bracket" && (session.chosen_filename ?? "") == "Bracket" && (session.chosen_duration
+            ?? "") == "45 min" && ((session.sample_bracket ?? "main") == "main" || (session.sample_bracket
+            ?? "main") == "archive")))))
+          events:
+            action:
+              - {kind: "navigate", target: "files.yaml", mode: "replace", arguments: {file_mode: "manage"}}
+          layout: {grow: 1, basis: 0}
+        -
           kind: "container"
           children:
-            - {kind: "button", style: {background: "accent", foreground: "on_accent", text_role: "tiny_button", radius: 6}, text: "Start print…", layout: {height: 32, shrink: 0}, events: {activate: [{kind: "navigate", target: "print-confirm.yaml", mode: "push", arguments: {review_origin: "details"}}]}, a11y: {label: "Start print…"}, id: "compact-15", wrap: "word"}
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "File"
-                  layout: {height: "auto", min_height: 16, shrink: 0}
-                  bindings:
-                    text: >-
-                      concat((session.chosen_filename ?? "Calibration cube"), "
-                      · ", (session.chosen_duration ?? "20 min"))
-                  style: {background: "transparent", foreground: "foreground", text_role: "caption"}
-                  id: "binding-f151d4c1d0ac76ee"
-                  wrap: "word"
-                - {kind: "text", text: "PLA · 0.20 mm layers · 0.4 mm nozzle", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-14", wrap: "word"}
-              layout: {direction: "column", height: 32, shrink: 0, overflow: "scroll"}
-              style: {background: "transparent"}
-              id: "demo_file_metadata"
+            - kind: stack
+              id: demo_file_metadata
               a11y: {label: "Demo file information", role: "region"}
+              direction: column
+              gap: none
+              align: stretch
+              layout: {shrink: 0}
+              visible_when: >-
+                ((session.chosen_sample_id ?? "") == (session.sample_id ?? "") && (((session.sample_id ??
+                "") == "sample_cube" && (session.chosen_filename ?? "") == "Calibration cube" &&
+                (session.chosen_duration ?? "") == "20 min" && ((session.sample_cube ?? "main") == "main"
+                || (session.sample_cube ?? "main") == "archive")) || ((session.sample_id ?? "") ==
+                "sample_boat" && (session.chosen_filename ?? "") == "Benchy" && (session.chosen_duration
+                ?? "") == "1 h 25 min" && ((session.sample_boat ?? "main") == "main" ||
+                (session.sample_boat ?? "main") == "archive")) || ((session.sample_id ?? "") ==
+                "sample_bracket" && (session.chosen_filename ?? "") == "Bracket" &&
+                (session.chosen_duration ?? "") == "45 min" && ((session.sample_bracket ?? "main") ==
+                "main" || (session.sample_bracket ?? "main") == "archive"))))
+              children:
+                - {"kind": "text", "id": "binding-f151d4c1d0ac76ee", "bindings": {"text": "session.chosen_filename"}, "layout": {"height": "auto", "min_height": 16, "shrink": 0}, "style": {"text_role": "file_name", "foreground": "foreground", "background": "transparent"}, "wrap": "word"}
+                - kind: stack
+                  id: sample_folder_and_time
+                  direction: row
+                  gap: small
+                  align: center
+                  wrap: true
+                  children:
+                    - {"kind": "tag", "id": "sample_folder_status", "size": "small", "tone": "neutral", "layout": {"shrink": 0}, "bindings": {"text": "session.sample_id == \"sample_cube\" ? ((session.sample_cube ?? \"main\") == \"archive\" ? \"Archive\" : \"Main\") : session.sample_id == \"sample_boat\" ? ((session.sample_boat ?? \"main\") == \"archive\" ? \"Archive\" : \"Main\") : ((session.sample_bracket ?? \"main\") == \"archive\" ? \"Archive\" : \"Main\")"}}
+                    - {"kind": "text", "id": "binding-3362b4368e42dfb5", "bindings": {"text": "concat(\"Est. time: \", session.chosen_duration)"}, "layout": {"height": "auto", "min_height": 16, "shrink": 0}, "style": {"text_role": "caption", "foreground": "foreground", "background": "transparent"}, "wrap": "word"}
+            - {"kind":"button","style":{"background":"accent","foreground":"on_accent","text_role":"tiny_button","radius":6},"text":"Start print…","layout":{"height":32,"shrink":0},"events":{"activate":[{"kind":"navigate","target":"print-confirm.yaml","mode":"push","arguments":{"review_origin":"details"}}]},"a11y":{"label":"Start print…"},"id":"compact-15","wrap":"word","visible_when":"!(screen.removing ?? false) && (true)"}
+            - {kind: "text", text: "PLA · 0.20 mm layers · 0.4 mm nozzle", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-14", wrap: "word"}
+            - {"kind":"button","id":"pick_another","text":"Choose another file","a11y":{"label":"Choose another file"},"layout":{"height":44,"shrink":0},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"navigate","target":"files.yaml","mode":"push","arguments":{"file_mode":"pick"},"if":"parameters.return_path == \"menu\""},{"kind":"back","if":"parameters.return_path == \"history\""}]},"visible_when":"!(screen.removing ?? false)"}
+            - {"kind":"button","id":"archive_file","text":"Move to archive","a11y":{"label":"Move to archive"},"layout":{"height":44,"shrink":0},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"session","key":"sample_cube","value":"archive","if":"session.sample_id == \"sample_cube\" && (session.sample_cube ?? \"main\") == \"main\""},{"kind":"set_state","scope":"session","key":"sample_boat","value":"archive","if":"session.sample_id == \"sample_boat\" && (session.sample_boat ?? \"main\") == \"main\""},{"kind":"set_state","scope":"session","key":"sample_bracket","value":"archive","if":"session.sample_id == \"sample_bracket\" && (session.sample_bracket ?? \"main\") == \"main\""},{"kind":"navigate","target":"files.yaml","mode":"replace","if":"parameters.return_path == \"menu\""},{"kind":"back","if":"parameters.return_path == \"history\""}]},"visible_when":"!(screen.removing ?? false) && ((session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\")) && ((session.sample_id == \"sample_cube\" && (session.sample_cube ?? \"main\") == \"main\") || (session.sample_id == \"sample_boat\" && (session.sample_boat ?? \"main\") == \"main\") || (session.sample_id == \"sample_bracket\" && (session.sample_bracket ?? \"main\") == \"main\"))"}
+            - {"kind":"button","id":"restore_file","text":"Move to main","a11y":{"label":"Move to main"},"layout":{"height":44,"shrink":0},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"session","key":"sample_cube","value":"main","if":"session.sample_id == \"sample_cube\" && (session.sample_cube ?? \"main\") == \"archive\""},{"kind":"set_state","scope":"session","key":"sample_boat","value":"main","if":"session.sample_id == \"sample_boat\" && (session.sample_boat ?? \"main\") == \"archive\""},{"kind":"set_state","scope":"session","key":"sample_bracket","value":"main","if":"session.sample_id == \"sample_bracket\" && (session.sample_bracket ?? \"main\") == \"archive\""},{"kind":"navigate","target":"files.yaml","mode":"replace","if":"parameters.return_path == \"menu\""},{"kind":"back","if":"parameters.return_path == \"history\""}]},"visible_when":"!(screen.removing ?? false) && ((session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\")) && ((session.sample_id == \"sample_cube\" && (session.sample_cube ?? \"main\") == \"archive\") || (session.sample_id == \"sample_boat\" && (session.sample_boat ?? \"main\") == \"archive\") || (session.sample_id == \"sample_bracket\" && (session.sample_bracket ?? \"main\") == \"archive\"))"}
+            - {"kind":"button","id":"remove_sample","text":"Delete sample","a11y":{"label":"Delete sample"},"layout":{"height":44,"shrink":0},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"screen","key":"removing_target","value":{"expr":"session.sample_id"}},{"kind":"set_state","scope":"screen","key":"removing_name","value":{"expr":"session.chosen_filename"}},{"kind":"set_state","scope":"screen","key":"removing","value":true}]},"visible_when":"!(screen.removing ?? false)"}
+            -
+              kind: "label"
+              id: "remove_confirmation_target"
+              role: "label"
+              tone: "foreground"
+              layout: {height: "auto", shrink: 0}
+              visible_when: "(screen.removing ?? false)"
+              bindings:
+                text: >-
+                  ((screen.removing_target ?? "") == (session.sample_id ?? "") && (screen.removing_name ??
+                  "") == (session.chosen_filename ?? "") && ((session.chosen_sample_id ?? "") ==
+                  (session.sample_id ?? "") && (((session.sample_id ?? "") == "sample_cube" &&
+                  (session.chosen_filename ?? "") == "Calibration cube" && (session.chosen_duration ?? "")
+                  == "20 min" && ((session.sample_cube ?? "main") == "main" || (session.sample_cube ??
+                  "main") == "archive")) || ((session.sample_id ?? "") == "sample_boat" &&
+                  (session.chosen_filename ?? "") == "Benchy" && (session.chosen_duration ?? "") == "1 h
+                  25 min" && ((session.sample_boat ?? "main") == "main" || (session.sample_boat ?? "main")
+                  == "archive")) || ((session.sample_id ?? "") == "sample_bracket" &&
+                  (session.chosen_filename ?? "") == "Bracket" && (session.chosen_duration ?? "") == "45
+                  min" && ((session.sample_bracket ?? "main") == "main" || (session.sample_bracket ??
+                  "main") == "archive"))))) ? concat("Delete demo sample: ", screen.removing_name, "?") :
+                  "Sample changed. Cancel and try again."
+            - {"kind":"button","id":"confirm_remove","text":"Confirm delete","a11y":{"label":"Confirm delete"},"layout":{"height":44,"shrink":0},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"session","key":"sample_cube","value":"deleted","if":"((screen.removing_target ?? \"\") == (session.sample_id ?? \"\") && (screen.removing_name ?? \"\") == (session.chosen_filename ?? \"\")) && (session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\") && (session.sample_id ?? \"\") == \"sample_cube\" && (session.chosen_filename ?? \"\") == \"Calibration cube\" && (session.chosen_duration ?? \"\") == \"20 min\" && ((session.sample_cube ?? \"main\") == \"main\" || (session.sample_cube ?? \"main\") == \"archive\")"},{"kind":"set_state","scope":"session","key":"sample_boat","value":"deleted","if":"((screen.removing_target ?? \"\") == (session.sample_id ?? \"\") && (screen.removing_name ?? \"\") == (session.chosen_filename ?? \"\")) && (session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\") && (session.sample_id ?? \"\") == \"sample_boat\" && (session.chosen_filename ?? \"\") == \"Benchy\" && (session.chosen_duration ?? \"\") == \"1 h 25 min\" && ((session.sample_boat ?? \"main\") == \"main\" || (session.sample_boat ?? \"main\") == \"archive\")"},{"kind":"set_state","scope":"session","key":"sample_bracket","value":"deleted","if":"((screen.removing_target ?? \"\") == (session.sample_id ?? \"\") && (screen.removing_name ?? \"\") == (session.chosen_filename ?? \"\")) && (session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\") && (session.sample_id ?? \"\") == \"sample_bracket\" && (session.chosen_filename ?? \"\") == \"Bracket\" && (session.chosen_duration ?? \"\") == \"45 min\" && ((session.sample_bracket ?? \"main\") == \"main\" || (session.sample_bracket ?? \"main\") == \"archive\")"},{"kind":"navigate","target":"files.yaml","mode":"replace","if":"parameters.return_path == \"menu\""},{"kind":"back","if":"parameters.return_path == \"history\""}]},"enabled_when":"((screen.removing_target ?? \"\") == (session.sample_id ?? \"\") && (screen.removing_name ?? \"\") == (session.chosen_filename ?? \"\") && ((session.chosen_sample_id ?? \"\") == (session.sample_id ?? \"\") && (((session.sample_id ?? \"\") == \"sample_cube\" && (session.chosen_filename ?? \"\") == \"Calibration cube\" && (session.chosen_duration ?? \"\") == \"20 min\" && ((session.sample_cube ?? \"main\") == \"main\" || (session.sample_cube ?? \"main\") == \"archive\")) || ((session.sample_id ?? \"\") == \"sample_boat\" && (session.chosen_filename ?? \"\") == \"Benchy\" && (session.chosen_duration ?? \"\") == \"1 h 25 min\" && ((session.sample_boat ?? \"main\") == \"main\" || (session.sample_boat ?? \"main\") == \"archive\")) || ((session.sample_id ?? \"\") == \"sample_bracket\" && (session.chosen_filename ?? \"\") == \"Bracket\" && (session.chosen_duration ?? \"\") == \"45 min\" && ((session.sample_bracket ?? \"main\") == \"main\" || (session.sample_bracket ?? \"main\") == \"archive\")))))","visible_when":"(screen.removing ?? false)"}
+            - {"kind":"button","id":"cancel_remove","text":"Cancel","a11y":{"label":"Cancel"},"layout":{"height":44,"shrink":0},"style":{"background":"raised","foreground":"foreground","text_role":"button","radius":6},"events":{"activate":[{"kind":"set_state","scope":"screen","key":"removing","value":false}]},"visible_when":"(screen.removing ?? false)"}
           layout: {direction: "column", grow: 1, gap: 4, overflow: "scroll"}
           style: {background: "transparent"}
           id: "n4"
+          visible_when: >-
+            ((screen.removing ?? false) || ((session.chosen_sample_id ?? "") == (session.sample_id ?? "")
+            && (((session.sample_id ?? "") == "sample_cube" && (session.chosen_filename ?? "") ==
+            "Calibration cube" && (session.chosen_duration ?? "") == "20 min" && ((session.sample_cube ??
+            "main") == "main" || (session.sample_cube ?? "main") == "archive")) || ((session.sample_id ??
+            "") == "sample_boat" && (session.chosen_filename ?? "") == "Benchy" &&
+            (session.chosen_duration ?? "") == "1 h 25 min" && ((session.sample_boat ?? "main") == "main"
+            || (session.sample_boat ?? "main") == "archive")) || ((session.sample_id ?? "") ==
+            "sample_bracket" && (session.chosen_filename ?? "") == "Bracket" && (session.chosen_duration
+            ?? "") == "45 min" && ((session.sample_bracket ?? "main") == "main" || (session.sample_bracket
+            ?? "main") == "archive")))))
         -
           kind: "container"
           children:

@@ -1,0 +1,40 @@
+{
+  "schema": "proof-receipt/v1",
+  "id": "pi-file-cancel-owner-20261228",
+  "case": "control.pi.file-recovery.retirement",
+  "criterion": "Retire the machine worker within two seconds of a stalled ten-second V2 handshake and observe socket closure without retry",
+  "scope": "source",
+  "fixture": "pi-network-retirement-v1",
+  "inputs": {
+    "native/host-linux/src/machine_worker.cpp": "bfbd980e5fc5e176eb5b5389661cb62adc568c35f6b3234c724c47fe7619f51e",
+    "native/host-linux/src/machine_session.cpp": "ff973e4de443f003ea6bc4daf812686172b4f0adc0caedd1bf82b9128998c5f3",
+    "native/host-linux/tests/machine_replay_test.cpp": "44bb614e13528269e0c8833bf0016e085ffc56e4ba0a9cc156e7b0e41a30f505",
+    "native/host-linux/transport/serial_transport.cpp": "71a46c6505b9f1b364b4c3b71e61982a1a02fae7525e22b7577422be76c5fca2",
+    "native/machine/src/protocol/response_assembler.cpp": "350f3d0ce17f9712ee77f5795bfc0e433edb105752d28c553ce85eb5a2b9a326",
+    "native/machine/src/machine_service.cpp": "751fcf301631d5798864b42656d77258953ad75bac9942fabf9f1fab612ed3bd",
+    "native/host-linux/transport/network_transport.hpp": "5e41b5ace65e2cc1b7f11f052ec246670723d20cfb4319061c73c2b1d637437d",
+    "native/host-linux/transport/network_resolution.hpp": "6299769a78589fd61660d2aa62d7a957451122468611fb221b5cfa12ca34ec22",
+    "native/host-linux/transport/network_transport.cpp": "c3ee4ebf37371ec4aa8b5f283bdff266fdcc72e7395ba2f3c76d6903597cb3a6",
+    "native/host-linux/src/machine_worker.hpp": "7505b0796ae121fe784616b8ecb8f299d15dcc1a8b808846f4b96b65f83af0f1",
+    "native/host-linux/src/machine_session.hpp": "cf91898085f8528b1fead2e5137b41f3ada773eadd0572a1c97b2ddf12515ec9"
+  },
+  "run": "2026-12-28 · Linux one core · pi-network-retirement-v1",
+  "recorded_at": "2026-12-28T10:39:43.405472+00:00",
+  "revision": "0ee4f1ab6b4d933a0d40ccd3f5464d5fba51558c45b464d095aa77b7809a1d24",
+  "outcome": "passed",
+  "summary": "V2 fixture withheld handshake reply. Worker joined in less than two seconds. Peer read EOF and the listener saw no pending reconnect.",
+  "assertions": [
+    {
+      "check": "Retire the machine worker within two seconds of a stalled ten-second V2 handshake and observe socket closure without retry",
+      "observed": "V2 fixture withheld handshake reply. Worker joined in less than two seconds. Peer read EOF and the listener saw no pending reconnect.",
+      "result": "met"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "docs/proof-matrix/pi-file-cancel-owner-20261228.json",
+      "sha256": "c977f13ec7ac336f4cd89e15762465ed38a6073b7731fc5c069a3a1bc7eb0073",
+      "label": "Test result and input hashes"
+    }
+  ]
+}

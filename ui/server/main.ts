@@ -36,6 +36,7 @@ Bun.serve({
         const route = url.pathname.slice(base.length);
         if (!url.pathname.startsWith(base)) return new Response('Not found', { status: 404 });
         try {
+            if (route === 'api/city' || route.startsWith('api/city/')) return await (await import('./city')).cityRoute(route, request);
             if (route === 'api/transcribe' && request.method === 'POST') {
                 const origin = request.headers.get('Origin');
                 if (origin && new URL(origin).host !== url.host) return json({ error: 'Invalid origin' }, 403);

@@ -29,6 +29,229 @@ children:
 
 This is a node fragment. Put it in a screen's `root` or in the `children` of a container or another library component. Library props are written directly on the node next to `kind`.
 
+## Screenshots
+
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `tooltip` component with different settings, themes, panel shapes and neighbours.
+
+{% endraw %}
+<div class="shot-list">
+<section class="shot" id="shot-tap_bottom_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/tooltip/tap_bottom_light.png' | relative_url }}" alt="Tap hint under a bed temperature label: After a tap the hint opens below the label with clearance reserved, so it sits beside the readout instead of covering it." loading="lazy" width="508" height="288"><figcaption>light theme, 420 x 200 panel</figcaption></figure>
+<div class="shot-code"><h3>Tap hint under a bed temperature label</h3><p>After a tap the hint opens below the label with clearance reserved, so it sits beside the readout instead of covering it.</p><pre><code class="language-yaml">content:
+  - id: bed_hint
+    kind: tooltip
+    text: Heated bed temperature
+    placement: bottom
+    clearance: 40
+    min_width: 180
+    a11y: {label: Bed temperature hint}
+    children:
+      - id: bed_hint_label
+        kind: label
+        text: Bed 60 C
+        layout: {shrink: 0}
+after: [{tap: bed_hint}, {wait_ms: 300}]</code></pre></div>
+</section>
+<section class="shot" id="shot-manual_start_material">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/tooltip/manual_start_material.png' | relative_url }}" alt="Warning hint opened by the screen itself: With trigger none the label keeps its own touches, and the hint is shown because the screen starts its open flag as true; the warning tone marks a value to watch." loading="lazy" width="508" height="268"><figcaption>material-dark theme, 420 x 180 panel</figcaption></figure>
+<div class="shot-code"><h3>Warning hint opened by the screen itself</h3><p>With trigger none the label keeps its own touches, and the hint is shown because the screen starts its open flag as true; the warning tone marks a value to watch.</p><pre><code class="language-yaml">content:
+  - id: nozzle_hint
+    kind: tooltip
+    text: "Nozzle is still hot, do not touch"
+    trigger: none
+    open: true
+    tone: warning
+    placement: top
+    clearance: 40
+    min_width: 220
+    a11y: {label: Nozzle warning hint}
+    children:
+      - id: nozzle_label
+        kind: label
+        text: Nozzle 214 C
+        layout: {shrink: 0}</code></pre></div>
+</section>
+<section class="shot" id="shot-start_edge_cyber">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/tooltip/start_edge_cyber.png' | relative_url }}" alt="Outlined error hint on the left edge: The outlined variant has a transparent bubble with a red border, which stays readable over the busy grid behind it; the arrow points at the status value." loading="lazy" width="548" height="308"><figcaption>cyberpunk-dark theme, 460 x 220 panel</figcaption></figure>
+<div class="shot-code"><h3>Outlined error hint on the left edge</h3><p>The outlined variant has a transparent bubble with a red border, which stays readable over the busy grid behind it; the arrow points at the status value.</p><pre><code class="language-yaml">content:
+  - id: fault_hint
+    kind: tooltip
+    text: Endstop fault on the Z axis
+    variant: outlined
+    tone: error
+    placement: start
+    clearance: 120
+    min_width: 200
+    max_width: 240
+    a11y: {label: Endstop fault hint}
+    children:
+      - id: fault_status
+        kind: label
+        text: Z endstop
+        layout: {shrink: 0}
+after: [{tap: fault_hint}, {wait_ms: 300}]</code></pre></div>
+</section>
+<section class="shot" id="shot-round_small_blueprint">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/tooltip/round_small_blueprint.png' | relative_url }}" alt="Small accent hint on a round panel: On a round panel a short one-line hint with the small size stays inside the circle at the top edge of the wrapped label." loading="lazy" width="388" height="388"><figcaption>blueprint-dark theme, 300 x 300 round panel</figcaption></figure>
+<div class="shot-code"><h3>Small accent hint on a round panel</h3><p>On a round panel a short one-line hint with the small size stays inside the circle at the top edge of the wrapped label.</p><pre><code class="language-yaml">content:
+  - id: probe_hint
+    kind: tooltip
+    text: Probes the bed
+    size: small
+    tone: accent
+    placement: bottom
+    clearance: 36
+    min_width: 140
+    a11y: {label: Probe hint}
+    children:
+      - id: probe_status
+        kind: label
+        text: Probe ready
+        layout: {shrink: 0}
+after: [{tap: probe_hint}, {wait_ms: 300}]</code></pre></div>
+</section>
+<section class="shot" id="shot-heater_card_panel">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/tooltip/heater_card_panel.png' | relative_url }}" alt="Hint inside a heater card with controls: A card holds a heading, a tooltip over the temperature readout, a heater switch and two preset buttons; the tap opens the hint below the readout without covering the controls." loading="lazy" width="548" height="428"><figcaption>light theme, 460 x 340 panel</figcaption></figure>
+<div class="shot-code"><h3>Hint inside a heater card with controls</h3><p>A card holds a heading, a tooltip over the temperature readout, a heater switch and two preset buttons; the tap opens the hint below the readout without covering the controls.</p><pre><code class="language-yaml">state_defaults: {bed_target: 0}
+content:
+  - id: heater_card
+    kind: card
+    title: Heated bed
+    variant: outlined
+    padding: medium
+    children:
+      - id: card_column
+        kind: container
+        layout: {direction: column, gap: 8, align: stretch}
+        children:
+          - id: target_hint
+            kind: tooltip
+            text: Tap a preset to set the target
+            placement: bottom
+            clearance: 40
+            min_width: 220
+            a11y: {label: Target hint}
+            children:
+              - id: target_readout
+                kind: label
+                text: Target 60 C
+                layout: {shrink: 0}
+          - {id: heater_switch, kind: switch, label: Heater on}
+    actions:
+      - id: preset_pla
+        kind: button
+        text: "60 C"
+        events:
+          activate:
+            - {kind: set_state, scope: session, key: bed_target, value: 60}
+      - id: preset_petg
+        kind: button
+        text: "80 C"
+        events:
+          activate:
+            - {kind: set_state, scope: session, key: bed_target, value: 80}
+after: [{tap: target_hint}, {wait_ms: 300}]</code></pre></div>
+</section>
+<section class="shot" id="shot-end_success_portrait">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/tooltip/end_success_portrait.png' | relative_url }}" alt="Success hint on the right of a status row: On a portrait panel a success hint opens to the end side of a status label, below a heading and above a button." loading="lazy" width="388" height="468"><figcaption>material-dark theme, 300 x 380 panel</figcaption></figure>
+<div class="shot-code"><h3>Success hint on the right of a status row</h3><p>On a portrait panel a success hint opens to the end side of a status label, below a heading and above a button.</p><pre><code class="language-yaml">content:
+  - id: saved_stack
+    kind: container
+    layout: {direction: column, gap: 10, align: stretch}
+    children:
+      - {id: saved_heading, kind: heading, text: Settings}
+      - id: saved_hint
+        kind: tooltip
+        text: Saved to the SD card
+        tone: success
+        placement: end
+        arrow: true
+        clearance: 120
+        min_width: 240
+        max_width: 140
+        a11y: {label: Saved hint}
+        children:
+          - id: saved_status
+            kind: label
+            text: Profile saved
+            layout: {shrink: 0}
+      - {id: saved_button, kind: button, text: Edit profile}
+after: [{tap: saved_hint}, {wait_ms: 300}]</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/tooltip/small_viewport_light.png' | relative_url }}" alt="Small success hint on a compact panel: On a small two-hundred pixel panel the small size keeps a short success hint under the status label, with the clearance strip reserved so the bubble is not cut off." loading="lazy" width="288" height="208"><figcaption>light theme, 200 x 120 panel</figcaption></figure>
+<div class="shot-code"><h3>Small success hint on a compact panel</h3><p>On a small two-hundred pixel panel the small size keeps a short success hint under the status label, with the clearance strip reserved so the bubble is not cut off.</p><pre><code class="language-yaml">content:
+  - id: small_hint
+    kind: tooltip
+    text: Probe saved
+    size: small
+    tone: success
+    placement: bottom
+    clearance: 36
+    min_width: 120
+    max_width: 140
+    a11y: {label: Probe saved hint}
+    children:
+      - id: small_status
+        kind: label
+        text: Probe OK
+        layout: {shrink: 0}
+after: [{tap: small_hint}, {wait_ms: 300}]</code></pre></div>
+</section>
+<section class="shot" id="shot-set_state_accent_cyber">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/tooltip/set_state_accent_cyber.png' | relative_url }}" alt="Accent hint opened by a button and kept open: With trigger none the status label keeps its own touches, and the Show button sets the open flag to true; duration zero keeps the accent hint above the label until the Hide button clears it." loading="lazy" width="508" height="328"><figcaption>cyberpunk-dark theme, 420 x 240 panel</figcaption></figure>
+<div class="shot-code"><h3>Accent hint opened by a button and kept open</h3><p>With trigger none the status label keeps its own touches, and the Show button sets the open flag to true; duration zero keeps the accent hint above the label until the Hide button clears it.</p><pre><code class="language-yaml">state_defaults: {probe_open: false}
+content:
+  - id: probe_stack
+    kind: container
+    layout: {direction: column, gap: 10, align: stretch}
+    children:
+      - id: probe_row
+        kind: container
+        layout: {direction: row, gap: 10, align: center}
+        children:
+          - id: probe_hint
+            kind: tooltip
+            text: Mesh leveling is ready
+            trigger: none
+            open_key: probe_open
+            tone: accent
+            duration_ms: 0
+            placement: top
+            clearance: 40
+            min_width: 200
+            a11y: {label: Mesh leveling hint}
+            children:
+              - id: probe_label
+                kind: label
+                text: Mesh 9 points
+                layout: {shrink: 0}
+      - id: probe_buttons
+        kind: container
+        layout: {direction: row, gap: 8, align: center}
+        children:
+          - id: show_probe
+            kind: button
+            text: Show hint
+            events:
+              activate:
+                - kind: set_state
+                  scope: screen
+                  key: probe_open
+                  value: true
+          - id: hide_probe
+            kind: button
+            text: Hide hint
+            events:
+              activate:
+                - kind: set_state
+                  scope: screen
+                  key: probe_open
+                  value: false</code></pre></div>
+</section>
+</div>
+{% raw %}
+
 ## Props
 
 | Prop | Type | Default | Bindable | Description |

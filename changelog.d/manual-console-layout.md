@@ -1,0 +1,67 @@
+### Changed
+
+- In all 11 interface families, you can review the command above the field and find Send beside Diagnostics.
+- Look for the host address, Wi-Fi name and signal together, above Controller connection.
+- Refresh used to take the top row on Power and Live inputs. The readings now come first.
+- One heading identifies the machine coordinates. Rotary axes now show ° instead of the word “degree”.
+- The job times and file sizes take up less height, leaving Refresh visible on the small panel.
+- File position and command messages share a row so Pause stays under your finger.
+- On the 640 × 172 panel, separate rows keep the job controls from running off the right edge.
+- On wider panels, three rows now hold all six Machine health shortcuts.
+- On the small landscape panel, Inputs, Power and Network now take one row instead of three.
+- Printing, milling, laser work, plotting and turning now have distinct symbols on their shortcuts and headings.
+- At 320 × 240, you can now read both Axis positions and Work system in full.
+- Moving Refresh below the positions makes the three readings visible before you scroll.
+- The plotter menu now shows the full names of the origin and work system controls.
+- In Marlin’s main menu, “Filament settings” lost its second line, so the button now reads “Filament”.
+- Home and the job monitor now show 40 ° for a rotary position that used to read “40 degree”.
+- The compact All tasks menu now shows five choices where only two were fully visible.
+- With a file selected, the job menu now shows Review job beside Choose file.
+- In Prepare machine, Reference axes and Move axes now sit side by side.
+- Connection overview now tells you when it can’t determine the age of the last response.
+- Probe state, reported Z and the active work system now share one panel.
+- On the small rectangular panel, the Z reference and probe state now sit beside their controls.
+- The round printer demo now leaves room for 1000 in the acceleration field.
+- Manage file now shows a file icon beside the path and a pencil beside Move or rename.
+- The new path field has a border, and Review move and Cancel share the row below.
+- A trash icon replaces the check mark on Confirm delete, with Cancel alongside.
+- The console keeps the last four commands and their replies, newest first.
+- Sending a new command brings the newest reply back into view, even after you scroll down to an older one.
+- Fixed clipped temperatures above the heater presets and numeric editor on 320 × 240 panels.
+- On the wide strip, you can see which of the nine systems is active without scrolling.
+- The lathe and Hybrid panels now show 40 ° in the space that cut off the word “degree”.
+- On the 320 × 240 display, you can now choose Z without scrolling past X and Y.
+- On the large panel, you can get to Tune and Settings without scrolling.
+- Setpoints and the first device now share the row evenly.
+- The heater controls share a row, with the fan and spindle below.
+- The large panel now groups the six shortcuts in three rows.
+- Enclosure status sits beside Focus, with the file picker below the setup controls.
+- Putting Idle beside Hybrid frees a row for Job and Move.
+- The first three rows now fit above Back and Home on the 320 × 240 display.
+- The small round panels now have room for “Speed %” and “Flow %” beside the values.
+- Cooling fan on the 320 × 240 Marlin panel · all five presets visible without scrolling
+- Universal Large · full-width job progress bar and percentage beside the label when space permits
+- Printer demo · equal-width fan shortcuts with wrapping on narrow panels
+- Network observations · controller connection alongside host readings on short rectangular panels
+- Manual console · brighter scroll indicators on black and a lighter browser prompt
+- Live inputs · larger readings on 640 × 172 panels
+- Power observations · larger compact readings and paired voltage and current panels in the large workspace
+- Lathe and Universal axes · one machine heading and centered position readings
+- Peripherals · one menu slot for the single spindle or the spindle list
+- Universal menus · aligned machine icons across operation and preparation choices
+- Machine health · distinct reported alarm colors and side-by-side status on short bars
+- Job timing · centered captions, larger bar values and explicit missing state for invalid durations
+- Short diagnostics · paired readings and side-by-side navigation on 640 × 172 panels
+- Peripherals · spindle picker hidden when the profile disables spindle control
+- Override overview, adjustment and presets · valid alert keys across 116 layouts
+- Fan controls and drawing monitor · valid alert keys for unavailable commands
+- Universal alarm and health screens · unknown controller state kept distinct from alarm clearance, regardless of capitalization
+- Laser job monitor · stale elapsed and remaining durations distinguished from missing or invalid readings
+- Printer demo · single-line fan heading on round displays
+- Filament · visible first pair of 1 mm steps at 320 × 240, taller round temperature cards and shared readiness checks across the Universal layouts
+- Spindle · Stop symbol for zero rpm and side-by-side RPM editor and Off controls on compact rectangular panels
+- Universal Large · Larger probe, door, coolant and light readings on Live inputs
+- Switches · Power symbol on Off, more room for the action on narrow panels and no delivery label before a request
+- Spindle editor · Stop symbol for zero rpm and zero normalized output
+- Switches · Per-device request status across all 11 interface families
+- Machine health · Alarm triangle on the summary and side-by-side status and alarm count on wide shared panels

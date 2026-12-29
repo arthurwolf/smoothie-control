@@ -216,6 +216,7 @@
           "text_role": "label"
         },
         "text": "Reset demo session",
+        "enabled_when": "(session.demo_print ?? \"idle\") == \"idle\"",
         "layout": {
           "height": 44,
           "shrink": 0
@@ -226,7 +227,25 @@
               "kind": "set_state",
               "scope": "session",
               "key": "status",
-              "value": "Simulated printer ready"
+              "value": "No job"
+            },
+            {
+              "kind": "set_state",
+              "scope": "session",
+              "key": "last_reference",
+              "value": "No simulated reference yet"
+            },
+            {
+              "kind": "set_state",
+              "scope": "session",
+              "key": "chosen_filename",
+              "value": "Calibration cube"
+            },
+            {
+              "kind": "set_state",
+              "scope": "session",
+              "key": "chosen_duration",
+              "value": "20 min"
             },
             {
               "kind": "set_state",
@@ -256,7 +275,7 @@
               "kind": "set_state",
               "scope": "session",
               "key": "filament",
-              "value": "Not loaded"
+              "value": "Unloaded"
             },
             {
               "kind": "set_state",
@@ -278,7 +297,8 @@
           ]
         },
         "a11y": {
-          "label": "Reset demo session"
+          "label": "Reset demo session",
+          "disabled_reason": "Finish or cancel the simulated print first."
         },
         "id": "n9"
       }
@@ -989,7 +1009,7 @@
           "shrink": 0
         },
         "bindings": {
-          "text": "session.filament ?? \"Not loaded\""
+          "text": "(session.filament ?? \"Unknown\") == \"Unloaded\" ? \"Filament · empty\" : concat(\"Filament · \", session.filament ?? \"unknown\")"
         },
         "id": "n9"
       },
@@ -1447,10 +1467,8 @@
               "value": 100
             },
             {
-              "kind": "set_state",
-              "scope": "session",
-              "key": "status",
-              "value": "Simulated print complete"
+              "kind": "print_transition",
+              "event": "finish"
             },
             {
               "kind": "navigate",
@@ -1482,10 +1500,8 @@
         "events": {
           "activate": [
             {
-              "kind": "set_state",
-              "scope": "session",
-              "key": "status",
-              "value": "Simulated print paused"
+              "kind": "print_transition",
+              "event": "pause"
             },
             {
               "kind": "navigate",
@@ -1808,10 +1824,8 @@
         "events": {
           "activate": [
             {
-              "kind": "set_state",
-              "scope": "session",
-              "key": "status",
-              "value": "Simulated print running"
+              "kind": "print_transition",
+              "event": "resume"
             },
             {
               "kind": "navigate",
@@ -1884,7 +1898,7 @@
         "id": "n9"
       }
     ],
-    "parent": "printing.yaml"
+    "parent": "home.yaml"
   },
   "leveling": {
     "title": "Bed leveling",
@@ -2894,7 +2908,7 @@
           "shrink": 0
         },
         "bindings": {
-          "text": "session.filament ?? \"Not loaded\""
+          "text": "(session.filament ?? \"Unknown\") == \"Unloaded\" ? \"Filament · empty\" : concat(\"Filament · \", session.filament ?? \"unknown\")"
         },
         "id": "n9"
       },
@@ -3301,10 +3315,8 @@
         "events": {
           "activate": [
             {
-              "kind": "set_state",
-              "scope": "session",
-              "key": "status",
-              "value": "Simulated print cancelled"
+              "kind": "print_transition",
+              "event": "stop"
             },
             {
               "kind": "set_state",
@@ -3853,10 +3865,8 @@
         "events": {
           "activate": [
             {
-              "kind": "set_state",
-              "scope": "session",
-              "key": "status",
-              "value": "Simulated print running"
+              "kind": "print_transition",
+              "event": "start"
             },
             {
               "kind": "set_state",

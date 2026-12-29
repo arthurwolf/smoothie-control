@@ -2,7 +2,6 @@
 #include "sc_platform/screen_source.hpp"
 #include "sc_platform/pack_freshness.hpp"
 #include <algorithm>
-#include <atomic>
 
 namespace smoothie_control::platform {
 namespace {
@@ -53,6 +52,7 @@ void ScreenSource::set_interface(std::string interface_id, std::optional<Content
     interface_id_ = std::move(interface_id);
     package_theme_ = std::move(package_theme);
     armed_.clear();
+    remembered_.clear();
     kept_.clear();
     reloading_.clear();
 }
@@ -61,10 +61,13 @@ bool ScreenSource::has_override(const ContentPath& source) {
     if (source.root == ContentRoot::builtin) return false;
     const auto below = content_layout::source_relative(source.relative);
     if (!below) return false;
+    const auto index = root_index(source.root);
+    uint64_t revision;
     std::optional<bool> any;
     {
         std::lock_guard<std::mutex> lock(mutex_);
-        any = overrides_present_[root_index(source.root)];
+        any = overrides_present_[index];
+        revision = override_revisions_[index];
     }
     if (!any) {
         // One stat per root until something changes below data/screens/overrides/ (on_change forgets the answer).
@@ -72,7 +75,8 @@ bool ScreenSource::has_override(const ContentPath& source) {
         const auto status = store_.stat(ContentPath{source.root, std::string(kOverridesDirectory)}, stamp);
         any = status.code != "content_not_found";  // unreadable: assume overrides, the YAML route handles them
         std::lock_guard<std::mutex> lock(mutex_);
-        overrides_present_[root_index(source.root)] = any;
+        if (revision != override_revisions_[index]) return true;  // YAML rechecks the racing edit
+        overrides_present_[index] = any;
     }
     if (!*any) return false;
     FileStamp stamp;
@@ -82,10 +86,6 @@ bool ScreenSource::has_override(const ContentPath& source) {
 
 void ScreenSource::load(const Read& requested, Emit emit, Legacy legacy) {
     Read read = requested;
-    if (!read.theme) {
-        std::lock_guard<std::mutex> lock(mutex_);
-        if (reloading_.erase({read.interface_id, read.core_path})) read.no_placeholder = true;
-    }
     if (read.theme) {
         bool package = false;
         {
@@ -102,6 +102,8 @@ void ScreenSource::load(const Read& requested, Emit emit, Legacy legacy) {
         std::optional<LoadedContent> kept;
         {
             std::lock_guard<std::mutex> lock(mutex_);
+            if (!reloading_.empty() && reloading_.erase({read.interface_id, read.core_path}))
+                read.no_placeholder = true;
             const auto found = std::find_if(kept_.begin(), kept_.end(), [&](const Kept& k) {
                 return k.source.root == read.source.root && k.source.relative == read.source.relative;
             });
@@ -121,24 +123,21 @@ void ScreenSource::load(const Read& requested, Emit emit, Legacy legacy) {
             return;
         }
     }
-    // PackLoader calls back once, or twice (the placeholder now, the compile's result later on the compile worker).
-    // `shown` is set before the placeholder is emitted: a compile finishing meanwhile is then kept for the reload.
-    struct Placeholder {
-        std::string id;  // written before `shown`
-        std::atomic<bool> shown{false};
-    };
-    auto placeholder = std::make_shared<Placeholder>();
-    loader_.load(read.source, [this, read, emit, legacy, placeholder](LoadedContent content) {
+    using OnMiss = PackLoader::OnMiss;
+    const auto miss = read.theme ? OnMiss::warm_theme :
+                      (read.no_placeholder || !options_.kept_results) ? OnMiss::result_only : OnMiss::placeholder_then_result;
+    // The loader invokes a placeholder synchronously, then moves that same
+    // callback to the compiler. A missing built-in screen means there was
+    // nothing to display, so deliver the result to the original request.
+    loader_.load(read.source, [this, read, emit = std::move(emit), legacy = std::move(legacy),
+                                shown = std::optional<std::string>{}](LoadedContent content) mutable {
         if (content.kind == LoadedContent::Kind::compiling_placeholder) {
-            placeholder->id = content.screen ? content.screen->id : std::string();
-            placeholder->shown.store(true);
+            if (content.screen && !read.theme) shown = content.screen->id;
             deliver(read, std::move(content), std::nullopt, emit, legacy);
-        } else if (placeholder->shown.load()) {
-            deliver(read, std::move(content), placeholder->id, emit, legacy);
         } else {
-            deliver(read, std::move(content), std::nullopt, emit, legacy);
+            deliver(read, std::move(content), std::move(shown), emit, legacy);
         }
-    });
+    }, miss);
 }
 
 void ScreenSource::deliver(const Read& read, LoadedContent content, std::optional<std::string> placeholder_id,
@@ -175,6 +174,10 @@ void ScreenSource::deliver(const Read& read, LoadedContent content, std::optiona
     if (final_after_placeholder && !read.no_placeholder) {
         // The placeholder is displayed (or was): keep the result for the reload's read and ask for that reload now.
         std::lock_guard<std::mutex> lock(mutex_);
+        if (read.interface_id != interface_id_) return;
+        kept_.erase(std::remove_if(kept_.begin(), kept_.end(), [&](const Kept& previous) {
+            return previous.source == read.source;
+        }), kept_.end());
         kept_.push_back(Kept{read.source, std::move(content)});
         while (kept_.size() > options_.kept_results) kept_.pop_front();
         arm_locked({read.interface_id, read.core_path, std::move(placeholder_id), 0});
@@ -219,7 +222,7 @@ void ScreenSource::arm_locked(PendingReload entry) {
     armed_.push_back(std::move(entry));
 }
 
-void ScreenSource::on_change(const ChangeEvent& event, uint64_t now_ms) {
+void ScreenSource::on_change(const ChangeEvent& event, uint64_t now_ms, CheckedSet::Effect effect) {
     switch (event.origin) {
     case ChangeOrigin::compiler:
     case ChangeOrigin::sweeper:
@@ -229,7 +232,10 @@ void ScreenSource::on_change(const ChangeEvent& event, uint64_t now_ms) {
             // Overrides are written by the screen editor: forget whether they exist.
             if (content_layout::starts_with(event.path.relative, kOverridesDirectory)) {
                 std::lock_guard<std::mutex> lock(mutex_);
-                overrides_present_[root_index(event.path.root)].reset();
+                const auto index = root_index(event.path.root);
+                ++override_revisions_[index];
+                overrides_present_[index].reset();
+                kept_.clear();
             }
             return;
         }
@@ -237,12 +243,17 @@ void ScreenSource::on_change(const ChangeEvent& event, uint64_t now_ms) {
     default:
         break;
     }
-    const auto effect = CheckedSet::classify(event);
+    if (effect.kind == CheckedSet::Effect::Kind::none &&
+        !content_layout::starts_with(event.path.relative, kOverridesDirectory) &&
+        !content_layout::starts_with(kOverridesDirectory, event.path.relative)) return;
     std::lock_guard<std::mutex> lock(mutex_);
     if (event.kind == ChangeKind::volume_reset || content_layout::starts_with(event.path.relative, kOverridesDirectory) ||
-        content_layout::starts_with(kOverridesDirectory, event.path.relative))
-        overrides_present_[root_index(event.path.root)].reset();
-    if (event.kind == ChangeKind::volume_reset) kept_.clear();
+        content_layout::starts_with(kOverridesDirectory, event.path.relative)) {
+        const auto index = root_index(event.path.root);
+        ++override_revisions_[index];
+        overrides_present_[index].reset();
+        kept_.clear();
+    }
     arm_affected_locked(event.path.root, effect, now_ms);
 }
 
@@ -256,6 +267,11 @@ void ScreenSource::touch(const ContentPath& source, uint64_t now_ms) {
 
 void ScreenSource::arm_affected_locked(ContentRoot root, CheckedSet::Effect effect, uint64_t now_ms) {
     if (effect.kind == CheckedSet::Effect::Kind::none) return;
+    // A compiled result can be waiting behind its placeholder when the
+    // user edits its source or one of its dependencies.
+    kept_.erase(std::remove_if(kept_.begin(), kept_.end(), [&](const Kept& entry) {
+        return entry.source.root == root;
+    }), kept_.end());
     for (const auto& entry : remembered_) {
         if (entry.root == root && CheckedSet::affected_by(effect, entry.source_key, entry.dependency_keys))
             arm_locked({entry.interface_id, entry.core_path, std::nullopt, now_ms + options_.debounce_ms});

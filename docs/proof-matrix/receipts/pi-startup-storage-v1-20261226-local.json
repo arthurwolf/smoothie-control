@@ -1,0 +1,31 @@
+{
+  "schema": "proof-receipt/v1",
+  "id": "pi-startup-storage-v1-20261226-local",
+  "case": "control.pi.startup.storage",
+  "fixture": "pi-startup-storage-v1",
+  "scope": "source",
+  "criterion": "Read back both startup choices, reject malformed or unsafe records, fall back to the panel without desktop software and preserve the old record on a pre-publication failure.",
+  "run": "2026-12-26 04:31 Europe/Paris local one-core fallback",
+  "recorded_at": "2026-12-26T03:33:16.784937+00:00",
+  "revision": "2d608e88d5a429bbc38074eb1bbaff1a66f27eb39b11c96fd5932982b99f34df",
+  "inputs": {
+    "distribution/pi-image/overlay/usr/bin/smoothie-boot-default": "79e64ad60e3bf11b692258270dea0aa1142641b0638321cc47b49f064a4e658b",
+    "distribution/pi-image/test_startup.py": "45a306c1f61b7f5caccb139022266e99524abab165927be45b1da83cc4d2f34f"
+  },
+  "outcome": "passed",
+  "summary": "Seven isolated Python tests passed. Both choices survived readback. Missing desktop software and malformed records selected the panel. Simulated file sync and replace errors left the prior choice intact.",
+  "assertions": [
+    {
+      "check": "Read back both startup choices, reject malformed or unsafe records, fall back to the panel without desktop software and preserve the old record on a pre-publication failure.",
+      "observed": "Seven isolated Python tests passed. Both choices survived readback. Missing desktop software and malformed records selected the panel. Simulated file sync and replace errors left the prior choice intact.",
+      "result": "met"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "docs/proof-matrix/pi-startup-storage-v1-20261226-local.json",
+      "sha256": "2d608e88d5a429bbc38074eb1bbaff1a66f27eb39b11c96fd5932982b99f34df",
+      "label": "Pi startup storage"
+    }
+  ]
+}

@@ -20,14 +20,21 @@ fi
 # Verify alarm geometry and the shared stripe drawing on both display shapes.
 g++ "${flags[@]}" native/core/qualification/alarm_overlay_cases.cpp -o "$build/sc_alarm_overlay_cases"
 "$build/sc_alarm_overlay_cases"
-g++ "${flags[@]}" native/core/src/*.cpp native/core/qualification/conformance.cpp native/core/qualification/runtime_cases.cpp native/core/qualification/limits_cases.cpp native/core/qualification/component_cases.cpp native/core/qualification/trace.cpp native/core/qualification/change_trigger_cases.cpp native/core/qualification/adaptive_variant_cases.cpp native/core/qualification/prefetch_cases.cpp native/core/qualification/scene_cache_cases.cpp native/core/qualification/gesture_cases.cpp native/core/qualification/screen_customization_cases.cpp native/core/qualification/package_metadata_cases.cpp native/core/qualification/frame_cases.cpp native/core/qualification/registry_binary_cases.cpp native/core/qualification/screen_pack_cases.cpp native/core/qualification/screen_compiler_cases.cpp -o "$build/sc_core_conformance"
+# Share identical objects across the conformance, latency and toast executables.
+# Keep the allocation-failure fixture separate because it uses section garbage collection.
+mkdir "$build/core"
+printf '%s\0' native/core/src/*.cpp | xargs -0 -P 4 -I{} bash -c '
+  output=$1; source=$2; shift 2
+  g++ "$@" -c "$source" -o "$output/${source##*/}.o"
+' compile "$build/core" '{}' "${flags[@]}"
+g++ "${flags[@]}" "$build"/core/*.o native/core/qualification/conformance.cpp native/core/qualification/runtime_cases.cpp native/core/qualification/limits_cases.cpp native/core/qualification/component_cases.cpp native/core/qualification/trace.cpp native/core/qualification/change_trigger_cases.cpp native/core/qualification/adaptive_variant_cases.cpp native/core/qualification/prefetch_cases.cpp native/core/qualification/scene_cache_cases.cpp native/core/qualification/gesture_cases.cpp native/core/qualification/screen_customization_cases.cpp native/core/qualification/package_metadata_cases.cpp native/core/qualification/frame_cases.cpp native/core/qualification/registry_binary_cases.cpp native/core/qualification/screen_pack_cases.cpp native/core/qualification/screen_compiler_cases.cpp -o "$build/sc_core_conformance"
 cp "$build/sc_core_conformance" qualification-output/sc_core_conformance
 if qualification-output/sc_core_conformance "$root"; then
   echo 'Native shared-runtime tests passed'
 else
   status=$?
 fi
-g++ "${flags[@]}" native/core/src/*.cpp native/core/qualification/latency_probe.cpp -o "$build/sc_latency_probe"
+g++ "${flags[@]}" "$build"/core/*.o native/core/qualification/latency_probe.cpp -o "$build/sc_latency_probe"
 if "$build/sc_latency_probe"; then
   echo 'Native static idle ticks allocate zero times'
 else
@@ -39,7 +46,7 @@ if "$build/sc_cache_allocation_failure"; then
 else
   status=$?
 fi
-g++ "${flags[@]}" native/core/src/*.cpp native/core/qualification/motion_toast_cases.cpp -o "$build/sc_motion_toast_cases"
+g++ "${flags[@]}" "$build"/core/*.o native/core/qualification/motion_toast_cases.cpp -o "$build/sc_motion_toast_cases"
 if "$build/sc_motion_toast_cases"; then
   echo 'Motion toast checks passed'
 else

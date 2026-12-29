@@ -30,6 +30,176 @@ items:
 
 This is a node fragment. Put it in a screen's `root` or in the `children` of a container or another library component. Library props are written directly on the node next to `kind`.
 
+## Screenshots
+
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `button_group` component with different settings, themes, panel shapes and neighbours.
+
+{% endraw %}
+<div class="shot-list">
+<section class="shot" id="shot-plain_axis_actions">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/button_group/plain_axis_actions.png' | relative_url }}" alt="Plain axis buttons: With selectable off the four buttons are plain actions, and none stays highlighted after a tap." loading="lazy" width="448" height="238"><figcaption>light theme, 360 x 150 panel</figcaption></figure>
+<div class="shot-code"><h3>Plain axis buttons</h3><p>With selectable off the four buttons are plain actions, and none stays highlighted after a tap.</p><pre><code class="language-yaml">content:
+  - id: axis_title
+    kind: label
+    text: Home axis
+    layout: {shrink: 0}
+  - id: axis_buttons
+    kind: button_group
+    label: Axis
+    variant: outlined
+    size: large
+    items:
+      - {key: x, text: X}
+      - {key: y, text: Y}
+      - {key: z, text: Z}
+      - {key: all, text: All}
+  - id: axis_hint
+    kind: label
+    text: Tap an axis to home it
+    layout: {shrink: 0}</code></pre></div>
+</section>
+<section class="shot" id="shot-step_picker_success">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/button_group/step_picker_success.png' | relative_url }}" alt="Jog step picker with a highlight: With selectable on, the last tapped step stays highlighted; the 100 step is greyed out and cannot be chosen." loading="lazy" width="568" height="238"><figcaption>cyberpunk-dark theme, 480 x 150 panel</figcaption></figure>
+<div class="shot-code"><h3>Jog step picker with a highlight</h3><p>With selectable on, the last tapped step stays highlighted; the 100 step is greyed out and cannot be chosen.</p><pre><code class="language-yaml">state_defaults: {jog_step_choice: one}
+content:
+  - id: step_picker
+    kind: button_group
+    label: Jog step size
+    selectable: true
+    variant: filled
+    tone: success
+    size: large
+    bind: jog_step_choice
+    items:
+      - {key: tenth, text: "0.1"}
+      - {key: one, text: "1"}
+      - {key: ten, text: "10"}
+      - {key: hundred, text: "100", enabled: false}</code></pre></div>
+</section>
+<section class="shot" id="shot-vertical_tonal_error">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/button_group/vertical_tonal_error.png' | relative_url }}" alt="Vertical tonal group with a destructive tone: The vertical orientation stacks the buttons, and the error tone marks the delete action in red so it reads as a risky choice." loading="lazy" width="388" height="388"><figcaption>blueprint-dark theme, 300 x 300 round panel</figcaption></figure>
+<div class="shot-code"><h3>Vertical tonal group with a destructive tone</h3><p>The vertical orientation stacks the buttons, and the error tone marks the delete action in red so it reads as a risky choice.</p><pre><code class="language-yaml">content:
+  - id: file_actions
+    kind: button_group
+    label: File actions
+    orientation: vertical
+    variant: tonal
+    tone: error
+    size: medium
+    items:
+      - {key: rename, text: Rename}
+      - {key: copy, text: Copy}
+      - {key: delete, text: Delete}</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_panel_actions">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/button_group/portrait_panel_actions.png' | relative_url }}" alt="Button group in a portrait panel: A portrait panel holds a tall status label and the small group of step buttons beneath it, so the actions stay within thumb reach." loading="lazy" width="328" height="428"><figcaption>material-dark theme, 240 x 340 panel</figcaption></figure>
+<div class="shot-code"><h3>Button group in a portrait panel</h3><p>A portrait panel holds a tall status label and the small group of step buttons beneath it, so the actions stay within thumb reach.</p><pre><code class="language-yaml">state_defaults: {portrait_step: ten}
+content:
+  - id: portrait_column
+    kind: container
+    layout: {direction: column, gap: 8, align: stretch}
+    children:
+      - {id: portrait_status, kind: label, text: Jog step}
+      - id: portrait_steps
+        kind: button_group
+        label: Jog step size
+        selectable: true
+        variant: outlined
+        size: small
+        bind: portrait_step
+        items:
+          - {key: one, text: "1"}
+          - {key: ten, text: "10"}
+          - {key: hundred, text: "100"}</code></pre></div>
+</section>
+<section class="shot" id="shot-text_disabled_axis">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/button_group/text_disabled_axis.png' | relative_url }}" alt="Text variant, disabled: The text variant draws no frame, and disabled greys the buttons out so that taps and encoder clicks do nothing while the machine is busy." loading="lazy" width="448" height="218"><figcaption>cyberpunk-dark theme, 360 x 130 panel</figcaption></figure>
+<div class="shot-code"><h3>Text variant, disabled</h3><p>The text variant draws no frame, and disabled greys the buttons out so that taps and encoder clicks do nothing while the machine is busy.</p><pre><code class="language-yaml">content:
+  - id: disabled_title
+    kind: label
+    text: Axis home (machine busy)
+    layout: {shrink: 0}
+  - id: disabled_axis
+    kind: button_group
+    label: Axis
+    variant: text
+    size: medium
+    disabled: true
+    items:
+      - {key: x, text: X}
+      - {key: y, text: Y}
+      - {key: z, text: Z}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_dense_steps">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/button_group/small_dense_steps.png' | relative_url }}" alt="Small dense step row: On a small panel the size small row keeps the step digits short, and the highlight still marks the step chosen last." loading="lazy" width="268" height="198"><figcaption>material-dark theme, 180 x 110 panel</figcaption></figure>
+<div class="shot-code"><h3>Small dense step row</h3><p>On a small panel the size small row keeps the step digits short, and the highlight still marks the step chosen last.</p><pre><code class="language-yaml">state_defaults: {dense_step: ten}
+content:
+  - id: dense_title
+    kind: label
+    text: Step
+    layout: {shrink: 0}
+  - id: dense_steps
+    kind: button_group
+    label: Jog step size
+    selectable: true
+    variant: tonal
+    size: small
+    bind: dense_step
+    items:
+      - {key: one, text: "1"}
+      - {key: ten, text: "10"}
+      - {key: hundred, text: "100"}</code></pre></div>
+</section>
+<section class="shot" id="shot-controlled_filled_warning">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/button_group/controlled_filled_warning.png' | relative_url }}" alt="Controlled highlight from a bound value: Here value is bound to a state key, so the highlight follows the source and a tap only raises select; the caption explains why the 10 button does not stay lit after a tap." loading="lazy" width="508" height="238"><figcaption>blueprint-dark theme, 420 x 150 panel</figcaption></figure>
+<div class="shot-code"><h3>Controlled highlight from a bound value</h3><p>Here value is bound to a state key, so the highlight follows the source and a tap only raises select; the caption explains why the 10 button does not stay lit after a tap.</p><pre><code class="language-yaml">state_defaults: {feed_source: hundred}
+content:
+  - id: feed_title
+    kind: label
+    text: Feed override
+    layout: {shrink: 0}
+  - id: feed_override
+    kind: button_group
+    label: Feed override
+    selectable: true
+    variant: filled
+    tone: warning
+    size: medium
+    value: "{{state.feed_source}}"
+    items:
+      - {key: ten, text: "10 %"}
+      - {key: hundred, text: "100 %"}
+      - {key: onetwenty, text: "120 %"}</code></pre></div>
+</section>
+<section class="shot" id="shot-round_panel_neighbours">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/button_group/round_panel_neighbours.png' | relative_url }}" alt="Round panel with a status label and a home button: On a round display the success picker sits between a status label and a home button, all within the safe square so no text is clipped at the edge." loading="lazy" width="388" height="388"><figcaption>material-dark theme, 300 x 300 round panel</figcaption></figure>
+<div class="shot-code"><h3>Round panel with a status label and a home button</h3><p>On a round display the success picker sits between a status label and a home button, all within the safe square so no text is clipped at the edge.</p><pre><code class="language-yaml">container: {direction: column, padding: 24, gap: 10, align: stretch}
+content:
+  - id: round_status
+    kind: label
+    text: "Idle, step 1"
+    layout: {shrink: 0}
+  - id: round_step
+    kind: button_group
+    label: Jog step size
+    selectable: true
+    variant: filled
+    tone: success
+    size: large
+    bind: round_step_choice
+    initial: one
+    items:
+      - {key: tenth, text: "0.1"}
+      - {key: one, text: "1"}
+      - {key: ten, text: "10"}
+  - id: round_home
+    kind: button
+    text: Home all
+    layout: {shrink: 0}</code></pre></div>
+</section>
+</div>
+{% raw %}
+
 ## Props
 
 | Prop | Type | Default | Bindable | Description |

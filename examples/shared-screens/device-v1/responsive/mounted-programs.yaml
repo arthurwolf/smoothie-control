@@ -10,103 +10,192 @@ frame: none
 root:
   id: mounted_programs_root
   kind: container
-  layout: {direction: column, width: {percent: 100}, height: {percent: 100}, padding: 8, gap: 6}
+  layout: {direction: column, width: {percent: 100}, height: {percent: 100}, padding: 3, gap: 2}
   style: {background: background}
   children:
-    - id: mounted_programs_title
-      kind: text
-      text: Mounted programs
-      layout: {height: auto, min_height: 24, shrink: 0}
-      wrap: word
-      style: {foreground: foreground, text_role: button}
-    - id: mounted_programs_status
-      kind: text
-      text: No mounted programs found
-      bindings:
-        text: >-
-          (live.program_media.type ?? "") == "pending" ? "Scanning mounted media…" :
-          (live.program_media.type ?? "") == "error" ? (live.program_media.message ?? "Scan failed") :
-          (live.program_media.truncated ?? false) ? "Showing a limited list of programs" :
-          (len(live.program_media.entries) ?? 0) == 0 ? "No mounted programs found" : ""
-      visible_when: '(live.program_media.type ?? "") != "result" || (live.program_media.truncated ?? false) || (len(live.program_media.entries) ?? 0) == 0'
-      layout: {height: auto, shrink: 0}
-      wrap: word
-      style: {foreground: muted, text_role: caption}
-    - id: mounted_programs_viewport
+    - id: mounted_programs_header
       kind: container
-      layout: {direction: column, height: 0, grow: 1, min_height: 0, overflow: scroll}
+      layout: {direction: row, height: 32, gap: 4, shrink: 0, align: center}
       children:
-        - id: mounted_programs_entries
-          kind: list
-          a11y: {label: Programs on mounted media}
-          layout: {height: 0, shrink: 0}
-          window_size: 64
+        - id: mounted_programs_title
+          kind: text
+          text: Media
+          layout: {grow: 1, min_width: 0, height: auto}
+          style: {foreground: foreground, text_role: body}
+        - id: mounted_programs_sort
+          kind: select
+          label: Sort programs
+          show_label: false
+          placement: center
+          size: small
+          bind: order
+          initial: Card
+          items:
+            - {key: Card, text: Card}
+            - {key: Name, text: Name}
+            - {key: Size, text: Size}
+          layout: {width: 94, height: 32, shrink: 0}
           bindings:
-            items: live.program_media.entries
-            height: '(len(live.program_media.entries) ?? 0) * 24'
-    - id: mounted_programs_import_status
-      kind: text
-      text: Importing program
-      visible_when: '(live.program_media_import.type ?? "") != ""'
-      bindings:
-        text: >-
-          live.program_media_import.type == "pending" ? "Importing program…" :
-          live.program_media_import.type == "result" ? "Last import succeeded." :
-          concat("Last import failed. ", live.program_media_import.message ?? "")
-      layout: {height: auto, shrink: 0}
-      wrap: word
-      style: {foreground: foreground, text_role: caption}
-    - id: mounted_programs_selection_status
-      kind: text
-      text: Previous selection is gone.
-      visible_when: >-
-        (live.program_media.type ?? "") == "result" &&
-        (screen.draft_mounted_programs_entries ?? "") != "" &&
-        !(at(live.program_media.listed_keys, screen.draft_mounted_programs_entries) ?? false)
-      layout: {height: auto, shrink: 0}
-      wrap: word
-      style: {foreground: muted, text_role: caption}
-    - id: mounted_programs_controls
+            disabled: '(len(live.program_media.entries) ?? 0) < 2'
+    - id: mounted_programs_body
       kind: container
-      layout: {direction: row, wrap: true, gap: 6, shrink: 0}
+      layout: {direction: column, height: 0, grow: 1, overflow: scroll, gap: 3}
+      children:
+        - id: mounted_programs_status
+          kind: text
+          text: Scanning mounted media…
+          visible_when: '(live.program_media.type ?? "") == "pending"'
+          layout: {height: auto, shrink: 0}
+          wrap: word
+          style: {foreground: muted, text_role: caption}
+        - id: mounted_programs_scan_error
+          kind: alert
+          dismiss_key: media_scan_error_dismissed
+          tone: error
+          size: small
+          closable: false
+          text: Scan failed
+          visible_when: '(live.program_media.type ?? "") == "error"'
+          layout: {height: auto, shrink: 0}
+        - id: mounted_programs_scan_detail
+          kind: text
+          text: ""
+          visible_when: '(live.program_media.type ?? "") == "error" && (live.program_media.message ?? "") != ""'
+          bindings: {text: 'live.program_media.message ?? ""'}
+          wrap: char
+          layout: {height: auto, shrink: 0}
+        - id: mounted_programs_limited
+          kind: alert
+          dismiss_key: media_limited_dismissed
+          tone: warning
+          size: small
+          closable: false
+          text: Showing a limited list of programs
+          visible_when: >-
+            (live.program_media.type ?? "") != "pending" && (live.program_media.type ?? "") != "error" &&
+            (live.program_media.truncated ?? false)
+          layout: {height: auto, shrink: 0}
+        - id: mounted_programs_viewport
+          kind: container
+          layout: {direction: column, height: 0, grow: 1, min_height: 44, overflow: scroll}
+          children:
+            - id: mounted_programs_empty
+              kind: empty_state
+              visible_when: >-
+                (len(live.program_media.entries) ?? 0) == 0 && !(live.program_media.truncated ?? false) &&
+                ((live.program_media.type ?? "") == "" || live.program_media.type == "result")
+              size: small
+              layout: {padding: 1, shrink: 0, gap: 2}
+              bindings:
+                title: '(live.program_media.type ?? "") == "result" ? "No programs found" : "Media not scanned"'
+              description: Refresh to scan
+            - id: mounted_programs_entries
+              kind: list
+              a11y: {label: Programs on mounted media}
+              layout: {height: 0, shrink: 0}
+              style: {"text_role":"file_name","background":"surface","radius":6}
+              extensions: {"smoothie-control:equal-rows": true}
+              window_size: 64
+              bindings:
+                items: 'file_rows(live.program_media.entries, screen.order ?? "Card", 34)'
+                height: '(len(live.program_media.entries) ?? 0) * 56'
+        - id: mounted_programs_selection
+          kind: stack
+          gap: small
+          align: stretch
+          visible_when: '(screen.draft_mounted_programs_entries ?? "") != ""'
+          layout: {height: auto, shrink: 0}
+          children:
+            - id: mounted_programs_path
+              kind: text
+              text: Program
+              visible_when: '(screen.draft_mounted_programs_entries ?? "") != ""'
+              bindings: {text: 'at(live.program_media.display_paths, screen.draft_mounted_programs_entries) ?? screen.draft_mounted_programs_entries ?? ""'}
+              layout: {height: auto, shrink: 0}
+              wrap: char
+              style: {"foreground":"accent","text_role":"file_name"}
+            - id: mounted_programs_selection_status
+              kind: alert
+              dismiss_key: media_selection_dismissed
+              size: small
+              tone: warning
+              closable: false
+              text: Previous selection is gone.
+              visible_when: >-
+                (live.program_media.type ?? "") == "result" &&
+                !(at(live.program_media.listed_keys, screen.draft_mounted_programs_entries) ?? false)
+              layout: {height: auto, shrink: 0}
+        - id: mounted_programs_import_error
+          kind: alert
+          dismiss_key: media_import_dismissed
+          tone: error
+          size: small
+          closable: false
+          text: Last import failed.
+          visible_when: >-
+            (live.program_media_import.type ?? "") != "" && live.program_media_import.type != "pending" &&
+            live.program_media_import.type != "result"
+          layout: {height: auto, shrink: 0}
+        - id: mounted_programs_import_status
+          kind: text
+          text: Importing program
+          visible_when: >-
+            (live.program_media_import.type ?? "") != "" &&
+            (live.program_media_import.type == "pending" || live.program_media_import.type == "result" ||
+            (live.program_media_import.message ?? "") != "")
+          bindings:
+            text: >-
+              live.program_media_import.type == "pending" ? "Importing program…" :
+              live.program_media_import.type == "result" ? "Last import succeeded." :
+              (live.program_media_import.message ?? "")
+          layout: {height: auto, shrink: 0}
+          wrap: char
+          style: {foreground: foreground, text_role: caption}
+    - id: mounted_programs_controls
+      kind: toolbar
+      variant: text
+      size: small
+      a11y: {label: Mounted program actions}
+      layout: {padding: 0, height: 36}
       children:
         - id: mounted_programs_refresh
           kind: button
           text: Refresh
           text_align: center
           enabled_when: '(live.program_media.type ?? "") != "pending"'
-          layout: {height: 40, width: 0, min_width: 64, grow: 1}
+          layout: {height: 36, width: 0, min_width: 56, grow: 1, padding: 2}
           style: {background: raised, foreground: foreground, radius: 8, text_role: caption}
           events: {activate: [{kind: set_setting, key: program_library.scan_media, value: true}]}
         - id: mounted_programs_import
           kind: button
-          extensions: {"smoothie:font-size": 16}
           text: Import
           text_align: center
           enabled_when: >-
             (live.program_media.type ?? "") == "result" &&
             (at(live.program_media.listed_keys, screen.draft_mounted_programs_entries ?? "") ?? false) &&
             (live.program_media_import.type ?? "") != "pending"
-          layout: {height: 40, width: 0, min_width: 50, grow: 1}
-          style: {background: raised, foreground: foreground, radius: 8, text_role: button}
+          layout: {height: 36, width: 0, min_width: 50, grow: 1, padding: 2}
+          style: {background: raised, foreground: foreground, radius: 8, text_role: caption}
           events: {activate: [{kind: set_setting, key: program_library.import_media, value_expr: screen.draft_mounted_programs_entries}]}
     - id: mounted_programs_footer
       kind: container
-      layout: {direction: row, gap: 6, height: 40, shrink: 0}
+      layout: {direction: row, gap: 2, height: 36, shrink: 0}
       style: {background: transparent}
       children:
         - id: mounted_programs_back
           kind: button
           text: Back
           asset: shared/device-v1/responsive/icons/arrow-left.png
-          layout: {height: 40, shrink: 0, grow: 1, basis: 0}
+          layout: {height: 36, shrink: 0, grow: 1, basis: 0, padding: 2}
           style: {background: raised, foreground: foreground, text_role: button, radius: 8}
           events: {activate: [{kind: back}]}
         - id: mounted_programs_stop
           kind: button
           text: Stop
+          icon_stack: true
+          extensions: {"smoothie:font-size": 13, "smoothie:icon-size": 12}
           asset: shared/device-v1/responsive/icons/player-stop.png
-          layout: {height: 40, shrink: 0, grow: 1, basis: 0}
+          layout: {height: 36, shrink: 0, grow: 1, basis: 7, padding: 2}
           style: {background: danger_surface, foreground: error, text_role: button, radius: 8}
           events: {activate: [{kind: navigate, target: stop.yaml, mode: push}]}
 extensions:

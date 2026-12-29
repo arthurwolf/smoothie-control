@@ -50,7 +50,13 @@ it('should emit defaults, validate against the registry and reject bad writes wi
  h.preview.write_setting('display.brightness', 40);
  expect(h.last('settings')?.value).toMatchObject({display: {brightness: 40}});
  expect(JSON.parse(h.store.get(STORAGE_KEY)!)['display.brightness']).toBe(40);
- for (const [key, value, text] of [['display.brightness', 3, 'between 5 and 100'], ['display.brightness', 'high', 'must be a number'], ['sound.enabled', 1, 'true or false'], ['wifi.ssid', 'x'.repeat(33), '0 to 32'], ['wifi.password', 'x'.repeat(64), '0 to 63'], ['network.hostname', 'bad name!', 'not allowed'], ['unknown.key', 1, 'unknown setting']] as const) {
+ h.preview.write_setting('sound.volume_percent', 35);
+ expect(h.last('settings')?.value).toMatchObject({sound: {volume_percent: 35}});
+ expect(JSON.parse(h.store.get(STORAGE_KEY)!)['sound.volume_percent']).toBe(35);
+ const wifi_key = 'ab09'.repeat(16);
+ h.preview.write_setting('wifi.password', wifi_key);
+ expect(JSON.parse(h.store.get(STORAGE_KEY)!)['wifi.password']).toBe(wifi_key);
+ for (const [key, value, text] of [['display.brightness', 3, 'between 5 and 100'], ['display.brightness', 'high', 'must be a number'], ['sound.enabled', 1, 'true or false'], ['sound.volume_percent', 101, 'between 0 and 100'], ['sound.volume_percent', 50.5, 'integer'], ['wifi.ssid', 'x'.repeat(33), '0 to 32'], ['wifi.password', 'x'.repeat(65), '0 to 64'], ['network.hostname', 'bad name!', 'not allowed'], ['unknown.key', 1, 'unknown setting']] as const) {
   h.preview.write_setting(key, value);
   const reply = h.last('settings')!;
   expect(reply.rejected?.[0]?.key).toBe(key);
@@ -61,10 +67,10 @@ it('should emit defaults, validate against the registry and reject bad writes wi
 });
 
 it('should restore persisted values, ignore invalid stored entries and survive blocked storage', () => {
- const stored = new Map([[STORAGE_KEY, JSON.stringify({'display.brightness': 55, 'wifi.ssid': 'Garage', 'sound.enabled': 'loud', 'bogus.key': 1})]]);
+ const stored = new Map([[STORAGE_KEY, JSON.stringify({'display.brightness': 55, 'wifi.ssid': 'Garage', 'sound.enabled': 'loud', 'sound.volume_percent': 25, 'bogus.key': 1})]]);
  const restored = harness({storage: stored});
  restored.preview.start();
- expect(restored.last('settings')?.value).toMatchObject({display: {brightness: 55}, wifi: {ssid: 'Garage'}, sound: {enabled: true}});
+ expect(restored.last('settings')?.value).toMatchObject({display: {brightness: 55}, wifi: {ssid: 'Garage'}, sound: {enabled: true, volume_percent: 25}});
  const blocked = harness({storage: 'blocked'});
  blocked.preview.start();
  expect(blocked.last('settings')?.value).toMatchObject({available: false, display: {brightness: 80}});
@@ -262,7 +268,7 @@ it('should run a simulated scan for the network.scan command key without storing
  expect(h.last('settings')?.rejected).toBeUndefined();
  expect(JSON.stringify(h.last('settings')?.value)).not.toContain('scan');
  await h.advance(1300);
- expect(h.last('network')?.value).toMatchObject({scanning: false, state: 'connected'});
+ expect(h.last('network')?.value).toMatchObject({scanning: false, state: 'connected', simulated_scan: true});
  expect((h.last('network')?.value as {networks: unknown[]}).networks.length).toBe(PREVIEW_NETWORKS.length);
 });
 
@@ -302,7 +308,8 @@ it('should write the chosen network name from the scan list screen, one row per 
   const loaded = driver.send({kind: 'content_loaded', key: read.key, path: read.path, bytes});
   return {driver, loaded};
  };
- const {driver} = await open_scan();
+ const {driver,loaded} = await open_scan();
+ expect(texts(loaded)['n3']).toBe('Demo networks');
  // An open network also clears the stored password.
  const second = activate(driver, 'network_slot_1');
  // The two writes are independent settings; their order is not part of the contract.
@@ -319,13 +326,78 @@ it('should show a needs-internet state and then live data on the ISS screen', as
  const h = harness({fetch: () => Promise.reject(new Error('blocked'))});
  h.preview.start();
  const offline = await demo_driver('live-iss.yaml', h);
- expect(Object.values(texts(offline.loaded)).join('|')).toContain('internet');
+ try {
+  expect(texts(offline.loaded)['iss_empty_row.title']).toBe('Needs internet');
+  for (const [internet, title] of [['checking', 'Checking internet'], ['offline', 'No internet']] as const) {
+   const updated = offline.driver.send({kind:'host_root_changed', root:'network', value:{state:'connected', internet}});
+   expect(texts(updated)['iss_empty_row.title']).toBe(title);
+   expect(texts(updated)['iss_latitude']).toBeUndefined();
+   expect(updated.some(effect => effect.kind === 'setting_write' || effect.kind === 'machine_request')).toBe(false);
+  }
+  const settings = activate(offline.driver, 'iss_open_wifi');
+  expect(settings.some(effect => effect.kind === 'setting_write' || effect.kind === 'machine_request')).toBe(false);
+  expect(settings.find(effect => effect.kind === 'read_content')?.path).toBe('wifi.yaml');
+ } finally {
+  offline.driver.runtime.dispose();
+  h.preview.dispose();
+ }
  const online = harness({fetch: () => Promise.reject(new Error('blocked'))});
  await online_fixture(online);
- const {loaded} = await demo_driver('live-iss.yaml', online);
- const shown = texts(loaded);
- expect(shown['iss_latitude']).toBeDefined();
- expect(shown['iss_latitude']).not.toBe('');
+ const {driver, loaded} = await demo_driver('live-iss.yaml', online);
+ try {
+  const shown = texts(loaded);
+  expect(shown['iss_empty_row.title']).toBeUndefined();
+  expect(shown['iss_preview.label']).toBe('Simulated data');
+  expect(shown['iss_load_error.message']).toBeUndefined();
+  expect(shown['iss_latitude']).toBeDefined();
+  expect(shown['iss_latitude']).not.toBe('');
+ } finally {
+  driver.runtime.dispose();
+  online.preview.dispose();
+ }
+});
+
+it.each([800, 1280])('should distinguish missing space station readings from zero at width %i', async width => {
+ const path = 'live-iss.yaml';
+ const driver = new Driver({registry:COMPONENT_REGISTRY, viewport:{
+  width, height:480, shape:'rect', orientation:'landscape', scale:1, density:1,
+  safe_insets:{top:0, right:0, bottom:0, left:0},
+ }});
+ try {
+  const read = driver.send({kind:'start', interface_id:'demo', entry_screen:path}).find(e => e.kind === 'read_content');
+  if (!read) throw new Error('Missing space station screen');
+  driver.send({kind:'host_root_changed', root:'network', value:{internet:'online'}});
+  const bytes = await Bun.file(new URL(path, root)).bytes();
+  driver.send({kind:'content_loaded', path, key:read.key, bytes});
+  const sample = driver.send({kind:'host_root_changed', root:'live', value:{
+   status:'ok', source:'open-notify', iss_lat:0, iss_lon:-179.25, people_in_space:0, iss_time:3900,
+  }});
+  expect(texts(sample)).toMatchObject({
+   'iss_latitude.value':'0.00°', 'iss_longitude.value':'-179.25°',
+   'iss_people.value':'0', 'iss_time.value':'01:05 UTC',
+  });
+  expect(Object.hasOwn(texts(sample), 'iss_map')).toBe(true);
+  expect(texts(sample)['iss_preview.label']).toBeUndefined();
+  const partial = driver.send({kind:'host_root_changed', root:'live', value:{status:'ok', iss_lat:0}});
+  expect(texts(partial)['iss_latitude.value']).toBe('0.00°');
+  expect(texts(partial)['iss_longitude.value']).toBe('No reading');
+  expect(Object.hasOwn(texts(partial), 'iss_map')).toBe(false);
+  const missing = driver.send({kind:'host_root_changed', root:'live', value:{status:'ok'}});
+  const values = texts(missing);
+  for (const id of ['iss_latitude','iss_longitude','iss_people','iss_time']) {
+   expect(values[id + '.value']).toBe('No reading');
+  }
+  const error = driver.send({kind:'host_root_changed', root:'live', value:{status:'error'}});
+  expect(texts(error)['iss_latitude.value']).toBeUndefined();
+  expect(texts(error)['iss_status_text']).toBeUndefined();
+  expect(texts(error)['iss_load_error.message']).toBe('Could not load ISS data');
+  expect(Object.hasOwn(texts(error), 'iss_error_wifi')).toBe(true);
+  const disabled = driver.send({kind:'host_root_changed', root:'settings', value:{live:{enabled:false}}});
+  expect(texts(disabled)['iss_status_text']).toBe('Live data is off');
+  expect(texts(disabled)['iss_load_error.message']).toBeUndefined();
+  expect(Object.hasOwn(texts(disabled), 'iss_error_wifi')).toBe(false);
+  expect([...sample,...partial,...missing,...error,...disabled].some(e => e.kind === 'machine_request' || e.kind === 'setting_write')).toBe(false);
+ } finally { driver.runtime.dispose(); }
 });
 
 it('should restore authoritative settings for rejected interface commands without persisting them',()=>{
@@ -352,4 +424,130 @@ it('accepts the same reduced motion preference as the physical panel', () => {
  h.preview.start();
  h.preview.write_setting('display.reduced_motion',true);
  expect(h.last('settings')?.value).toMatchObject({display:{reduced_motion:true}});
+ const reopened=harness({storage:h.store});
+ reopened.preview.start();
+ expect(reopened.last('settings')?.value).toMatchObject({available:true,display:{reduced_motion:true}});
+ reopened.preview.write_setting('display.reduced_motion',false);
+ const restored=harness({storage:h.store});
+ restored.preview.start();
+ expect(restored.last('settings')?.value).toMatchObject({available:true,display:{reduced_motion:false}});
+});
+
+it('should isolate probe techniques by device and tool and restore only committed preferences',async()=>{
+ const h=harness();
+ h.preview.select_probe('mill:4');
+ const write=(values:JsonObject,numeric=false)=>h.preview.write_setting('probe.save',{owner:'1',routine:'p_z_plate',values,numeric});
+ write({double:true});
+ expect(h.store.size).toBe(1);
+ const before=[...h.store.values()][0];
+ write({double:true,reads:2},true);
+ await h.advance(599);
+ expect([...h.store.values()][0]).toBe(before);
+ await h.advance(1);
+ expect([...h.store.values()][0]).not.toBe(before);
+ write({start:true});
+ expect(h.last('settings')?.rejected?.[0]?.key).toBe('probe.save');
+ h.preview.select_probe('mill:3');
+ expect(h.preview.settings_root().probe).toMatchObject({values:{},status:'Defaults'});
+ write({history:false});
+ expect(h.last('settings')?.rejected?.[0]?.key).toBe('probe.save');
+ const restored=harness({storage:h.store});
+ restored.preview.select_probe('mill:4');
+ expect(restored.preview.settings_root().probe).toMatchObject({values:{p_z_plate:{double:true,reads:2}},status:'Saved'});
+ h.preview.dispose();restored.preview.dispose();
+});
+it('should retry a full store and recover an interrupted verification without rewriting',()=>{
+ class FaultStore extends Map<string,string>{
+  full=true;
+  fail_read=false;
+  writes=0;
+  /** Simulate a transient readback error after a successful save. */
+  override get(key:string):string|undefined {
+   if(this.fail_read){this.fail_read=false;throw new Error('readback unavailable');}
+   return super.get(key);
+  }
+  /** Fail before committing if storage has no remaining space. */
+  override set(key:string,value:string):this {
+   if(this.full)throw new Error('quota exceeded');
+   this.writes++;
+   this.fail_read=true;
+   return super.set(key,value);
+  }
+ }
+ const store=new FaultStore();
+ const h=harness({storage:store});
+ h.preview.select_probe('mill:4');
+ const save=(owner:string):void=>{h.preview.write_setting('probe.save',{owner,routine:'p_z_plate',values:{reads:3}});};
+ save('1');
+ expect(store.size).toBe(0);
+ expect(h.preview.settings_root().probe).toMatchObject({retry:true,status:'Save failed',values:{p_z_plate:{reads:3}}});
+ h.preview.select_probe('mill:5');
+ expect(h.preview.settings_root().probe).toMatchObject({values:{},retry:false});
+ h.preview.select_probe('mill:4');
+ expect(h.preview.settings_root().probe).toMatchObject({values:{p_z_plate:{reads:3}},retry:true});
+ store.full=false;
+ save('3');
+ expect(h.preview.settings_root().probe).toMatchObject({retry:true,status:'Save unverified'});
+ save('3');
+ expect(h.preview.settings_root().probe).toMatchObject({retry:false,status:'Saved'});
+ expect(store.writes).toBe(1);
+ h.preview.dispose();
+});
+it('should preserve another panel’s changes on retry and isolate unsaved edits from a new tool',async()=>{
+ const h=harness();
+ h.preview.select_probe('mill:4');
+ h.preview.write_setting('probe.save',{owner:'1',routine:'p_z_plate',values:{reads:2},numeric:true});
+ const other='{"version":1,"values":{"p_z_plate":{"reads":4}}}';
+ h.store.set('smoothie-control.probe.v1.mill%3A4',other);
+ await h.advance(600);
+ expect(h.preview.settings_root().probe).toMatchObject({retry:true,status:'Settings changed elsewhere'});
+ h.preview.select_probe('mill:5');
+ expect(h.preview.settings_root().probe).toMatchObject({values:{},retry:false});
+ expect([...h.store.values()]).toEqual([other]);
+ h.preview.select_probe('mill:4');
+ expect(h.preview.settings_root().probe).toMatchObject({owner:'3',values:{p_z_plate:{reads:2}},retry:true,status:'Settings changed elsewhere'});
+ h.preview.write_setting('probe.save',{owner:'1',routine:'p_z_plate',values:{reads:5}});
+ expect(h.last('settings')?.rejected?.[0]?.key).toBe('probe.save');
+ h.preview.write_setting('probe.save',{owner:'3',routine:'p_z_plate',values:{reads:2}});
+ expect([...h.store.values()]).toEqual([other]);
+ h.preview.dispose();
+});
+it('should preserve corrupt and unsupported probe settings records',()=>{
+ for(const bad of ['{','{"version":2,"values":{}}','{"version":1,"values":{"p_z_plate":{"reads":6}}}']){
+  const store=new Map([['smoothie-control.probe.v1.mill',bad]]);
+  const h=harness({storage:store});
+  h.preview.select_probe('mill');
+  h.preview.write_setting('probe.save',{owner:'1',routine:'p_z_plate',values:{history:true}});
+  expect([...h.store.values()]).toEqual([bad]);
+  h.preview.dispose();
+ }
+});
+
+it('should reuse read-only preview settings but refresh changed selections and catalogue entries', () => {
+ let active = 'one';
+ const preview = new HostPreview({
+  now_ms: () => 1, set_timeout: () => 1, clear_timeout: () => undefined, emit: () => undefined,
+  active_interface: () => active,
+ });
+ const entries = ['one', 'two'].map(id => ({ schema_version: '0.1' as const, id, title: id, description: id }));
+ preview.set_interface_catalogue(entries);
+ const first = preview.settings_root();
+ const list = first.interfaces as JsonObject;
+ expect(list.active).toBe('one');
+ expect(Object.isFrozen(list.entries)).toBe(true);
+ expect(Object.isFrozen(first.display)).toBe(true);
+ active = 'two';
+ const second = preview.settings_root();
+ expect(second.display).toBe(first.display);
+ expect((second.interfaces as JsonObject).entries).toBe(list.entries);
+ expect((second.interfaces as JsonObject).active).toBe('two');
+ preview.set_interface_catalogue(entries.slice(0, 1));
+ expect((preview.settings_root().interfaces as JsonObject).active).toBeUndefined();
+ expect((preview.settings_root().interfaces as JsonObject).count).toBe(1);
+ preview.write_setting('display.brightness', 45);
+ expect(preview.settings_root().display).toMatchObject({brightness: 45});
+ expect(first.display).toMatchObject({brightness: 80});
+ preview.reset_settings();
+ expect(preview.settings_root().display).toMatchObject({brightness: 80});
+ preview.dispose();
 });

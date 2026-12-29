@@ -28,6 +28,20 @@ void blit_rect(const std::uint16_t* frame, std::size_t frame_stride, std::uint8_
     for (std::uint32_t row = 0; row < h; ++row)
         rgb565_to_xrgb8888(frame + (y + row) * frame_stride + x, reinterpret_cast<std::uint32_t*>(scanout + (y + row) * stride_bytes) + x, w);
 }
+void blit_half_turn(const std::uint16_t* frame, std::uint32_t width, std::uint32_t height,
+                    std::uint8_t* scanout, std::size_t stride_bytes, std::uint32_t x, std::uint32_t y,
+                    std::uint32_t w, std::uint32_t h) {
+    if (x >= width || y >= height || !w || !h) return;
+    w = std::min(w, width - x);
+    h = std::min(h, height - y);
+    for (std::uint32_t row = 0; row < h; ++row) {
+        const auto* src = frame + std::size_t(y + row) * width + x;
+        auto* dst = reinterpret_cast<std::uint32_t*>(scanout + (height - 1 - y - row) * stride_bytes);
+        for (std::uint32_t col = 0; col < w; ++col)
+            rgb565_to_xrgb8888(src + col, dst + (width - 1 - x - col), 1);
+    }
+}
+
 bool DrmDisplay::open(const std::string& device) {
     close();
     fd_ = ::open(device.c_str(), O_RDWR | O_CLOEXEC);
@@ -68,9 +82,24 @@ bool DrmDisplay::open(const std::string& device) {
     }
     error_ = "no connected connector with a mode"; close(); return false;
 }
+void DrmDisplay::blank() {
+    if (!map_) return;
+    std::memset(map_, 0, size_);
+    notify(0, 0, width_, height_);
+}
 void DrmDisplay::present(const std::uint16_t* frame, std::uint32_t x, std::uint32_t y, std::uint32_t w, std::uint32_t h) {
-    if (!map_ || x >= width_ || y >= height_) return;
-    blit_rect(frame, width_, map_, pitch_, x, y, std::min(w, width_ - x), std::min(h, height_ - y));
+    if (!map_ || x >= width_ || y >= height_ || !w || !h) return;
+    w = std::min(w, width_ - x);
+    h = std::min(h, height_ - y);
+    if (half_turn_) {
+        blit_half_turn(frame, width_, height_, map_, pitch_, x, y, w, h);
+        notify(width_ - x - w, height_ - y - h, w, h);
+    } else {
+        blit_rect(frame, width_, map_, pitch_, x, y, w, h);
+        notify(x, y, w, h);
+    }
+}
+void DrmDisplay::notify(std::uint32_t x, std::uint32_t y, std::uint32_t w, std::uint32_t h) {
     // Drivers that copy the buffer to the screen on request (virtio-gpu under QEMU, USB and SPI panels) need this; others return ENOSYS.
     drm_clip_rect clip{std::uint16_t(x), std::uint16_t(y), std::uint16_t(std::min<std::uint32_t>(x + w, width_)), std::uint16_t(std::min<std::uint32_t>(y + h, height_))};
     drm_mode_fb_dirty_cmd dirty{}; dirty.fb_id = fb_; dirty.num_clips = 1; dirty.clips_ptr = reinterpret_cast<std::uintptr_t>(&clip);

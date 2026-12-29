@@ -42,6 +42,56 @@ describe('transport delivery truth and boundaries', () => {
   const transport = new WebsocketTransport({ ...h.environment, create_websocket: () => { sockets++; throw new Error('unexpected'); } }, h.context);
   expect((await transport.open(key, { kind: 'websocket', url: 'ws://controller.invalid/' })).ok).toBe(false); expect(sockets).toBe(0); await transport.dispose();
  });
+ it('should refresh independent probe feedback before delivering unwrapped V2 status fields', async () => {
+  const h=harness(fetch);
+  const socket={onopen:null as WebSocket['onopen'],onmessage:null as WebSocket['onmessage'],close(){}};
+  const facade=socket as unknown as WebSocket;
+  const order:string[]=[];
+  let finish!:()=>void;
+  const delivered=new Promise<void>(resolve=>{finish=resolve;});
+  const transport=new WebsocketTransport({...h.environment,create_websocket:()=>facade},{
+   ...h.context,emit(event){
+    if(event.kind==='transport_data'){
+     order.push(new TextDecoder().decode(event.bytes));
+     if(order.length>=3)finish();
+    }
+    return h.context.emit(event);
+   }
+  },async()=>{order.push('feedback');});
+  const opened=transport.open(key,{kind:'websocket',url:'wss://controller.invalid/'});
+  socket.onopen!.call(facade,new Event('open'));
+  expect((await opened).ok).toBe(true);
+  for(const data of ['Idle','|MPos:0'])socket.onmessage!.call(facade,new MessageEvent('message',{data}));
+  await delivered;
+  expect(order).toEqual(['Idle','feedback','|MPos:0']);
+  await transport.dispose();
+ });
+ it('should charge queue delay once per fragmented status and reset at line boundaries',async()=>{
+  const h=harness(fetch);
+  const socket={onopen:null as WebSocket['onopen'],onmessage:null as WebSocket['onmessage'],close(){}};
+  const facade=socket as unknown as WebSocket;
+  let clock=0;
+  const delays:number[]=[];
+  let finish!:()=>void;
+  const delivered=new Promise<void>(resolve=>{finish=resolve;});
+  const transport=new WebsocketTransport({...h.environment,create_websocket:()=>facade},{
+   ...h.context,limits:{...limits,max_queue_depth:4},now_ms:()=>clock,emit(event){
+    const result=h.context.emit(event);
+    if(h.events.filter(item=>item.kind==='transport_data').length===4)finish();
+    return result;
+   }
+  },async(delay=0)=>{delays.push(delay);clock+=500;});
+  const opened=transport.open(key,{kind:'websocket',url:'wss://controller.invalid/'});
+  socket.onopen!.call(facade,new Event('open'));
+  expect((await opened).ok).toBe(true);
+  for(const data of ['Idle','|MPos:0','|F:0\n','Idle|S:0']){
+   socket.onmessage!.call(facade,new MessageEvent('message',{data}));
+   clock+=10;
+  }
+  await delivered;
+  expect(delays).toEqual([40,510]);
+  await transport.dispose();
+ });
  it('should bound WebSocket sends and discard queued messages after retirement', async () => {
   const h = harness(fetch); const sent: Uint8Array[] = []; let closes = 0;
   const socket = {

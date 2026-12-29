@@ -24,3 +24,12 @@ describe('wave 6 machine intents', () => {
     expect(capability({ kind: 'set_babystep' })).toBe('machine.movement');
   });
 });
+
+it('should distinguish observation, job changes, movement and unknown requests', () => {
+  expect(capability({kind:'query'})).toBe('machine.observe');
+  expect(capability({kind:'probe_search'})).toBe('machine.movement');
+  expect(capability({kind:'job_move'})).toBe('machine.job');
+  expect(capability({kind:'job_delete'})).toBe('machine.job');
+  expect(capability({kind:'unlock'})).toBe('machine.console');
+  expect(capability({kind:'unknown'})).toBe('');
+});

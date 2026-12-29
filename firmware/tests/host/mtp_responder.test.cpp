@@ -5,6 +5,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 #include <cstdlib>
+#include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <sstream>
@@ -21,8 +22,8 @@ int failures = 0;
     } while (0)
 
 std::string make_root() {
-    char pattern[] = "/tmp/mtp-responderXXXXXX";
-    const char* made = mkdtemp(pattern);
+    auto pattern = (std::filesystem::temp_directory_path() / "mtp-responderXXXXXX").string();
+    const char* made = mkdtemp(pattern.data());
     if (!made) std::abort();
     return made;
 }
@@ -409,6 +410,54 @@ void checked_set_survives_session_except_touched_files() {
     CHECK(checked.size() == 2 && checked.count("data/screens/src/cnc/a.yaml") && checked.count("data/screens/src/cnc/c.yaml"));
 }
 
+void listings_filter_without_losing_children_or_neighbors() {
+    Fixture f;
+    const std::string folder = "directory-with-long-owned-path";
+    mkdirs(f.sd_root + "/" + folder + "/nested");
+    put(f.sd_root + "/" + folder + "/nested/file", "file");
+    put(f.sd_root + "/" + folder + "-other", "neighbor");
+    put(f.flash_root + "/" + folder, "flash");
+    const auto count = f.host.run(mtp::op_get_num_objects, {mtp::all, mtp::format_undefined, 0});
+    CHECK(count.response.code == mtp::ok && count.response.params[0] == 3);
+    const auto all = array32(f.host.run(mtp::op_get_object_handles, {mtp::storage_sd, 0, 0}).data);
+    CHECK(all.size() == 4);
+    if (all.size() != 4) return;
+    const auto files = array32(f.host.run(mtp::op_get_object_handles, {mtp::storage_sd, mtp::format_undefined, 0}).data);
+    CHECK(files.size() == 2 && files[0] == all[2] && files[1] == all[3]);
+    const auto other = f.walk(folder, mtp::storage_flash);
+    CHECK(::rename((f.sd_root + "/" + folder).c_str(), (f.sd_root + "/moved").c_str()) == 0);
+    for (unsigned i = 0; i < 3; ++i)
+        CHECK(f.host.run(mtp::op_get_object_info, {all[i]}).response.code == mtp::invalid_object_handle);
+    CHECK(f.host.run(mtp::op_get_object_info, {all[3]}).response.code == mtp::ok);
+    CHECK(f.host.run(mtp::op_get_object_info, {other}).response.code == mtp::ok);
+}
+
+void download_stops_at_card_change() {
+    Fixture f;
+    put(f.sd_root + "/large", std::string(32000, 'a'));
+    MtpCommand command;
+    command.code = mtp::op_get_object;
+    command.params[0] = f.walk("large");
+    command.param_count = 1;
+    CHECK(f.responder.handle(command).phase == MtpPhase::data_to_host);
+    uint8_t sample[32];
+    CHECK(f.responder.data_out(sample, sizeof sample) == sizeof sample);
+    f.files.notify_volume_reset(ContentRoot::sd);
+    CHECK(f.responder.data_out(sample, sizeof sample) == 0);
+    CHECK(f.responder.finish_data_out().code == mtp::general_error);
+}
+
+void overflow_never_reuses_handles_after_lost_changes() {
+    Fixture f;
+    put(f.sd_root + "/file", "before");
+    const auto handle = f.walk("file");
+    for (unsigned i = 0; i < 260; ++i) f.files.notify_volume_reset(ContentRoot::flash);
+    f.files.notify_volume_reset(ContentRoot::sd);
+    CHECK(f.host.run(mtp::op_get_object_info, {handle}).response.code == mtp::invalid_object_handle);
+    const auto next = f.walk("file");
+    CHECK(next && next != handle);
+}
+
 void handles_reset_on_volume_reset() {
     Fixture f;
     put(f.sd_root + "/a.txt", "a");
@@ -468,6 +517,27 @@ void device_write_queues_object_added_event_when_session_open() {
     CHECK(f.files.write_atomic(ContentPath{ContentRoot::sd, "data/screens/compiled/round-360/cnc/late.scpk"},
                                std::vector<uint8_t>{'L'}, ChangeOrigin::compiler).ok());
     CHECK(f.responder.drain_events().empty());
+}
+
+void event_delivery_retries_without_truncating_the_batch() {
+    Fixture f;
+    for (unsigned i = 0; i < 80; ++i)
+        f.files.notify_volume_reset(i % 2 ? ContentRoot::flash : ContentRoot::sd);
+    unsigned delivered = 0;
+    auto send = [&](const MtpEvent& event) {
+        CHECK(event.code == mtp::event_storage_info_changed);
+        CHECK(event.params[0] == (delivered % 2 ? mtp::storage_flash : mtp::storage_sd));
+        ++delivered;
+        return true;
+    };
+    CHECK(!f.responder.send_next_event([](const MtpEvent&) { return false; }));
+    for (unsigned i = 0; i < 80; ++i) CHECK(f.responder.send_next_event(send));
+    CHECK(!f.responder.send_next_event(send));
+    CHECK(delivered == 80);
+    f.files.notify_volume_reset(ContentRoot::sd);
+    CHECK(!f.responder.send_next_event([](const MtpEvent&) { return false; }));
+    CHECK(f.host.run(mtp::op_close_session).response.code == mtp::ok);
+    CHECK(!f.responder.send_next_event(send));
 }
 
 void codec_strings() {
@@ -569,6 +639,7 @@ void out_transfer_bookkeeping() {
 int main() {
     out_transfer_bookkeeping();
     codec_strings();
+    event_delivery_retries_without_truncating_the_batch();
     device_info_and_storages();
     listing_and_reading();
     send_object_publishes_atomically_and_emits_one_written_event_origin_mtp();
@@ -579,6 +650,9 @@ int main() {
     send_object_into_compiled_is_allowed_and_invalidates_source_key();
     checked_set_survives_session_except_touched_files();
     handles_reset_on_volume_reset();
+    listings_filter_without_losing_children_or_neighbors();
+    download_stops_at_card_change();
+    overflow_never_reuses_handles_after_lost_changes();
     device_write_queues_object_added_event_when_session_open();
     if (failures) {
         std::cerr << failures << " mtp-responder check(s) failed\n";

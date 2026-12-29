@@ -1,0 +1,107 @@
+{
+  "schema": 1,
+  "id": "smoothie-control",
+  "families": [
+    "smoothieware"
+  ],
+  "purpose": "Operator interfaces for machine controllers.",
+  "capability_catalog": "smoothie-control-components",
+  "interfaces": [
+    {
+      "id": "authored-screen-inventory",
+      "evidence": [
+        "tools/screen_packages.py",
+        "tools/screen_inventory.py",
+        "tools/inventory_counts.py",
+        "tools/inventory_evidence.py",
+        "tools/test_inventory_evidence.py",
+        "tools/inventory_coverage.py",
+        "tools/test_inventory_coverage.py",
+        "tools/authoring_drift.py",
+        "tools/test_authoring_drift.py",
+        "tools/pi_action_inventory.py",
+        "tools/pi_action_evidence.py",
+        "tools/test_pi_action_evidence.py",
+        "firmware/tools/audit_sd_links.py",
+        "tools/test_screen_inventory.py",
+        "tools/test_inventory_counts.py"
+      ]
+    },
+    {
+      "id": "probe-cycle",
+      "evidence": [
+        "contracts/native/include/smoothie_control/probe_catalog.inc",
+        "native/machine/include/smoothie_control/probe_port.hpp",
+        "native/core/src/probe_preview.hpp",
+        "examples/shared-screens/machine-v1/probing/review.yaml",
+        "web/src/bench_probe.ts",
+        "web/scripts/probe-replay.ts",
+        "web/scripts/qualify-probing.ts",
+        "documentation/touch-probing.md"
+      ]
+    },
+    {
+      "id": "embed-mode",
+      "evidence": [
+        "web/src/embed.ts",
+        "contracts/capabilities/host-capabilities.json"
+      ]
+    },
+    {
+      "id": "component-registry",
+      "evidence": [
+        "contracts/components/README.md",
+        "contracts/components/registry.json"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "command": "python3 -B tools/test_authoring_drift.py",
+      "evidence": "tools/test_authoring_drift.py",
+      "note": "Captured and current inputs, changed paths and separate original outcomes"
+    },
+    {
+      "command": "python3 -B tools/test_pi_action_evidence.py",
+      "evidence": "tools/test_pi_action_evidence.py",
+      "note": "Pi action counts by screen group, profile, setting and denied setup edge"
+    },
+    {
+      "command": "python3 -B tools/test_inventory_coverage.py",
+      "evidence": "tools/test_inventory_coverage.py",
+      "note": "The check flags missing layouts and duplicate rows without reading the screens again."
+    },
+    {
+      "command": "python3 -B tools/authoring_checks.py",
+      "evidence": "tools/authoring_checks.py",
+      "note": "One approved job with a marked SC_VALIDATION_SCRATCH outside the checkout, Python 3.11+ and PyYAML"
+    },
+    {
+      "command": "bun run components:check",
+      "evidence": "contracts/components/README.md",
+      "note": "Read-only generated registry validation; respect project build policy."
+    },
+    {
+      "command": "bun run test:components",
+      "evidence": "contracts/components/README.md",
+      "note": "Unit tests for component tooling; use approved build/test route."
+    }
+  ],
+  "dependencies": [
+    {
+      "target": "smoothiev2-upstream",
+      "external": "https://github.com/Smoothieware/SmoothieV2.git",
+      "revision": "2a21c0108b1d095ecd8b2b9358e94055f053c003",
+      "contract": "Protocol profile derives documented v2 command capabilities from the catalog's pinned firmware source. This is the profile evidence revision, not a runtime board version guarantee. Bench uses a different pinned firmware build.",
+      "evidence": [
+        "contracts/types/machine_catalog.json",
+        "packages/machine/src/protocol/smoothieware_v2.ts",
+        "packages/machine/src/test/380-profile-catalog-unit.test.ts"
+      ],
+      "impact_tests": [
+        "Protocol profile catalog regression",
+        "Real board/simulator capability-dependent command and embedded panel tests"
+      ]
+    }
+  ]
+}

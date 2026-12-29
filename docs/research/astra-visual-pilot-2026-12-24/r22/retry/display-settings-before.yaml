@@ -1,0 +1,3130 @@
+# --- screen notes ---
+# description: "Device settings for brightness, screen timeout and sound."
+# paths:
+#   - "CNC: CNC operating modes > [Settings] Settings and information > [Display and sound] Display"
+# --- end screen notes ---
+schema_version: "0.1"
+id: "shared-display-settings"
+title: "Display"
+root:
+  kind: "container"
+  id: "shared_root"
+  layout:
+    direction: "column"
+    width:
+      percent: 100
+    height:
+      percent: 100
+    padding: 12
+    gap: 6
+  style:
+    background: "background"
+  children:
+    -
+      kind: "text"
+      id: "shared_title"
+      text: "Panel · Display and sound"
+      short_text: "Display"
+      text_align: "center"
+      a11y:
+        label: "Panel settings · Display and sound"
+      max_lines: 1
+      overflow: "ellipsis"
+      layout:
+        height: 44
+        shrink: 0
+      style:
+        background: "transparent"
+        foreground: "foreground"
+        text_role: "section"
+    -
+      kind: "container"
+      children:
+        -
+          kind: "text"
+          id: "display_card_note"
+          text: "Settings storage unavailable. Changes last until restart."
+          layout:
+            height: "auto"
+            min_height: 26
+            shrink: 0
+          style:
+            background: "transparent"
+            foreground: "muted"
+            text_role: "body"
+          visible_when: "(settings.available ?? true) == false"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  id: "pi_brightness_notice"
+                  text: "Pi brightness settings do not change the display."
+                  visible_when: "capabilities.target_pi ?? false"
+                  layout: {height: auto, shrink: 0}
+                  wrap: "word"
+                -
+                  kind: "container"
+                  id: "brightness_row"
+                  layout:
+                    direction: "row"
+                    align: "stretch"
+                    gap: 4
+                    grow: 0
+                    height: 56
+                    shrink: 0
+                  children:
+                    -
+                      kind: "slider"
+                      id: "brightness"
+                      label: "Brightness"
+                      unit: "%"
+                      size: "medium"
+                      variant: "tonal"
+                      min: 5
+                      max: 100
+                      step: 5
+                      bind: "range_brightness"
+                      bindings:
+                        value: >-
+                          (screen.preview_brightness ?? false) ?
+                          screen.range_brightness : (settings.display.brightness
+                          ?? 80)
+                      events:
+                        change:
+                          -
+                            kind: "set_state"
+                            scope: "screen"
+                            key: "preview_brightness"
+                            value: true
+                        commit:
+                          -
+                            kind: "set_setting"
+                            key: "display.brightness"
+                            value_expr: "screen.range_brightness"
+                          -
+                            kind: "set_state"
+                            scope: "screen"
+                            key: "preview_brightness"
+                            value: false
+                      show_value: false
+                      layout:
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                    -
+                      kind: "text"
+                      id: "brightness_reading"
+                      text: "%"
+                      bindings:
+                        text: >-
+                          unit(((screen.preview_brightness ?? false) ?
+                          screen.range_brightness : (settings.display.brightness
+                          ?? 80)),"%",0)
+                      text_align: "center"
+                      wrap: "none"
+                      max_lines: 1
+                      layout:
+                        width:
+                          percent: 23
+                        min_width: 56
+                        max_width: 168
+                        shrink: 0
+                      style:
+                        background: "raised"
+                        foreground: "foreground"
+                        text_role: "mono"
+                        radius: 8
+                        border_color: "border"
+                        border_width: 1
+              layout:
+                direction: "column"
+                gap: 8
+                shrink: 0
+              style:
+                background: "transparent"
+              id: "brightness_field"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  id: "timeout_field_label"
+                  text: "Screen timeout (seconds, 0 = never)"
+                  layout:
+                    height: "auto"
+                    min_height: 26
+                    shrink: 0
+                  style:
+                    background: "transparent"
+                    foreground: "muted"
+                    text_role: "body"
+                -
+                  kind: "number_input"
+                  id: "screen_timeout"
+                  bindings:
+                    value: "settings.display.timeout_s ?? 0"
+                  min: 0
+                  max: 3600
+                  step: 15
+                  layout:
+                    height: 52
+                    shrink: 0
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    border_color: "border"
+                    border_width: 1
+                    radius: 8
+                    text_role: "section"
+                  a11y:
+                    label: "Screen timeout seconds, zero means never"
+                  events:
+                    change:
+                      -
+                        kind: "set_setting"
+                        key: "display.timeout_s"
+                        value_expr: "screen.draft_screen_timeout"
+              layout:
+                direction: "column"
+                gap: 8
+                shrink: 0
+              style:
+                background: "transparent"
+              id: "timeout_field"
+          layout:
+            direction: "column"
+            align: "stretch"
+            gap: 12
+            shrink: 0
+          style:
+            background: "transparent"
+          id: "display_row"
+        -
+          kind: "text"
+          id: "timeout_summary"
+          text: "Screen stays on"
+          layout:
+            height: "auto"
+            min_height: 26
+            shrink: 0
+          style:
+            background: "transparent"
+            foreground: "muted"
+            text_role: "body"
+          bindings:
+            text: >-
+              (settings.display.timeout_s ?? 0) == 0 ? "Screen stays on" :
+              (settings.display.timeout_s ?? 0) < 60 ? concat("Off after ",
+              text((settings.display.timeout_s ?? 0)), " s") : concat("Off after
+              ", text(floor((settings.display.timeout_s ?? 0) / 60)), " min ",
+              text(mod((settings.display.timeout_s ?? 0), 60)), " s")
+        -
+          kind: "switch"
+          id: "reduce_display_motion"
+          label: "Reduced motion"
+          bindings:
+            value: "settings.display.reduced_motion ?? false"
+          layout:
+            min_height: 52
+            shrink: 0
+          events:
+            change:
+              -
+                kind: "set_setting"
+                key: "display.reduced_motion"
+                value:
+                  expr: "!(settings.display.reduced_motion ?? false)"
+        -
+          kind: "switch"
+          id: "sound_enabled"
+          label: "Sound"
+          bindings:
+            value: "settings.sound.enabled ?? true"
+          layout:
+            min_height: 52
+            shrink: 0
+          events:
+            change:
+              -
+                kind: "set_setting"
+                key: "sound.enabled"
+                value:
+                  expr: "!(settings.sound.enabled ?? true)"
+        -
+          kind: "container"
+          id: "pi_sound_volume_group"
+          visible_when: "capabilities.target_pi ?? false"
+          layout: {direction: "column", gap: 8, shrink: 0}
+          style: {background: "transparent"}
+          children:
+            -
+              kind: "text"
+              id: "pi_sound_volume_label"
+              text: "Sound volume (%)"
+              layout: {height: "auto", min_height: 26, shrink: 0}
+              style: {background: "transparent", foreground: "muted", text_role: "body"}
+            -
+              kind: "number_input"
+              id: "pi_sound_volume"
+              bindings:
+                value: "settings.sound.volume_percent ?? 100"
+              min: 0
+              max: 100
+              step: 5
+              layout: {height: 52, shrink: 0}
+              style: {background: "raised", foreground: "foreground", border_color: "border", border_width: 1, radius: 8, text_role: "section"}
+              a11y: {label: "Sound volume percent"}
+              events:
+                change:
+                  -
+                    kind: "set_setting"
+                    key: "sound.volume_percent"
+                    value_expr: "screen.draft_pi_sound_volume"
+      layout:
+        direction: "column"
+        grow: 1
+        gap: 16
+        overflow: "scroll"
+        padding: 20
+      style:
+        background: "surface"
+        radius: 14
+      id: "n4"
+    -
+      kind: "container"
+      id: "shared_footer"
+      children:
+        -
+          kind: "button"
+          id: "shared_back"
+          text: "Back"
+          asset: "shared/device-v1/responsive/icons/arrow-left.png"
+          layout:
+            height: 44
+            shrink: 0
+            grow: 1
+            basis: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "back"
+        -
+          kind: "button"
+          id: "shared_stop"
+          text: "Stop"
+          asset: "shared/device-v1/responsive/icons/player-stop.png"
+          layout:
+            height: 44
+            shrink: 0
+            grow: 1
+            basis: 0
+          style:
+            background: "danger_surface"
+            foreground: "error"
+            text_role: "button"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "navigate"
+                target: "stop.yaml"
+                mode: "push"
+      layout:
+        direction: "row"
+        gap: 6
+        shrink: 0
+        height: 44
+      style:
+        background: "transparent"
+variants:
+  -
+    priority: 10
+    min_width: 1100
+    min_height: 420
+    root:
+      kind: "container"
+      id: "shared_root"
+      layout:
+        direction: "column"
+        width:
+          percent: 100
+        height:
+          percent: 100
+        padding: 12
+        gap: 6
+      style:
+        background: "background"
+      children:
+        -
+          kind: "text"
+          id: "shared_title"
+          text: "Panel · Display and sound"
+          short_text: "Display"
+          text_align: "center"
+          a11y:
+            label: "Panel settings · Display and sound"
+          max_lines: 1
+          overflow: "ellipsis"
+          layout:
+            height: 44
+            shrink: 0
+          style:
+            background: "transparent"
+            foreground: "foreground"
+            text_role: "section"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "text"
+              id: "display_card_note"
+              text: "Settings storage unavailable. Changes last until restart."
+              layout:
+                height: "auto"
+                min_height: 26
+                shrink: 0
+              style:
+                background: "transparent"
+                foreground: "muted"
+                text_role: "body"
+              visible_when: "(settings.available ?? true) == false"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "container"
+                  children:
+                    -
+                      kind: "text"
+                      id: "pi_brightness_notice"
+                      text: "Pi brightness settings do not change the display."
+                      visible_when: "capabilities.target_pi ?? false"
+                      layout: {height: auto, shrink: 0}
+                      wrap: "word"
+                    -
+                      kind: "container"
+                      id: "brightness_row"
+                      layout:
+                        direction: "row"
+                        align: "stretch"
+                        gap: 4
+                        grow: 0
+                        height: 56
+                        shrink: 0
+                      children:
+                        -
+                          kind: "slider"
+                          id: "brightness"
+                          label: "Brightness"
+                          unit: "%"
+                          size: "medium"
+                          variant: "tonal"
+                          min: 5
+                          max: 100
+                          step: 5
+                          bind: "range_brightness"
+                          bindings:
+                            value: >-
+                              (screen.preview_brightness ?? false) ?
+                              screen.range_brightness :
+                              (settings.display.brightness ?? 80)
+                          events:
+                            change:
+                              -
+                                kind: "set_state"
+                                scope: "screen"
+                                key: "preview_brightness"
+                                value: true
+                            commit:
+                              -
+                                kind: "set_setting"
+                                key: "display.brightness"
+                                value_expr: "screen.range_brightness"
+                              -
+                                kind: "set_state"
+                                scope: "screen"
+                                key: "preview_brightness"
+                                value: false
+                          show_value: false
+                          layout:
+                            grow: 1
+                            basis: 0
+                            min_width: 0
+                        -
+                          kind: "text"
+                          id: "brightness_reading"
+                          text: "%"
+                          bindings:
+                            text: >-
+                              unit(((screen.preview_brightness ?? false) ?
+                              screen.range_brightness :
+                              (settings.display.brightness ?? 80)),"%",0)
+                          text_align: "center"
+                          wrap: "none"
+                          max_lines: 1
+                          layout:
+                            width:
+                              percent: 23
+                            min_width: 56
+                            max_width: 168
+                            shrink: 0
+                          style:
+                            background: "raised"
+                            foreground: "foreground"
+                            text_role: "mono"
+                            radius: 8
+                            border_color: "border"
+                            border_width: 1
+                  layout:
+                    direction: "column"
+                    gap: 8
+                    shrink: 0
+                  style:
+                    background: "transparent"
+                  id: "brightness_field"
+                -
+                  kind: "container"
+                  children:
+                    -
+                      kind: "text"
+                      id: "timeout_field_label"
+                      text: "Screen timeout (seconds, 0 = never)"
+                      layout:
+                        height: "auto"
+                        min_height: 26
+                        shrink: 0
+                      style:
+                        background: "transparent"
+                        foreground: "muted"
+                        text_role: "body"
+                    -
+                      kind: "number_input"
+                      id: "screen_timeout"
+                      bindings:
+                        value: "settings.display.timeout_s ?? 0"
+                      min: 0
+                      max: 3600
+                      step: 15
+                      layout:
+                        height: 52
+                        shrink: 0
+                      style:
+                        background: "raised"
+                        foreground: "foreground"
+                        border_color: "border"
+                        border_width: 1
+                        radius: 8
+                        text_role: "section"
+                      a11y:
+                        label: "Screen timeout seconds, zero means never"
+                      events:
+                        change:
+                          -
+                            kind: "set_setting"
+                            key: "display.timeout_s"
+                            value_expr: "screen.draft_screen_timeout"
+                  layout:
+                    direction: "column"
+                    gap: 8
+                    shrink: 0
+                  style:
+                    background: "transparent"
+                  id: "timeout_field"
+              layout:
+                direction: "column"
+                align: "stretch"
+                gap: 12
+                shrink: 0
+              style:
+                background: "transparent"
+              id: "display_row"
+            -
+              kind: "text"
+              id: "timeout_summary"
+              text: "Screen stays on"
+              layout:
+                height: "auto"
+                min_height: 26
+                shrink: 0
+              style:
+                background: "transparent"
+                foreground: "muted"
+                text_role: "body"
+              bindings:
+                text: >-
+                  (settings.display.timeout_s ?? 0) == 0 ? "Screen stays on" :
+                  (settings.display.timeout_s ?? 0) < 60 ? concat("Off after ",
+                  text((settings.display.timeout_s ?? 0)), " s") : concat("Off
+                  after ", text(floor((settings.display.timeout_s ?? 0) / 60)),
+                  " min ", text(mod((settings.display.timeout_s ?? 0), 60)), "
+                  s")
+            -
+              kind: "switch"
+              id: "reduce_display_motion"
+              label: "Reduced motion"
+              bindings:
+                value: "settings.display.reduced_motion ?? false"
+              layout:
+                min_height: 52
+                shrink: 0
+              events:
+                change:
+                  -
+                    kind: "set_setting"
+                    key: "display.reduced_motion"
+                    value:
+                      expr: "!(settings.display.reduced_motion ?? false)"
+            -
+              kind: "switch"
+              id: "sound_enabled"
+              label: "Sound"
+              bindings:
+                value: "settings.sound.enabled ?? true"
+              layout:
+                min_height: 52
+                shrink: 0
+              events:
+                change:
+                  -
+                    kind: "set_setting"
+                    key: "sound.enabled"
+                    value:
+                      expr: "!(settings.sound.enabled ?? true)"
+            -
+              kind: "container"
+              id: "pi_sound_volume_group"
+              visible_when: "capabilities.target_pi ?? false"
+              layout: {direction: "column", gap: 8, shrink: 0}
+              style: {background: "transparent"}
+              children:
+                -
+                  kind: "text"
+                  id: "pi_sound_volume_label"
+                  text: "Sound volume (%)"
+                  layout: {height: "auto", min_height: 26, shrink: 0}
+                  style: {background: "transparent", foreground: "muted", text_role: "body"}
+                -
+                  kind: "number_input"
+                  id: "pi_sound_volume"
+                  bindings:
+                    value: "settings.sound.volume_percent ?? 100"
+                  min: 0
+                  max: 100
+                  step: 5
+                  layout: {height: 52, shrink: 0}
+                  style: {background: "raised", foreground: "foreground", border_color: "border", border_width: 1, radius: 8, text_role: "section"}
+                  a11y: {label: "Sound volume percent"}
+                  events:
+                    change:
+                      -
+                        kind: "set_setting"
+                        key: "sound.volume_percent"
+                        value_expr: "screen.draft_pi_sound_volume"
+          layout:
+            direction: "column"
+            grow: 1
+            gap: 16
+            overflow: "scroll"
+            padding: 20
+          style:
+            background: "surface"
+            radius: 14
+          id: "n4"
+        -
+          kind: "container"
+          id: "shared_footer"
+          children:
+            -
+              kind: "button"
+              id: "shared_back"
+              text: "Back"
+              asset: "shared/device-v1/responsive/icons/arrow-left.png"
+              layout:
+                height: 44
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+            -
+              kind: "button"
+              id: "shared_stop"
+              text: "Stop"
+              asset: "shared/device-v1/responsive/icons/player-stop.png"
+              layout:
+                height: 44
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                background: "danger_surface"
+                foreground: "error"
+                text_role: "button"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "stop.yaml"
+                    mode: "push"
+          layout:
+            direction: "row"
+            gap: 6
+            shrink: 0
+            height: 44
+          style:
+            background: "transparent"
+  -
+    priority: 20
+    max_width: 799
+    root:
+      kind: "container"
+      id: "shared_root"
+      layout:
+        direction: "column"
+        width:
+          percent: 100
+        height:
+          percent: 100
+        padding: 12
+        gap: 6
+      style:
+        background: "background"
+      children:
+        -
+          kind: "text"
+          id: "shared_title"
+          text: "Panel · Display and sound"
+          short_text: "Display"
+          text_align: "center"
+          a11y:
+            label: "Panel settings · Display and sound"
+          max_lines: 1
+          overflow: "ellipsis"
+          layout:
+            height: 44
+            shrink: 0
+          style:
+            background: "transparent"
+            foreground: "foreground"
+            text_role: "section"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "text"
+              id: "display_card_note"
+              text: "Settings storage unavailable. Changes last until restart."
+              layout:
+                height: "auto"
+                min_height: 16
+                shrink: 0
+              style:
+                background: "transparent"
+                foreground: "muted"
+                text_role: "caption"
+              visible_when: "(settings.available ?? true) == false"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "container"
+                  children:
+                    -
+                      kind: "text"
+                      id: "pi_brightness_notice"
+                      text: "Pi brightness settings do not change the display."
+                      visible_when: "capabilities.target_pi ?? false"
+                      layout: {height: auto, shrink: 0}
+                      wrap: "word"
+                    -
+                      kind: "container"
+                      id: "brightness_row"
+                      layout:
+                        direction: "row"
+                        align: "stretch"
+                        gap: 4
+                        grow: 0
+                        height: 40
+                        shrink: 0
+                      children:
+                        -
+                          kind: "slider"
+                          id: "brightness"
+                          label: "Bright"
+                          unit: "%"
+                          size: "small"
+                          variant: "tonal"
+                          min: 5
+                          max: 100
+                          step: 5
+                          bind: "range_brightness"
+                          bindings:
+                            value: >-
+                              (screen.preview_brightness ?? false) ?
+                              screen.range_brightness :
+                              (settings.display.brightness ?? 80)
+                          events:
+                            change:
+                              -
+                                kind: "set_state"
+                                scope: "screen"
+                                key: "preview_brightness"
+                                value: true
+                            commit:
+                              -
+                                kind: "set_setting"
+                                key: "display.brightness"
+                                value_expr: "screen.range_brightness"
+                              -
+                                kind: "set_state"
+                                scope: "screen"
+                                key: "preview_brightness"
+                                value: false
+                          show_value: false
+                          layout:
+                            grow: 1
+                            basis: 0
+                            min_width: 0
+                        -
+                          kind: "text"
+                          id: "brightness_reading"
+                          text: "%"
+                          bindings:
+                            text: >-
+                              unit(((screen.preview_brightness ?? false) ?
+                              screen.range_brightness :
+                              (settings.display.brightness ?? 80)),"%",0)
+                          text_align: "center"
+                          wrap: "none"
+                          max_lines: 1
+                          layout:
+                            width:
+                              percent: 23
+                            min_width: 56
+                            max_width: 168
+                            shrink: 0
+                          style:
+                            background: "raised"
+                            foreground: "foreground"
+                            text_role: "mono"
+                            radius: 8
+                            border_color: "border"
+                            border_width: 1
+                  layout:
+                    direction: "column"
+                    gap: 2
+                    shrink: 0
+                    min_width: 120
+                  style:
+                    background: "transparent"
+                  id: "brightness_field"
+                -
+                  kind: "container"
+                  children:
+                    -
+                      kind: "text"
+                      id: "timeout_field_label"
+                      text: "Timeout (s), 0 = never"
+                      layout:
+                        height: "auto"
+                        min_height: 16
+                        shrink: 0
+                      style:
+                        background: "transparent"
+                        foreground: "muted"
+                        text_role: "caption"
+                    -
+                      kind: "number_input"
+                      id: "screen_timeout"
+                      bindings:
+                        value: "settings.display.timeout_s ?? 0"
+                      min: 0
+                      max: 3600
+                      step: 15
+                      layout:
+                        height: 36
+                        shrink: 0
+                      style:
+                        background: "raised"
+                        foreground: "foreground"
+                        border_color: "border"
+                        border_width: 1
+                        radius: 8
+                        text_role: "label"
+                      a11y:
+                        label: "Screen timeout seconds, zero means never"
+                      events:
+                        change:
+                          -
+                            kind: "set_setting"
+                            key: "display.timeout_s"
+                            value_expr: "screen.draft_screen_timeout"
+                  layout:
+                    direction: "column"
+                    gap: 2
+                    shrink: 0
+                    min_width: 120
+                  style:
+                    background: "transparent"
+                  id: "timeout_field"
+              layout:
+                direction: "column"
+                align: "stretch"
+                gap: 6
+                shrink: 0
+                wrap: false
+              style:
+                background: "transparent"
+              id: "display_row"
+            -
+              kind: "text"
+              id: "timeout_summary"
+              text: "Screen stays on"
+              layout:
+                height: "auto"
+                min_height: 16
+                shrink: 0
+              style:
+                background: "transparent"
+                foreground: "muted"
+                text_role: "caption"
+              bindings:
+                text: >-
+                  (settings.display.timeout_s ?? 0) == 0 ? "Screen stays on" :
+                  (settings.display.timeout_s ?? 0) < 60 ? concat("Off after ",
+                  text((settings.display.timeout_s ?? 0)), " s") : concat("Off
+                  after ", text(floor((settings.display.timeout_s ?? 0) / 60)),
+                  " min ", text(mod((settings.display.timeout_s ?? 0), 60)), "
+                  s")
+            -
+              kind: "switch"
+              id: "reduce_display_motion"
+              label: "Reduced motion"
+              bindings:
+                value: "settings.display.reduced_motion ?? false"
+              layout:
+                min_height: 40
+                shrink: 0
+              events:
+                change:
+                  -
+                    kind: "set_setting"
+                    key: "display.reduced_motion"
+                    value:
+                      expr: "!(settings.display.reduced_motion ?? false)"
+            -
+              kind: "switch"
+              id: "sound_enabled"
+              label: "Sound"
+              bindings:
+                value: "settings.sound.enabled ?? true"
+              layout:
+                min_height: 40
+                shrink: 0
+              events:
+                change:
+                  -
+                    kind: "set_setting"
+                    key: "sound.enabled"
+                    value:
+                      expr: "!(settings.sound.enabled ?? true)"
+            -
+              kind: "container"
+              id: "pi_sound_volume_group"
+              visible_when: "capabilities.target_pi ?? false"
+              layout: {direction: "column", gap: 8, shrink: 0}
+              style: {background: "transparent"}
+              children:
+                -
+                  kind: "text"
+                  id: "pi_sound_volume_label"
+                  text: "Sound volume (%)"
+                  layout: {height: "auto", min_height: 26, shrink: 0}
+                  style: {background: "transparent", foreground: "muted", text_role: "body"}
+                -
+                  kind: "number_input"
+                  id: "pi_sound_volume"
+                  bindings:
+                    value: "settings.sound.volume_percent ?? 100"
+                  min: 0
+                  max: 100
+                  step: 5
+                  layout: {height: 52, shrink: 0}
+                  style: {background: "raised", foreground: "foreground", border_color: "border", border_width: 1, radius: 8, text_role: "section"}
+                  a11y: {label: "Sound volume percent"}
+                  events:
+                    change:
+                      -
+                        kind: "set_setting"
+                        key: "sound.volume_percent"
+                        value_expr: "screen.draft_pi_sound_volume"
+          layout:
+            direction: "column"
+            grow: 1
+            gap: 6
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n4"
+        -
+          kind: "container"
+          id: "shared_footer"
+          children:
+            -
+              kind: "button"
+              id: "shared_back"
+              text: "Back"
+              asset: "shared/device-v1/responsive/icons/arrow-left.png"
+              layout:
+                height: 44
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+            -
+              kind: "button"
+              id: "shared_stop"
+              text: "Stop"
+              asset: "shared/device-v1/responsive/icons/player-stop.png"
+              layout:
+                height: 44
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                background: "danger_surface"
+                foreground: "error"
+                text_role: "button"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "stop.yaml"
+                    mode: "push"
+          layout:
+            direction: "row"
+            gap: 6
+            shrink: 0
+            height: 44
+          style:
+            background: "transparent"
+  -
+    priority: 30
+    shape: "round"
+    root:
+      kind: "container"
+      id: "shared_root"
+      layout:
+        direction: "column"
+        width:
+          percent: 100
+        height:
+          percent: 100
+        padding: 12
+        gap: 6
+      style:
+        background: "background"
+      children:
+        -
+          kind: "text"
+          id: "shared_title"
+          text: "Display"
+          text_align: "center"
+          a11y:
+            label: "Panel settings · Display and sound"
+          max_lines: 1
+          overflow: "ellipsis"
+          layout:
+            height: 44
+            shrink: 0
+          style:
+            background: "transparent"
+            foreground: "foreground"
+            text_role: "section"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "text"
+              id: "display_card_note"
+              text: "Settings storage unavailable. Changes last until restart."
+              layout:
+                height: "auto"
+                min_height: 16
+                shrink: 0
+              style:
+                background: "transparent"
+                foreground: "muted"
+                text_role: "caption"
+              visible_when: "(settings.available ?? true) == false"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "container"
+                  children:
+                    -
+                      kind: "text"
+                      id: "pi_brightness_notice"
+                      text: "Pi brightness settings do not change the display."
+                      visible_when: "capabilities.target_pi ?? false"
+                      layout: {height: auto, shrink: 0}
+                      wrap: "word"
+                    -
+                      kind: "container"
+                      id: "brightness_row"
+                      layout:
+                        direction: "row"
+                        align: "stretch"
+                        gap: 4
+                        grow: 0
+                        height: 40
+                        shrink: 0
+                      children:
+                        -
+                          kind: "slider"
+                          id: "brightness"
+                          label: "Bright"
+                          unit: "%"
+                          size: "small"
+                          variant: "tonal"
+                          min: 5
+                          max: 100
+                          step: 5
+                          bind: "range_brightness"
+                          bindings:
+                            value: >-
+                              (screen.preview_brightness ?? false) ?
+                              screen.range_brightness :
+                              (settings.display.brightness ?? 80)
+                          events:
+                            change:
+                              -
+                                kind: "set_state"
+                                scope: "screen"
+                                key: "preview_brightness"
+                                value: true
+                            commit:
+                              -
+                                kind: "set_setting"
+                                key: "display.brightness"
+                                value_expr: "screen.range_brightness"
+                              -
+                                kind: "set_state"
+                                scope: "screen"
+                                key: "preview_brightness"
+                                value: false
+                          show_value: false
+                          layout:
+                            grow: 1
+                            basis: 0
+                            min_width: 0
+                        -
+                          kind: "text"
+                          id: "brightness_reading"
+                          text: "%"
+                          bindings:
+                            text: >-
+                              unit(((screen.preview_brightness ?? false) ?
+                              screen.range_brightness :
+                              (settings.display.brightness ?? 80)),"%",0)
+                          text_align: "center"
+                          wrap: "none"
+                          max_lines: 1
+                          layout:
+                            width:
+                              percent: 23
+                            min_width: 56
+                            max_width: 168
+                            shrink: 0
+                          style:
+                            background: "raised"
+                            foreground: "foreground"
+                            text_role: "mono"
+                            radius: 8
+                            border_color: "border"
+                            border_width: 1
+                  layout:
+                    direction: "column"
+                    gap: 2
+                    shrink: 0
+                  style:
+                    background: "transparent"
+                  id: "brightness_field"
+                -
+                  kind: "container"
+                  children:
+                    -
+                      kind: "text"
+                      id: "timeout_field_label"
+                      text: "Timeout (s), 0 = never"
+                      layout:
+                        height: "auto"
+                        min_height: 16
+                        shrink: 0
+                      style:
+                        background: "transparent"
+                        foreground: "muted"
+                        text_role: "caption"
+                    -
+                      kind: "number_input"
+                      id: "screen_timeout"
+                      bindings:
+                        value: "settings.display.timeout_s ?? 0"
+                      min: 0
+                      max: 3600
+                      step: 15
+                      layout:
+                        height: 36
+                        shrink: 0
+                      style:
+                        background: "raised"
+                        foreground: "foreground"
+                        border_color: "border"
+                        border_width: 1
+                        radius: 8
+                        text_role: "label"
+                      a11y:
+                        label: "Screen timeout seconds, zero means never"
+                      events:
+                        change:
+                          -
+                            kind: "set_setting"
+                            key: "display.timeout_s"
+                            value_expr: "screen.draft_screen_timeout"
+                  layout:
+                    direction: "column"
+                    gap: 2
+                    shrink: 0
+                  style:
+                    background: "transparent"
+                  id: "timeout_field"
+              layout:
+                direction: "column"
+                align: "stretch"
+                gap: 6
+                shrink: 0
+              style:
+                background: "transparent"
+              id: "display_row"
+            -
+              kind: "text"
+              id: "timeout_summary"
+              text: "Screen stays on"
+              layout:
+                height: "auto"
+                min_height: 16
+                shrink: 0
+              style:
+                background: "transparent"
+                foreground: "muted"
+                text_role: "caption"
+              bindings:
+                text: >-
+                  (settings.display.timeout_s ?? 0) == 0 ? "Screen stays on" :
+                  (settings.display.timeout_s ?? 0) < 60 ? concat("Off after ",
+                  text((settings.display.timeout_s ?? 0)), " s") : concat("Off
+                  after ", text(floor((settings.display.timeout_s ?? 0) / 60)),
+                  " min ", text(mod((settings.display.timeout_s ?? 0), 60)), "
+                  s")
+            -
+              kind: "switch"
+              id: "reduce_display_motion"
+              label: "Reduced motion"
+              bindings:
+                value: "settings.display.reduced_motion ?? false"
+              layout:
+                min_height: 40
+                shrink: 0
+              events:
+                change:
+                  -
+                    kind: "set_setting"
+                    key: "display.reduced_motion"
+                    value:
+                      expr: "!(settings.display.reduced_motion ?? false)"
+            -
+              kind: "switch"
+              id: "sound_enabled"
+              label: "Sound"
+              bindings:
+                value: "settings.sound.enabled ?? true"
+              layout:
+                min_height: 40
+                shrink: 0
+              events:
+                change:
+                  -
+                    kind: "set_setting"
+                    key: "sound.enabled"
+                    value:
+                      expr: "!(settings.sound.enabled ?? true)"
+            -
+              kind: "container"
+              id: "pi_sound_volume_group"
+              visible_when: "capabilities.target_pi ?? false"
+              layout: {direction: "column", gap: 8, shrink: 0}
+              style: {background: "transparent"}
+              children:
+                -
+                  kind: "text"
+                  id: "pi_sound_volume_label"
+                  text: "Sound volume (%)"
+                  layout: {height: "auto", min_height: 26, shrink: 0}
+                  style: {background: "transparent", foreground: "muted", text_role: "body"}
+                -
+                  kind: "number_input"
+                  id: "pi_sound_volume"
+                  bindings:
+                    value: "settings.sound.volume_percent ?? 100"
+                  min: 0
+                  max: 100
+                  step: 5
+                  layout: {height: 52, shrink: 0}
+                  style: {background: "raised", foreground: "foreground", border_color: "border", border_width: 1, radius: 8, text_role: "section"}
+                  a11y: {label: "Sound volume percent"}
+                  events:
+                    change:
+                      -
+                        kind: "set_setting"
+                        key: "sound.volume_percent"
+                        value_expr: "screen.draft_pi_sound_volume"
+          layout:
+            direction: "column"
+            grow: 1
+            gap: 6
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n4"
+        -
+          kind: "container"
+          id: "shared_footer"
+          children:
+            -
+              kind: "button"
+              id: "shared_back"
+              text: "Back"
+              asset: "shared/device-v1/responsive/icons/arrow-left.png"
+              layout:
+                height: 44
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "tiny_button"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+            -
+              kind: "button"
+              id: "shared_stop"
+              text: "Stop"
+              asset: "shared/device-v1/responsive/icons/player-stop.png"
+              layout:
+                height: 44
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                background: "danger_surface"
+                foreground: "error"
+                text_role: "tiny_button"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "stop.yaml"
+                    mode: "push"
+          layout:
+            direction: "row"
+            gap: 6
+            shrink: 0
+            height: 44
+          style:
+            background: "transparent"
+  -
+    priority: 40
+    max_height: 200
+    root:
+      kind: "container"
+      id: "shared_root"
+      layout:
+        direction: "column"
+        width:
+          percent: 100
+        height:
+          percent: 100
+        padding: 6
+        gap: 6
+      style:
+        background: "background"
+      children:
+        -
+          kind: "text"
+          id: "shared_title"
+          text: "Display"
+          text_align: "center"
+          a11y:
+            label: "Panel settings · Display and sound"
+          max_lines: 1
+          overflow: "ellipsis"
+          layout:
+            height: 28
+            shrink: 0
+          style:
+            background: "transparent"
+            foreground: "foreground"
+            text_role: "tiny_title"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "text"
+              id: "display_card_note"
+              text: "Settings storage unavailable. Changes last until restart."
+              layout:
+                height: "auto"
+                min_height: 14
+                shrink: 0
+              style:
+                background: "transparent"
+                foreground: "muted"
+                text_role: "micro"
+              visible_when: "(settings.available ?? true) == false"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "container"
+                  children:
+                    -
+                      kind: "text"
+                      id: "pi_brightness_notice"
+                      text: "Pi brightness settings do not change the display."
+                      visible_when: "capabilities.target_pi ?? false"
+                      layout: {height: auto, shrink: 0}
+                      wrap: "word"
+                    -
+                      kind: "container"
+                      id: "brightness_row"
+                      layout:
+                        direction: "row"
+                        align: "stretch"
+                        gap: 4
+                        grow: 0
+                        height: 40
+                        shrink: 0
+                      children:
+                        -
+                          kind: "slider"
+                          id: "brightness"
+                          label: "Bright"
+                          unit: "%"
+                          size: "small"
+                          variant: "tonal"
+                          min: 5
+                          max: 100
+                          step: 5
+                          bind: "range_brightness"
+                          bindings:
+                            value: >-
+                              (screen.preview_brightness ?? false) ?
+                              screen.range_brightness :
+                              (settings.display.brightness ?? 80)
+                          events:
+                            change:
+                              -
+                                kind: "set_state"
+                                scope: "screen"
+                                key: "preview_brightness"
+                                value: true
+                            commit:
+                              -
+                                kind: "set_setting"
+                                key: "display.brightness"
+                                value_expr: "screen.range_brightness"
+                              -
+                                kind: "set_state"
+                                scope: "screen"
+                                key: "preview_brightness"
+                                value: false
+                          show_value: false
+                          layout:
+                            grow: 1
+                            basis: 0
+                            min_width: 0
+                        -
+                          kind: "text"
+                          id: "brightness_reading"
+                          text: "%"
+                          bindings:
+                            text: >-
+                              unit(((screen.preview_brightness ?? false) ?
+                              screen.range_brightness :
+                              (settings.display.brightness ?? 80)),"%",0)
+                          text_align: "center"
+                          wrap: "none"
+                          max_lines: 1
+                          layout:
+                            width:
+                              percent: 23
+                            min_width: 56
+                            max_width: 168
+                            shrink: 0
+                          style:
+                            background: "raised"
+                            foreground: "foreground"
+                            text_role: "mono"
+                            radius: 8
+                            border_color: "border"
+                            border_width: 1
+                  layout:
+                    direction: "column"
+                    gap: 2
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    background: "transparent"
+                  id: "brightness_field"
+                -
+                  kind: "container"
+                  children:
+                    -
+                      kind: "text"
+                      id: "timeout_field_label"
+                      text: "Timeout s · 0=never"
+                      layout:
+                        height: "auto"
+                        min_height: 14
+                        shrink: 0
+                      style:
+                        background: "transparent"
+                        foreground: "muted"
+                        text_role: "micro"
+                    -
+                      kind: "number_input"
+                      id: "screen_timeout"
+                      bindings:
+                        value: "settings.display.timeout_s ?? 0"
+                      min: 0
+                      max: 3600
+                      step: 15
+                      layout:
+                        height: 28
+                        shrink: 0
+                      style:
+                        background: "raised"
+                        foreground: "foreground"
+                        border_color: "border"
+                        border_width: 1
+                        radius: 8
+                        text_role: "tiny_button"
+                      a11y:
+                        label: "Timeout s;0=off"
+                        description: "Screen timeout seconds, zero means never"
+                      events:
+                        change:
+                          -
+                            kind: "set_setting"
+                            key: "display.timeout_s"
+                            value_expr: "screen.draft_screen_timeout"
+                  layout:
+                    direction: "column"
+                    gap: 2
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    background: "transparent"
+                  id: "timeout_field"
+              layout:
+                direction: "row"
+                align: "start"
+                gap: 4
+                shrink: 0
+              style:
+                background: "transparent"
+              id: "display_row"
+            -
+              kind: "text"
+              id: "timeout_summary"
+              text: "Screen stays on"
+              layout:
+                height: "auto"
+                min_height: 14
+                shrink: 0
+              style:
+                background: "transparent"
+                foreground: "muted"
+                text_role: "micro"
+              bindings:
+                text: >-
+                  (settings.display.timeout_s ?? 0) == 0 ? "Screen stays on" :
+                  (settings.display.timeout_s ?? 0) < 60 ? concat("Off after ",
+                  text((settings.display.timeout_s ?? 0)), " s") : concat("Off
+                  after ", text(floor((settings.display.timeout_s ?? 0) / 60)),
+                  " min ", text(mod((settings.display.timeout_s ?? 0), 60)), "
+                  s")
+            -
+              kind: "switch"
+              id: "reduce_display_motion"
+              label: "Reduced motion"
+              bindings:
+                value: "settings.display.reduced_motion ?? false"
+              layout:
+                min_height: 28
+                shrink: 0
+              events:
+                change:
+                  -
+                    kind: "set_setting"
+                    key: "display.reduced_motion"
+                    value:
+                      expr: "!(settings.display.reduced_motion ?? false)"
+            -
+              kind: "switch"
+              id: "sound_enabled"
+              label: "Sound"
+              bindings:
+                value: "settings.sound.enabled ?? true"
+              layout:
+                min_height: 28
+                shrink: 0
+              events:
+                change:
+                  -
+                    kind: "set_setting"
+                    key: "sound.enabled"
+                    value:
+                      expr: "!(settings.sound.enabled ?? true)"
+            -
+              kind: "container"
+              id: "pi_sound_volume_group"
+              visible_when: "capabilities.target_pi ?? false"
+              layout: {direction: "column", gap: 8, shrink: 0}
+              style: {background: "transparent"}
+              children:
+                -
+                  kind: "text"
+                  id: "pi_sound_volume_label"
+                  text: "Sound volume (%)"
+                  layout: {height: "auto", min_height: 26, shrink: 0}
+                  style: {background: "transparent", foreground: "muted", text_role: "body"}
+                -
+                  kind: "number_input"
+                  id: "pi_sound_volume"
+                  bindings:
+                    value: "settings.sound.volume_percent ?? 100"
+                  min: 0
+                  max: 100
+                  step: 5
+                  layout: {height: 52, shrink: 0}
+                  style: {background: "raised", foreground: "foreground", border_color: "border", border_width: 1, radius: 8, text_role: "section"}
+                  a11y: {label: "Sound volume percent"}
+                  events:
+                    change:
+                      -
+                        kind: "set_setting"
+                        key: "sound.volume_percent"
+                        value_expr: "screen.draft_pi_sound_volume"
+          layout:
+            direction: "column"
+            grow: 1
+            gap: 4
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n4"
+        -
+          kind: "container"
+          id: "shared_footer"
+          children:
+            -
+              kind: "button"
+              id: "shared_back"
+              text: "Back"
+              asset: "shared/device-v1/responsive/icons/arrow-left.png"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "tiny_button"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+            -
+              kind: "button"
+              id: "shared_stop"
+              text: "Stop"
+              asset: "shared/device-v1/responsive/icons/player-stop.png"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                background: "danger_surface"
+                foreground: "error"
+                text_role: "tiny_button"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "stop.yaml"
+                    mode: "push"
+          layout:
+            direction: "row"
+            gap: 6
+            shrink: 0
+            height: 28
+          style:
+            background: "transparent"
+  -
+    priority: 45
+    shape: "round"
+    max_height: 359
+    root:
+      kind: "container"
+      id: "shared_root"
+      layout:
+        direction: "column"
+        width:
+          percent: 100
+        height:
+          percent: 100
+        padding: 6
+        gap: 6
+      style:
+        background: "background"
+      children:
+        -
+          kind: "text"
+          id: "shared_title"
+          text: "Display"
+          text_align: "center"
+          a11y:
+            label: "Panel settings · Display and sound"
+          max_lines: 1
+          overflow: "ellipsis"
+          layout:
+            height: 28
+            shrink: 0
+          style:
+            background: "transparent"
+            foreground: "foreground"
+            text_role: "tiny_title"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "text"
+              id: "display_card_note"
+              text: "Settings storage unavailable. Changes last until restart."
+              layout:
+                height: "auto"
+                min_height: 14
+                shrink: 0
+              style:
+                background: "transparent"
+                foreground: "muted"
+                text_role: "micro"
+              visible_when: "(settings.available ?? true) == false"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  id: "pi_brightness_notice"
+                  text: "Pi brightness settings do not change the display."
+                  visible_when: "capabilities.target_pi ?? false"
+                  layout: {height: auto, shrink: 0}
+                  wrap: "word"
+                -
+                  kind: "container"
+                  id: "brightness_row"
+                  layout:
+                    direction: "row"
+                    align: "stretch"
+                    gap: 4
+                    grow: 1
+                    height: 40
+                    shrink: 0
+                  children:
+                    -
+                      kind: "slider"
+                      id: "brightness"
+                      label: "Bright"
+                      unit: "%"
+                      size: "small"
+                      variant: "tonal"
+                      min: 5
+                      max: 100
+                      step: 5
+                      bind: "range_brightness"
+                      bindings:
+                        value: >-
+                          (screen.preview_brightness ?? false) ?
+                          screen.range_brightness : (settings.display.brightness
+                          ?? 80)
+                      events:
+                        change:
+                          -
+                            kind: "set_state"
+                            scope: "screen"
+                            key: "preview_brightness"
+                            value: true
+                        commit:
+                          -
+                            kind: "set_setting"
+                            key: "display.brightness"
+                            value_expr: "screen.range_brightness"
+                          -
+                            kind: "set_state"
+                            scope: "screen"
+                            key: "preview_brightness"
+                            value: false
+                      show_value: false
+                      layout:
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                    -
+                      kind: "text"
+                      id: "brightness_reading"
+                      text: "%"
+                      bindings:
+                        text: >-
+                          unit(((screen.preview_brightness ?? false) ?
+                          screen.range_brightness : (settings.display.brightness
+                          ?? 80)),"%",0)
+                      text_align: "center"
+                      wrap: "none"
+                      max_lines: 1
+                      layout:
+                        width:
+                          percent: 23
+                        min_width: 56
+                        max_width: 168
+                        shrink: 0
+                      style:
+                        background: "raised"
+                        foreground: "foreground"
+                        text_role: "mono"
+                        radius: 8
+                        border_color: "border"
+                        border_width: 1
+              layout:
+                direction: "row"
+                gap: 4
+                shrink: 0
+                align: "center"
+                height: 40
+              style:
+                background: "transparent"
+              id: "brightness_field"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  id: "timeout_field_label"
+                  text: "Timeout s\n0=never"
+                  layout:
+                    height: 32
+                    min_height: 14
+                    shrink: 0
+                    width: 60
+                  style:
+                    background: "transparent"
+                    foreground: "muted"
+                    text_role: "micro"
+                -
+                  kind: "number_input"
+                  id: "screen_timeout"
+                  bindings:
+                    value: "settings.display.timeout_s ?? 0"
+                  min: 0
+                  max: 3600
+                  step: 15
+                  layout:
+                    height: 28
+                    shrink: 0
+                    width: 60
+                    grow: 0
+                    basis: "auto"
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    border_color: "border"
+                    border_width: 1
+                    radius: 8
+                    text_role: "tiny_button"
+                  a11y:
+                    label: "Timeout s;0=off"
+                    description: "Screen timeout seconds, zero means never"
+                  events:
+                    change:
+                      -
+                        kind: "set_setting"
+                        key: "display.timeout_s"
+                        value_expr: "screen.draft_screen_timeout"
+              layout:
+                direction: "row"
+                gap: 4
+                shrink: 0
+                align: "center"
+                height: 32
+              style:
+                background: "transparent"
+              id: "timeout_field"
+            -
+              kind: "text"
+              id: "timeout_summary"
+              text: "Screen stays on"
+              layout:
+                height: "auto"
+                min_height: 14
+                shrink: 0
+              style:
+                background: "transparent"
+                foreground: "muted"
+                text_role: "micro"
+              bindings:
+                text: >-
+                  (settings.display.timeout_s ?? 0) == 0 ? "Screen stays on" :
+                  (settings.display.timeout_s ?? 0) < 60 ? concat("Off after ",
+                  text((settings.display.timeout_s ?? 0)), " s") : concat("Off
+                  after ", text(floor((settings.display.timeout_s ?? 0) / 60)),
+                  " min ", text(mod((settings.display.timeout_s ?? 0), 60)), "
+                  s")
+            -
+              kind: "switch"
+              id: "reduce_display_motion"
+              label: "Reduced motion"
+              bindings:
+                value: "settings.display.reduced_motion ?? false"
+              layout:
+                min_height: 28
+                shrink: 0
+              events:
+                change:
+                  -
+                    kind: "set_setting"
+                    key: "display.reduced_motion"
+                    value:
+                      expr: "!(settings.display.reduced_motion ?? false)"
+            -
+              kind: "switch"
+              id: "sound_enabled"
+              label: "Sound"
+              bindings:
+                value: "settings.sound.enabled ?? true"
+              layout:
+                min_height: 28
+                shrink: 0
+              events:
+                change:
+                  -
+                    kind: "set_setting"
+                    key: "sound.enabled"
+                    value:
+                      expr: "!(settings.sound.enabled ?? true)"
+            -
+              kind: "container"
+              id: "pi_sound_volume_group"
+              visible_when: "capabilities.target_pi ?? false"
+              layout: {direction: "column", gap: 8, shrink: 0}
+              style: {background: "transparent"}
+              children:
+                -
+                  kind: "text"
+                  id: "pi_sound_volume_label"
+                  text: "Sound volume (%)"
+                  layout: {height: "auto", min_height: 26, shrink: 0}
+                  style: {background: "transparent", foreground: "muted", text_role: "body"}
+                -
+                  kind: "number_input"
+                  id: "pi_sound_volume"
+                  bindings:
+                    value: "settings.sound.volume_percent ?? 100"
+                  min: 0
+                  max: 100
+                  step: 5
+                  layout: {height: 52, shrink: 0}
+                  style: {background: "raised", foreground: "foreground", border_color: "border", border_width: 1, radius: 8, text_role: "section"}
+                  a11y: {label: "Sound volume percent"}
+                  events:
+                    change:
+                      -
+                        kind: "set_setting"
+                        key: "sound.volume_percent"
+                        value_expr: "screen.draft_pi_sound_volume"
+          layout:
+            direction: "column"
+            grow: 1
+            gap: 4
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n4"
+        -
+          kind: "container"
+          id: "shared_footer"
+          children:
+            -
+              kind: "button"
+              id: "shared_back"
+              text: "Back"
+              asset: "shared/device-v1/responsive/icons/arrow-left.png"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "tiny_button"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+            -
+              kind: "button"
+              id: "shared_stop"
+              text: "Stop"
+              asset: "shared/device-v1/responsive/icons/player-stop.png"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                background: "danger_surface"
+                foreground: "error"
+                text_role: "tiny_button"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "stop.yaml"
+                    mode: "push"
+          layout:
+            direction: "row"
+            gap: 6
+            shrink: 0
+            height: 28
+          style:
+            background: "transparent"
+  -
+    priority: 46
+    shape: "round"
+    max_height: 200
+    root:
+      kind: "container"
+      id: "shared_root"
+      layout:
+        direction: "column"
+        width:
+          percent: 100
+        height:
+          percent: 100
+        padding: 6
+        gap: 6
+      style:
+        background: "background"
+      children:
+        -
+          kind: "text"
+          id: "shared_title"
+          text: "Display"
+          text_align: "center"
+          a11y:
+            label: "Panel settings · Display and sound"
+          max_lines: 1
+          overflow: "ellipsis"
+          layout:
+            height: 28
+            shrink: 0
+          style:
+            background: "transparent"
+            foreground: "foreground"
+            text_role: "tiny_title"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "text"
+              id: "display_card_note"
+              text: "Settings storage unavailable. Changes last until restart."
+              layout:
+                height: "auto"
+                min_height: 14
+                shrink: 0
+              style:
+                background: "transparent"
+                foreground: "muted"
+                text_role: "micro"
+              visible_when: "(settings.available ?? true) == false"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  id: "pi_brightness_notice"
+                  text: "Pi brightness settings do not change the display."
+                  visible_when: "capabilities.target_pi ?? false"
+                  layout: {height: auto, shrink: 0}
+                  wrap: "word"
+                -
+                  kind: "container"
+                  id: "brightness_row"
+                  layout:
+                    direction: "row"
+                    align: "stretch"
+                    gap: 4
+                    grow: 1
+                    height: 40
+                    shrink: 0
+                  children:
+                    -
+                      kind: "slider"
+                      id: "brightness"
+                      label: "Bright"
+                      unit: "%"
+                      size: "small"
+                      variant: "tonal"
+                      min: 5
+                      max: 100
+                      step: 5
+                      bind: "range_brightness"
+                      bindings:
+                        value: >-
+                          (screen.preview_brightness ?? false) ?
+                          screen.range_brightness : (settings.display.brightness
+                          ?? 80)
+                      events:
+                        change:
+                          -
+                            kind: "set_state"
+                            scope: "screen"
+                            key: "preview_brightness"
+                            value: true
+                        commit:
+                          -
+                            kind: "set_setting"
+                            key: "display.brightness"
+                            value_expr: "screen.range_brightness"
+                          -
+                            kind: "set_state"
+                            scope: "screen"
+                            key: "preview_brightness"
+                            value: false
+                      show_value: false
+                      layout:
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                    -
+                      kind: "text"
+                      id: "brightness_reading"
+                      text: "%"
+                      bindings:
+                        text: >-
+                          unit(((screen.preview_brightness ?? false) ?
+                          screen.range_brightness : (settings.display.brightness
+                          ?? 80)),"%",0)
+                      text_align: "center"
+                      wrap: "none"
+                      max_lines: 1
+                      layout:
+                        width:
+                          percent: 23
+                        min_width: 56
+                        max_width: 168
+                        shrink: 0
+                      style:
+                        background: "raised"
+                        foreground: "foreground"
+                        text_role: "mono"
+                        radius: 8
+                        border_color: "border"
+                        border_width: 1
+              layout:
+                direction: "row"
+                gap: 4
+                shrink: 0
+                align: "center"
+                height: 40
+              style:
+                background: "transparent"
+              id: "brightness_field"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  id: "timeout_field_label"
+                  text: "Timeout s\n0=never"
+                  layout:
+                    height: 32
+                    min_height: 14
+                    shrink: 0
+                    width: 60
+                  style:
+                    background: "transparent"
+                    foreground: "muted"
+                    text_role: "micro"
+                -
+                  kind: "number_input"
+                  id: "screen_timeout"
+                  bindings:
+                    value: "settings.display.timeout_s ?? 0"
+                  min: 0
+                  max: 3600
+                  step: 15
+                  layout:
+                    height: 28
+                    shrink: 0
+                    width: 60
+                    grow: 0
+                    basis: "auto"
+                  style:
+                    background: "raised"
+                    foreground: "foreground"
+                    border_color: "border"
+                    border_width: 1
+                    radius: 8
+                    text_role: "tiny_button"
+                  a11y:
+                    label: "Timeout s;0=off"
+                    description: "Screen timeout seconds, zero means never"
+                  events:
+                    change:
+                      -
+                        kind: "set_setting"
+                        key: "display.timeout_s"
+                        value_expr: "screen.draft_screen_timeout"
+              layout:
+                direction: "row"
+                gap: 4
+                shrink: 0
+                align: "center"
+                height: 32
+              style:
+                background: "transparent"
+              id: "timeout_field"
+            -
+              kind: "text"
+              id: "timeout_summary"
+              text: "Screen stays on"
+              layout:
+                height: "auto"
+                min_height: 14
+                shrink: 0
+              style:
+                background: "transparent"
+                foreground: "muted"
+                text_role: "micro"
+              bindings:
+                text: >-
+                  (settings.display.timeout_s ?? 0) == 0 ? "Screen stays on" :
+                  (settings.display.timeout_s ?? 0) < 60 ? concat("Off after ",
+                  text((settings.display.timeout_s ?? 0)), " s") : concat("Off
+                  after ", text(floor((settings.display.timeout_s ?? 0) / 60)),
+                  " min ", text(mod((settings.display.timeout_s ?? 0), 60)), "
+                  s")
+            -
+              kind: "switch"
+              id: "reduce_display_motion"
+              label: "Reduced motion"
+              bindings:
+                value: "settings.display.reduced_motion ?? false"
+              layout:
+                min_height: 28
+                shrink: 0
+              events:
+                change:
+                  -
+                    kind: "set_setting"
+                    key: "display.reduced_motion"
+                    value:
+                      expr: "!(settings.display.reduced_motion ?? false)"
+            -
+              kind: "switch"
+              id: "sound_enabled"
+              label: "Sound"
+              bindings:
+                value: "settings.sound.enabled ?? true"
+              layout:
+                min_height: 28
+                shrink: 0
+              events:
+                change:
+                  -
+                    kind: "set_setting"
+                    key: "sound.enabled"
+                    value:
+                      expr: "!(settings.sound.enabled ?? true)"
+            -
+              kind: "container"
+              id: "pi_sound_volume_group"
+              visible_when: "capabilities.target_pi ?? false"
+              layout: {direction: "column", gap: 8, shrink: 0}
+              style: {background: "transparent"}
+              children:
+                -
+                  kind: "text"
+                  id: "pi_sound_volume_label"
+                  text: "Sound volume (%)"
+                  layout: {height: "auto", min_height: 26, shrink: 0}
+                  style: {background: "transparent", foreground: "muted", text_role: "body"}
+                -
+                  kind: "number_input"
+                  id: "pi_sound_volume"
+                  bindings:
+                    value: "settings.sound.volume_percent ?? 100"
+                  min: 0
+                  max: 100
+                  step: 5
+                  layout: {height: 52, shrink: 0}
+                  style: {background: "raised", foreground: "foreground", border_color: "border", border_width: 1, radius: 8, text_role: "section"}
+                  a11y: {label: "Sound volume percent"}
+                  events:
+                    change:
+                      -
+                        kind: "set_setting"
+                        key: "sound.volume_percent"
+                        value_expr: "screen.draft_pi_sound_volume"
+          layout:
+            direction: "column"
+            grow: 1
+            gap: 4
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n4"
+        -
+          kind: "container"
+          id: "shared_footer"
+          children:
+            -
+              kind: "button"
+              id: "shared_back"
+              text: "Back"
+              asset: "shared/device-v1/responsive/icons/arrow-left.png"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "tiny_button"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+            -
+              kind: "button"
+              id: "shared_stop"
+              text: "Stop"
+              asset: "shared/device-v1/responsive/icons/player-stop.png"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                background: "danger_surface"
+                foreground: "error"
+                text_role: "tiny_button"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "stop.yaml"
+                    mode: "push"
+          layout:
+            direction: "row"
+            gap: 6
+            shrink: 0
+            height: 28
+          style:
+            background: "transparent"
+  -
+    priority: 21
+    max_width: 319
+    root:
+      kind: "container"
+      id: "shared_root"
+      layout:
+        direction: "column"
+        width:
+          percent: 100
+        height:
+          percent: 100
+        padding: 6
+        gap: 6
+      style:
+        background: "background"
+      children:
+        -
+          kind: "text"
+          id: "shared_title"
+          text: "Display"
+          text_align: "center"
+          a11y:
+            label: "Panel settings · Display and sound"
+          max_lines: 1
+          overflow: "ellipsis"
+          layout:
+            height: 28
+            shrink: 0
+          style:
+            background: "transparent"
+            foreground: "foreground"
+            text_role: "tiny_title"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "text"
+              id: "display_card_note"
+              text: "Settings storage unavailable. Changes last until restart."
+              layout:
+                height: "auto"
+                min_height: 16
+                shrink: 0
+              style:
+                background: "transparent"
+                foreground: "muted"
+                text_role: "caption"
+              visible_when: "(settings.available ?? true) == false"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "container"
+                  children:
+                    -
+                      kind: "text"
+                      id: "pi_brightness_notice"
+                      text: "Pi brightness settings do not change the display."
+                      visible_when: "capabilities.target_pi ?? false"
+                      layout: {height: auto, shrink: 0}
+                      wrap: "word"
+                    -
+                      kind: "container"
+                      id: "brightness_row"
+                      layout:
+                        direction: "row"
+                        align: "stretch"
+                        gap: 4
+                        grow: 0
+                        height: 40
+                        shrink: 0
+                      children:
+                        -
+                          kind: "slider"
+                          id: "brightness"
+                          label: "Bright"
+                          unit: "%"
+                          size: "small"
+                          variant: "tonal"
+                          min: 5
+                          max: 100
+                          step: 5
+                          bind: "range_brightness"
+                          bindings:
+                            value: >-
+                              (screen.preview_brightness ?? false) ?
+                              screen.range_brightness :
+                              (settings.display.brightness ?? 80)
+                          events:
+                            change:
+                              -
+                                kind: "set_state"
+                                scope: "screen"
+                                key: "preview_brightness"
+                                value: true
+                            commit:
+                              -
+                                kind: "set_setting"
+                                key: "display.brightness"
+                                value_expr: "screen.range_brightness"
+                              -
+                                kind: "set_state"
+                                scope: "screen"
+                                key: "preview_brightness"
+                                value: false
+                          show_value: false
+                          layout:
+                            grow: 1
+                            basis: 0
+                            min_width: 0
+                        -
+                          kind: "text"
+                          id: "brightness_reading"
+                          text: "%"
+                          bindings:
+                            text: >-
+                              unit(((screen.preview_brightness ?? false) ?
+                              screen.range_brightness :
+                              (settings.display.brightness ?? 80)),"%",0)
+                          text_align: "center"
+                          wrap: "none"
+                          max_lines: 1
+                          layout:
+                            width:
+                              percent: 23
+                            min_width: 56
+                            max_width: 168
+                            shrink: 0
+                          style:
+                            background: "raised"
+                            foreground: "foreground"
+                            text_role: "mono"
+                            radius: 8
+                            border_color: "border"
+                            border_width: 1
+                  layout:
+                    direction: "column"
+                    gap: 2
+                    shrink: 0
+                    min_width: 120
+                  style:
+                    background: "transparent"
+                  id: "brightness_field"
+                -
+                  kind: "container"
+                  children:
+                    -
+                      kind: "text"
+                      id: "timeout_field_label"
+                      text: "Timeout (s), 0 = never"
+                      layout:
+                        height: "auto"
+                        min_height: 16
+                        shrink: 0
+                      style:
+                        background: "transparent"
+                        foreground: "muted"
+                        text_role: "caption"
+                    -
+                      kind: "number_input"
+                      id: "screen_timeout"
+                      bindings:
+                        value: "settings.display.timeout_s ?? 0"
+                      min: 0
+                      max: 3600
+                      step: 15
+                      layout:
+                        height: 36
+                        shrink: 0
+                      style:
+                        background: "raised"
+                        foreground: "foreground"
+                        border_color: "border"
+                        border_width: 1
+                        radius: 8
+                        text_role: "label"
+                      a11y:
+                        label: "Screen timeout seconds, zero means never"
+                      events:
+                        change:
+                          -
+                            kind: "set_setting"
+                            key: "display.timeout_s"
+                            value_expr: "screen.draft_screen_timeout"
+                  layout:
+                    direction: "column"
+                    gap: 2
+                    shrink: 0
+                    min_width: 120
+                  style:
+                    background: "transparent"
+                  id: "timeout_field"
+              layout:
+                direction: "column"
+                align: "stretch"
+                gap: 6
+                shrink: 0
+                wrap: false
+              style:
+                background: "transparent"
+              id: "display_row"
+            -
+              kind: "text"
+              id: "timeout_summary"
+              text: "Screen stays on"
+              layout:
+                height: "auto"
+                min_height: 16
+                shrink: 0
+              style:
+                background: "transparent"
+                foreground: "muted"
+                text_role: "caption"
+              bindings:
+                text: >-
+                  (settings.display.timeout_s ?? 0) == 0 ? "Screen stays on" :
+                  (settings.display.timeout_s ?? 0) < 60 ? concat("Off after ",
+                  text((settings.display.timeout_s ?? 0)), " s") : concat("Off
+                  after ", text(floor((settings.display.timeout_s ?? 0) / 60)),
+                  " min ", text(mod((settings.display.timeout_s ?? 0), 60)), "
+                  s")
+            -
+              kind: "text"
+              id: "display_motion_name"
+              text: "Motion"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "muted"
+                background: "transparent"
+            -
+              kind: "switch"
+              id: "reduce_display_motion"
+              label: "Reduced"
+              bindings:
+                value: "settings.display.reduced_motion ?? false"
+              layout:
+                min_height: 40
+                shrink: 0
+              events:
+                change:
+                  -
+                    kind: "set_setting"
+                    key: "display.reduced_motion"
+                    value:
+                      expr: "!(settings.display.reduced_motion ?? false)"
+            -
+              kind: "switch"
+              id: "sound_enabled"
+              label: "Sound"
+              bindings:
+                value: "settings.sound.enabled ?? true"
+              layout:
+                min_height: 40
+                shrink: 0
+              events:
+                change:
+                  -
+                    kind: "set_setting"
+                    key: "sound.enabled"
+                    value:
+                      expr: "!(settings.sound.enabled ?? true)"
+            -
+              kind: "container"
+              id: "pi_sound_volume_group"
+              visible_when: "capabilities.target_pi ?? false"
+              layout: {direction: "column", gap: 8, shrink: 0}
+              style: {background: "transparent"}
+              children:
+                -
+                  kind: "text"
+                  id: "pi_sound_volume_label"
+                  text: "Sound volume (%)"
+                  layout: {height: "auto", min_height: 26, shrink: 0}
+                  style: {background: "transparent", foreground: "muted", text_role: "body"}
+                -
+                  kind: "number_input"
+                  id: "pi_sound_volume"
+                  bindings:
+                    value: "settings.sound.volume_percent ?? 100"
+                  min: 0
+                  max: 100
+                  step: 5
+                  layout: {height: 52, shrink: 0}
+                  style: {background: "raised", foreground: "foreground", border_color: "border", border_width: 1, radius: 8, text_role: "section"}
+                  a11y: {label: "Sound volume percent"}
+                  events:
+                    change:
+                      -
+                        kind: "set_setting"
+                        key: "sound.volume_percent"
+                        value_expr: "screen.draft_pi_sound_volume"
+          layout:
+            direction: "column"
+            grow: 1
+            gap: 6
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n4"
+        -
+          kind: "container"
+          id: "shared_footer"
+          children:
+            -
+              kind: "button"
+              id: "shared_back"
+              text: "Back"
+              asset: "shared/device-v1/responsive/icons/arrow-left.png"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "tiny_button"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+            -
+              kind: "button"
+              id: "shared_stop"
+              text: "Stop"
+              asset: "shared/device-v1/responsive/icons/player-stop.png"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                background: "danger_surface"
+                foreground: "error"
+                text_role: "tiny_button"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "stop.yaml"
+                    mode: "push"
+          layout:
+            direction: "row"
+            gap: 6
+            shrink: 0
+            height: 28
+          style:
+            background: "transparent"
+  -
+    priority: 47
+    shape: "rect"
+    min_width: 480
+    max_height: 200
+    root:
+      kind: "container"
+      id: "shared_root"
+      layout:
+        direction: "row"
+        width:
+          percent: 100
+        height:
+          percent: 100
+        padding: 8
+        gap: 6
+      style:
+        background: "background"
+      children:
+        -
+          kind: "container"
+          id: "shared_main"
+          children:
+            -
+              kind: "text"
+              id: "shared_title"
+              text: "Display"
+              text_align: "center"
+              a11y:
+                label: "Panel settings · Display and sound"
+              max_lines: 1
+              overflow: "ellipsis"
+              layout:
+                height: 20
+                shrink: 0
+              style:
+                background: "transparent"
+                foreground: "foreground"
+                text_role: "tiny_title"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  id: "display_card_note"
+                  text: "Settings storage unavailable. Changes last until restart."
+                  layout:
+                    height: "auto"
+                    min_height: 14
+                    shrink: 0
+                  style:
+                    background: "transparent"
+                    foreground: "muted"
+                    text_role: "micro"
+                  visible_when: "(settings.available ?? true) == false"
+                -
+                  kind: "container"
+                  children:
+                    -
+                      kind: "container"
+                      children:
+                        -
+                          kind: "text"
+                          id: "pi_brightness_notice"
+                          text: "Pi brightness settings do not change the display."
+                          visible_when: "capabilities.target_pi ?? false"
+                          layout: {height: auto, shrink: 0}
+                          wrap: "word"
+                        -
+                          kind: "container"
+                          id: "brightness_row"
+                          layout:
+                            direction: "row"
+                            align: "stretch"
+                            gap: 4
+                            grow: 0
+                            height: 40
+                            shrink: 0
+                          children:
+                            -
+                              kind: "slider"
+                              id: "brightness"
+                              label: "Bright"
+                              unit: "%"
+                              size: "small"
+                              variant: "tonal"
+                              min: 5
+                              max: 100
+                              step: 5
+                              bind: "range_brightness"
+                              bindings:
+                                value: >-
+                                  (screen.preview_brightness ?? false) ?
+                                  screen.range_brightness :
+                                  (settings.display.brightness ?? 80)
+                              events:
+                                change:
+                                  -
+                                    kind: "set_state"
+                                    scope: "screen"
+                                    key: "preview_brightness"
+                                    value: true
+                                commit:
+                                  -
+                                    kind: "set_setting"
+                                    key: "display.brightness"
+                                    value_expr: "screen.range_brightness"
+                                  -
+                                    kind: "set_state"
+                                    scope: "screen"
+                                    key: "preview_brightness"
+                                    value: false
+                              show_value: false
+                              layout:
+                                grow: 1
+                                basis: 0
+                                min_width: 0
+                            -
+                              kind: "text"
+                              id: "brightness_reading"
+                              text: "%"
+                              bindings:
+                                text: >-
+                                  unit(((screen.preview_brightness ?? false) ?
+                                  screen.range_brightness :
+                                  (settings.display.brightness ?? 80)),"%",0)
+                              text_align: "center"
+                              wrap: "none"
+                              max_lines: 1
+                              layout:
+                                width:
+                                  percent: 23
+                                min_width: 56
+                                max_width: 168
+                                shrink: 0
+                              style:
+                                background: "raised"
+                                foreground: "foreground"
+                                text_role: "mono"
+                                radius: 8
+                                border_color: "border"
+                                border_width: 1
+                      layout:
+                        direction: "column"
+                        gap: 2
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                      style:
+                        background: "transparent"
+                      id: "brightness_field"
+                    -
+                      kind: "container"
+                      children:
+                        -
+                          kind: "text"
+                          id: "timeout_field_label"
+                          text: "Timeout s · 0=never"
+                          layout:
+                            height: "auto"
+                            min_height: 14
+                            shrink: 0
+                          style:
+                            background: "transparent"
+                            foreground: "muted"
+                            text_role: "micro"
+                        -
+                          kind: "number_input"
+                          id: "screen_timeout"
+                          bindings:
+                            value: "settings.display.timeout_s ?? 0"
+                          min: 0
+                          max: 3600
+                          step: 15
+                          layout:
+                            height: 28
+                            shrink: 0
+                          style:
+                            background: "raised"
+                            foreground: "foreground"
+                            border_color: "border"
+                            border_width: 1
+                            radius: 8
+                            text_role: "tiny_button"
+                          a11y:
+                            label: "Timeout s;0=off"
+                            description: "Screen timeout seconds, zero means never"
+                          events:
+                            change:
+                              -
+                                kind: "set_setting"
+                                key: "display.timeout_s"
+                                value_expr: "screen.draft_screen_timeout"
+                      layout:
+                        direction: "column"
+                        gap: 2
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                      style:
+                        background: "transparent"
+                      id: "timeout_field"
+                  layout:
+                    direction: "row"
+                    align: "start"
+                    gap: 4
+                    shrink: 0
+                  style:
+                    background: "transparent"
+                  id: "display_row"
+                -
+                  kind: "text"
+                  id: "timeout_summary"
+                  text: "Screen stays on"
+                  layout:
+                    height: "auto"
+                    min_height: 14
+                    shrink: 0
+                  style:
+                    background: "transparent"
+                    foreground: "muted"
+                    text_role: "micro"
+                  bindings:
+                    text: >-
+                      (settings.display.timeout_s ?? 0) == 0 ? "Screen stays on"
+                      : (settings.display.timeout_s ?? 0) < 60 ? concat("Off
+                      after ", text((settings.display.timeout_s ?? 0)), " s") :
+                      concat("Off after ",
+                      text(floor((settings.display.timeout_s ?? 0) / 60)), " min
+                      ", text(mod((settings.display.timeout_s ?? 0), 60)), " s")
+                -
+                  kind: "switch"
+                  id: "reduce_display_motion"
+                  label: "Reduced motion"
+                  bindings:
+                    value: "settings.display.reduced_motion ?? false"
+                  layout:
+                    min_height: 28
+                    shrink: 0
+                  events:
+                    change:
+                      -
+                        kind: "set_setting"
+                        key: "display.reduced_motion"
+                        value:
+                          expr: "!(settings.display.reduced_motion ?? false)"
+                -
+                  kind: "switch"
+                  id: "sound_enabled"
+                  label: "Sound"
+                  bindings:
+                    value: "settings.sound.enabled ?? true"
+                  layout:
+                    min_height: 28
+                    shrink: 0
+                  events:
+                    change:
+                      -
+                        kind: "set_setting"
+                        key: "sound.enabled"
+                        value:
+                          expr: "!(settings.sound.enabled ?? true)"
+                -
+                  kind: "container"
+                  id: "pi_sound_volume_group"
+                  visible_when: "capabilities.target_pi ?? false"
+                  layout: {direction: "column", gap: 8, shrink: 0}
+                  style: {background: "transparent"}
+                  children:
+                    -
+                      kind: "text"
+                      id: "pi_sound_volume_label"
+                      text: "Sound volume (%)"
+                      layout: {height: "auto", min_height: 26, shrink: 0}
+                      style: {background: "transparent", foreground: "muted", text_role: "body"}
+                    -
+                      kind: "number_input"
+                      id: "pi_sound_volume"
+                      bindings:
+                        value: "settings.sound.volume_percent ?? 100"
+                      min: 0
+                      max: 100
+                      step: 5
+                      layout: {height: 52, shrink: 0}
+                      style: {background: "raised", foreground: "foreground", border_color: "border", border_width: 1, radius: 8, text_role: "section"}
+                      a11y: {label: "Sound volume percent"}
+                      events:
+                        change:
+                          -
+                            kind: "set_setting"
+                            key: "sound.volume_percent"
+                            value_expr: "screen.draft_pi_sound_volume"
+              layout:
+                direction: "column"
+                grow: 1
+                gap: 4
+                overflow: "scroll"
+              style:
+                background: "transparent"
+              id: "n4"
+          layout:
+            direction: "column"
+            grow: 1
+            basis: 0
+            min_width: 0
+            gap: 4
+            height:
+              percent: 100
+        -
+          kind: "container"
+          id: "shared_footer"
+          children:
+            -
+              kind: "button"
+              id: "shared_back"
+              text: "Back"
+              asset: "shared/device-v1/responsive/icons/arrow-left.png"
+              layout:
+                grow: 1
+                basis: 0
+                shrink: 0
+              style:
+                background: "raised"
+                foreground: "foreground"
+                text_role: "button"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              icon_stack: true
+              extensions:
+                smoothie:button-fit: "fixed"
+            -
+              kind: "button"
+              id: "shared_stop"
+              text: "Stop"
+              asset: "shared/device-v1/responsive/icons/player-stop.png"
+              layout:
+                grow: 1
+                basis: 0
+                shrink: 0
+              style:
+                background: "danger_surface"
+                foreground: "error"
+                text_role: "button"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "stop.yaml"
+                    mode: "push"
+              icon_stack: true
+              extensions:
+                smoothie:button-fit: "fixed"
+          layout:
+            direction: "column"
+            gap: 6
+            shrink: 0
+            width: 72
+          style:
+            background: "transparent"
+parameters:
+  return_path:
+    values:
+      -
+        "menu"
+      -
+        "history"
+    default: "menu"
+extensions:
+  smoothie:button-fit: "page"
+  smoothie-control:short-display-rail:
+    home: "home.yaml"
+    icons: "shared/device-v1/responsive/icons/"
+    machine_status: false

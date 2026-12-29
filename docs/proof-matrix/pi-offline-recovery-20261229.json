@@ -1,0 +1,82 @@
+{
+  "inputs": {
+    "distribution/pi-image/collect.py": "324c75ae2d48e0c240c2ceff8924180409425d227752422ee52f471d75572f19",
+    "distribution/pi-image/test_collect.py": "65a4187e192a8e3666cb0e68760005234d6726af2eb5f42ae820be097d8708e9",
+    "distribution/pi-image/prepare_update.py": "f039fa8f1346d294b0c2a348b259300511b30adc55dd2325f8cb1aef557fc616",
+    "distribution/pi-qemu/semantic_frames.py": "a2dbe141a3adf2f89c7fee250750204f902b29e1770ea090e68f23f551129a1a",
+    "distribution/pi-qemu/test_semantic_frames.py": "8d3ed92f6b45845c38261015e9c7815241fc2a1a73d822c8c9687e9faa5d084a",
+    "distribution/pi-qemu/qualify_pause.py": "c74e4d99e2cb9ae72631d21092c584b1e32f0cff9867d2ed0a2e56eb758c054f",
+    "distribution/pi-qemu/test_qualify_pause.py": "7a9d1ac380e822f713436bebd41c40ca9200c3157eff0addd160ba303e1badd2",
+    "distribution/pi-qemu/pause_controller_fixture.py": "b8e0371dac0718881b935b854bf2d43f67d1c70243a298058bb2aa1bfdcca58b"
+  },
+  "runs": [
+    {
+      "directory": "distribution/pi-qemu",
+      "command": [
+        "python3",
+        "-B",
+        "test_semantic_frames.py"
+      ],
+      "exit": 0,
+      "results": [
+        "{\"type\": \"result\", \"test\": \"Emulator control metadata\", \"cases\": 94}"
+      ]
+    },
+    {
+      "directory": "distribution/pi-qemu",
+      "command": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "test_qualify_pause"
+      ],
+      "exit": 0,
+      "results": [
+        "test_acknowledged (test_qualify_pause.PauseReplayTest.test_acknowledged) ... ok",
+        "test_controller_fixture (test_qualify_pause.PauseReplayTest.test_controller_fixture) ... ok",
+        "test_denial_requires_read_only_observations (test_qualify_pause.PauseReplayTest.test_denial_requires_read_only_observations) ... ok",
+        "test_identity_mismatch_requires_silence (test_qualify_pause.PauseReplayTest.test_identity_mismatch_requires_silence) ... ok",
+        "test_lost_stop_requires_fresh_identity_without_replay (test_qualify_pause.PauseReplayTest.test_lost_stop_requires_fresh_identity_without_replay) ... ok",
+        "test_manual_discovery_requires_idle_verified_session_and_resumed_polling (test_qualify_pause.PauseReplayTest.test_manual_discovery_requires_idle_verified_session_and_resumed_polling) ... ok",
+        "test_reconnected (test_qualify_pause.PauseReplayTest.test_reconnected) ... ok",
+        "test_reject_stale_observations_and_unexpected_writes (test_qualify_pause.PauseReplayTest.test_reject_stale_observations_and_unexpected_writes) ... ok",
+        "test_stop_requires_exactly_one_request_after_identity_and_status (test_qualify_pause.PauseReplayTest.test_stop_requires_exactly_one_request_after_identity_and_status) ... ok",
+        "",
+        "----------------------------------------------------------------------",
+        "Ran 9 tests in 0.043s",
+        "",
+        "OK"
+      ]
+    },
+    {
+      "directory": "distribution/pi-image",
+      "command": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "test_collect.ImageCollection.test_stop_recovery_rejects_repeated_write_or_capture",
+        "test_collect.ImageCollection.test_cancel_denial_rejects_abort_on_read_only_peer",
+        "test_collect.ImageCollection.test_emulator_bundle",
+        "test_collect.ImageCollection.test_each_peer_transcript_required_and_checked",
+        "test_collect.ImageCollection.test_damaged_chooser_requires_capture"
+      ],
+      "exit": 0,
+      "results": [
+        "test_stop_recovery_rejects_repeated_write_or_capture (test_collect.ImageCollection.test_stop_recovery_rejects_repeated_write_or_capture) ... ok",
+        "test_cancel_denial_rejects_abort_on_read_only_peer (test_collect.ImageCollection.test_cancel_denial_rejects_abort_on_read_only_peer) ... ok",
+        "test_emulator_bundle (test_collect.ImageCollection.test_emulator_bundle) ... ok",
+        "test_each_peer_transcript_required_and_checked (test_collect.ImageCollection.test_each_peer_transcript_required_and_checked) ... ok",
+        "test_damaged_chooser_requires_capture (test_collect.ImageCollection.test_damaged_chooser_requires_capture) ... ok",
+        "",
+        "----------------------------------------------------------------------",
+        "Ran 5 tests in 18.549s",
+        "",
+        "OK"
+      ]
+    }
+  ]
+}

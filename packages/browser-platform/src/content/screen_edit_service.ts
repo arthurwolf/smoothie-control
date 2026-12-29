@@ -3,7 +3,7 @@ import type { ComponentRegistry, Limits, Result, ScreenCustomization } from '@sm
 import { customize_screen_yaml, identify_screen_parameters, normalize_content_path, type ScreenAiEditScope, type ScreenAiEditTarget } from '@smoothie-control/core';
 // Ours
 import { failure, success, boundary_error } from '../result';
-import type { ContentFiles } from './content_files';
+import { same_bytes, type ContentFiles } from './content_files';
 import type { ApprovedScreenEdit } from './screen_ai_edit_controller';
 import { is_yaml_path } from './media_types';
 
@@ -72,7 +72,7 @@ export class ScreenEditService {
      const scoped = edit.scope === 'current_version';
      if (scoped && !tuple) return failure('edit_scope', 'The screen has no parameter versions.', false);
      const original = scoped ? effective : source.bytes;
-     if (edit.original.length !== original.length || !edit.original.every((byte, index) => original[index] === byte))
+     if (!same_bytes(edit.original, original))
       return failure('edit_conflict', 'The reviewed source does not match the requested edit scope.');
      return storage.publish_screen_edit({
       interface_id, source, candidate: edit.candidate, dependencies: edit.dependencies,

@@ -34,40 +34,93 @@ export async function write_file(root: DirectoryHandle, path: string, bytes: Uin
 }
 /** Remove one file if it exists. */
 export async function remove_file(root: DirectoryHandle, path: string): Promise<void> {
- if (!await read_file(root, path)) return;
  const slash = path.lastIndexOf('/');
  const directory = slash < 0 ? root : await find_directory(root, path.slice(0, slash));
- if (!directory?.removeEntry) throw new Error('The folder was not opened for writing.');
- await directory.removeEntry(path.slice(slash + 1));
+ if (!directory) return;
+ const name = path.slice(slash + 1);
+ // Check the entry kind without opening its data or walking the path twice.
+ try { await directory.getFileHandle(name); }
+ catch (error) { if (is_missing(error)) return; throw error; }
+ if (!directory.removeEntry) throw new Error('The folder was not opened for writing.');
+ try { await directory.removeEntry(name); }
+ catch (error) { if (!(error instanceof DOMException && error.name === 'NotFoundError')) throw error; }
 }
-/** Walk only descendants of an explicitly granted directory, with bounded depth/count. */
-export function directory_source(root: DirectoryHandle, limits: PackageReadLimits): PackageSource {
- let disposed = false;let indexed:Set<string>|undefined;
- return { label: root.name,inventory:'complete', async paths(signal) {
-  const paths: string[] = []; const pending: { handle: DirectoryHandle; prefix: string; depth: number }[] = [{ handle: root, prefix: '', depth: 0 }];
-  try {
-   while (pending.length) {
-    const current = pending.shift(); if (!current) break;
-    if (current.depth > 32) return failure('depth_limit', 'Package directory is too deep.', false);
-    for await (const [name, handle] of current.handle.entries()) {
-     if (disposed || signal.aborted) return failure('cancelled', 'Directory import cancelled.');
-     const path = normalize_content_path(current.prefix + name); if (!path.ok) return path;
-     if (handle.kind === 'directory') pending.push({ handle, prefix: path.value + '/', depth: current.depth + 1 }); else paths.push(path.value);
-     if (paths.length + pending.length > limits.max_files) return failure('file_limit', 'Package directory has too many entries.', false);
-    }
-   }
-   const folded=new Set<string>();for(const path of paths){const key=path.toLocaleLowerCase('en-US');if(folded.has(key))return failure('path_collision','Directory has duplicate or case-colliding package paths.',false);folded.add(key);}indexed=new Set(paths);return success(paths);
-  } catch (error) { return { ok: false, error: boundary_error(error, 'Inspect package directory') }; }
- }, async read(path, max_bytes, signal) {
-  const normalized = normalize_content_path(path); if (!normalized.ok) return normalized;
-  if (disposed || signal.aborted) return failure('cancelled', 'Directory source closed.');
-  if(!indexed?.has(normalized.value))return failure('unindexed_path','Enumerate the granted package directory before reading a listed file.',false);
-  try {
-   const parts = normalized.value.split('/'); if(parts.length>32)return failure('depth_limit','Package path exceeds directory depth limit.',false); const filename = parts.pop(); if (!filename) return failure('invalid_path', 'Missing filename.', false);
-   let directory = root; for (const part of parts) directory = await directory.getDirectoryHandle(part);
-   const file = await (await directory.getFileHandle(filename)).getFile();
-   if (file.size > Math.min(max_bytes, limits.max_file_bytes)) return failure('byte_limit', 'Package file is too large.', false);
-   return bounded_stream(file.stream(), max_bytes, signal);
-  } catch (error) { return { ok: false, error: boundary_error(error, 'Read directory file') }; }
- }, dispose() { disposed = true;indexed?.clear();indexed=undefined; } };
+interface DirectoryOptions extends PackageReadLimits {
+    readonly include?: (path: string, is_directory: boolean) => boolean;
+}
+
+/** Retain the handles returned by enumeration for this import only. Each
+ * read still obtains a fresh File, so edits or a revoked grant stay visible. */
+export function directory_source(root: DirectoryHandle, limits: DirectoryOptions): PackageSource {
+    let disposed = false;
+    let indexed: Map<string, FileHandle> | undefined;
+    let revision = 0;
+
+    return {
+        label: root.name,
+        inventory: 'complete',
+        independent_reads: true,
+        async paths(signal) {
+            if (disposed || signal.aborted) return failure('cancelled', 'Directory import cancelled.');
+            const generation = ++revision;
+            indexed = undefined;
+            const files = new Map<string, FileHandle>();
+            const folded = new Set<string>();
+            const pending = [{ handle: root, prefix: '', depth: 0 }];
+            try {
+                for (const current of pending) {
+                    if (current.depth > 32) return failure('depth_limit', 'Package directory is too deep.', false);
+                    for await (const [name, handle] of current.handle.entries()) {
+                        if (disposed || generation !== revision || signal.aborted) return failure('cancelled', 'Directory import cancelled.');
+                        if (name.includes('/') || name.includes('\\')) return failure('invalid_path', 'Invalid directory entry.', false);
+                        const path = normalize_content_path(current.prefix + name);
+                        if (!path.ok) return path;
+                        const key = path.value.toLowerCase();
+                        if (folded.has(key)) return failure('path_collision', 'Directory has duplicate or case-colliding package paths.', false);
+                        folded.add(key);
+                        if (folded.size > 2 * limits.max_files) return failure('file_limit', 'Package directory has too many entries.', false);
+                        if (limits.include && !limits.include(path.value, handle.kind === 'directory')) continue;
+                        if (handle.kind === 'directory') {
+                            if (pending.length > limits.max_files) return failure('file_limit', 'Package has too many directories.', false);
+                            pending.push({ handle, prefix: path.value + '/', depth: current.depth + 1 });
+                        } else {
+                            if (current.depth >= 32) return failure('depth_limit', 'Package path exceeds directory depth limit.', false);
+                            if (files.size >= limits.max_files) return failure('file_limit', 'Package directory has too many files.', false);
+                            files.set(path.value, handle);
+                        }
+                    }
+                }
+                if (disposed || generation !== revision || signal.aborted) return failure('cancelled', 'Directory import cancelled.');
+                indexed = files;
+                return success([...files.keys()]);
+            } catch (error) {
+                return { ok: false, error: boundary_error(error, 'Inspect package directory') };
+            }
+        },
+        async read(path, max_bytes, signal) {
+            if (disposed || signal.aborted) return failure('cancelled', 'Directory source closed.');
+            const generation = revision;
+            let handle = indexed?.get(path);
+            if (!handle) {
+                const normalized = normalize_content_path(path);
+                if (!normalized.ok) return normalized;
+                handle = indexed?.get(normalized.value);
+                if (!handle) return failure('unindexed_path', 'Enumerate the package directory before reading a listed file.', false);
+            }
+            try {
+                const file = await handle.getFile();
+                if (generation !== revision) return failure('cancelled', 'Directory source changed.');
+                const result = await bounded_stream(file, Math.min(max_bytes, limits.max_file_bytes), signal);
+                if (generation !== revision) return failure('cancelled', 'Directory source changed.');
+                return result;
+            } catch (error) {
+                return { ok: false, error: boundary_error(error, 'Read directory file') };
+            }
+        },
+        dispose() {
+            disposed = true;
+            ++revision;
+            indexed = undefined;
+        },
+    };
 }

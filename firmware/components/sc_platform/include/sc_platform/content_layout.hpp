@@ -19,6 +19,41 @@ inline bool starts_with(std::string_view value, std::string_view prefix) {
 inline bool ends_with(std::string_view value, std::string_view suffix) {
     return value.size() >= suffix.size() && value.compare(value.size() - suffix.size(), suffix.size(), suffix) == 0;
 }
+inline bool interface_folder(std::string_view folder) {
+    if (folder.empty() || folder.size() > 48 || folder.front() < 'a' || folder.front() > 'z') return false;
+    for (char c : folder)
+        if (!((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_' || c == '-')) return false;
+    return true;
+}
+
+// The same names must be reserved by the writer, the sweeper and USB listings.
+// Match the entire generated basename, never an arbitrary substring of user data.
+inline constexpr std::string_view kTemporaryMarker = ".sc-tmp-";
+inline bool decimal_suffix(std::string_view value, size_t max_digits) {
+    if (value.empty() || value.size() > max_digits || value.front() == '0') return false;
+    for (char c : value) if (c < '0' || c > '9') return false;
+    return true;
+}
+
+inline bool temporary_name(std::string_view name) {
+    if (name.empty() || name.front() != '.') return false;
+    const auto at = name.rfind(kTemporaryMarker);
+    if (at == std::string_view::npos || at < 2) return false;
+    const auto counter = name.substr(at + kTemporaryMarker.size());
+    return decimal_suffix(counter, 10) && (counter.size() < 10 || counter <= "4294967295");
+}
+
+// Only a root-level .trash-<interface>-<1..999> directory is import debris.
+inline std::optional<std::string_view> replaced_folder(std::string_view name) {
+    if (!starts_with(name, ".trash-")) return std::nullopt;
+    name.remove_prefix(7);
+    const auto dash = name.rfind('-');
+    if (dash == std::string_view::npos || !decimal_suffix(name.substr(dash + 1), 3)) return std::nullopt;
+    const auto folder = name.substr(0, dash);
+    if (!interface_folder(folder)) return std::nullopt;
+    return folder;
+}
+
 // Path below src/ ("cnc/home.yaml") for a root-relative source path, or nullopt.
 inline std::optional<std::string> source_relative(std::string_view relative) {
     if (!starts_with(relative, kSourcePrefix) || relative.size() == kSourcePrefix.size()) return std::nullopt;

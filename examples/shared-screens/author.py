@@ -1,12 +1,5 @@
-"""Author the common device library once; screens reference it by `shared/...` path.
-
-The library is staged once as data/screens/src/shared/ on the SD card. Package
-manifests no longer list or hash these files (plan U9).
-
-The existing Wi-Fi authoring output supplies the established settings/network
-controls. Only its content area is reused: machine-specific chrome is removed.
-No files are written on import.
-"""
+# Historical screen authoring only. Do not run or import. Edit the saved YAML and its size variants directly.
+raise SystemExit("Screen generation retired. Edit the YAML files directly. See CLAUDE.md.")
 from copy import deepcopy
 from pathlib import Path
 import json
@@ -256,12 +249,13 @@ def build_library(project):
     active = '(settings.interfaces.active ?? "")'
     error = '(settings.interfaces.error ?? "")'
     loading = '(settings.interfaces.loading ?? "")'
-    children = [{'kind': 'text', 'id': 'shared_interface_error', 'text': '',
-                 'visible_when': f'{error} != ""',
-                 'bindings': {'text': f'concat("Switch failed: ", {error})'},
-                 'wrap': 'word', 'layout': {'height': 'auto', 'shrink': 0}},
-                {'kind': 'text', 'id': 'shared_interface_empty', 'text': 'No installed interfaces',
-                 'visible_when': f'{count} == 0', 'layout': {'height': 36, 'shrink': 0}},
+    children = [{'kind': 'alert', 'id': 'shared_interface_error',
+                 'size': 'small', 'tone': 'error',
+                 'bindings': {'text': f'concat("Switch failed: ", {error})', 'visible': f'{error} != ""'},
+                 'layout': {'shrink': 0}},
+                {'kind': 'empty_state', 'id': 'shared_interface_empty', 'title': 'No installed interfaces',
+                 'visible_when': f'{count} == 0 && {loading} == ""',
+                 'layout': {'padding': 6, 'min_height': 36, 'shrink': 0}},
                 {'kind': 'button', 'id': 'shared_interface_storage', 'text': 'Screen storage',
                  'visible_when': 'settings.storage_recheck_available ?? false',
                  'layout': {'height': 36, 'shrink': 0},
@@ -315,11 +309,10 @@ def build_library(project):
     # were checked and hashes every source now ("storage.recheck" is a command key, never stored).
     body = {'kind': 'container', 'id': 'shared_storage', 'layout': {'direction': 'column', 'grow': 1, 'overflow': 'scroll', 'gap': 8},
             'children': [
-                {'kind': 'text', 'id': 'shared_storage_unavailable', 'wrap': 'word',
+                {'kind': 'alert', 'id': 'shared_storage_unavailable', 'size': 'small', 'tone': 'neutral',
                  'text': 'Screen recheck is unavailable on this device.',
-                 'visible_when': '!(settings.storage_recheck_available ?? false)',
-                 'layout': {'height': 'auto', 'shrink': 0},
-                 'style': {'foreground': 'muted', 'text_role': 'caption'}},
+                 'bindings': {'visible': '!(settings.storage_recheck_available ?? false)'},
+                 'layout': {'shrink': 0}},
                 {'kind': 'button', 'id': 'shared_storage_recheck', 'text': 'Recheck all screens',
                  'enabled_when': 'settings.storage_recheck_available ?? false',
                  'layout': {'height': 44, 'shrink': 0},

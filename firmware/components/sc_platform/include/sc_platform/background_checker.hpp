@@ -54,7 +54,8 @@ public:
      *  root leaves the checker idle. */
     void set_interface(ContentRoot root, std::string folder, std::string entry_screen, std::optional<std::string> theme);
     void set_focus(const ContentPath& displayed, const PackHeader& displayed_header);
-    void on_change(const ChangeEvent& event);
+    void on_change(const ChangeEvent& event) { on_change(event, CheckedSet::classify(event)); }
+    void on_change(const ChangeEvent& event, CheckedSet::Effect effect);
     void on_input();
     /** Starts a deep rotation (every source fully hashed, checked or not) at the next poll, e.g. after the user
      *  cleared the checked set ("Recheck all screens"): copies with preserved timestamps defeat the quick pass. */
@@ -68,7 +69,6 @@ private:
         std::string below_src;  // file being hashed
         std::array<uint8_t, 32> expected{};
         uint64_t offset = 0;
-        Bytes bytes;  // kept for the restamp's write_atomic_if expectation
     };
     struct Work {
         explicit Work(std::string path, bool deep_pass) : below_src(std::move(path)), deep(deep_pass) {}
@@ -106,7 +106,14 @@ private:
     Options options_;
     ReloadListener reload_;
 
-    // Interface and focus.
+    // A scheduler notification may arrive while the storage worker is in an
+    // I/O slice. Only poll() changes the active root or the current rotation.
+    struct Interface {
+        ContentRoot root;
+        std::string folder, entry;
+        std::optional<std::string> theme;
+    };
+    std::optional<Interface> pending_interface_;
     ContentRoot root_ = ContentRoot::builtin;
     std::string folder_, entry_;
     std::optional<std::string> theme_;
@@ -117,6 +124,7 @@ private:
     Phase phase_ = Phase::done;
     bool deep_rotation_ = false;
     std::vector<std::string> queue_;  // files below src/ in order
+    std::vector<size_t> by_name_;    // sorted indices into queue_, no second path copies
     size_t next_file_ = 0;
     std::vector<std::string> directories_;  // below src/, depth-first stack (back = next)
     std::vector<std::string> sweep_directories_;  // root-relative directories to sweep (back = next)
@@ -136,14 +144,13 @@ private:
     std::optional<uint64_t> last_slice_;
     Counters counters_;
 
-    std::optional<uint64_t> format_ok_generation_;
 
     enum class Slice : uint8_t { io, none, phase_end };
+    void clear_rotation();
     void start_rotation(bool deep, uint64_t now_ms);
     void end_rotation(uint64_t now_ms);
     void enqueue(const std::string& below_src);
     static bool is_candidate(const std::string& below_src);
-    bool format_matches(uint64_t generation);
     Slice files_step();
     Slice sweep_step();
     void stat_round(Work& work);

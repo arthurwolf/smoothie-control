@@ -64,7 +64,8 @@ public:
     void set_delivered_listener(Delivered listener) { delivered_ = std::move(listener); }
     void load(const Read& read, Emit emit, Legacy legacy);
     /** ContentFiles listener. */
-    void on_change(const ChangeEvent& event, uint64_t now_ms);
+    void on_change(const ChangeEvent& event, uint64_t now_ms) { on_change(event, now_ms, CheckedSet::classify(event)); }
+    void on_change(const ChangeEvent& event, uint64_t now_ms, CheckedSet::Effect effect);
     /** The background checker found `source` changed although its stamps did not. */
     void touch(const ContentPath& source, uint64_t now_ms);
     /** The reload to dispatch now (CoreReloadScreen), if one is due for the displayed screen. */
@@ -104,6 +105,7 @@ private:
     std::set<std::pair<std::string, std::string>> reloading_;  // (interface, core path) returned by due(), not read yet
     // Per root: whether data/screens/overrides exists (nullopt: not looked at since the last change there).
     std::array<std::optional<bool>, 3> overrides_present_;
+    std::array<uint64_t, 3> override_revisions_{};
     Counters counters_;
 
     bool has_override(const ContentPath& source);

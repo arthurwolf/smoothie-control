@@ -1,0 +1,33 @@
+{
+  "schema": "proof-receipt/v1",
+  "id": "pi-audio-routing-040eaeb8",
+  "case": "control.pi.audio.routing",
+  "fixture": "pi-audio-routing-v1",
+  "scope": "source",
+  "criterion": "Persist the selected playback card, reject capture-only devices, survive device renumbering, refuse missing outputs and preserve unknown records.",
+  "run": "ni-build bigram 040eaeb8c2c14db089cb0e7723189c32",
+  "recorded_at": "2026-12-27T03:16:10.124968+00:00",
+  "revision": "4660de8d3dbe0d1a23ee9bafac1f1702764f0191029dcdcb5453cba43dbb7c36",
+  "inputs": {
+    "native/host-linux/src/pi_audio_output.hpp": "9b6e31ffb7fc60e520e622eb5c223aa52c000c823058b3e74557baa05ec01a63",
+    "native/host-linux/src/pi_record_write.hpp": "427e2da9a5edca17dd59bfff6769e6151f5b588e1a3d80304209a891b257dff2",
+    "native/host-linux/tests/pi_audio_output_test.cpp": "f1b8135f6c31d9f91c3ba5d12dd25b716206c14e795aa551c8da0c4bc290f8c6",
+    "contracts/native/include/smoothie_control/contracts.hpp": "6e490a930a538f98b84b7e97ed7e47c4c2ca7e506d1230014289c8868504685f"
+  },
+  "outcome": "passed",
+  "summary": "Speaker:1 persisted across card renumbering · removed device unavailable · unknown record preserved",
+  "evidence": [
+    {
+      "path": "docs/proof-matrix/pi-audio-routing-040eaeb8.json",
+      "sha256": "4660de8d3dbe0d1a23ee9bafac1f1702764f0191029dcdcb5453cba43dbb7c36",
+      "label": "pi-audio-output"
+    }
+  ],
+  "assertions": [
+    {
+      "check": "Persist the selected playback card, reject capture-only devices, survive device renumbering, refuse missing outputs and preserve unknown records.",
+      "observed": "Speaker:1 persisted across card renumbering · removed device unavailable · unknown record preserved",
+      "result": "met"
+    }
+  ]
+}

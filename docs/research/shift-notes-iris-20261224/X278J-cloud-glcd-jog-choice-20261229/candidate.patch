@@ -1,0 +1,25 @@
+--- a/examples/interface-sets/smoothie-glcd/jog-increment.yaml
++++ b/examples/interface-sets/smoothie-glcd/jog-increment.yaml
+@@ -608,6 +608,22 @@
+             background: "transparent"
+           id: "n2"
+         -
++          kind: "text"
++          id: "session_step_caption"
++          bindings:
++            text: 'concat("Session step: ", text(session.jog_step), " mm")'
++          visible_when: '(session.jog_step ?? null) == 10 || (session.jog_step ?? null) == 1 || (session.jog_step ?? null) == 0.1 || (session.jog_step ?? null) == 0.01'
++          wrap: "none"
++          max_lines: 1
++          overflow: "ellipsis"
++          layout:
++            height: "auto"
++            shrink: 0
++          style:
++            text_role: "caption"
++            foreground: "muted"
++            background: "transparent"
++        -
+           kind: "container"
+           children:
+             -

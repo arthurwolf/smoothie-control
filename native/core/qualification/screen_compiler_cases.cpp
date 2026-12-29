@@ -291,6 +291,47 @@ void references_resolve_against_the_interface_folder(const std::string&){
  check(resolve_source_reference("shared/a/b.yaml","c.yaml").empty(),"relative reference inside shared/ resolved");
  check(resolve_source_reference("cnc/home.yaml","../x.yaml").empty()&&resolve_source_reference("cnc/home.yaml","/x.yaml").empty(),"escaping reference resolved");}
 
+void fixed_rail_jog_pack(const std::string& root) {
+ for (const std::string path : {"interface-sets/lathe/jog-axis.yaml",
+                                "interface-sets/universal-small/jog-axis.yaml",
+                                "shared-screens/machine-v1/motion/jog-axis.yaml"}) {
+  CompileInput input;
+  input.source_path = path;
+  input.target.width = 640;
+  input.target.height = 172;
+  input.registry = &generated_component_registry();
+  input.registry_sha256 = generated_registry_sha256_bytes();
+  Tree tree;
+  tree.files[path] = read_file(std::filesystem::path(root)/"examples"/path);
+  tree.stamps[path] = {tree.files[path].size(), 0};
+  input.read = tree.reader();
+  const auto compiled = compile_source(input);
+  check(compiled.ok, path + ": " + join(compiled.diagnostics));
+  const auto decoded = decode_screen_pack(compiled.pack.data(), compiled.pack.size(), input.limits);
+  check(decoded.ok, path + ": " + decoded.error.message);
+  const auto original = decode_screen_bytes(tree.files[path], input.limits, path, input.registry, &input.target);
+  check(original.ok, path + ": " + original.error.message);
+  check(original.value.variants.size() == decoded.value->variants.size(),
+        path + ": changed variant indices");
+  auto expected = original.value;
+  for (std::size_t i = 0; i < expected.variants.size(); ++i) {
+   auto& variant = expected.variants[i];
+   if (!variant.root.id.empty() && decoded.value->variants[i].root.id.empty()) {
+    check(variant.priority < 28, path + ": pruned a possible winner");
+    variant.root = NodeDefinition{};
+   }
+  }
+  check(expected == *decoded.value, path + ": changed retained controls or variant metadata");
+  for (int priority : {29, 28}) {
+   const auto& variants = original.value.variants;
+   const auto found = std::find_if(variants.begin(), variants.end(),
+                                   [priority](const auto& v){ return v.priority == priority; });
+   check(found != variants.end() && !decoded.value->variants[found - variants.begin()].root.id.empty(),
+         path + ": lost rail layout or fallback");
+  }
+ }
+}
+
 void adaptive_pack_retains_all_viewport_variants(const std::string& root) {
  const std::filesystem::path directory(root);
  CompileInput input;
@@ -380,6 +421,7 @@ int run_screen_compiler_cases(const std::string& root){
   {"pc_stamps_flag_written",[&]{pc_stamps_flag_written(root);}},
   {"customize_source_wraps_customize_screen_yaml",[&]{customize_source_wraps_customize_screen_yaml(root);}},
   {"references_resolve_against_the_interface_folder",[&]{references_resolve_against_the_interface_folder(root);}},
+  {"fixed_rail_jog_pack",[&]{fixed_rail_jog_pack(root);}},
   {"adaptive_pack_retains_all_viewport_variants",[&]{adaptive_pack_retains_all_viewport_variants(root);}},
  };
  for(const auto& [name,run]:cases){

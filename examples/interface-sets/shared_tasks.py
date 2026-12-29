@@ -1,3 +1,4 @@
+# Historical screen authoring only. Do not run or import. Edit the saved YAML and its size variants directly.
 """Author shared machine tasks at the final family-screen boundary."""
 
 from copy import deepcopy

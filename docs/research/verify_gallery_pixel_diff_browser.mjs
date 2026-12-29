@@ -1,0 +1,84 @@
+import fs from 'node:fs';
+import {spawn} from 'node:child_process';
+import {pathToFileURL} from 'node:url';
+import crypto from 'node:crypto';
+import assert from 'node:assert/strict';
+let temp=fs.mkdtempSync('/tmp/sc-gallery-chrome-');
+const source='docs/shift-repairs.html';
+const sha=p=>crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
+const expected='945673f233f6b869d2e2f61f789bb2444589968b908fec383b02f397e514688f';
+assert.equal(sha(source),expected);
+const browser=process.env.CHROME_BINARY||'/opt/google/chrome/chrome';
+const c=spawn(browser,['--headless=new','--disable-gpu','--no-sandbox','--disable-dev-shm-usage','--no-first-run','--no-default-browser-check','--disable-background-networking','--disable-component-update','--disable-sync','--disable-features=MediaRouter','--host-resolver-rules=MAP * ~NOTFOUND','--remote-debugging-port=0','--renderer-process-limit=1','--num-raster-threads=1','--user-data-dir='+temp,'about:blank'],{stdio:['ignore','ignore','inherit']});
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let ws;
+try{
+ console.log('headless start');let port;
+ for(let i=0;i<60;i++){try{port=fs.readFileSync(temp+'/DevToolsActivePort','utf8').split('\n')[0];break}catch{await sleep(100)}}
+ assert(port,'Chrome DevTools port');console.log('devtools ready');
+ const pages=await (await fetch('http://localhost:'+port+'/json/list')).json();
+ ws=new WebSocket(pages.find(p=>p.type==='page').webSocketDebuggerUrl);
+ let n=0, pending=new Map, errors=[];
+ ws.addEventListener('message',event=>{let m=JSON.parse(event.data);if(m.id){let p=pending.get(m.id);pending.delete(m.id);if(m.error)p.reject(Error(JSON.stringify(m.error)));else p.resolve(m.result)}else if(m.method==='Runtime.exceptionThrown')errors.push(m.params.exceptionDetails.text)});
+ await new Promise((r,j)=>{ws.onopen=r;ws.onerror=j});
+ function cmd(method,params={}){return new Promise((resolve,reject)=>{let id=++n;pending.set(id,{resolve,reject});ws.send(JSON.stringify({id,method,params}));setTimeout(()=>{if(pending.delete(id))reject(Error('timeout '+method))},8000).unref()})}
+ const ev=async expression=>{let r=await cmd('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(JSON.stringify(r.exceptionDetails));return r.result.value};
+ await cmd('Runtime.enable');await cmd('Page.enable');
+ await cmd('Page.navigate',{url:pathToFileURL(process.cwd()+'/'+source).href});
+ for(let i=0;i<60;i++){try{if(await ev('document.readyState==="complete" && !!document.querySelector("#ref-P278")'))break}catch{} await sleep(100)}
+ console.log('document loaded');let results=[];
+ for(let width of [1280,390]){
+  console.log('testing viewport',width);const h=850;
+  await cmd('Emulation.setDeviceMetricsOverride',{width,height:h,deviceScaleFactor:1,mobile:false});
+  await ev(`(()=>{const f=document.querySelector('#find');f.value='P278';f.dispatchEvent(new Event('input'));let section=document.querySelector('#ref-P278').closest('section');section.scrollIntoView({block:'center'});return true})()`);
+  await ev(`Promise.all([...document.querySelector('#ref-P278').closest('section').querySelectorAll('img')].map(i=>i.decode())).then(()=>true)`);
+  const q='document.querySelector("#ref-P278").closest("section")';
+  const opacity=()=>ev(`getComputedStyle(${q}.querySelector('svg')).opacity`);
+  await cmd('Input.dispatchMouseEvent',{type:'mouseMoved',x:0,y:0});
+  await ev(`document.activeElement.blur()`);
+  assert.equal(await opacity(),'0','initial hidden');
+  let rect=await ev(`(()=>{let b=${q}.querySelector('.diff-trigger');b.scrollIntoView({block:'center'});let r=b.getBoundingClientRect(),i=b.querySelector('img').getBoundingClientRect(),s=b.querySelector('svg').getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2,width:r.width,h:r.height,im:[i.x,i.y,i.width,i.height],svg:[s.x,s.y,s.width,s.height],checked:${q}.querySelector('input').checked}})()`);
+  assert.deepEqual(rect.im,rect.svg,'overlay exactly image rect');
+  const checkbox=await ev(`(()=>{let i=${q}.querySelector('input');return {width:i.getBoundingClientRect().width,minWidth:getComputedStyle(i).minWidth}})()`);
+  assert(checkbox.width<30 && checkbox.minWidth==='0px','checkbox compact width');
+  assert(rect.x>0&&rect.x<width&&rect.y>0&&rect.y<h);
+  await cmd('Input.dispatchMouseEvent',{type:'mouseMoved',x:rect.x,y:rect.y});
+  assert.equal(await opacity(),'1','hover shows');
+  await cmd('Input.dispatchMouseEvent',{type:'mouseMoved',x:0,y:0});
+  assert.equal(await opacity(),'0','pointer exits');
+  await ev(`${q}.querySelector('input').focus()`);
+  await cmd('Input.dispatchKeyEvent',{type:'rawKeyDown',key:'Tab',code:'Tab',windowsVirtualKeyCode:9});
+  await cmd('Input.dispatchKeyEvent',{type:'keyUp',key:'Tab',code:'Tab',windowsVirtualKeyCode:9});
+  assert(await ev(`document.activeElement===${q}.querySelector('.diff-trigger')`),'keyboard tab reaches after');
+  assert.equal(await opacity(),'1','keyboard focus shows');
+  await ev(`document.activeElement.blur(); ${q}.querySelector('input').click()`);
+  assert.equal(await opacity(),'1','checkbox shows');
+  await ev(`${q}.querySelector('input').blur()`);
+  let png=await cmd('Page.captureScreenshot',{format:'png'});
+  const pp='docs/shift-repairs/pixel-diff-browser-'+width+'-20261229.png';
+  fs.writeFileSync(pp,Buffer.from(png.data,'base64'),{flag:'wx'});
+  await ev(`${q}.querySelector('input').click();document.activeElement.blur()`);
+  assert.equal(await opacity(),'0','unchecked hidden');
+  await ev(`${q}.querySelector('.diff-trigger').click()`);
+  assert(await ev('document.querySelector("dialog").open'));
+  let before=await ev('document.querySelector("#image img").getAttribute("src")');
+  await cmd('Input.dispatchKeyEvent',{type:'rawKeyDown',key:'ArrowLeft',code:'ArrowLeft',windowsVirtualKeyCode:37});
+  await cmd('Input.dispatchKeyEvent',{type:'keyUp',key:'ArrowLeft',code:'ArrowLeft',windowsVirtualKeyCode:37});
+  let after=await ev('document.querySelector("#image img").getAttribute("src")');
+  assert.notEqual(before,after);
+  await ev('document.querySelector("#close").click()');
+  assert(!(await ev('document.querySelector("dialog").open')));
+  let p2=await ev(`(()=>{let p=document.querySelector('#ref-P2').closest('section');return {label:p.querySelector('.pixel-rate')?.textContent,overlay:!!p.querySelector('svg')}})()`);
+  assert(p2.label.includes('Not comparable')&&p2.label.includes('After loading')&&!p2.overlay);
+  let p277=await ev(`(()=>{let p=document.querySelector('#ref-P277').closest('section');return {label:p.querySelector('.pixel-rate')?.textContent,overlay:!!p.querySelector('svg')}})()`);
+  assert(p277.label.includes('identical')&&!p277.overlay);
+  results.push({width,height:h,overlayGeometry:rect.im,hover:true,keyboard:true,checkbox:true,dialogSwap:true,notComparable:p2,identical:p277,png:pp,pngSha:sha(pp)});
+  await ev('document.querySelector("#reset-filter").click()');
+ }
+ assert.equal(sha(source),expected);
+ assert.deepEqual(errors,[]);
+ const receipt={document:expected,method:'actual isolated headless Chromium, guarded single lane, real CDP pointer/key input, existing local file only',scope:'P278 screenshot gallery interactions, two viewport sizes, P2 P277 flags; not actual controller workflow recapture',results};
+ const out='docs/shift-repairs/pixel-diff-browser-20261229.json';
+ fs.writeFileSync(out,JSON.stringify(receipt,null,2)+'\n',{flag:'wx'});
+ console.log(JSON.stringify({receipt,sha:sha(out)},null,2));
+}finally{if(ws)ws.close();c.kill('SIGTERM');await sleep(300);fs.rmSync(temp,{recursive:true,force:true})}

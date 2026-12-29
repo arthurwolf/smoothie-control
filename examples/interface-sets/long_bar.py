@@ -1,3 +1,4 @@
+# Historical screen authoring only. Do not run or import. Edit the saved YAML and its size variants directly.
 """Layout adaptation for the 640 × 172 control panel."""
 
 from copy import deepcopy

@@ -27,6 +27,165 @@ a11y: {label: Calibration grade}
 
 This is a node fragment. Put it in a screen's `root` or in the `children` of a container or another library component. Library props are written directly on the node next to `kind`.
 
+## Screenshots
+
+6 pictures of the real web renderer, each with the YAML it was made from. They show the `rating_display` component with different settings, themes, panel shapes and neighbours.
+
+{% endraw %}
+<div class="shot-list">
+<section class="shot" id="shot-three_sizes">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/rating_display/three_sizes.png' | relative_url }}" alt="The three sizes with a number and count: Small stars sit beside a caption, medium is the default for a row of labels, and large stars are for a headline score; the number and the count follow the stars." loading="lazy" width="508" height="348"><figcaption>light theme, 420 x 260 panel</figcaption></figure>
+<div class="shot-code"><h3>The three sizes with a number and count</h3><p>Small stars sit beside a caption, medium is the default for a row of labels, and large stars are for a headline score; the number and the count follow the stars.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 14}
+content:
+  - id: rd_small
+    kind: rating_display
+    value: 3.5
+    size: small
+    show_value: true
+    count: "(42)"
+    a11y: {label: Small grade}
+  - id: rd_medium
+    kind: rating_display
+    value: 3.5
+    size: medium
+    show_value: true
+    count: "(128)"
+    a11y: {label: Medium grade}
+  - id: rd_large
+    kind: rating_display
+    value: 3.5
+    size: large
+    show_value: true
+    count: "(128)"
+    a11y: {label: Large grade}</code></pre></div>
+</section>
+<section class="shot" id="shot-ten_stars_tones">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/rating_display/ten_stars_tones.png' | relative_url }}" alt="Ten stars in three tones: Ten stars show a finer score; the tone colours the filled part, and the fractional fill of the seventh star shows a score of 7.5." loading="lazy" width="508" height="318"><figcaption>cyberpunk-dark theme, 420 x 230 panel</figcaption></figure>
+<div class="shot-code"><h3>Ten stars in three tones</h3><p>Ten stars show a finer score; the tone colours the filled part, and the fractional fill of the seventh star shows a score of 7.5.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 12}
+content:
+  - id: rd_accent
+    kind: rating_display
+    value: 7.5
+    stars: 10
+    size: small
+    tone: accent
+    a11y: {label: Accent score}
+  - id: rd_success
+    kind: rating_display
+    value: 7.5
+    stars: 10
+    size: small
+    tone: success
+    show_value: true
+    a11y: {label: Success score}
+  - id: rd_error
+    kind: rating_display
+    value: 2
+    stars: 10
+    size: small
+    tone: error
+    show_value: true
+    count: "(9)"
+    a11y: {label: Error score}</code></pre></div>
+</section>
+<section class="shot" id="shot-round_calibration">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/rating_display/round_calibration.png' | relative_url }}" alt="Calibration grade on a round panel: A medium row with its number fits the middle of a round panel, where about 190 px of width is free." loading="lazy" width="388" height="388"><figcaption>blueprint-dark theme, 300 x 300 round panel</figcaption></figure>
+<div class="shot-code"><h3>Calibration grade on a round panel</h3><p>A medium row with its number fits the middle of a round panel, where about 190 px of width is free.</p><pre><code class="language-yaml">container:
+  direction: column
+  align: center
+  justify: center
+  padding: 0
+  gap: 6
+content:
+  - id: rd_round
+    kind: rating_display
+    value: 4
+    size: medium
+    show_value: true
+    tone: accent
+    a11y: {label: Calibration grade}</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_file_panel">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/rating_display/portrait_file_panel.png' | relative_url }}" alt="File rating beside its details on a portrait screen: A large rating display heads a file panel with its details and a neighbouring rating control, so the stored score and the editable score can be compared at a glance." loading="lazy" width="408" height="588"><figcaption>material-dark theme, 320 x 500 panel</figcaption></figure>
+<div class="shot-code"><h3>File rating beside its details on a portrait screen</h3><p>A large rating display heads a file panel with its details and a neighbouring rating control, so the stored score and the editable score can be compared at a glance.</p><pre><code class="language-yaml">container: {direction: column, padding: 10, gap: 10}
+content:
+  - kind: panel
+    id: file_panel
+    layout: {direction: column, gap: 8, padding: 10}
+    children:
+      - id: file_heading
+        kind: label
+        text: Stored file rating
+        role: label
+        layout: {shrink: 0}
+      - id: file_score
+        kind: rating_display
+        value: 4.5
+        size: large
+        show_value: true
+        count: "(128)"
+        tone: warning
+        a11y: {label: File rating}
+      - id: file_name
+        kind: key_value
+        label: File
+        value: bracket_v2.gcode
+        mono: true
+        a11y: {label: File}
+      - id: file_user_score
+        kind: rating
+        label: Your score
+        size: small
+        max: 5
+        allow_half: true
+        initial: 4
+        tone: warning
+        a11y: {label: Your score}</code></pre></div>
+</section>
+<section class="shot" id="shot-empty_and_full">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/rating_display/empty_and_full.png' | relative_url }}" alt="Empty, half and full scores with the number: A score of 0 leaves every outline empty, 2.5 fills half of the third star, and 5 fills the whole row; the number shows the same value each time." loading="lazy" width="508" height="318"><figcaption>material-dark theme, 420 x 230 panel</figcaption></figure>
+<div class="shot-code"><h3>Empty, half and full scores with the number</h3><p>A score of 0 leaves every outline empty, 2.5 fills half of the third star, and 5 fills the whole row; the number shows the same value each time.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 12}
+content:
+  - id: rd_empty
+    kind: rating_display
+    value: 0
+    size: medium
+    show_value: true
+    count: "(0)"
+    tone: warning
+    a11y: {label: Unrated score}
+  - id: rd_half
+    kind: rating_display
+    value: 2.5
+    size: medium
+    show_value: true
+    count: "(17)"
+    tone: warning
+    a11y: {label: Half score}
+  - id: rd_full
+    kind: rating_display
+    value: 5
+    size: medium
+    show_value: true
+    count: "(302)"
+    tone: success
+    a11y: {label: Full score}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_panel_strip">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/rating_display/small_panel_strip.png' | relative_url }}" alt="Small stars on a narrow strip: On a narrow 160 px strip the small size and no number keep five stars and a count on one line, which suits a status row." loading="lazy" width="248" height="188"><figcaption>blueprint-dark theme, 160 x 100 panel</figcaption></figure>
+<div class="shot-code"><h3>Small stars on a narrow strip</h3><p>On a narrow 160 px strip the small size and no number keep five stars and a count on one line, which suits a status row.</p><pre><code class="language-yaml">container: {direction: row, align: center, padding: 8, gap: 8}
+content:
+  - id: rd_strip
+    kind: rating_display
+    value: 4.5
+    size: small
+    count: "(64)"
+    tone: accent
+    a11y: {label: Strip rating}</code></pre></div>
+</section>
+</div>
+{% raw %}
+
 ## Props
 
 | Prop | Type | Default | Bindable | Description |

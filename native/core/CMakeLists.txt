@@ -12,7 +12,10 @@ set(SC_COMPILER_SOURCES src/screen_compiler.cpp src/screen_customization.cpp src
 if(COMMAND idf_component_register)
   idf_component_register(SRCS ${SC_CORE_SOURCES} INCLUDE_DIRS "include" PRIV_INCLUDE_DIRS "src" REQUIRES sc_contracts)
   target_compile_features(${COMPONENT_LIB} PUBLIC cxx_std_17)
-  # Drawing and expression math must match the TypeScript runtime bit for bit: no fused multiply-add.
+  if(CONFIG_SC_DEBUG_TRACE)
+    target_compile_definitions(${COMPONENT_LIB} PRIVATE SC_ENGINE_DISPATCH_PROFILE=1)
+  endif()
+  # Keep drawing and expression math identical across native and WebAssembly hosts.
   target_compile_options(${COMPONENT_LIB} PRIVATE -ffp-contract=off -fstack-usage)
   # The S3 runtime translation unit can exceed the Xtensa L32R literal reach.
   # Let the assembler place pools within large functions; the portable engine

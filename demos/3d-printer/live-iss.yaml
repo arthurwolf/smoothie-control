@@ -18,7 +18,7 @@ root:
           layout: {direction: "row", align: "center", gap: 8, height: 38, shrink: 0}
           style: {background: "transparent"}
           id: "standard-12"
-        - {kind: "text", text: "Live data", layout: {height: 18, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+        - {kind: "text", text: "Demo · No machine commands", layout: {height: 18, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
       layout: {direction: "column", gap: 3, shrink: 0}
       style: {background: "transparent"}
       id: "standard-11"
@@ -29,15 +29,14 @@ root:
         -
           kind: "container"
           children:
-            -
-              kind: "container"
-              children:
-                - {kind: "icon", asset: "icons/wifi.png", layout: {width: 36, height: 36, shrink: 0}, style: {foreground: "muted", background: "transparent"}, a11y: {label: "wifi"}, id: "iss_empty_icon"}
-                - {kind: "text", id: "iss_empty_title", text: "Needs internet", layout: {height: "auto", min_height: 34, shrink: 0}, style: {background: "transparent", foreground: "foreground", text_role: "section"}, wrap: "word"}
-              layout: {direction: "row", align: "center", gap: 12, shrink: 0}
-              style: {background: "transparent"}
-              id: "iss_empty_row"
-            - {kind: "text", id: "iss_empty_hint", text: "Needs Wi-Fi.", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}}
+            - kind: empty_state
+              id: iss_empty_row
+              size: small
+              bindings:
+                title: >-
+                  (network.internet ?? "unknown") == "checking" ? "Checking internet" :
+                  (network.internet ?? "unknown") == "offline" ? "No internet" : "Needs internet"
+              layout: {height: auto, shrink: 0, grow: 0, padding: 0, width: {percent: 100}}
             - {kind: "button", asset: "icons/wifi.png", text: "Wi-Fi settings", layout: {height: 52, shrink: 0, max_width: 640}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}, a11y: {label: "Wi-Fi settings"}, events: {activate: [{kind: "navigate", target: "wifi.yaml", mode: "push", arguments: {return_path: "history"}}]}, id: "iss_open_wifi"}
           layout: {direction: "column", gap: 12, padding: 16, shrink: 0}
           style: {background: "raised", radius: 12}
@@ -54,64 +53,63 @@ root:
               text: "Loading ISS data..."
               layout: {height: "auto", min_height: 34, shrink: 0}
               style: {background: "transparent", foreground: "foreground", text_role: "section"}
+              visible_when: '!(settings.live.enabled ?? true) || (live.status ?? "idle") != "error"'
               bindings:
                 text: >-
                   !(settings.live.enabled ?? true) ? "Live data is off" :
-                  (settings.live.enabled ?? true) && (network.internet ??
-                  "unknown") == "online" && (live.status ?? "idle") == "ok" ?
-                  "International Space Station" : (live.status ?? "idle") ==
-                  "error" ? "Could not load ISS data" : "Loading ISS data..."
+                  (live.status ?? "idle") == "ok" ? "International Space Station" : "Loading ISS data..."
+            - kind: alert
+              id: iss_load_error
+              tone: error
+              size: small
+              text: Could not load ISS data
+              closable: false
+              layout: {height: auto, shrink: 0}
+              visible_when: '(settings.live.enabled ?? true) && (network.internet ?? "unknown") == "online" && (live.status ?? "idle") == "error"'
+            - kind: tag
+              id: iss_preview
+              text: Simulated data
+              size: medium
+              tone: warning
+              layout: {shrink: 0}
+              visible_when: '(settings.live.enabled ?? true) && (network.internet ?? "unknown") == "online" && (live.status ?? "idle") == "ok" && (live.source ?? "") == "preview-mock"'
             -
-              kind: "text"
-              id: "iss_latitude"
-              text: "Latitude: —"
+              kind: key_value
+              id: iss_latitude
+              label: Latitude
               layout: {height: "auto", min_height: 26, shrink: 0}
-              style: {background: "transparent", foreground: "muted", text_role: "body"}
               bindings:
-                text: >-
-                  concat("Latitude: ", (live.iss_lat ?? "missing") == "missing"
-                  ? "—" : concat(fmt(live.iss_lat, 2), "°"))
+                value: '(live.iss_lat ?? "missing") == "missing" ? "No reading" : concat(fmt(live.iss_lat, 2), "°")'
               visible_when: >-
                 (settings.live.enabled ?? true) && (network.internet ??
                 "unknown") == "online" && (live.status ?? "idle") == "ok"
             -
-              kind: "text"
-              id: "iss_longitude"
-              text: "Longitude: —"
+              kind: key_value
+              id: iss_longitude
+              label: Longitude
               layout: {height: "auto", min_height: 26, shrink: 0}
-              style: {background: "transparent", foreground: "muted", text_role: "body"}
               bindings:
-                text: >-
-                  concat("Longitude: ", (live.iss_lon ?? "missing") == "missing"
-                  ? "—" : concat(fmt(live.iss_lon, 2), "°"))
+                value: '(live.iss_lon ?? "missing") == "missing" ? "No reading" : concat(fmt(live.iss_lon, 2), "°")'
               visible_when: >-
                 (settings.live.enabled ?? true) && (network.internet ??
                 "unknown") == "online" && (live.status ?? "idle") == "ok"
             -
-              kind: "text"
-              id: "iss_people"
-              text: "People in space: —"
+              kind: key_value
+              id: iss_people
+              label: People in space
               layout: {height: "auto", min_height: 26, shrink: 0}
-              style: {background: "transparent", foreground: "muted", text_role: "body"}
               bindings:
-                text: >-
-                  concat("People in space: ", (live.people_in_space ??
-                  "missing") == "missing" ? "—" : fmt(live.people_in_space, 0))
+                value: '(live.people_in_space ?? "missing") == "missing" ? "No reading" : fmt(live.people_in_space, 0)'
               visible_when: >-
                 (settings.live.enabled ?? true) && (network.internet ??
                 "unknown") == "online" && (live.status ?? "idle") == "ok"
             -
-              kind: "text"
-              id: "iss_time"
-              text: "Position time: —"
+              kind: key_value
+              id: iss_time
+              label: Position time
               layout: {height: "auto", min_height: 26, shrink: 0}
-              style: {background: "transparent", foreground: "muted", text_role: "body"}
               bindings:
-                text: >-
-                  (live.iss_time ?? "missing") == "missing" ? "Position time: —"
-                  : concat("Position time: ", fmt(mod(floor(live.iss_time /
-                  3600), 24), 0), ":", mod(floor(live.iss_time / 60), 60) < 10 ?
-                  "0" : "", fmt(mod(floor(live.iss_time / 60), 60), 0), " UTC")
+                value: '(live.iss_time ?? "missing") == "missing" ? "No reading" : concat(mod(floor(live.iss_time / 3600), 24) < 10 ? "0" : "", fmt(mod(floor(live.iss_time / 3600), 24), 0), ":", mod(floor(live.iss_time / 60), 60) < 10 ? "0" : "", fmt(mod(floor(live.iss_time / 60), 60), 0), " UTC")'
               visible_when: >-
                 (settings.live.enabled ?? true) && (network.internet ??
                 "unknown") == "online" && (live.status ?? "idle") == "ok"
@@ -138,7 +136,7 @@ root:
                 "unknown") == "online" && (live.status ?? "idle") == "ok"
               enabled_when: "false"
               animate: {fps: 1}
-          layout: {direction: "column", gap: 12, padding: 16, shrink: 0}
+          layout: {direction: "column", gap: 6, padding: 10, shrink: 0}
           style: {background: "raised", radius: 12}
           id: "iss_data_card"
           visible_when: "!(settings.live.enabled ?? true) || (network.internet ?? \"unknown\") == \"online\""
@@ -198,7 +196,7 @@ root:
             (settings.live.enabled ?? true) && (network.internet ?? "unknown")
             == "online" && (live.status ?? "idle") == "ok" && (live.iss_lat ??
             "missing") != "missing" && (live.iss_lon ?? "missing") != "missing"
-      layout: {direction: "column", grow: 1, gap: 16, overflow: "scroll", padding: 20}
+      layout: {direction: "column", grow: 1, gap: 8, overflow: "scroll", padding: 10}
       style: {background: "surface", radius: 14}
       id: "n4"
     -
@@ -218,7 +216,7 @@ root:
       layout: {direction: "row", height: 44, gap: 8, shrink: 0}
       style: {background: "transparent"}
       id: "standard-14"
-  layout: {direction: "column", grow: 1, gap: 18, padding: 24, width: {percent: 100}, height: {percent: 100}}
+  layout: {direction: "column", grow: 1, gap: 10, padding: 14, width: {percent: 100}, height: {percent: 100}}
   style: {background: "background"}
   id: "n1"
 variants:
@@ -258,7 +256,7 @@ variants:
                   layout: {direction: "row", align: "center", gap: 8, height: 38, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-23"
-                - {kind: "text", text: "Live data", layout: {height: 18, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+                - {kind: "text", text: "Demo · No machine commands", layout: {height: 18, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
               layout: {direction: "column", gap: 3, shrink: 0}
               style: {background: "transparent"}
               id: "wide-22"
@@ -269,15 +267,14 @@ variants:
                 -
                   kind: "container"
                   children:
-                    -
-                      kind: "container"
-                      children:
-                        - {kind: "icon", asset: "icons/wifi.png", layout: {width: 36, height: 36, shrink: 0}, style: {foreground: "muted", background: "transparent"}, a11y: {label: "wifi"}, id: "iss_empty_icon"}
-                        - {kind: "text", id: "iss_empty_title", text: "Needs internet", layout: {height: "auto", min_height: 34, shrink: 0}, style: {background: "transparent", foreground: "foreground", text_role: "section"}, wrap: "word"}
-                      layout: {direction: "row", align: "center", gap: 12, shrink: 0}
-                      style: {background: "transparent"}
-                      id: "iss_empty_row"
-                    - {kind: "text", id: "iss_empty_hint", text: "Needs Wi-Fi.", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}}
+                    - kind: empty_state
+                      id: iss_empty_row
+                      size: small
+                      bindings:
+                        title: >-
+                          (network.internet ?? "unknown") == "checking" ? "Checking internet" :
+                          (network.internet ?? "unknown") == "offline" ? "No internet" : "Needs internet"
+                      layout: {height: auto, shrink: 0, grow: 0, padding: 0, width: {percent: 100}}
                     -
                       kind: "button"
                       asset: "icons/wifi.png"
@@ -305,70 +302,66 @@ variants:
                       text: "Loading ISS data..."
                       layout: {height: "auto", min_height: 34, shrink: 0}
                       style: {background: "transparent", foreground: "foreground", text_role: "section"}
+                      visible_when: '!(settings.live.enabled ?? true) || (live.status ?? "idle") != "error"'
                       bindings:
                         text: >-
-                          !(settings.live.enabled ?? true) ? "Live data is off"
-                          : (settings.live.enabled ?? true) && (network.internet
-                          ?? "unknown") == "online" && (live.status ?? "idle")
-                          == "ok" ? "International Space Station" : (live.status
-                          ?? "idle") == "error" ? "Could not load ISS data" :
-                          "Loading ISS data..."
+                          !(settings.live.enabled ?? true) ? "Live data is off" :
+                          (live.status ?? "idle") == "ok" ? "International Space Station" : "Loading ISS data..."
+                    - kind: alert
+                      id: iss_load_error
+                      tone: error
+                      size: small
+                      text: Could not load ISS data
+                      closable: false
+                      layout: {height: auto, shrink: 0}
+                      visible_when: '(settings.live.enabled ?? true) && (network.internet ?? "unknown") == "online" && (live.status ?? "idle") == "error"'
+                    - kind: tag
+                      id: iss_preview
+                      text: Simulated data
+                      size: medium
+                      tone: warning
+                      layout: {shrink: 0}
+                      visible_when: '(settings.live.enabled ?? true) && (network.internet ?? "unknown") == "online" && (live.status ?? "idle") == "ok" && (live.source ?? "") == "preview-mock"'
                     -
-                      kind: "text"
-                      id: "iss_latitude"
-                      text: "Latitude: —"
+                      kind: key_value
+                      id: iss_latitude
+                      label: Latitude
                       layout: {height: "auto", min_height: 26, shrink: 0}
-                      style: {background: "transparent", foreground: "muted", text_role: "body"}
                       bindings:
-                        text: >-
-                          concat("Latitude: ", (live.iss_lat ?? "missing") ==
-                          "missing" ? "—" : concat(fmt(live.iss_lat, 2), "°"))
+                        value: '(live.iss_lat ?? "missing") == "missing" ? "No reading" : concat(fmt(live.iss_lat, 2), "°")'
                       visible_when: >-
                         (settings.live.enabled ?? true) && (network.internet ??
                         "unknown") == "online" && (live.status ?? "idle") ==
                         "ok"
                     -
-                      kind: "text"
-                      id: "iss_longitude"
-                      text: "Longitude: —"
+                      kind: key_value
+                      id: iss_longitude
+                      label: Longitude
                       layout: {height: "auto", min_height: 26, shrink: 0}
-                      style: {background: "transparent", foreground: "muted", text_role: "body"}
                       bindings:
-                        text: >-
-                          concat("Longitude: ", (live.iss_lon ?? "missing") ==
-                          "missing" ? "—" : concat(fmt(live.iss_lon, 2), "°"))
+                        value: '(live.iss_lon ?? "missing") == "missing" ? "No reading" : concat(fmt(live.iss_lon, 2), "°")'
                       visible_when: >-
                         (settings.live.enabled ?? true) && (network.internet ??
                         "unknown") == "online" && (live.status ?? "idle") ==
                         "ok"
                     -
-                      kind: "text"
-                      id: "iss_people"
-                      text: "People in space: —"
+                      kind: key_value
+                      id: iss_people
+                      label: People in space
                       layout: {height: "auto", min_height: 26, shrink: 0}
-                      style: {background: "transparent", foreground: "muted", text_role: "body"}
                       bindings:
-                        text: >-
-                          concat("People in space: ", (live.people_in_space ??
-                          "missing") == "missing" ? "—" :
-                          fmt(live.people_in_space, 0))
+                        value: '(live.people_in_space ?? "missing") == "missing" ? "No reading" : fmt(live.people_in_space, 0)'
                       visible_when: >-
                         (settings.live.enabled ?? true) && (network.internet ??
                         "unknown") == "online" && (live.status ?? "idle") ==
                         "ok"
                     -
-                      kind: "text"
-                      id: "iss_time"
-                      text: "Position time: —"
+                      kind: key_value
+                      id: iss_time
+                      label: Position time
                       layout: {height: "auto", min_height: 26, shrink: 0}
-                      style: {background: "transparent", foreground: "muted", text_role: "body"}
                       bindings:
-                        text: >-
-                          (live.iss_time ?? "missing") == "missing" ? "Position
-                          time: —" : concat("Position time: ",
-                          fmt(mod(floor(live.iss_time / 3600), 24), 0), ":",
-                          mod(floor(live.iss_time / 60), 60) < 10 ? "0" : "",
-                          fmt(mod(floor(live.iss_time / 60), 60), 0), " UTC")
+                        value: '(live.iss_time ?? "missing") == "missing" ? "No reading" : concat(mod(floor(live.iss_time / 3600), 24) < 10 ? "0" : "", fmt(mod(floor(live.iss_time / 3600), 24), 0), ":", mod(floor(live.iss_time / 60), 60) < 10 ? "0" : "", fmt(mod(floor(live.iss_time / 60), 60), 0), " UTC")'
                       visible_when: >-
                         (settings.live.enabled ?? true) && (network.internet ??
                         "unknown") == "online" && (live.status ?? "idle") ==
@@ -397,7 +390,7 @@ variants:
                         "ok"
                       enabled_when: "false"
                       animate: {fps: 1}
-                  layout: {direction: "column", gap: 12, padding: 16, shrink: 0}
+                  layout: {direction: "column", gap: 6, padding: 10, shrink: 0}
                   style: {background: "raised", radius: 12}
                   id: "iss_data_card"
                   visible_when: "!(settings.live.enabled ?? true) || (network.internet ?? \"unknown\") == \"online\""
@@ -459,7 +452,7 @@ variants:
                     "unknown") == "online" && (live.status ?? "idle") == "ok" &&
                     (live.iss_lat ?? "missing") != "missing" && (live.iss_lon ??
                     "missing") != "missing"
-              layout: {direction: "column", grow: 1, gap: 16, overflow: "scroll", padding: 20}
+              layout: {direction: "column", grow: 1, gap: 8, overflow: "scroll", padding: 10}
               style: {background: "surface", radius: 14}
               id: "n4"
             -
@@ -522,14 +515,14 @@ variants:
             -
               kind: "container"
               children:
-                -
-                  kind: "container"
-                  children:
-                    - {kind: "icon", asset: "icons/wifi.png", layout: {width: 24, height: 24, shrink: 0}, style: {foreground: "muted", background: "transparent"}, a11y: {label: "wifi"}, id: "iss_empty_icon"}
-                    - {kind: "text", id: "iss_empty_title", text: "Needs internet", layout: {height: "auto", min_height: 22, shrink: 0}, style: {background: "transparent", foreground: "foreground", text_role: "compact_title"}, wrap: "word"}
-                  layout: {direction: "row", align: "center", gap: 6, shrink: 0}
-                  style: {background: "transparent"}
-                  id: "iss_empty_row"
+                - kind: empty_state
+                  id: iss_empty_row
+                  size: small
+                  bindings:
+                    title: >-
+                      (network.internet ?? "unknown") == "checking" ? "Checking internet" :
+                      (network.internet ?? "unknown") == "offline" ? "No internet" : "Needs internet"
+                  layout: {height: auto, shrink: 0, grow: 0, padding: 0, width: {percent: 100}}
                 -
                   kind: "button"
                   asset: "icons/wifi.png"
@@ -557,14 +550,26 @@ variants:
                   text: "Loading ISS data..."
                   layout: {height: "auto", min_height: 22, shrink: 0}
                   style: {background: "transparent", foreground: "foreground", text_role: "compact_title"}
+                  visible_when: '!(settings.live.enabled ?? true) || (live.status ?? "idle") != "error"'
                   bindings:
                     text: >-
                       !(settings.live.enabled ?? true) ? "Live data is off" :
-                      (settings.live.enabled ?? true) && (network.internet ??
-                      "unknown") == "online" && (live.status ?? "idle") == "ok"
-                      ? "International Space Station" : (live.status ?? "idle")
-                      == "error" ? "Could not load ISS data" : "Loading ISS
-                      data..."
+                      (live.status ?? "idle") == "ok" ? "International Space Station" : "Loading ISS data..."
+                - kind: alert
+                  id: iss_load_error
+                  tone: error
+                  size: small
+                  text: Could not load ISS data
+                  closable: false
+                  layout: {height: auto, shrink: 0}
+                  visible_when: '(settings.live.enabled ?? true) && (network.internet ?? "unknown") == "online" && (live.status ?? "idle") == "error"'
+                - kind: tag
+                  id: iss_preview
+                  text: Simulated data
+                  size: small
+                  tone: warning
+                  layout: {shrink: 0}
+                  visible_when: '(settings.live.enabled ?? true) && (network.internet ?? "unknown") == "online" && (live.status ?? "idle") == "ok" && (live.source ?? "") == "preview-mock"'
                 -
                   kind: "text"
                   id: "iss_latitude"
@@ -760,14 +765,14 @@ variants:
             -
               kind: "container"
               children:
-                -
-                  kind: "container"
-                  children:
-                    - {kind: "icon", asset: "icons/wifi.png", layout: {width: 24, height: 24, shrink: 0}, style: {foreground: "muted", background: "transparent"}, a11y: {label: "wifi"}, id: "iss_empty_icon"}
-                    - {kind: "text", id: "iss_empty_title", text: "Needs internet", layout: {height: "auto", min_height: 22, shrink: 0}, style: {background: "transparent", foreground: "foreground", text_role: "compact_title"}, wrap: "word"}
-                  layout: {direction: "row", align: "center", gap: 6, shrink: 0}
-                  style: {background: "transparent"}
-                  id: "iss_empty_row"
+                - kind: empty_state
+                  id: iss_empty_row
+                  size: small
+                  bindings:
+                    title: >-
+                      (network.internet ?? "unknown") == "checking" ? "Checking internet" :
+                      (network.internet ?? "unknown") == "offline" ? "No internet" : "Needs internet"
+                  layout: {height: auto, shrink: 0, grow: 0, padding: 0, width: {percent: 100}}
                 - {kind: "button", asset: "icons/wifi.png", text: "Wi-Fi settings", layout: {height: 40, shrink: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Wi-Fi settings"}, events: {activate: [{kind: "navigate", target: "wifi.yaml", mode: "push", arguments: {return_path: "history"}}]}, id: "iss_open_wifi"}
               layout: {direction: "column", gap: 6, padding: 8, shrink: 0}
               style: {background: "raised", radius: 6}
@@ -784,14 +789,26 @@ variants:
                   text: "Loading ISS data..."
                   layout: {height: "auto", min_height: 22, shrink: 0}
                   style: {background: "transparent", foreground: "foreground", text_role: "compact_title"}
+                  visible_when: '!(settings.live.enabled ?? true) || (live.status ?? "idle") != "error"'
                   bindings:
                     text: >-
                       !(settings.live.enabled ?? true) ? "Live data is off" :
-                      (settings.live.enabled ?? true) && (network.internet ??
-                      "unknown") == "online" && (live.status ?? "idle") == "ok"
-                      ? "International Space Station" : (live.status ?? "idle")
-                      == "error" ? "Could not load ISS data" : "Loading ISS
-                      data..."
+                      (live.status ?? "idle") == "ok" ? "International Space Station" : "Loading ISS data..."
+                - kind: alert
+                  id: iss_load_error
+                  tone: error
+                  size: small
+                  text: Could not load ISS data
+                  closable: false
+                  layout: {height: auto, shrink: 0}
+                  visible_when: '(settings.live.enabled ?? true) && (network.internet ?? "unknown") == "online" && (live.status ?? "idle") == "error"'
+                - kind: tag
+                  id: iss_preview
+                  text: Simulated data
+                  size: small
+                  tone: warning
+                  layout: {shrink: 0}
+                  visible_when: '(settings.live.enabled ?? true) && (network.internet ?? "unknown") == "online" && (live.status ?? "idle") == "ok" && (live.source ?? "") == "preview-mock"'
                 -
                   kind: "text"
                   id: "iss_latitude"
@@ -981,14 +998,14 @@ variants:
             -
               kind: "container"
               children:
-                -
-                  kind: "container"
-                  children:
-                    - {kind: "icon", asset: "icons/wifi.png", layout: {width: 16, height: 16, shrink: 0}, style: {foreground: "muted", background: "transparent"}, a11y: {label: "wifi"}, id: "iss_empty_icon"}
-                    - {kind: "text", id: "iss_empty_title", text: "Needs internet", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "foreground", text_role: "label"}, wrap: "word"}
-                  layout: {direction: "row", align: "center", gap: 4, shrink: 0}
-                  style: {background: "transparent"}
-                  id: "iss_empty_row"
+                - kind: empty_state
+                  id: iss_empty_row
+                  size: small
+                  bindings:
+                    title: >-
+                      (network.internet ?? "unknown") == "checking" ? "Checking internet" :
+                      (network.internet ?? "unknown") == "offline" ? "No internet" : "Needs internet"
+                  layout: {height: auto, shrink: 0, grow: 0, padding: 0, width: {percent: 100}}
                 -
                   kind: "button"
                   asset: "icons/wifi.png"
@@ -1016,14 +1033,26 @@ variants:
                   text: "Loading ISS data..."
                   layout: {height: "auto", min_height: 16, shrink: 0}
                   style: {background: "transparent", foreground: "foreground", text_role: "label"}
+                  visible_when: '!(settings.live.enabled ?? true) || (live.status ?? "idle") != "error"'
                   bindings:
                     text: >-
                       !(settings.live.enabled ?? true) ? "Live data is off" :
-                      (settings.live.enabled ?? true) && (network.internet ??
-                      "unknown") == "online" && (live.status ?? "idle") == "ok"
-                      ? "International Space Station" : (live.status ?? "idle")
-                      == "error" ? "Could not load ISS data" : "Loading ISS
-                      data..."
+                      (live.status ?? "idle") == "ok" ? "International Space Station" : "Loading ISS data..."
+                - kind: alert
+                  id: iss_load_error
+                  tone: error
+                  size: small
+                  text: Could not load ISS data
+                  closable: false
+                  layout: {height: auto, shrink: 0}
+                  visible_when: '(settings.live.enabled ?? true) && (network.internet ?? "unknown") == "online" && (live.status ?? "idle") == "error"'
+                - kind: tag
+                  id: iss_preview
+                  text: Simulated data
+                  size: small
+                  tone: warning
+                  layout: {shrink: 0}
+                  visible_when: '(settings.live.enabled ?? true) && (network.internet ?? "unknown") == "online" && (live.status ?? "idle") == "ok" && (live.source ?? "") == "preview-mock"'
                 -
                   kind: "text"
                   id: "iss_latitude"
@@ -1225,7 +1254,14 @@ variants:
             -
               kind: "container"
               children:
-                - {kind: "container", children: [{kind: "text", id: "iss_empty_title", text: "Needs internet", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "foreground", text_role: "label"}, wrap: "word"}], layout: {direction: "row", align: "center", gap: 4, shrink: 0}, style: {background: "transparent"}, id: "iss_empty_row"}
+                - kind: empty_state
+                  id: iss_empty_row
+                  size: small
+                  bindings:
+                    title: >-
+                      (network.internet ?? "unknown") == "checking" ? "Checking internet" :
+                      (network.internet ?? "unknown") == "offline" ? "No internet" : "Needs internet"
+                  layout: {height: auto, shrink: 0, grow: 0, padding: 0, width: {percent: 100}}
                 - {kind: "button", text: "Wi-Fi settings", layout: {height: 28, shrink: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}, a11y: {label: "Wi-Fi settings"}, events: {activate: [{kind: "navigate", target: "wifi.yaml", mode: "push", arguments: {return_path: "history"}}]}, id: "iss_open_wifi"}
               layout: {direction: "column", gap: 4, padding: 6, shrink: 0}
               style: {background: "raised", radius: 6}
@@ -1242,14 +1278,26 @@ variants:
                   text: "Loading ISS data..."
                   layout: {height: "auto", min_height: 16, shrink: 0}
                   style: {background: "transparent", foreground: "foreground", text_role: "label"}
+                  visible_when: '!(settings.live.enabled ?? true) || (live.status ?? "idle") != "error"'
                   bindings:
                     text: >-
                       !(settings.live.enabled ?? true) ? "Live data is off" :
-                      (settings.live.enabled ?? true) && (network.internet ??
-                      "unknown") == "online" && (live.status ?? "idle") == "ok"
-                      ? "International Space Station" : (live.status ?? "idle")
-                      == "error" ? "Could not load ISS data" : "Loading ISS
-                      data..."
+                      (live.status ?? "idle") == "ok" ? "International Space Station" : "Loading ISS data..."
+                - kind: alert
+                  id: iss_load_error
+                  tone: error
+                  size: small
+                  text: Could not load ISS data
+                  closable: false
+                  layout: {height: auto, shrink: 0}
+                  visible_when: '(settings.live.enabled ?? true) && (network.internet ?? "unknown") == "online" && (live.status ?? "idle") == "error"'
+                - kind: tag
+                  id: iss_preview
+                  text: Simulated data
+                  size: small
+                  tone: warning
+                  layout: {shrink: 0}
+                  visible_when: '(settings.live.enabled ?? true) && (network.internet ?? "unknown") == "online" && (live.status ?? "idle") == "ok" && (live.source ?? "") == "preview-mock"'
                 -
                   kind: "text"
                   id: "iss_latitude"

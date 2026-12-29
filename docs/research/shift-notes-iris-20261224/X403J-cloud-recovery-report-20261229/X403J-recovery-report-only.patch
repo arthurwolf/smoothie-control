@@ -1,0 +1,107 @@
+--- a/examples/interface-sets/universal-small/job-recovery.yaml
++++ b/examples/interface-sets/universal-small/job-recovery.yaml
+@@ -77,13 +77,7 @@
+             foreground: "foreground"
+             background: "transparent"
+           bindings:
+-            text: >-
+-              machine.job.state == "paused" ? "Controller reports paused" :
+-              machine.job.state == "suspended" ? "Controller reports suspended" :
+-              machine.job.state == "running" ? "Controller reports running" :
+-              machine.job.state == "idle" ? "No active job" : machine.job.state ==
+-              "selected" ? "File selected · not started" : machine.job.state ==
+-              "complete" ? "Controller reports complete" : "Job state unconfirmed"
++            text: 'machine.job.state == "selected" ? ((machine.job.path ?? "") == "" ? "Selection unconfirmed · no path" : "Selected · unconfirmed") : (machine.job.state == "idle" ? "Idle · unconfirmed" : (machine.job.state == "starting" ? "Starting · unconfirmed" : (machine.job.state == "running" ? "Running · unconfirmed" : (machine.job.state == "pause_requested" ? "Pause requested · unconfirmed" : (machine.job.state == "paused" ? "Paused · unconfirmed" : (machine.job.state == "suspended" ? "Suspended · unconfirmed" : (machine.job.state == "resume_requested" ? "Resume requested · unconfirmed" : (machine.job.state == "cancelling" ? "Cancelling · unconfirmed" : (machine.job.state == "failed" ? "Failed · unconfirmed" : (machine.job.state == "complete" ? "Complete · unconfirmed" : ("Job state unconfirmed")))))))))))'
+           id: "n6"
+         - kind: label
+           id: recovery_refresh_pending
+@@ -377,13 +371,7 @@
+                 foreground: "foreground"
+                 background: "transparent"
+               bindings:
+-                text: >-
+-                  machine.job.state == "paused" ? "Controller reports paused" :
+-                  machine.job.state == "suspended" ? "Controller reports suspended" :
+-                  machine.job.state == "running" ? "Controller reports running" :
+-                  machine.job.state == "idle" ? "No active job" : machine.job.state ==
+-                  "selected" ? "File selected · not started" : machine.job.state ==
+-                  "complete" ? "Controller reports complete" : "Job state unconfirmed"
++                text: 'machine.job.state == "selected" ? ((machine.job.path ?? "") == "" ? "Selection unconfirmed · no path" : "Selected · unconfirmed") : (machine.job.state == "idle" ? "Idle · unconfirmed" : (machine.job.state == "starting" ? "Starting · unconfirmed" : (machine.job.state == "running" ? "Running · unconfirmed" : (machine.job.state == "pause_requested" ? "Pause requested · unconfirmed" : (machine.job.state == "paused" ? "Paused · unconfirmed" : (machine.job.state == "suspended" ? "Suspended · unconfirmed" : (machine.job.state == "resume_requested" ? "Resume requested · unconfirmed" : (machine.job.state == "cancelling" ? "Cancelling · unconfirmed" : (machine.job.state == "failed" ? "Failed · unconfirmed" : (machine.job.state == "complete" ? "Complete · unconfirmed" : ("Job state unconfirmed")))))))))))'
+               id: "n6"
+             - kind: label
+               id: recovery_refresh_pending
+@@ -685,13 +673,7 @@
+                 foreground: "foreground"
+                 background: "transparent"
+               bindings:
+-                text: >-
+-                  machine.job.state == "paused" ? "Controller reports paused" :
+-                  machine.job.state == "suspended" ? "Controller reports suspended" :
+-                  machine.job.state == "running" ? "Controller reports running" :
+-                  machine.job.state == "idle" ? "No active job" : machine.job.state ==
+-                  "selected" ? "File selected · not started" : machine.job.state ==
+-                  "complete" ? "Controller reports complete" : "Job state unconfirmed"
++                text: 'machine.job.state == "selected" ? ((machine.job.path ?? "") == "" ? "Selection unconfirmed · no path" : "Selected · unconfirmed") : (machine.job.state == "idle" ? "Idle · unconfirmed" : (machine.job.state == "starting" ? "Starting · unconfirmed" : (machine.job.state == "running" ? "Running · unconfirmed" : (machine.job.state == "pause_requested" ? "Pause requested · unconfirmed" : (machine.job.state == "paused" ? "Paused · unconfirmed" : (machine.job.state == "suspended" ? "Suspended · unconfirmed" : (machine.job.state == "resume_requested" ? "Resume requested · unconfirmed" : (machine.job.state == "cancelling" ? "Cancelling · unconfirmed" : (machine.job.state == "failed" ? "Failed · unconfirmed" : (machine.job.state == "complete" ? "Complete · unconfirmed" : ("Job state unconfirmed")))))))))))'
+               id: "n6"
+             - kind: label
+               id: recovery_refresh_pending
+@@ -1007,13 +989,7 @@
+                 foreground: "foreground"
+                 background: "transparent"
+               bindings:
+-                text: >-
+-                  machine.job.state == "paused" ? "Controller reports paused" :
+-                  machine.job.state == "suspended" ? "Controller reports suspended" :
+-                  machine.job.state == "running" ? "Controller reports running" :
+-                  machine.job.state == "idle" ? "No active job" : machine.job.state ==
+-                  "selected" ? "File selected · not started" : machine.job.state ==
+-                  "complete" ? "Controller reports complete" : "Job state unconfirmed"
++                text: 'machine.job.state == "selected" ? ((machine.job.path ?? "") == "" ? "Selection unconfirmed · no path" : "Selected · unconfirmed") : (machine.job.state == "idle" ? "Idle · unconfirmed" : (machine.job.state == "starting" ? "Starting · unconfirmed" : (machine.job.state == "running" ? "Running · unconfirmed" : (machine.job.state == "pause_requested" ? "Pause requested · unconfirmed" : (machine.job.state == "paused" ? "Paused · unconfirmed" : (machine.job.state == "suspended" ? "Suspended · unconfirmed" : (machine.job.state == "resume_requested" ? "Resume requested · unconfirmed" : (machine.job.state == "cancelling" ? "Cancelling · unconfirmed" : (machine.job.state == "failed" ? "Failed · unconfirmed" : (machine.job.state == "complete" ? "Complete · unconfirmed" : ("Job state unconfirmed")))))))))))'
+               id: "n5"
+             - kind: label
+               id: recovery_refresh_pending
+@@ -1397,13 +1373,7 @@
+                 foreground: "foreground"
+                 background: "transparent"
+               bindings:
+-                text: >-
+-                  machine.job.state == "paused" ? "paused" : machine.job.state ==
+-                  "suspended" ? "suspended" : machine.job.state == "running" ?
+-                  "running" : machine.job.state == "idle" ? "No active job" :
+-                  machine.job.state == "selected" ? "File selected · not started" :
+-                  machine.job.state == "complete" ? "complete" : "Job state
+-                  unconfirmed"
++                text: 'machine.job.state == "selected" ? ((machine.job.path ?? "") == "" ? "Selection unconfirmed · no path" : "Selected · unconfirmed") : (machine.job.state == "idle" ? "Idle · unconfirmed" : (machine.job.state == "starting" ? "Starting · unconfirmed" : (machine.job.state == "running" ? "Running · unconfirmed" : (machine.job.state == "pause_requested" ? "Pause requested · unconfirmed" : (machine.job.state == "paused" ? "Paused · unconfirmed" : (machine.job.state == "suspended" ? "Suspended · unconfirmed" : (machine.job.state == "resume_requested" ? "Resume requested · unconfirmed" : (machine.job.state == "cancelling" ? "Cancelling · unconfirmed" : (machine.job.state == "failed" ? "Failed · unconfirmed" : (machine.job.state == "complete" ? "Complete · unconfirmed" : ("Job state unconfirmed")))))))))))'
+               id: "n6"
+             - kind: label
+               id: recovery_refresh_pending
+@@ -1651,13 +1621,7 @@
+                 foreground: "foreground"
+                 background: "transparent"
+               bindings:
+-                text: >-
+-                  machine.job.state == "paused" ? "Controller reports paused" :
+-                  machine.job.state == "suspended" ? "Controller reports suspended" :
+-                  machine.job.state == "running" ? "Controller reports running" :
+-                  machine.job.state == "idle" ? "No active job" : machine.job.state ==
+-                  "selected" ? "File selected · not started" : machine.job.state ==
+-                  "complete" ? "Controller reports complete" : "Job state unconfirmed"
++                text: 'machine.job.state == "selected" ? ((machine.job.path ?? "") == "" ? "Selection unconfirmed · no path" : "Selected · unconfirmed") : (machine.job.state == "idle" ? "Idle · unconfirmed" : (machine.job.state == "starting" ? "Starting · unconfirmed" : (machine.job.state == "running" ? "Running · unconfirmed" : (machine.job.state == "pause_requested" ? "Pause requested · unconfirmed" : (machine.job.state == "paused" ? "Paused · unconfirmed" : (machine.job.state == "suspended" ? "Suspended · unconfirmed" : (machine.job.state == "resume_requested" ? "Resume requested · unconfirmed" : (machine.job.state == "cancelling" ? "Cancelling · unconfirmed" : (machine.job.state == "failed" ? "Failed · unconfirmed" : (machine.job.state == "complete" ? "Complete · unconfirmed" : ("Job state unconfirmed")))))))))))'
+               id: "n6"
+             - kind: label
+               id: recovery_refresh_pending
+@@ -1968,13 +1932,7 @@
+                 foreground: "foreground"
+                 background: "transparent"
+               bindings:
+-                text: >-
+-                  machine.job.state == "paused" ? "Controller reports paused" :
+-                  machine.job.state == "suspended" ? "Controller reports suspended" :
+-                  machine.job.state == "running" ? "Controller reports running" :
+-                  machine.job.state == "idle" ? "No active job" : machine.job.state ==
+-                  "selected" ? "File selected · not started" : machine.job.state ==
+-                  "complete" ? "Controller reports complete" : "Job state unconfirmed"
++                text: 'machine.job.state == "selected" ? ((machine.job.path ?? "") == "" ? "Selection unconfirmed · no path" : "Selected · unconfirmed") : (machine.job.state == "idle" ? "Idle · unconfirmed" : (machine.job.state == "starting" ? "Starting · unconfirmed" : (machine.job.state == "running" ? "Running · unconfirmed" : (machine.job.state == "pause_requested" ? "Pause requested · unconfirmed" : (machine.job.state == "paused" ? "Paused · unconfirmed" : (machine.job.state == "suspended" ? "Suspended · unconfirmed" : (machine.job.state == "resume_requested" ? "Resume requested · unconfirmed" : (machine.job.state == "cancelling" ? "Cancelling · unconfirmed" : (machine.job.state == "failed" ? "Failed · unconfirmed" : (machine.job.state == "complete" ? "Complete · unconfirmed" : ("Job state unconfirmed")))))))))))'
+               id: "n6"
+             - kind: label
+               id: recovery_refresh_pending

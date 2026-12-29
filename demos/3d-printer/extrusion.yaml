@@ -19,48 +19,54 @@ root:
           layout: {direction: "row", align: "center", gap: 8, height: 38, shrink: 0}
           style: {background: "transparent"}
           id: "standard-12"
-        - {kind: "text", text: "DEMO · No machine commands", layout: {height: 18, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+        - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 18, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "small"}, {kind: "text", id: "demo_notice", text: "No machine commands", style: {text_role: "caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
       layout: {direction: "column", gap: 3, shrink: 0}
       style: {background: "transparent"}
       id: "standard-11"
     -
       kind: "container"
       children:
-        -
-          kind: "container"
+        - kind: fieldset
+          id: extrusion_fields
+          layout: {shrink: 0}
+          legend: "Extrusion settings"
+          gap: small
           children:
-            - {kind: "text", text: "Local extrusion length (mm)", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, id: "standard-15"}
-            - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "metric", border_color: "border", border_width: 1, radius: 8}, value: 10, min: 0, max: 100, step: 1, layout: {height: 58, shrink: 0}, a11y: {label: "Extrusion length mm"}, id: "input-59853c4612d12cd1"}
-          layout: {direction: "column", gap: 8, shrink: 0}
-          style: {background: "transparent"}
-          id: "standard-14"
-        -
-          kind: "container"
-          children:
-            - {kind: "text", text: "Local feedrate (mm/s)", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, id: "standard-17"}
-            - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "metric", border_color: "border", border_width: 1, radius: 8}, value: 2, min: 0.1, max: 10, step: 0.1, layout: {height: 58, shrink: 0}, a11y: {label: "Extrusion feedrate mm per second"}, id: "input-2fb594b626de1216"}
-          layout: {direction: "column", gap: 8, shrink: 0}
-          style: {background: "transparent"}
-          id: "standard-16"
+            -
+              kind: "container"
+              children:
+                - {kind: "label", text: "Length (mm)", layout: {height: "auto", min_height: 26, shrink: 0}, role: body, tone: foreground, id: "standard-15"}
+                - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "metric", border_color: "border", border_width: 1, radius: 8}, value: 10, min: 0, max: 100, step: 1, layout: {height: 58, shrink: 0}, a11y: {label: "Extrusion length mm"}, id: "input-59853c4612d12cd1"}
+              layout: {direction: "column", gap: 8, shrink: 0}
+              style: {background: "transparent"}
+              id: "standard-14"
+            -
+              kind: "container"
+              children:
+                - {kind: "label", text: "Feedrate (mm/s)", layout: {height: "auto", min_height: 26, shrink: 0}, role: body, tone: foreground, id: "standard-17"}
+                - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "metric", border_color: "border", border_width: 1, radius: 8}, value: 2, min: 0.1, max: 10, step: 0.1, layout: {height: 58, shrink: 0}, a11y: {label: "Extrusion feedrate mm per second"}, id: "input-2fb594b626de1216"}
+              layout: {direction: "column", gap: 8, shrink: 0}
+              style: {background: "transparent"}
+              id: "standard-16"
         -
           kind: "container"
           children:
             -
               kind: "button"
               style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}
-              text: "Load filament"
+              text: "Load guide"
               layout: {height: 60, shrink: 0, basis: {percent: 48}}
               events: {activate: [{kind: "navigate", target: "filament-guide.yaml", mode: "push", arguments: {operation: "load", return_path: "history"}}]}
-              a11y: {label: "Load filament"}
+              a11y: {label: "Load guide"}
               asset: "icons/download.png"
               id: "standard-20"
             -
               kind: "button"
               style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}
-              text: "Unload filament"
+              text: "Unload guide"
               layout: {height: 60, shrink: 0, basis: {percent: 48}}
               events: {activate: [{kind: "navigate", target: "filament-guide.yaml", mode: "push", arguments: {operation: "unload", return_path: "history"}}]}
-              a11y: {label: "Unload filament"}
+              a11y: {label: "Unload guide"}
               asset: "icons/upload.png"
               id: "standard-21"
           layout: {direction: "row", wrap: true, gap: 12, height: 60, shrink: 0}
@@ -72,7 +78,6 @@ root:
     -
       kind: "container"
       children:
-        - {kind: "text", text: "Material delivery", layout: {height: 36, shrink: 0, grow: 3, basis: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "standard-23"}
         -
           kind: "button"
           asset: "icons/arrow-left.png"
@@ -126,39 +131,45 @@ variants:
                   layout: {direction: "row", align: "center", gap: 8, height: 38, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-23"
-                - {kind: "text", text: "DEMO · No machine commands", layout: {height: 18, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+                - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 18, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "small"}, {kind: "text", id: "demo_notice", text: "No machine commands", style: {text_role: "caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
               layout: {direction: "column", gap: 3, shrink: 0}
               style: {background: "transparent"}
               id: "wide-22"
             -
               kind: "container"
               children:
-                -
-                  kind: "container"
+                - kind: fieldset
+                  id: extrusion_fields
+                  layout: {shrink: 0}
+                  legend: "Extrusion settings"
+                  gap: small
                   children:
-                    - {kind: "text", text: "Local extrusion length (mm)", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, id: "wide-26"}
-                    - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "metric", border_color: "border", border_width: 1, radius: 8}, value: 10, min: 0, max: 100, step: 1, layout: {height: 58, shrink: 0}, a11y: {label: "Extrusion length mm"}, id: "input-59853c4612d12cd1"}
-                  layout: {direction: "column", gap: 8, shrink: 0}
-                  style: {background: "transparent"}
-                  id: "wide-25"
-                -
-                  kind: "container"
-                  children:
-                    - {kind: "text", text: "Local feedrate (mm/s)", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, id: "wide-28"}
-                    - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "metric", border_color: "border", border_width: 1, radius: 8}, value: 2, min: 0.1, max: 10, step: 0.1, layout: {height: 58, shrink: 0}, a11y: {label: "Extrusion feedrate mm per second"}, id: "input-2fb594b626de1216"}
-                  layout: {direction: "column", gap: 8, shrink: 0}
-                  style: {background: "transparent"}
-                  id: "wide-27"
+                    -
+                      kind: "container"
+                      children:
+                        - {kind: "label", text: "Length (mm)", layout: {height: "auto", min_height: 26, shrink: 0}, role: body, tone: foreground, id: "wide-26"}
+                        - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "metric", border_color: "border", border_width: 1, radius: 8}, value: 10, min: 0, max: 100, step: 1, layout: {height: 58, shrink: 0}, a11y: {label: "Extrusion length mm"}, id: "input-59853c4612d12cd1"}
+                      layout: {direction: "column", gap: 8, shrink: 0}
+                      style: {background: "transparent"}
+                      id: "wide-25"
+                    -
+                      kind: "container"
+                      children:
+                        - {kind: "label", text: "Feedrate (mm/s)", layout: {height: "auto", min_height: 26, shrink: 0}, role: body, tone: foreground, id: "wide-28"}
+                        - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "metric", border_color: "border", border_width: 1, radius: 8}, value: 2, min: 0.1, max: 10, step: 0.1, layout: {height: 58, shrink: 0}, a11y: {label: "Extrusion feedrate mm per second"}, id: "input-2fb594b626de1216"}
+                      layout: {direction: "column", gap: 8, shrink: 0}
+                      style: {background: "transparent"}
+                      id: "wide-27"
                 -
                   kind: "container"
                   children:
                     -
                       kind: "button"
                       style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 10}
-                      text: "Load filament"
+                      text: "Load guide"
                       layout: {height: 60, shrink: 0, basis: {percent: 48}}
                       events: {activate: [{kind: "navigate", target: "filament-guide.yaml", mode: "push", arguments: {operation: "load", return_path: "history"}}]}
-                      a11y: {label: "Load filament"}
+                      a11y: {label: "Load guide"}
                       asset: "icons/download.png"
                       id: "wide-31"
                       extensions:
@@ -167,10 +178,10 @@ variants:
                     -
                       kind: "button"
                       style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 10}
-                      text: "Unload filament"
+                      text: "Unload guide"
                       layout: {height: 60, shrink: 0, basis: {percent: 48}}
                       events: {activate: [{kind: "navigate", target: "filament-guide.yaml", mode: "push", arguments: {operation: "unload", return_path: "history"}}]}
-                      a11y: {label: "Unload filament"}
+                      a11y: {label: "Unload guide"}
                       asset: "icons/upload.png"
                       id: "wide-32"
                       extensions:
@@ -185,7 +196,6 @@ variants:
             -
               kind: "container"
               children:
-                - {kind: "text", text: "Material delivery", layout: {height: 36, shrink: 0, grow: 3, basis: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "wide-34"}
                 -
                   kind: "button"
                   asset: "icons/arrow-left.png"
@@ -252,39 +262,45 @@ variants:
                   layout: {direction: "row", align: "center", gap: 11.2, height: 53.2, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-23"
-                - {kind: "text", text: "DEMO · No machine commands", layout: {height: 25.2, shrink: 0}, style: {text_role: "medium_caption", foreground: "muted", background: "transparent"}, id: "n3"}
+                - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 25.2, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "medium"}, {kind: "text", id: "demo_notice", text: "No machine commands", style: {text_role: "medium_caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
               layout: {direction: "column", gap: 4.2, shrink: 0}
               style: {background: "transparent"}
               id: "wide-22"
             -
               kind: "container"
               children:
-                -
-                  kind: "container"
+                - kind: fieldset
+                  id: extrusion_fields
+                  layout: {shrink: 0}
+                  legend: "Extrusion settings"
+                  gap: small
                   children:
-                    - {kind: "text", text: "Local extrusion length (mm)", layout: {height: "auto", min_height: 36.4, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "medium_body"}, id: "wide-26"}
-                    - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "medium_metric", border_color: "border", border_width: 1.4, radius: 11.2}, value: 10, min: 0, max: 100, step: 1, layout: {height: 81.2, shrink: 0}, a11y: {label: "Extrusion length mm"}, id: "input-59853c4612d12cd1"}
-                  layout: {direction: "column", gap: 11.2, shrink: 0}
-                  style: {background: "transparent"}
-                  id: "wide-25"
-                -
-                  kind: "container"
-                  children:
-                    - {kind: "text", text: "Local feedrate (mm/s)", layout: {height: "auto", min_height: 36.4, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "medium_body"}, id: "wide-28"}
-                    - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "medium_metric", border_color: "border", border_width: 1.4, radius: 11.2}, value: 2, min: 0.1, max: 10, step: 0.1, layout: {height: 81.2, shrink: 0}, a11y: {label: "Extrusion feedrate mm per second"}, id: "input-2fb594b626de1216"}
-                  layout: {direction: "column", gap: 11.2, shrink: 0}
-                  style: {background: "transparent"}
-                  id: "wide-27"
+                    -
+                      kind: "container"
+                      children:
+                        - {kind: "text", text: "Length (mm)", layout: {height: "auto", min_height: 36.4, shrink: 0}, style: {background: "transparent", foreground: "foreground", text_role: "medium_body"}, id: "wide-26"}
+                        - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "medium_metric", border_color: "border", border_width: 1.4, radius: 11.2}, value: 10, min: 0, max: 100, step: 1, layout: {height: 81.2, shrink: 0}, a11y: {label: "Extrusion length mm"}, id: "input-59853c4612d12cd1"}
+                      layout: {direction: "column", gap: 11.2, shrink: 0}
+                      style: {background: "transparent"}
+                      id: "wide-25"
+                    -
+                      kind: "container"
+                      children:
+                        - {kind: "text", text: "Feedrate (mm/s)", layout: {height: "auto", min_height: 36.4, shrink: 0}, style: {background: "transparent", foreground: "foreground", text_role: "medium_body"}, id: "wide-28"}
+                        - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "medium_metric", border_color: "border", border_width: 1.4, radius: 11.2}, value: 2, min: 0.1, max: 10, step: 0.1, layout: {height: 81.2, shrink: 0}, a11y: {label: "Extrusion feedrate mm per second"}, id: "input-2fb594b626de1216"}
+                      layout: {direction: "column", gap: 11.2, shrink: 0}
+                      style: {background: "transparent"}
+                      id: "wide-27"
                 -
                   kind: "container"
                   children:
                     -
                       kind: "button"
                       style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 14.0}
-                      text: "Load filament"
+                      text: "Load guide"
                       layout: {height: 84.0, shrink: 0, basis: {percent: 48}}
                       events: {activate: [{kind: "navigate", target: "filament-guide.yaml", mode: "push", arguments: {operation: "load", return_path: "history"}}]}
-                      a11y: {label: "Load filament"}
+                      a11y: {label: "Load guide"}
                       asset: "icons/download.png"
                       id: "wide-31"
                       extensions:
@@ -293,10 +309,10 @@ variants:
                     -
                       kind: "button"
                       style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 14.0}
-                      text: "Unload filament"
+                      text: "Unload guide"
                       layout: {height: 84.0, shrink: 0, basis: {percent: 48}}
                       events: {activate: [{kind: "navigate", target: "filament-guide.yaml", mode: "push", arguments: {operation: "unload", return_path: "history"}}]}
-                      a11y: {label: "Unload filament"}
+                      a11y: {label: "Unload guide"}
                       asset: "icons/upload.png"
                       id: "wide-32"
                       extensions:
@@ -311,7 +327,6 @@ variants:
             -
               kind: "container"
               children:
-                - {kind: "text", text: "Material delivery", layout: {height: 50.4, shrink: 0, grow: 3, basis: 0.0}, style: {text_role: "medium_caption", foreground: "muted", background: "transparent"}, id: "wide-34"}
                 -
                   kind: "button"
                   asset: "icons/arrow-left.png"
@@ -378,39 +393,45 @@ variants:
                   layout: {direction: "row", align: "center", gap: 14.4, height: 68.4, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-23"
-                - {kind: "text", text: "DEMO · No machine commands", layout: {height: 32.4, shrink: 0}, style: {text_role: "large_caption", foreground: "muted", background: "transparent"}, id: "n3"}
+                - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 32.4, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "medium"}, {kind: "text", id: "demo_notice", text: "No machine commands", style: {text_role: "large_caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
               layout: {direction: "column", gap: 5.4, shrink: 0}
               style: {background: "transparent"}
               id: "wide-22"
             -
               kind: "container"
               children:
-                -
-                  kind: "container"
+                - kind: fieldset
+                  id: extrusion_fields
+                  layout: {shrink: 0}
+                  legend: "Extrusion settings"
+                  gap: small
                   children:
-                    - {kind: "text", text: "Local extrusion length (mm)", layout: {height: "auto", min_height: 46.8, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "large_body"}, id: "wide-26"}
-                    - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "large_metric", border_color: "border", border_width: 1.8, radius: 14.4}, value: 10, min: 0, max: 100, step: 1, layout: {height: 104.4, shrink: 0}, a11y: {label: "Extrusion length mm"}, id: "input-59853c4612d12cd1"}
-                  layout: {direction: "column", gap: 14.4, shrink: 0}
-                  style: {background: "transparent"}
-                  id: "wide-25"
-                -
-                  kind: "container"
-                  children:
-                    - {kind: "text", text: "Local feedrate (mm/s)", layout: {height: "auto", min_height: 46.8, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "large_body"}, id: "wide-28"}
-                    - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "large_metric", border_color: "border", border_width: 1.8, radius: 14.4}, value: 2, min: 0.1, max: 10, step: 0.1, layout: {height: 104.4, shrink: 0}, a11y: {label: "Extrusion feedrate mm per second"}, id: "input-2fb594b626de1216"}
-                  layout: {direction: "column", gap: 14.4, shrink: 0}
-                  style: {background: "transparent"}
-                  id: "wide-27"
+                    -
+                      kind: "container"
+                      children:
+                        - {kind: "text", text: "Length (mm)", layout: {height: "auto", min_height: 46.8, shrink: 0}, style: {background: "transparent", foreground: "foreground", text_role: "large_body"}, id: "wide-26"}
+                        - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "large_metric", border_color: "border", border_width: 1.8, radius: 14.4}, value: 10, min: 0, max: 100, step: 1, layout: {height: 104.4, shrink: 0}, a11y: {label: "Extrusion length mm"}, id: "input-59853c4612d12cd1"}
+                      layout: {direction: "column", gap: 14.4, shrink: 0}
+                      style: {background: "transparent"}
+                      id: "wide-25"
+                    -
+                      kind: "container"
+                      children:
+                        - {kind: "text", text: "Feedrate (mm/s)", layout: {height: "auto", min_height: 46.8, shrink: 0}, style: {background: "transparent", foreground: "foreground", text_role: "large_body"}, id: "wide-28"}
+                        - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "large_metric", border_color: "border", border_width: 1.8, radius: 14.4}, value: 2, min: 0.1, max: 10, step: 0.1, layout: {height: 104.4, shrink: 0}, a11y: {label: "Extrusion feedrate mm per second"}, id: "input-2fb594b626de1216"}
+                      layout: {direction: "column", gap: 14.4, shrink: 0}
+                      style: {background: "transparent"}
+                      id: "wide-27"
                 -
                   kind: "container"
                   children:
                     -
                       kind: "button"
                       style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 18.0}
-                      text: "Load filament"
+                      text: "Load guide"
                       layout: {height: 108.0, shrink: 0, basis: {percent: 48}}
                       events: {activate: [{kind: "navigate", target: "filament-guide.yaml", mode: "push", arguments: {operation: "load", return_path: "history"}}]}
-                      a11y: {label: "Load filament"}
+                      a11y: {label: "Load guide"}
                       asset: "icons/download.png"
                       id: "wide-31"
                       extensions:
@@ -419,10 +440,10 @@ variants:
                     -
                       kind: "button"
                       style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 18.0}
-                      text: "Unload filament"
+                      text: "Unload guide"
                       layout: {height: 108.0, shrink: 0, basis: {percent: 48}}
                       events: {activate: [{kind: "navigate", target: "filament-guide.yaml", mode: "push", arguments: {operation: "unload", return_path: "history"}}]}
-                      a11y: {label: "Unload filament"}
+                      a11y: {label: "Unload guide"}
                       asset: "icons/upload.png"
                       id: "wide-32"
                       extensions:
@@ -437,7 +458,6 @@ variants:
             -
               kind: "container"
               children:
-                - {kind: "text", text: "Material delivery", layout: {height: 64.8, shrink: 0, grow: 3, basis: 0.0}, style: {text_role: "large_caption", foreground: "muted", background: "transparent"}, id: "wide-34"}
                 -
                   kind: "button"
                   asset: "icons/arrow-left.png"
@@ -504,48 +524,54 @@ variants:
                   layout: {direction: "row", align: "center", gap: 20.0, height: 95.0, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-23"
-                - {kind: "text", text: "DEMO · No machine commands", layout: {height: 45.0, shrink: 0}, style: {text_role: "huge_caption", foreground: "muted", background: "transparent"}, id: "n3"}
+                - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 45.0, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "medium"}, {kind: "text", id: "demo_notice", text: "No machine commands", style: {text_role: "huge_caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
               layout: {direction: "column", gap: 7.5, shrink: 0}
               style: {background: "transparent"}
               id: "wide-22"
             -
               kind: "container"
               children:
-                -
-                  kind: "container"
+                - kind: fieldset
+                  id: extrusion_fields
+                  layout: {shrink: 0}
+                  legend: "Extrusion settings"
+                  gap: small
                   children:
-                    - {kind: "text", text: "Local extrusion length (mm)", layout: {height: "auto", min_height: 65.0, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "huge_body"}, id: "wide-26"}
-                    - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "huge_metric", border_color: "border", border_width: 2.5, radius: 20.0}, value: 10, min: 0, max: 100, step: 1, layout: {height: 145.0, shrink: 0}, a11y: {label: "Extrusion length mm"}, id: "input-59853c4612d12cd1"}
-                  layout: {direction: "column", gap: 20.0, shrink: 0}
-                  style: {background: "transparent"}
-                  id: "wide-25"
-                -
-                  kind: "container"
-                  children:
-                    - {kind: "text", text: "Local feedrate (mm/s)", layout: {height: "auto", min_height: 65.0, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "huge_body"}, id: "wide-28"}
-                    - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "huge_metric", border_color: "border", border_width: 2.5, radius: 20.0}, value: 2, min: 0.1, max: 10, step: 0.1, layout: {height: 145.0, shrink: 0}, a11y: {label: "Extrusion feedrate mm per second"}, id: "input-2fb594b626de1216"}
-                  layout: {direction: "column", gap: 20.0, shrink: 0}
-                  style: {background: "transparent"}
-                  id: "wide-27"
+                    -
+                      kind: "container"
+                      children:
+                        - {kind: "text", text: "Length (mm)", layout: {height: "auto", min_height: 65.0, shrink: 0}, style: {background: "transparent", foreground: "foreground", text_role: "huge_body"}, id: "wide-26"}
+                        - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "huge_metric", border_color: "border", border_width: 2.5, radius: 20.0}, value: 10, min: 0, max: 100, step: 1, layout: {height: 145.0, shrink: 0}, a11y: {label: "Extrusion length mm"}, id: "input-59853c4612d12cd1"}
+                      layout: {direction: "column", gap: 20.0, shrink: 0}
+                      style: {background: "transparent"}
+                      id: "wide-25"
+                    -
+                      kind: "container"
+                      children:
+                        - {kind: "text", text: "Feedrate (mm/s)", layout: {height: "auto", min_height: 65.0, shrink: 0}, style: {background: "transparent", foreground: "foreground", text_role: "huge_body"}, id: "wide-28"}
+                        - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "huge_metric", border_color: "border", border_width: 2.5, radius: 20.0}, value: 2, min: 0.1, max: 10, step: 0.1, layout: {height: 145.0, shrink: 0}, a11y: {label: "Extrusion feedrate mm per second"}, id: "input-2fb594b626de1216"}
+                      layout: {direction: "column", gap: 20.0, shrink: 0}
+                      style: {background: "transparent"}
+                      id: "wide-27"
                 -
                   kind: "container"
                   children:
                     -
                       kind: "button"
                       style: {background: "raised", foreground: "foreground", text_role: "huge_button", radius: 25.0}
-                      text: "Load filament"
+                      text: "Load guide"
                       layout: {height: 150.0, shrink: 0, basis: {percent: 48}}
                       events: {activate: [{kind: "navigate", target: "filament-guide.yaml", mode: "push", arguments: {operation: "load", return_path: "history"}}]}
-                      a11y: {label: "Load filament"}
+                      a11y: {label: "Load guide"}
                       asset: "icons/download.png"
                       id: "wide-31"
                     -
                       kind: "button"
                       style: {background: "raised", foreground: "foreground", text_role: "huge_button", radius: 25.0}
-                      text: "Unload filament"
+                      text: "Unload guide"
                       layout: {height: 150.0, shrink: 0, basis: {percent: 48}}
                       events: {activate: [{kind: "navigate", target: "filament-guide.yaml", mode: "push", arguments: {operation: "unload", return_path: "history"}}]}
-                      a11y: {label: "Unload filament"}
+                      a11y: {label: "Unload guide"}
                       asset: "icons/upload.png"
                       id: "wide-32"
                   layout: {direction: "row", wrap: true, gap: 30.0, height: 150.0, shrink: 0}
@@ -557,7 +583,6 @@ variants:
             -
               kind: "container"
               children:
-                - {kind: "text", text: "Material delivery", layout: {height: 90.0, shrink: 0, grow: 3, basis: 0.0}, style: {text_role: "huge_caption", foreground: "muted", background: "transparent"}, id: "wide-34"}
                 -
                   kind: "button"
                   asset: "icons/arrow-left.png"
@@ -603,19 +628,25 @@ variants:
               layout: {direction: "row", align: "center", gap: 8, height: 26, shrink: 0}
               style: {background: "transparent"}
               id: "compact-12"
-            - {kind: "text", text: "Demo: no commands", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+            - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 16, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "small"}, {kind: "text", id: "demo_notice", text: "No commands", style: {text_role: "caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
           id: "compact-11"
         -
           kind: "container"
           children:
-            - {kind: "text", text: "Local extrusion length (mm)", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-14"}
-            - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}, value: 10, min: 0, max: 100, step: 1, layout: {height: 36, shrink: 0}, a11y: {label: "Extrusion length mm"}, id: "input-59853c4612d12cd1"}
-            - {kind: "text", text: "Local feedrate (mm/s)", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-15"}
-            - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}, value: 2, min: 0.1, max: 10, step: 0.1, layout: {height: 36, shrink: 0}, a11y: {label: "Extrusion feedrate mm per second"}, id: "input-2fb594b626de1216"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "compact_title", radius: 6}, text: "Load filament", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "filament-guide.yaml", mode: "push", arguments: {operation: "load", return_path: "history"}}]}, a11y: {label: "Load filament"}, asset: "icons/download.png", id: "compact-17"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "compact_title", radius: 6}, text: "Unload filament", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "filament-guide.yaml", mode: "push", arguments: {operation: "unload", return_path: "history"}}]}, a11y: {label: "Unload filament"}, asset: "icons/upload.png", id: "compact-18"}
+            - kind: fieldset
+              id: extrusion_fields
+              layout: {shrink: 0}
+              legend: "Extrusion settings"
+              gap: small
+              children:
+                - {kind: "label", text: "Length (mm)", layout: {height: "auto", min_height: 16, shrink: 0}, role: caption, tone: foreground, id: "compact-14"}
+                - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}, value: 10, min: 0, max: 100, step: 1, layout: {height: 36, shrink: 0}, a11y: {label: "Extrusion length mm"}, id: "input-59853c4612d12cd1"}
+                - {kind: "label", text: "Feedrate (mm/s)", layout: {height: "auto", min_height: 16, shrink: 0}, role: caption, tone: foreground, id: "compact-15"}
+                - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}, value: 2, min: 0.1, max: 10, step: 0.1, layout: {height: 36, shrink: 0}, a11y: {label: "Extrusion feedrate mm per second"}, id: "input-2fb594b626de1216"}
+            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "compact_title", radius: 6}, text: "Load guide", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "filament-guide.yaml", mode: "push", arguments: {operation: "load", return_path: "history"}}]}, a11y: {label: "Load guide"}, asset: "icons/download.png", id: "compact-17"}
+            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "compact_title", radius: 6}, text: "Unload guide", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "filament-guide.yaml", mode: "push", arguments: {operation: "unload", return_path: "history"}}]}, a11y: {label: "Unload guide"}, asset: "icons/upload.png", id: "compact-18"}
           layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll"}
           style: {background: "transparent"}
           id: "n4"
@@ -653,24 +684,30 @@ variants:
               layout: {direction: "row", align: "center", gap: 8, height: 26, shrink: 0}
               style: {background: "transparent"}
               id: "compact-12"
-            - {kind: "text", text: "Demo: no commands", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+            - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 16, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "small"}, {kind: "text", id: "demo_notice", text: "No commands", style: {text_role: "caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
           id: "compact-11"
         -
           kind: "container"
           children:
-            - {kind: "text", text: "Local extrusion length (mm)", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-14"}
-            - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}, value: 10, min: 0, max: 100, step: 1, layout: {height: 36, shrink: 0}, a11y: {label: "Extrusion length mm"}, id: "input-59853c4612d12cd1"}
-            - {kind: "text", text: "Local feedrate (mm/s)", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-15"}
-            - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}, value: 2, min: 0.1, max: 10, step: 0.1, layout: {height: 36, shrink: 0}, a11y: {label: "Extrusion feedrate mm per second"}, id: "input-2fb594b626de1216"}
+            - kind: fieldset
+              id: extrusion_fields
+              layout: {shrink: 0}
+              legend: "Extrusion settings"
+              gap: small
+              children:
+                - {kind: "label", text: "Length (mm)", layout: {height: "auto", min_height: 16, shrink: 0}, role: caption, tone: foreground, id: "compact-14"}
+                - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}, value: 10, min: 0, max: 100, step: 1, layout: {height: 36, shrink: 0}, a11y: {label: "Extrusion length mm"}, id: "input-59853c4612d12cd1"}
+                - {kind: "label", text: "Feedrate (mm/s)", layout: {height: "auto", min_height: 16, shrink: 0}, role: caption, tone: foreground, id: "compact-15"}
+                - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}, value: 2, min: 0.1, max: 10, step: 0.1, layout: {height: 36, shrink: 0}, a11y: {label: "Extrusion feedrate mm per second"}, id: "input-2fb594b626de1216"}
             -
               kind: "button"
               style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}
-              text: "Load filament"
+              text: "Load guide"
               layout: {height: 44, shrink: 0}
               events: {activate: [{kind: "navigate", target: "filament-guide.yaml", mode: "push", arguments: {operation: "load", return_path: "history"}}]}
-              a11y: {label: "Load filament"}
+              a11y: {label: "Load guide"}
               asset: "icons/download.png"
               id: "compact-17"
               wrap: "word"
@@ -679,10 +716,10 @@ variants:
             -
               kind: "button"
               style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}
-              text: "Unload filament"
+              text: "Unload guide"
               layout: {height: 44, shrink: 0}
               events: {activate: [{kind: "navigate", target: "filament-guide.yaml", mode: "push", arguments: {operation: "unload", return_path: "history"}}]}
-              a11y: {label: "Unload filament"}
+              a11y: {label: "Unload guide"}
               id: "compact-18"
               wrap: "word"
               max_lines: 2
@@ -727,19 +764,25 @@ variants:
               layout: {direction: "row", align: "center", gap: 8, height: 26, shrink: 0}
               style: {background: "transparent"}
               id: "compact-12"
-            - {kind: "text", text: "Demo: no commands", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+            - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 16, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "small"}, {kind: "text", id: "demo_notice", text: "No commands", style: {text_role: "caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
           id: "compact-11"
         -
           kind: "container"
           children:
-            - {kind: "text", text: "Local extrusion length (mm)", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-14"}
-            - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}, value: 10, min: 0, max: 100, step: 1, layout: {height: 36, shrink: 0}, a11y: {label: "Extrusion length mm"}, id: "input-59853c4612d12cd1"}
-            - {kind: "text", text: "Local feedrate (mm/s)", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-15"}
-            - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}, value: 2, min: 0.1, max: 10, step: 0.1, layout: {height: 36, shrink: 0}, a11y: {label: "Extrusion feedrate mm per second"}, id: "input-2fb594b626de1216"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Load filament", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "filament-guide.yaml", mode: "push", arguments: {operation: "load", return_path: "history"}}]}, a11y: {label: "Load filament"}, asset: "icons/download.png", id: "compact-17"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Unload filament", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "filament-guide.yaml", mode: "push", arguments: {operation: "unload", return_path: "history"}}]}, a11y: {label: "Unload filament"}, asset: "icons/upload.png", id: "compact-18"}
+            - kind: fieldset
+              id: extrusion_fields
+              layout: {shrink: 0}
+              legend: "Extrusion settings"
+              gap: small
+              children:
+                - {kind: "label", text: "Length (mm)", layout: {height: "auto", min_height: 16, shrink: 0}, role: caption, tone: foreground, id: "compact-14"}
+                - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}, value: 10, min: 0, max: 100, step: 1, layout: {height: 36, shrink: 0}, a11y: {label: "Extrusion length mm"}, id: "input-59853c4612d12cd1"}
+                - {kind: "label", text: "Feedrate (mm/s)", layout: {height: "auto", min_height: 16, shrink: 0}, role: caption, tone: foreground, id: "compact-15"}
+                - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}, value: 2, min: 0.1, max: 10, step: 0.1, layout: {height: 36, shrink: 0}, a11y: {label: "Extrusion feedrate mm per second"}, id: "input-2fb594b626de1216"}
+            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Load guide", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "filament-guide.yaml", mode: "push", arguments: {operation: "load", return_path: "history"}}]}, a11y: {label: "Load guide"}, asset: "icons/download.png", id: "compact-17"}
+            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Unload guide", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "filament-guide.yaml", mode: "push", arguments: {operation: "unload", return_path: "history"}}]}, a11y: {label: "Unload guide"}, asset: "icons/upload.png", id: "compact-18"}
           layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll"}
           style: {background: "transparent"}
           id: "n4"
@@ -784,17 +827,23 @@ variants:
         -
           kind: "container"
           children:
-            - {kind: "text", text: "Local extrusion length (mm)", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-14"}
-            - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}, value: 10, min: 0, max: 100, step: 1, layout: {height: 36, shrink: 0}, a11y: {label: "Extrusion length mm"}, id: "input-59853c4612d12cd1"}
-            - {kind: "text", text: "Local feedrate (mm/s)", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-15"}
-            - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}, value: 2, min: 0.1, max: 10, step: 0.1, layout: {height: 36, shrink: 0}, a11y: {label: "Extrusion feedrate mm per second"}, id: "input-2fb594b626de1216"}
+            - kind: fieldset
+              id: extrusion_fields
+              layout: {shrink: 0}
+              legend: "Extrusion settings"
+              gap: small
+              children:
+                - {kind: "label", text: "Length (mm)", layout: {height: "auto", min_height: 16, shrink: 0}, role: caption, tone: foreground, id: "compact-14"}
+                - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}, value: 10, min: 0, max: 100, step: 1, layout: {height: 36, shrink: 0}, a11y: {label: "Extrusion length mm"}, id: "input-59853c4612d12cd1"}
+                - {kind: "label", text: "Feedrate (mm/s)", layout: {height: "auto", min_height: 16, shrink: 0}, role: caption, tone: foreground, id: "compact-15"}
+                - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}, value: 2, min: 0.1, max: 10, step: 0.1, layout: {height: 36, shrink: 0}, a11y: {label: "Extrusion feedrate mm per second"}, id: "input-2fb594b626de1216"}
             -
               kind: "button"
               style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}
-              text: "Load filament"
+              text: "Load guide"
               layout: {height: 32, shrink: 0}
               events: {activate: [{kind: "navigate", target: "filament-guide.yaml", mode: "push", arguments: {operation: "load", return_path: "history"}}]}
-              a11y: {label: "Load filament"}
+              a11y: {label: "Load guide"}
               asset: "icons/download.png"
               id: "compact-17"
               extensions:
@@ -803,10 +852,10 @@ variants:
             -
               kind: "button"
               style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}
-              text: "Unload filament"
+              text: "Unload guide"
               layout: {height: 32, shrink: 0}
               events: {activate: [{kind: "navigate", target: "filament-guide.yaml", mode: "push", arguments: {operation: "unload", return_path: "history"}}]}
-              a11y: {label: "Unload filament"}
+              a11y: {label: "Unload guide"}
               asset: "icons/upload.png"
               id: "compact-18"
               extensions:
@@ -868,24 +917,30 @@ variants:
         -
           kind: "container"
           children:
-            -
-              kind: "container"
+            - kind: fieldset
+              id: extrusion_fields
+              layout: {shrink: 0}
+              legend: "Extrusion settings"
+              gap: small
               children:
-                - {kind: "text", text: "Len mm", layout: {height: 36, min_height: 16, shrink: 0, width: 38}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-14", wrap: "word"}
-                - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}, value: 10, min: 0, max: 100, step: 1, layout: {height: 36, shrink: 0, width: 94}, a11y: {label: "Extrude len mm", description: "Extrusion length mm"}, id: "input-59853c4612d12cd1"}
-              layout: {direction: "row", height: 36, shrink: 0, gap: 0, align: "center"}
-              style: {background: "transparent"}
-              id: "demo_length_row"
-            -
-              kind: "container"
-              children:
-                - {kind: "text", text: "Feed mm/s", layout: {height: 36, min_height: 16, shrink: 0, width: 38}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-15", wrap: "word"}
-                - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}, value: 2, min: 0.1, max: 10, step: 0.1, layout: {height: 36, shrink: 0, width: 94}, a11y: {label: "Extrude mm/s", description: "Extrusion feedrate mm per second"}, id: "input-2fb594b626de1216"}
-              layout: {direction: "row", height: 36, shrink: 0, gap: 0, align: "center"}
-              style: {background: "transparent"}
-              id: "demo_feed_row"
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}, text: "Load filament", layout: {height: 32, shrink: 0}, events: {activate: [{kind: "navigate", target: "filament-guide.yaml", mode: "push", arguments: {operation: "load", return_path: "history"}}]}, a11y: {label: "Load filament"}, id: "compact-17", wrap: "word"}
-            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}, text: "Unload filament", layout: {height: 32, shrink: 0}, events: {activate: [{kind: "navigate", target: "filament-guide.yaml", mode: "push", arguments: {operation: "unload", return_path: "history"}}]}, a11y: {label: "Unload filament"}, id: "compact-18", wrap: "word"}
+                -
+                  kind: "container"
+                  children:
+                    - {kind: "text", text: "Len mm", layout: {height: 36, min_height: 16, shrink: 0, width: 38}, style: {background: "transparent", foreground: "foreground", text_role: "caption"}, id: "compact-14", wrap: "word"}
+                    - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}, value: 10, min: 0, max: 100, step: 1, layout: {height: 36, shrink: 0, width: 94}, a11y: {label: "Extrude len mm", description: "Extrusion length mm"}, id: "input-59853c4612d12cd1"}
+                  layout: {direction: "row", height: 36, shrink: 0, gap: 0, align: "center"}
+                  style: {background: "transparent"}
+                  id: "demo_length_row"
+                -
+                  kind: "container"
+                  children:
+                    - {kind: "text", text: "Feed mm/s", layout: {height: 36, min_height: 16, shrink: 0, width: 38}, style: {background: "transparent", foreground: "foreground", text_role: "caption"}, id: "compact-15", wrap: "word"}
+                    - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}, value: 2, min: 0.1, max: 10, step: 0.1, layout: {height: 36, shrink: 0, width: 94}, a11y: {label: "Extrude mm/s", description: "Extrusion feedrate mm per second"}, id: "input-2fb594b626de1216"}
+                  layout: {direction: "row", height: 36, shrink: 0, gap: 0, align: "center"}
+                  style: {background: "transparent"}
+                  id: "demo_feed_row"
+            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}, text: "Load guide", layout: {height: 32, shrink: 0}, events: {activate: [{kind: "navigate", target: "filament-guide.yaml", mode: "push", arguments: {operation: "load", return_path: "history"}}]}, a11y: {label: "Load guide"}, id: "compact-17", wrap: "word"}
+            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}, text: "Unload guide", layout: {height: 32, shrink: 0}, events: {activate: [{kind: "navigate", target: "filament-guide.yaml", mode: "push", arguments: {operation: "unload", return_path: "history"}}]}, a11y: {label: "Unload guide"}, id: "compact-18", wrap: "word"}
             - {kind: "container", children: [], layout: {direction: "column", height: 32, shrink: 0, overflow: "scroll"}, style: {background: "transparent"}, id: "demo_extrusion_information", a11y: {label: "Demo extrusion information", role: "region"}}
           layout: {direction: "column", grow: 1, gap: 4, overflow: "scroll"}
           style: {background: "transparent"}

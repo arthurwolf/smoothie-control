@@ -1,0 +1,38 @@
+--- a/examples/shared-screens/machine-v1/jobs/controller-files.yaml
++++ b/examples/shared-screens/machine-v1/jobs/controller-files.yaml
+@@ -525,7 +525,7 @@
+        overflow: "ellipsis"
+        id: "n4"
+        bindings:
+-        text: "parameters.file_mode == \"pick\" ? \"Choose\" : \"Files\""
++        text: "(screen.job_select_delivery ?? \"\") == \"denied\" ? \"Selection denied\" : contains(split(\"running starting pause_requested resume_requested cancelling suspended paused\", \" \"), machine.job.state ?? \"\") ? \"Files · browse only\" : (parameters.file_mode == \"pick\" ? \"Choose\" : \"Files\")"
+       -
+        kind: "text"
+        text: "Files"
+@@ -1053,7 +1053,7 @@
+        overflow: "ellipsis"
+        id: "n3"
+        bindings:
+-        text: "parameters.file_mode == \"pick\" ? \"Choose\" : \"Files\""
++        text: "(screen.job_select_delivery ?? \"\") == \"denied\" ? \"Selection denied\" : contains(split(\"running starting pause_requested resume_requested cancelling suspended paused\", \" \"), machine.job.state ?? \"\") ? \"Files · browse only\" : (parameters.file_mode == \"pick\" ? \"Choose\" : \"Files\")"
+       -
+        kind: "text"
+        text: "Files"
+@@ -1575,7 +1575,7 @@
+        overflow: "ellipsis"
+        id: "n4"
+        bindings:
+-        text: "parameters.file_mode == \"pick\" ? \"Choose\" : \"Files\""
++        text: "(screen.job_select_delivery ?? \"\") == \"denied\" ? \"Selection denied\" : contains(split(\"running starting pause_requested resume_requested cancelling suspended paused\", \" \"), machine.job.state ?? \"\") ? \"Files · browse only\" : (parameters.file_mode == \"pick\" ? \"Choose\" : \"Files\")"
+       -
+        kind: "text"
+        text: "Files"
+@@ -2603,7 +2603,7 @@
+        overflow: "ellipsis"
+        id: "n4"
+        bindings:
+-        text: "parameters.file_mode == \"pick\" ? \"Choose\" : \"Files\""
++        text: "(screen.job_select_delivery ?? \"\") == \"denied\" ? \"Selection denied\" : contains(split(\"running starting pause_requested resume_requested cancelling suspended paused\", \" \"), machine.job.state ?? \"\") ? \"Files · browse only\" : (parameters.file_mode == \"pick\" ? \"Choose\" : \"Files\")"
+       -
+        kind: "text"
+        text: "Files"

@@ -2,7 +2,7 @@ set(SC_MACHINE_SOURCES
   src/machine_service.cpp src/machine_config.cpp src/connection_state.cpp
   src/request_policy.cpp src/capabilities.cpp src/command_arbiter.cpp
   src/delivery_state.cpp src/host_observation.cpp src/telemetry_store.cpp src/polling_scheduler.cpp
-  src/units.cpp src/jobs.cpp src/board_paths.cpp src/diagnostics.cpp
+  src/units.cpp src/probing.cpp src/probe_measurement.cpp src/probe_scan.cpp src/probe_bore.cpp src/probe_touch.cpp src/probe_write.cpp src/probe_path.cpp src/probe_run.cpp src/probe_history.cpp src/probe_session.cpp src/probe_channel.cpp src/jobs.cpp src/board_paths.cpp src/diagnostics.cpp
   src/protocol/profile_registry.cpp src/protocol/line_decoder.cpp
   src/protocol/response_assembler.cpp src/protocol/numeric_fields.cpp
   src/protocol/gcode_serializer.cpp src/protocol/smoothieware_v1.cpp

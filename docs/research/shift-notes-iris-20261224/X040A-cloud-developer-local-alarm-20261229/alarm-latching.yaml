@@ -1,0 +1,57 @@
+# --- screen notes ---
+# description: "Developer test screen for a latched alarm that stays until acknowledged after its cause is cleared. Everything on it is simulated."
+# paths:
+#   - "No route: standalone developer test screen, not part of any interface."
+# --- end screen notes ---
+schema_version: "0.1"
+id: alarm_latching
+state_defaults: {alarm_latched: false, simulated_alarm: false}
+initial_focus: raise
+on_change:
+  - id: latch_alarm
+    watch: '((machine.alarms.0.code ?? "") != "") || screen.simulated_alarm'
+    initial: true
+    then:
+      - kind: set_state
+        scope: screen
+        key: alarm_latched
+        value: true
+        if: '((machine.alarms.0.code ?? "") != "") || screen.simulated_alarm'
+root:
+  id: root
+  kind: container
+  layout: {direction: column, gap: 8, overflow: scroll}
+  children:
+    - id: banner
+      kind: text
+      text: "Alarm latched"
+      wrap: word
+      max_lines: 3
+      layout: {height: auto, shrink: 0}
+      visible_when: screen.alarm_latched
+    - id: raise
+      kind: button
+      text: "Simulate alarm (local only)"
+      events:
+        activate:
+          - {kind: set_state, scope: screen, key: simulated_alarm, value: true}
+    - id: clear
+      kind: button
+      text: "Clear simulated cause"
+      events:
+        activate:
+          - {kind: set_state, scope: screen, key: simulated_alarm, value: false}
+    - id: acknowledge
+      kind: button
+      text: "Acknowledge latch"
+      enabled_when: '!(((machine.alarms.0.code ?? "") != "") || screen.simulated_alarm)'
+      events:
+        activate:
+          - kind: set_state
+            scope: screen
+            key: alarm_latched
+            value: false
+            if: '!(((machine.alarms.0.code ?? "") != "") || screen.simulated_alarm)'
+extensions:
+  smoothie:button-fit: "page"
+  smoothie-control:short-display-rail: {"home": "", "icons": "icons/", "machine_status": false}

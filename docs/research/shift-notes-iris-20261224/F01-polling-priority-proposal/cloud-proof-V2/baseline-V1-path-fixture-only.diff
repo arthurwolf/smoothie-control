@@ -1,0 +1,11 @@
+--- out/playback_recovery-original.hpp	2026-12-29 12:27:47.707769553 +0100
++++ native/machine/tests/playback_recovery.hpp	2026-12-29 12:27:47.738916632 +0100
+@@ -15,7 +15,7 @@
+                 reviewed.expected_opened_bytes = 100;
+                 check(writes(player.dispatch(MachineRequestEvent{reviewed})) ==
+                       std::vector<std::string>{"M23 reviewed.nc\n"}, "Missing reviewed selection");
+-                const auto opened = completions(player.data(link, "File opened:reviewed.nc Size:100\nFile selected\nok\n"));
++                const auto opened = completions(player.data(link, generation == Generation::v1 ? "File opened:/sd/reviewed.nc Size:100\nFile selected\nok\n" : "File opened:reviewed.nc Size:100\nFile selected\nok\n"));
+                 check(opened.size() == 1 && opened[0].result.ok, "Reviewed selection failed");
+                 if (action == K::job_resume) {
+                     player.send(2, intent(K::query, "job_time"));

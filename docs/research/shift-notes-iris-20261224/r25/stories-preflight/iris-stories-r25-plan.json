@@ -1,0 +1,773 @@
+[
+  {
+    "id": "printer-cold-hotend-reading",
+    "family": "printer",
+    "preset": "panel-landscape",
+    "title": "From print preparation inspect cold reported hotend and zero target without heating",
+    "fixture": "read-only-thermal-and-legacy-menu-navigation",
+    "profile": {
+      "mode": "idle",
+      "status": "Idle",
+      "modal": "G54",
+      "axes": [
+        "X",
+        "Y",
+        "Z"
+      ],
+      "probe": false,
+      "homing": "",
+      "endstops": "",
+      "extra": "",
+      "temp": "T:24 /0 B:22 /0",
+      "config": "extruder.hotend.enable true\ntemperature_control.bed.enable true\n",
+      "outputs": [
+        {
+          "id": "T",
+          "label": "Hotend",
+          "kind": "heater",
+          "unit": "celsius",
+          "min": 0,
+          "max": 300,
+          "write": {
+            "on_code": "M104",
+            "parameter": "S"
+          }
+        },
+        {
+          "id": "B",
+          "label": "Bed",
+          "kind": "heater",
+          "unit": "celsius",
+          "min": 0,
+          "max": 120,
+          "write": {
+            "on_code": "M140",
+            "parameter": "S"
+          }
+        }
+      ]
+    },
+    "route": [],
+    "actions": [
+      {
+        "kind": "nav",
+        "path": "print-preflight.yaml",
+        "label": "Prepare",
+        "param": null,
+        "edge": {
+          "from": "home.yaml",
+          "to": "print-preflight.yaml",
+          "action": "print-preflight.yaml",
+          "node_ids": [
+            "n14"
+          ],
+          "source": "examples/interface-sets/printer/home.yaml",
+          "source_sha256": "f35fd0f5a8d0823792b00249414826674fc7c3048a161f300ee6dd63cd8d5989",
+          "target_source": "examples/interface-sets/printer/print-preflight.yaml",
+          "target_sha256": "5ac3ee9c842e92444f44cc9e3936b4b59da42765aff7d69295128ed591f1c628",
+          "param": null,
+          "label": "Prepare"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/common/temperature-alt.yaml",
+        "label": "Temperatures",
+        "param": null,
+        "edge": {
+          "from": "print-preflight.yaml",
+          "to": "shared/machine-v1/common/temperature-alt.yaml",
+          "action": "shared/machine-v1/common/temperature-alt.yaml",
+          "node_ids": [
+            "n7"
+          ],
+          "source": "examples/interface-sets/printer/print-preflight.yaml",
+          "source_sha256": "5ac3ee9c842e92444f44cc9e3936b4b59da42765aff7d69295128ed591f1c628",
+          "target_source": "examples/shared-screens/machine-v1/common/temperature-alt.yaml",
+          "target_sha256": "c6cfd6515199939211efd20ee8ade8a943df4051610fb37c3ee7aca388fc50e1",
+          "param": null,
+          "label": "Temperatures"
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "Temperature controls",
+          "Hotend 24 \u2192 0 \u00b0C"
+        ],
+        "temp_observed": {
+          "T": 24
+        },
+        "target_observed": {
+          "T": 0
+        },
+        "path": "shared/machine-v1/common/temperature-alt.yaml",
+        "source": "examples/shared-screens/machine-v1/common/temperature-alt.yaml",
+        "source_sha256": "c6cfd6515199939211efd20ee8ade8a943df4051610fb37c3ee7aca388fc50e1"
+      },
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/outputs/with-extruder/heater-presets.yaml",
+        "label": "Hotend 24 \u2192 0 \u00b0C",
+        "param": {
+          "heater": "hotend"
+        },
+        "edge": {
+          "from": "shared/machine-v1/common/temperature-alt.yaml",
+          "to": "shared/machine-v1/outputs/with-extruder/heater-presets.yaml",
+          "action": "shared/machine-v1/outputs/with-extruder/heater-presets.yaml",
+          "node_ids": [
+            "n6"
+          ],
+          "source": "examples/shared-screens/machine-v1/common/temperature-alt.yaml",
+          "source_sha256": "c6cfd6515199939211efd20ee8ade8a943df4051610fb37c3ee7aca388fc50e1",
+          "target_source": "examples/shared-screens/machine-v1/outputs/with-extruder/heater-presets.yaml",
+          "target_sha256": "d5710a674aeb010c9c2405838ef797b4bd9fd840af3bda1d8b799f53667fd6fd",
+          "param": {
+            "heater": "hotend"
+          },
+          "label": "Hotend 24 \u2192 0 \u00b0C"
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "Hotend",
+          "Measured",
+          "Reported target",
+          "Output control not permitted"
+        ],
+        "temp_observed": {
+          "T": 24
+        },
+        "target_observed": {
+          "T": 0
+        },
+        "path": "shared/machine-v1/outputs/with-extruder/heater-presets.yaml",
+        "source": "examples/shared-screens/machine-v1/outputs/with-extruder/heater-presets.yaml",
+        "source_sha256": "d5710a674aeb010c9c2405838ef797b4bd9fd840af3bda1d8b799f53667fd6fd"
+      }
+    ],
+    "returns": [
+      {
+        "from": "shared/machine-v1/outputs/with-extruder/heater-presets.yaml",
+        "to": "shared/machine-v1/common/temperature-alt.yaml",
+        "action": "back",
+        "node_ids": [
+          "n13",
+          "n37"
+        ],
+        "source": "examples/shared-screens/machine-v1/outputs/with-extruder/heater-presets.yaml",
+        "source_sha256": "d5710a674aeb010c9c2405838ef797b4bd9fd840af3bda1d8b799f53667fd6fd",
+        "target_source": "examples/shared-screens/machine-v1/common/temperature-alt.yaml",
+        "target_sha256": "c6cfd6515199939211efd20ee8ade8a943df4051610fb37c3ee7aca388fc50e1",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "shared/machine-v1/common/temperature-alt.yaml",
+        "to": "print-preflight.yaml",
+        "action": "back",
+        "node_ids": [
+          "n11"
+        ],
+        "source": "examples/shared-screens/machine-v1/common/temperature-alt.yaml",
+        "source_sha256": "c6cfd6515199939211efd20ee8ade8a943df4051610fb37c3ee7aca388fc50e1",
+        "target_source": "examples/interface-sets/printer/print-preflight.yaml",
+        "target_sha256": "5ac3ee9c842e92444f44cc9e3936b4b59da42765aff7d69295128ed591f1c628",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "print-preflight.yaml",
+        "to": "home.yaml",
+        "action": "back",
+        "node_ids": [
+          "n11"
+        ],
+        "source": "examples/interface-sets/printer/print-preflight.yaml",
+        "source_sha256": "5ac3ee9c842e92444f44cc9e3936b4b59da42765aff7d69295128ed591f1c628",
+        "target_source": "examples/interface-sets/printer/home.yaml",
+        "target_sha256": "f35fd0f5a8d0823792b00249414826674fc7c3048a161f300ee6dd63cd8d5989",
+        "param": null,
+        "label": "Back"
+      }
+    ]
+  },
+  {
+    "id": "prusa-bed-target-reading",
+    "family": "prusa",
+    "preset": "panel-portrait",
+    "title": "Preheat screen reports current bed and existing target independently without applying any setting",
+    "fixture": "read-only-thermal-and-legacy-menu-navigation",
+    "profile": {
+      "mode": "idle",
+      "status": "Idle",
+      "modal": "G54",
+      "axes": [
+        "X",
+        "Y",
+        "Z"
+      ],
+      "probe": false,
+      "homing": "",
+      "endstops": "",
+      "extra": "",
+      "temp": "T:24 /0 B:40 /60",
+      "config": "extruder.hotend.enable true\ntemperature_control.bed.enable true\n",
+      "outputs": [
+        {
+          "id": "T",
+          "label": "Hotend",
+          "kind": "heater",
+          "unit": "celsius",
+          "min": 0,
+          "max": 300,
+          "write": {
+            "on_code": "M104",
+            "parameter": "S"
+          }
+        },
+        {
+          "id": "B",
+          "label": "Bed",
+          "kind": "heater",
+          "unit": "celsius",
+          "min": 0,
+          "max": 120,
+          "write": {
+            "on_code": "M140",
+            "parameter": "S"
+          }
+        }
+      ]
+    },
+    "route": [],
+    "actions": [
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/common/temperature-alt.yaml",
+        "label": "Preheat",
+        "param": null,
+        "edge": {
+          "from": "home.yaml",
+          "to": "shared/machine-v1/common/temperature-alt.yaml",
+          "action": "shared/machine-v1/common/temperature-alt.yaml",
+          "node_ids": [
+            "n9"
+          ],
+          "source": "examples/interface-sets/prusa/home.yaml",
+          "source_sha256": "668d96b794efbde7d4f5687c2b5ba9f11426e0e030e57903b7599a8cb1830aec",
+          "target_source": "examples/shared-screens/machine-v1/common/temperature-alt.yaml",
+          "target_sha256": "c6cfd6515199939211efd20ee8ade8a943df4051610fb37c3ee7aca388fc50e1",
+          "param": null,
+          "label": "Preheat"
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "Temperature controls",
+          "Heated bed 40 \u2192 60 \u00b0C"
+        ],
+        "temp_observed": {
+          "B": 40
+        },
+        "target_observed": {
+          "B": 60
+        },
+        "path": "shared/machine-v1/common/temperature-alt.yaml",
+        "source": "examples/shared-screens/machine-v1/common/temperature-alt.yaml",
+        "source_sha256": "c6cfd6515199939211efd20ee8ade8a943df4051610fb37c3ee7aca388fc50e1"
+      },
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/outputs/with-extruder/heater-presets.yaml",
+        "label": "Heated bed 40 \u2192 60 \u00b0C",
+        "param": {
+          "heater": "bed"
+        },
+        "edge": {
+          "from": "shared/machine-v1/common/temperature-alt.yaml",
+          "to": "shared/machine-v1/outputs/with-extruder/heater-presets.yaml",
+          "action": "shared/machine-v1/outputs/with-extruder/heater-presets.yaml",
+          "node_ids": [
+            "n6",
+            "n7"
+          ],
+          "source": "examples/shared-screens/machine-v1/common/temperature-alt.yaml",
+          "source_sha256": "c6cfd6515199939211efd20ee8ade8a943df4051610fb37c3ee7aca388fc50e1",
+          "target_source": "examples/shared-screens/machine-v1/outputs/with-extruder/heater-presets.yaml",
+          "target_sha256": "d5710a674aeb010c9c2405838ef797b4bd9fd840af3bda1d8b799f53667fd6fd",
+          "param": {
+            "heater": "bed"
+          },
+          "label": "Heated bed 40 \u2192 60 \u00b0C"
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "Heated bed",
+          "Measured",
+          "Reported target",
+          "Output control not permitted"
+        ],
+        "temp_observed": {
+          "B": 40
+        },
+        "target_observed": {
+          "B": 60
+        },
+        "path": "shared/machine-v1/outputs/with-extruder/heater-presets.yaml",
+        "source": "examples/shared-screens/machine-v1/outputs/with-extruder/heater-presets.yaml",
+        "source_sha256": "d5710a674aeb010c9c2405838ef797b4bd9fd840af3bda1d8b799f53667fd6fd"
+      }
+    ],
+    "returns": [
+      {
+        "from": "shared/machine-v1/outputs/with-extruder/heater-presets.yaml",
+        "to": "shared/machine-v1/common/temperature-alt.yaml",
+        "action": "back",
+        "node_ids": [
+          "n13",
+          "n37"
+        ],
+        "source": "examples/shared-screens/machine-v1/outputs/with-extruder/heater-presets.yaml",
+        "source_sha256": "d5710a674aeb010c9c2405838ef797b4bd9fd840af3bda1d8b799f53667fd6fd",
+        "target_source": "examples/shared-screens/machine-v1/common/temperature-alt.yaml",
+        "target_sha256": "c6cfd6515199939211efd20ee8ade8a943df4051610fb37c3ee7aca388fc50e1",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "shared/machine-v1/common/temperature-alt.yaml",
+        "to": "home.yaml",
+        "action": "back",
+        "node_ids": [
+          "n11"
+        ],
+        "source": "examples/shared-screens/machine-v1/common/temperature-alt.yaml",
+        "source_sha256": "c6cfd6515199939211efd20ee8ade8a943df4051610fb37c3ee7aca388fc50e1",
+        "target_source": "examples/interface-sets/prusa/home.yaml",
+        "target_sha256": "668d96b794efbde7d4f5687c2b5ba9f11426e0e030e57903b7599a8cb1830aec",
+        "param": null,
+        "label": "Back"
+      }
+    ]
+  },
+  {
+    "id": "marlin-hotend-no-target",
+    "family": "marlin",
+    "preset": "esp-square",
+    "title": "Temperature report lacks a target; current remains known without implying setpoint",
+    "fixture": "read-only-thermal-and-legacy-menu-navigation",
+    "profile": {
+      "mode": "idle",
+      "status": "Idle",
+      "modal": "G54",
+      "axes": [
+        "X",
+        "Y",
+        "Z"
+      ],
+      "probe": false,
+      "homing": "",
+      "endstops": "",
+      "extra": "",
+      "temp": "T:24 B:22 /0",
+      "config": "extruder.hotend.enable true\ntemperature_control.bed.enable true\n",
+      "outputs": [
+        {
+          "id": "T",
+          "label": "Hotend",
+          "kind": "heater",
+          "unit": "celsius",
+          "min": 0,
+          "max": 300,
+          "write": {
+            "on_code": "M104",
+            "parameter": "S"
+          }
+        },
+        {
+          "id": "B",
+          "label": "Bed",
+          "kind": "heater",
+          "unit": "celsius",
+          "min": 0,
+          "max": 120,
+          "write": {
+            "on_code": "M140",
+            "parameter": "S"
+          }
+        }
+      ]
+    },
+    "route": [],
+    "actions": [
+      {
+        "kind": "nav",
+        "path": "main.yaml",
+        "label": "Menu",
+        "param": null,
+        "edge": {
+          "from": "home.yaml",
+          "to": "main.yaml",
+          "action": "main.yaml",
+          "node_ids": [
+            "n16"
+          ],
+          "source": "examples/interface-sets/marlin/home.yaml",
+          "source_sha256": "69df83c738004cb730c2e03eabaef879b10fa743fdd649f2480e9f6ee509c9d9",
+          "target_source": "examples/interface-sets/marlin/main.yaml",
+          "target_sha256": "52655d840eb1ff42243b116cfef444bb31f4dd760aa083b18ed9306591ce42a8",
+          "param": null,
+          "label": "Menu"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/common/temperature-alt.yaml",
+        "label": "Temperature",
+        "param": null,
+        "edge": {
+          "from": "main.yaml",
+          "to": "shared/machine-v1/common/temperature-alt.yaml",
+          "action": "shared/machine-v1/common/temperature-alt.yaml",
+          "node_ids": [
+            "n7"
+          ],
+          "source": "examples/interface-sets/marlin/main.yaml",
+          "source_sha256": "52655d840eb1ff42243b116cfef444bb31f4dd760aa083b18ed9306591ce42a8",
+          "target_source": "examples/shared-screens/machine-v1/common/temperature-alt.yaml",
+          "target_sha256": "c6cfd6515199939211efd20ee8ade8a943df4051610fb37c3ee7aca388fc50e1",
+          "param": null,
+          "label": "Temperature"
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "Temperature controls",
+          "Hotend 24 \u00b0C"
+        ],
+        "temp_observed": {
+          "T": 24
+        },
+        "target_observed": {
+          "T": null
+        },
+        "path": "shared/machine-v1/common/temperature-alt.yaml",
+        "source": "examples/shared-screens/machine-v1/common/temperature-alt.yaml",
+        "source_sha256": "c6cfd6515199939211efd20ee8ade8a943df4051610fb37c3ee7aca388fc50e1"
+      },
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/outputs/with-extruder/heater-presets.yaml",
+        "label": "Hotend 24 \u00b0C",
+        "param": {
+          "heater": "hotend"
+        },
+        "edge": {
+          "from": "shared/machine-v1/common/temperature-alt.yaml",
+          "to": "shared/machine-v1/outputs/with-extruder/heater-presets.yaml",
+          "action": "shared/machine-v1/outputs/with-extruder/heater-presets.yaml",
+          "node_ids": [
+            "n6"
+          ],
+          "source": "examples/shared-screens/machine-v1/common/temperature-alt.yaml",
+          "source_sha256": "c6cfd6515199939211efd20ee8ade8a943df4051610fb37c3ee7aca388fc50e1",
+          "target_source": "examples/shared-screens/machine-v1/outputs/with-extruder/heater-presets.yaml",
+          "target_sha256": "d5710a674aeb010c9c2405838ef797b4bd9fd840af3bda1d8b799f53667fd6fd",
+          "param": {
+            "heater": "hotend"
+          },
+          "label": "Hotend 24 \u00b0C"
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "Hotend",
+          "Measured",
+          "Reported target",
+          "Output control not permitted"
+        ],
+        "temp_observed": {
+          "T": 24
+        },
+        "target_observed": {
+          "T": null
+        },
+        "path": "shared/machine-v1/outputs/with-extruder/heater-presets.yaml",
+        "source": "examples/shared-screens/machine-v1/outputs/with-extruder/heater-presets.yaml",
+        "source_sha256": "d5710a674aeb010c9c2405838ef797b4bd9fd840af3bda1d8b799f53667fd6fd"
+      }
+    ],
+    "returns": [
+      {
+        "from": "shared/machine-v1/outputs/with-extruder/heater-presets.yaml",
+        "to": "shared/machine-v1/common/temperature-alt.yaml",
+        "action": "back",
+        "node_ids": [
+          "n13",
+          "n37"
+        ],
+        "source": "examples/shared-screens/machine-v1/outputs/with-extruder/heater-presets.yaml",
+        "source_sha256": "d5710a674aeb010c9c2405838ef797b4bd9fd840af3bda1d8b799f53667fd6fd",
+        "target_source": "examples/shared-screens/machine-v1/common/temperature-alt.yaml",
+        "target_sha256": "c6cfd6515199939211efd20ee8ade8a943df4051610fb37c3ee7aca388fc50e1",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "shared/machine-v1/common/temperature-alt.yaml",
+        "to": "main.yaml",
+        "action": "back",
+        "node_ids": [
+          "n11"
+        ],
+        "source": "examples/shared-screens/machine-v1/common/temperature-alt.yaml",
+        "source_sha256": "c6cfd6515199939211efd20ee8ade8a943df4051610fb37c3ee7aca388fc50e1",
+        "target_source": "examples/interface-sets/marlin/main.yaml",
+        "target_sha256": "52655d840eb1ff42243b116cfef444bb31f4dd760aa083b18ed9306591ce42a8",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "main.yaml",
+        "to": "home.yaml",
+        "action": "back",
+        "node_ids": [
+          "n11",
+          "n14"
+        ],
+        "source": "examples/interface-sets/marlin/main.yaml",
+        "source_sha256": "52655d840eb1ff42243b116cfef444bb31f4dd760aa083b18ed9306591ce42a8",
+        "target_source": "examples/interface-sets/marlin/home.yaml",
+        "target_sha256": "69df83c738004cb730c2e03eabaef879b10fa743fdd649f2480e9f6ee509c9d9",
+        "param": null,
+        "label": "Back"
+      }
+    ]
+  },
+  {
+    "id": "glcd-custom-empty",
+    "family": "smoothie-glcd",
+    "preset": "small-panel",
+    "title": "Inspect intentionally empty custom menu without invoking commands",
+    "fixture": "read-only-thermal-and-legacy-menu-navigation",
+    "profile": {
+      "mode": "idle",
+      "status": "Idle",
+      "modal": "G54",
+      "axes": [
+        "X",
+        "Y",
+        "Z"
+      ],
+      "probe": false,
+      "homing": "",
+      "endstops": "",
+      "extra": "",
+      "temp": "T:24 /0 B:22 /0",
+      "config": "",
+      "outputs": []
+    },
+    "route": [],
+    "actions": [
+      {
+        "kind": "nav",
+        "path": "main.yaml",
+        "label": "Menu",
+        "param": null,
+        "edge": {
+          "from": "home.yaml",
+          "to": "main.yaml",
+          "action": "main.yaml",
+          "node_ids": [
+            "n16"
+          ],
+          "source": "examples/interface-sets/smoothie-glcd/home.yaml",
+          "source_sha256": "6428e460fea0076b3a021735a56055079913693a6b3745327c65e2b597c1c917",
+          "target_source": "examples/interface-sets/smoothie-glcd/main.yaml",
+          "target_sha256": "38f35231e384ef5fdabe7d8f92e4948eff71a1d618410cc8169ed4f0f02bf25e",
+          "param": null,
+          "label": "Menu"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "custom.yaml",
+        "label": "Custom \u00b7 empty",
+        "param": null,
+        "edge": {
+          "from": "main.yaml",
+          "to": "custom.yaml",
+          "action": "custom.yaml",
+          "node_ids": [
+            "n11"
+          ],
+          "source": "examples/interface-sets/smoothie-glcd/main.yaml",
+          "source_sha256": "38f35231e384ef5fdabe7d8f92e4948eff71a1d618410cc8169ed4f0f02bf25e",
+          "target_source": "examples/interface-sets/smoothie-glcd/custom.yaml",
+          "target_sha256": "3ded903fe60bc58d5582c2dc509b112f4e1cf6c151eb7436f271a2c7ad2a44db",
+          "param": null,
+          "label": "Custom \u00b7 empty"
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "Custom menu",
+          "No commands defined in this panel package."
+        ],
+        "path": "custom.yaml",
+        "source": "examples/interface-sets/smoothie-glcd/custom.yaml",
+        "source_sha256": "3ded903fe60bc58d5582c2dc509b112f4e1cf6c151eb7436f271a2c7ad2a44db"
+      }
+    ],
+    "returns": [
+      {
+        "from": "custom.yaml",
+        "to": "main.yaml",
+        "action": "back",
+        "node_ids": [
+          "n9"
+        ],
+        "source": "examples/interface-sets/smoothie-glcd/custom.yaml",
+        "source_sha256": "3ded903fe60bc58d5582c2dc509b112f4e1cf6c151eb7436f271a2c7ad2a44db",
+        "target_source": "examples/interface-sets/smoothie-glcd/main.yaml",
+        "target_sha256": "38f35231e384ef5fdabe7d8f92e4948eff71a1d618410cc8169ed4f0f02bf25e",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "main.yaml",
+        "to": "home.yaml",
+        "action": "back",
+        "node_ids": [
+          "n16",
+          "n6"
+        ],
+        "source": "examples/interface-sets/smoothie-glcd/main.yaml",
+        "source_sha256": "38f35231e384ef5fdabe7d8f92e4948eff71a1d618410cc8169ed4f0f02bf25e",
+        "target_source": "examples/interface-sets/smoothie-glcd/home.yaml",
+        "target_sha256": "6428e460fea0076b3a021735a56055079913693a6b3745327c65e2b597c1c917",
+        "param": null,
+        "label": "Back"
+      }
+    ]
+  },
+  {
+    "id": "prusa-no-mapped-hotend",
+    "family": "prusa",
+    "preset": "wide",
+    "title": "Configured extruder with unmapped observation cannot claim matching hotend value",
+    "fixture": "read-only-thermal-and-legacy-menu-navigation",
+    "profile": {
+      "mode": "idle",
+      "status": "Idle",
+      "modal": "G54",
+      "axes": [
+        "X",
+        "Y",
+        "Z"
+      ],
+      "probe": false,
+      "homing": "",
+      "endstops": "",
+      "extra": "",
+      "temp": "T:24 /0 B:22 /0",
+      "config": "extruder.hotend.enable true\n",
+      "outputs": []
+    },
+    "route": [],
+    "actions": [
+      {
+        "kind": "nav",
+        "path": "control.yaml",
+        "label": "Control",
+        "param": null,
+        "edge": {
+          "from": "home.yaml",
+          "to": "control.yaml",
+          "action": "control.yaml",
+          "node_ids": [
+            "n11"
+          ],
+          "source": "examples/interface-sets/prusa/home.yaml",
+          "source_sha256": "668d96b794efbde7d4f5687c2b5ba9f11426e0e030e57903b7599a8cb1830aec",
+          "target_source": "examples/interface-sets/prusa/control.yaml",
+          "target_sha256": "a58e138587f6f097305d2b5688150a260943b7cfcc2e1ac89b2197839f8673a4",
+          "param": null,
+          "label": "Control"
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/common/temperature-alt.yaml",
+        "label": "Temperature",
+        "param": null,
+        "edge": {
+          "from": "control.yaml",
+          "to": "shared/machine-v1/common/temperature-alt.yaml",
+          "action": "shared/machine-v1/common/temperature-alt.yaml",
+          "node_ids": [
+            "n9"
+          ],
+          "source": "examples/interface-sets/prusa/control.yaml",
+          "source_sha256": "a58e138587f6f097305d2b5688150a260943b7cfcc2e1ac89b2197839f8673a4",
+          "target_source": "examples/shared-screens/machine-v1/common/temperature-alt.yaml",
+          "target_sha256": "c6cfd6515199939211efd20ee8ade8a943df4051610fb37c3ee7aca388fc50e1",
+          "param": null,
+          "label": "Temperature"
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "Temperature controls",
+          "Hotend \u00b7 no data"
+        ],
+        "temp_observed": {
+          "T": 24
+        },
+        "path": "shared/machine-v1/common/temperature-alt.yaml",
+        "source": "examples/shared-screens/machine-v1/common/temperature-alt.yaml",
+        "source_sha256": "c6cfd6515199939211efd20ee8ade8a943df4051610fb37c3ee7aca388fc50e1"
+      }
+    ],
+    "returns": [
+      {
+        "from": "shared/machine-v1/common/temperature-alt.yaml",
+        "to": "control.yaml",
+        "action": "back",
+        "node_ids": [
+          "n11"
+        ],
+        "source": "examples/shared-screens/machine-v1/common/temperature-alt.yaml",
+        "source_sha256": "c6cfd6515199939211efd20ee8ade8a943df4051610fb37c3ee7aca388fc50e1",
+        "target_source": "examples/interface-sets/prusa/control.yaml",
+        "target_sha256": "a58e138587f6f097305d2b5688150a260943b7cfcc2e1ac89b2197839f8673a4",
+        "param": null,
+        "label": "Back"
+      },
+      {
+        "from": "control.yaml",
+        "to": "home.yaml",
+        "action": "back",
+        "node_ids": [
+          "n14"
+        ],
+        "source": "examples/interface-sets/prusa/control.yaml",
+        "source_sha256": "a58e138587f6f097305d2b5688150a260943b7cfcc2e1ac89b2197839f8673a4",
+        "target_source": "examples/interface-sets/prusa/home.yaml",
+        "target_sha256": "668d96b794efbde7d4f5687c2b5ba9f11426e0e030e57903b7599a8cb1830aec",
+        "param": null,
+        "label": "Back"
+      }
+    ]
+  }
+]

@@ -24,7 +24,11 @@ class SettingsStore {
     // Only the constructor inserts keys. All views refer to static registry literals.
     std::map<std::string_view, Setting> values_;
     std::map<std::string, std::string> unknown_; // unrecognised keys, verbatim value text, kept on rewrite
+    // A panel edit changes effective Wi-Fi values, not the card's copy.
+    // The keys below are borrowed from values_, never from a caller.
+    std::map<std::string_view, Setting> card_wifi_;
     uint64_t revision_ = 0;
+    bool assign_locked(std::string_view key, const JsonValue& value, bool panel_only);
 public:
     static constexpr size_t max_file_bytes = 16384;
     static const std::vector<SettingSpec>& registry();
@@ -32,10 +36,14 @@ public:
     SettingsStore();
     // Parse file text; known keys that fail validation keep their default.
     // Returns the number of rejected or malformed lines.
-    unsigned load(const std::string& text);
+    unsigned load(std::string_view text);
     // Seed a default from another source (not written to the file).
     void seed(const std::string& key, const JsonValue& value);
     Status set(const std::string& key, const JsonValue& value, bool& changed);
+    // Panel Wi-Fi preferences have their own persistence record. Explicit
+    // provisioning instead replaces the card's SSID and password together.
+    Status set_panel_wifi(const std::string& key, const JsonValue& value, bool& changed);
+    Status provision_wifi(const std::string& ssid, const std::string& password);
     JsonValue get(const std::string& key) const;
     WifiPreferences wifi_preferences() const;
     bool is_explicit(const std::string& key) const;

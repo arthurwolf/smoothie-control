@@ -1,0 +1,17 @@
+--- /media/arthur/tmp/iris-shift-notes-audit-20261224/source-r13-stories/web/scripts/interface-redesign-harness/main.ts	2026-12-18 18:40:30.695171807 +0100
++++ /media/arthur/tmp/iris-shift-notes-audit-20261224/source-r15-authorized/web/scripts/interface-redesign-harness/main.ts	2026-12-25 07:45:16.188506986 +0100
+@@ -23,6 +23,14 @@
+  focus:(node_id:string)=>application()?.dispatch_input({kind:'focus',node_id,source:'keyboard',timestamp:Math.max(0,Math.floor(performance.now())),repeat:false}),
+  snapshot:()=>application()?.get_host_snapshot(),
+  connect:(profile:MachineProfile)=>application()?.request_connection({profile,allowed_intents:['home']}),
++ /** Isolated read-only fixture: only a local synthetic WebSocket, never machine control. */
++ connect_readonly:(profile:MachineProfile)=>{
++  if(profile.transport.kind!=='websocket')throw Error('Fixture must use WebSocket');
++  const u=new URL(profile.transport.url);
++  if(u.protocol!=='ws:'||u.hostname!=='127.0.0.1'||u.pathname!=='/command'||u.username||u.password)throw Error('Fixture must be local loopback');
++  return application()?.request_connection({profile,allowed_intents:['refresh_status','query']});
++ },
++
+  alarm_connect:(profile:MachineProfile)=>application()?.request_connection({profile,allowed_intents:['home','unlock','refresh_status','query']}),
+  disconnect:()=>application()?.disconnect(),
+  async denial_fixture(){

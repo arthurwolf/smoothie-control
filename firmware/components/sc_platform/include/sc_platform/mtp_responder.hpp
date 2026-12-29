@@ -119,6 +119,15 @@ public:
     void reset();
     // Events for changes made by anything other than MTP itself, only while a session is open.
     std::vector<MtpEvent> drain_events();
+    // Transport thread only. Keep the oldest event queued while the USB
+    // endpoint is busy. Session close and reset discard all undelivered events.
+    template <class Send>
+    bool send_next_event(Send send) {
+        if (out_events_.empty()) drain_events_into_pending();
+        if (out_events_.empty() || !send(out_events_.front())) return false;
+        out_events_.pop_front();
+        return true;
+    }
 
     bool session_open() const { return session_id_ != 0; }
     uint32_t session_id() const { return session_id_; }
@@ -147,7 +156,7 @@ private:
     std::vector<uint8_t> buffer_;  // outgoing dataset or incoming small dataset
     size_t buffer_offset_ = 0;
     ContentPath file_path_;        // GetObject / GetPartialObject source
-    uint64_t file_offset_ = 0, file_remaining_ = 0, file_sent_ = 0;
+    uint64_t file_offset_ = 0, file_remaining_ = 0, file_generation_ = 0;
     std::vector<uint8_t> read_chunk_;
     size_t read_chunk_offset_ = 0;
     bool data_failed_ = false;
@@ -174,12 +183,16 @@ private:
     static std::optional<ContentRoot> root_of(uint32_t storage);
     const Object* object(uint32_t handle) const;
     uint32_t assign(const ContentPath& path, uint32_t parent, bool directory);
-    void forget(const ContentPath& path, bool tree);
+    void forget(ContentPath path, bool tree);
     void forget_all();
     std::optional<uint32_t> handle_of(const ContentPath& path) const;
     bool hidden(const ContentPath& directory, const std::string& name) const;
-    uint16_t list_children(ContentRoot root, const std::string& directory, uint32_t parent, std::vector<uint32_t>& out,
-                           bool recursive);
+    struct Listing {
+        uint32_t format;
+        bool recursive, count_only;
+        uint32_t count = 0;
+    };
+    uint16_t list_children(ContentRoot root, const std::string& directory, uint32_t parent, Listing& listing);
     uint16_t resolve_parent(uint32_t storage, uint32_t parent, ContentRoot& root, std::string& directory) const;
 
     MtpReply get_device_info();

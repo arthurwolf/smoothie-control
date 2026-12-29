@@ -110,7 +110,7 @@ def main():
     parser.add_argument("--emulate-sd-import", action="store_true")
     parser.add_argument("--emulate-scenario", metavar="PATH[:ARGS]", help="emulate only: repository-relative scenario script run after Home (see target_job.py)")
     parser.add_argument("--extra-config", action="append", default=[], metavar="CONFIG_NAME=VALUE", help="Diagnostic Kconfig override appended to a confirmed-profile target build (repeatable)")
-    parser.add_argument("--suite", choices=("all", "checked-set", "pack-loader", "screen-source", "screen-packs", "compile-service", "background-checker", "sd-select", "content-files", "mtp", "catalogue", "sd-writes", "volume", "target-job", "profiles", "recovery", "rescue-client", "folder-import-client", "folder-import-command", "emulated-sd", "font-import", "font-files", "font-staging", "font-validation", "import-wire", "sd-shell", "http-file", "import-controller", "import-worker-syntax", "browser-catalogue", "boot-trace", "executor", "executor-stress", "interactions", "transport", "display", "inputs", "entry", "settings", "settings-core", "settings-store", "online", "latency", "interfaces", "debug", "themeprobe"), default="all")
+    parser.add_argument("--suite", choices=("all", "storage", "storage-embedded", "storage-benchmark", "checked-set", "pack-loader", "screen-source", "screen-packs", "compile-service", "background-checker", "sd-select", "content-files", "mtp", "catalogue", "sd-writes", "volume", "target-job", "profiles", "recovery", "rescue-client", "folder-import-client", "folder-import-command", "emulated-sd", "font-import", "font-files", "font-staging", "font-validation", "import-wire", "sd-shell", "http-file", "import-controller", "import-worker-syntax", "browser-catalogue", "boot-trace", "executor", "executor-stress", "interactions", "transport", "display", "inputs", "entry", "settings", "settings-core", "settings-store", "online", "latency", "interfaces", "debug", "themeprobe"), default="all")
     parser.add_argument("--confirmed-board-profile", choices=("waveshare-original-touch-185","elecrow-crowpanel-advance-50","waveshare-349-bar","waveshare-241-amoled"))
     args = parser.parse_args()
     if args.diagnostic_image_only and (args.mode != "target" or not args.debug_usb or not args.confirmed_board_profile or args.rescue_only):
@@ -173,7 +173,7 @@ def main():
     source = Path(__file__).resolve().parents[2]
     output = task / "outputs"
     output.mkdir()
-    includes = ["firmware/tests/host", "firmware/components/sc_platform/include/sc_platform/base.hpp", "firmware/components/sc_platform/system/allocation.cpp", "firmware/components/sc_platform/system/executor.cpp", "contracts/native/include", "firmware/components/sc_platform/include", "firmware/components/sc_platform/update/content.cpp", "firmware/components/sc_platform/update/firmware.cpp", "firmware/components/sc_platform/update/trust.cpp", "firmware/components/sc_platform/storage/volume.cpp", "firmware/components/sc_platform/storage/content_files.cpp", "firmware/components/sc_platform/storage/mtp_responder.cpp", "firmware/components/sc_platform/storage/settings.cpp", "firmware/components/sc_platform/storage/gesture_preferences.cpp", "firmware/components/sc_platform/board/profiles.cpp", "firmware/components/sc_platform/input/inputs.cpp", "firmware/components/sc_platform/input/button_edges.cpp", "firmware/components/sc_platform/display/editor.cpp", "firmware/components/sc_platform/display/dialog.cpp", "firmware/components/sc_platform/display/entry_model.cpp", "firmware/components/sc_platform/transport/endpoint.cpp", "firmware/components/sc_platform/transport/network.cpp", "firmware/components/sc_platform/transport/online.cpp", "firmware/components/sc_platform/transport/http_get.cpp", "firmware/components/sc_platform/system/settings_store.cpp", "native/core/include", "native/core/src/content.cpp", "native/core/src/content_decode.cpp", "native/core/src/internal.hpp"] if args.mode == "host" else ["firmware", "contracts/native", "native/core/CMakeLists.txt", "native/core/include", "native/core/src", "native/machine", "native/plugins"]
+    includes = ["firmware/tests/host", "firmware/components/sc_platform/include/sc_platform/base.hpp", "firmware/components/sc_platform/system/allocation.cpp", "firmware/components/sc_platform/system/executor.cpp", "contracts/native/include", "firmware/components/sc_platform/include", "firmware/components/sc_platform/update/content.cpp", "firmware/components/sc_platform/update/firmware.cpp", "firmware/components/sc_platform/update/trust.cpp", "firmware/components/sc_platform/storage/volume.cpp", "firmware/components/sc_platform/storage/content_files.cpp", "firmware/components/sc_platform/storage/mtp_responder.cpp", "firmware/components/sc_platform/storage/settings.cpp", "firmware/components/sc_platform/storage/gesture_preferences.cpp", "firmware/components/sc_platform/storage/favorite_editor.cpp", "firmware/components/sc_platform/storage/gesture_editor.cpp", "firmware/components/sc_platform/board/profiles.cpp", "firmware/components/sc_platform/input/inputs.cpp", "firmware/components/sc_platform/input/button_edges.cpp", "firmware/components/sc_platform/display/editor.cpp", "firmware/components/sc_platform/display/dialog.cpp", "firmware/components/sc_platform/display/entry_model.cpp", "firmware/components/sc_platform/transport/endpoint.cpp", "firmware/components/sc_platform/transport/network.cpp", "firmware/components/sc_platform/transport/online.cpp", "firmware/components/sc_platform/transport/http_get.cpp", "firmware/components/sc_platform/system/settings_store.cpp", "native/core/include", "native/core/src/content.cpp", "native/core/src/content_decode.cpp", "native/core/src/internal.hpp"] if args.mode == "host" else ["firmware", "contracts/native", "native/core/CMakeLists.txt", "native/core/include", "native/core/src", "native/machine", "native/plugins"]
     if args.mode == "host":
         includes.extend([
                          "firmware/components/sc_platform/system/wifi_preferences.cpp",
@@ -189,6 +189,8 @@ def main():
         # sc_plugins hosts the screen compiler module (compiler_job.hpp); sc_platform hashes data/system/ into
         # compiler_digest.hpp (plan Tasks 6.2-6.3).
         includes.extend(["native/compiler-wasm/include", "data/system"])
+    if args.mode == "qemu":
+        includes.append("examples/shared-screens/machine-v1/probing/review.yaml")
     includes.append("demos/3d-printer")
     if args.mode == "host":
         includes.append("firmware/recovery/include/sc_recovery_policy.h")
@@ -256,22 +258,28 @@ def main():
     if args.mode == "host" and args.suite == "font-staging":
         includes = ["firmware/tests/host/run.sh", "firmware/tests/tooling/test_shared_screen_staging.py", "firmware/tests/tooling/test_audit_sd_links.py", "firmware/tools/audit_sd_links.py", "firmware/tools/build_sd_content.py", "firmware/tools/content_tree.py", "firmware/tools/generate_sd_fonts.py"]
     if args.mode == "host" and args.suite == "emulated-sd":
-        includes = ["firmware/tests/host/run.sh", "firmware/tests/tooling/test_emulated_sd_host.py", "firmware/tools/emulated_sd_host.py"]
+        includes = ["firmware/tests/host/run.sh", "firmware/tests/tooling/test_emulated_sd_host.py", "firmware/tools/emulated_sd_host.py",
+                    "firmware/tests/tooling/test_pack_emulated_content.py", "firmware/tools/pack_emulated_content.py",
+                    "firmware/tools/content_tree.py", "firmware/tests/host/emulated_overlay.test.cpp",
+                    "firmware/components/sc_platform/include/sc_platform/emulated_overlay.hpp",
+                    "firmware/components/sc_platform/include/sc_platform/emulated_link.hpp",
+                    "firmware/partitions/qemu-16mb.csv"]
     if args.mode == "host" and args.suite == "http-file":
         includes = ["firmware/tests/host/run.sh", "firmware/tests/host/http_file.test.cpp", "firmware/tests/host/include", "firmware/components/sc_platform/include/sc_platform", "contracts/native/include"]
     if args.mode == "host" and args.suite == "sd-shell":
         includes = ["firmware/tests/host/run.sh", "firmware/tests/host/sd_shell.test.cpp", "firmware/tests/host/include", "firmware/components/sc_platform/include/sc_platform", "contracts/native/include",
                     "firmware/components/sc_platform/storage/content_files.cpp"]
+    if args.mode == "host" and args.suite in ("sd-shell", "all"):
+        includes.extend(["firmware/tests/tooling/test_sd_shell_status.py", "firmware/tools/debug_client.py",
+                         "firmware/tools/sd_shell_client.py"])
     if args.mode == "host" and args.suite == "import-wire":
         includes = ["firmware/tests/host/run.sh", "firmware/tests/host/import_wire.test.cpp", "firmware/components/sc_platform/include/sc_platform"]
     if args.mode == "host" and args.suite == "import-controller":
         includes = ["firmware/tests/host/run.sh", "firmware/tests/host/import_controller.test.cpp", "firmware/components/sc_platform/include/sc_platform"]
     if args.mode == "host" and args.suite == "content-files":
-        includes = ["firmware/tests/host/run.sh", "firmware/tests/host/content_files.test.cpp", "firmware/tests/host/include", "firmware/components/sc_platform/include/sc_platform", "firmware/components/sc_platform/storage/content_files.cpp", "contracts/native/include"]
+        includes = ["firmware/tests/host/run.sh", "firmware/tests/host/content_files.test.cpp", "firmware/tests/host/include", "firmware/components/sc_platform/include/sc_platform", "firmware/components/sc_platform/storage/content_files.cpp", "contracts/native/include", "native/core/include"]
     if args.mode == "host" and args.suite == "mtp":
         includes = ["firmware/tests/host/run.sh", "firmware/tests/host/mtp_responder.test.cpp", "firmware/tests/host/include", "firmware/components/sc_platform/include/sc_platform", "firmware/components/sc_platform/storage/content_files.cpp", "firmware/components/sc_platform/storage/mtp_responder.cpp", "contracts/native/include"]
-    if args.mode == "host" and args.suite == "catalogue":
-        includes = ["firmware/tests/host/run.sh", "firmware/tests/host/interface_catalogue.test.cpp", "firmware/tests/host/folder_import.test.cpp", "firmware/tests/host/include", "firmware/components/sc_platform/include/sc_platform", "firmware/components/sc_platform/storage/content_files.cpp", "firmware/components/sc_platform/storage/interface_folders.cpp", "firmware/components/sc_platform/storage/screen_edit.cpp", "firmware/components/sc_platform/update/content.cpp", "contracts/native/include", "native/core"]
     if args.mode == "host" and args.suite == "sd-select":
         includes = ["firmware/tests/host/run.sh", "firmware/tests/host/sd_select.test.cpp", "firmware/tests/host/include", "firmware/components/sc_platform/include/sc_platform", "firmware/components/sc_platform/storage/sd_select.cpp", "contracts/native/include"]
     if args.mode == "host" and args.suite == "import-worker-syntax":
@@ -280,7 +288,7 @@ def main():
         includes = ["firmware/tests/host/run.sh", "firmware/tests/host/sd_font_import.test.cpp", "firmware/tests/host/include",
                     "firmware/components/sc_platform/include/sc_platform/base.hpp", "firmware/components/sc_platform/include/sc_platform/sd_font_import.hpp", "firmware/components/sc_platform/include/sc_platform/sd_font_descriptor.hpp",
                     "contracts/native/include"]
-        for header in ("sd_font_transfer.hpp", "import_wire.hpp"):
+        for header in ("sd_font_transfer.hpp", "import_wire.hpp", "transfer_base64.hpp"):
             relative = "firmware/components/sc_platform/include/sc_platform/" + header
             if (source / relative).exists():
                 includes.append(relative)
@@ -300,20 +308,40 @@ def main():
                              "firmware/components/sc_platform/transport/endpoint.cpp",
                              "firmware/components/sc_platform/transport/network.cpp"])
         else:
-            includes.extend(["firmware/tests/host/executor.test.cpp", "firmware/tests/host/executor_optional.test.cpp"])
-    if args.mode == "host" and args.suite in ("screen-packs", "compile-service", "pack-loader", "screen-source", "background-checker", "checked-set"):
+            includes.extend(["firmware/tests/host/executor.test.cpp", "firmware/tests/host/executor_optional.test.cpp",
+                             "firmware/tests/host/platform_primitives.test.cpp"])
+    if args.mode == "host" and args.suite in ("storage", "storage-embedded", "storage-benchmark", "catalogue", "screen-packs", "compile-service", "pack-loader", "screen-source", "background-checker", "checked-set"):
         # These tests create their own screens. Avoid snapshotting unrelated
         # demo assets and the generated visual fixture archive.
         includes = ["firmware/tests/host/run.sh", "firmware/tests/host/include",
                     "firmware/components/sc_platform/include", "contracts/native/include",
                     "firmware/components/sc_platform/storage/content_files.cpp"]
-        if args.suite == "screen-packs":
+        if args.suite in ("storage", "storage-embedded", "screen-packs"):
             includes.extend(["firmware/tests/host/checked_set.test.cpp", "firmware/tests/host/content_files.test.cpp"])
         if args.suite == "checked-set":
             includes.append("firmware/tests/host/checked_set.test.cpp")
         else:
-            includes.extend(["native/core/include", "native/core/src", "themes/light.yaml", "firmware/tests/host/screen_packs.mk",
-                             "firmware/tests/host/content_store_fakes.hpp"])
+            includes.extend(["native/core/include", "native/core/src", "firmware/tests/host/screen_packs.mk"])
+        if args.suite in ("storage", "storage-embedded", "catalogue", "storage-benchmark"):
+            includes.append("firmware/components/sc_platform/storage/interface_folders.cpp")
+        if args.suite == "storage-embedded":
+            includes.extend(["firmware/tests/host/builtin_demo.test.cpp", "native/core/CMakeLists.txt",
+                             "firmware/tests/tooling/test_embedded_shared_screens.py",
+                             "firmware/tests/tooling/test_embedded_console.py", "firmware/tools/embed_console.py",
+                             "firmware/tools/embed_demo.py", "firmware/tools/content_tree.py",
+                             "firmware/components/sc_platform/web/console.html", "tools/screen-compiler",
+                             "firmware/content/system", "demos/3d-printer", "themes/material-dark.yaml",
+                             "examples/shared-screens"])
+            includes.extend(f"firmware/components/sc_platform/storage/{name}.cpp"
+                            for name in ("builtin_demo", "builtin_content", "volume"))
+        if args.suite == "storage-benchmark":
+            includes.append("firmware/tests/host/storage_benchmark.cpp")
+        if args.suite in ("storage", "storage-embedded", "catalogue"):
+            includes.extend(["firmware/tests/host/interface_catalogue.test.cpp", "firmware/tests/host/folder_import.test.cpp",
+                             "firmware/tests/host/preference_targets.test.cpp", "firmware/components/sc_platform/storage/preference_targets.cpp",
+                             "firmware/components/sc_platform/storage/screen_edit.cpp", "firmware/components/sc_platform/update/content.cpp"])
+        if args.suite not in ("catalogue", "storage-benchmark", "checked-set"):
+            includes.extend(["themes/light.yaml", "firmware/tests/host/content_store_fakes.hpp"])
             for name in ("compile_service", "pack_loader", "screen_source", "background_checker"):
                 includes.extend([f"firmware/tests/host/{name}.test.cpp",
                                  f"firmware/components/sc_platform/storage/{name}.cpp"])

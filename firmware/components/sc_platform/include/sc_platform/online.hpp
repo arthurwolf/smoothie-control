@@ -47,6 +47,7 @@ class OnlineServices {
     mutable std::mutex mutex_;
     LiveData live_;
     bool live_enabled_ = true;
+    uint32_t live_revision_ = 0;
     bool ip_test_pending_ = false;
     uint32_t ip_test_generation_ = 0, ip_test_request_ = 0;
     uint32_t probed_generation_ = 0;
@@ -54,7 +55,7 @@ class OnlineServices {
     std::atomic<bool> in_flight_{false}, live_dirty_{false};
     void run_probe(uint32_t generation);
     void run_public_ip(uint32_t request, uint32_t generation);
-    void run_live();
-    void set_live(const std::function<void(LiveData &)> &change);
+    void run_live(uint32_t generation, uint32_t revision);
+    void live_state_locked(LiveData::State state);
 };
 } // namespace smoothie_control::platform

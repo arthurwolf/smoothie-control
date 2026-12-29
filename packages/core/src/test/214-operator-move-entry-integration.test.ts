@@ -2,7 +2,7 @@
 import { expect, it } from "bun:test";
 // Ours
 import { COMPONENT_REGISTRY, failure, type CoreEffect, type InputEvent, type MachineSnapshot, type RenderFrame } from "@smoothie-control/contracts";
-import { deliver_authored, deliver_bytes, config, Driver, frame, load_controller_screen, path_matches } from "./runtime_helpers";
+import { deliver_authored, deliver_bytes, config, Driver, frame, load_controller_screen, path_matches, screen } from "./runtime_helpers";
 
 const cases = [
  [700, 300, "rect", false, "x"],
@@ -144,7 +144,7 @@ it.each(cases.filter(([width]) => width !== 172))("Universal Large Move axes at 
  };
  /** Focus and activate the authored control using panel-button events. */
  const activate = (rendered: RenderFrame, label: string) => {
-  const button = rendered.nodes.find(node => node.a11y.label === label);
+  const button = rendered.nodes.find(node => label === "jog_distance_mode" ? node.id === label : node.a11y.label === label);
   if (!button) throw new Error(`Missing ${label} action`);
   const focused = frame(driver.send({ kind: "input", event: {
    kind: "focus", node_id: button.id, source: "button", timestamp: driver.now + 1, repeat: false,
@@ -232,7 +232,7 @@ it.each(cases.filter(([width]) => width !== 172))("Universal Large Move axes at 
       .toEqual([{ kind: "jog", axis: x_id, delta: direction * distance, feed_rate: 120 }]);
     }
    }
-   const opening_exact = activate(editor, "Exact");
+   const opening_exact = activate(editor, "jog_distance_mode");
    expect(opening_exact.some(effect => effect.kind === "machine_request")).toBe(false);
    const exact = frame(opening_exact);
    expect(exact.focus_id).toBe("jog_distance_mode");
@@ -251,22 +251,22 @@ it.each(cases.filter(([width]) => width !== 172))("Universal Large Move axes at 
    const exact_result = activate(frame(committed), "Move by distance");
    expect(exact_result.flatMap(effect => effect.kind === "machine_request" ? [effect.intent] : []))
     .toEqual([{ kind: "jog", axis: x_id, delta: -1.25, feed_rate: 120 }]);
-   const steps_again = frame(activate(frame(committed), "Steps"));
+   const steps_again = frame(activate(frame(committed), "jog_distance_mode"));
    expect(steps_again.focus_id).toBe("jog_distance_mode");
-   expect(steps_again.nodes.find(node => node.id === "jog_distance_mode")?.a11y.label).toBe("Exact");
-   const exact_again = frame(activate(steps_again, "Exact"));
+   expect(steps_again.nodes.find(node => node.id === "jog_distance_mode")?.a11y.label).toBe("Enter X");
+   const exact_again = frame(activate(steps_again, "jog_distance_mode"));
    expect(exact_again.nodes.find(node => node.a11y.label === "Move by distance")?.interaction.enabled).toBe(true);
    const too_slow = frame(driver.send({ kind: "machine_snapshot", snapshot: {
     ...snapshot, configured_axis_limits: { [x_id]: { max_feed_rate: 0.0000005 } },
    } }));
    expect(too_slow.nodes.find(node => node.a11y.label === "Move by distance")?.interaction.enabled).toBe(false);
-   activate(frame(driver.send({ kind: "machine_snapshot", snapshot })), "Steps");
+   activate(frame(driver.send({ kind: "machine_snapshot", snapshot })), "jog_distance_mode");
    const paused = frame(driver.send({ kind: "machine_snapshot", snapshot: { ...snapshot, job: { state: "paused" } } }));
    const paused_steps = paused.nodes.filter(node => /^Jog X [−+](0\.1|1|10) mm$/u.test(node.a11y.label ?? ""));
    expect(paused_steps).toHaveLength(6);
    expect(paused_steps.every(node => !node.interaction.enabled)).toBe(true);
    // Opening an editor or replacing an old draft never authorizes motion.
-   const paused_editor = frame(activate(paused, "Exact"));
+   const paused_editor = frame(activate(paused, "jog_distance_mode"));
    const preset_request = activate(paused_editor, "Draft preset");
    const loaded_preset = await load(preset_request, "jog-axis.yaml");
    expect([...preset_request, ...loaded_preset].some(effect => effect.kind === "machine_request")).toBe(false);
@@ -293,7 +293,7 @@ it.each([
  const source = new URL(`../../../../examples/interface-sets/${family}/`, import.meta.url);
  const position = { value: 44, unit: "degree", observed_at: 1000, validity: "known" } as const;
  const snapshot: MachineSnapshot = {
-  session_id: 1, connection_state: "connected", machine_state: "Idle", timestamp: 1000,
+  session_id: 1, connection_state: "connected", machine_state: "Idle", timestamp: 1001, status_observed_at: 1000,
   capabilities: { jog: true, "jog.rotary": true }, axes: { turn: position },
   configured_axes: { C: "turn" }, status_machine_axes: { turn: position },
   configured_axis_limits: { turn: { min: -45, max: 45, max_feed_rate: 25 } },
@@ -305,7 +305,7 @@ it.each([
   return axisFrame(await deliver_authored(driver, request));
  };
  const activate = (rendered: RenderFrame, label: string) => {
-  const button = rendered.nodes.find(node => node.a11y.label === label);
+  const button = rendered.nodes.find(node => label === "jog_distance_mode" ? node.id === label : node.a11y.label === label);
   if (!button) throw new Error(`Missing ${label}`);
   driver.send({ kind: "input", event: { kind: "focus", node_id: button.id, source: "button", timestamp: driver.now + 1, repeat: false } });
   return driver.send({ kind: "input", event: { kind: "activate", source: "button", timestamp: driver.now + 1, repeat: false } });
@@ -321,7 +321,7 @@ it.each([
   const moved = activate(editor, "Jog C −1 °");
   expect(moved.flatMap(effect => effect.kind === "machine_request" ? [effect.intent] : []))
    .toEqual([{ kind: "jog", axis: "turn", delta: -1, feed_rate: 25 }]);
-  const opened = activate(editor, "Exact");
+  const opened = activate(editor, "jog_distance_mode");
   expect(opened.some(effect => effect.kind === "machine_request")).toBe(false);
   const exact = frame(opened);
   expect(exact.focus_id).toBe("jog_distance_mode");
@@ -335,10 +335,10 @@ it.each([
   const applied = activate(frame(committed), "Move by distance");
   expect(applied.flatMap(effect => effect.kind === "machine_request" ? [effect.intent] : []))
    .toEqual([{ kind: "jog", axis: "turn", delta: -1.25, feed_rate: 25 }]);
-  const steps_again = frame(activate(exact, "Steps"));
+  const steps_again = frame(activate(exact, "jog_distance_mode"));
   expect(steps_again.focus_id).toBe("jog_distance_mode");
-  expect(steps_again.nodes.find(node => node.id === "jog_distance_mode")?.a11y.label).toBe("Exact");
-  const stale = frame(driver.send({ kind: "machine_snapshot", snapshot: { ...snapshot, timestamp: 2000 } }));
+  expect(steps_again.nodes.find(node => node.id === "jog_distance_mode")?.a11y.label).toBe("Enter C");
+  const stale = frame(driver.send({ kind: "machine_snapshot", snapshot: { ...snapshot, timestamp: 2000, status_observed_at: 2000 } }));
   expect(stale.nodes.find(node => node.a11y.label === "Jog C −1 °")?.interaction.enabled).toBe(false);
  } finally {
   driver.runtime.dispose();
@@ -348,14 +348,17 @@ it.each([
 it.each([
  ["universal-large", 800, 480, "rect"],
  ["universal-small", 360, 360, "round"],
-] as const)("%s disarms Absolute move when its target context changes", async (family, width, height, shape) => {
+ ["universal-small", 172, 640, "rect"],
+ ...["cnc", "printer", "laser", "lathe", "marlin", "plotter", "prusa", "smoothie-glcd", "universal"]
+  .map(family => [family, 172, 640, "rect"] as const),
+] as const)("%s at %i px disarms Absolute move when its target context changes", async (family, width, height, shape) => {
  const driver = new Driver({ registry: COMPONENT_REGISTRY, controls: "cross",
   viewport: { ...config().viewport, width, height, shape } });
  const source = new URL(`../../../../examples/interface-sets/${family}/absolute-move.yaml`, import.meta.url);
  const snapshot = (timestamp: number): MachineSnapshot => {
   const measured = (value: number, unit: string) => ({ value, unit, observed_at: timestamp, validity: "known" as const });
   return {
-   session_id: 1, connection_state: "connected", machine_state: "Idle", timestamp,
+   session_id: 1, connection_state: "connected", machine_state: "Idle", timestamp: timestamp + 1, status_observed_at: timestamp,
    configured_axes: { X: "slide", Y: "cross_slide" },
    configured_axis_limits: { slide: { min: 0.03, max: 99.97, max_feed_rate: 150 },
     cross_slide: { min: 0, max: 100, max_feed_rate: 90 } },
@@ -390,9 +393,32 @@ it.each([
   const read = opening.find(effect => effect.kind === "read_content");
   if (!read) throw new Error("Missing Absolute move screen read");
   let shown = frame(await deliver_bytes(driver, read, await Bun.file(source).bytes()));
+  if (family === "universal-large") {
+   expect(shown.nodes.some(node => node.text === "G54 · X10 Y20 mm")).toBe(true);
+  }
+  const editor = shown.nodes.find(node => node.a11y.label === "Edit target coordinates");
+  if (!editor) throw Error("Missing coordinate editor");
+  send({ kind: "focus", node_id: editor.id, source: "button", timestamp: driver.now + 1, repeat: false });
+  const toggle = () => send({ kind: "activate", source: "button", timestamp: driver.now + 1, repeat: false });
+  const opened = toggle();
+  const fields = frame(opened).nodes;
+  for (const [axis, value] of [["X", 10], ["Y", 20]] as const) {
+   const field = fields.find(node => node.id === "absolute_entry_" + axis.toLowerCase());
+   const label = fields.find(node => node.text === axis);
+   if (!field || !label) throw Error("Missing target or label for " + axis);
+   expect(field.value).toBe(value);
+   expect(label.clip.width).toBeGreaterThan(0);
+   expect(label.clip.x + label.clip.width).toBeLessThanOrEqual(field.bounds.x);
+  }
+  expect(fields.some(node => node.text === "mm")).toBe(true);
+  const closed = toggle();
+  expect([...opened, ...closed].some(effect => effect.kind === "machine_request")).toBe(false);
+  shown = frame(closed);
+  expect(shown.nodes.some(node => node.id === "absolute_entry_x")).toBe(false);
   const changes: readonly Partial<MachineSnapshot>[] = [
    { machine_state: "Jog" }, { connection_state: "disconnected" }, { session_id: 2 },
    { capabilities: { move_absolute_xy: false } }, { job: { state: "running" } },
+   { status_observed_at: 0 },
   ];
   for (const change of changes) {
    const armed = arm(shown);
@@ -408,7 +434,7 @@ it.each([
   expect(move?.intent).toEqual({ kind: "move_absolute_xy", feed_rate: 90,
    absolute_target: { x: 99.97, y: 0, session_id: 1, work_offset: 1, origin_x: 10, origin_y: 20 } });
   if (!move) throw new Error("Expected one armed move request");
-  const uncertain = frame(driver.send({ kind: "machine_completed", key: move.key, delivery_state: "uncertain",
+  const uncertain = frame(driver.send({ kind: "machine_completed", key: move.key, delivery_state: "outcome_unknown",
    result: failure("timeout", "Synthetic controller reply lost") }));
   expect(uncertain.nodes.some(node => node.text === "Move outcome uncertain")).toBe(true);
   expect(tap(uncertain).some(effect => effect.kind === "machine_request")).toBe(false);
@@ -501,7 +527,7 @@ it("uses configured speed limits in generated fine and coarse movement screens",
   return frame(await deliver_authored(driver, request));
  };
  const activate = (rendered: RenderFrame, label: string) => {
-  const control = rendered.nodes.find(node => node.text === label);
+  const control = rendered.nodes.find(node => node.a11y.label === label || node.text === label);
   if (!control) throw new Error(`Missing ${label} control`);
   expect(control.interaction.enabled).toBe(true);
   driver.send({ kind: "input", event: { kind: "focus", node_id: control.id, source: "button", timestamp: driver.now + 1, repeat: false } });
@@ -510,14 +536,14 @@ it("uses configured speed limits in generated fine and coarse movement screens",
  try {
   driver.send({ kind: "machine_snapshot", snapshot });
   const fine = await load(driver.send({ kind: "start", interface_id: "universal-large", entry_screen: "move-axis.yaml" }));
-  const moved = activate(fine, "X + 0.01 mm");
+  const moved = activate(fine, "X +0.01 mm");
   expect(moved.flatMap(effect => effect.kind === "machine_request" ? [effect.intent] : []))
    .toEqual([{ kind: "jog", axis: "x", delta: 0.01, feed_rate: 40 }]);
   const request = moved.find(effect => effect.kind === "machine_request");
   if (!request) throw new Error("Missing fine movement request");
   const completed = frame(driver.send({ kind: "machine_completed", key: request.key, delivery_state: "acknowledged", result: { ok: true, value: null } }));
   const coarse = await load(activate(completed, "Coarse · 1 mm"));
-  const travel = activate(coarse, "X + 1 mm");
+  const travel = activate(coarse, "X +1 mm");
   expect(travel.flatMap(effect => effect.kind === "machine_request" ? [effect.intent] : []))
    .toEqual([{ kind: "jog", axis: "x", delta: 1, feed_rate: 40 }]);
  } finally { driver.runtime.dispose(); }
@@ -580,17 +606,20 @@ it("keeps all configured exact-axis choices reachable after resizing to a narrow
 it("keeps Pause and Stop visible when opening a simulated print on a round display", async () => {
  const driver = new Driver({ registry: COMPONENT_REGISTRY, controls: "two_button", viewport: { ...config().viewport, width: 360, height: 360, shape: "round" } });
  try {
-  const opening = driver.send({ kind: "start", interface_id: "demo", entry_screen: "printing.yaml" });
+  driver.load(screen("origin", [], {session_defaults:{demo_print:"running",filename:"Bracket"}}));
+  const opening = driver.send({kind:"navigate",target:"printing.yaml",mode:"push"});
   const request = opening.find(effect => effect.kind === "read_content");
   if (!request) throw new Error("Missing demo printing screen read");
   const bytes = new Uint8Array(await Bun.file(new URL("../../../../demos/3d-printer/printing.yaml", import.meta.url)).arrayBuffer());
   const shown = frame(await deliver_bytes(driver, request, bytes));
-  const pause = shown.nodes.find(node => node.a11y.label === "Pause");
+  const pause = shown.nodes.find(node => node.id === "compact-16");
   if (!pause) throw new Error("Missing simulated Pause control");
+  expect(pause.a11y.label).toBe("Pause");
   expect(pause.clip.width).toBe(pause.bounds.width);
   expect(pause.clip.height).toBe(pause.bounds.height);
-  const stop = shown.nodes.find(node => node.a11y.label === "Stop…");
+  const stop = shown.nodes.find(node => node.id === "compact-18");
   if (!stop) throw new Error("Missing simulated Stop control");
+  expect(stop.a11y.label).toBe("Stop…");
   expect(stop.clip.width).toBe(stop.bounds.width);
   expect(stop.clip.height).toBe(stop.bounds.height);
   expect(pause.bounds.height).toBeGreaterThanOrEqual(44);
@@ -605,13 +634,15 @@ it("keeps Pause and Stop visible when opening a simulated print on a round displ
 it("opens simulated Stop confirmation without a machine request on a round display", async () => {
  const driver = new Driver({ registry: COMPONENT_REGISTRY, controls: "two_button", viewport: { ...config().viewport, width: 360, height: 360, shape: "round" } });
  try {
-  const opening = driver.send({ kind: "start", interface_id: "demo", entry_screen: "printing.yaml" });
+  driver.load(screen("origin", [], {session_defaults:{demo_print:"running",filename:"Bracket"}}));
+  const opening = driver.send({kind:"navigate",target:"printing.yaml",mode:"push"});
   const request = opening.find(effect => effect.kind === "read_content");
   if (!request) throw new Error("Missing demo printing screen read");
   const bytes = new Uint8Array(await Bun.file(new URL("../../../../demos/3d-printer/printing.yaml", import.meta.url)).arrayBuffer());
   const shown = frame(await deliver_bytes(driver, request, bytes));
-  const stop = shown.nodes.find(node => node.a11y.label === "Stop…");
+  const stop = shown.nodes.find(node => node.id === "compact-18");
   if (!stop) throw new Error("Missing simulated Stop control");
+  expect(stop.a11y.label).toBe("Stop…");
   driver.send({ kind: "input", event: { kind: "focus", node_id: stop.id, source: "button", timestamp: driver.now + 1, repeat: false } });
   const effects = driver.send({ kind: "input", event: { kind: "activate", source: "button", timestamp: driver.now + 1, repeat: false } });
   expect(effects.some(effect => effect.kind === "read_content" && effect.path === "stop-confirm.yaml")).toBe(true);
@@ -619,7 +650,7 @@ it("opens simulated Stop confirmation without a machine request on a round displ
  } finally { driver.runtime.dispose(); }
 });
 
-it("shows the demo readiness state on a short rectangular dashboard", async () => {
+it("shows the demo idle state on a short rectangular dashboard", async () => {
  const driver = new Driver({ registry: COMPONENT_REGISTRY, controls: "two_button", viewport: { ...config().viewport, width: 256, height: 144, shape: "rect" } });
  try {
   const opening = driver.send({ kind: "start", interface_id: "demo", entry_screen: "home.yaml" });
@@ -627,7 +658,7 @@ it("shows the demo readiness state on a short rectangular dashboard", async () =
   if (!request) throw new Error("Missing demo dashboard screen read");
   const bytes = new Uint8Array(await Bun.file(new URL("../../../../demos/3d-printer/home.yaml", import.meta.url)).arrayBuffer());
   const shown = frame(await deliver_bytes(driver, request, bytes));
-  expect(shown.nodes.some(node => node.text === "Ready to print" && node.clip.width === node.bounds.width && node.clip.height === node.bounds.height)).toBe(true);
+  expect(shown.nodes.some(node => node.text === "No job" && node.clip.width === node.bounds.width && node.clip.height === node.bounds.height)).toBe(true);
   for (const label of ["Print", "Prepare", "Tune", "Settings"]) expect(shown.nodes.some(node => node.a11y.label === label)).toBe(true);
  } finally { driver.runtime.dispose(); }
 });
@@ -641,9 +672,11 @@ it("keeps the simulated cancellation result visible on the compact dashboard", a
   return frame(await deliver_bytes(driver, request, new Uint8Array(await Bun.file(source).arrayBuffer())));
  };
  try {
-  const confirmation = await load(driver.send({ kind: "start", interface_id: "demo", entry_screen: "stop-confirm.yaml" }));
-  const stop = confirmation.nodes.find(node => node.a11y.label === "Stop simulated job");
+  driver.load(screen("origin", [], {session_defaults:{demo_print:"running",filename:"Bracket"}}));
+  const confirmation = await load(driver.send({kind:"navigate",target:"stop-confirm.yaml",mode:"push"}));
+  const stop = confirmation.nodes.find(node => node.id === "compact-16");
   if (!stop) throw new Error("Missing simulated cancellation action");
+  expect(stop.a11y.label).toBe("Stop simulated job");
   driver.send({ kind: "input", event: { kind: "focus", node_id: stop.id, source: "button", timestamp: driver.now + 1, repeat: false } });
   const effects = driver.send({ kind: "input", event: { kind: "activate", source: "button", timestamp: driver.now + 1, repeat: false } });
   expect(effects.some(effect => effect.kind === "machine_request")).toBe(false);
@@ -711,7 +744,9 @@ it("opens simulated exact entry directly from the demo printer wheel", async () 
   const request = effects.find(effect => effect.kind === "read_content");
   if (!request || request.kind !== "read_content") throw new Error("Missing demo screen read");
   const source = new URL(`../../../../demos/3d-printer/${request.path}`, import.meta.url);
-  return frame(await deliver_bytes(driver, request, new Uint8Array(await Bun.file(source).arrayBuffer())));
+  const delivered = await deliver_bytes(driver, request, new Uint8Array(await Bun.file(source).arrayBuffer()));
+  if (!delivered.some(effect=>effect.kind==="render")) throw new Error(JSON.stringify({path:request.path,delivered,error:driver.runtime.get_snapshot().last_error}));
+  return frame(delivered);
  };
  try {
   const move = await load(driver.send({ kind: "start", interface_id: "demo", entry_screen: "move.yaml" }));
@@ -745,4 +780,216 @@ it("opens simulated exact entry directly from the demo printer wheel", async () 
   expect(back.some(effect => effect.kind === "machine_request")).toBe(false);
   expect(frame(back).nodes.some(node => node.id === "demo_xy_wheel")).toBe(true);
  } finally { driver.runtime.dispose(); }
+});
+
+it.each(["cnc","laser","lathe","marlin","plotter","printer","prusa","smoothie-glcd","universal","universal-large","universal-small"])(
+ "keeps Reference Z scoped through the %s jog and homing routes",async family=>{
+ const driver=new Driver({registry:COMPONENT_REGISTRY,viewport:{...config().viewport,width:800,height:480}});
+ const reading={value:0,unit:"mm",observed_at:1,validity:"known" as const};
+ const snapshot:MachineSnapshot={
+  session_id:1,connection_state:"connected",machine_state:"Idle",timestamp:1,
+  capabilities:{home:true,jog:true},configured_axes:{X:"linear",Z:"lift"},axes:{linear:reading,lift:reading},
+  homed:{linear:"known_homed",lift:"known_unhomed"},outputs:{},temperatures:{},job:{state:"idle"},alarms:[],
+ };
+ const press=(node_id:string)=>{
+  driver.send({kind:"input",event:{kind:"focus",node_id,timestamp:driver.now+1,source:"button",repeat:false}});
+  return driver.send({kind:"input",event:{kind:"activate",timestamp:driver.now+1,source:"button",repeat:false}});
+ };
+ const open=async (effects:readonly CoreEffect[])=>{
+  expect(effects.some(e=>e.kind==="machine_request")).toBe(false);
+  const read=effects.find(e=>e.kind==="read_content");
+  if(!read)throw Error("Missing axis route");
+  expect(read.screen_arguments).toMatchObject({axis:"z"});
+  return frame(await deliver_authored(driver,read));
+ };
+ try{
+  driver.send({kind:"machine_snapshot",snapshot});
+  const read=driver.send({kind:"start",interface_id:family,entry_screen:"entry.yaml"}).find(e=>e.kind==="read_content");
+  if(!read)throw Error("Missing test entry");
+  const entry=screen("axis-entry",[{id:"choose-axis",kind:"button",text:"Z",events:{activate:[
+   {kind:"navigate",target:"jog-axis.yaml",mode:"push",arguments:{axis:"z"}},
+  ]}}]);
+  driver.send({kind:"content_loaded",path:read.path,key:read.key,bytes:new TextEncoder().encode(JSON.stringify(entry))});
+  const jog=await open(press("choose-axis"));
+  expect(jog.nodes.find(n=>n.id==="n38")?.text).toBe("Reference Z");
+  const reference=await open(press("n38"));
+  expect(reference.nodes.some(n=>n.text==="Reference X")).toBe(false);
+  const action=family==="universal-large"?"n31":family==="universal-small"?"n14":"n15";
+  expect(reference.nodes.find(n=>n.id===action)?.text).toBe("Reference Z");
+  const request=press(action);
+  expect(request.flatMap(e=>e.kind==="machine_request"?[e.intent]:[])).toEqual([{kind:"home",axes:["lift"]}]);
+ }finally{driver.runtime.dispose();}
+});
+
+it.each(["Idle","Run"])("keeps the original 480 square Back target during a delayed reference query in %s",async machine_state=>{
+ const driver=new Driver({registry:COMPONENT_REGISTRY,viewport:{...config().viewport,width:480,height:480}});
+ const tap=(x:number,y:number)=>(["pointer_down","pointer_up"] as const).flatMap(kind=>driver.send({
+  kind:"input",event:{kind,id:1,x,y,timestamp:driver.now+1,source:"touch",repeat:false},
+ }));
+ try{
+  driver.send({kind:"machine_snapshot",snapshot:{session_id:1,connection_state:"connected",machine_state,
+   timestamp:1,capabilities:{"query.homing":true,home:true},axes:{x:{value:0,unit:"mm",observed_at:1,validity:"known"}},
+   outputs:{},temperatures:{},job:{state:"idle"},alarms:[]}});
+  const initial=frame(await load_controller_screen(driver,"cnc","homing.yaml","shared/machine-v1/common/homing.yaml"));
+  // The navigation row gained a separate Home. The old Refresh point now lies in the idle gap.
+  if(machine_state==="Idle"){
+   expect(tap(240,438).some(e=>e.kind==="machine_request"||e.kind==="read_content")).toBe(false);
+   expect(driver.runtime.get_snapshot().stack_depth).toBe(2);
+  }
+  const refresh=initial.nodes.find(n=>n.id==="n29");
+  if(!refresh)throw Error("Missing reference query");
+  const x=refresh.bounds.x+refresh.bounds.width/2,y=refresh.bounds.y+refresh.bounds.height/2;
+  const asked=tap(x,y);
+  const requests=asked.filter(e=>e.kind==="machine_request");
+  expect(requests.map(e=>e.intent)).toEqual([{kind:"query",query_kind:"homing"}]);
+  const pending=frame([...asked].reverse());
+  expect(pending.nodes.find(n=>n.id==="n29")?.text).toBe("Checking…");
+  for(const id of ["n4","n28","n29","operator-Home",...(machine_state==="Run"?["n30"]:[])]){
+   const before=initial.nodes.find(n=>n.id===id),after=pending.nodes.find(n=>n.id===id);
+   if(!before||!after)throw Error("Missing fixed reference control "+id);
+   expect(after.bounds).toEqual(before.bounds);
+   expect(after.clip).toEqual(before.clip);
+  }
+  expect(tap(x,y).some(e=>e.kind==="machine_request")).toBe(false);
+  const back=tap(80,436);
+  expect(back.some(e=>e.kind==="machine_request"||e.kind==="read_content")).toBe(false);
+  expect(driver.runtime.get_snapshot().stack_depth).toBe(1);
+  const late=driver.send({kind:"machine_completed",key:requests[0]!.key,delivery_state:"acknowledged",result:{ok:true,value:null}},500);
+  expect(late.some(e=>e.kind==="machine_request"||e.kind==="read_content")).toBe(false);
+  expect(driver.runtime.get_snapshot().stack_depth).toBe(1);
+ }finally{driver.runtime.dispose();}
+});
+
+it("dates only the matching reference reply and forgets it on controller replacement",async ()=>{
+ const driver=new Driver({registry:COMPONENT_REGISTRY,viewport:{...config().viewport,width:480,height:480}});
+ const snapshot:MachineSnapshot={session_id:1,connection_state:"connected",machine_state:"Idle",timestamp:1,
+  capabilities:{"query.homing":true,home:true},axes:{x:{value:0,unit:"mm",observed_at:1,validity:"known"}},
+  outputs:{},temperatures:{},job:{state:"idle"},alarms:[]};
+ const check=()=>{
+  driver.send({kind:"input",event:{kind:"focus",node_id:"n29",timestamp:driver.now+1,source:"button",repeat:false}});
+  const effects=driver.send({kind:"input",event:{kind:"activate",timestamp:driver.now+1,source:"button",repeat:false}});
+  const request=effects.find(e=>e.kind==="machine_request");
+  if(!request)throw Error("Reference query was not issued");
+  return request.key;
+ };
+ const label=(effects:readonly CoreEffect[])=>frame(effects).nodes.find(n=>n.id==="n5")?.text;
+ try{
+  driver.send({kind:"machine_snapshot",snapshot});
+  expect(label(await load_controller_screen(driver,"cnc","homing.yaml","shared/machine-v1/common/homing.yaml"))).toBe("No check yet");
+  const answer=driver.send({kind:"machine_completed",key:check(),result:{ok:true,value:{axes:{x:{value:1}}}},delivery_state:"acknowledged"},500);
+  expect(label(answer)).toBe("Checked now");
+  expect(label(driver.send({kind:"tick"},2000))).toBe("Checked 2 s ago");
+  const failed=driver.send({kind:"machine_completed",key:check(),result:failure("timeout","Synthetic missing reply"),delivery_state:"outcome_unknown"},1100);
+  expect(label(failed)).toBe("Checked 3 s ago");
+  const key=check();
+  expect(label(driver.send({kind:"machine_snapshot",snapshot:{...snapshot,session_id:2}}))).toBe("No check yet");
+  const late=driver.send({kind:"machine_completed",key,delivery_state:"acknowledged",result:{ok:true,value:null}},200);
+  expect(label(late)).toBe("No check yet");
+ }finally{driver.runtime.dispose();}
+});
+
+it.each([160, 240])("keeps the demo speed and flow limits visible on a %i px round panel", async size => {
+ const driver = new Driver({
+  registry: COMPONENT_REGISTRY, controls:"two_button",
+  viewport:{...config().viewport, width:size, height:size, shape:"round"},
+ });
+ try {
+  driver.load(screen("origin", [], {session_defaults:{speed:300, flow:150}}));
+  const opening = driver.send({kind:"navigate", target:"speed-flow.yaml", mode:"push"});
+  const request = opening.find(effect => effect.kind === "read_content");
+  if (!request) throw Error("Missing speed and flow screen");
+  const path = new URL("../../../../demos/3d-printer/speed-flow.yaml", import.meta.url);
+  const loaded = await deliver_bytes(driver, request, new Uint8Array(await Bun.file(path).arrayBuffer()));
+  expect(loaded.some(effect => effect.kind === "machine_request")).toBe(false);
+  const view = frame(loaded);
+  for (const [label, field, value] of [["compact-14","demo_adjust_speed","300"],["compact-15","demo_adjust_flow","150"]] as const) {
+   const caption = view.nodes.find(node => node.id === label);
+   const input = view.nodes.find(node => node.id === field);
+   if (!caption || !input) throw Error("Missing demo percentage row");
+   expect(caption.clip).toEqual(caption.bounds);
+   expect(caption.bounds.x + caption.bounds.width).toBeLessThan(input.bounds.x);
+   expect(input.text).toBe(value);
+   expect(input.bounds.width).toBeGreaterThanOrEqual(74);
+   expect(input.clip).toEqual(input.bounds);
+  }
+  const focus = driver.send({kind:"input", event:{kind:"focus",node_id:"demo_adjust_flow",source:"button",timestamp:driver.now+1,repeat:false}});
+  expect(focus.some(effect => effect.kind === "machine_request")).toBe(false);
+  expect(frame(focus).focus_id).toBe("demo_adjust_flow");
+ } finally {
+  driver.runtime.dispose();
+ }
+});
+
+it("keeps rotary-axis actions reachable by touch scroll and physical focus on a round panel", async () => {
+ const driver = new Driver({
+  registry: COMPONENT_REGISTRY,
+  controls: "two_button",
+  viewport: { ...config().viewport, width: 360, height: 360, shape: "round" },
+ });
+ const angle = { value: 40, unit: "degree", observed_at: 1000, validity: "known" as const };
+ const snapshot: MachineSnapshot = {
+  session_id: 1, connection_state: "connected", machine_state: "Idle", timestamp: 1000,
+  capabilities: { jog: true, "jog.rotary": true }, axes: { a: angle },
+  work_axes: { a: angle }, machine_axes: { a: angle }, outputs: {}, temperatures: {},
+  job: { state: "idle" }, alarms: [],
+ };
+ try {
+  driver.send({ kind: "machine_snapshot", snapshot });
+  const entryRequest = driver.send({ kind: "start", interface_id: "laser", entry_screen: "entry.yaml" })
+   .find(effect => effect.kind === "read_content");
+  if (!entryRequest) throw Error("Missing rotary-axis test entry");
+  const entry = screen("rotary-scroll-entry", [{
+   id: "open-rotary-axis", kind: "button", text: "Move rotary axis",
+   events: { activate: [{ kind: "navigate", target: "move-axis.yaml", mode: "push",
+    arguments: { axis: "a", mode: "coarse" } }] },
+  }], { extensions: { "smoothie:requires-controller": true } });
+  driver.send({ kind: "content_loaded", key: entryRequest.key, path: entryRequest.path,
+   bytes: new TextEncoder().encode(JSON.stringify(entry)) });
+  driver.send({ kind: "input", event: {
+   kind: "focus", node_id: "open-rotary-axis", source: "button", timestamp: driver.now + 1, repeat: false,
+  } });
+  const opening = driver.send({ kind: "input", event: {
+   kind: "activate", source: "button", timestamp: driver.now + 1, repeat: false,
+  } });
+  expect(opening.some(effect => effect.kind === "machine_request")).toBe(false);
+  const moveRequest = opening.find(effect => effect.kind === "read_content");
+  if (!moveRequest) throw Error("Missing rotary-axis move route");
+  expect(moveRequest.screen_arguments).toMatchObject({ axis: "a", mode: "coarse" });
+  const initial = frame(await deliver_authored(driver, moveRequest));
+  const coarseMode = initial.nodes.find(node => node.id === "n30");
+  const axisObservations = initial.nodes.find(node => node.id === "n31");
+  if (!coarseMode || !axisObservations) throw Error("Missing scrollable rotary-axis actions");
+  expect(coarseMode.clip.height).toBeLessThan(coarseMode.bounds.height);
+
+  const touchScroll = frame(driver.send({ kind: "input", event: {
+   kind: "scroll", node_id: "n5", dx: 0, dy: 500, source: "touch", timestamp: driver.now + 1, repeat: false,
+  } }));
+  const visibleObservations = touchScroll.nodes.find(node => node.id === "n31");
+  if (!visibleObservations) throw Error("Touch scroll did not reveal Axis observations");
+  expect(visibleObservations.clip).toEqual(visibleObservations.bounds);
+
+  const focused = frame(driver.send({ kind: "input", event: {
+   kind: "focus", node_id: "n31", source: "button", timestamp: driver.now + 1, repeat: false,
+  } }));
+  expect(focused.focus_id).toBe("n31");
+  expect(focused.nodes.find(node => node.id === "n31")?.clip)
+   .toEqual(focused.nodes.find(node => node.id === "n31")?.bounds);
+  const openedObservations = driver.send({ kind: "input", event: {
+   kind: "activate", source: "button", timestamp: driver.now + 1, repeat: false,
+  } });
+  expect(openedObservations.some(effect => effect.kind === "machine_request")).toBe(false);
+  const observationRequest = openedObservations.find(effect => effect.kind === "read_content");
+  if (!observationRequest) throw Error("Axis observations did not open its detail screen");
+  await deliver_authored(driver, observationRequest);
+
+  const returned = frame(driver.send({ kind: "input", event: {
+   kind: "back", source: "button", timestamp: driver.now + 1, repeat: false,
+  } }));
+  expect(returned.screen_instance_id).toBe(initial.screen_instance_id);
+  expect(returned.focus_id).toBe("n31");
+  expect(returned.nodes.find(node => node.id === "n31")?.clip)
+   .toEqual(returned.nodes.find(node => node.id === "n31")?.bounds);
+ } finally {
+  driver.runtime.dispose();
+ }
 });

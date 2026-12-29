@@ -1,0 +1,214 @@
+--- a/examples/interface-sets/universal-large/run-laser.yaml
++++ b/examples/interface-sets/universal-large/run-laser.yaml
+@@ -1418,20 +1418,19 @@
+           -
+            kind: "container"
+            children:
+-            -
+-             kind: "text"
+-             text: "Door"
+-             wrap: "none"
+-             layout:
+-              height: "auto"
+-              shrink: 0
+-             style:
+-              text_role: "caption"
+-              foreground: "muted"
+-              background: "transparent"
+-             id: "n84"
+-             max_lines: 1
+-             overflow: "ellipsis"
++            - "kind": "text"
++              "text": "Door status"
++              "wrap": "none"
++              "layout":
++                "height": "auto"
++                "shrink": 0
++              "style":
++                "text_role": "caption"
++                "foreground": "muted"
++                "background": "transparent"
++              "id": "n84"
++              "max_lines": 1
++              "overflow": "ellipsis"
+             -
+              kind: "container"
+              id: "n85_door_state"
+@@ -1441,35 +1440,42 @@
+               align: "center"
+               shrink: 0
+              children:
+-              -
+-               kind: "status_led"
+-               id: "n85_door_light"
+-               size: "small"
+-               tone: "warning"
+-               a11y:
+-                label: "Door open"
+-               bindings:
+-                "on": "(machine.door ?? \"\") == \"open\""
+-               visible_when: "(machine.door ?? \"\") == \"open\" || (machine.door ?? \"\") == \"closed\""
+-              -
+-               kind: "text"
+-               text: "Not reported"
+-               wrap: "word"
+-               layout:
+-                height: "auto"
+-                shrink: 0
+-                grow: 1
+-                basis: 0
+-                min_width: 0
+-               style:
+-                text_role: "section"
+-                foreground: "foreground"
+-                background: "transparent"
+-               bindings:
+-                text: '(machine.door ?? "") == "open" ? "open" : (machine.door ?? "") == "closed" ? "closed" : "Not reported"'
+-               id: "n85"
+-               max_lines: 2
+-               overflow: "ellipsis"
++              - "kind": "status_led"
++                "id": "n85_door_light"
++                "size": "small"
++                "tone": "warning"
++                "a11y":
++                  "label": "Door open"
++                "bindings":
++                  "on": "(machine.door ?? \"\") == \"open\""
++                "visible_when": "(machine.door ?? \"\") == \"open\""
++              - "kind": "status_led"
++                "id": "n85_door_light_closed"
++                "size": "small"
++                "tone": "warning"
++                "a11y":
++                  "label": "Door closed"
++                "bindings":
++                  "on": "(machine.door ?? \"\") == \"open\""
++                "visible_when": "(machine.door ?? \"\") == \"closed\""
++              - "kind": "text"
++                "text": "Not reported"
++                "wrap": "word"
++                "layout":
++                  "height": "auto"
++                  "shrink": 0
++                  "grow": 1
++                  "basis": 0
++                  "min_width": 0
++                "style":
++                  "text_role": "section"
++                  "foreground": "foreground"
++                  "background": "transparent"
++                "bindings":
++                  "text": "(machine.door ?? \"\") == \"open\" ? \"Open\" : (machine.door ?? \"\") == \"closed\" ? \"Closed\" : \"Not reported\""
++                "id": "n85"
++                "max_lines": 2
++                "overflow": "ellipsis"
+            layout:
+             gap: 3
+             padding:
+@@ -2975,20 +2981,19 @@
+           -
+            kind: "container"
+            children:
+-            -
+-             kind: "text"
+-             text: "Door"
+-             wrap: "none"
+-             layout:
+-              height: "auto"
+-              shrink: 0
+-             style:
+-              text_role: "caption"
+-              foreground: "muted"
+-              background: "transparent"
+-             id: "n68"
+-             max_lines: 1
+-             overflow: "ellipsis"
++            - "kind": "text"
++              "text": "Door status"
++              "wrap": "none"
++              "layout":
++                "height": "auto"
++                "shrink": 0
++              "style":
++                "text_role": "caption"
++                "foreground": "muted"
++                "background": "transparent"
++              "id": "n68"
++              "max_lines": 1
++              "overflow": "ellipsis"
+             -
+              kind: "container"
+              id: "n69_door_state"
+@@ -2998,35 +3003,42 @@
+               align: "center"
+               shrink: 0
+              children:
+-              -
+-               kind: "status_led"
+-               id: "n69_door_light"
+-               size: "small"
+-               tone: "warning"
+-               a11y:
+-                label: "Door open"
+-               bindings:
+-                "on": "(machine.door ?? \"\") == \"open\""
+-               visible_when: "(machine.door ?? \"\") == \"open\" || (machine.door ?? \"\") == \"closed\""
+-              -
+-               kind: "text"
+-               text: "Not reported"
+-               wrap: "word"
+-               layout:
+-                height: "auto"
+-                shrink: 0
+-                grow: 1
+-                basis: 0
+-                min_width: 0
+-               style:
+-                text_role: "section"
+-                foreground: "foreground"
+-                background: "transparent"
+-               bindings:
+-                text: '(machine.door ?? "") == "open" ? "open" : (machine.door ?? "") == "closed" ? "closed" : "Not reported"'
+-               id: "n69"
+-               max_lines: 2
+-               overflow: "ellipsis"
++              - "kind": "status_led"
++                "id": "n69_door_light"
++                "size": "small"
++                "tone": "warning"
++                "a11y":
++                  "label": "Door open"
++                "bindings":
++                  "on": "(machine.door ?? \"\") == \"open\""
++                "visible_when": "(machine.door ?? \"\") == \"open\""
++              - "kind": "status_led"
++                "id": "n69_door_light_closed"
++                "size": "small"
++                "tone": "warning"
++                "a11y":
++                  "label": "Door closed"
++                "bindings":
++                  "on": "(machine.door ?? \"\") == \"open\""
++                "visible_when": "(machine.door ?? \"\") == \"closed\""
++              - "kind": "text"
++                "text": "Not reported"
++                "wrap": "word"
++                "layout":
++                  "height": "auto"
++                  "shrink": 0
++                  "grow": 1
++                  "basis": 0
++                  "min_width": 0
++                "style":
++                  "text_role": "section"
++                  "foreground": "foreground"
++                  "background": "transparent"
++                "bindings":
++                  "text": "(machine.door ?? \"\") == \"open\" ? \"Open\" : (machine.door ?? \"\") == \"closed\" ? \"Closed\" : \"Not reported\""
++                "id": "n69"
++                "max_lines": 2
++                "overflow": "ellipsis"
+            layout:
+             gap: 3
+             padding:

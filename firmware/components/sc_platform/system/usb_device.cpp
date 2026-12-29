@@ -14,7 +14,6 @@
 #include <freertos/semphr.h>
 #include <tusb.h>
 #include <cstring>
-#include <deque>
 #include <string>
 
 namespace smoothie_control::platform {
@@ -86,8 +85,6 @@ MtpTransfer transfer;
 constexpr size_t mtp_header=sizeof(mtp_container_header_t);
 std::atomic<uint32_t> mtp_transactions{0},mtp_failures{0};
 std::atomic<bool> mtp_session_open{false};
-// Device events wait here until the interrupt endpoint is free.
-std::deque<MtpEvent> mtp_events;
 
 void mtp_respond(mtp_container_info_t* io,const MtpResponse& response) {
     io->header->len=mtp_header;
@@ -117,17 +114,14 @@ void mtp_pump_events() {
     if(!tud_mtp_mounted())return;
     std::unique_lock<std::mutex> lock(mtp_mutex,std::try_to_lock);
     if(!lock.owns_lock()||!responder_ptr)return;
-    if(mtp_events.empty())
-        for(auto& event:responder_ptr->drain_events())
-            if(mtp_events.size()<64)mtp_events.push_back(event);
-    if(mtp_events.empty())return;
-    mtp_event_t event{};
-    event.code=mtp_events.front().code;
-    event.session_id=responder_ptr->session_id();
-    event.transaction_id=0;
-    for(uint8_t i=0;i<3;++i)event.params[i]=mtp_events.front().params[i];
-    // tud_mtp_event_send fails while the previous event is still on the interrupt endpoint; retry next turn.
-    if(tud_mtp_event_send(&event))mtp_events.pop_front();
+    responder_ptr->send_next_event([](const MtpEvent& pending) {
+        mtp_event_t event{};
+        event.code=pending.code;
+        event.session_id=responder_ptr->session_id();
+        event.transaction_id=0;
+        for(uint8_t i=0;i<3;++i)event.params[i]=pending.params[i];
+        return tud_mtp_event_send(&event);
+    });
 }
 
 void usb_task(void*) {
@@ -270,16 +264,16 @@ std::string usb_device_mtp_status() {
         " mtp_transactions="+std::to_string(mtp_transactions.load())+
         " mtp_errors="+std::to_string(mtp_failures.load())+" usb_trace="+std::string(trace_buffer,trace_size);
 }
-int usb_device_read(uint8_t* bytes,size_t capacity) {
+int usb_device_read(uint8_t* bytes,size_t capacity,uint32_t epoch) {
     std::unique_lock<std::mutex> lock(queue_mutex,std::try_to_lock);
     if(!running.load())return -1;
-    if(!lock.owns_lock()||!bytes||!connected.load())return 0;
+    if(!lock.owns_lock()||!bytes||!connected.load()||epoch!=output_epoch.load())return 0;
     return int(receive_queue.pop(bytes,capacity));
 }
-int usb_device_write(const uint8_t* bytes,size_t count) {
+int usb_device_write(const uint8_t* bytes,size_t count,uint32_t epoch) {
     std::unique_lock<std::mutex> lock(queue_mutex,std::try_to_lock);
     if(!running.load())return -1;
-    if(!lock.owns_lock()||!bytes||!connected.load())return 0;
+    if(!lock.owns_lock()||!bytes||!connected.load()||epoch!=output_epoch.load())return 0;
     const auto accepted=transmit_queue.push(bytes,count);
     if(accepted)output_drained.store(false);
     return int(accepted);
@@ -325,7 +319,7 @@ void tud_umount_cb(){
     using namespace smoothie_control::platform;
     std::lock_guard<std::mutex> lock(mtp_mutex);
     if(responder_ptr)responder_ptr->reset();
-    transfer={};mtp_events.clear();mtp_session_open.store(false);
+    transfer={};mtp_session_open.store(false);
 }
 void tud_cdc_line_state_cb(uint8_t,bool dtr,bool){
     if(dtr)return;

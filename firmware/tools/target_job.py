@@ -51,12 +51,17 @@ SDK_TEST_NAMES = (
     "headless LVGL colours components from the theme and paints no surface nobody authored",
     "headless LVGL paints actual recovery shell without SD fonts",
     "missing SD fonts fail admission while compiled recovery remains usable",
+    "file names use equal advances for narrow and wide letters",
     "compiled recovery Montserrat faces retain their symbol fallbacks",
     "corrupt SD font mappings recover before valid fonts load",
     "headless LVGL masks secret text inputs",
     "nested screen validation stays within the storage worker stack budget",
     "deeper screen validation stays within the storage worker stack budget",
     "maximum depth screen validation stays within the storage worker stack budget",
+    "headless LVGL paints the authored probe review and keeps Stop available",
+    "probe preferences require a fresh tool after each connection",
+    "probe projection bounds live geometry for every routine",
+    "probe travel retains the measured map during withdrawal",
 )
 
 
@@ -98,20 +103,30 @@ def write_render_preview(transcript, output):
     output.write_bytes(png)
 
 
-def reuse_verified_archive(source, destination, expected):
-    """Publish a verified cache copy without replacing an existing archive."""
-    if destination.exists() or not source.is_file():
-        return False
+def archive_digest(stream, copy_to=None):
+    """Use one buffer for the whole archive, also on a short final read."""
+    digest = hashlib.sha256()
+    block = bytearray(256 * 1024)
+    view = memoryview(block)
+    while True:
+        count = stream.readinto(block)
+        if not count:
+            return digest.hexdigest()
+        chunk = view[:count]
+        digest.update(chunk)
+        if copy_to is not None and copy_to.write(chunk) != count:
+            raise OSError("Short dependency archive write")
+
+
+def publish_verified_archive(stream, destination, expected):
+    """Publish only a complete, verified file. A competing writer keeps its destination."""
     temporary = None
     try:
-        digest = hashlib.sha256()
-        with source.open("rb") as src, tempfile.NamedTemporaryFile(dir=destination.parent, delete=False) as dst:
+        with tempfile.NamedTemporaryFile(dir=destination.parent, delete=False) as dst:
             temporary = Path(dst.name)
-            for block in iter(lambda: src.read(1024 * 1024), b""):
-                digest.update(block)
-                dst.write(block)
-        if digest.hexdigest() != expected:
-            return False
+            actual = archive_digest(stream, dst)
+        if actual != expected:
+            raise ValueError("Dependency archive checksum mismatch: " + str(destination))
         try:
             os.link(temporary, destination)
         except FileExistsError:
@@ -122,20 +137,29 @@ def reuse_verified_archive(source, destination, expected):
             temporary.unlink(missing_ok=True)
 
 
-def download(url, path, expected=None):
+def reuse_verified_archive(source, destination, expected):
+    """A missing or invalid donor leaves the ordinary download path available."""
+    if destination.exists() or not source.is_file():
+        return False
+    try:
+        with source.open("rb") as stream:
+            return publish_verified_archive(stream, destination, expected)
+    except (ValueError, FileNotFoundError):
+        return False
+
+
+def download(url, path, expected):
+    published = False
     if not path.exists():
-        partial = path.with_suffix(path.suffix + ".partial")
-        with urllib.request.urlopen(url, timeout=120) as source, partial.open("wb") as target:
-            shutil.copyfileobj(source, target, 1024 * 1024)
-        partial.replace(path)
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for block in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(block)
-    actual = digest.hexdigest()
-    if expected is not None and actual != expected:
-        raise ValueError("Dependency archive checksum mismatch: " + str(path))
-    event("dependency_archive", url=url, sha256=actual, bytes=path.stat().st_size)
+        with urllib.request.urlopen(url, timeout=120) as source:
+            published = publish_verified_archive(source, path, expected)
+    # A cached archive or one published by a concurrent owner must still
+    # match the pin. Do not trust a filename or a previous job's result.
+    if not published:
+        with path.open("rb") as stream:
+            if archive_digest(stream) != expected:
+                raise ValueError("Dependency archive checksum mismatch: " + str(path))
+    event("dependency_archive", url=url, sha256=expected, bytes=path.stat().st_size)
 
 
 def run(argv, env=None, cwd=None):
@@ -303,15 +327,16 @@ def parse_trace_record(response):
     return sequence + 1, (sequence, fields[2], duration, value)
 
 def trace_next_cursor(client, cursor=0):
-    """Freeze navigation tracing while draining its bounded ring to a stable cursor."""
+    """Find the first future record without transferring the pre-input history."""
     client.request("trace 0")
     try:
-        for _ in range(258):
-            response = client.request(f"log {cursor}")
-            cursor, record = parse_trace_record(response)
-            if record is None and response.startswith("end "):
-                return cursor
-        raise RuntimeError("debug trace did not reach a stable cursor")
+        # DebugProtocol returns "end <sequence + 1>" for any future uint64 cursor.
+        # Post-input checks still read and correlate every record from that point.
+        response = client.request(f"log {2**64 - 1}")
+        next_cursor, record = parse_trace_record(response)
+        if record is not None or not response.startswith("end ") or next_cursor < cursor:
+            raise RuntimeError(f"unexpected trace boundary: {response}")
+        return next_cursor
     finally:
         client.request("trace navigation")
 
@@ -425,29 +450,33 @@ def wait_for_screen_identity(client, expected, attempts=60, pause=lambda: time.s
     require_screen_identity(response, expected)
 
 
+class TraceWindow:
+    """Read an emulator trace in bounded snapshots without disabling recording."""
+    def __init__(self, client):
+        self.client = client
+        self.pending = []
+
+    def request(self, command, **kwargs):
+        cursor = int(command.removeprefix("log "))
+        if not self.pending:
+            response = self.client.request(f"log-batch {cursor}", **kwargs)
+            self.pending = response.split("|")
+            if len(self.pending) > 16:
+                raise RuntimeError("oversized trace window")
+        line = self.pending.pop(0)
+        _, record = parse_trace_record(line)
+        if record is None:
+            if self.pending:
+                raise RuntimeError("mixed trace boundary and records")
+        elif cursor and record[0] != cursor:
+            raise RuntimeError(f"non-contiguous trace window at {cursor}")
+        return line
+
+
 def wait_after_input(client, cursor, tracing, fallback_seconds, phase, deadline=None):
     if tracing:
-        # Freeze each bounded ring snapshot while draining it: animated frames
-        # otherwise arrive faster than the emulated UART can read individual records.
-        class SnapshotClient:
-            frozen = False
-
-            def request(self, command, **kwargs):
-                if not self.frozen:
-                    client.request("trace 0", **kwargs)
-                    self.frozen = True
-                response = client.request(command, **kwargs)
-                if response.startswith("end "):
-                    client.request("trace navigation", **kwargs)
-                    self.frozen = False
-                return response
-
-        snapshot = SnapshotClient()
-        try:
-            cursor, evidence = wait_for_presented_frame(snapshot, cursor, timeout=300, deadline=deadline, require_input=True)
-        finally:
-            if snapshot.frozen:
-                client.request("trace navigation")
+        cursor, evidence = wait_for_presented_frame(TraceWindow(client), cursor, timeout=300,
+                                                    deadline=deadline, require_input=True)
         event("emulated_frame_ready", phase=phase, evidence=evidence)
         return cursor
     delay = fallback_seconds
@@ -493,10 +522,13 @@ def stage_sd_content(python, source, build, out, env, interfaces=None, extra_int
     fonts = sd / "data/fonts" if recovery_catalogue is not None else out / "sd-fonts"
     run([sys.executable, str(source / "firmware/tools/generate_sd_fonts.py"), "--lvgl-fonts", str(fonts_src), "--symbol-font", str(symbol), "--out", str(fonts)], env)
     if recovery_catalogue is None:
-        run([sys.executable, str(source / "firmware/tools/build_sd_content.py"), "--out", str(sd), "--fonts", str(fonts), "--no-packs"], env)
+        # Stage the visible catalogue directly. Extra fixtures are copied separately below.
+        selected = [name for name in (interfaces or EMULATED_INTERFACES) if name not in extra_interfaces]
+        run([sys.executable, str(source / "firmware/tools/build_sd_content.py"), "--out", str(sd),
+             "--fonts", str(fonts), "--no-packs", "--emulate-interfaces", *selected], env)
     event("emulated_sd_stage", status="staged", root=str(sd))
-    # The serial link carries only a few KB/s, so the bulk of the card is flashed as a read-only overlay (the partition
-    # holds about 11 MB; the host keeps the complete tree for writes and anything outside the overlay).
+    # Keep boot files in flash. Large screens from the secondary interface and
+    # machine library can use the host card if the overlay would overflow.
     # Plain interface folders (plan Task 1.5): with no stored choice the firmware boots the first valid SD folder by
     # name. Emulation keeps only the overlay's interfaces, so "demo" is chosen. Emulation-only; real cards are untouched.
     source_root = sd / "data/screens/src"
@@ -514,7 +546,9 @@ def stage_sd_content(python, source, build, out, env, interfaces=None, extra_int
         writable = ["--writable-file", SOURCE_PATH]
     overlay = out / "emulated-content.bin"
     subtrees = [item for name in EMULATED_OVERLAY_SUBTREES for item in ("--subtree", name)]
-    run([sys.executable, str(source / "firmware/tools/pack_emulated_content.py"), "--root", str(sd), "--out", str(overlay), *subtrees, *writable], env)
+    run([sys.executable, str(source / "firmware/tools/pack_emulated_content.py"), "--root", str(sd),
+         "--out", str(overlay), *subtrees, *writable, "--defer-subtree", "data/screens/src/shared/machine-v1",
+         "--defer-subtree", "data/screens/src/universal-small"], env)
     env["SC_EMULATED_CONTENT_IMAGE"] = str(overlay)
     return sd
 
@@ -790,8 +824,9 @@ def emulate_display(python, sdk, build, env, out, source, sd_root, internal_demo
                         return
                     client.request("trace 0")
                     cursor = 0
+                    window = TraceWindow(client)
                     for _ in range(258):
-                        response = client.request(f"log {cursor}")
+                        response = window.request(f"log {cursor}")
                         event("emulated_header_trace", phase=phase, response=response)
                         fields = response.split()
                         if fields[0] == "end":
@@ -812,13 +847,18 @@ def emulate_display(python, sdk, build, env, out, source, sd_root, internal_demo
                 if sd_import:
                     qualify_emulated_sd_import(client, out, sd_root)
                     deadline = time.monotonic() + 600
-                if sd_root and scenario:
+                if sd_root:
                     # A pack-less card keeps background compiles reading over the shared UART for many minutes, so a
                     # read-only screenshot chunk can wait well past the 8 s probe timeout (replies carry request ids,
                     # so a late reply is never mistaken for a newer one). Scenarios reconnect with 180 s themselves.
                     # The startup deadline (boot + 600 s) is mostly spent deferring probes past that SD traffic.
                     client.timeout = max(client.timeout, 180)
-                    deadline = max(deadline, time.monotonic() + 900)
+                    if scenario:
+                        deadline = max(deadline, time.monotonic() + 900)
+                if internal_demo and not scenario:
+                    # The default replay compares Home byte for byte. Require
+                    # the same screen identity at startup and on both returns.
+                    wait_for_screen_identity(client, "home", deadline=deadline)
                 shots.append(debug_client.capture_bmp(client, deadline=deadline))
                 if scenario:
                     # Opt-in measurement/acceptance script (`--emulate-scenario PATH[:ARGS]`) replaces the default
@@ -870,6 +910,7 @@ def emulate_display(python, sdk, build, env, out, source, sd_root, internal_demo
                 # Let one slow QEMU UART request use the full screenshot-transfer budget.
                 client = debug_client.Client(f"tcp:127.0.0.1:{sd_port if sd_root else port}", 180)
                 trace_cursor = wait_after_input(client, trace_cursor, tracing_headers, 25, "PWR opening Print", navigation_deadline)
+                wait_for_screen_identity(client, "files", deadline=navigation_deadline)
                 shots.append(debug_client.capture_bmp(client, deadline=navigation_deadline))
                 # Drive the actual demo through the public input route,
                 freeze_header_trace("print")
@@ -883,23 +924,29 @@ def emulate_display(python, sdk, build, env, out, source, sd_root, internal_demo
                 for command in ("enable 1", "input down 225 310", "input up-pointer 225 310", "enable 0"):
                     event("emulated_nav_back", command=command, response=client.request(command))
                 trace_cursor = wait_after_input(client, trace_cursor, tracing_headers, 60, "Home return from Print", navigation_deadline)
+                wait_for_screen_identity(client, "home", deadline=navigation_deadline)
                 shots.append(debug_client.capture_bmp(client, deadline=navigation_deadline))
                 trace_cursor = trace_next_cursor(client, trace_cursor) if tracing_headers else 0
                 client.request("enable 1")
                 try:
-                    event("emulated_nav_tap", down=client.request("input down 250 270"), up=client.request("input up-pointer 250 270"))
+                    event("emulated_nav_tap", down=client.request("input down 246 236"), up=client.request("input up-pointer 246 236"))
                 finally:
                     client.request("enable 0")
                 trace_cursor = wait_after_input(client, trace_cursor, tracing_headers, 60, "opening Settings", navigation_deadline)
+                wait_for_screen_identity(client, "settings", deadline=navigation_deadline)
                 shots.append(debug_client.capture_bmp(client, deadline=navigation_deadline))
                 asset_status = client.request("asset-status")
                 event("emulated_asset_status", response=asset_status)
                 require_no_asset_failures(asset_status, "Settings")
                 freeze_header_trace("settings")
                 # Exercise the same debounced two-button route as the panel:
-                # Settings starts without focus, then Choose interface,
-                # Special presses, Bed, Motion, Extrusion and Wi-Fi.
-                for step in range(6):
+                # The SD-backed emulator can still be settling the previous
+                # focus when the next press arrives. Never activate a neighbour.
+                for step in range(16):
+                    health = client.request("health", deadline=navigation_deadline)
+                    require_screen_identity(health, "settings")
+                    if "screen_focus=compact-20" in health.split():
+                        break
                     event("emulated_wifi_focus_phase", focus_step=step + 1, phase="cursor")
                     trace_cursor = trace_next_cursor(client, trace_cursor) if tracing_headers else 0
                     event("emulated_wifi_focus_phase", focus_step=step + 1, phase="press")
@@ -907,6 +954,8 @@ def emulate_display(python, sdk, build, env, out, source, sd_root, internal_demo
                     event("emulated_wifi_focus_phase", focus_step=step + 1, phase="wait_for_frame")
                     trace_cursor = wait_after_input(client, trace_cursor, tracing_headers, 3, f"Wi-Fi focus {step + 1}", navigation_deadline)
                     event("emulated_wifi_focus", focus_step=step + 1)
+                else:
+                    raise RuntimeError(f"Wi-Fi did not take focus: {health}")
                 event("emulated_wifi_capture", phase="focused settings", status="starting")
                 shots.append(debug_client.capture_bmp(client, deadline=navigation_deadline))
                 event("emulated_wifi_capture", phase="focused settings", status="complete")
@@ -926,6 +975,7 @@ def emulate_display(python, sdk, build, env, out, source, sd_root, internal_demo
                 finally:
                     wifi_input("enable 0")
                 trace_cursor = wait_after_input(client, trace_cursor, tracing_headers, 60, "opening Wi-Fi", navigation_deadline)
+                wait_for_screen_identity(client, "wifi", deadline=navigation_deadline)
                 shots.append(debug_client.capture_bmp(client, deadline=navigation_deadline))
                 wifi_asset_status = client.request("asset-status")
                 event("emulated_wifi_asset_status", response=wifi_asset_status)
@@ -937,11 +987,15 @@ def emulate_display(python, sdk, build, env, out, source, sd_root, internal_demo
                 for command in ("enable 1", "input down 225 310", "input up-pointer 225 310", "enable 0"):
                     client.request(command)
                 trace_cursor = wait_after_input(client, trace_cursor, tracing, 25, "Home return from Wi-Fi", navigation_deadline)
+                # The button highlight can finish painting before the
+                # asynchronous navigation. Do not treat it as Home.
+                wait_for_screen_identity(client, "home", deadline=navigation_deadline)
                 if tracing:
                     client.request("trace 0")
                     cursor = 0
+                    window = TraceWindow(client)
                     for _ in range(258):
-                        response = client.request(f"log {cursor}")
+                        response = window.request(f"log {cursor}")
                         event("emulated_title_trace", response=response)
                         fields = response.split()
                         if fields[0] == "end":
@@ -957,7 +1011,7 @@ def emulate_display(python, sdk, build, env, out, source, sd_root, internal_demo
                     if tracing:
                         client.request("trace navigation")
                         trace_cursor = trace_next_cursor(client, trace_cursor)
-                    for command in ("enable 1", "input down 250 270", "input up-pointer 250 270", "enable 0"):
+                    for command in ("enable 1", "input down 246 236", "input up-pointer 246 236", "enable 0"):
                         client.request(command)
                     trace_cursor = wait_after_input(client, trace_cursor, tracing, 60, "selector: open settings", selector_deadline)
                     wait_for_screen_identity(client, "settings", deadline=selector_deadline)
@@ -1060,6 +1114,22 @@ def emulate_display(python, sdk, build, env, out, source, sd_root, internal_demo
         if shots[before] == shots[after]:
             raise RuntimeError(f"Emulated {action} did not change the captured display")
     if shots[0] != shots[7]:
+        # Failed jobs retain the transcript but do not return the images.
+        # Localise a mismatch without weakening the exact-pixel comparison.
+        width, height = struct.unpack_from("<ii", shots[0], 18)
+        stride = (width * 3 + 3) & ~3
+        for before, after in ((0,3),(3,7),(0,7)):
+            changed = 0
+            left, top, right, bottom = width, abs(height), -1, -1
+            for y in range(abs(height)):
+                for x in range(width):
+                    offset = 54 + y * stride + x * 3
+                    if shots[before][offset:offset+3] != shots[after][offset:offset+3]:
+                        changed += 1
+                        left, top = min(left,x), min(top,y)
+                        right, bottom = max(right,x), max(bottom,y)
+            event("emulated_home_difference", before=before, after=after, changed=changed,
+                  bounds=[left,top,right,bottom] if changed else None)
         raise RuntimeError("Emulated Home did not restore its original pixels")
     if "failed background validation:" in "".join(transcript):
         raise RuntimeError("Emulated package validation failed; retained captures do not qualify navigation")
@@ -1108,6 +1178,33 @@ def export_diagnostic_image(build, out, image_name):
     shutil.copy2(config, out / "sdkconfig.json")
 
 
+def extract_sdk(archive, dependencies):
+    """Unpack the pinned release privately so an interrupted extraction is never reused."""
+    root = archive.stem
+    destination = dependencies / root
+    # The marker travels with the directory. Losing the process between
+    # the rename and updating the old shared marker is recoverable.
+    marker = ".sc-extracted"
+    if destination.exists() or destination.is_symlink():
+        if not destination.is_symlink() and (destination / marker).is_file() and (destination / "tools/idf.py").is_file():
+            return
+        raise FileExistsError(f"Unmarked SDK directory already exists: {destination}")
+    with tempfile.TemporaryDirectory(prefix="unpacking-", dir=dependencies) as stage:
+        # The staging directory starts empty. ZipFile creates ordinary files
+        # and directories, never links. No per-member filesystem walk is needed.
+        with zipfile.ZipFile(archive) as bundle:
+            for entry in bundle.infolist():
+                parts = entry.filename.split("/")
+                if parts[0] != root or ".." in parts or "\\" in entry.filename:
+                    raise ValueError("SDK archive path escapes dependency directory")
+            bundle.extractall(stage)
+        candidate = Path(stage) / root
+        if not (candidate / "tools/idf.py").is_file():
+            raise ValueError("SDK archive does not contain its build tool")
+        (candidate / marker).touch(exist_ok=False)
+        candidate.rename(destination)
+
+
 def prepare_sdk(dependencies):
     """Shared pinned source preparation, called only while owning the cache lock."""
     dependencies.mkdir(exist_ok=True)
@@ -1117,17 +1214,41 @@ def prepare_sdk(dependencies):
         "2c7b0f38185a74eac04f1a7c7e09786cac5e271f76ffc4e672c2e5735e626e1d")
     sdk_ready = dependencies / "sdk-extracted"
     if not sdk_ready.exists():
-        with zipfile.ZipFile(archive) as bundle:
-            for entry in bundle.infolist():
-                destination = (dependencies / entry.filename).resolve()
-                if not destination.is_relative_to(dependencies.resolve()):
-                    raise ValueError("SDK archive path escapes dependency directory")
-            bundle.extractall(dependencies)
+        extract_sdk(archive, dependencies)
         sdk_ready.touch()
-    sdk_candidates = list(dependencies.glob("*/tools/idf.py"))
-    if len(sdk_candidates) != 1:
-        raise ValueError("Expected exactly one ESP-IDF source root")
-    return sdk_candidates[0].parents[1]
+    sdk = dependencies / archive.stem
+    if sdk.is_symlink() or not (sdk / "tools/idf.py").is_file():
+        raise ValueError("Pinned ESP-IDF source is missing or incomplete")
+    return sdk
+
+
+def prepare_wamr(archive, digest):
+    """Reuse the pinned, immutable runtime tree under the dependency lock.
+
+    A previous job can still be compiling after it releases that lock.
+    Extracting on top of its directory truncates files while it reads them.
+    Keep the old unmarked tree separate, and publish this one in a single rename.
+    """
+    destination = archive.parent / ("wamr-source-" + digest)
+    marker = ".sc-extracted"
+    entry = Path("build-scripts/runtime_lib.cmake")
+    if destination.exists() or destination.is_symlink():
+        if (not destination.is_symlink() and (destination / entry).is_file()
+                and (destination / marker).is_file() and (destination / marker).read_text() == digest):
+            return destination
+        raise FileExistsError(f"Incomplete WAMR source directory: {destination}")
+    with tempfile.TemporaryDirectory(prefix="wamr-unpacking-", dir=archive.parent) as stage:
+        with tarfile.open(archive) as bundle:
+            bundle.extractall(stage, filter="data")
+        root = Path(stage)
+        candidates = list(root.iterdir())
+        if len(candidates) != 1 or candidates[0].is_symlink() or not (candidates[0] / entry).is_file():
+            raise ValueError("WAMR archive does not contain one runtime source tree")
+        candidate = candidates[0]
+        with (candidate / marker).open("x") as record:
+            record.write(digest)
+        candidate.rename(destination)
+    return destination
 
 
 def main(resources):
@@ -1245,13 +1366,13 @@ def main(resources):
     env["PATH"] = str(build_tools) + os.pathsep + env["PATH"]
     wamr_archive = dependencies / "wamr-2.4.4.tar.gz"
     event("download_wamr", version="2.4.4")
+    wamr_digest = "03ad51037f06235577b765ee042a462326d8919300107af4546719c35525b298"
     if use_emulator_cache:
         reuse_verified_archive(Path("/data/smoothie-control-esp32-validation-deps-20261013/dependencies/wamr-2.4.4.tar.gz"),
-                               wamr_archive, "03ad51037f06235577b765ee042a462326d8919300107af4546719c35525b298")
-    download("https://codeload.github.com/bytecodealliance/wasm-micro-runtime/tar.gz/refs/tags/WAMR-2.4.4", wamr_archive, "03ad51037f06235577b765ee042a462326d8919300107af4546719c35525b298")
-    with tarfile.open(wamr_archive) as bundle:
-        bundle.extractall(dependencies, filter="data")
-    wamr = dependencies / "wasm-micro-runtime-WAMR-2.4.4"
+                               wamr_archive, wamr_digest)
+    download("https://codeload.github.com/bytecodealliance/wasm-micro-runtime/tar.gz/refs/tags/WAMR-2.4.4",
+             wamr_archive, wamr_digest)
+    wamr = prepare_wamr(wamr_archive, wamr_digest)
     env["WAMR_ROOT"] = str(wamr)
     if needs_qemu_tools(args.target, args.rescue_only, args.network_tests_only):
         # QEMU is a shared IDF tool, so install it while the shared tool cache
@@ -1305,8 +1426,9 @@ def main(resources):
             web_console_fixture = scenario_path == "firmware/tools/emulate_scenario_web_console.py"
             fonts_src = None
             recovery_fixture = ai_script == "firmware/tools/emulate_scenario_recovery_chooser.py"
-            if plugin_fixture or web_console_fixture or recovery_fixture or ai_publication:
-                # Resolve the pinned LVGL component in this job before packing the fixture.
+            if not args.emulate_internal_content or plugin_fixture or web_console_fixture or recovery_fixture or ai_publication:
+                # Resolve the pinned fonts in this job. An empty shared cache must
+                # not silently turn a card-backed run into an empty-card test.
                 staging_defaults = board_defaults_with_extra(work, args)
                 config_build = build
                 config_options = []

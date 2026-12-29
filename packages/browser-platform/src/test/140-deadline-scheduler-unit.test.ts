@@ -41,6 +41,54 @@ class VirtualHost {
 }
 
 describe('deadline scheduler', () => {
+ it('should request the next display frame before the delivery gap ends', () => {
+  const times: number[] = [];
+  const host: VirtualHost = new VirtualHost(() => {
+   times.push(host.now);
+   host.scheduler.update(host.now + 16);
+  });
+  host.scheduler.update(16);
+  host.advance_to(96);
+  expect(times).toEqual([16, 32, 48, 64, 80, 96]);
+  expect(host.pending_timeouts).toBe(1);
+ });
+ it('should never dispatch early when four display frames fit inside the lead time', () => {
+  const host = new VirtualHost(() => undefined, { frame_ms: 2 });
+  host.scheduler.update(16);
+  host.advance_to(15);
+  expect(host.wakeups).toBe(0);
+  host.advance_to(18);
+  expect(host.wakeups).toBe(1);
+ });
+ it('should ignore late callbacks even on hosts without frame cancellation', () => {
+  let now = 0, deliveries = 0;
+  const frames: (() => void)[] = [];
+  const scheduler = new DeadlineScheduler({
+   now_ms: () => now, hidden: () => false, request_frame: next => frames.push(next),
+   set_timeout: () => { throw new Error('unexpected timer'); }, clear_timeout: () => undefined,
+   on_due: () => { ++deliveries; },
+  });
+  scheduler.update(8);
+  scheduler.update(12);
+  now = 16;
+  frames[0]!();
+  expect(deliveries).toBe(0);
+  expect(scheduler.pending).toBe(true);
+  frames[1]!();
+  expect(deliveries).toBe(1);
+  expect(scheduler.pending).toBe(false);
+ });
+ it('should split long browser timeouts and retire future work when an overdue tick repeats', () => {
+  const host = new VirtualHost(() => undefined, { frames: false });
+  host.scheduler.update(3_000_000_000);
+  host.advance_to(2_999_999_999);
+  expect(host.wakeups).toBe(0);
+  host.advance_to(3_000_000_000);
+  expect(host.wakeups).toBe(1);
+  host.scheduler.update(3_000_001_000);
+  host.scheduler.update(3_000_000_000);
+  expect(host.pending_timeouts).toBe(0);
+ });
  it('should arm nothing when no deadline exists and wake exactly at a deadline', () => {
   const host = new VirtualHost(() => undefined, { frames: false });
   host.scheduler.update(undefined);

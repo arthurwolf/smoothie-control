@@ -1,0 +1,17 @@
+{
+  "scope": "Read-only source context of X052L passive unknown-job Select; no service dispatch, no machine command, no source change.",
+  "source": {
+    "native/machine/src/machine_service.cpp": "c2e25a5399ba769e251e424713cf3fdb0380e1bae587c45e26e4a0c4435157a4",
+    "native/machine/src/telemetry_store.cpp": "53b92291536e2ae08aca0194738a45d8564cec848af33123890fb23387baa81a",
+    "native/machine/src/protocol/gcode_serializer.cpp": "605151fc8590bb4b4d8eafcf94c492d5bd8a9f6ab58837971d100ea258d979ec",
+    "native/machine/src/request_policy.cpp": "9a32990a3e62f39fd3e793837c0c90151b681bf9a07bef773bec1e4f506c3a33"
+  },
+  "observed": {
+    "ui_proof_sha": "07bf5d94d2e5264467b53b9db03a72c76334ef88f1fa4b2cb320e6f7e71e79a7",
+    "ui_select_enabled_when_unknown_job": 6,
+    "host_request_rechecks": "machine_service request and pump each independently validate authority, playback-disputed hold, serialization; cannot infer host acceptance from button enabled.",
+    "playback_dispute": "telemetry_store blocks set_work_offset on positive playback_disputed; not on arbitrary unknown alone. Exported capability distinguishes disputed.",
+    "idle_predicate": "Existing serializer checks positive Idle, nonzero timestamp, exclusion of seven named active/transitional job states; unknown is not expressly excluded. This is not runtime testing or proof that an unknown job can occur without dispute in the exact physical session."
+  },
+  "owner_hold": "Owner must establish semantics for unknown-but-nondisputed: intentional profile with no playback read, initial state, stale, or unqualified report. Do not change generic controller/transport policy or dispatch until reviewed. All physical commands untested. No user operation recommended."
+}

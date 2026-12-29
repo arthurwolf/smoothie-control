@@ -1,0 +1,1926 @@
+{
+  "scope": "existing engine and compiler artifacts + actual current authored YAML; source-to-binary freshness not established; deterministic in-memory measurement, not visual or physical input",
+  "expectedCaseCount": 100,
+  "actualCaseCount": 100,
+  "passed": 64,
+  "failed": 36,
+  "routeErrors": 0,
+  "inputsStable": true,
+  "inputs": {
+    "examples/interface-sets/universal-large/alarms.yaml": "5bc3a37783ddb2c307fab6a5ce40eb5060a3cc014789dbed7d8fb93ccb8bf702",
+    "examples/interface-sets/universal-large/health-center.yaml": "8cc542062bd3145652552c1ab05c8d5615d339f5544e00912736aeb1156947dd",
+    "examples/interface-sets/universal-small/alarms.yaml": "378703a2daab656ec5418361864806e13a9616afd78630e7c79d2f1007afb9fc",
+    "examples/interface-sets/universal-small/health-center.yaml": "71f45a1fa3e4ef5e8cfbc191253f6d4d870d9e25c4c978c0b53a8cd94780fce2",
+    "examples/shared-screens/machine-v1/diagnostics/alarms.yaml": "2558525961b5724edd15b0f7523cde3147b6f4d3a9c542f0f71cb21d7ed0b9d2",
+    "examples/shared-screens/machine-v1/diagnostics/health.yaml": "2b75beebc1d73be7d30d995a253415d6674de666f21a1f5ce6d2f4f3eab45975",
+    "packages/core/generated/engine.mjs": "66e9945a93e38cfc96c7a4f34b027afc2224bc4e921ab0bb9ddbaf19e4cfa09a",
+    "packages/core/generated/screen_compiler.wasm": "23058b1e47a1f3e7cd8ff41f5a6ec16b0ccbc731a2ee4ddd5003f996487dde35",
+    "packages/core/generated/screen_compiler.mjs": "37e24e51a501efb5e4000d55214a0a4d783ccbf9851a4da9c23d07f557a0e120",
+    "packages/core/src/test/runtime_helpers.ts": "3ddbf58826980b4e1b4490bee788ce50e31877fe2db1b458d9383f7c70fce463",
+    "packages/core/src/test/206-operator-alarms-integration.test.ts": "58e301a93b8efebd92c0f08065351770d6e7f8cd78e116c7c826f1ba59c9d264",
+    "native/core/src/content_encode.cpp": "cfb69422a35319e1221e43b110662f9faccffd93c75fd00be3b1a489ba5c3bfc"
+  },
+  "records": [
+    {
+      "family": "universal-large",
+      "size": [
+        800,
+        480
+      ],
+      "shape": "rect",
+      "path": "alarms.yaml",
+      "machine_state": "Idle",
+      "expected": "No alarms reported",
+      "observed": [
+        {
+          "id": "n23",
+          "text": "No alarms reported"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": true
+    },
+    {
+      "family": "universal-large",
+      "size": [
+        800,
+        480
+      ],
+      "shape": "rect",
+      "path": "alarms.yaml",
+      "machine_state": "Unknown",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n23",
+          "text": "Alarm status unavailable"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": true
+    },
+    {
+      "family": "universal-large",
+      "size": [
+        800,
+        480
+      ],
+      "shape": "rect",
+      "path": "alarms.yaml",
+      "machine_state": "unknown",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n23",
+          "text": "Alarm status unavailable"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": true
+    },
+    {
+      "family": "universal-large",
+      "size": [
+        800,
+        480
+      ],
+      "shape": "rect",
+      "path": "alarms.yaml",
+      "machine_state": "UNKNOWN",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n23",
+          "text": "No alarms reported"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": false
+    },
+    {
+      "family": "universal-large",
+      "size": [
+        800,
+        480
+      ],
+      "shape": "rect",
+      "path": "alarms.yaml",
+      "machine_state": "UnKnOwN",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n23",
+          "text": "No alarms reported"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": false
+    },
+    {
+      "family": "universal-large",
+      "size": [
+        800,
+        480
+      ],
+      "shape": "rect",
+      "path": "health-center.yaml",
+      "machine_state": "Idle",
+      "expected": "No alarms reported",
+      "observed": [
+        {
+          "id": "n8",
+          "text": "No alarms reported"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": true
+    },
+    {
+      "family": "universal-large",
+      "size": [
+        800,
+        480
+      ],
+      "shape": "rect",
+      "path": "health-center.yaml",
+      "machine_state": "Unknown",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n8",
+          "text": "Alarm status unavailable"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": true
+    },
+    {
+      "family": "universal-large",
+      "size": [
+        800,
+        480
+      ],
+      "shape": "rect",
+      "path": "health-center.yaml",
+      "machine_state": "unknown",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n8",
+          "text": "Alarm status unavailable"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": true
+    },
+    {
+      "family": "universal-large",
+      "size": [
+        800,
+        480
+      ],
+      "shape": "rect",
+      "path": "health-center.yaml",
+      "machine_state": "UNKNOWN",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n8",
+          "text": "No alarms reported"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": false
+    },
+    {
+      "family": "universal-large",
+      "size": [
+        800,
+        480
+      ],
+      "shape": "rect",
+      "path": "health-center.yaml",
+      "machine_state": "UnKnOwN",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n8",
+          "text": "No alarms reported"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": false
+    },
+    {
+      "family": "universal-large",
+      "size": [
+        1024,
+        600
+      ],
+      "shape": "rect",
+      "path": "alarms.yaml",
+      "machine_state": "Idle",
+      "expected": "No alarms reported",
+      "observed": [
+        {
+          "id": "n23",
+          "text": "No alarms reported"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": true
+    },
+    {
+      "family": "universal-large",
+      "size": [
+        1024,
+        600
+      ],
+      "shape": "rect",
+      "path": "alarms.yaml",
+      "machine_state": "Unknown",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n23",
+          "text": "Alarm status unavailable"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": true
+    },
+    {
+      "family": "universal-large",
+      "size": [
+        1024,
+        600
+      ],
+      "shape": "rect",
+      "path": "alarms.yaml",
+      "machine_state": "unknown",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n23",
+          "text": "Alarm status unavailable"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": true
+    },
+    {
+      "family": "universal-large",
+      "size": [
+        1024,
+        600
+      ],
+      "shape": "rect",
+      "path": "alarms.yaml",
+      "machine_state": "UNKNOWN",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n23",
+          "text": "No alarms reported"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": false
+    },
+    {
+      "family": "universal-large",
+      "size": [
+        1024,
+        600
+      ],
+      "shape": "rect",
+      "path": "alarms.yaml",
+      "machine_state": "UnKnOwN",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n23",
+          "text": "No alarms reported"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": false
+    },
+    {
+      "family": "universal-large",
+      "size": [
+        1024,
+        600
+      ],
+      "shape": "rect",
+      "path": "health-center.yaml",
+      "machine_state": "Idle",
+      "expected": "No alarms reported",
+      "observed": [
+        {
+          "id": "n8",
+          "text": "No alarms reported"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": true
+    },
+    {
+      "family": "universal-large",
+      "size": [
+        1024,
+        600
+      ],
+      "shape": "rect",
+      "path": "health-center.yaml",
+      "machine_state": "Unknown",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n8",
+          "text": "Alarm status unavailable"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": true
+    },
+    {
+      "family": "universal-large",
+      "size": [
+        1024,
+        600
+      ],
+      "shape": "rect",
+      "path": "health-center.yaml",
+      "machine_state": "unknown",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n8",
+          "text": "Alarm status unavailable"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": true
+    },
+    {
+      "family": "universal-large",
+      "size": [
+        1024,
+        600
+      ],
+      "shape": "rect",
+      "path": "health-center.yaml",
+      "machine_state": "UNKNOWN",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n8",
+          "text": "No alarms reported"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": false
+    },
+    {
+      "family": "universal-large",
+      "size": [
+        1024,
+        600
+      ],
+      "shape": "rect",
+      "path": "health-center.yaml",
+      "machine_state": "UnKnOwN",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n8",
+          "text": "No alarms reported"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": false
+    },
+    {
+      "family": "universal-large",
+      "size": [
+        600,
+        400
+      ],
+      "shape": "rect",
+      "path": "alarms.yaml",
+      "machine_state": "Idle",
+      "expected": "No alarms reported",
+      "observed": [
+        {
+          "id": "n7",
+          "text": "No alarms reported"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": true
+    },
+    {
+      "family": "universal-large",
+      "size": [
+        600,
+        400
+      ],
+      "shape": "rect",
+      "path": "alarms.yaml",
+      "machine_state": "Unknown",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n7",
+          "text": "Alarm status unavailable"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": true
+    },
+    {
+      "family": "universal-large",
+      "size": [
+        600,
+        400
+      ],
+      "shape": "rect",
+      "path": "alarms.yaml",
+      "machine_state": "unknown",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n7",
+          "text": "Alarm status unavailable"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": true
+    },
+    {
+      "family": "universal-large",
+      "size": [
+        600,
+        400
+      ],
+      "shape": "rect",
+      "path": "alarms.yaml",
+      "machine_state": "UNKNOWN",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n7",
+          "text": "No alarms reported"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": false
+    },
+    {
+      "family": "universal-large",
+      "size": [
+        600,
+        400
+      ],
+      "shape": "rect",
+      "path": "alarms.yaml",
+      "machine_state": "UnKnOwN",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n7",
+          "text": "No alarms reported"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": false
+    },
+    {
+      "family": "universal-large",
+      "size": [
+        600,
+        400
+      ],
+      "shape": "rect",
+      "path": "health-center.yaml",
+      "machine_state": "Idle",
+      "expected": "No alarms reported",
+      "observed": [
+        {
+          "id": "n8",
+          "text": "No alarms reported"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": true
+    },
+    {
+      "family": "universal-large",
+      "size": [
+        600,
+        400
+      ],
+      "shape": "rect",
+      "path": "health-center.yaml",
+      "machine_state": "Unknown",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n8",
+          "text": "Alarm status unavailable"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": true
+    },
+    {
+      "family": "universal-large",
+      "size": [
+        600,
+        400
+      ],
+      "shape": "rect",
+      "path": "health-center.yaml",
+      "machine_state": "unknown",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n8",
+          "text": "Alarm status unavailable"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": true
+    },
+    {
+      "family": "universal-large",
+      "size": [
+        600,
+        400
+      ],
+      "shape": "rect",
+      "path": "health-center.yaml",
+      "machine_state": "UNKNOWN",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n8",
+          "text": "No alarms reported"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": false
+    },
+    {
+      "family": "universal-large",
+      "size": [
+        600,
+        400
+      ],
+      "shape": "rect",
+      "path": "health-center.yaml",
+      "machine_state": "UnKnOwN",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n8",
+          "text": "No alarms reported"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": false
+    },
+    {
+      "family": "universal-small",
+      "size": [
+        320,
+        240
+      ],
+      "shape": "rect",
+      "path": "alarms.yaml",
+      "machine_state": "Idle",
+      "expected": "No alarms reported",
+      "observed": [
+        {
+          "id": "n7",
+          "text": "No alarms reported"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": true
+    },
+    {
+      "family": "universal-small",
+      "size": [
+        320,
+        240
+      ],
+      "shape": "rect",
+      "path": "alarms.yaml",
+      "machine_state": "Unknown",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n7",
+          "text": "Alarm status unavailable"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": true
+    },
+    {
+      "family": "universal-small",
+      "size": [
+        320,
+        240
+      ],
+      "shape": "rect",
+      "path": "alarms.yaml",
+      "machine_state": "unknown",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n7",
+          "text": "Alarm status unavailable"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": true
+    },
+    {
+      "family": "universal-small",
+      "size": [
+        320,
+        240
+      ],
+      "shape": "rect",
+      "path": "alarms.yaml",
+      "machine_state": "UNKNOWN",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n7",
+          "text": "No alarms reported"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": false
+    },
+    {
+      "family": "universal-small",
+      "size": [
+        320,
+        240
+      ],
+      "shape": "rect",
+      "path": "alarms.yaml",
+      "machine_state": "UnKnOwN",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n7",
+          "text": "No alarms reported"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": false
+    },
+    {
+      "family": "universal-small",
+      "size": [
+        320,
+        240
+      ],
+      "shape": "rect",
+      "path": "health-center.yaml",
+      "machine_state": "Idle",
+      "expected": "No alarms reported",
+      "observed": [
+        {
+          "id": "n8",
+          "text": "No alarms reported"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": true
+    },
+    {
+      "family": "universal-small",
+      "size": [
+        320,
+        240
+      ],
+      "shape": "rect",
+      "path": "health-center.yaml",
+      "machine_state": "Unknown",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n8",
+          "text": "Alarm status unavailable"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": true
+    },
+    {
+      "family": "universal-small",
+      "size": [
+        320,
+        240
+      ],
+      "shape": "rect",
+      "path": "health-center.yaml",
+      "machine_state": "unknown",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n8",
+          "text": "Alarm status unavailable"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": true
+    },
+    {
+      "family": "universal-small",
+      "size": [
+        320,
+        240
+      ],
+      "shape": "rect",
+      "path": "health-center.yaml",
+      "machine_state": "UNKNOWN",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n8",
+          "text": "No alarms reported"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": false
+    },
+    {
+      "family": "universal-small",
+      "size": [
+        320,
+        240
+      ],
+      "shape": "rect",
+      "path": "health-center.yaml",
+      "machine_state": "UnKnOwN",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n8",
+          "text": "No alarms reported"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": false
+    },
+    {
+      "family": "universal-small",
+      "size": [
+        256,
+        144
+      ],
+      "shape": "rect",
+      "path": "alarms.yaml",
+      "machine_state": "Idle",
+      "expected": "No alarms reported",
+      "observed": [
+        {
+          "id": "n6",
+          "text": "No alarms reported"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": true
+    },
+    {
+      "family": "universal-small",
+      "size": [
+        256,
+        144
+      ],
+      "shape": "rect",
+      "path": "alarms.yaml",
+      "machine_state": "Unknown",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n6",
+          "text": "Alarm status unavailable"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": true
+    },
+    {
+      "family": "universal-small",
+      "size": [
+        256,
+        144
+      ],
+      "shape": "rect",
+      "path": "alarms.yaml",
+      "machine_state": "unknown",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n6",
+          "text": "Alarm status unavailable"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": true
+    },
+    {
+      "family": "universal-small",
+      "size": [
+        256,
+        144
+      ],
+      "shape": "rect",
+      "path": "alarms.yaml",
+      "machine_state": "UNKNOWN",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n6",
+          "text": "No alarms reported"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": false
+    },
+    {
+      "family": "universal-small",
+      "size": [
+        256,
+        144
+      ],
+      "shape": "rect",
+      "path": "alarms.yaml",
+      "machine_state": "UnKnOwN",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n6",
+          "text": "No alarms reported"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": false
+    },
+    {
+      "family": "universal-small",
+      "size": [
+        256,
+        144
+      ],
+      "shape": "rect",
+      "path": "health-center.yaml",
+      "machine_state": "Idle",
+      "expected": "No alarms reported",
+      "observed": [
+        {
+          "id": "n7",
+          "text": "No alarms reported"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": true
+    },
+    {
+      "family": "universal-small",
+      "size": [
+        256,
+        144
+      ],
+      "shape": "rect",
+      "path": "health-center.yaml",
+      "machine_state": "Unknown",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n7",
+          "text": "Alarm status unavailable"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": true
+    },
+    {
+      "family": "universal-small",
+      "size": [
+        256,
+        144
+      ],
+      "shape": "rect",
+      "path": "health-center.yaml",
+      "machine_state": "unknown",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n7",
+          "text": "Alarm status unavailable"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": true
+    },
+    {
+      "family": "universal-small",
+      "size": [
+        256,
+        144
+      ],
+      "shape": "rect",
+      "path": "health-center.yaml",
+      "machine_state": "UNKNOWN",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n7",
+          "text": "No alarms reported"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": false
+    },
+    {
+      "family": "universal-small",
+      "size": [
+        256,
+        144
+      ],
+      "shape": "rect",
+      "path": "health-center.yaml",
+      "machine_state": "UnKnOwN",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n7",
+          "text": "No alarms reported"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": false
+    },
+    {
+      "family": "universal-small",
+      "size": [
+        172,
+        640
+      ],
+      "shape": "rect",
+      "path": "alarms.yaml",
+      "machine_state": "Idle",
+      "expected": "No alarms reported",
+      "observed": [
+        {
+          "id": "n7",
+          "text": "No alarms reported"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": true
+    },
+    {
+      "family": "universal-small",
+      "size": [
+        172,
+        640
+      ],
+      "shape": "rect",
+      "path": "alarms.yaml",
+      "machine_state": "Unknown",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n7",
+          "text": "Alarm status unavailable"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": true
+    },
+    {
+      "family": "universal-small",
+      "size": [
+        172,
+        640
+      ],
+      "shape": "rect",
+      "path": "alarms.yaml",
+      "machine_state": "unknown",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n7",
+          "text": "Alarm status unavailable"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": true
+    },
+    {
+      "family": "universal-small",
+      "size": [
+        172,
+        640
+      ],
+      "shape": "rect",
+      "path": "alarms.yaml",
+      "machine_state": "UNKNOWN",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n7",
+          "text": "No alarms reported"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": false
+    },
+    {
+      "family": "universal-small",
+      "size": [
+        172,
+        640
+      ],
+      "shape": "rect",
+      "path": "alarms.yaml",
+      "machine_state": "UnKnOwN",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n7",
+          "text": "No alarms reported"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": false
+    },
+    {
+      "family": "universal-small",
+      "size": [
+        172,
+        640
+      ],
+      "shape": "rect",
+      "path": "health-center.yaml",
+      "machine_state": "Idle",
+      "expected": "No alarms reported",
+      "observed": [
+        {
+          "id": "n8",
+          "text": "No alarms reported"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": true
+    },
+    {
+      "family": "universal-small",
+      "size": [
+        172,
+        640
+      ],
+      "shape": "rect",
+      "path": "health-center.yaml",
+      "machine_state": "Unknown",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n8",
+          "text": "Alarm status unavailable"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": true
+    },
+    {
+      "family": "universal-small",
+      "size": [
+        172,
+        640
+      ],
+      "shape": "rect",
+      "path": "health-center.yaml",
+      "machine_state": "unknown",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n8",
+          "text": "Alarm status unavailable"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": true
+    },
+    {
+      "family": "universal-small",
+      "size": [
+        172,
+        640
+      ],
+      "shape": "rect",
+      "path": "health-center.yaml",
+      "machine_state": "UNKNOWN",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n8",
+          "text": "No alarms reported"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": false
+    },
+    {
+      "family": "universal-small",
+      "size": [
+        172,
+        640
+      ],
+      "shape": "rect",
+      "path": "health-center.yaml",
+      "machine_state": "UnKnOwN",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n8",
+          "text": "No alarms reported"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": false
+    },
+    {
+      "family": "universal-small",
+      "size": [
+        640,
+        172
+      ],
+      "shape": "rect",
+      "path": "alarms.yaml",
+      "machine_state": "Idle",
+      "expected": "No alarms reported",
+      "observed": [
+        {
+          "id": "n7",
+          "text": "No alarms reported"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": true
+    },
+    {
+      "family": "universal-small",
+      "size": [
+        640,
+        172
+      ],
+      "shape": "rect",
+      "path": "alarms.yaml",
+      "machine_state": "Unknown",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n7",
+          "text": "Alarm status unavailable"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": true
+    },
+    {
+      "family": "universal-small",
+      "size": [
+        640,
+        172
+      ],
+      "shape": "rect",
+      "path": "alarms.yaml",
+      "machine_state": "unknown",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n7",
+          "text": "Alarm status unavailable"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": true
+    },
+    {
+      "family": "universal-small",
+      "size": [
+        640,
+        172
+      ],
+      "shape": "rect",
+      "path": "alarms.yaml",
+      "machine_state": "UNKNOWN",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n7",
+          "text": "No alarms reported"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": false
+    },
+    {
+      "family": "universal-small",
+      "size": [
+        640,
+        172
+      ],
+      "shape": "rect",
+      "path": "alarms.yaml",
+      "machine_state": "UnKnOwN",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n7",
+          "text": "No alarms reported"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": false
+    },
+    {
+      "family": "universal-small",
+      "size": [
+        640,
+        172
+      ],
+      "shape": "rect",
+      "path": "health-center.yaml",
+      "machine_state": "Idle",
+      "expected": "No alarms reported",
+      "observed": [
+        {
+          "id": "n8",
+          "text": "No alarms reported"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": true
+    },
+    {
+      "family": "universal-small",
+      "size": [
+        640,
+        172
+      ],
+      "shape": "rect",
+      "path": "health-center.yaml",
+      "machine_state": "Unknown",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n8",
+          "text": "Alarm status unavailable"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": true
+    },
+    {
+      "family": "universal-small",
+      "size": [
+        640,
+        172
+      ],
+      "shape": "rect",
+      "path": "health-center.yaml",
+      "machine_state": "unknown",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n8",
+          "text": "Alarm status unavailable"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": true
+    },
+    {
+      "family": "universal-small",
+      "size": [
+        640,
+        172
+      ],
+      "shape": "rect",
+      "path": "health-center.yaml",
+      "machine_state": "UNKNOWN",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n8",
+          "text": "No alarms reported"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": false
+    },
+    {
+      "family": "universal-small",
+      "size": [
+        640,
+        172
+      ],
+      "shape": "rect",
+      "path": "health-center.yaml",
+      "machine_state": "UnKnOwN",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n8",
+          "text": "No alarms reported"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": false
+    },
+    {
+      "family": "universal-small",
+      "size": [
+        360,
+        360
+      ],
+      "shape": "round",
+      "path": "alarms.yaml",
+      "machine_state": "Idle",
+      "expected": "No alarms reported",
+      "observed": [
+        {
+          "id": "n7",
+          "text": "No alarms reported"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": true
+    },
+    {
+      "family": "universal-small",
+      "size": [
+        360,
+        360
+      ],
+      "shape": "round",
+      "path": "alarms.yaml",
+      "machine_state": "Unknown",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n7",
+          "text": "Alarm status unavailable"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": true
+    },
+    {
+      "family": "universal-small",
+      "size": [
+        360,
+        360
+      ],
+      "shape": "round",
+      "path": "alarms.yaml",
+      "machine_state": "unknown",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n7",
+          "text": "Alarm status unavailable"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": true
+    },
+    {
+      "family": "universal-small",
+      "size": [
+        360,
+        360
+      ],
+      "shape": "round",
+      "path": "alarms.yaml",
+      "machine_state": "UNKNOWN",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n7",
+          "text": "No alarms reported"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": false
+    },
+    {
+      "family": "universal-small",
+      "size": [
+        360,
+        360
+      ],
+      "shape": "round",
+      "path": "alarms.yaml",
+      "machine_state": "UnKnOwN",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n7",
+          "text": "No alarms reported"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": false
+    },
+    {
+      "family": "universal-small",
+      "size": [
+        360,
+        360
+      ],
+      "shape": "round",
+      "path": "health-center.yaml",
+      "machine_state": "Idle",
+      "expected": "No alarms reported",
+      "observed": [
+        {
+          "id": "n8",
+          "text": "No alarms reported"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": true
+    },
+    {
+      "family": "universal-small",
+      "size": [
+        360,
+        360
+      ],
+      "shape": "round",
+      "path": "health-center.yaml",
+      "machine_state": "Unknown",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n8",
+          "text": "Alarm status unavailable"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": true
+    },
+    {
+      "family": "universal-small",
+      "size": [
+        360,
+        360
+      ],
+      "shape": "round",
+      "path": "health-center.yaml",
+      "machine_state": "unknown",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n8",
+          "text": "Alarm status unavailable"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": true
+    },
+    {
+      "family": "universal-small",
+      "size": [
+        360,
+        360
+      ],
+      "shape": "round",
+      "path": "health-center.yaml",
+      "machine_state": "UNKNOWN",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n8",
+          "text": "No alarms reported"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": false
+    },
+    {
+      "family": "universal-small",
+      "size": [
+        360,
+        360
+      ],
+      "shape": "round",
+      "path": "health-center.yaml",
+      "machine_state": "UnKnOwN",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n8",
+          "text": "No alarms reported"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": false
+    },
+    {
+      "family": "universal-small",
+      "size": [
+        240,
+        240
+      ],
+      "shape": "round",
+      "path": "alarms.yaml",
+      "machine_state": "Idle",
+      "expected": "No alarms reported",
+      "observed": [
+        {
+          "id": "n7",
+          "text": "No alarms reported"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": true
+    },
+    {
+      "family": "universal-small",
+      "size": [
+        240,
+        240
+      ],
+      "shape": "round",
+      "path": "alarms.yaml",
+      "machine_state": "Unknown",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n7",
+          "text": "Alarm status unavailable"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": true
+    },
+    {
+      "family": "universal-small",
+      "size": [
+        240,
+        240
+      ],
+      "shape": "round",
+      "path": "alarms.yaml",
+      "machine_state": "unknown",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n7",
+          "text": "Alarm status unavailable"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": true
+    },
+    {
+      "family": "universal-small",
+      "size": [
+        240,
+        240
+      ],
+      "shape": "round",
+      "path": "alarms.yaml",
+      "machine_state": "UNKNOWN",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n7",
+          "text": "No alarms reported"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": false
+    },
+    {
+      "family": "universal-small",
+      "size": [
+        240,
+        240
+      ],
+      "shape": "round",
+      "path": "alarms.yaml",
+      "machine_state": "UnKnOwN",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n7",
+          "text": "No alarms reported"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": false
+    },
+    {
+      "family": "universal-small",
+      "size": [
+        240,
+        240
+      ],
+      "shape": "round",
+      "path": "health-center.yaml",
+      "machine_state": "Idle",
+      "expected": "No alarms reported",
+      "observed": [
+        {
+          "id": "n8",
+          "text": "No alarms reported"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": true
+    },
+    {
+      "family": "universal-small",
+      "size": [
+        240,
+        240
+      ],
+      "shape": "round",
+      "path": "health-center.yaml",
+      "machine_state": "Unknown",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n8",
+          "text": "Alarm status unavailable"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": true
+    },
+    {
+      "family": "universal-small",
+      "size": [
+        240,
+        240
+      ],
+      "shape": "round",
+      "path": "health-center.yaml",
+      "machine_state": "unknown",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n8",
+          "text": "Alarm status unavailable"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": true
+    },
+    {
+      "family": "universal-small",
+      "size": [
+        240,
+        240
+      ],
+      "shape": "round",
+      "path": "health-center.yaml",
+      "machine_state": "UNKNOWN",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n8",
+          "text": "No alarms reported"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": false
+    },
+    {
+      "family": "universal-small",
+      "size": [
+        240,
+        240
+      ],
+      "shape": "round",
+      "path": "health-center.yaml",
+      "machine_state": "UnKnOwN",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n8",
+          "text": "No alarms reported"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": false
+    },
+    {
+      "family": "cnc",
+      "size": [
+        800,
+        480
+      ],
+      "shape": "rect",
+      "path": "alarms.yaml",
+      "machine_state": "Idle",
+      "expected": "No alarms reported",
+      "observed": [
+        {
+          "id": "n7",
+          "text": "No alarms reported"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": true
+    },
+    {
+      "family": "cnc",
+      "size": [
+        800,
+        480
+      ],
+      "shape": "rect",
+      "path": "alarms.yaml",
+      "machine_state": "Unknown",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n7",
+          "text": "Alarm status unavailable"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": true
+    },
+    {
+      "family": "cnc",
+      "size": [
+        800,
+        480
+      ],
+      "shape": "rect",
+      "path": "alarms.yaml",
+      "machine_state": "unknown",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n7",
+          "text": "Alarm status unavailable"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": true
+    },
+    {
+      "family": "cnc",
+      "size": [
+        800,
+        480
+      ],
+      "shape": "rect",
+      "path": "alarms.yaml",
+      "machine_state": "UNKNOWN",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n7",
+          "text": "Alarm status unavailable"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": true
+    },
+    {
+      "family": "cnc",
+      "size": [
+        800,
+        480
+      ],
+      "shape": "rect",
+      "path": "alarms.yaml",
+      "machine_state": "UnKnOwN",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "n7",
+          "text": "Alarm status unavailable"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": true
+    },
+    {
+      "family": "cnc",
+      "size": [
+        800,
+        480
+      ],
+      "shape": "rect",
+      "path": "health-center.yaml",
+      "machine_state": "Idle",
+      "expected": "No alarms reported",
+      "observed": [
+        {
+          "id": "n8.text",
+          "text": "No alarms reported"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": true
+    },
+    {
+      "family": "cnc",
+      "size": [
+        800,
+        480
+      ],
+      "shape": "rect",
+      "path": "health-center.yaml",
+      "machine_state": "Unknown",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "alarm_unavailable.text",
+          "text": "Alarm status unavailable"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": true
+    },
+    {
+      "family": "cnc",
+      "size": [
+        800,
+        480
+      ],
+      "shape": "rect",
+      "path": "health-center.yaml",
+      "machine_state": "unknown",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "alarm_unavailable.text",
+          "text": "Alarm status unavailable"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": true
+    },
+    {
+      "family": "cnc",
+      "size": [
+        800,
+        480
+      ],
+      "shape": "rect",
+      "path": "health-center.yaml",
+      "machine_state": "UNKNOWN",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "alarm_unavailable.text",
+          "text": "Alarm status unavailable"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": true
+    },
+    {
+      "family": "cnc",
+      "size": [
+        800,
+        480
+      ],
+      "shape": "rect",
+      "path": "health-center.yaml",
+      "machine_state": "UnKnOwN",
+      "expected": "Alarm status unavailable",
+      "observed": [
+        {
+          "id": "alarm_unavailable.text",
+          "text": "Alarm status unavailable"
+        }
+      ],
+      "machineRequests": 0,
+      "passed": true
+    }
+  ],
+  "errors": []
+}

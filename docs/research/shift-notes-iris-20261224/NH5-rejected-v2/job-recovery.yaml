@@ -1,0 +1,939 @@
+# --- screen notes ---
+# description: "Shows what is known about an interrupted or failed job and links to connection, alarms and the active job."
+# paths:
+#   - "Universal workspace > [Job] Job > [Job report] Job report"
+#   - "Universal workspace > [Job] Job > [Turning monitor] Turning monitor > [Job report] Job report"
+#   - "Universal workspace > [Job] Job > [Drawing monitor] Drawing monitor > [Job report] Job report"
+# --- end screen notes ---
+# Edit this YAML directly, including individual size variants.
+schema_version: "0.1"
+id: "universal-large-job-recovery"
+title: "Job report"
+session_defaults:
+  jog_step: 0.1
+  job_path: ""
+root:
+  kind: "container"
+  children:
+    -
+      kind: "container"
+      children:
+        -
+          kind: "icon"
+          asset: "shared/icons/restore.png"
+          layout:
+            width: 24
+            height: 24
+            shrink: 0
+          style:
+            foreground: "accent"
+            background: "transparent"
+          a11y:
+            label: "Job report"
+          id: "n3"
+        -
+          kind: "text"
+          text: "Job report"
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 1
+            min_width: 116
+          style:
+            text_role: "section"
+            foreground: "foreground"
+            background: "transparent"
+          max_lines: 3
+          overflow: "ellipsis"
+          id: "n4"
+      layout:
+        direction: "row"
+        align: "center"
+        justify: "center"
+        gap: 6
+        height: "auto"
+        shrink: 0
+        min_height: 34
+        padding:
+          top: 0
+          right: 8
+          bottom: 0
+          left: 8
+      style:
+        background: "transparent"
+      id: "n2"
+    -
+      kind: "container"
+      children:
+        -
+          kind: "text"
+          text: "Job state unavailable"
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            text_role: "section"
+            foreground: "foreground"
+            background: "transparent"
+          bindings:
+            text: >-
+              machine.job.state == "paused" ? "Reported job · Paused" :
+              machine.job.state == "suspended" ? "Reported job · Suspended" :
+              machine.job.state == "running" ? "Reported job · Running" :
+              machine.job.state == "idle" ? "No active job" : machine.job.state ==
+              "selected" ? "File selected · not started" : machine.job.state ==
+              "complete" ? "Reported job · Complete" : "Job state unconfirmed"
+          id: "n6"
+        - {"kind": "text", "id": "recovery-controller-state", "text": "Reported controller state \u00b7 Not reported", "wrap": "word", "layout": {"height": "auto", "shrink": 0}, "style": {"text_role": "caption", "foreground": "foreground", "background": "transparent"}, "bindings": {"text": "concat(\"Reported controller state \u00b7 \", (machine.timestamp ?? 0) > 0 && (machine.machine_state ?? \"\") != \"\" && machine.machine_state != \"Unknown\" && machine.machine_state != \"unknown\" ? text(machine.machine_state) : \"Not reported\")"}}
+        - kind: label
+          id: recovery_refresh_pending
+          text: Checking job…
+          role: caption
+          visible_when: '(screen.status_refresh_delivery ?? "") == "pending"'
+          layout: {height: auto, shrink: 0}
+        - kind: alert
+          id: recovery_refresh_issue
+          size: small
+          tone: warning
+          closable: false
+          visible_when: >-
+            (screen.status_refresh_delivery ?? "") == "not_sent" ||
+            (screen.status_refresh_delivery ?? "") == "uncertain"
+          bindings:
+            text: 'screen.status_refresh_delivery == "not_sent" ? "Refresh not sent" : "Refresh unconfirmed"'
+          layout: {height: auto, shrink: 0}
+        -
+          kind: "text"
+          text: "Job path unavailable"
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            {"text_role":"file_name","foreground":"foreground","background":"transparent"}
+          bindings:
+            text: >-
+              (machine.job.path ?? "") == "" ? "Job path unavailable" :
+              concat("Last reported: ", machine.job.path)
+          id: "n7"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Connection"
+              layout:
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "connection.yaml"
+                    mode: "push"
+              id: "n9"
+              asset: "shared/icons/plug-connected.png"
+            -
+              kind: "button"
+              text: "Refresh"
+              layout:
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                label: "Refresh status"
+                disabled_reason: "Wait for the current refresh."
+              events:
+                activate:
+                  -
+                    kind: "machine_request"
+                    intent:
+                      kind: "refresh_status"
+              enabled_when: "(screen.status_refresh_delivery ?? \"\") != \"pending\""
+              id: "n10"
+              asset: "shared/icons/refresh.png"
+              bindings:
+                text: >-
+                  (screen.status_refresh_delivery ?? "") == "pending" ?
+                  "Checking…" : (screen.status_refresh_delivery ?? "") ==
+                  "uncertain" ? "No reply" : (screen.status_refresh_delivery ??
+                  "") == "not_sent" ? "Not sent" : "Refresh"
+          layout:
+            direction: "row"
+            gap: 6
+            shrink: 0
+            basis: 46
+            min_height: 46
+            max_height: 2000
+            grow: 1
+          id: "n8"
+          style:
+            background: "transparent"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Alarms"
+              layout:
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "alarms.yaml"
+                    mode: "push"
+              id: "n12"
+              text_align: "center"
+              asset: "shared/icons/alert-triangle.png"
+              icon_stack: true
+            -
+              kind: "button"
+              text: "Job"
+              layout:
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "job.yaml"
+                    mode: "push"
+                    if: "parameters.return_to != \"job\""
+                  -
+                    kind: "back"
+                    if: "parameters.return_to == \"job\""
+              bindings:
+                text: "parameters.return_to == \"job\" ? \"Return to job\" : \"Job\""
+              id: "n13"
+              text_align: "start"
+              asset: "shared/icons/list-details.png"
+          layout:
+            direction: "row"
+            gap: 6
+            shrink: 0
+            basis: 46
+            min_height: 46
+            max_height: 2000
+            grow: 1
+          id: "n11"
+          style:
+            background: "transparent"
+      layout:
+        gap: 12
+        grow: 1
+        basis: 0
+        overflow: "scroll"
+      style:
+        background: "transparent"
+      id: "n5"
+    -
+      kind: "container"
+      children:
+        -
+          kind: "button"
+          text: "Back"
+          layout:
+            height: 40
+            shrink: 0
+            grow: 1
+            basis: 0
+          style:
+            text_role: "button"
+            background: "raised"
+            foreground: "foreground"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "back"
+          id: "n16"
+          asset: "shared/icons/arrow-left.png"
+        -
+          kind: "button"
+          text: "Stop"
+          layout:
+            height: 40
+            shrink: 0
+            grow: 1
+            basis: 0
+          style:
+            text_role: "button"
+            background: "danger_surface"
+            foreground: "error"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "navigate"
+                target: "stop.yaml"
+                mode: "push"
+          id: "n17"
+          asset: "shared/icons/player-stop.png"
+      layout:
+        direction: "row"
+        gap: 6
+        shrink: 0
+        height: 40
+      style:
+        background: "transparent"
+      id: "n15"
+  layout:
+    width:
+      percent: 100
+    height:
+      percent: 100
+    gap: 3
+    padding: 8
+  style:
+    background: "background"
+  id: "n1"
+variants:
+  -
+    shape: "rect"
+    min_width: 700
+    min_height: 400
+    priority: 4
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/restore.png"
+              layout:
+                width: 34
+                height: 34
+                shrink: 0
+              style:
+                foreground: "accent"
+                background: "transparent"
+              a11y:
+                label: "Job report"
+              id: "n3"
+            -
+              kind: "text"
+              text: "Job report"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 1
+                min_width: 162
+              style:
+                text_role: "medium_compact_title"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 3
+              overflow: "ellipsis"
+              id: "n4"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 8
+            height: "auto"
+            shrink: 0
+            min_height: 48
+            padding:
+              top: 0
+              right: 8
+              bottom: 0
+              left: 8
+          style:
+            background: "transparent"
+          id: "n2"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "text"
+              text: "Job state unavailable"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "medium_section"
+                foreground: "foreground"
+                background: "transparent"
+              bindings:
+                text: >-
+                  machine.job.state == "paused" ? "Reported job · Paused" :
+                  machine.job.state == "suspended" ? "Reported job · Suspended" :
+                  machine.job.state == "running" ? "Reported job · Running" :
+                  machine.job.state == "idle" ? "No active job" : machine.job.state ==
+                  "selected" ? "File selected · not started" : machine.job.state ==
+                  "complete" ? "Reported job · Complete" : "Job state unconfirmed"
+              id: "n6"
+            - kind: label
+              id: recovery_refresh_pending
+              text: Checking job…
+              role: caption
+              visible_when: '(screen.status_refresh_delivery ?? "") == "pending"'
+              layout: {height: auto, shrink: 0}
+            - kind: alert
+              id: recovery_refresh_issue
+              size: small
+              tone: warning
+              closable: false
+              visible_when: >-
+                (screen.status_refresh_delivery ?? "") == "not_sent" ||
+                (screen.status_refresh_delivery ?? "") == "uncertain"
+              bindings:
+                text: 'screen.status_refresh_delivery == "not_sent" ? "Refresh not sent" : "Refresh unconfirmed"'
+              layout: {height: auto, shrink: 0}
+            -
+              kind: "text"
+              text: "Job path unavailable"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                {"text_role":"file_name","foreground":"foreground","background":"transparent"}
+              bindings:
+                text: >-
+                  (machine.job.path ?? "") == "" ? "Job path unavailable" :
+                  concat("Last reported: ", machine.job.path)
+              id: "n7"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "button"
+                  text: "Connection"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "medium_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 11
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "connection.yaml"
+                        mode: "push"
+                  id: "n9"
+                  asset: "shared/icons/plug-connected.png"
+                -
+                  kind: "button"
+                  text: "Refresh"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "medium_button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 11
+                  a11y:
+                    label: "Refresh status"
+                    disabled_reason: "Wait for the current refresh."
+                  events:
+                    activate:
+                      -
+                        kind: "machine_request"
+                        intent:
+                          kind: "refresh_status"
+                  enabled_when: "(screen.status_refresh_delivery ?? \"\") != \"pending\""
+                  id: "n10"
+                  asset: "shared/icons/refresh.png"
+                  bindings:
+                    text: >-
+                      (screen.status_refresh_delivery ?? "") == "pending" ?
+                      "Checking…" : (screen.status_refresh_delivery ?? "") ==
+                      "uncertain" ? "No reply" : (screen.status_refresh_delivery
+                      ?? "") == "not_sent" ? "Not sent" : "Refresh"
+              layout:
+                direction: "row"
+                gap: 8
+                shrink: 0
+                basis: 64
+                min_height: 64
+                max_height: 2000
+                grow: 1
+              id: "n8"
+              style:
+                background: "transparent"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "button"
+                  text: "Alarms"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "medium_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 11
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "alarms.yaml"
+                        mode: "push"
+                  id: "n12"
+                  text_align: "center"
+                  asset: "shared/icons/alert-triangle.png"
+                  icon_stack: true
+                -
+                  kind: "button"
+                  text: "Job"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "medium_button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 11
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "job.yaml"
+                        mode: "push"
+                        if: "parameters.return_to != \"job\""
+                      -
+                        kind: "back"
+                        if: "parameters.return_to == \"job\""
+                  bindings:
+                    text: "parameters.return_to == \"job\" ? \"Return to job\" : \"Job\""
+                  id: "n13"
+                  text_align: "start"
+                  asset: "shared/icons/list-details.png"
+              layout:
+                direction: "row"
+                gap: 8
+                shrink: 0
+                basis: 64
+                min_height: 64
+                max_height: 2000
+                grow: 1
+              id: "n11"
+              style:
+                background: "transparent"
+          layout:
+            gap: 17
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n5"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 56
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "medium_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 11
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n16"
+              asset: "shared/icons/arrow-left.png"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 56
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "medium_button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 11
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "stop.yaml"
+                    mode: "push"
+              id: "n17"
+              asset: "shared/icons/player-stop.png"
+          layout:
+            direction: "row"
+            gap: 8
+            shrink: 0
+            height: 56
+          style:
+            background: "transparent"
+          id: "n15"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 4
+        padding: 11
+      style:
+        background: "background"
+      id: "n1"
+  -
+    max_width: 699
+    min_width: 320
+    priority: 5
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/restore.png"
+              layout:
+                width: 24
+                height: 24
+                shrink: 0
+              style:
+                foreground: "accent"
+                background: "transparent"
+              a11y:
+                label: "Job report"
+              id: "n3"
+            -
+              kind: "text"
+              text: "Job report"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 1
+                min_width: 116
+              style:
+                text_role: "section"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 3
+              overflow: "ellipsis"
+              id: "n4"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 6
+            height: "auto"
+            shrink: 0
+            min_height: 34
+            padding:
+              top: 0
+              right: 8
+              bottom: 0
+              left: 8
+          style:
+            background: "transparent"
+          id: "n2"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "text"
+              text: "Job state unavailable"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "section"
+                foreground: "foreground"
+                background: "transparent"
+              bindings:
+                text: >-
+                  machine.job.state == "paused" ? "Reported job · Paused" :
+                  machine.job.state == "suspended" ? "Reported job · Suspended" :
+                  machine.job.state == "running" ? "Reported job · Running" :
+                  machine.job.state == "idle" ? "No active job" : machine.job.state ==
+                  "selected" ? "File selected · not started" : machine.job.state ==
+                  "complete" ? "Reported job · Complete" : "Job state unconfirmed"
+              id: "n6"
+            - kind: label
+              id: recovery_refresh_pending
+              text: Checking job…
+              role: caption
+              visible_when: '(screen.status_refresh_delivery ?? "") == "pending"'
+              layout: {height: auto, shrink: 0}
+            - kind: alert
+              id: recovery_refresh_issue
+              size: small
+              tone: warning
+              closable: false
+              visible_when: >-
+                (screen.status_refresh_delivery ?? "") == "not_sent" ||
+                (screen.status_refresh_delivery ?? "") == "uncertain"
+              bindings:
+                text: 'screen.status_refresh_delivery == "not_sent" ? "Refresh not sent" : "Refresh unconfirmed"'
+              layout: {height: auto, shrink: 0}
+            -
+              kind: "text"
+              text: "Job path unavailable"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                {"text_role":"file_name","foreground":"foreground","background":"transparent"}
+              bindings:
+                text: >-
+                  (machine.job.path ?? "") == "" ? "Job path unavailable" :
+                  concat("Last reported: ", machine.job.path)
+              id: "n7"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "button"
+                  text: "Connection"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "connection.yaml"
+                        mode: "push"
+                  id: "n9"
+                  asset: "shared/icons/plug-connected.png"
+                -
+                  kind: "button"
+                  text: "Refresh"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    label: "Refresh status"
+                    disabled_reason: "Wait for the current refresh."
+                  events:
+                    activate:
+                      -
+                        kind: "machine_request"
+                        intent:
+                          kind: "refresh_status"
+                  enabled_when: "(screen.status_refresh_delivery ?? \"\") != \"pending\""
+                  id: "n10"
+                  asset: "shared/icons/refresh.png"
+                  bindings:
+                    text: >-
+                      (screen.status_refresh_delivery ?? "") == "pending" ?
+                      "Checking…" : (screen.status_refresh_delivery ?? "") ==
+                      "uncertain" ? "No reply" : (screen.status_refresh_delivery
+                      ?? "") == "not_sent" ? "Not sent" : "Refresh"
+              layout:
+                direction: "row"
+                gap: 6
+                shrink: 0
+                basis: 46
+                min_height: 46
+                max_height: 2000
+                grow: 1
+              id: "n8"
+              style:
+                background: "transparent"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "button"
+                  text: "Alarms"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "alarms.yaml"
+                        mode: "push"
+                  id: "n12"
+                  text_align: "center"
+                  asset: "shared/icons/alert-triangle.png"
+                  icon_stack: true
+                -
+                  kind: "button"
+                  text: "Job"
+                  layout:
+                    shrink: 0
+                    grow: 1
+                    basis: 0
+                  style:
+                    text_role: "button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "job.yaml"
+                        mode: "push"
+                        if: "parameters.return_to != \"job\""
+                      -
+                        kind: "back"
+                        if: "parameters.return_to == \"job\""
+                  bindings:
+                    text: "parameters.return_to == \"job\" ? \"Return to job\" : \"Job\""
+                  id: "n13"
+                  text_align: "start"
+                  asset: "shared/icons/list-details.png"
+              layout:
+                direction: "row"
+                gap: 6
+                shrink: 0
+                basis: 46
+                min_height: 46
+                max_height: 2000
+                grow: 1
+              id: "n11"
+              style:
+                background: "transparent"
+          layout:
+            gap: 12
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n5"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 40
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n16"
+              asset: "shared/icons/arrow-left.png"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 40
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "stop.yaml"
+                    mode: "push"
+              id: "n17"
+              asset: "shared/icons/player-stop.png"
+          layout:
+            direction: "row"
+            gap: 6
+            shrink: 0
+            height: 40
+          style:
+            background: "transparent"
+          id: "n15"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 3
+        padding: 8
+      style:
+        background: "background"
+      id: "n1"
+state_defaults:
+  status_refresh_delivery: ""
+parameters:
+  return_to:
+    values:
+      - "dashboard"
+      - "job"
+    default: "dashboard"
+extensions:
+  smoothie:button-fit: "page"
+  smoothie-control:short-display-rail:
+    home: "home.yaml"
+    icons: "shared/icons/"
+    machine_status: true

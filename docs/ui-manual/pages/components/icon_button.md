@@ -27,6 +27,257 @@ label: Refresh
 
 This is a node fragment. Put it in a screen's `root` or in the `children` of a container or another library component. Library props are written directly on the node next to `kind`.
 
+## Screenshots
+
+7 pictures of the real web renderer, each with the YAML it was made from. They show the `icon_button` component with different settings, themes, panel shapes and neighbours.
+
+{% endraw %}
+<div class="shot-list">
+<section class="shot" id="shot-variants">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/icon_button/variants.png' | relative_url }}" alt="The four variants: Filled is the strongest, tonal is the default, outlined keeps a border and text has no face. Each button shows only its icon." loading="lazy" width="608" height="228"><figcaption>light theme, 520 x 140 panel</figcaption></figure>
+<div class="shot-code"><h3>The four variants</h3><p>Filled is the strongest, tonal is the default, outlined keeps a border and text has no face. Each button shows only its icon.</p><pre><code class="language-yaml">content:
+  - id: ib_filled
+    kind: icon_button
+    icon: icons/refresh.png
+    label: Refresh filled
+    variant: filled
+    a11y: {label: Refresh}
+  - id: ib_tonal
+    kind: icon_button
+    icon: icons/refresh.png
+    label: Refresh tonal
+    variant: tonal
+    a11y: {label: Refresh}
+  - id: ib_outlined
+    kind: icon_button
+    icon: icons/refresh.png
+    label: Refresh outlined
+    variant: outlined
+    a11y: {label: Refresh}
+  - id: ib_text
+    kind: icon_button
+    icon: icons/refresh.png
+    label: Refresh text
+    variant: text
+    a11y: {label: Refresh}</code></pre></div>
+</section>
+<section class="shot" id="shot-tones_circle">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/icon_button/tones_circle.png' | relative_url }}" alt="Tones on circular faces: The tone picks the color family, and the circle shape turns the rounded square into a round button for a clean look on glass." loading="lazy" width="448" height="198"><figcaption>cyberpunk-dark theme, 360 x 110 panel</figcaption></figure>
+<div class="shot-code"><h3>Tones on circular faces</h3><p>The tone picks the color family, and the circle shape turns the rounded square into a round button for a clean look on glass.</p><pre><code class="language-yaml">container:
+  direction: row
+  padding: 16
+  gap: 16
+  justify: center
+  align: center
+content:
+  - id: ib_neutral
+    kind: icon_button
+    icon: icons/settings.png
+    label: Settings
+    tone: neutral
+    shape: circle
+    a11y: {label: Settings}
+  - id: ib_success
+    kind: icon_button
+    icon: icons/player-play.png
+    label: Start
+    tone: success
+    shape: circle
+    variant: filled
+    a11y: {label: Start}
+  - id: ib_warning
+    kind: icon_button
+    icon: icons/player-pause.png
+    label: Pause
+    tone: warning
+    shape: circle
+    a11y: {label: Pause}
+  - id: ib_error
+    kind: icon_button
+    icon: icons/player-stop.png
+    label: Stop
+    tone: error
+    shape: circle
+    variant: filled
+    a11y: {label: Stop}</code></pre></div>
+</section>
+<section class="shot" id="shot-round_row">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/icon_button/round_row.png' | relative_url }}" alt="Large circular controls on a round panel: Large buttons sit in a centered row of four inside the safe circle, the usual placement for primary controls on round panels." loading="lazy" width="388" height="388"><figcaption>blueprint-dark theme, 300 x 300 round panel</figcaption></figure>
+<div class="shot-code"><h3>Large circular controls on a round panel</h3><p>Large buttons sit in a centered row of four inside the safe circle, the usual placement for primary controls on round panels.</p><pre><code class="language-yaml">container:
+  direction: row
+  padding: 12
+  gap: 10
+  justify: center
+  align: center
+content:
+  - id: ib_round_home
+    kind: icon_button
+    icon: icons/home.png
+    label: Home
+    size: large
+    shape: circle
+    a11y: {label: Home}
+  - id: ib_round_pause
+    kind: icon_button
+    icon: icons/player-pause.png
+    label: Pause
+    size: large
+    shape: circle
+    tone: warning
+    a11y: {label: Pause}
+  - id: ib_round_stop
+    kind: icon_button
+    icon: icons/player-stop.png
+    label: Stop
+    size: large
+    shape: circle
+    tone: error
+    variant: filled
+    a11y: {label: Stop}</code></pre></div>
+</section>
+<section class="shot" id="shot-toolbar_states">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/icon_button/toolbar_states.png' | relative_url }}" alt="Loading and disabled states in a toolbar: A loading button shows an ellipsis instead of its icon and ignores input, while a disabled button is greyed out. Both sit beside a heading in a portrait panel." loading="lazy" width="448" height="218"><figcaption>material-dark theme, 360 x 130 panel</figcaption></figure>
+<div class="shot-code"><h3>Loading and disabled states in a toolbar</h3><p>A loading button shows an ellipsis instead of its icon and ignores input, while a disabled button is greyed out. Both sit beside a heading in a portrait panel.</p><pre><code class="language-yaml">content:
+  - id: ib_tb_title
+    kind: text
+    text: Files toolbar
+    wrap: none
+    layout: {shrink: 0}
+  - id: ib_tb_row
+    kind: container
+    layout: {direction: row, gap: 8, shrink: 0}
+    children:
+      - id: ib_tb_refresh
+        kind: icon_button
+        icon: icons/refresh.png
+        label: Refresh files
+        size: medium
+        loading: true
+        a11y: {label: Refresh files}
+      - id: ib_tb_upload
+        kind: icon_button
+        icon: icons/upload.png
+        label: Upload file
+        size: medium
+        disabled: true
+        a11y: {label: Upload file}
+      - id: ib_tb_folder
+        kind: icon_button
+        icon: icons/folder.png
+        label: New folder
+        size: medium
+        a11y: {label: New folder}</code></pre></div>
+</section>
+<section class="shot" id="shot-sizes">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/icon_button/sizes.png' | relative_url }}" alt="Small, medium and large faces: The three sizes are 32, 44 and 56 pixels square, and the icon grows with them. The small size sits below the usual touch target, so keep such buttons apart." loading="lazy" width="448" height="208"><figcaption>light theme, 360 x 120 panel</figcaption></figure>
+<div class="shot-code"><h3>Small, medium and large faces</h3><p>The three sizes are 32, 44 and 56 pixels square, and the icon grows with them. The small size sits below the usual touch target, so keep such buttons apart.</p><pre><code class="language-yaml">container:
+  direction: row
+  padding: 16
+  gap: 14
+  justify: center
+  align: center
+content:
+  - id: ib_size_small
+    kind: icon_button
+    icon: icons/settings.png
+    label: Settings small
+    size: small
+    variant: outlined
+    a11y: {label: Settings}
+  - id: ib_size_medium
+    kind: icon_button
+    icon: icons/settings.png
+    label: Settings medium
+    size: medium
+    variant: outlined
+    a11y: {label: Settings}
+  - id: ib_size_large
+    kind: icon_button
+    icon: icons/settings.png
+    label: Settings large
+    size: large
+    variant: outlined
+    a11y: {label: Settings}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/icon_button/small_viewport.png' | relative_url }}" alt="Dense text toolbar on a small screen: On a 160 pixel wide screen, three small text-variant buttons fit in one row. The accent tone is the default, so the home and refresh buttons need no tone, while the stop button is tone error." loading="lazy" width="248" height="172"><figcaption>cyberpunk-dark theme, 160 x 84 panel</figcaption></figure>
+<div class="shot-code"><h3>Dense text toolbar on a small screen</h3><p>On a 160 pixel wide screen, three small text-variant buttons fit in one row. The accent tone is the default, so the home and refresh buttons need no tone, while the stop button is tone error.</p><pre><code class="language-yaml">container:
+  direction: row
+  padding: 8
+  gap: 6
+  justify: center
+  align: center
+content:
+  - id: ib_sv_home
+    kind: icon_button
+    icon: icons/home.png
+    label: Home
+    size: small
+    variant: text
+    a11y: {label: Home}
+  - id: ib_sv_refresh
+    kind: icon_button
+    icon: icons/refresh.png
+    label: Refresh
+    size: small
+    variant: text
+    a11y: {label: Refresh}
+  - id: ib_sv_stop
+    kind: icon_button
+    icon: icons/player-stop.png
+    label: Stop
+    size: small
+    variant: text
+    tone: error
+    a11y: {label: Stop}</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_column">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/icon_button/portrait_column.png' | relative_url }}" alt="Stacked buttons on a tall panel: On a tall narrow panel the buttons stack in a column under a heading. Each one shows a different tone or variant, so the operator can compare the faces at a glance." loading="lazy" width="328" height="508"><figcaption>blueprint-dark theme, 240 x 420 panel</figcaption></figure>
+<div class="shot-code"><h3>Stacked buttons on a tall panel</h3><p>On a tall narrow panel the buttons stack in a column under a heading. Each one shows a different tone or variant, so the operator can compare the faces at a glance.</p><pre><code class="language-yaml">container:
+  direction: column
+  padding: 12
+  gap: 10
+  justify: start
+  align: center
+content:
+  - id: ib_pt_title
+    kind: text
+    text: Panel actions
+    wrap: none
+    layout: {shrink: 0}
+  - id: ib_pt_home
+    kind: icon_button
+    icon: icons/home.png
+    label: Home
+    size: medium
+    a11y: {label: Home}
+  - id: ib_pt_settings
+    kind: icon_button
+    icon: icons/settings.png
+    label: Settings
+    size: medium
+    tone: neutral
+    a11y: {label: Settings}
+  - id: ib_pt_upload
+    kind: icon_button
+    icon: icons/upload.png
+    label: Upload file
+    size: medium
+    variant: outlined
+    a11y: {label: Upload file}
+  - id: ib_pt_folder
+    kind: icon_button
+    icon: icons/folder.png
+    label: New folder
+    size: large
+    shape: circle
+    tone: success
+    variant: filled
+    a11y: {label: New folder}</code></pre></div>
+</section>
+</div>
+{% raw %}
+
 ## Props
 
 | Prop | Type | Default | Bindable | Description |

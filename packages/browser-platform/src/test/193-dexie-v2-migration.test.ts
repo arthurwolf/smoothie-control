@@ -3,6 +3,8 @@ import { indexedDB, IDBKeyRange } from 'fake-indexeddb';
 import Dexie from 'dexie';
 import { afterEach, expect, it } from 'bun:test';
 // Ours
+import { ContentFiles } from '../content/content_files';
+import { DEFAULT_PACKAGE_LIMITS } from '../content/source';
 import { BrowserDatabase } from '../storage/browser_database';
 
 const original_dependencies = { ...Dexie.dependencies };
@@ -28,9 +30,9 @@ it('should open a version 1 database with revision rows with an empty content fi
  const name = await legacy_database();
  const database = new BrowserDatabase(name, () => undefined);
  await database.open();
- expect(database.verno).toBe(3);
+ expect(database.verno).toBe(4);
  expect(await database.content_files.count()).toBe(0);
- expect(database.tables.map(table => table.name).sort()).toEqual(['content_files', 'diagnostics', 'screen_edit_undo', 'screen_overrides', 'settings']);
+ expect(database.tables.map(table => table.name).sort()).toEqual(['content_files', 'content_totals', 'diagnostics', 'screen_edit_undo', 'screen_overrides', 'settings']);
  // Unrelated preferences survive the migration.
  expect((await database.settings.get('appearance.v1'))?.value).toBe('{"theme":"light"}');
  database.close();
@@ -64,4 +66,39 @@ it('preserves version 2 content while adding an empty undo store', async () => {
  } finally {
   database.close();
  }
+});
+
+it('preserves version 3 undo data and counts existing files before admitting another', async () => {
+    Dexie.dependencies.indexedDB = indexedDB;
+    Dexie.dependencies.IDBKeyRange = IDBKeyRange;
+    const name = `migration-${crypto.randomUUID()}`;
+    names.push(name);
+    const previous = new Dexie(name);
+    previous.version(3).stores({
+        content_files: '[interface_id+path],interface_id',
+        settings: 'key',
+        diagnostics: '++id,now_ms',
+        screen_edit_undo: '[interface_id+path],interface_id',
+        screen_overrides: '[interface_id+path+tuple_sha256],[interface_id+path],interface_id',
+    });
+    const interface_id = 'sd:cnc';
+    const path = 'home.yaml';
+    const prior = { interface_id, path, bytes: Uint8Array.of(9), updated_at: 1 };
+    const edit_id = 'legacy-edit';
+    await previous.table('content_files').put({ ...prior, bytes: Uint8Array.of(1, 2, 3), edit_id });
+    await previous.table('screen_edit_undo').put({ interface_id, path, prior, edit_id });
+    previous.close();
+    const database = new BrowserDatabase(name, () => undefined);
+    const files = new ContentFiles(database, { ...DEFAULT_PACKAGE_LIMITS, max_package_bytes: 3 });
+    try {
+        expect(await database.content_totals.count()).toBe(0);
+        expect(await files.write(interface_id, 'more.yaml', Uint8Array.of(4))).toMatchObject({ ok: false, error: { code: 'byte_limit' } });
+        expect((await files.undo_screen_edit({ interface_id, path, edit_id })).ok).toBe(true);
+        expect(await database.content_totals.get(interface_id)).toEqual({ interface_id, files: 1, bytes: 1 });
+        expect((await files.write(interface_id, 'more.yaml', Uint8Array.of(4, 5))).ok).toBe(true);
+        expect(await database.content_totals.get(interface_id)).toEqual({ interface_id, files: 2, bytes: 3, names_id: expect.any(String) });
+        expect((await database.content_files.get([interface_id, path]))?.bytes).toEqual(prior.bytes);
+    } finally {
+        database.close();
+    }
 });

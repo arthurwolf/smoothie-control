@@ -9,22 +9,11 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'firmware/tools'))
-from audit_sd_links import LOADER, yaml
+from audit_sd_links import ScreenLoader, yaml
 from content_tree import content_files, interface_sources
 
 ALIAS = 'smoothie-control:route-alias'
 PLAN = ROOT / 'docs/plan/2026-12-07-shared-screen-migration.md'
-
-
-class ScreenLoader(LOADER):
-    """Treat on/off and yes/no as strings, including inside action maps."""
-
-
-ScreenLoader.yaml_implicit_resolvers = {
-    key: [(tag, pattern) for tag, pattern in rules if tag != 'tag:yaml.org,2002:bool']
-    for key, rules in LOADER.yaml_implicit_resolvers.items()
-}
-ScreenLoader.add_implicit_resolver('tag:yaml.org,2002:bool', re.compile(r'^(?:true|false)$', re.I), 'tTfF')
 
 
 def digest(data):

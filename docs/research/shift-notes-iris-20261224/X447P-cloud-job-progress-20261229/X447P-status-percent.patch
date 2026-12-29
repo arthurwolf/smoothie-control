@@ -1,0 +1,110 @@
+--- a/examples/interface-sets/universal-small/status.yaml
++++ b/examples/interface-sets/universal-small/status.yaml
+@@ -465,7 +465,7 @@
+                         foreground: foreground
+                         background: transparent
+                       bindings:
+-                        text: '((machine.job.percent.validity ?? "unknown") ?? "unknown") == "known" && (machine.job.percent.value ?? null) != null ? concat(text(machine.job.percent.value), " %") : "No reading"'
++                        text: '(machine.job.percent.validity ?? "") == "known" && (machine.job.percent.unit ?? "") == "percent" && (machine.job.percent.value ?? null) != null && machine.job.percent.value >= 0 && machine.job.percent.value <= 100 ? concat(text(machine.job.percent.value), " %") : ((machine.job.percent.validity ?? "") == "stale" ? "Stale" : "No reading")'
+                       id: n34
+                       max_lines: 2
+                       overflow: ellipsis
+@@ -477,7 +477,7 @@
+                       value: 0
+                       bindings:
+                         value: machine.job.percent.value ?? 0
+-                      visible_when: (machine.job.percent.validity ?? "") == "known" && machine.job.percent.value != null && machine.job.percent.value >= 0 && machine.job.percent.value <= 100
++                      visible_when: (machine.job.percent.validity ?? "") == "known" && (machine.job.percent.unit ?? "") == "percent" && (machine.job.percent.value ?? null) != null && machine.job.percent.value >= 0 && machine.job.percent.value <= 100
+                       layout:
+                         height: 6
+                         shrink: 0
+@@ -1140,7 +1140,7 @@
+                             foreground: foreground
+                             background: transparent
+                           bindings:
+-                            text: '((machine.job.percent.validity ?? "unknown") ?? "unknown") == "known" && (machine.job.percent.value ?? null) != null ? concat(text(machine.job.percent.value), " %") : "No reading"'
++                            text: '(machine.job.percent.validity ?? "") == "known" && (machine.job.percent.unit ?? "") == "percent" && (machine.job.percent.value ?? null) != null && machine.job.percent.value >= 0 && machine.job.percent.value <= 100 ? concat(text(machine.job.percent.value), " %") : ((machine.job.percent.validity ?? "") == "stale" ? "Stale" : "No reading")'
+                           id: n34
+                           max_lines: 2
+                           overflow: ellipsis
+@@ -1152,7 +1152,7 @@
+                           value: 0
+                           bindings:
+                             value: machine.job.percent.value ?? 0
+-                          visible_when: (machine.job.percent.validity ?? "") == "known" && machine.job.percent.value != null && machine.job.percent.value >= 0 && machine.job.percent.value <= 100
++                          visible_when: (machine.job.percent.validity ?? "") == "known" && (machine.job.percent.unit ?? "") == "percent" && (machine.job.percent.value ?? null) != null && machine.job.percent.value >= 0 && machine.job.percent.value <= 100
+                           layout:
+                             height: 3
+                             shrink: 0
+@@ -1785,7 +1785,7 @@
+                             foreground: foreground
+                             background: transparent
+                           bindings:
+-                            text: '((machine.job.percent.validity ?? "unknown") ?? "unknown") == "known" && (machine.job.percent.value ?? null) != null ? concat(text(machine.job.percent.value), " %") : "No reading"'
++                            text: '(machine.job.percent.validity ?? "") == "known" && (machine.job.percent.unit ?? "") == "percent" && (machine.job.percent.value ?? null) != null && machine.job.percent.value >= 0 && machine.job.percent.value <= 100 ? concat(text(machine.job.percent.value), " %") : ((machine.job.percent.validity ?? "") == "stale" ? "Stale" : "No reading")'
+                           id: n34
+                           max_lines: 2
+                           overflow: ellipsis
+@@ -1797,7 +1797,7 @@
+                           value: 0
+                           bindings:
+                             value: machine.job.percent.value ?? 0
+-                          visible_when: (machine.job.percent.validity ?? "") == "known" && machine.job.percent.value != null && machine.job.percent.value >= 0 && machine.job.percent.value <= 100
++                          visible_when: (machine.job.percent.validity ?? "") == "known" && (machine.job.percent.unit ?? "") == "percent" && (machine.job.percent.value ?? null) != null && machine.job.percent.value >= 0 && machine.job.percent.value <= 100
+                           layout:
+                             height: 3
+                             shrink: 0
+@@ -2451,7 +2451,7 @@
+                             foreground: foreground
+                             background: transparent
+                           bindings:
+-                            text: '((machine.job.percent.validity ?? "unknown") ?? "unknown") == "known" && (machine.job.percent.value ?? null) != null ? concat(text(machine.job.percent.value), " %") : "No reading"'
++                            text: '(machine.job.percent.validity ?? "") == "known" && (machine.job.percent.unit ?? "") == "percent" && (machine.job.percent.value ?? null) != null && machine.job.percent.value >= 0 && machine.job.percent.value <= 100 ? concat(text(machine.job.percent.value), " %") : ((machine.job.percent.validity ?? "") == "stale" ? "Stale" : "No reading")'
+                           id: n34
+                           max_lines: 2
+                           overflow: ellipsis
+@@ -2463,7 +2463,7 @@
+                           value: 0
+                           bindings:
+                             value: machine.job.percent.value ?? 0
+-                          visible_when: (machine.job.percent.validity ?? "") == "known" && machine.job.percent.value != null && machine.job.percent.value >= 0 && machine.job.percent.value <= 100
++                          visible_when: (machine.job.percent.validity ?? "") == "known" && (machine.job.percent.unit ?? "") == "percent" && (machine.job.percent.value ?? null) != null && machine.job.percent.value >= 0 && machine.job.percent.value <= 100
+                           layout:
+                             height: 6
+                             shrink: 0
+@@ -3098,7 +3098,7 @@
+                             foreground: foreground
+                             background: transparent
+                           bindings:
+-                            text: '((machine.job.percent.validity ?? "unknown") ?? "unknown") == "known" && (machine.job.percent.value ?? null) != null ? concat(text(machine.job.percent.value), " %") : "No reading"'
++                            text: '(machine.job.percent.validity ?? "") == "known" && (machine.job.percent.unit ?? "") == "percent" && (machine.job.percent.value ?? null) != null && machine.job.percent.value >= 0 && machine.job.percent.value <= 100 ? concat(text(machine.job.percent.value), " %") : ((machine.job.percent.validity ?? "") == "stale" ? "Stale" : "No reading")'
+                           id: n33
+                           max_lines: 1
+                           overflow: ellipsis
+@@ -3109,7 +3109,7 @@
+                           value: 0
+                           bindings:
+                             value: machine.job.percent.value ?? 0
+-                          visible_when: (machine.job.percent.validity ?? "") == "known" && machine.job.percent.value != null && machine.job.percent.value >= 0 && machine.job.percent.value <= 100
++                          visible_when: (machine.job.percent.validity ?? "") == "known" && (machine.job.percent.unit ?? "") == "percent" && (machine.job.percent.value ?? null) != null && machine.job.percent.value >= 0 && machine.job.percent.value <= 100
+                           layout:
+                             height: 6
+                             shrink: 0
+@@ -3716,7 +3716,7 @@
+                             foreground: foreground
+                             background: transparent
+                           bindings:
+-                            text: '((machine.job.percent.validity ?? "unknown") ?? "unknown") == "known" && (machine.job.percent.value ?? null) != null ? concat(text(machine.job.percent.value), " %") : "No reading"'
++                            text: '(machine.job.percent.validity ?? "") == "known" && (machine.job.percent.unit ?? "") == "percent" && (machine.job.percent.value ?? null) != null && machine.job.percent.value >= 0 && machine.job.percent.value <= 100 ? concat(text(machine.job.percent.value), " %") : ((machine.job.percent.validity ?? "") == "stale" ? "Stale" : "No reading")'
+                           id: n34
+                           max_lines: 2
+                           overflow: ellipsis
+@@ -3728,7 +3728,7 @@
+                           value: 0
+                           bindings:
+                             value: machine.job.percent.value ?? 0
+-                          visible_when: (machine.job.percent.validity ?? "") == "known" && machine.job.percent.value != null && machine.job.percent.value >= 0 && machine.job.percent.value <= 100
++                          visible_when: (machine.job.percent.validity ?? "") == "known" && (machine.job.percent.unit ?? "") == "percent" && (machine.job.percent.value ?? null) != null && machine.job.percent.value >= 0 && machine.job.percent.value <= 100
+                           layout:
+                             height: 3
+                             shrink: 0

@@ -29,6 +29,230 @@ children:
 
 This is a node fragment. Put it in a screen's `root` or in the `children` of a container or another library component. Library props are written directly on the node next to `kind`.
 
+## Screenshots
+
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `toolbar` component with different settings, themes, panel shapes and neighbours.
+
+{% endraw %}
+<div class="shot-list">
+<section class="shot" id="shot-jog_step_row_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/toolbar/jog_step_row_light.png' | relative_url }}" alt="Jog step toolbar above a position readout: A filled row of step buttons sits above the readout it changes; the title names the mode that is active, and the readout shows the current position." loading="lazy" width="568" height="238"><figcaption>light theme, 480 x 150 panel</figcaption></figure>
+<div class="shot-code"><h3>Jog step toolbar above a position readout</h3><p>A filled row of step buttons sits above the readout it changes; the title names the mode that is active, and the readout shows the current position.</p><pre><code class="language-yaml">state_defaults: {step_mode: Step mm}
+container: {direction: column, padding: 12, gap: 10}
+content:
+  - id: jog_tools
+    kind: toolbar
+    bindings: {title: screen.step_mode}
+    a11y: {label: Jog step}
+    layout: {shrink: 0, min_height: 56}
+    children:
+      - {id: jog_step_01, kind: button, text: "0.1"}
+      - {id: jog_step_1, kind: button, text: "1"}
+      - {id: jog_step_10, kind: button, text: "10"}
+      - {id: jog_step_100, kind: button, text: "100"}
+  - id: jog_position
+    kind: label
+    text: X 112.500  Y 48.000  Z 4.200
+    layout: {shrink: 0}</code></pre></div>
+</section>
+<section class="shot" id="shot-tonal_side_material">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/toolbar/tonal_side_material.png' | relative_url }}" alt="Vertical toolbar beside a file list: A tonal column of file actions runs down the side of a wide panel, with a divider on its inner edge separating it from the list." loading="lazy" width="568" height="388"><figcaption>material-dark theme, 480 x 300 panel</figcaption></figure>
+<div class="shot-code"><h3>Vertical toolbar beside a file list</h3><p>A tonal column of file actions runs down the side of a wide panel, with a divider on its inner edge separating it from the list.</p><pre><code class="language-yaml">container: {direction: row, padding: 12, gap: 10}
+content:
+  - id: file_tools
+    kind: toolbar
+    variant: tonal
+    orientation: vertical
+    divider: true
+    a11y: {label: File tools}
+    children:
+      - {id: file_open, kind: button, text: Open}
+      - {id: file_rename, kind: button, text: Rename}
+      - {id: file_copy, kind: button, text: Copy}
+    actions: [{id: file_delete, kind: button, text: Delete}]
+  - id: file_list_note
+    kind: label
+    text: benchy.gcode is selected
+    layout: {grow: 1}</code></pre></div>
+</section>
+<section class="shot" id="shot-outlined_actions_cyber">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/toolbar/outlined_actions_cyber.png' | relative_url }}" alt="Outlined toolbar with a trailing action group: The outlined variant has no surface, so only the tools and the border remain; the trailing group is pushed to the far end of the strip." loading="lazy" width="548" height="288"><figcaption>cyberpunk-dark theme, 460 x 200 panel</figcaption></figure>
+<div class="shot-code"><h3>Outlined toolbar with a trailing action group</h3><p>The outlined variant has no surface, so only the tools and the border remain; the trailing group is pushed to the far end of the strip.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 10}
+content:
+  - id: view_tools
+    kind: toolbar
+    variant: outlined
+    justify: space_between
+    title: Preview
+    a11y: {label: View tools}
+    children:
+      - {id: view_top, kind: button, text: Top}
+      - {id: view_iso, kind: button, text: Iso}
+    actions: [{id: view_reset, kind: button, text: Reset}]
+  - id: view_hint
+    kind: label
+    text: Top view shown
+    layout: {shrink: 0}</code></pre></div>
+</section>
+<section class="shot" id="shot-round_small_blueprint">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/toolbar/round_small_blueprint.png' | relative_url }}" alt="Small text toolbar on a round panel: On a round panel the toolbar keeps to four tools and no title, so every button stays inside the safe square of the circle." loading="lazy" width="388" height="388"><figcaption>blueprint-dark theme, 300 x 300 round panel</figcaption></figure>
+<div class="shot-code"><h3>Small text toolbar on a round panel</h3><p>On a round panel the toolbar keeps to four tools and no title, so every button stays inside the safe square of the circle.</p><pre><code class="language-yaml">content:
+  - id: round_tools
+    kind: toolbar
+    size: small
+    justify: center
+    a11y: {label: Quick tools}
+    children:
+      - {id: round_home, kind: button, text: Home}
+      - {id: round_jog, kind: button, text: Jog}
+      - {id: round_probe, kind: button, text: Probe}
+      - {id: round_stop, kind: button, text: Stop}</code></pre></div>
+</section>
+<section class="shot" id="shot-icons_with_title_cyber">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/toolbar/icons_with_title_cyber.png' | relative_url }}" alt="Title, icon buttons and a labeled action together: A toolbar can mix kinds. The title leads, icon buttons carry the common actions, and a text button in the trailing group names the one action that needs words." loading="lazy" width="548" height="218"><figcaption>cyberpunk-dark theme, 460 x 130 panel</figcaption></figure>
+<div class="shot-code"><h3>Title, icon buttons and a labeled action together</h3><p>A toolbar can mix kinds. The title leads, icon buttons carry the common actions, and a text button in the trailing group names the one action that needs words.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 10}
+content:
+  - id: mixed_tools
+    kind: toolbar
+    variant: tonal
+    title: Job
+    a11y: {label: Job tools}
+    children:
+      - id: mx_play
+        kind: icon_button
+        icon: icons/player-play.png
+        label: Start
+        tone: success
+        a11y: {label: Start}
+      - id: mx_pause
+        kind: icon_button
+        icon: icons/player-pause.png
+        label: Pause
+        tone: warning
+        a11y: {label: Pause}
+      - id: mx_stop
+        kind: icon_button
+        icon: icons/player-stop.png
+        label: Stop
+        tone: error
+        a11y: {label: Stop}
+    actions:
+      - {id: mx_files, kind: button, text: Choose file}
+  - id: mixed_note
+    kind: label
+    text: Ready to start
+    layout: {shrink: 0}</code></pre></div>
+</section>
+<section class="shot" id="shot-vertical_icon_rail_material">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/toolbar/vertical_icon_rail_material.png' | relative_url }}" alt="A vertical rail of icon buttons: In a vertical toolbar the same icon buttons stack in a column and the bar takes its width from the size instead of its height." loading="lazy" width="448" height="368"><figcaption>material-dark theme, 360 x 280 panel</figcaption></figure>
+<div class="shot-code"><h3>A vertical rail of icon buttons</h3><p>In a vertical toolbar the same icon buttons stack in a column and the bar takes its width from the size instead of its height.</p><pre><code class="language-yaml">container: {direction: row, padding: 12, gap: 10}
+content:
+  - id: rail_tools
+    kind: toolbar
+    variant: tonal
+    orientation: vertical
+    divider: true
+    size: small
+    a11y: {label: View rail}
+    children:
+      - id: rl_top
+        kind: icon_button
+        icon: icons/arrows-vertical.png
+        label: Top view
+        a11y: {label: Top view}
+      - id: rl_iso
+        kind: icon_button
+        icon: icons/cube.png
+        label: Isometric view
+        a11y: {label: Isometric view}
+      - id: rl_layers
+        kind: icon_button
+        icon: icons/layers-intersect.png
+        label: Layers
+        a11y: {label: Layers}
+    actions:
+      - id: rl_reset
+        kind: icon_button
+        icon: icons/refresh.png
+        label: Reset view
+        a11y: {label: Reset view}
+  - id: rail_note
+    kind: label
+    text: Preview area
+    layout: {grow: 1}</code></pre></div>
+</section>
+<section class="shot" id="shot-text_small_portrait_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/toolbar/text_small_portrait_light.png' | relative_url }}" alt="Text variant on a small portrait panel: The text variant has no surface, so on a narrow portrait panel only the three small text tools show above a status line, with nothing competing for the edge." loading="lazy" width="308" height="448"><figcaption>light theme, 220 x 360 panel</figcaption></figure>
+<div class="shot-code"><h3>Text variant on a small portrait panel</h3><p>The text variant has no surface, so on a narrow portrait panel only the three small text tools show above a status line, with nothing competing for the edge.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 10}
+content:
+  - id: portrait_tools
+    kind: toolbar
+    variant: text
+    size: small
+    justify: center
+    a11y: {label: Quick tools}
+    children:
+      - {id: pt_home, kind: button, text: Home}
+      - {id: pt_jog, kind: button, text: Jog}
+      - {id: pt_stop, kind: button, text: Stop}
+  - id: portrait_status
+    kind: label
+    text: Idle at X 0.000  Y 0.000
+    layout: {shrink: 0}</code></pre></div>
+</section>
+<section class="shot" id="shot-panel_context_icons_cyber">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/toolbar/panel_context_icons_cyber.png' | relative_url }}" alt="Icon toolbar inside a machine panel with neighbour components: A realistic screen where the icon toolbar sits under a heading, above a status label and a trailing stop action; the toolbar only acts on the readout beneath it." loading="lazy" width="548" height="468"><figcaption>cyberpunk-dark theme, 460 x 380 panel</figcaption></figure>
+<div class="shot-code"><h3>Icon toolbar inside a machine panel with neighbour components</h3><p>A realistic screen where the icon toolbar sits under a heading, above a status label and a trailing stop action; the toolbar only acts on the readout beneath it.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 10}
+content:
+  - id: panel_heading
+    kind: heading
+    text: Machine panel
+    layout: {shrink: 0}
+  - id: panel_tools
+    kind: toolbar
+    variant: filled
+    title: Jog
+    a11y: {label: Machine tools}
+    children:
+      - id: pc_home
+        kind: icon_button
+        icon: icons/home.png
+        label: Home
+        a11y: {label: Home}
+      - id: pc_refresh
+        kind: icon_button
+        icon: icons/refresh.png
+        label: Refresh
+        a11y: {label: Refresh}
+      - id: pc_folder
+        kind: icon_button
+        icon: icons/folder.png
+        label: Files
+        a11y: {label: Files}
+      - id: pc_settings
+        kind: icon_button
+        icon: icons/settings.png
+        label: Settings
+        a11y: {label: Settings}
+    actions:
+      - id: pc_stop
+        kind: icon_button
+        icon: icons/player-stop.png
+        label: Stop
+        tone: error
+        a11y: {label: Stop}
+  - id: panel_readout
+    kind: label
+    text: X 112.500  Y 48.000  Z 4.200
+    layout: {shrink: 0}
+  - id: panel_state
+    kind: label
+    text: "Idle, file benchy.gcode loaded"
+    layout: {shrink: 0}</code></pre></div>
+</section>
+</div>
+{% raw %}
+
 ## Props
 
 | Prop | Type | Default | Bindable | Description |

@@ -1,0 +1,1566 @@
+[
+  {
+    "id": "cnc-compare-frame",
+    "family": "cnc",
+    "preset": "panel-landscape",
+    "title": "Inspect active G54 then inactive G55 without selecting either",
+    "fixture": "read-only-preparation",
+    "profile": {
+      "modal": "G54",
+      "axes": [
+        "X",
+        "Y",
+        "Z"
+      ],
+      "probe": false,
+      "status": "Idle"
+    },
+    "route": [
+      {
+        "from": "home.yaml",
+        "to": "milling-preflight.yaml",
+        "action": "milling-preflight.yaml",
+        "node_ids": [
+          "n16"
+        ],
+        "source": "examples/interface-sets/cnc/home.yaml",
+        "source_sha256": "23144d0143a8a295fbb718874a282f4086fba226f65c0ea1cbb0e33664461f7b",
+        "target_source": "examples/interface-sets/cnc/milling-preflight.yaml",
+        "target_sha256": "3e381d5b48218e356217bfaf0375cbcf92f034260c0d9d742c48c94a0949e6d9",
+        "param": null
+      },
+      {
+        "from": "milling-preflight.yaml",
+        "to": "shared/machine-v1/motion/work-offset.yaml",
+        "action": "shared/machine-v1/motion/work-offset.yaml",
+        "node_ids": [
+          "n7"
+        ],
+        "source": "examples/interface-sets/cnc/milling-preflight.yaml",
+        "source_sha256": "3e381d5b48218e356217bfaf0375cbcf92f034260c0d9d742c48c94a0949e6d9",
+        "target_source": "examples/shared-screens/machine-v1/motion/work-offset.yaml",
+        "target_sha256": "df597336284580485bfee54aed3b5282d54cd955df83ba1edeecce2e4348f231",
+        "param": null
+      },
+      {
+        "from": "shared/machine-v1/motion/work-offset.yaml",
+        "to": "shared/machine-v1/motion/coordinate-systems.yaml",
+        "action": "shared/machine-v1/motion/coordinate-systems.yaml",
+        "node_ids": [
+          "inspect-work-systems"
+        ],
+        "source": "examples/shared-screens/machine-v1/motion/work-offset.yaml",
+        "source_sha256": "df597336284580485bfee54aed3b5282d54cd955df83ba1edeecce2e4348f231",
+        "target_source": "examples/shared-screens/machine-v1/motion/coordinate-systems.yaml",
+        "target_sha256": "5a47042abaae2e8d7c8d33de4681c9c692abe0ec3cd63628c4be4582449fb071",
+        "param": null
+      }
+    ],
+    "actions": [
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/motion/coordinate-system.yaml",
+        "param": {
+          "system": "G54"
+        },
+        "edge": {
+          "from": "shared/machine-v1/motion/coordinate-systems.yaml",
+          "to": "shared/machine-v1/motion/coordinate-system.yaml",
+          "action": "shared/machine-v1/motion/coordinate-system.yaml",
+          "node_ids": [
+            "n6"
+          ],
+          "source": "examples/shared-screens/machine-v1/motion/coordinate-systems.yaml",
+          "source_sha256": "5a47042abaae2e8d7c8d33de4681c9c692abe0ec3cd63628c4be4582449fb071",
+          "target_source": "examples/shared-screens/machine-v1/motion/coordinate-system.yaml",
+          "target_sha256": "0047b8eb7ae39abe7ba9f4789647fd8a64152a7f1fbb97f4a4fe7345984f6684",
+          "param": {
+            "system": "G54"
+          }
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "G54",
+          "Active system: G54"
+        ],
+        "absent": [
+          "Not the active system"
+        ],
+        "require": [],
+        "disable": [
+          "Select G54"
+        ],
+        "modal": "G54",
+        "path": "shared/machine-v1/motion/coordinate-system.yaml",
+        "source": "examples/shared-screens/machine-v1/motion/coordinate-system.yaml",
+        "source_sha256": "0047b8eb7ae39abe7ba9f4789647fd8a64152a7f1fbb97f4a4fe7345984f6684"
+      },
+      {
+        "kind": "back",
+        "edge": {
+          "from": "shared/machine-v1/motion/coordinate-system.yaml",
+          "to": "shared/machine-v1/motion/coordinate-systems.yaml",
+          "action": "back",
+          "node_ids": [
+            "n34"
+          ],
+          "source": "examples/shared-screens/machine-v1/motion/coordinate-system.yaml",
+          "source_sha256": "0047b8eb7ae39abe7ba9f4789647fd8a64152a7f1fbb97f4a4fe7345984f6684",
+          "target_source": "examples/shared-screens/machine-v1/motion/coordinate-systems.yaml",
+          "target_sha256": "5a47042abaae2e8d7c8d33de4681c9c692abe0ec3cd63628c4be4582449fb071",
+          "param": null
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/motion/coordinate-system.yaml",
+        "param": {
+          "system": "G55"
+        },
+        "edge": {
+          "from": "shared/machine-v1/motion/coordinate-systems.yaml",
+          "to": "shared/machine-v1/motion/coordinate-system.yaml",
+          "action": "shared/machine-v1/motion/coordinate-system.yaml",
+          "node_ids": [
+            "n6",
+            "n7"
+          ],
+          "source": "examples/shared-screens/machine-v1/motion/coordinate-systems.yaml",
+          "source_sha256": "5a47042abaae2e8d7c8d33de4681c9c692abe0ec3cd63628c4be4582449fb071",
+          "target_source": "examples/shared-screens/machine-v1/motion/coordinate-system.yaml",
+          "target_sha256": "0047b8eb7ae39abe7ba9f4789647fd8a64152a7f1fbb97f4a4fe7345984f6684",
+          "param": {
+            "system": "G55"
+          }
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "G55",
+          "Active system: G54"
+        ],
+        "absent": [],
+        "require": [
+          "Not the active system"
+        ],
+        "disable": [
+          "Select G55"
+        ],
+        "modal": "G54",
+        "path": "shared/machine-v1/motion/coordinate-system.yaml",
+        "source": "examples/shared-screens/machine-v1/motion/coordinate-system.yaml",
+        "source_sha256": "0047b8eb7ae39abe7ba9f4789647fd8a64152a7f1fbb97f4a4fe7345984f6684"
+      }
+    ],
+    "returns": [
+      {
+        "from": "shared/machine-v1/motion/coordinate-system.yaml",
+        "to": "shared/machine-v1/motion/coordinate-systems.yaml",
+        "action": "back",
+        "node_ids": [
+          "n34"
+        ],
+        "source": "examples/shared-screens/machine-v1/motion/coordinate-system.yaml",
+        "source_sha256": "0047b8eb7ae39abe7ba9f4789647fd8a64152a7f1fbb97f4a4fe7345984f6684",
+        "target_source": "examples/shared-screens/machine-v1/motion/coordinate-systems.yaml",
+        "target_sha256": "5a47042abaae2e8d7c8d33de4681c9c692abe0ec3cd63628c4be4582449fb071",
+        "param": null
+      },
+      {
+        "from": "shared/machine-v1/motion/coordinate-systems.yaml",
+        "to": "shared/machine-v1/motion/work-offset.yaml",
+        "action": "back",
+        "node_ids": [
+          "n16"
+        ],
+        "source": "examples/shared-screens/machine-v1/motion/coordinate-systems.yaml",
+        "source_sha256": "5a47042abaae2e8d7c8d33de4681c9c692abe0ec3cd63628c4be4582449fb071",
+        "target_source": "examples/shared-screens/machine-v1/motion/work-offset.yaml",
+        "target_sha256": "df597336284580485bfee54aed3b5282d54cd955df83ba1edeecce2e4348f231",
+        "param": null
+      },
+      {
+        "from": "shared/machine-v1/motion/work-offset.yaml",
+        "to": "milling-preflight.yaml",
+        "action": "back",
+        "node_ids": [
+          "n43"
+        ],
+        "source": "examples/shared-screens/machine-v1/motion/work-offset.yaml",
+        "source_sha256": "df597336284580485bfee54aed3b5282d54cd955df83ba1edeecce2e4348f231",
+        "target_source": "examples/interface-sets/cnc/milling-preflight.yaml",
+        "target_sha256": "3e381d5b48218e356217bfaf0375cbcf92f034260c0d9d742c48c94a0949e6d9",
+        "param": null
+      },
+      {
+        "from": "milling-preflight.yaml",
+        "to": "home.yaml",
+        "action": "back",
+        "node_ids": [
+          "n12"
+        ],
+        "source": "examples/interface-sets/cnc/milling-preflight.yaml",
+        "source_sha256": "3e381d5b48218e356217bfaf0375cbcf92f034260c0d9d742c48c94a0949e6d9",
+        "target_source": "examples/interface-sets/cnc/home.yaml",
+        "target_sha256": "23144d0143a8a295fbb718874a282f4086fba226f65c0ea1cbb0e33664461f7b",
+        "param": null
+      }
+    ]
+  },
+  {
+    "id": "lathe-active-g55",
+    "family": "lathe",
+    "preset": "panel-portrait",
+    "title": "Inspect active G55 and the X/Z coordinate observations",
+    "fixture": "read-only-preparation",
+    "profile": {
+      "modal": "G55",
+      "axes": [
+        "X",
+        "Z"
+      ],
+      "probe": false,
+      "status": "Idle"
+    },
+    "route": [
+      {
+        "from": "home.yaml",
+        "to": "turning-preflight.yaml",
+        "action": "turning-preflight.yaml",
+        "node_ids": [
+          "n14"
+        ],
+        "source": "examples/interface-sets/lathe/home.yaml",
+        "source_sha256": "4cad06111002e85e6e672bfb0462d75476b0db9a956c8958f6eee1f5dddc1fbe",
+        "target_source": "examples/interface-sets/lathe/turning-preflight.yaml",
+        "target_sha256": "5b954361f08a605ab350bc54b82ac23edbe419bddf2493fe0268203f7d24802d",
+        "param": null
+      },
+      {
+        "from": "turning-preflight.yaml",
+        "to": "shared/machine-v1/motion/work-offset.yaml",
+        "action": "shared/machine-v1/motion/work-offset.yaml",
+        "node_ids": [
+          "n8"
+        ],
+        "source": "examples/interface-sets/lathe/turning-preflight.yaml",
+        "source_sha256": "5b954361f08a605ab350bc54b82ac23edbe419bddf2493fe0268203f7d24802d",
+        "target_source": "examples/shared-screens/machine-v1/motion/work-offset.yaml",
+        "target_sha256": "df597336284580485bfee54aed3b5282d54cd955df83ba1edeecce2e4348f231",
+        "param": null
+      },
+      {
+        "from": "shared/machine-v1/motion/work-offset.yaml",
+        "to": "shared/machine-v1/motion/coordinate-systems.yaml",
+        "action": "shared/machine-v1/motion/coordinate-systems.yaml",
+        "node_ids": [
+          "inspect-work-systems"
+        ],
+        "source": "examples/shared-screens/machine-v1/motion/work-offset.yaml",
+        "source_sha256": "df597336284580485bfee54aed3b5282d54cd955df83ba1edeecce2e4348f231",
+        "target_source": "examples/shared-screens/machine-v1/motion/coordinate-systems.yaml",
+        "target_sha256": "5a47042abaae2e8d7c8d33de4681c9c692abe0ec3cd63628c4be4582449fb071",
+        "param": null
+      }
+    ],
+    "actions": [
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/motion/coordinate-system.yaml",
+        "param": {
+          "system": "G55"
+        },
+        "edge": {
+          "from": "shared/machine-v1/motion/coordinate-systems.yaml",
+          "to": "coordinate-system.yaml",
+          "action": "shared/machine-v1/motion/coordinate-system.yaml",
+          "node_ids": [
+            "n6",
+            "n7"
+          ],
+          "source": "examples/shared-screens/machine-v1/motion/coordinate-systems.yaml",
+          "source_sha256": "5a47042abaae2e8d7c8d33de4681c9c692abe0ec3cd63628c4be4582449fb071",
+          "target_source": "examples/interface-sets/lathe/coordinate-system.yaml",
+          "target_sha256": "ad6cf5cd6031ca78444cce8cbb047d6417c2ee64dfb9154a62f1367edcc0c5b1",
+          "param": {
+            "system": "G55"
+          }
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "G55",
+          "Active system: G55"
+        ],
+        "absent": [
+          "Not the active system"
+        ],
+        "require": [],
+        "disable": [
+          "Select G55"
+        ],
+        "modal": "G55",
+        "path": "coordinate-system.yaml",
+        "source": "examples/interface-sets/lathe/coordinate-system.yaml",
+        "source_sha256": "ad6cf5cd6031ca78444cce8cbb047d6417c2ee64dfb9154a62f1367edcc0c5b1"
+      }
+    ],
+    "returns": [
+      {
+        "from": "coordinate-system.yaml",
+        "to": "shared/machine-v1/motion/coordinate-systems.yaml",
+        "action": "back",
+        "node_ids": [
+          "n34"
+        ],
+        "source": "examples/interface-sets/lathe/coordinate-system.yaml",
+        "source_sha256": "ad6cf5cd6031ca78444cce8cbb047d6417c2ee64dfb9154a62f1367edcc0c5b1",
+        "target_source": "examples/shared-screens/machine-v1/motion/coordinate-systems.yaml",
+        "target_sha256": "5a47042abaae2e8d7c8d33de4681c9c692abe0ec3cd63628c4be4582449fb071",
+        "param": null
+      },
+      {
+        "from": "shared/machine-v1/motion/coordinate-systems.yaml",
+        "to": "shared/machine-v1/motion/work-offset.yaml",
+        "action": "back",
+        "node_ids": [
+          "n16"
+        ],
+        "source": "examples/shared-screens/machine-v1/motion/coordinate-systems.yaml",
+        "source_sha256": "5a47042abaae2e8d7c8d33de4681c9c692abe0ec3cd63628c4be4582449fb071",
+        "target_source": "examples/shared-screens/machine-v1/motion/work-offset.yaml",
+        "target_sha256": "df597336284580485bfee54aed3b5282d54cd955df83ba1edeecce2e4348f231",
+        "param": null
+      },
+      {
+        "from": "shared/machine-v1/motion/work-offset.yaml",
+        "to": "turning-preflight.yaml",
+        "action": "back",
+        "node_ids": [
+          "n43"
+        ],
+        "source": "examples/shared-screens/machine-v1/motion/work-offset.yaml",
+        "source_sha256": "df597336284580485bfee54aed3b5282d54cd955df83ba1edeecce2e4348f231",
+        "target_source": "examples/interface-sets/lathe/turning-preflight.yaml",
+        "target_sha256": "5b954361f08a605ab350bc54b82ac23edbe419bddf2493fe0268203f7d24802d",
+        "param": null
+      },
+      {
+        "from": "turning-preflight.yaml",
+        "to": "home.yaml",
+        "action": "back",
+        "node_ids": [
+          "n11"
+        ],
+        "source": "examples/interface-sets/lathe/turning-preflight.yaml",
+        "source_sha256": "5b954361f08a605ab350bc54b82ac23edbe419bddf2493fe0268203f7d24802d",
+        "target_source": "examples/interface-sets/lathe/home.yaml",
+        "target_sha256": "4cad06111002e85e6e672bfb0462d75476b0db9a956c8958f6eee1f5dddc1fbe",
+        "param": null
+      }
+    ]
+  },
+  {
+    "id": "plotter-ambiguous-frame",
+    "family": "plotter",
+    "preset": "esp-square",
+    "title": "Ambiguous modal report must remain unknown rather than invent active origin",
+    "fixture": "read-only-preparation",
+    "profile": {
+      "modal": "G54 G55",
+      "axes": [
+        "X",
+        "Y"
+      ],
+      "probe": false,
+      "status": "Idle"
+    },
+    "route": [
+      {
+        "from": "home.yaml",
+        "to": "drawing-preflight.yaml",
+        "action": "drawing-preflight.yaml",
+        "node_ids": [
+          "n14"
+        ],
+        "source": "examples/interface-sets/plotter/home.yaml",
+        "source_sha256": "7b17ae84e01af36eaf26f7ce9d4424e48e63d3d929cd7b294bad2fd289ff7e4a",
+        "target_source": "examples/interface-sets/plotter/drawing-preflight.yaml",
+        "target_sha256": "94ad57eb8a08e2ae442129308ef79267ef0b68c716b971c246353a8d1a7ec0bb",
+        "param": null
+      },
+      {
+        "from": "drawing-preflight.yaml",
+        "to": "shared/machine-v1/motion/coordinate-systems.yaml",
+        "action": "shared/machine-v1/motion/coordinate-systems.yaml",
+        "node_ids": [
+          "n8"
+        ],
+        "source": "examples/interface-sets/plotter/drawing-preflight.yaml",
+        "source_sha256": "94ad57eb8a08e2ae442129308ef79267ef0b68c716b971c246353a8d1a7ec0bb",
+        "target_source": "examples/shared-screens/machine-v1/motion/coordinate-systems.yaml",
+        "target_sha256": "5a47042abaae2e8d7c8d33de4681c9c692abe0ec3cd63628c4be4582449fb071",
+        "param": null
+      }
+    ],
+    "actions": [
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/motion/coordinate-system.yaml",
+        "param": {
+          "system": "G54"
+        },
+        "edge": {
+          "from": "shared/machine-v1/motion/coordinate-systems.yaml",
+          "to": "shared/machine-v1/motion/coordinate-system.yaml",
+          "action": "shared/machine-v1/motion/coordinate-system.yaml",
+          "node_ids": [
+            "n6"
+          ],
+          "source": "examples/shared-screens/machine-v1/motion/coordinate-systems.yaml",
+          "source_sha256": "5a47042abaae2e8d7c8d33de4681c9c692abe0ec3cd63628c4be4582449fb071",
+          "target_source": "examples/shared-screens/machine-v1/motion/coordinate-system.yaml",
+          "target_sha256": "0047b8eb7ae39abe7ba9f4789647fd8a64152a7f1fbb97f4a4fe7345984f6684",
+          "param": {
+            "system": "G54"
+          }
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "G54",
+          "Active system: No reading"
+        ],
+        "absent": [],
+        "require": [],
+        "disable": [
+          "Select G54"
+        ],
+        "modal": null,
+        "path": "shared/machine-v1/motion/coordinate-system.yaml",
+        "source": "examples/shared-screens/machine-v1/motion/coordinate-system.yaml",
+        "source_sha256": "0047b8eb7ae39abe7ba9f4789647fd8a64152a7f1fbb97f4a4fe7345984f6684"
+      }
+    ],
+    "returns": [
+      {
+        "from": "shared/machine-v1/motion/coordinate-system.yaml",
+        "to": "shared/machine-v1/motion/coordinate-systems.yaml",
+        "action": "back",
+        "node_ids": [
+          "n34"
+        ],
+        "source": "examples/shared-screens/machine-v1/motion/coordinate-system.yaml",
+        "source_sha256": "0047b8eb7ae39abe7ba9f4789647fd8a64152a7f1fbb97f4a4fe7345984f6684",
+        "target_source": "examples/shared-screens/machine-v1/motion/coordinate-systems.yaml",
+        "target_sha256": "5a47042abaae2e8d7c8d33de4681c9c692abe0ec3cd63628c4be4582449fb071",
+        "param": null
+      },
+      {
+        "from": "shared/machine-v1/motion/coordinate-systems.yaml",
+        "to": "drawing-preflight.yaml",
+        "action": "back",
+        "node_ids": [
+          "n16"
+        ],
+        "source": "examples/shared-screens/machine-v1/motion/coordinate-systems.yaml",
+        "source_sha256": "5a47042abaae2e8d7c8d33de4681c9c692abe0ec3cd63628c4be4582449fb071",
+        "target_source": "examples/interface-sets/plotter/drawing-preflight.yaml",
+        "target_sha256": "94ad57eb8a08e2ae442129308ef79267ef0b68c716b971c246353a8d1a7ec0bb",
+        "param": null
+      },
+      {
+        "from": "drawing-preflight.yaml",
+        "to": "home.yaml",
+        "action": "back",
+        "node_ids": [
+          "n12"
+        ],
+        "source": "examples/interface-sets/plotter/drawing-preflight.yaml",
+        "source_sha256": "94ad57eb8a08e2ae442129308ef79267ef0b68c716b971c246353a8d1a7ec0bb",
+        "target_source": "examples/interface-sets/plotter/home.yaml",
+        "target_sha256": "7b17ae84e01af36eaf26f7ce9d4424e48e63d3d929cd7b294bad2fd289ff7e4a",
+        "param": null
+      }
+    ]
+  },
+  {
+    "id": "laser-extended-modal",
+    "family": "laser",
+    "preset": "wide",
+    "title": "Inspect ordinary G56 while controller reports extended G59.2 frame",
+    "fixture": "read-only-preparation",
+    "profile": {
+      "modal": "G59.2",
+      "axes": [
+        "X",
+        "Y",
+        "Z"
+      ],
+      "probe": false,
+      "status": "Idle"
+    },
+    "route": [
+      {
+        "from": "home.yaml",
+        "to": "shared/machine-v1/common/motion.yaml",
+        "action": "shared/machine-v1/common/motion.yaml",
+        "node_ids": [
+          "n17"
+        ],
+        "source": "examples/interface-sets/laser/home.yaml",
+        "source_sha256": "c24d302a018a353c000349cb991f2295fa1463530516cfef4a0f50b89a8c2312",
+        "target_source": "examples/shared-screens/machine-v1/common/motion.yaml",
+        "target_sha256": "2c7b379c048348579cefdb7e412a128c83bae33de314477ea77b421988e1a47e",
+        "param": null
+      },
+      {
+        "from": "shared/machine-v1/common/motion.yaml",
+        "to": "shared/machine-v1/motion/work-offset.yaml",
+        "action": "shared/machine-v1/motion/work-offset.yaml",
+        "node_ids": [
+          "n44"
+        ],
+        "source": "examples/shared-screens/machine-v1/common/motion.yaml",
+        "source_sha256": "2c7b379c048348579cefdb7e412a128c83bae33de314477ea77b421988e1a47e",
+        "target_source": "examples/shared-screens/machine-v1/motion/work-offset.yaml",
+        "target_sha256": "df597336284580485bfee54aed3b5282d54cd955df83ba1edeecce2e4348f231",
+        "param": null
+      },
+      {
+        "from": "shared/machine-v1/motion/work-offset.yaml",
+        "to": "shared/machine-v1/motion/coordinate-systems.yaml",
+        "action": "shared/machine-v1/motion/coordinate-systems.yaml",
+        "node_ids": [
+          "inspect-work-systems"
+        ],
+        "source": "examples/shared-screens/machine-v1/motion/work-offset.yaml",
+        "source_sha256": "df597336284580485bfee54aed3b5282d54cd955df83ba1edeecce2e4348f231",
+        "target_source": "examples/shared-screens/machine-v1/motion/coordinate-systems.yaml",
+        "target_sha256": "5a47042abaae2e8d7c8d33de4681c9c692abe0ec3cd63628c4be4582449fb071",
+        "param": null
+      }
+    ],
+    "actions": [
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/motion/coordinate-system.yaml",
+        "param": {
+          "system": "G56"
+        },
+        "edge": {
+          "from": "shared/machine-v1/motion/coordinate-systems.yaml",
+          "to": "shared/machine-v1/motion/coordinate-system.yaml",
+          "action": "shared/machine-v1/motion/coordinate-system.yaml",
+          "node_ids": [
+            "n7",
+            "n8"
+          ],
+          "source": "examples/shared-screens/machine-v1/motion/coordinate-systems.yaml",
+          "source_sha256": "5a47042abaae2e8d7c8d33de4681c9c692abe0ec3cd63628c4be4582449fb071",
+          "target_source": "examples/shared-screens/machine-v1/motion/coordinate-system.yaml",
+          "target_sha256": "0047b8eb7ae39abe7ba9f4789647fd8a64152a7f1fbb97f4a4fe7345984f6684",
+          "param": {
+            "system": "G56"
+          }
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "G56",
+          "Active system: G59.2"
+        ],
+        "absent": [],
+        "require": [
+          "Not the active system"
+        ],
+        "disable": [
+          "Select G56"
+        ],
+        "modal": "G59.2",
+        "path": "shared/machine-v1/motion/coordinate-system.yaml",
+        "source": "examples/shared-screens/machine-v1/motion/coordinate-system.yaml",
+        "source_sha256": "0047b8eb7ae39abe7ba9f4789647fd8a64152a7f1fbb97f4a4fe7345984f6684"
+      }
+    ],
+    "returns": [
+      {
+        "from": "shared/machine-v1/motion/coordinate-system.yaml",
+        "to": "shared/machine-v1/motion/coordinate-systems.yaml",
+        "action": "back",
+        "node_ids": [
+          "n34"
+        ],
+        "source": "examples/shared-screens/machine-v1/motion/coordinate-system.yaml",
+        "source_sha256": "0047b8eb7ae39abe7ba9f4789647fd8a64152a7f1fbb97f4a4fe7345984f6684",
+        "target_source": "examples/shared-screens/machine-v1/motion/coordinate-systems.yaml",
+        "target_sha256": "5a47042abaae2e8d7c8d33de4681c9c692abe0ec3cd63628c4be4582449fb071",
+        "param": null
+      },
+      {
+        "from": "shared/machine-v1/motion/coordinate-systems.yaml",
+        "to": "shared/machine-v1/motion/work-offset.yaml",
+        "action": "back",
+        "node_ids": [
+          "n16"
+        ],
+        "source": "examples/shared-screens/machine-v1/motion/coordinate-systems.yaml",
+        "source_sha256": "5a47042abaae2e8d7c8d33de4681c9c692abe0ec3cd63628c4be4582449fb071",
+        "target_source": "examples/shared-screens/machine-v1/motion/work-offset.yaml",
+        "target_sha256": "df597336284580485bfee54aed3b5282d54cd955df83ba1edeecce2e4348f231",
+        "param": null
+      },
+      {
+        "from": "shared/machine-v1/motion/work-offset.yaml",
+        "to": "shared/machine-v1/common/motion.yaml",
+        "action": "back",
+        "node_ids": [
+          "n43"
+        ],
+        "source": "examples/shared-screens/machine-v1/motion/work-offset.yaml",
+        "source_sha256": "df597336284580485bfee54aed3b5282d54cd955df83ba1edeecce2e4348f231",
+        "target_source": "examples/shared-screens/machine-v1/common/motion.yaml",
+        "target_sha256": "2c7b379c048348579cefdb7e412a128c83bae33de314477ea77b421988e1a47e",
+        "param": null
+      },
+      {
+        "from": "shared/machine-v1/common/motion.yaml",
+        "to": "home.yaml",
+        "action": "back",
+        "node_ids": [
+          "n51"
+        ],
+        "source": "examples/shared-screens/machine-v1/common/motion.yaml",
+        "source_sha256": "2c7b379c048348579cefdb7e412a128c83bae33de314477ea77b421988e1a47e",
+        "target_source": "examples/interface-sets/laser/home.yaml",
+        "target_sha256": "c24d302a018a353c000349cb991f2295fa1463530516cfef4a0f50b89a8c2312",
+        "param": null
+      }
+    ]
+  },
+  {
+    "id": "cnc-z-offset-draft",
+    "family": "cnc",
+    "preset": "panel-landscape",
+    "title": "Edit temporary home-Z draft, revisit, restore and never apply",
+    "fixture": "read-only-preparation",
+    "profile": {
+      "modal": "G54",
+      "axes": [
+        "X",
+        "Y",
+        "Z"
+      ],
+      "probe": false,
+      "status": "Idle"
+    },
+    "route": [
+      {
+        "from": "home.yaml",
+        "to": "motion.yaml",
+        "action": "motion.yaml",
+        "node_ids": [
+          "n15"
+        ],
+        "source": "examples/interface-sets/cnc/home.yaml",
+        "source_sha256": "23144d0143a8a295fbb718874a282f4086fba226f65c0ea1cbb0e33664461f7b",
+        "target_source": "examples/interface-sets/cnc/motion.yaml",
+        "target_sha256": "33974850074c4f4e95179a3bd685df0f15964a636243047640793b7e99f0c36b",
+        "param": null
+      },
+      {
+        "from": "motion.yaml",
+        "to": "shared/machine-v1/common/z-offset.yaml",
+        "action": "shared/machine-v1/common/z-offset.yaml",
+        "node_ids": [
+          "n45"
+        ],
+        "source": "examples/interface-sets/cnc/motion.yaml",
+        "source_sha256": "33974850074c4f4e95179a3bd685df0f15964a636243047640793b7e99f0c36b",
+        "target_source": "examples/shared-screens/machine-v1/common/z-offset.yaml",
+        "target_sha256": "374e268c0b5469be22ced58d8388404d627a243a2371b4428bc005fa391cfe83",
+        "param": null
+      }
+    ],
+    "actions": [
+      {
+        "kind": "draft",
+        "id": "z_offset",
+        "before": "0",
+        "after": "2.5",
+        "cancel": false,
+        "path": "shared/machine-v1/common/z-offset.yaml",
+        "source": "examples/shared-screens/machine-v1/common/z-offset.yaml",
+        "source_sha256": "374e268c0b5469be22ced58d8388404d627a243a2371b4428bc005fa391cfe83"
+      },
+      {
+        "kind": "back",
+        "edge": {
+          "from": "shared/machine-v1/common/z-offset.yaml",
+          "to": "motion.yaml",
+          "action": "back",
+          "node_ids": [
+            "n15"
+          ],
+          "source": "examples/shared-screens/machine-v1/common/z-offset.yaml",
+          "source_sha256": "374e268c0b5469be22ced58d8388404d627a243a2371b4428bc005fa391cfe83",
+          "target_source": "examples/interface-sets/cnc/motion.yaml",
+          "target_sha256": "33974850074c4f4e95179a3bd685df0f15964a636243047640793b7e99f0c36b",
+          "param": null
+        }
+      },
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/common/z-offset.yaml",
+        "param": null,
+        "edge": {
+          "from": "motion.yaml",
+          "to": "shared/machine-v1/common/z-offset.yaml",
+          "action": "shared/machine-v1/common/z-offset.yaml",
+          "node_ids": [
+            "n45"
+          ],
+          "source": "examples/interface-sets/cnc/motion.yaml",
+          "source_sha256": "33974850074c4f4e95179a3bd685df0f15964a636243047640793b7e99f0c36b",
+          "target_source": "examples/shared-screens/machine-v1/common/z-offset.yaml",
+          "target_sha256": "374e268c0b5469be22ced58d8388404d627a243a2371b4428bc005fa391cfe83",
+          "param": null
+        }
+      },
+      {
+        "kind": "check",
+        "field": "z_offset",
+        "value": "2.5",
+        "disable": [
+          "Apply home Z offset"
+        ],
+        "path": "shared/machine-v1/common/z-offset.yaml",
+        "source": "examples/shared-screens/machine-v1/common/z-offset.yaml",
+        "source_sha256": "374e268c0b5469be22ced58d8388404d627a243a2371b4428bc005fa391cfe83"
+      },
+      {
+        "kind": "draft",
+        "id": "z_offset",
+        "before": "2.5",
+        "after": "0",
+        "cancel": false,
+        "path": "shared/machine-v1/common/z-offset.yaml",
+        "source": "examples/shared-screens/machine-v1/common/z-offset.yaml",
+        "source_sha256": "374e268c0b5469be22ced58d8388404d627a243a2371b4428bc005fa391cfe83"
+      }
+    ],
+    "returns": [
+      {
+        "from": "shared/machine-v1/common/z-offset.yaml",
+        "to": "motion.yaml",
+        "action": "back",
+        "node_ids": [
+          "n15"
+        ],
+        "source": "examples/shared-screens/machine-v1/common/z-offset.yaml",
+        "source_sha256": "374e268c0b5469be22ced58d8388404d627a243a2371b4428bc005fa391cfe83",
+        "target_source": "examples/interface-sets/cnc/motion.yaml",
+        "target_sha256": "33974850074c4f4e95179a3bd685df0f15964a636243047640793b7e99f0c36b",
+        "param": null
+      },
+      {
+        "from": "motion.yaml",
+        "to": "home.yaml",
+        "action": "back",
+        "node_ids": [
+          "n51"
+        ],
+        "source": "examples/interface-sets/cnc/motion.yaml",
+        "source_sha256": "33974850074c4f4e95179a3bd685df0f15964a636243047640793b7e99f0c36b",
+        "target_source": "examples/interface-sets/cnc/home.yaml",
+        "target_sha256": "23144d0143a8a295fbb718874a282f4086fba226f65c0ea1cbb0e33664461f7b",
+        "param": null
+      }
+    ]
+  },
+  {
+    "id": "lathe-z-offset-cancel",
+    "family": "lathe",
+    "preset": "esp-square",
+    "title": "Cancel a typed home-Z draft and verify unchanged value",
+    "fixture": "read-only-preparation",
+    "profile": {
+      "modal": "G54",
+      "axes": [
+        "X",
+        "Z"
+      ],
+      "probe": false,
+      "status": "Idle"
+    },
+    "route": [
+      {
+        "from": "home.yaml",
+        "to": "motion.yaml",
+        "action": "motion.yaml",
+        "node_ids": [
+          "n17"
+        ],
+        "source": "examples/interface-sets/lathe/home.yaml",
+        "source_sha256": "4cad06111002e85e6e672bfb0462d75476b0db9a956c8958f6eee1f5dddc1fbe",
+        "target_source": "examples/interface-sets/lathe/motion.yaml",
+        "target_sha256": "48726e44664233e103aacbd6223407d7a71d0048b2b01e8d09a07137de3b7c18",
+        "param": null
+      },
+      {
+        "from": "motion.yaml",
+        "to": "shared/machine-v1/common/z-offset.yaml",
+        "action": "shared/machine-v1/common/z-offset.yaml",
+        "node_ids": [
+          "n15"
+        ],
+        "source": "examples/interface-sets/lathe/motion.yaml",
+        "source_sha256": "48726e44664233e103aacbd6223407d7a71d0048b2b01e8d09a07137de3b7c18",
+        "target_source": "examples/shared-screens/machine-v1/common/z-offset.yaml",
+        "target_sha256": "374e268c0b5469be22ced58d8388404d627a243a2371b4428bc005fa391cfe83",
+        "param": null
+      }
+    ],
+    "actions": [
+      {
+        "kind": "draft",
+        "id": "z_offset",
+        "before": "0",
+        "after": "-3.2",
+        "cancel": true,
+        "path": "shared/machine-v1/common/z-offset.yaml",
+        "source": "examples/shared-screens/machine-v1/common/z-offset.yaml",
+        "source_sha256": "374e268c0b5469be22ced58d8388404d627a243a2371b4428bc005fa391cfe83"
+      },
+      {
+        "kind": "check",
+        "field": "z_offset",
+        "value": "0",
+        "disable": [
+          "Apply home Z offset"
+        ],
+        "path": "shared/machine-v1/common/z-offset.yaml",
+        "source": "examples/shared-screens/machine-v1/common/z-offset.yaml",
+        "source_sha256": "374e268c0b5469be22ced58d8388404d627a243a2371b4428bc005fa391cfe83"
+      }
+    ],
+    "returns": [
+      {
+        "from": "shared/machine-v1/common/z-offset.yaml",
+        "to": "motion.yaml",
+        "action": "back",
+        "node_ids": [
+          "n15"
+        ],
+        "source": "examples/shared-screens/machine-v1/common/z-offset.yaml",
+        "source_sha256": "374e268c0b5469be22ced58d8388404d627a243a2371b4428bc005fa391cfe83",
+        "target_source": "examples/interface-sets/lathe/motion.yaml",
+        "target_sha256": "48726e44664233e103aacbd6223407d7a71d0048b2b01e8d09a07137de3b7c18",
+        "param": null
+      },
+      {
+        "from": "motion.yaml",
+        "to": "home.yaml",
+        "action": "back",
+        "node_ids": [
+          "n21"
+        ],
+        "source": "examples/interface-sets/lathe/motion.yaml",
+        "source_sha256": "48726e44664233e103aacbd6223407d7a71d0048b2b01e8d09a07137de3b7c18",
+        "target_source": "examples/interface-sets/lathe/home.yaml",
+        "target_sha256": "4cad06111002e85e6e672bfb0462d75476b0db9a956c8958f6eee1f5dddc1fbe",
+        "param": null
+      }
+    ]
+  },
+  {
+    "id": "cnc-unreferenced",
+    "family": "cnc",
+    "preset": "small-panel",
+    "title": "Reference readiness: unknown homing report and all three protected axis controls",
+    "fixture": "read-only-preparation",
+    "profile": {
+      "modal": "G54",
+      "axes": [
+        "X",
+        "Y",
+        "Z"
+      ],
+      "probe": false,
+      "status": "Idle"
+    },
+    "route": [
+      {
+        "from": "home.yaml",
+        "to": "milling-preflight.yaml",
+        "action": "milling-preflight.yaml",
+        "node_ids": [
+          "n16"
+        ],
+        "source": "examples/interface-sets/cnc/home.yaml",
+        "source_sha256": "23144d0143a8a295fbb718874a282f4086fba226f65c0ea1cbb0e33664461f7b",
+        "target_source": "examples/interface-sets/cnc/milling-preflight.yaml",
+        "target_sha256": "3e381d5b48218e356217bfaf0375cbcf92f034260c0d9d742c48c94a0949e6d9",
+        "param": null
+      },
+      {
+        "from": "milling-preflight.yaml",
+        "to": "shared/machine-v1/common/homing.yaml",
+        "action": "shared/machine-v1/common/homing.yaml",
+        "node_ids": [
+          "n6"
+        ],
+        "source": "examples/interface-sets/cnc/milling-preflight.yaml",
+        "source_sha256": "3e381d5b48218e356217bfaf0375cbcf92f034260c0d9d742c48c94a0949e6d9",
+        "target_source": "examples/shared-screens/machine-v1/common/homing.yaml",
+        "target_sha256": "0a50fbc0c87b7051a86aa544527e448f2dddfa14efef6168bbb645c262723620",
+        "param": null
+      }
+    ],
+    "actions": [
+      {
+        "kind": "check",
+        "text": [
+          "Reference axes",
+          "Referencing not permitted",
+          "X reference not reported",
+          "Y reference not reported",
+          "Z reference not reported"
+        ],
+        "disable": [
+          "Reference X",
+          "Reference Y",
+          "Reference Z"
+        ],
+        "absent": [],
+        "path": "shared/machine-v1/common/homing.yaml",
+        "source": "examples/shared-screens/machine-v1/common/homing.yaml",
+        "source_sha256": "0a50fbc0c87b7051a86aa544527e448f2dddfa14efef6168bbb645c262723620"
+      }
+    ],
+    "returns": [
+      {
+        "from": "shared/machine-v1/common/homing.yaml",
+        "to": "milling-preflight.yaml",
+        "action": "back",
+        "node_ids": [
+          "n28"
+        ],
+        "source": "examples/shared-screens/machine-v1/common/homing.yaml",
+        "source_sha256": "0a50fbc0c87b7051a86aa544527e448f2dddfa14efef6168bbb645c262723620",
+        "target_source": "examples/interface-sets/cnc/milling-preflight.yaml",
+        "target_sha256": "3e381d5b48218e356217bfaf0375cbcf92f034260c0d9d742c48c94a0949e6d9",
+        "param": null
+      },
+      {
+        "from": "milling-preflight.yaml",
+        "to": "home.yaml",
+        "action": "back",
+        "node_ids": [
+          "n12"
+        ],
+        "source": "examples/interface-sets/cnc/milling-preflight.yaml",
+        "source_sha256": "3e381d5b48218e356217bfaf0375cbcf92f034260c0d9d742c48c94a0949e6d9",
+        "target_source": "examples/interface-sets/cnc/home.yaml",
+        "target_sha256": "23144d0143a8a295fbb718874a282f4086fba226f65c0ea1cbb0e33664461f7b",
+        "param": null
+      }
+    ]
+  },
+  {
+    "id": "plotter-reference-xy",
+    "family": "plotter",
+    "preset": "long-bar-landscape",
+    "title": "Only configured XY axes are shown in reference readiness",
+    "fixture": "read-only-preparation",
+    "profile": {
+      "modal": "G54",
+      "axes": [
+        "X",
+        "Y"
+      ],
+      "probe": false,
+      "status": "Idle"
+    },
+    "route": [
+      {
+        "from": "home.yaml",
+        "to": "shared/machine-v1/common/motion.yaml",
+        "action": "shared/machine-v1/common/motion.yaml",
+        "node_ids": [
+          "n11"
+        ],
+        "source": "examples/interface-sets/plotter/home.yaml",
+        "source_sha256": "7b17ae84e01af36eaf26f7ce9d4424e48e63d3d929cd7b294bad2fd289ff7e4a",
+        "target_source": "examples/shared-screens/machine-v1/common/motion.yaml",
+        "target_sha256": "2c7b379c048348579cefdb7e412a128c83bae33de314477ea77b421988e1a47e",
+        "param": null
+      },
+      {
+        "from": "shared/machine-v1/common/motion.yaml",
+        "to": "shared/machine-v1/common/homing.yaml",
+        "action": "shared/machine-v1/common/homing.yaml",
+        "node_ids": [
+          "n14"
+        ],
+        "source": "examples/shared-screens/machine-v1/common/motion.yaml",
+        "source_sha256": "2c7b379c048348579cefdb7e412a128c83bae33de314477ea77b421988e1a47e",
+        "target_source": "examples/shared-screens/machine-v1/common/homing.yaml",
+        "target_sha256": "0a50fbc0c87b7051a86aa544527e448f2dddfa14efef6168bbb645c262723620",
+        "param": null
+      }
+    ],
+    "actions": [
+      {
+        "kind": "check",
+        "text": [
+          "Reference axes",
+          "Referencing not permitted",
+          "X reference not reported",
+          "Y reference not reported"
+        ],
+        "disable": [
+          "Reference X",
+          "Reference Y"
+        ],
+        "absent": [
+          "Reference Z"
+        ],
+        "path": "shared/machine-v1/common/homing.yaml",
+        "source": "examples/shared-screens/machine-v1/common/homing.yaml",
+        "source_sha256": "0a50fbc0c87b7051a86aa544527e448f2dddfa14efef6168bbb645c262723620"
+      }
+    ],
+    "returns": [
+      {
+        "from": "shared/machine-v1/common/homing.yaml",
+        "to": "shared/machine-v1/common/motion.yaml",
+        "action": "back",
+        "node_ids": [
+          "n27"
+        ],
+        "source": "examples/shared-screens/machine-v1/common/homing.yaml",
+        "source_sha256": "0a50fbc0c87b7051a86aa544527e448f2dddfa14efef6168bbb645c262723620",
+        "target_source": "examples/shared-screens/machine-v1/common/motion.yaml",
+        "target_sha256": "2c7b379c048348579cefdb7e412a128c83bae33de314477ea77b421988e1a47e",
+        "param": null
+      },
+      {
+        "from": "shared/machine-v1/common/motion.yaml",
+        "to": "home.yaml",
+        "action": "back",
+        "node_ids": [
+          "n22"
+        ],
+        "source": "examples/shared-screens/machine-v1/common/motion.yaml",
+        "source_sha256": "2c7b379c048348579cefdb7e412a128c83bae33de314477ea77b421988e1a47e",
+        "target_source": "examples/interface-sets/plotter/home.yaml",
+        "target_sha256": "7b17ae84e01af36eaf26f7ce9d4424e48e63d3d929cd7b294bad2fd289ff7e4a",
+        "param": null
+      }
+    ]
+  },
+  {
+    "id": "cnc-probe-readonly",
+    "family": "cnc",
+    "preset": "esp-square",
+    "title": "Configured synthetic probe with no signal observation and no execution authorization",
+    "fixture": "read-only-preparation",
+    "profile": {
+      "modal": "G55",
+      "axes": [
+        "X",
+        "Y",
+        "Z"
+      ],
+      "probe": true,
+      "status": "Idle"
+    },
+    "route": [
+      {
+        "from": "home.yaml",
+        "to": "motion.yaml",
+        "action": "motion.yaml",
+        "node_ids": [
+          "n15"
+        ],
+        "source": "examples/interface-sets/cnc/home.yaml",
+        "source_sha256": "23144d0143a8a295fbb718874a282f4086fba226f65c0ea1cbb0e33664461f7b",
+        "target_source": "examples/interface-sets/cnc/motion.yaml",
+        "target_sha256": "33974850074c4f4e95179a3bd685df0f15964a636243047640793b7e99f0c36b",
+        "param": null
+      },
+      {
+        "from": "motion.yaml",
+        "to": "shared/machine-v1/common/probe.yaml",
+        "action": "shared/machine-v1/common/probe.yaml",
+        "node_ids": [
+          "n16"
+        ],
+        "source": "examples/interface-sets/cnc/motion.yaml",
+        "source_sha256": "33974850074c4f4e95179a3bd685df0f15964a636243047640793b7e99f0c36b",
+        "target_source": "examples/shared-screens/machine-v1/common/probe.yaml",
+        "target_sha256": "76f2e904107e6ce4b26fb2f912dad3c22b16aa8fe12ad71c1bed4ba61883a1b9",
+        "param": null
+      }
+    ],
+    "actions": [
+      {
+        "kind": "check",
+        "text": [
+          "Probe signal unavailable",
+          "G55"
+        ],
+        "absent": [
+          "Probe routines"
+        ],
+        "path": "shared/machine-v1/common/probe.yaml",
+        "source": "examples/shared-screens/machine-v1/common/probe.yaml",
+        "source_sha256": "76f2e904107e6ce4b26fb2f912dad3c22b16aa8fe12ad71c1bed4ba61883a1b9"
+      }
+    ],
+    "returns": [
+      {
+        "from": "shared/machine-v1/common/probe.yaml",
+        "to": "motion.yaml",
+        "action": "back",
+        "node_ids": [
+          "n15"
+        ],
+        "source": "examples/shared-screens/machine-v1/common/probe.yaml",
+        "source_sha256": "76f2e904107e6ce4b26fb2f912dad3c22b16aa8fe12ad71c1bed4ba61883a1b9",
+        "target_source": "examples/interface-sets/cnc/motion.yaml",
+        "target_sha256": "33974850074c4f4e95179a3bd685df0f15964a636243047640793b7e99f0c36b",
+        "param": null
+      },
+      {
+        "from": "motion.yaml",
+        "to": "home.yaml",
+        "action": "back",
+        "node_ids": [
+          "n21"
+        ],
+        "source": "examples/interface-sets/cnc/motion.yaml",
+        "source_sha256": "33974850074c4f4e95179a3bd685df0f15964a636243047640793b7e99f0c36b",
+        "target_source": "examples/interface-sets/cnc/home.yaml",
+        "target_sha256": "23144d0143a8a295fbb718874a282f4086fba226f65c0ea1cbb0e33664461f7b",
+        "param": null
+      }
+    ]
+  },
+  {
+    "id": "lathe-tool-two",
+    "family": "lathe",
+    "preset": "small-panel",
+    "title": "Inspect T2 details and demonstrate tool change is unavailable",
+    "fixture": "read-only-preparation",
+    "profile": {
+      "modal": "G54",
+      "axes": [
+        "X",
+        "Z"
+      ],
+      "probe": false,
+      "status": "Idle"
+    },
+    "route": [
+      {
+        "from": "home.yaml",
+        "to": "turning-preflight.yaml",
+        "action": "turning-preflight.yaml",
+        "node_ids": [
+          "n14"
+        ],
+        "source": "examples/interface-sets/lathe/home.yaml",
+        "source_sha256": "4cad06111002e85e6e672bfb0462d75476b0db9a956c8958f6eee1f5dddc1fbe",
+        "target_source": "examples/interface-sets/lathe/turning-preflight.yaml",
+        "target_sha256": "5b954361f08a605ab350bc54b82ac23edbe419bddf2493fe0268203f7d24802d",
+        "param": null
+      },
+      {
+        "from": "turning-preflight.yaml",
+        "to": "shared/machine-v1/motion/tools.yaml",
+        "action": "shared/machine-v1/motion/tools.yaml",
+        "node_ids": [
+          "n7"
+        ],
+        "source": "examples/interface-sets/lathe/turning-preflight.yaml",
+        "source_sha256": "5b954361f08a605ab350bc54b82ac23edbe419bddf2493fe0268203f7d24802d",
+        "target_source": "examples/shared-screens/machine-v1/motion/tools.yaml",
+        "target_sha256": "82b0f885e03d5f641b9af899780ea096a63902fd4119a8c486a5569f3669f3e5",
+        "param": null
+      }
+    ],
+    "actions": [
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/motion/tool-detail.yaml",
+        "param": {
+          "tool": "2"
+        },
+        "edge": {
+          "from": "shared/machine-v1/motion/tools.yaml",
+          "to": "shared/machine-v1/motion/tool-detail.yaml",
+          "action": "shared/machine-v1/motion/tool-detail.yaml",
+          "node_ids": [
+            "n13",
+            "n14"
+          ],
+          "source": "examples/shared-screens/machine-v1/motion/tools.yaml",
+          "source_sha256": "82b0f885e03d5f641b9af899780ea096a63902fd4119a8c486a5569f3669f3e5",
+          "target_source": "examples/shared-screens/machine-v1/motion/tool-detail.yaml",
+          "target_sha256": "98987f346c72cd05587f14ed5b8f31c0b35eaa1d209bd7fe46e9a8b400f14b86",
+          "param": {
+            "tool": "2"
+          }
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "Tool 2",
+          "No reading",
+          "Tool change not permitted"
+        ],
+        "disable": [
+          "Request tool 2"
+        ],
+        "path": "shared/machine-v1/motion/tool-detail.yaml",
+        "source": "examples/shared-screens/machine-v1/motion/tool-detail.yaml",
+        "source_sha256": "98987f346c72cd05587f14ed5b8f31c0b35eaa1d209bd7fe46e9a8b400f14b86"
+      }
+    ],
+    "returns": [
+      {
+        "from": "shared/machine-v1/motion/tool-detail.yaml",
+        "to": "shared/machine-v1/motion/tools.yaml",
+        "action": "back",
+        "node_ids": [
+          "n18"
+        ],
+        "source": "examples/shared-screens/machine-v1/motion/tool-detail.yaml",
+        "source_sha256": "98987f346c72cd05587f14ed5b8f31c0b35eaa1d209bd7fe46e9a8b400f14b86",
+        "target_source": "examples/shared-screens/machine-v1/motion/tools.yaml",
+        "target_sha256": "82b0f885e03d5f641b9af899780ea096a63902fd4119a8c486a5569f3669f3e5",
+        "param": null
+      },
+      {
+        "from": "shared/machine-v1/motion/tools.yaml",
+        "to": "turning-preflight.yaml",
+        "action": "back",
+        "node_ids": [
+          "n21"
+        ],
+        "source": "examples/shared-screens/machine-v1/motion/tools.yaml",
+        "source_sha256": "82b0f885e03d5f641b9af899780ea096a63902fd4119a8c486a5569f3669f3e5",
+        "target_source": "examples/interface-sets/lathe/turning-preflight.yaml",
+        "target_sha256": "5b954361f08a605ab350bc54b82ac23edbe419bddf2493fe0268203f7d24802d",
+        "param": null
+      },
+      {
+        "from": "turning-preflight.yaml",
+        "to": "home.yaml",
+        "action": "back",
+        "node_ids": [
+          "n11"
+        ],
+        "source": "examples/interface-sets/lathe/turning-preflight.yaml",
+        "source_sha256": "5b954361f08a605ab350bc54b82ac23edbe419bddf2493fe0268203f7d24802d",
+        "target_source": "examples/interface-sets/lathe/home.yaml",
+        "target_sha256": "4cad06111002e85e6e672bfb0462d75476b0db9a956c8958f6eee1f5dddc1fbe",
+        "param": null
+      }
+    ]
+  },
+  {
+    "id": "laser-tool-zero",
+    "family": "laser",
+    "preset": "panel-portrait",
+    "title": "Inspect T0 details then work-coordinate catalogue, never request a tool",
+    "fixture": "read-only-preparation",
+    "profile": {
+      "modal": "G54",
+      "axes": [
+        "X",
+        "Y",
+        "Z"
+      ],
+      "probe": false,
+      "status": "Idle"
+    },
+    "route": [
+      {
+        "from": "home.yaml",
+        "to": "settings.yaml",
+        "action": "settings.yaml",
+        "node_ids": [
+          "n41"
+        ],
+        "source": "examples/interface-sets/laser/home.yaml",
+        "source_sha256": "c24d302a018a353c000349cb991f2295fa1463530516cfef4a0f50b89a8c2312",
+        "target_source": "examples/interface-sets/laser/settings.yaml",
+        "target_sha256": "3382c5332bff4141bc7346a7be28cfa1ce168aad14561c35bf52d7c1a865babb",
+        "param": null
+      },
+      {
+        "from": "settings.yaml",
+        "to": "shared/machine-v1/machine-settings.yaml",
+        "action": "shared/machine-v1/machine-settings.yaml",
+        "node_ids": [
+          "n20"
+        ],
+        "source": "examples/interface-sets/laser/settings.yaml",
+        "source_sha256": "3382c5332bff4141bc7346a7be28cfa1ce168aad14561c35bf52d7c1a865babb",
+        "target_source": "examples/shared-screens/machine-v1/machine-settings.yaml",
+        "target_sha256": "e349d082ddb6cc2e95ee07e2bc2d31736bdd0dfc61a03a9b2d0210890a8c7397",
+        "param": null
+      },
+      {
+        "from": "shared/machine-v1/machine-settings.yaml",
+        "to": "shared/machine-v1/motion/tools.yaml",
+        "action": "shared/machine-v1/motion/tools.yaml",
+        "node_ids": [
+          "n8"
+        ],
+        "source": "examples/shared-screens/machine-v1/machine-settings.yaml",
+        "source_sha256": "e349d082ddb6cc2e95ee07e2bc2d31736bdd0dfc61a03a9b2d0210890a8c7397",
+        "target_source": "examples/shared-screens/machine-v1/motion/tools.yaml",
+        "target_sha256": "82b0f885e03d5f641b9af899780ea096a63902fd4119a8c486a5569f3669f3e5",
+        "param": null
+      }
+    ],
+    "actions": [
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/motion/tool-detail.yaml",
+        "param": {
+          "tool": "0"
+        },
+        "edge": {
+          "from": "shared/machine-v1/motion/tools.yaml",
+          "to": "shared/machine-v1/motion/tool-detail.yaml",
+          "action": "shared/machine-v1/motion/tool-detail.yaml",
+          "node_ids": [
+            "n12"
+          ],
+          "source": "examples/shared-screens/machine-v1/motion/tools.yaml",
+          "source_sha256": "82b0f885e03d5f641b9af899780ea096a63902fd4119a8c486a5569f3669f3e5",
+          "target_source": "examples/shared-screens/machine-v1/motion/tool-detail.yaml",
+          "target_sha256": "98987f346c72cd05587f14ed5b8f31c0b35eaa1d209bd7fe46e9a8b400f14b86",
+          "param": {
+            "tool": "0"
+          }
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "Tool 0",
+          "No reading",
+          "Tool change not permitted"
+        ],
+        "disable": [
+          "Request tool 0"
+        ],
+        "path": "shared/machine-v1/motion/tool-detail.yaml",
+        "source": "examples/shared-screens/machine-v1/motion/tool-detail.yaml",
+        "source_sha256": "98987f346c72cd05587f14ed5b8f31c0b35eaa1d209bd7fe46e9a8b400f14b86"
+      },
+      {
+        "kind": "nav",
+        "path": "shared/machine-v1/motion/coordinate-systems.yaml",
+        "param": null,
+        "edge": {
+          "from": "shared/machine-v1/motion/tool-detail.yaml",
+          "to": "shared/machine-v1/motion/coordinate-systems.yaml",
+          "action": "shared/machine-v1/motion/coordinate-systems.yaml",
+          "node_ids": [
+            "n15"
+          ],
+          "source": "examples/shared-screens/machine-v1/motion/tool-detail.yaml",
+          "source_sha256": "98987f346c72cd05587f14ed5b8f31c0b35eaa1d209bd7fe46e9a8b400f14b86",
+          "target_source": "examples/shared-screens/machine-v1/motion/coordinate-systems.yaml",
+          "target_sha256": "5a47042abaae2e8d7c8d33de4681c9c692abe0ec3cd63628c4be4582449fb071",
+          "param": null
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "G54"
+        ],
+        "path": "shared/machine-v1/motion/coordinate-systems.yaml",
+        "source": "examples/shared-screens/machine-v1/motion/coordinate-systems.yaml",
+        "source_sha256": "5a47042abaae2e8d7c8d33de4681c9c692abe0ec3cd63628c4be4582449fb071"
+      }
+    ],
+    "returns": [
+      {
+        "from": "shared/machine-v1/motion/coordinate-systems.yaml",
+        "to": "shared/machine-v1/motion/tool-detail.yaml",
+        "action": "back",
+        "node_ids": [
+          "n16"
+        ],
+        "source": "examples/shared-screens/machine-v1/motion/coordinate-systems.yaml",
+        "source_sha256": "5a47042abaae2e8d7c8d33de4681c9c692abe0ec3cd63628c4be4582449fb071",
+        "target_source": "examples/shared-screens/machine-v1/motion/tool-detail.yaml",
+        "target_sha256": "98987f346c72cd05587f14ed5b8f31c0b35eaa1d209bd7fe46e9a8b400f14b86",
+        "param": null
+      },
+      {
+        "from": "shared/machine-v1/motion/tool-detail.yaml",
+        "to": "shared/machine-v1/motion/tools.yaml",
+        "action": "back",
+        "node_ids": [
+          "n18"
+        ],
+        "source": "examples/shared-screens/machine-v1/motion/tool-detail.yaml",
+        "source_sha256": "98987f346c72cd05587f14ed5b8f31c0b35eaa1d209bd7fe46e9a8b400f14b86",
+        "target_source": "examples/shared-screens/machine-v1/motion/tools.yaml",
+        "target_sha256": "82b0f885e03d5f641b9af899780ea096a63902fd4119a8c486a5569f3669f3e5",
+        "param": null
+      },
+      {
+        "from": "shared/machine-v1/motion/tools.yaml",
+        "to": "shared/machine-v1/machine-settings.yaml",
+        "action": "back",
+        "node_ids": [
+          "n21"
+        ],
+        "source": "examples/shared-screens/machine-v1/motion/tools.yaml",
+        "source_sha256": "82b0f885e03d5f641b9af899780ea096a63902fd4119a8c486a5569f3669f3e5",
+        "target_source": "examples/shared-screens/machine-v1/machine-settings.yaml",
+        "target_sha256": "e349d082ddb6cc2e95ee07e2bc2d31736bdd0dfc61a03a9b2d0210890a8c7397",
+        "param": null
+      },
+      {
+        "from": "shared/machine-v1/machine-settings.yaml",
+        "to": "settings.yaml",
+        "action": "back",
+        "node_ids": [
+          "n11"
+        ],
+        "source": "examples/shared-screens/machine-v1/machine-settings.yaml",
+        "source_sha256": "e349d082ddb6cc2e95ee07e2bc2d31736bdd0dfc61a03a9b2d0210890a8c7397",
+        "target_source": "examples/interface-sets/laser/settings.yaml",
+        "target_sha256": "3382c5332bff4141bc7346a7be28cfa1ce168aad14561c35bf52d7c1a865babb",
+        "param": null
+      },
+      {
+        "from": "settings.yaml",
+        "to": "home.yaml",
+        "action": "back",
+        "node_ids": [
+          "n25"
+        ],
+        "source": "examples/interface-sets/laser/settings.yaml",
+        "source_sha256": "3382c5332bff4141bc7346a7be28cfa1ce168aad14561c35bf52d7c1a865babb",
+        "target_source": "examples/interface-sets/laser/home.yaml",
+        "target_sha256": "c24d302a018a353c000349cb991f2295fa1463530516cfef4a0f50b89a8c2312",
+        "param": null
+      }
+    ]
+  },
+  {
+    "id": "universal-axis-detail",
+    "family": "universal-large",
+    "preset": "1080p",
+    "title": "Inspect X-axis observations with distinct reported machine and work values",
+    "fixture": "read-only-preparation",
+    "profile": {
+      "modal": "G54",
+      "axes": [
+        "X",
+        "Y",
+        "Z"
+      ],
+      "probe": false,
+      "status": "Idle"
+    },
+    "route": [
+      {
+        "from": "home.yaml",
+        "to": "axis-info.yaml",
+        "action": "axis-info.yaml",
+        "node_ids": [
+          "n17.destination"
+        ],
+        "source": "examples/interface-sets/universal-large/home.yaml",
+        "source_sha256": "dc200bf1787e843eae984d973c2f983023516dbc22c538ee23b2851583103e18",
+        "target_source": "examples/interface-sets/universal-large/axis-info.yaml",
+        "target_sha256": "8541f3c40a853d528a87d6fa80362cc2170fd668df65a7f53ade51379c752b86",
+        "param": null
+      }
+    ],
+    "actions": [
+      {
+        "kind": "nav",
+        "path": "observe-axis.yaml",
+        "param": {
+          "axis": "x"
+        },
+        "edge": {
+          "from": "axis-info.yaml",
+          "to": "observe-axis.yaml",
+          "action": "observe-axis.yaml",
+          "node_ids": [
+            "n49"
+          ],
+          "source": "examples/interface-sets/universal-large/axis-info.yaml",
+          "source_sha256": "8541f3c40a853d528a87d6fa80362cc2170fd668df65a7f53ade51379c752b86",
+          "target_source": "examples/interface-sets/universal-large/observe-axis.yaml",
+          "target_sha256": "7a6405fde94fc71e282c6c33789d554602cb8109144e207d6f3f762aff6c1a5b",
+          "param": {
+            "axis": "x"
+          }
+        }
+      },
+      {
+        "kind": "check",
+        "text": [
+          "X observations"
+        ],
+        "machine_axis": "x",
+        "path": "observe-axis.yaml",
+        "source": "examples/interface-sets/universal-large/observe-axis.yaml",
+        "source_sha256": "7a6405fde94fc71e282c6c33789d554602cb8109144e207d6f3f762aff6c1a5b"
+      }
+    ],
+    "returns": [
+      {
+        "from": "observe-axis.yaml",
+        "to": "axis-info.yaml",
+        "action": "back",
+        "node_ids": [
+          "n46",
+          "n9"
+        ],
+        "source": "examples/interface-sets/universal-large/observe-axis.yaml",
+        "source_sha256": "7a6405fde94fc71e282c6c33789d554602cb8109144e207d6f3f762aff6c1a5b",
+        "target_source": "examples/interface-sets/universal-large/axis-info.yaml",
+        "target_sha256": "8541f3c40a853d528a87d6fa80362cc2170fd668df65a7f53ade51379c752b86",
+        "param": null
+      },
+      {
+        "from": "axis-info.yaml",
+        "to": "home.yaml",
+        "action": "back",
+        "node_ids": [
+          "n58"
+        ],
+        "source": "examples/interface-sets/universal-large/axis-info.yaml",
+        "source_sha256": "8541f3c40a853d528a87d6fa80362cc2170fd668df65a7f53ade51379c752b86",
+        "target_source": "examples/interface-sets/universal-large/home.yaml",
+        "target_sha256": "dc200bf1787e843eae984d973c2f983023516dbc22c538ee23b2851583103e18",
+        "param": null
+      }
+    ]
+  }
+]

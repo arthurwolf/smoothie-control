@@ -1032,6 +1032,50 @@
         },
         {
           "kind": "request",
+          "id": 105,
+          "intent": {
+            "kind": "job_start"
+          },
+          "now_ms": 1,
+          "expect_commands": [],
+          "expect_error": "busy"
+        },
+        {
+          "kind": "request",
+          "id": 106,
+          "intent": {
+            "kind": "query",
+            "query_kind": "job_progress"
+          },
+          "now_ms": 1,
+          "expect_commands": [
+            "M27\n"
+          ]
+        },
+        {
+          "kind": "transport_data",
+          "text": "Not SD printing\nok\n",
+          "now_ms": 1
+        },
+        {
+          "kind": "request",
+          "id": 107,
+          "intent": {
+            "kind": "job_select",
+            "path": "fixture.nc"
+          },
+          "now_ms": 1,
+          "expect_commands": [
+            "M23 fixture.nc\n"
+          ]
+        },
+        {
+          "kind": "transport_data",
+          "text": "File opened:fixture.nc Size:100\nFile selected\nok\n",
+          "now_ms": 1
+        },
+        {
+          "kind": "request",
           "id": 104,
           "intent": {
             "kind": "query",
@@ -3695,6 +3739,200 @@
           "text": "ok\n",
           "now_ms": 1,
           "expect_error": "malformed_response"
+        }
+      ]
+    },
+    {
+      "name": "homing-acknowledgement-and-alarm",
+      "events": [
+        {
+          "kind": "request",
+          "id": 100,
+          "intent": {
+            "kind": "connect"
+          },
+          "now_ms": 1
+        },
+        {
+          "kind": "transport_opened",
+          "now_ms": 1
+        },
+        {
+          "kind": "request",
+          "id": 101,
+          "intent": {
+            "kind": "query",
+            "query_kind": "homing"
+          },
+          "now_ms": 2,
+          "expect_commands": [
+            "G28.6\n"
+          ]
+        },
+        {
+          "kind": "transport_data",
+          "text": "X:1 Y:1 Z:0\n",
+          "now_ms": 3,
+          "expect_snapshot": {
+            "homed.x": "unknown",
+            "homed.y": "unknown"
+          }
+        },
+        {
+          "kind": "transport_data",
+          "text": "ok\n",
+          "now_ms": 4,
+          "expect_snapshot": {
+            "homed.x": "known_homed",
+            "homed.y": "known_homed"
+          }
+        },
+        {
+          "kind": "request",
+          "id": 102,
+          "intent": {
+            "kind": "query",
+            "query_kind": "homing"
+          },
+          "now_ms": 5,
+          "expect_commands": [
+            "G28.6\n"
+          ]
+        },
+        {
+          "kind": "transport_data",
+          "text": "X:0\nok\n",
+          "now_ms": 6,
+          "expect_snapshot": {
+            "homed.x": "known_unhomed",
+            "homed.y": "unknown"
+          }
+        },
+        {
+          "kind": "request",
+          "id": 103,
+          "intent": {
+            "kind": "query",
+            "query_kind": "homing"
+          },
+          "now_ms": 7,
+          "expect_commands": [
+            "G28.6\n"
+          ]
+        },
+        {
+          "kind": "transport_data",
+          "text": "X:0\nX:1\nok\n",
+          "now_ms": 8,
+          "expect_error": "malformed_response",
+          "expect_snapshot": {
+            "homed.x": "unknown",
+            "homed.y": "unknown"
+          }
+        },
+        {
+          "kind": "request",
+          "id": 104,
+          "intent": {
+            "kind": "query",
+            "query_kind": "homing"
+          },
+          "now_ms": 9,
+          "expect_commands": [
+            "G28.6\n"
+          ]
+        },
+        {
+          "kind": "transport_data",
+          "text": "ok X:1 Y:1\n",
+          "now_ms": 10,
+          "expect_snapshot": {
+            "homed.x": "known_homed",
+            "homed.y": "known_homed"
+          }
+        },
+        {
+          "kind": "transport_data",
+          "text": "!!\n",
+          "now_ms": 11,
+          "expect_snapshot": {
+            "homed.x": "unknown",
+            "homed.y": "unknown"
+          }
+        }
+      ]
+    },
+    {
+      "name": "version-pin-recheck",
+      "firmware_version": "fixture",
+      "capabilities": {
+        "query.firmware_identity": true,
+        "query.firmware_identity.require_match": true
+      },
+      "events": [
+        {
+          "kind": "request",
+          "id": 100,
+          "intent": {
+            "kind": "connect"
+          },
+          "now_ms": 1
+        },
+        {
+          "kind": "transport_opened",
+          "now_ms": 1
+        },
+        {
+          "kind": "request",
+          "id": 101,
+          "intent": {
+            "kind": "query",
+            "query_kind": "firmware_identity"
+          },
+          "expect_commands": [
+            "M115\n"
+          ],
+          "now_ms": 2
+        },
+        {
+          "kind": "transport_data",
+          "text": "FIRMWARE_NAME:Smoothieware2, FIRMWARE_VERSION:fixture\nok\n",
+          "now_ms": 3,
+          "expect_snapshot": {
+            "connection_state": "connected"
+          }
+        },
+        {
+          "kind": "request",
+          "id": 102,
+          "intent": {
+            "kind": "query",
+            "query_kind": "firmware_identity"
+          },
+          "expect_commands": [
+            "M115\n"
+          ],
+          "now_ms": 4
+        },
+        {
+          "kind": "request",
+          "id": 103,
+          "intent": {
+            "kind": "query",
+            "query_kind": "temperature"
+          },
+          "expect_commands": [],
+          "now_ms": 5
+        },
+        {
+          "kind": "transport_data",
+          "text": "FIRMWARE_NAME:Smoothieware2, FIRMWARE_VERSION:other\nok\n",
+          "now_ms": 6,
+          "expect_commands": [],
+          "expect_error": "firmware_version_mismatch",
+          "expect_snapshot": {
+            "connection_state": "error"
+          }
         }
       ]
     }

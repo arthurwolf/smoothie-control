@@ -10,15 +10,14 @@
 // Exit status: 0 all compiled, 2 at least one diagnostic, 3 internal error (arguments, I/O). With --jsonl every line is
 // one JSON object: {"type":"result",...}, {"type":"error",...}, then {"type":"summary","compiled":n,"failed":m}.
 #include "cli_support.hpp"
+#include "cli_files.hpp"
 #include <algorithm>
 #include <cstdio>
 #include <filesystem>
-#include <fstream>
 #include <iostream>
-#include <iterator>
 #include <optional>
 #include <string>
-#include <sys/stat.h>
+#include <set>
 #include <vector>
 
 // native/compiler-wasm/host_run.cpp defines SC_COMPILE_FUNCTION to run this same CLI through the Wasm module.
@@ -27,6 +26,7 @@
 #endif
 
 namespace fs = std::filesystem;
+namespace files = smoothie_control::compiler_cli::files;
 using namespace smoothie_control;
 using smoothie_control::compiler_cli::board_targets;
 using smoothie_control::compiler_cli::json_string;
@@ -52,87 +52,52 @@ public:
         if (!fs::is_directory(src_root, ec)) return internal("argument", "Missing source folder " + src_root.string());
         std::vector<std::string> sources;
         if (o_.only) {
-            if (!fs::is_regular_file(src_root / *o_.only, ec)) return internal("argument", "--only names no file under " + src_root.string() + ": " + *o_.only);
+            if (!files::relative_member(*o_.only) || !fs::is_regular_file(fs::symlink_status(src_root / *o_.only, ec)))
+                return internal("argument", "--only names no file under " + src_root.string() + ": " + *o_.only);
             sources.push_back(*o_.only);
-        } else if (!list_sources(src_root, sources)) return internal("io", "Cannot list " + src_root.string());
-        const SourceReader reader = [&](std::string_view path) -> std::optional<SourceFile> { return read_source(src_root, std::string(path)); };
+        } else if (!files::list_sources(src_root, sources)) return internal("io", "Cannot list " + src_root.string());
+        std::set<std::string> destinations;
+        for (const auto& source : sources) {
+            const auto destination = fs::path(source).replace_extension(".scpk").generic_string();
+            if (!destinations.insert(destination).second)
+                return internal("argument", "Multiple sources target " + destination);
+        }
         const auto registry_sha = generated_registry_sha256_bytes();
+        CompileInput input;
+        input.read = [&](std::string_view path) { return files::read_source(src_root, path); };
+        input.registry = &generated_component_registry();
+        input.registry_sha256 = registry_sha;
+        input.pc_stamps = true;
         for (const auto& [key, viewport] : targets) {
+            input.target = viewport;
+            input.retain_adaptive_variants = key == kAdaptivePackTarget;
+            const auto compiled = fs::path("compiled") / key;
             for (const auto& source : sources) {
-                CompileInput input;
                 input.source_path = source;
-                input.target = viewport;
-                input.retain_adaptive_variants = key == kAdaptivePackTarget;
-                input.read = reader;
-                input.registry = &generated_component_registry();
-                input.registry_sha256 = registry_sha;
-                input.pc_stamps = true;
                 const auto result = SC_COMPILE_FUNCTION(input);
-                const fs::path pack = o_.out / "compiled" / key / fs::path(source).replace_extension(".scpk");
+                const auto relative = compiled / fs::path(source).replace_extension(".scpk");
+                const auto pack = o_.out / relative;
                 if (!result.ok) {
                     ++failed_;
                     for (const auto& d : result.diagnostics) error(source, key, d);
-                    fs::remove(pack, ec);   // never leave the previous pack beside a source that no longer compiles
+                    if (fs::is_regular_file(fs::symlink_status(pack, ec))) fs::remove(pack, ec);
+                    if (ec && ec != std::errc::no_such_file_or_directory)
+                        return internal("io", "Cannot retire stale pack " + pack.string());
                     continue;
                 }
-                if (!write_atomic(pack, std::string(result.pack.begin(), result.pack.end()))) return internal("io", "Cannot write " + pack.string());
+                if (!files::write_atomic(pack, result.pack)) return internal("io", "Cannot write " + pack.string());
                 ++compiled_;
-                const auto relative = fs::path("compiled") / key / fs::path(source).replace_extension(".scpk");
                 if (o_.jsonl) std::cout << "{\"type\":\"result\",\"source\":" << json_string(source) << ",\"target\":" << json_string(key)
                                         << ",\"pack\":" << json_string(relative.generic_string()) << ",\"bytes\":" << result.pack.size() << "}\n";
                 else std::cout << "ok " << source << " " << key << " " << result.pack.size() << " bytes\n";
             }
         }
-        if (!write_atomic(o_.out / "compiled" / "FORMAT", compiled_format_line(registry_sha) + "\n")) return internal("io", "Cannot write compiled/FORMAT");
+        if (!files::write_atomic(o_.out / "compiled" / "FORMAT", compiled_format_line(registry_sha) + "\n")) return internal("io", "Cannot write compiled/FORMAT");
         summary();
         return failed_ ? 2 : 0;
     }
 
 private:
-    static bool skipped(const std::string& name) { return name.empty() || name[0] == '.'; }
-    bool list_sources(const fs::path& root, std::vector<std::string>& out) {
-        std::error_code ec;
-        fs::recursive_directory_iterator it(root, ec), end;
-        if (ec) return false;
-        for (; it != end; it.increment(ec)) {
-            if (ec) return false;
-            const auto name = it->path().filename().string();
-            if (skipped(name)) { if (it->is_directory(ec)) it.disable_recursion_pending(); continue; }
-            if (!it->is_regular_file(ec)) continue;
-            const auto extension = it->path().extension().string();
-            if (extension != ".yaml" && extension != ".yml") continue;
-            if (name == "package.yaml" || name == "interface.yaml" || name == "config.yaml") continue;
-            out.push_back(fs::relative(it->path(), root, ec).generic_string());
-        }
-        std::sort(out.begin(), out.end());
-        return true;
-    }
-    static std::optional<SourceFile> read_source(const fs::path& root, const std::string& path) {
-        if (path.empty() || path[0] == '/' || path.find("..") != std::string::npos) return std::nullopt;
-        const auto file = root / path;
-        struct stat st {};
-        if (::stat(file.c_str(), &st) != 0 || !S_ISREG(st.st_mode)) return std::nullopt;
-        std::ifstream in(file, std::ios::binary);
-        if (!in) return std::nullopt;
-        Bytes bytes{std::istreambuf_iterator<char>(in), {}};
-        return SourceFile{path, std::move(bytes), SourceStamp{std::uint64_t(st.st_size), std::int64_t(st.st_mtime)}};
-    }
-    static bool write_atomic(const fs::path& path, const std::string& bytes) {
-        std::error_code ec;
-        fs::create_directories(path.parent_path(), ec);
-        if (ec) return false;
-        const fs::path temp = path.parent_path() / ("." + path.filename().string() + ".sc-tmp");
-        {
-            std::ofstream out(temp, std::ios::binary | std::ios::trunc);
-            if (!out) return false;
-            out.write(bytes.data(), std::streamsize(bytes.size()));
-            out.flush();
-            if (!out) { fs::remove(temp, ec); return false; }
-        }
-        fs::rename(temp, path, ec);
-        if (ec) { fs::remove(temp, ec); return false; }
-        return true;
-    }
     void error(const std::string& source, const std::string& target, const CompileDiagnostic& d) {
         if (o_.jsonl) std::cout << "{\"type\":\"error\",\"source\":" << json_string(source) << ",\"target\":" << json_string(target)
                                 << ",\"path\":" << json_string(d.path) << ",\"line\":" << d.line << ",\"column\":" << d.column

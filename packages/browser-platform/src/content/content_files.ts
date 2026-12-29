@@ -4,6 +4,7 @@ import type { Result } from '@smoothie-control/contracts';
 // Ours
 import { success, failure, boundary_error } from '../result';
 import type { BrowserDatabase, ContentFileRecord, ScreenOverrideRevision } from '../storage/browser_database';
+import { ContentNameIndex, store_content_file } from '../storage/content_budget';
 import { parse_interface_id } from './interface_ids';
 import type { PackageReadLimits } from './source';
 
@@ -24,6 +25,19 @@ export type ContentMirror = (path: string, bytes: Uint8Array) => Promise<void>;
 /** Fallback reader for an interface whose source has no complete listing (an HTTP directory); misses are read through it and stored. */
 export type RemoteReader = (path: string, max_bytes: number, signal: AbortSignal) => Promise<Result<Uint8Array>>;
 
+interface RemoteBinding {
+ readonly reader: RemoteReader;
+ readonly lifetime: AbortController;
+ readonly pending: Map<string, { signal: AbortSignal | undefined; result: Promise<Result<Uint8Array>> }>;
+}
+interface MissingFile {
+ interface_id: string;
+ path: string;
+ max_bytes: number;
+ remote: RemoteBinding;
+ owner: AbortSignal;
+}
+
 /**
  * The browser's single content storage API, mirroring the firmware `ContentFiles`: plain files keyed by
  * `(interface_id, path)`, no revisions, manifests or hashes (plan A9/U10). Persistent mode uses IndexedDB; the explicit
@@ -32,18 +46,28 @@ export type RemoteReader = (path: string, max_bytes: number, signal: AbortSignal
  */
 export class ContentFiles {
  private mode: 'persistent' | 'ephemeral' = 'persistent'; private disposed = false;
- private memory = new Map<string, Map<string, ContentFileRecord>>(); private generations = new Map<string, number>(); private remotes = new Map<string, RemoteReader>();
+ private memory = new Map<string, Map<string, ContentFileRecord>>(); private generations = new Map<string, number>(); private remotes = new Map<string, RemoteBinding>();
+ private memory_total = 0;
+ private readonly stored_names = new ContentNameIndex();
+ private memory_names?: { owner: Map<string, ContentFileRecord>; names: Set<string> };
+ private file_versions = new Map<string, { base: number; paths: Map<string, number> }>();
  private mirrors = new Map<string, ContentMirror>();
  constructor(readonly database: BrowserDatabase, private readonly limits: PackageReadLimits, private readonly now_ms: () => number = () => Date.now()) {}
  get storage_mode(): 'persistent' | 'ephemeral' { return this.mode; }
  /** Ephemeral mode is explicit and never represents durable storage. */
- use_ephemeral(): void { this.mode = 'ephemeral'; }
+ use_ephemeral(): void { this.stored_names.clear(); this.mode = 'ephemeral'; }
  /** Monotonic change counter of one interface's files in this session (0 before any write). */
- generation(interface_id: string): number { return this.generations.get(interface_id) ?? 0; }
+ generation(interface_id: string, path?: string): number {
+  if (path === undefined) return this.generations.get(interface_id) ?? 0;
+  const versions = this.file_versions.get(interface_id);
+  return versions?.paths.get(path) ?? versions?.base ?? 0;
+ }
  /** Register a read-through source for misses; returns the detach function. */
  attach_remote(interface_id: string, reader: RemoteReader): () => void {
-  this.remotes.set(interface_id, reader);
-  return () => { if (this.remotes.get(interface_id) === reader) this.remotes.delete(interface_id); };
+  this.detach(interface_id);
+  const binding: RemoteBinding = { reader, lifetime: new AbortController(), pending: new Map() };
+  this.remotes.set(interface_id, binding);
+  return () => { if (this.remotes.get(interface_id) === binding) this.detach(interface_id); };
  }
 
  /**
@@ -55,25 +79,66 @@ export class ContentFiles {
  }
 
  /** Read one file; a miss is served by an attached remote reader (and stored) when one exists. */
- async read(interface_id: string, path: string, max_bytes: number, signal?: AbortSignal): Promise<Result<Uint8Array>> {
-  if (!Number.isSafeInteger(max_bytes) || max_bytes < 0 || max_bytes > this.limits.max_file_bytes) return failure('byte_limit', 'Invalid content read bound.', false);
+ read(interface_id: string, path: string, max_bytes: number, signal?: AbortSignal): Promise<Result<Uint8Array>> {
+  return this.read_bytes(interface_id, path, max_bytes, signal);
+ }
+
+ /** Validate stored dependencies without handing out file buffers. A local
+  * package uses one consistent transaction. Network misses must be resolved
+  * outside a transaction so they can be stored without blocking writers. */
+ async check_required(input: {
+  interface_id: string; paths: readonly string[]; max_bytes: number; signal: AbortSignal;
+ }): Promise<Result<void>> {
+  const { interface_id, paths, max_bytes, signal } = input;
+  if (this.disposed || signal.aborted) return failure('cancelled', 'Content read cancelled.');
+  if (!Number.isSafeInteger(max_bytes) || max_bytes < 0 || max_bytes > this.limits.max_file_bytes) {
+   return failure('byte_limit', 'Invalid content read bound.', false);
+  }
+  if (!paths.length) return success(undefined);
+  const remote = this.remotes.get(interface_id);
+  const memory = this.mode === 'ephemeral';
+  const retired = (): boolean => this.disposed || signal.aborted || this.remotes.get(interface_id) !== remote;
+  const inspect = async (): Promise<Result<void>> => {
+   // Each record can be as large as the entire image budget. Retain one
+   // at a time, checking in manifest order so the first failure is stable.
+   for (const path of paths) {
+    if (retired()) return failure('cancelled', 'Content source changed during validation.');
+    const result = await this.read_bytes(interface_id, path, max_bytes, signal, 'validate');
+    if (!result.ok) return result;
+   }
+   return success(undefined);
+  };
+  try {
+   return memory || remote ? await inspect() : await this.database.transaction('r', this.database.content_files, inspect);
+  } catch (error) { return { ok: false, error: boundary_error(error, 'Check required interface files') }; }
+ }
+
+ /** Stored records stay private. Copy only the requested range at the storage boundary. */
+ private async read_bytes(interface_id: string, path: string, max_bytes: number, signal?: AbortSignal, offset?: number | 'validate'): Promise<Result<Uint8Array>> {
+  const file_limit = typeof offset === 'number' ? this.limits.max_file_bytes : max_bytes;
+  if (!Number.isSafeInteger(file_limit) || file_limit < 0 || file_limit > this.limits.max_file_bytes) return failure('byte_limit', 'Invalid content read bound.', false);
   if (this.disposed || signal?.aborted) return failure('cancelled', 'Content read cancelled.');
   const key = this.key(interface_id, path); if (!key.ok) return key;
   try {
+   const owner = this.remotes.get(interface_id);
    const record = this.mode === 'ephemeral' ? this.memory.get(interface_id)?.get(key.value) : await this.database.content_files.get([interface_id, key.value]);
-   if (this.disposed || signal?.aborted) return failure('cancelled', 'Content read cancelled.');
-   if (!record) return this.read_remote(interface_id, key.value, max_bytes, signal);
-   if (record.bytes.byteLength > max_bytes) return failure('byte_limit', `Content file ${key.value} exceeds the requested limit.`, false);
-   return success(record.bytes.slice());
+   if (this.disposed || signal?.aborted || owner !== this.remotes.get(interface_id)) return failure('cancelled', 'Content read cancelled.');
+   const result = record ? success(record.bytes) : await this.read_remote(interface_id, key.value, file_limit, signal);
+   if (!result.ok) return result;
+   const bytes = result.value;
+   if (bytes.byteLength > file_limit) return failure('byte_limit', `Content file ${key.value} exceeds the requested limit.`, false);
+   // Validation alone borrows the private result. No buffer escapes check_required.
+   if (offset === 'validate') return result;
+   if (offset === undefined) return success(new Uint8Array(bytes));
+   if (offset > bytes.byteLength) return failure('invalid_slice', 'Asset offset exceeds the file length.', false);
+   return success(new Uint8Array(bytes.subarray(offset, offset + max_bytes)));
   } catch (error) { return { ok: false, error: boundary_error(error, 'Read interface content file') }; }
  }
 
  /** Bounded slice of a stored file (plugin asset paging). */
  async read_slice(interface_id: string, path: string, offset: number, max_bytes: number, signal?: AbortSignal): Promise<Result<Uint8Array>> {
   if (!Number.isSafeInteger(offset) || offset < 0 || !Number.isSafeInteger(max_bytes) || max_bytes < 0 || max_bytes > this.limits.max_file_bytes) return failure('invalid_slice', 'Asset slice is outside host bounds.', false);
-  const full = await this.read(interface_id, path, this.limits.max_file_bytes, signal); if (!full.ok) return full;
-  if (offset > full.value.byteLength) return failure('invalid_slice', 'Asset offset exceeds the file length.', false);
-  return success(full.value.slice(offset, Math.min(full.value.byteLength, offset + max_bytes)));
+  return this.read_bytes(interface_id, path, max_bytes, signal, offset);
  }
 
  /** Sorted paths stored for one interface (empty when it has none). */
@@ -91,24 +156,44 @@ export class ContentFiles {
   if (this.disposed) return failure('disposed', 'Content storage is closed.', false);
   const key = this.key(interface_id, path); if (!key.ok) return key;
   if (bytes.byteLength > this.limits.max_file_bytes) return failure('byte_limit', 'Content file exceeds the host limit.', false);
-  const record: ContentFileRecord = { interface_id, path: key.value, bytes: bytes.slice(), updated_at: this.now_ms() };
+  const saved = await this.save({ interface_id, path: key.value, bytes: new Uint8Array(bytes), updated_at: this.now_ms() });
+  return saved.ok ? success(undefined) : saved;
+ }
+
+ /** A conditional cache insert returns the existing record when a writer won the race. */
+ private async save(record: ContentFileRecord, retired?: () => boolean): Promise<Result<ContentFileRecord | undefined>> {
+  const { interface_id, path, bytes } = record;
   try {
    if (this.mode === 'ephemeral') {
     const files = this.memory.get(interface_id) ?? new Map<string, ContentFileRecord>();
-    const checked = this.check_folder([...files.values()].filter(file => file.path !== key.value).concat(record)); if (!checked.ok) return checked;
-    const total = this.memory_bytes() - (files.get(key.value)?.bytes.byteLength ?? 0) + bytes.byteLength;
+    const prior = files.get(path);
+    if (retired && prior) return success(prior);
+    if (!prior) {
+     if (files.size >= this.limits.max_files) return failure('file_limit', 'Interface has more files than the host limit.', false);
+     if (this.memory_names?.owner !== files) {
+      this.memory_names = { owner: files, names: new Set(Array.from(files.keys(), name => name.toLowerCase())) };
+     }
+     if (this.memory_names.names.has(path.toLowerCase())) return failure('path_collision', 'Interface paths differ only by letter case.', false);
+    }
+    const total = this.memory_total - (prior?.bytes.byteLength ?? 0) + bytes.byteLength;
     if (total > this.limits.max_package_bytes) return failure('memory_limit', 'Content does not fit temporary memory.', false);
-    files.set(key.value, record); this.memory.set(interface_id, files);
+    this.memory_total = total;
+    files.set(path, record);
+    if (!prior) this.memory_names?.names.add(path.toLowerCase());
+    this.memory.set(interface_id, files);
    } else {
-    let refused: Result<void> | undefined;
-    await this.database.transaction('rw', this.database.content_files, async () => {
-     const existing = await this.database.content_files.where('interface_id').equals(interface_id).toArray();
-     const checked = this.check_folder(existing.filter(file => file.path !== key.value).concat(record)); if (!checked.ok) { refused = checked; return; }
-     await this.database.content_files.put(record);
+    const { content_files, content_totals } = this.database;
+    const saved = await this.database.transaction('rw', [content_files, content_totals], async () => {
+     const prior = await content_files.get([interface_id, path]);
+     if (retired && prior) return success(prior);
+     const stored = await store_content_file(this.database, { prior, record, limits: this.limits, retired, index: this.stored_names });
+     return stored.ok ? success(undefined) : stored;
     });
-    if (refused) return refused;
+    if (!saved.ok || saved.value) return saved;
    }
-   this.bump(interface_id); return success(undefined);
+   // Filling a previously absent file must not retire the decode that requested it.
+   this.bump(interface_id, retired ? null : path);
+   return success(undefined);
   } catch (error) { return { ok: false, error: boundary_error(error, 'Write interface content file') }; }
  }
 
@@ -119,21 +204,30 @@ export class ContentFiles {
  async replace_interface(interface_id: string, files: readonly ContentFileWrite[]): Promise<Result<void>> {
   if (this.disposed) return failure('disposed', 'Content storage is closed.', false);
   if (!parse_interface_id(interface_id)) return failure('invalid_interface_id', 'Invalid interface id.', false);
+  if (files.length > this.limits.max_files) return failure('file_limit', 'Interface has more files than the host limit.', false);
+  let total = 0;
+  for (const file of files) {
+   total += file.bytes.byteLength;
+   if (total > this.limits.max_package_bytes) return failure('byte_limit', 'Interface exceeds the host byte limit.', false);
+  }
   const now = this.now_ms(); const records: ContentFileRecord[] = [];
   for (const file of files) {
    const key = this.key(interface_id, file.path); if (!key.ok) return key;
    if (file.bytes.byteLength > this.limits.max_file_bytes) return failure('byte_limit', `Content file ${key.value} exceeds the host limit.`, false);
-   records.push({ interface_id, path: key.value, bytes: file.bytes.slice(), updated_at: now });
+   records.push({ interface_id, path: key.value, bytes: new Uint8Array(file.bytes), updated_at: now });
   }
   const checked = this.check_folder(records); if (!checked.ok) return checked;
   try {
    if (this.mode === 'ephemeral') {
-    const retained = this.memory_bytes() - [...(this.memory.get(interface_id)?.values() ?? [])].reduce((sum, file) => sum + file.bytes.byteLength, 0);
-    if (retained + records.reduce((sum, file) => sum + file.bytes.byteLength, 0) > this.limits.max_package_bytes) return failure('memory_limit', 'Interface does not fit temporary memory.', false);
+    let retained = this.memory_total;
+    for (const file of this.memory.get(interface_id)?.values() ?? []) retained -= file.bytes.byteLength;
+    if (retained + total > this.limits.max_package_bytes) return failure('memory_limit', 'Interface does not fit temporary memory.', false);
+    if (this.memory_names?.owner === this.memory.get(interface_id)) this.memory_names = undefined;
     this.memory.set(interface_id, new Map(records.map(record => [record.path, record])));
+    this.memory_total = retained + total;
    } else {
-    const { content_files, screen_edit_undo, screen_overrides } = this.database;
-    const replaced = await this.database.transaction('rw', [content_files, screen_edit_undo, screen_overrides], async () => {
+    const { content_files, content_totals, screen_edit_undo, screen_overrides } = this.database;
+    const replaced = await this.database.transaction('rw', [content_files, content_totals, screen_edit_undo, screen_overrides], async () => {
      const incoming = new Map(records.map(record => [record.path, record]));
      const undo_records = await screen_edit_undo.where('interface_id').equals(interface_id).toArray();
      for (const undo of undo_records) {
@@ -155,10 +249,13 @@ export class ContentFiles {
      const admitted = this.check_folder(merged); if (!admitted.ok) return admitted;
      await content_files.where('interface_id').equals(interface_id).delete();
      await content_files.bulkPut(merged);
+     await content_totals.put({ interface_id, files: merged.length,
+      bytes: merged.reduce((total, file) => total + file.bytes.byteLength, 0) });
      return success(undefined);
     });
     if (!replaced.ok) return replaced;
    }
+   this.detach(interface_id);
    this.bump(interface_id); return success(undefined);
   } catch (error) { return { ok: false, error: boundary_error(error, 'Replace interface content files') }; }
  }
@@ -174,16 +271,18 @@ export class ContentFiles {
    const key = this.key(interface_id, file.path); if (!key.ok) return key;
    const previous = snapshots.get(key.value);
    if (previous && !same_bytes(previous, file.bytes)) return failure('edit_conflict', 'The preview used inconsistent source revisions.');
-   snapshots.set(key.value, file.bytes.slice());
+   if (!previous) snapshots.set(key.value, new Uint8Array(file.bytes));
   }
-  const bytes = request.candidate.slice();
+  const bytes = new Uint8Array(request.candidate);
   const scope = request.override && { ...request.override, identity: { ...request.override.identity } };
   try {
    const edit_id = crypto.randomUUID();
-   const { content_files, screen_edit_undo, screen_overrides } = this.database;
-   const result = await this.database.transaction('rw', [content_files, screen_edit_undo, screen_overrides], async () => {
-    const files = await content_files.where('interface_id').equals(interface_id).toArray();
-    const by_path = new Map(files.map(file => [file.path, file]));
+   const { content_files, content_totals, screen_edit_undo, screen_overrides } = this.database;
+   const result = await this.database.transaction('rw', [content_files, content_totals, screen_edit_undo, screen_overrides], async () => {
+    const keys = Array.from(snapshots.keys(), (name): [string, string] => [interface_id, name]);
+    const dependencies = await content_files.bulkGet(keys);
+    const by_path = new Map<string, ContentFileRecord>();
+    for (const file of dependencies) if (file) by_path.set(file.path, file);
     const prior = by_path.get(path.value);
     if (!prior) return failure('edit_conflict', 'The screen source is no longer stored.');
     for (const [dependency, expected] of snapshots) {
@@ -211,13 +310,12 @@ export class ContentFiles {
     }
     if (same_bytes(prior.bytes, bytes)) return failure('edit_unchanged', 'The candidate matches the current source.', false);
     const record = { interface_id, path: path.value, bytes, edit_id, updated_at: this.now_ms() };
-    by_path.set(path.value, record);
-    const checked = this.check_folder([...by_path.values()]); if (!checked.ok) return checked;
-    await content_files.put(record);
+    const saved = await store_content_file(this.database, { prior, record, limits: this.limits });
+    if (!saved.ok) return saved;
     await screen_edit_undo.put({ interface_id, path: path.value, edit_id, prior });
     return success(edit_id);
    });
-   if (result.ok) { this.bump(interface_id); if (!scope) await this.mirrors.get(interface_id)?.(path.value, bytes.slice()); }
+   if (result.ok) { this.bump(interface_id, scope ? null : path.value); if (!scope) await this.mirrors.get(interface_id)?.(path.value, bytes.slice()); }
    return result;
   } catch (error) { return { ok: false, error: boundary_error(error, 'Publish screen edit') }; }
  }
@@ -254,7 +352,7 @@ export class ContentFiles {
     else await screen_overrides.delete(key);
     return success(undefined);
    });
-   if (result.ok) this.bump(interface_id);
+   if (result.ok) this.bump(interface_id, null);
    return result;
   } catch (error) { return { ok: false, error: boundary_error(error, 'Undo screen override') }; }
  }
@@ -266,20 +364,19 @@ export class ContentFiles {
   const path = this.key(interface_id, request.path); if (!path.ok) return path;
   const key: [string, string] = [interface_id, path.value];
   try {
-   const { content_files, screen_edit_undo } = this.database;
+   const { content_files, content_totals, screen_edit_undo } = this.database;
    let restored: Uint8Array | undefined;
-   const result = await this.database.transaction('rw', [content_files, screen_edit_undo], async () => {
+   const result = await this.database.transaction('rw', [content_files, content_totals, screen_edit_undo], async () => {
     const undo = await screen_edit_undo.get(key);
-    const files = await content_files.where('interface_id').equals(interface_id).toArray();
-    const current = files.find(file => file.path === path.value);
+    const current = await content_files.get(key);
     if (!undo || undo.edit_id !== edit_id || current?.edit_id !== edit_id) return failure('edit_conflict', 'This edit is no longer the current saved screen.');
-    const checked = this.check_folder(files.filter(file => file !== current).concat(undo.prior)); if (!checked.ok) return checked;
-    await content_files.put(undo.prior);
+    const saved = await store_content_file(this.database, { prior: current, record: undo.prior, limits: this.limits });
+    if (!saved.ok) return saved;
     restored = undo.prior.bytes;
     await screen_edit_undo.delete(key);
     return success(undefined);
    });
-   if (result.ok) { this.bump(interface_id); if (restored) await this.mirrors.get(interface_id)?.(path.value, restored.slice()); }
+   if (result.ok) { this.bump(interface_id, path.value); if (restored) await this.mirrors.get(interface_id)?.(path.value, restored.slice()); }
    return result;
   } catch (error) { return { ok: false, error: boundary_error(error, 'Undo screen edit') }; }
  }
@@ -294,34 +391,54 @@ export class ContentFiles {
   const key = this.key(interface_id, path); if (!key.ok) return key;
   const apply = (record: ContentFileRecord | undefined): Result<{ record?: ContentFileRecord; bytes: Uint8Array }> => {
    if (!record) return failure('content_missing', `Content file ${key.value} is not stored for this interface.`, false);
-   const next = transform(record.bytes.slice()); if (!next.ok) return next;
-   if (!next.value) return success({ bytes: record.bytes.slice() });
+   const next = transform(new Uint8Array(record.bytes)); if (!next.ok) return next;
+   if (!next.value || same_bytes(next.value, record.bytes)) return success({ bytes: new Uint8Array(record.bytes) });
    if (next.value.byteLength > this.limits.max_file_bytes) return failure('byte_limit', 'Edited content exceeds the host limit.', false);
-   return success({ record: { interface_id, path: key.value, bytes: next.value.slice(), updated_at: this.now_ms() }, bytes: next.value.slice() });
+   // A Buffer slice can alias its parent. Separate the caller's bytes,
+   // the saved record and the result even for a view into a larger buffer.
+   const bytes = new Uint8Array(next.value);
+   return success({ record: { interface_id, path: key.value, bytes, updated_at: this.now_ms() }, bytes: bytes.slice() });
   };
   try {
    let outcome: Result<{ record?: ContentFileRecord; bytes: Uint8Array }> = failure('content_missing', 'Content update did not run.', false);
    if (this.mode === 'ephemeral') {
-    outcome = apply(this.memory.get(interface_id)?.get(key.value));
-    if (outcome.ok && outcome.value.record) this.memory.get(interface_id)?.set(key.value, outcome.value.record);
-   } else await this.database.transaction('rw', [this.database.content_files, this.database.screen_edit_undo], async () => {
+    const prior = this.memory.get(interface_id)?.get(key.value);
+    outcome = apply(prior);
+    if (prior && outcome.ok && outcome.value.record) {
+     const total = this.memory_total - prior.bytes.byteLength + outcome.value.record.bytes.byteLength;
+     if (total > this.limits.max_package_bytes) return failure('memory_limit', 'Content does not fit temporary memory.', false);
+     this.memory.get(interface_id)?.set(key.value, outcome.value.record);
+     this.memory_total = total;
+    }
+   } else await this.database.transaction('rw', [this.database.content_files, this.database.content_totals, this.database.screen_edit_undo], async () => {
     const { content_files, screen_edit_undo } = this.database;
     const prior = await content_files.get([interface_id, key.value]);
     outcome = apply(prior);
     if (prior && outcome.ok && outcome.value.record) {
      const edit_id = crypto.randomUUID();
-     await content_files.put({ ...outcome.value.record, edit_id });
+     const record = { ...outcome.value.record, edit_id };
+     const saved = await store_content_file(this.database, { prior, record, limits: this.limits });
+     if (!saved.ok) { outcome = saved; return; }
      await screen_edit_undo.put({ interface_id, path: key.value, edit_id, prior });
     }
    });
    if (!outcome.ok) return outcome;
    const changed = outcome.value.record !== undefined;
-   if (changed) { this.bump(interface_id); await this.mirrors.get(interface_id)?.(key.value, outcome.value.bytes.slice()); }
+   if (changed) { this.bump(interface_id, key.value); await this.mirrors.get(interface_id)?.(key.value, outcome.value.bytes.slice()); }
    return success({ bytes: outcome.value.bytes, changed });
   } catch (error) { return { ok: false, error: boundary_error(error, 'Update interface content file') }; }
  }
 
- dispose(): void { this.disposed = true; this.memory.clear(); this.remotes.clear(); this.mirrors.clear(); }
+ dispose(): void {
+  this.disposed = true;
+  this.memory.clear();
+  this.file_versions.clear();
+  this.stored_names.clear();
+  this.memory_names = undefined;
+  this.memory_total = 0;
+  for (const id of this.remotes.keys()) this.detach(id);
+  this.mirrors.clear();
+ }
 
  private key(interface_id: string, path: string): Result<string> {
   if (!parse_interface_id(interface_id)) return failure('invalid_interface_id', 'Invalid interface id.', false);
@@ -332,11 +449,28 @@ export class ContentFiles {
   if (files.length > this.limits.max_files) return failure('file_limit', 'Interface has more files than the host limit.', false);
   if (files.reduce((sum, file) => sum + file.bytes.byteLength, 0) > this.limits.max_package_bytes) return failure('byte_limit', 'Interface exceeds the host byte limit.', false);
   const folded = new Set<string>();
-  for (const file of files) { const lower = file.path.toLocaleLowerCase('en-US'); if (folded.has(lower)) return failure('path_collision', 'Interface paths differ only by letter case.', false); folded.add(lower); }
+  for (const file of files) { const lower = file.path.toLowerCase(); if (folded.has(lower)) return failure('path_collision', 'Interface paths differ only by letter case.', false); folded.add(lower); }
   return success(undefined);
  }
- private memory_bytes(): number { let total = 0; for (const files of this.memory.values()) for (const file of files.values()) total += file.bytes.byteLength; return total; }
- private bump(interface_id: string): void { this.generations.set(interface_id, this.generation(interface_id) + 1); }
+ /** Omit the path for a whole-folder replacement. Null denotes a change
+  * to the inventory or an override without replacing an existing source. */
+ private bump(interface_id: string, path?: string | null): void {
+  const next = this.generation(interface_id) + 1;
+  this.generations.set(interface_id, next);
+  if (path === null) return;
+  if (path === undefined) {
+   this.file_versions.set(interface_id, { base: next, paths: new Map() });
+   return;
+  }
+  let versions = this.file_versions.get(interface_id);
+  if (!versions) {
+   versions = { base: 0, paths: new Map() };
+   this.file_versions.set(interface_id, versions);
+  }
+  versions.paths.set(path, next);
+ }
+ /** The caller receives a private copy. Coalesce only readers with the same
+  * cancellation owner and byte limit, so an abort never cancels another owner. */
  private async read_remote(interface_id: string, path: string, max_bytes: number, signal?: AbortSignal): Promise<Result<Uint8Array>> {
   const remote = this.remotes.get(interface_id);
   if (!remote) {
@@ -345,16 +479,59 @@ export class ContentFiles {
     : `Content file ${path} is not stored for this interface.`;
    return failure('content_missing', message, false);
   }
-  const fetched = await remote(path, max_bytes, signal ?? new AbortController().signal); if (!fetched.ok) return fetched;
-  // Read-through caching is best effort: a failed store still returns the fetched bytes.
-  await this.write(interface_id, path, fetched.value);
-  return success(fetched.value.slice());
+  const key = `${max_bytes}:${path}`;
+  const active = remote.pending.get(key);
+  if (active && active.signal === signal) return active.result;
+  // The caller can cancel its own work. Detaching the source cancels all
+  // its readers, including those that supplied their own cancellation signal.
+  const owner = signal ? AbortSignal.any([signal, remote.lifetime.signal]) : remote.lifetime.signal;
+  const result = this.fetch_missing({ interface_id, path, max_bytes, remote, owner });
+  if (active || remote.pending.size >= 64) return result;
+  remote.pending.set(key, { signal, result });
+  try { return await result; }
+  finally { remote.pending.delete(key); }
+ }
+
+ /** Publish only an absent member. An edit that finishes during a fetch wins. */
+ private async fetch_missing(request: MissingFile): Promise<Result<Uint8Array>> {
+  const { interface_id, path, max_bytes, remote, owner } = request;
+  const retired = (): boolean => this.disposed || owner.aborted || this.remotes.get(interface_id) !== remote;
+  let fetched: Result<Uint8Array>;
+  try {
+   fetched = await remote.reader(path, max_bytes, owner);
+  } catch (error) {
+   if (retired()) return failure('cancelled', 'Content source changed during the read.');
+   return { ok: false, error: boundary_error(error, 'Read remote interface content') };
+  }
+  if (retired()) return failure('cancelled', 'Content source changed during the read.');
+  if (!fetched.ok) return fetched;
+  if (fetched.value.byteLength > max_bytes) return failure('byte_limit', `Content file ${path} exceeds the requested limit.`, false);
+  const record = { interface_id, path, bytes: new Uint8Array(fetched.value), updated_at: this.now_ms() };
+  const cached = await this.save(record, retired);
+  if (retired()) return failure('cancelled', 'Content source changed during the read.');
+  // A full cache must not prevent an otherwise valid read. A name conflict
+  // would give the browser a different view from the case-insensitive card.
+  if (!cached.ok && ['path_collision', 'content_invalid', 'cancelled'].includes(cached.error.code)) return cached;
+  return cached.ok && cached.value ? success(cached.value.bytes) : success(record.bytes);
+ }
+
+ private detach(interface_id: string): void {
+  const binding = this.remotes.get(interface_id);
+  if (!binding) return;
+  this.remotes.delete(interface_id);
+  binding.lifetime.abort();
+  binding.pending.clear();
  }
 }
 
 /** Compare source snapshots without asynchronous work inside the storage transaction. */
-function same_bytes(left: Uint8Array, right: Uint8Array): boolean {
- return left.length === right.length && left.every((byte, index) => byte === right[index]);
+export function same_bytes(left: Uint8Array, right: Uint8Array): boolean {
+ if (left === right) return true;
+ if (left.length !== right.length) return false;
+ for (let index = 0; index < left.length; ++index) {
+  if (left[index] !== right[index]) return false;
+ }
+ return true;
 }
 
 /** A matching key alone never activates an override. */

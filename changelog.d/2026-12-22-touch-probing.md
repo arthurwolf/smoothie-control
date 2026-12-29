@@ -1,0 +1,82 @@
+### Fixed
+- Tool rack projection checks at every exchange and last measured length beside the next tool prompt
+- Browser history size and record limits before saving
+- SD card history and pending preference saves across tool changes
+- Probe pickup interlocks at command handoff
+- Protected transfer checks on Z-only controllers
+- Bench probe permissions for read-only work offsets
+- Bolt circles and two-hole measurements stop when the measured spacing or rotation falls outside the fixture limits, before moving to another hole.
+- Z plate checks the entered tip correction against the calibrated vertical correction. The preview and lift use the same value. Routines with a fixed contact height no longer offer an unused depth setting.
+- The panel requires a fresh idle file-playback report from Smoothieware before each probe move and work offset write. Paused, suspended, missing or conflicting replies prevent continuation.
+- Hardware Back and screen replacement keep the active probe or tool fitting controls visible until the run is closed. Review also rejects incomplete machine identity or work registers in Measure only mode.
+- Review shows the planned search directions, machine travel bounds and maximum touch count. The live report identifies the motion leg, axis direction and current probe input. A move retires the previous input reading.
+- Extra settings and Review name the measurement used for tolerance checks and show its unit for every routine.
+- Review checks the known approach and return segments before allowing Start. The service rechecks each movement when the controller is ready.
+- Hole searches check the measured diameter and centre after four contacts, before recentering or entering another hole. Stopped searches retain warning markers without drawing a finished opening.
+- Panels with Z-only probing can offer surface maps, steps and inclination checks. Part presence requires a controller that can report a completed search with no contact.
+- Probe history distinguishes the active work system from the register selected for an offset write.
+- Changes to reviewed fixture dimensions or clearance permissions prevent the next probe move or work offset write, even if the configuration identifier stays the same.
+- While the probe moves within one leg, the panel reuses measured geometry when only the tip and travel path change.
+- Box centre, Stock envelope and Outside width distinguish the last top contact from the first clear sample on each side. An open ring marks the clear endpoint.
+- Probe history no longer treats two unknown calibration identities as a match for comparing points.
+- During an edge or surface search, the panel keeps the starting position in view and narrows the hatched search area as controller reports arrive.
+- During a bore search, the panel clears hatching along measured chords while leaving the surrounding material uncertain until the opening is known.
+- Probe moves recheck travel, clearance and feed using the rounded command coordinates immediately before transmission.
+- Bolt circle setup numbers the holes in probing order when the canvas has room for the labels. Compact views keep the first-hole marker and direction arrow.
+- Bolt circle setup marks the selected probing direction. After three complete holes, a dashed pitch circle shows the preliminary fit until verification.
+- Angled corner setup shows four contact locations. After both faces have been measured, the preview extends them to their calculated intersection.
+- Edge setup shows the probe starting on the correct side. Outside corner shows the two separate approaches and responds to both sidestep settings.
+- Pocket and slot setup drawings show their straight walls and approach directions. Step height shows both contact levels and their spacing.
+- Probe review rejects malformed motion modes in Smoothieware v2 status reports before accepting work offsets.
+- The shared machine service rejects missing, stale or future tool observations and feedback from another controller session before issuing probe moves or offset writes.
+- Reference sphere calibration and its preview account for the measured lateral position of the top contact within the existing tolerance.
+- Circularity previews use the same fitted centre as the measured result, even when contacts are unevenly spaced.
+- Rotated rectangles, angled slots and angled corners use the measured edge angle for probe radius compensation. Reversed rectangle faces prevent Apply.
+- A missing machine revision or incomplete stock or tool identity now prevents Smoothie Bench from authorizing another probe move.
+- Smoothie Bench rejects probe positioning moves that could pass through the stock between two clear endpoints.
+- During a probe move the display combines position updates at up to four frames per second. New contacts and loss of position update immediately.
+- A basic probe search no longer exposes automatic routines without host approval. If eligibility changes during a run, the current panel keeps Stop and Discard available as appropriate.
+- Probe maps reuse parsed coordinates and loop variables, and draw plain grid lines without allocating intermediate paths.
+- After a breakage check finds excessive length loss, dismissing the report keeps Start and Resume blocked in the current machine service until a matching recheck passes.
+- During a Smoothieware v2 alarm, the panel stops polling homing and job progress until recovery. Rejected polls could replace the alarm reason and cancel Unlock confirmation.
+- A stopped cycle keeps the failed machine check on screen, including missing feedback after the final lift.
+- Bench counts time spent in the panel receive queue against the probe feedback deadline. Split status fields no longer restart that clock.
+- ESP32 panels repaint newly loaded icons with the same scaling as a fresh screen, so returning Home restores the same pixels.
+- Ring calibration rejects mismatched sections and off-axis readings. Cutter diameter requires the same tool on opposite sides of the setter at the same height.
+- Probing stops if a work offset report disappears or changes during a move.
+- In Bench, jog travel checks use the reported machine position even after probing changes the work origin.
+- The embedded panel loads the probing screens together and reuses bundled icons and common screens.
+- Circularity now fits the centre from all contacts so an off-centre approach does not make a round part appear oval.
+- Tool setter previews show a flat end mill. Setter settings omit the probe ball radius and only ask for depth when measuring diameter.
+- All 41 probing setups accept whole millimetres and hundredths of a millimetre for search distance.
+- Probe results show the controller's work offsets, unchanged axes and active work system. Recheck offsets after a reset.
+- Background status reads no longer hide Start during a probe review.
+- In the embedded probing panel, the alarm overlay can request a controller reset after a failed cycle. Unlock invalidates the review and leaves motion stopped.
+- Probe controls and readings now require an enabled probe with a configured input pin. The panel reads contact state from Smoothieware endstop reports.
+
+### Added
+- The browser retains up to 40 probe reports and 40 XY points across sessions. Earlier entries are read-only and cannot supply an offset or a comparison point.
+- The offline probe capture package includes a replay with device and display selectors, real Review screens and a separate schematic mill.
+- Surface maps show low and high readings by colour and size. The 7 × 7 view connects all 84 neighbouring pairs.
+- Repeated measurements show the largest spread at any one point. History lists raw touch coordinates in millimetres and counts any omitted readings.
+- The simulated six-fork mill can pick up the 36 mm three-flute end mill from T1 for table setter measurements.
+- Try simulated corner, edge and touch plate measurements on twelve panel sizes in the offline touch probing demo.
+- All twelve simulated panels show the ruby probe and remaining search range. Each measured face becomes solid on contact.
+- Simulate four-sided box scans at 10 mm intervals, bore and slot centring, and outside width measurements.
+- Probe menu diagrams distinguish the eight routines. Hole centring shows a striped wall estimate and checks entry, contact release, travel and diameter agreement before offering a simulated offset.
+- Illustrated setup controls show the selected corner, edge approach, start position, measurement axis and probe settings.
+- Unverified bore material is hatched to the edges of the panel preview.
+- Explore 41 simulated probing routines in seven groups. Extra settings are saved per routine, and History compares saved XY measurements. The simulated tool setter has its own hardware toggle and six tool records.
+- Material hatching now remains through withdrawal and results in all 41 simulated cycles. Hole centre keeps the last usable estimate if a reading conflicts with the earlier contacts.
+- Set the bolt count, pitch circle, hole diameter, angle, order and starting offset in the probing simulator. The preview numbers the holes in probing order. Each measured centre contributes to the result.
+- Adjust simulated part dimensions, scan spacing, reference sizes and tool ranges before probing. The mill view marks planned contacts.
+- The simulator now builds each probe preview from accepted contacts. Reference sphere shows candidate sections, a checked ring and a shaded sphere after the top touch. Surface maps join measured neighbours, and taper retains both measured rims.
+- Screen authors can reuse a read-only probe canvas for animated tool positions, contacts and measured shapes. It redraws from supplied data without a periodic timer.
+- Probe routines now share illustrated setup pages across the eleven panel families. The catalogue filters by reported probe axes. Only a qualified host can enable motion. The browser and native controller use the same C++ cycle coordinator.
+- Probe History compares compatible measurements from the current session. Browser panels remember Extra settings for each operation and tool.
+- Retrying a probe settings save after a failed verification read now recognises the panel's own saved values and preserves changes made elsewhere.
+- If a save fails, switching tools and returning in the same browser session restores the unsaved Extra settings for that tool.
+- Smoothie Bench distinguishes replacement assemblies in the same tool slot. Browser and embedded panels no longer share a saved profile between unidentified tools.
+- Review distinguishes the last reported position from a fresh reading and puts the result before the withdrawal coordinates.
+- The simulated six-fork mill has a separate Fit T1 probe action. The panel checks the holder and drawbar before leaving the fork.
+- Tool wear and breakage checks show the measured and reference lengths. Length compensation requires a stored length and shows the signed change without modifying the tool table.

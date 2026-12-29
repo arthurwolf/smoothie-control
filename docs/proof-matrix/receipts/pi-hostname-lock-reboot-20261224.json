@@ -1,0 +1,38 @@
+{
+  "schema": "proof-receipt/v1",
+  "id": "pi-hostname-lock-reboot-20261224",
+  "case": "control.pi.hostname.simulation",
+  "run": "3ebf15c835ed43d5add66b70f28f1f28",
+  "recorded_at": "2026-12-26T00:05:57.970572+00:00",
+  "revision": "Patched virtual disk based on 1116b7017b6b8bf3ff6f188ade4da392072cbbd6028c756c2b6bde4bb3aa7040",
+  "fixture": "qemu-arm64-hostname",
+  "scope": "capture",
+  "criterion": "Reject bad-, apply paneltest7, then show paneltest7 as both saved and active after restart.",
+  "outcome": "failed",
+  "summary": "After reset the saved name survived but the active name reverted.",
+  "assertions": [
+    {
+      "check": "Saved name",
+      "observed": "At last check, saved: paneltest7",
+      "result": "met"
+    },
+    {
+      "check": "Active name",
+      "observed": "At last check, active: raspberrypi",
+      "result": "not-met"
+    },
+    {
+      "check": "Reject bad-",
+      "observed": "Excluded from this diagnostic run",
+      "result": "not-run"
+    }
+  ],
+  "inputs": {},
+  "evidence": [
+    {
+      "path": "docs/proof-matrix/pi-hostname-lock-reboot.json",
+      "label": "Decoded hostname fields and test input hashes",
+      "sha256": "67cfff615faf31b62bc5828ff410bcefd0a8e2c8cbf8cd69a4c73f219ddada01"
+    }
+  ]
+}

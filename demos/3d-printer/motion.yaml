@@ -18,29 +18,35 @@ root:
           layout: {direction: "row", align: "center", gap: 8, height: 38, shrink: 0}
           style: {background: "transparent"}
           id: "standard-12"
-        - {kind: "text", text: "DEMO · No machine commands", layout: {height: 18, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+        - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 18, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "small"}, {kind: "text", id: "demo_notice", text: "No machine commands", style: {text_role: "caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
       layout: {direction: "column", gap: 3, shrink: 0}
       style: {background: "transparent"}
       id: "standard-11"
     -
       kind: "container"
       children:
-        -
-          kind: "container"
+        - kind: fieldset
+          id: motion_fields
+          layout: {shrink: 0}
+          legend: "Motion settings"
+          gap: small
           children:
-            - {kind: "text", text: "Maximum feedrate (mm/s)", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, id: "standard-16"}
-            - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "metric", border_color: "border", border_width: 1, radius: 8}, value: 150, min: 1, max: 300, step: 1, layout: {height: 58, shrink: 0}, a11y: {label: "Maximum feedrate mm per second"}, id: "input-619d07add033d0e2"}
-          layout: {direction: "column", gap: 8, shrink: 0}
-          style: {background: "transparent"}
-          id: "standard-15"
-        -
-          kind: "container"
-          children:
-            - {kind: "text", text: "Acceleration (mm/s²)", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, id: "standard-18"}
-            - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "metric", border_color: "border", border_width: 1, radius: 8}, value: 1000, min: 100, max: 5000, step: 100, layout: {height: 58, shrink: 0}, a11y: {label: "Acceleration mm per second squared"}, id: "input-128a8c868debbde5"}
-          layout: {direction: "column", gap: 8, shrink: 0}
-          style: {background: "transparent"}
-          id: "standard-17"
+            -
+              kind: "container"
+              children:
+                - {kind: "label", text: "Max feedrate (mm/s)", layout: {height: "auto", min_height: 26, shrink: 0}, role: body, tone: foreground, id: "standard-16"}
+                - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "metric", border_color: "border", border_width: 1, radius: 8}, value: 150, min: 1, max: 300, step: 1, layout: {height: 58, shrink: 0}, a11y: {label: "Maximum feedrate mm per second"}, id: "input-619d07add033d0e2"}
+              layout: {direction: "column", gap: 8, shrink: 0}
+              style: {background: "transparent"}
+              id: "standard-15"
+            -
+              kind: "container"
+              children:
+                - {kind: "label", text: "Acceleration (mm/s²)", layout: {height: "auto", min_height: 26, shrink: 0}, role: body, tone: foreground, id: "standard-18"}
+                - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "metric", border_color: "border", border_width: 1, radius: 8}, value: 1000, min: 100, max: 5000, step: 100, layout: {height: 58, shrink: 0}, a11y: {label: "Acceleration mm per second squared"}, id: "input-128a8c868debbde5"}
+              layout: {direction: "column", gap: 8, shrink: 0}
+              style: {background: "transparent"}
+              id: "standard-17"
         -
           kind: "container"
           children: [{kind: "button", style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}, text: "Move axes", layout: {height: 60, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "navigate", target: "move.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Move axes"}, asset: "icons/arrows-move.png", id: "standard-20"}]
@@ -117,29 +123,35 @@ variants:
                   layout: {direction: "row", align: "center", gap: 8, height: 38, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-23"
-                - {kind: "text", text: "DEMO · No machine commands", layout: {height: 18, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+                - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 18, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "small"}, {kind: "text", id: "demo_notice", text: "No machine commands", style: {text_role: "caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
               layout: {direction: "column", gap: 3, shrink: 0}
               style: {background: "transparent"}
               id: "wide-22"
             -
               kind: "container"
               children:
-                -
-                  kind: "container"
+                - kind: fieldset
+                  id: motion_fields
+                  layout: {shrink: 0}
+                  legend: "Motion settings"
+                  gap: small
                   children:
-                    - {kind: "text", text: "Maximum feedrate (mm/s)", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, id: "wide-27"}
-                    - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "metric", border_color: "border", border_width: 1, radius: 8}, value: 150, min: 1, max: 300, step: 1, layout: {height: 58, shrink: 0}, a11y: {label: "Maximum feedrate mm per second"}, id: "input-619d07add033d0e2"}
-                  layout: {direction: "column", gap: 8, shrink: 0}
-                  style: {background: "transparent"}
-                  id: "wide-26"
-                -
-                  kind: "container"
-                  children:
-                    - {kind: "text", text: "Acceleration (mm/s²)", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, id: "wide-29"}
-                    - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "metric", border_color: "border", border_width: 1, radius: 8}, value: 1000, min: 100, max: 5000, step: 100, layout: {height: 58, shrink: 0}, a11y: {label: "Acceleration mm per second squared"}, id: "input-128a8c868debbde5"}
-                  layout: {direction: "column", gap: 8, shrink: 0}
-                  style: {background: "transparent"}
-                  id: "wide-28"
+                    -
+                      kind: "container"
+                      children:
+                        - {kind: "label", text: "Max feedrate (mm/s)", layout: {height: "auto", min_height: 26, shrink: 0}, role: body, tone: foreground, id: "wide-27"}
+                        - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "metric", border_color: "border", border_width: 1, radius: 8}, value: 150, min: 1, max: 300, step: 1, layout: {height: 58, shrink: 0}, a11y: {label: "Maximum feedrate mm per second"}, id: "input-619d07add033d0e2"}
+                      layout: {direction: "column", gap: 8, shrink: 0}
+                      style: {background: "transparent"}
+                      id: "wide-26"
+                    -
+                      kind: "container"
+                      children:
+                        - {kind: "label", text: "Acceleration (mm/s²)", layout: {height: "auto", min_height: 26, shrink: 0}, role: body, tone: foreground, id: "wide-29"}
+                        - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "metric", border_color: "border", border_width: 1, radius: 8}, value: 1000, min: 100, max: 5000, step: 100, layout: {height: 58, shrink: 0}, a11y: {label: "Acceleration mm per second squared"}, id: "input-128a8c868debbde5"}
+                      layout: {direction: "column", gap: 8, shrink: 0}
+                      style: {background: "transparent"}
+                      id: "wide-28"
                 -
                   kind: "container"
                   children:
@@ -230,29 +242,35 @@ variants:
                   layout: {direction: "row", align: "center", gap: 11.2, height: 53.2, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-23"
-                - {kind: "text", text: "DEMO · No machine commands", layout: {height: 25.2, shrink: 0}, style: {text_role: "medium_caption", foreground: "muted", background: "transparent"}, id: "n3"}
+                - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 25.2, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "medium"}, {kind: "text", id: "demo_notice", text: "No machine commands", style: {text_role: "medium_caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
               layout: {direction: "column", gap: 4.2, shrink: 0}
               style: {background: "transparent"}
               id: "wide-22"
             -
               kind: "container"
               children:
-                -
-                  kind: "container"
+                - kind: fieldset
+                  id: motion_fields
+                  layout: {shrink: 0}
+                  legend: "Motion settings"
+                  gap: small
                   children:
-                    - {kind: "text", text: "Maximum feedrate (mm/s)", layout: {height: "auto", min_height: 36.4, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "medium_body"}, id: "wide-27"}
-                    - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "medium_metric", border_color: "border", border_width: 1.4, radius: 11.2}, value: 150, min: 1, max: 300, step: 1, layout: {height: 81.2, shrink: 0}, a11y: {label: "Maximum feedrate mm per second"}, id: "input-619d07add033d0e2"}
-                  layout: {direction: "column", gap: 11.2, shrink: 0}
-                  style: {background: "transparent"}
-                  id: "wide-26"
-                -
-                  kind: "container"
-                  children:
-                    - {kind: "text", text: "Acceleration (mm/s²)", layout: {height: "auto", min_height: 36.4, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "medium_body"}, id: "wide-29"}
-                    - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "medium_metric", border_color: "border", border_width: 1.4, radius: 11.2}, value: 1000, min: 100, max: 5000, step: 100, layout: {height: 81.2, shrink: 0}, a11y: {label: "Acceleration mm per second squared"}, id: "input-128a8c868debbde5"}
-                  layout: {direction: "column", gap: 11.2, shrink: 0}
-                  style: {background: "transparent"}
-                  id: "wide-28"
+                    -
+                      kind: "container"
+                      children:
+                        - {kind: "text", text: "Max feedrate (mm/s)", layout: {height: "auto", min_height: 36.4, shrink: 0}, style: {background: "transparent", foreground: "foreground", text_role: "medium_body"}, id: "wide-27"}
+                        - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "medium_metric", border_color: "border", border_width: 1.4, radius: 11.2}, value: 150, min: 1, max: 300, step: 1, layout: {height: 81.2, shrink: 0}, a11y: {label: "Maximum feedrate mm per second"}, id: "input-619d07add033d0e2"}
+                      layout: {direction: "column", gap: 11.2, shrink: 0}
+                      style: {background: "transparent"}
+                      id: "wide-26"
+                    -
+                      kind: "container"
+                      children:
+                        - {kind: "text", text: "Acceleration (mm/s²)", layout: {height: "auto", min_height: 36.4, shrink: 0}, style: {background: "transparent", foreground: "foreground", text_role: "medium_body"}, id: "wide-29"}
+                        - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "medium_metric", border_color: "border", border_width: 1.4, radius: 11.2}, value: 1000, min: 100, max: 5000, step: 100, layout: {height: 81.2, shrink: 0}, a11y: {label: "Acceleration mm per second squared"}, id: "input-128a8c868debbde5"}
+                      layout: {direction: "column", gap: 11.2, shrink: 0}
+                      style: {background: "transparent"}
+                      id: "wide-28"
                 -
                   kind: "container"
                   children:
@@ -343,29 +361,35 @@ variants:
                   layout: {direction: "row", align: "center", gap: 14.4, height: 68.4, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-23"
-                - {kind: "text", text: "DEMO · No machine commands", layout: {height: 32.4, shrink: 0}, style: {text_role: "large_caption", foreground: "muted", background: "transparent"}, id: "n3"}
+                - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 32.4, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "medium"}, {kind: "text", id: "demo_notice", text: "No machine commands", style: {text_role: "large_caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
               layout: {direction: "column", gap: 5.4, shrink: 0}
               style: {background: "transparent"}
               id: "wide-22"
             -
               kind: "container"
               children:
-                -
-                  kind: "container"
+                - kind: fieldset
+                  id: motion_fields
+                  layout: {shrink: 0}
+                  legend: "Motion settings"
+                  gap: small
                   children:
-                    - {kind: "text", text: "Maximum feedrate (mm/s)", layout: {height: "auto", min_height: 46.8, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "large_body"}, id: "wide-27"}
-                    - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "large_metric", border_color: "border", border_width: 1.8, radius: 14.4}, value: 150, min: 1, max: 300, step: 1, layout: {height: 104.4, shrink: 0}, a11y: {label: "Maximum feedrate mm per second"}, id: "input-619d07add033d0e2"}
-                  layout: {direction: "column", gap: 14.4, shrink: 0}
-                  style: {background: "transparent"}
-                  id: "wide-26"
-                -
-                  kind: "container"
-                  children:
-                    - {kind: "text", text: "Acceleration (mm/s²)", layout: {height: "auto", min_height: 46.8, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "large_body"}, id: "wide-29"}
-                    - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "large_metric", border_color: "border", border_width: 1.8, radius: 14.4}, value: 1000, min: 100, max: 5000, step: 100, layout: {height: 104.4, shrink: 0}, a11y: {label: "Acceleration mm per second squared"}, id: "input-128a8c868debbde5"}
-                  layout: {direction: "column", gap: 14.4, shrink: 0}
-                  style: {background: "transparent"}
-                  id: "wide-28"
+                    -
+                      kind: "container"
+                      children:
+                        - {kind: "text", text: "Max feedrate (mm/s)", layout: {height: "auto", min_height: 46.8, shrink: 0}, style: {background: "transparent", foreground: "foreground", text_role: "large_body"}, id: "wide-27"}
+                        - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "large_metric", border_color: "border", border_width: 1.8, radius: 14.4}, value: 150, min: 1, max: 300, step: 1, layout: {height: 104.4, shrink: 0}, a11y: {label: "Maximum feedrate mm per second"}, id: "input-619d07add033d0e2"}
+                      layout: {direction: "column", gap: 14.4, shrink: 0}
+                      style: {background: "transparent"}
+                      id: "wide-26"
+                    -
+                      kind: "container"
+                      children:
+                        - {kind: "text", text: "Acceleration (mm/s²)", layout: {height: "auto", min_height: 46.8, shrink: 0}, style: {background: "transparent", foreground: "foreground", text_role: "large_body"}, id: "wide-29"}
+                        - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "large_metric", border_color: "border", border_width: 1.8, radius: 14.4}, value: 1000, min: 100, max: 5000, step: 100, layout: {height: 104.4, shrink: 0}, a11y: {label: "Acceleration mm per second squared"}, id: "input-128a8c868debbde5"}
+                      layout: {direction: "column", gap: 14.4, shrink: 0}
+                      style: {background: "transparent"}
+                      id: "wide-28"
                 -
                   kind: "container"
                   children:
@@ -456,29 +480,35 @@ variants:
                   layout: {direction: "row", align: "center", gap: 20.0, height: 95.0, shrink: 0}
                   style: {background: "transparent"}
                   id: "wide-23"
-                - {kind: "text", text: "DEMO · No machine commands", layout: {height: 45.0, shrink: 0}, style: {text_role: "huge_caption", foreground: "muted", background: "transparent"}, id: "n3"}
+                - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 45.0, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "medium"}, {kind: "text", id: "demo_notice", text: "No machine commands", style: {text_role: "huge_caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
               layout: {direction: "column", gap: 7.5, shrink: 0}
               style: {background: "transparent"}
               id: "wide-22"
             -
               kind: "container"
               children:
-                -
-                  kind: "container"
+                - kind: fieldset
+                  id: motion_fields
+                  layout: {shrink: 0}
+                  legend: "Motion settings"
+                  gap: small
                   children:
-                    - {kind: "text", text: "Maximum feedrate (mm/s)", layout: {height: "auto", min_height: 65.0, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "huge_body"}, id: "wide-27"}
-                    - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "huge_metric", border_color: "border", border_width: 2.5, radius: 20.0}, value: 150, min: 1, max: 300, step: 1, layout: {height: 145.0, shrink: 0}, a11y: {label: "Maximum feedrate mm per second"}, id: "input-619d07add033d0e2"}
-                  layout: {direction: "column", gap: 20.0, shrink: 0}
-                  style: {background: "transparent"}
-                  id: "wide-26"
-                -
-                  kind: "container"
-                  children:
-                    - {kind: "text", text: "Acceleration (mm/s²)", layout: {height: "auto", min_height: 65.0, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "huge_body"}, id: "wide-29"}
-                    - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "huge_metric", border_color: "border", border_width: 2.5, radius: 20.0}, value: 1000, min: 100, max: 5000, step: 100, layout: {height: 145.0, shrink: 0}, a11y: {label: "Acceleration mm per second squared"}, id: "input-128a8c868debbde5"}
-                  layout: {direction: "column", gap: 20.0, shrink: 0}
-                  style: {background: "transparent"}
-                  id: "wide-28"
+                    -
+                      kind: "container"
+                      children:
+                        - {kind: "text", text: "Max feedrate (mm/s)", layout: {height: "auto", min_height: 65.0, shrink: 0}, style: {background: "transparent", foreground: "foreground", text_role: "huge_body"}, id: "wide-27"}
+                        - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "huge_metric", border_color: "border", border_width: 2.5, radius: 20.0}, value: 150, min: 1, max: 300, step: 1, layout: {height: 145.0, shrink: 0}, a11y: {label: "Maximum feedrate mm per second"}, id: "input-619d07add033d0e2"}
+                      layout: {direction: "column", gap: 20.0, shrink: 0}
+                      style: {background: "transparent"}
+                      id: "wide-26"
+                    -
+                      kind: "container"
+                      children:
+                        - {kind: "text", text: "Acceleration (mm/s²)", layout: {height: "auto", min_height: 65.0, shrink: 0}, style: {background: "transparent", foreground: "foreground", text_role: "huge_body"}, id: "wide-29"}
+                        - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "huge_metric", border_color: "border", border_width: 2.5, radius: 20.0}, value: 1000, min: 100, max: 5000, step: 100, layout: {height: 145.0, shrink: 0}, a11y: {label: "Acceleration mm per second squared"}, id: "input-128a8c868debbde5"}
+                      layout: {direction: "column", gap: 20.0, shrink: 0}
+                      style: {background: "transparent"}
+                      id: "wide-28"
                 -
                   kind: "container"
                   children: [{kind: "button", style: {background: "raised", foreground: "foreground", text_role: "huge_button", radius: 25.0}, text: "Move axes", layout: {height: 150.0, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "navigate", target: "move.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Move axes"}, asset: "icons/arrows-move.png", id: "wide-31"}]
@@ -536,17 +566,23 @@ variants:
               layout: {direction: "row", align: "center", gap: 8, height: 26, shrink: 0}
               style: {background: "transparent"}
               id: "compact-12"
-            - {kind: "text", text: "Demo: no commands", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+            - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 16, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "small"}, {kind: "text", id: "demo_notice", text: "No commands", style: {text_role: "caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
           id: "compact-11"
         -
           kind: "container"
           children:
-            - {kind: "text", text: "Maximum feedrate (mm/s)", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-15"}
-            - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}, value: 150, min: 1, max: 300, step: 1, layout: {height: 36, shrink: 0}, a11y: {label: "Maximum feedrate mm per second"}, id: "input-619d07add033d0e2"}
-            - {kind: "text", text: "Acceleration (mm/s²)", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-16"}
-            - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}, value: 1000, min: 100, max: 5000, step: 100, layout: {height: 36, shrink: 0}, a11y: {label: "Acceleration mm per second squared"}, id: "input-128a8c868debbde5"}
+            - kind: fieldset
+              id: motion_fields
+              layout: {shrink: 0}
+              legend: "Motion settings"
+              gap: small
+              children:
+                - {kind: "label", text: "Max feedrate (mm/s)", layout: {height: "auto", min_height: 16, shrink: 0}, role: caption, tone: foreground, id: "compact-15"}
+                - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}, value: 150, min: 1, max: 300, step: 1, layout: {height: 36, shrink: 0}, a11y: {label: "Maximum feedrate mm per second"}, id: "input-619d07add033d0e2"}
+                - {kind: "label", text: "Acceleration (mm/s²)", layout: {height: "auto", min_height: 16, shrink: 0}, role: caption, tone: foreground, id: "compact-16"}
+                - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}, value: 1000, min: 100, max: 5000, step: 100, layout: {height: 36, shrink: 0}, a11y: {label: "Acceleration mm per second squared"}, id: "input-128a8c868debbde5"}
             - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "compact_title", radius: 6}, text: "Move axes", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "move.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Move axes"}, asset: "icons/arrows-move.png", id: "compact-17"}
           layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll"}
           style: {background: "transparent"}
@@ -585,17 +621,23 @@ variants:
               layout: {direction: "row", align: "center", gap: 8, height: 26, shrink: 0}
               style: {background: "transparent"}
               id: "compact-12"
-            - {kind: "text", text: "Demo: no commands", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+            - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 16, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "small"}, {kind: "text", id: "demo_notice", text: "No commands", style: {text_role: "caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
           id: "compact-11"
         -
           kind: "container"
           children:
-            - {kind: "text", text: "Maximum feedrate (mm/s)", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-15"}
-            - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}, value: 150, min: 1, max: 300, step: 1, layout: {height: 36, shrink: 0}, a11y: {label: "Maximum feedrate mm per second"}, id: "input-619d07add033d0e2"}
-            - {kind: "text", text: "Acceleration (mm/s²)", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-16"}
-            - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}, value: 1000, min: 100, max: 5000, step: 100, layout: {height: 36, shrink: 0}, a11y: {label: "Acceleration mm per second squared"}, id: "input-128a8c868debbde5"}
+            - kind: fieldset
+              id: motion_fields
+              layout: {shrink: 0}
+              legend: "Motion settings"
+              gap: small
+              children:
+                - {kind: "label", text: "Max feedrate (mm/s)", layout: {height: "auto", min_height: 16, shrink: 0}, role: caption, tone: foreground, id: "compact-15"}
+                - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}, value: 150, min: 1, max: 300, step: 1, layout: {height: 36, shrink: 0}, a11y: {label: "Maximum feedrate mm per second"}, id: "input-619d07add033d0e2"}
+                - {kind: "label", text: "Acceleration (mm/s²)", layout: {height: "auto", min_height: 16, shrink: 0}, role: caption, tone: foreground, id: "compact-16"}
+                - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}, value: 1000, min: 100, max: 5000, step: 100, layout: {height: 36, shrink: 0}, a11y: {label: "Acceleration mm per second squared"}, id: "input-128a8c868debbde5"}
             - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Move axes", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "move.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Move axes"}, asset: "icons/arrows-move.png", id: "compact-17", wrap: "word", max_lines: 2, overflow: "ellipsis"}
           layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll"}
           style: {background: "transparent"}
@@ -637,17 +679,23 @@ variants:
               layout: {direction: "row", align: "center", gap: 8, height: 26, shrink: 0}
               style: {background: "transparent"}
               id: "compact-12"
-            - {kind: "text", text: "Demo: no commands", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+            - {kind: "container", id: "n3", style: {background: "transparent"}, layout: {direction: "row", height: 16, gap: 6, align: "center", shrink: 0}, children: [{kind: "badge", id: "demo_mode", value: "DEMO", size: "small"}, {kind: "text", id: "demo_notice", text: "No commands", style: {text_role: "caption", foreground: "foreground", background: "transparent"}, layout: {grow: 1, basis: 0}}]}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
           id: "compact-11"
         -
           kind: "container"
           children:
-            - {kind: "text", text: "Maximum feedrate (mm/s)", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-15"}
-            - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}, value: 150, min: 1, max: 300, step: 1, layout: {height: 36, shrink: 0}, a11y: {label: "Maximum feedrate mm per second"}, id: "input-619d07add033d0e2"}
-            - {kind: "text", text: "Acceleration (mm/s²)", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-16"}
-            - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}, value: 1000, min: 100, max: 5000, step: 100, layout: {height: 36, shrink: 0}, a11y: {label: "Acceleration mm per second squared"}, id: "input-128a8c868debbde5"}
+            - kind: fieldset
+              id: motion_fields
+              layout: {shrink: 0}
+              legend: "Motion settings"
+              gap: small
+              children:
+                - {kind: "label", text: "Max feedrate (mm/s)", layout: {height: "auto", min_height: 16, shrink: 0}, role: caption, tone: foreground, id: "compact-15"}
+                - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}, value: 150, min: 1, max: 300, step: 1, layout: {height: 36, shrink: 0}, a11y: {label: "Maximum feedrate mm per second"}, id: "input-619d07add033d0e2"}
+                - {kind: "label", text: "Acceleration (mm/s²)", layout: {height: "auto", min_height: 16, shrink: 0}, role: caption, tone: foreground, id: "compact-16"}
+                - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}, value: 1000, min: 100, max: 5000, step: 100, layout: {height: 36, shrink: 0}, a11y: {label: "Acceleration mm per second squared"}, id: "input-128a8c868debbde5"}
             - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Move axes", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "move.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Move axes"}, asset: "icons/arrows-move.png", id: "compact-17"}
           layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll"}
           style: {background: "transparent"}
@@ -693,10 +741,16 @@ variants:
         -
           kind: "container"
           children:
-            - {kind: "text", text: "Maximum feedrate (mm/s)", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-15"}
-            - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}, value: 150, min: 1, max: 300, step: 1, layout: {height: 36, shrink: 0}, a11y: {label: "Maximum feedrate mm per second"}, id: "input-619d07add033d0e2"}
-            - {kind: "text", text: "Acceleration (mm/s²)", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-16"}
-            - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}, value: 1000, min: 100, max: 5000, step: 100, layout: {height: 36, shrink: 0}, a11y: {label: "Acceleration mm per second squared"}, id: "input-128a8c868debbde5"}
+            - kind: fieldset
+              id: motion_fields
+              layout: {shrink: 0}
+              legend: "Motion settings"
+              gap: small
+              children:
+                - {kind: "label", text: "Max feedrate (mm/s)", layout: {height: "auto", min_height: 16, shrink: 0}, role: caption, tone: foreground, id: "compact-15"}
+                - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}, value: 150, min: 1, max: 300, step: 1, layout: {height: 36, shrink: 0}, a11y: {label: "Maximum feedrate mm per second"}, id: "input-619d07add033d0e2"}
+                - {kind: "label", text: "Acceleration (mm/s²)", layout: {height: "auto", min_height: 16, shrink: 0}, role: caption, tone: foreground, id: "compact-16"}
+                - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}, value: 1000, min: 100, max: 5000, step: 100, layout: {height: 36, shrink: 0}, a11y: {label: "Acceleration mm per second squared"}, id: "input-128a8c868debbde5"}
             -
               kind: "button"
               style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}
@@ -754,36 +808,40 @@ variants:
           children:
             -
               kind: "container"
-              children: [{kind: "text", text: "Demo motion", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "foreground", background: "transparent"}, id: "n2", a11y: {label: "Demo motion settings. No machine commands."}, wrap: "none", max_lines: 1}]
+              children: [{kind: "text", text: "Motion demo", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "foreground", background: "transparent"}, id: "n2", a11y: {label: "Demo motion settings. No machine commands."}, wrap: "none", max_lines: 1}]
               layout: {direction: "row", align: "center", gap: 4, height: 16, shrink: 0, justify: "center"}
               style: {background: "transparent"}
               id: "compact-12"
-            - {kind: "text", text: "No commands", layout: {height: 14, shrink: 0}, style: {text_role: "micro", foreground: "muted", background: "transparent"}, id: "n3"}
           layout: {direction: "column", gap: 0, shrink: 0}
           style: {background: "transparent"}
           id: "compact-11"
         -
           kind: "container"
           children:
-            -
-              kind: "container"
+            - kind: fieldset
+              id: motion_fields
+              layout: {shrink: 0}
+              legend: "Motion settings"
+              gap: small
               children:
-                - {kind: "text", text: "Max mm/s", layout: {height: 36, min_height: 16, shrink: 0, width: 38}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-15", wrap: "word"}
-                - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}, value: 150, min: 1, max: 300, step: 1, layout: {height: 36, shrink: 0, width: 94}, a11y: {label: "Max feed mm/s", description: "Maximum feedrate mm per second"}, id: "input-619d07add033d0e2"}
-              layout: {direction: "row", height: 36, shrink: 0, gap: 0, align: "center"}
-              style: {background: "transparent"}
-              id: "demo_max_row"
-            -
-              kind: "container"
-              children:
-                - {kind: "text", text: "Accel mm/s²", layout: {height: 36, min_height: 16, shrink: 0, width: 38}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-16", wrap: "word"}
-                - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}, value: 1000, min: 100, max: 5000, step: 100, layout: {height: 36, shrink: 0, width: 94}, a11y: {label: "Accel mm/s²", description: "Acceleration mm per second squared"}, id: "input-128a8c868debbde5"}
-              layout: {direction: "row", height: 36, shrink: 0, gap: 0, align: "center"}
-              style: {background: "transparent"}
-              id: "demo_accel_row"
+                -
+                  kind: "container"
+                  children:
+                    - {kind: "text", text: "Max feed\nmm/s", layout: {height: 30, min_height: 16, shrink: 0, width: 66}, style: {background: "transparent", foreground: "foreground", text_role: "caption"}, id: "compact-15", wrap: "word"}
+                    - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}, value: 150, min: 1, max: 300, step: 1, layout: {height: 30, shrink: 0, width: 92}, a11y: {label: "Max feed mm/s", description: "Maximum feedrate mm per second"}, id: "input-619d07add033d0e2"}
+                  layout: {direction: "row", height: 30, shrink: 0, gap: 0, align: "center", justify: "center"}
+                  style: {background: "transparent"}
+                  id: "demo_max_row"
+                -
+                  kind: "container"
+                  children:
+                    - {kind: "text", text: "Accel\nmm/s²", layout: {height: 30, min_height: 16, shrink: 0, width: 42}, style: {background: "transparent", foreground: "foreground", text_role: "caption"}, id: "compact-16", wrap: "word"}
+                    - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}, value: 1000, min: 100, max: 5000, step: 100, layout: {height: 30, shrink: 0, width: 92}, a11y: {label: "Accel mm/s²", description: "Acceleration mm per second squared"}, id: "input-128a8c868debbde5"}
+                  layout: {direction: "row", height: 30, shrink: 0, gap: 0, align: "center", justify: "center"}
+                  style: {background: "transparent"}
+                  id: "demo_accel_row"
             - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}, text: "Move axes", layout: {height: 32, shrink: 0}, events: {activate: [{kind: "navigate", target: "move.yaml", mode: "push", arguments: {return_path: "history"}}]}, a11y: {label: "Move axes"}, id: "compact-17", wrap: "word"}
-            - {kind: "container", children: [], layout: {direction: "column", height: 32, shrink: 0, overflow: "scroll"}, style: {background: "transparent"}, id: "demo_motion_information", a11y: {label: "Demo motion information", role: "region"}}
-          layout: {direction: "column", grow: 1, gap: 4, overflow: "scroll"}
+          layout: {direction: "column", grow: 1, gap: 2, overflow: "scroll"}
           style: {background: "transparent"}
           id: "n4"
         -
@@ -803,7 +861,7 @@ variants:
           layout: {direction: "row", height: 24, gap: 4, shrink: 0, justify: "center"}
           style: {background: "transparent"}
           id: "compact-18"
-      layout: {direction: "column", grow: 1, gap: 0, padding: {top: 14, right: 3, bottom: 12, left: 3}, width: {percent: 100}, height: {percent: 100}}
+      layout: {direction: "column", grow: 1, gap: 0, padding: {top: 14, right: 0, bottom: 12, left: 0}, width: {percent: 100}, height: {percent: 100}}
       style: {background: "background"}
       id: "n1"
 parameters: {return_path: {values: ["menu", "history"], default: "menu"}}

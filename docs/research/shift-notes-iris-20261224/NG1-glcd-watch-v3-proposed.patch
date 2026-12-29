@@ -1,0 +1,336 @@
+--- a/examples/interface-sets/smoothie-glcd/home.yaml
++++ b/examples/interface-sets/smoothie-glcd/home.yaml
+@@ -81,164 +81,8 @@
+               != "unknown" ? machine.machine_state : "Waiting for status"
+           id: "n6"
+           text_align: "center"
+-        -
+-          kind: "container"
+-          children:
+-            -
+-              kind: "container"
+-              id: "prow1"
+-              children:
+-                -
+-                  kind: "container"
+-                  children:
+-                    -
+-                      kind: "text"
+-                      text: "Job state"
+-                      wrap: "none"
+-                      layout:
+-                        height: "auto"
+-                        shrink: 0
+-                      style:
+-                        text_role: "caption"
+-                        foreground: "muted"
+-                        background: "transparent"
+-                      id: "n9"
+-                      max_lines: 1
+-                      overflow: "ellipsis"
+-                    -
+-                      kind: "text"
+-                      text: "—"
+-                      wrap: "none"
+-                      layout:
+-                        height: "auto"
+-                        shrink: 0
+-                      style:
+-                        text_role: "section"
+-                        foreground: "foreground"
+-                        background: "transparent"
+-                      bindings:
+-                        text: >-
+-                          concat((machine.job.state == "idle" ? "Idle" :
+-                          machine.job.state == "selected" ? "File selected" :
+-                          machine.job.state == "starting" ? "Starting" :
+-                          machine.job.state == "running" ? "Running" :
+-                          machine.job.state == "pause_requested" ? "Pausing" :
+-                          machine.job.state == "paused" ? "Paused" :
+-                          machine.job.state == "resume_requested" ? "Resuming" :
+-                          machine.job.state == "suspended" ? "Suspended" :
+-                          machine.job.state == "cancelling" ? "Cancelling" :
+-                          machine.job.state == "complete" ? "Complete" :
+-                          machine.job.state == "failed" ? "Failed" : "Not
+-                          reported"), "")
+-                      id: "n10"
+-                      max_lines: 1
+-                      overflow: "ellipsis"
+-                  layout:
+-                    gap: 6
+-                    padding: 8
+-                    shrink: 0
+-                    grow: 1
+-                    basis: 0
+-                    min_width: 0
+-                    justify: "center"
+-                  style:
+-                    background: "surface"
+-                    radius: 12
+-                  id: "n8"
+-                -
+-                  kind: "container"
+-                  children:
+-                    -
+-                      kind: "text"
+-                      text: "Progress"
+-                      wrap: "none"
+-                      layout:
+-                        height: "auto"
+-                        shrink: 0
+-                      style:
+-                        text_role: "caption"
+-                        foreground: "muted"
+-                        background: "transparent"
+-                      id: "n12"
+-                      max_lines: 1
+-                      overflow: "ellipsis"
+-                    -
+-                      kind: "text"
+-                      text: "—"
+-                      wrap: "none"
+-                      layout:
+-                        height: "auto"
+-                        shrink: 0
+-                      style:
+-                        text_role: "compact_title"
+-                        foreground: "foreground"
+-                        background: "transparent"
+-                      bindings:
+-                        text: >-
+-                          ((machine.job.percent.validity ?? "unknown") ??
+-                          "unknown") == "known" && (machine.job.percent.value ??
+-                          null) != null ?
+-                          concat(text(machine.job.percent.value), " %") : "No
+-                          reading"
+-                      id: "n13"
+-                      max_lines: 1
+-                      overflow: "ellipsis"
+-                    -
+-                      id: "n13-progress"
+-                      kind: "progress"
+-                      min: 0
+-                      max: 100
+-                      value: 0
+-                      bindings:
+-                        value: "machine.job.percent.value ?? 0"
+-                      visible_when: >-
+-                        (machine.job.percent.validity ?? "") == "known" &&
+-                        machine.job.percent.value != null &&
+-                        machine.job.percent.value >= 0 &&
+-                        machine.job.percent.value <= 100
+-                      layout:
+-                        height: 6
+-                        shrink: 0
+-                      style:
+-                        background: "raised"
+-                        foreground: "accent"
+-                        radius: 3
+-                      a11y:
+-                        label: "Job progress"
+-                  layout:
+-                    gap: 3
+-                    padding:
+-                      top: 5.0
+-                      bottom: 5.0
+-                      left: 8
+-                      right: 8
+-                    shrink: 0
+-                    grow: 1
+-                    basis: 0
+-                    min_width: 0
+-                    justify: "center"
+-                  style:
+-                    background: "surface"
+-                    radius: 12
+-                  id: "n11"
+-              style:
+-                background: "transparent"
+-              layout:
+-                direction: "row"
+-                gap: 8
+-                basis: 62
+-                min_height: 62
+-                grow: 3
+-                shrink: 0
+-          layout:
+-            gap: 8
+-            shrink: 0
+-            grow: 3
+-            basis: 62
+-            min_height: 62
+-          style:
+-            background: "transparent"
+-          id: "n7"
++        - {"kind": "container", "id": "watch-position", "layout": {"gap": 5, "height": "auto", "shrink": 0}, "style": {"background": "transparent"}, "children": [{"kind": "text", "id": "watch-position-title", "text": "Work position", "wrap": "word", "layout": {"height": "auto", "shrink": 0}, "style": {"text_role": "body", "foreground": "foreground", "background": "transparent"}}, {"kind": "container", "id": "watch-position-row", "layout": {"direction": "row", "gap": 6, "height": "auto", "shrink": 0}, "style": {"background": "transparent"}, "children": [{"kind": "container", "id": "watch-pos-X", "layout": {"gap": 2, "padding": 5, "grow": 1, "basis": 0, "shrink": 0, "min_width": 0}, "style": {"background": "surface", "radius": 8}, "children": [{"kind": "text", "id": "watch-axis-X", "text": "X", "wrap": "word", "layout": {"height": "auto", "shrink": 0}, "style": {"text_role": "caption", "foreground": "foreground", "background": "transparent"}}, {"kind": "text", "id": "watch-value-X", "text": "No reading", "wrap": "word", "layout": {"height": "auto", "shrink": 0}, "style": {"text_role": "section", "foreground": "foreground", "background": "transparent"}, "bindings": {"text": "(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"validity\") ?? \"\") == \"stale\" ? \"Stale\" : (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"validity\") ?? \"\") != \"known\" || (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"value\") ?? null) == null ? \"No reading\" : ((at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"unit\") ?? \"\") == \"mm\" || (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"unit\") ?? \"\") == \"inch\" || (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"unit\") ?? \"\") == \"in\") ? concat(text((at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"value\") ?? null)), \" \", (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"unit\") ?? \"\")) : \"Unit unknown\""}}]}, {"kind": "container", "id": "watch-pos-Y", "layout": {"gap": 2, "padding": 5, "grow": 1, "basis": 0, "shrink": 0, "min_width": 0}, "style": {"background": "surface", "radius": 8}, "children": [{"kind": "text", "id": "watch-axis-Y", "text": "Y", "wrap": "word", "layout": {"height": "auto", "shrink": 0}, "style": {"text_role": "caption", "foreground": "foreground", "background": "transparent"}}, {"kind": "text", "id": "watch-value-Y", "text": "No reading", "wrap": "word", "layout": {"height": "auto", "shrink": 0}, "style": {"text_role": "section", "foreground": "foreground", "background": "transparent"}, "bindings": {"text": "(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"validity\") ?? \"\") == \"stale\" ? \"Stale\" : (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"validity\") ?? \"\") != \"known\" || (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"value\") ?? null) == null ? \"No reading\" : ((at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"unit\") ?? \"\") == \"mm\" || (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"unit\") ?? \"\") == \"inch\" || (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"unit\") ?? \"\") == \"in\") ? concat(text((at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"value\") ?? null)), \" \", (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"unit\") ?? \"\")) : \"Unit unknown\""}}]}, {"kind": "container", "id": "watch-pos-Z", "layout": {"gap": 2, "padding": 5, "grow": 1, "basis": 0, "shrink": 0, "min_width": 0}, "style": {"background": "surface", "radius": 8}, "children": [{"kind": "text", "id": "watch-axis-Z", "text": "Z", "wrap": "word", "layout": {"height": "auto", "shrink": 0}, "style": {"text_role": "caption", "foreground": "foreground", "background": "transparent"}}, {"kind": "text", "id": "watch-value-Z", "text": "No reading", "wrap": "word", "layout": {"height": "auto", "shrink": 0}, "style": {"text_role": "section", "foreground": "foreground", "background": "transparent"}, "bindings": {"text": "(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"validity\") ?? \"\") == \"stale\" ? \"Stale\" : (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"validity\") ?? \"\") != \"known\" || (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"value\") ?? null) == null ? \"No reading\" : ((at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"unit\") ?? \"\") == \"mm\" || (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"unit\") ?? \"\") == \"inch\" || (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"unit\") ?? \"\") == \"in\") ? concat(text((at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"value\") ?? null)), \" \", (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"unit\") ?? \"\")) : \"Unit unknown\""}}]}]}]}
++        - {"kind": "container", "children": [{"kind": "container", "id": "prow1", "children": [{"kind": "container", "children": [{"kind": "text", "text": "Reported job", "wrap": "none", "layout": {"height": "auto", "shrink": 0}, "style": {"text_role": "caption", "foreground": "muted", "background": "transparent"}, "id": "n9", "max_lines": 1, "overflow": "ellipsis"}, {"kind": "text", "text": "\u2014", "wrap": "none", "layout": {"height": "auto", "shrink": 0}, "style": {"text_role": "section", "foreground": "foreground", "background": "transparent"}, "bindings": {"text": "concat((machine.job.state == \"idle\" ? \"Idle\" : machine.job.state == \"selected\" ? \"File selected\" : machine.job.state == \"starting\" ? \"Starting\" : machine.job.state == \"running\" ? \"Running\" : machine.job.state == \"pause_requested\" ? \"Pausing\" : machine.job.state == \"paused\" ? \"Paused\" : machine.job.state == \"resume_requested\" ? \"Resuming\" : machine.job.state == \"suspended\" ? \"Suspended\" : machine.job.state == \"cancelling\" ? \"Cancelling\" : machine.job.state == \"complete\" ? \"Complete\" : machine.job.state == \"failed\" ? \"Failed\" : \"Not reported\"), \"\")"}, "id": "n10", "max_lines": 1, "overflow": "ellipsis"}], "layout": {"gap": 6, "padding": {"top": 4, "bottom": 4, "left": 8, "right": 8}, "shrink": 0, "grow": 1, "basis": 0, "min_width": 0, "justify": "center"}, "style": {"background": "surface", "radius": 12}, "id": "n8"}, {"kind": "container", "children": [{"kind": "text", "text": "Reported progress", "wrap": "none", "layout": {"height": "auto", "shrink": 0}, "style": {"text_role": "caption", "foreground": "muted", "background": "transparent"}, "id": "n12", "max_lines": 1, "overflow": "ellipsis"}, {"kind": "text", "text": "\u2014", "wrap": "none", "layout": {"height": "auto", "shrink": 0}, "style": {"text_role": "compact_title", "foreground": "foreground", "background": "transparent"}, "bindings": {"text": "(machine.job.percent.validity ?? \"\") == \"known\" && (machine.job.percent.unit ?? \"\") == \"percent\" && machine.job.percent.value != null && machine.job.percent.value >= 0 && machine.job.percent.value <= 100 ? concat(text(machine.job.percent.value), \" %\") : (machine.job.percent.validity ?? \"\") == \"stale\" ? \"Stale\" : \"No reading\""}, "id": "n13", "max_lines": 1, "overflow": "ellipsis"}, {"id": "n13-progress", "kind": "progress", "min": 0, "max": 100, "value": 0, "bindings": {"value": "machine.job.percent.value ?? 0"}, "visible_when": "(machine.job.percent.validity ?? \"\") == \"known\" && (machine.job.percent.unit ?? \"\") == \"percent\" && machine.job.percent.value != null && machine.job.percent.value >= 0 && machine.job.percent.value <= 100", "layout": {"height": 6, "shrink": 0}, "style": {"background": "raised", "foreground": "accent", "radius": 3}, "a11y": {"label": "Job progress"}}], "layout": {"gap": 3, "padding": {"top": 4, "bottom": 4, "left": 8, "right": 8}, "shrink": 0, "grow": 1, "basis": 0, "min_width": 0, "justify": "center"}, "style": {"background": "surface", "radius": 12}, "id": "n11", "visible_when": "machine.job.state == \"starting\" || machine.job.state == \"running\" || machine.job.state == \"pause_requested\" || machine.job.state == \"paused\" || machine.job.state == \"resume_requested\" || machine.job.state == \"suspended\" || machine.job.state == \"cancelling\""}], "style": {"background": "transparent"}, "layout": {"direction": "row", "gap": 8, "basis": 62, "min_height": 62, "grow": 0, "shrink": 0}}], "layout": {"gap": 8, "shrink": 0, "grow": 0, "basis": 62, "min_height": 62}, "style": {"background": "transparent"}, "id": "n7"}
+         -
+           kind: "text"
+           text: "File unavailable"
+@@ -470,164 +314,8 @@
+                   "Waiting for status"
+               id: "n6"
+               text_align: "center"
+-            -
+-              kind: "container"
+-              children:
+-                -
+-                  kind: "container"
+-                  id: "prow1"
+-                  children:
+-                    -
+-                      kind: "container"
+-                      children:
+-                        -
+-                          kind: "text"
+-                          text: "Job state"
+-                          wrap: "none"
+-                          layout:
+-                            height: "auto"
+-                            shrink: 0
+-                          style:
+-                            text_role: "medium_caption"
+-                            foreground: "muted"
+-                            background: "transparent"
+-                          id: "n9"
+-                          max_lines: 1
+-                          overflow: "ellipsis"
+-                        -
+-                          kind: "text"
+-                          text: "—"
+-                          wrap: "none"
+-                          layout:
+-                            height: "auto"
+-                            shrink: 0
+-                          style:
+-                            text_role: "medium_section"
+-                            foreground: "foreground"
+-                            background: "transparent"
+-                          bindings:
+-                            text: >-
+-                              concat((machine.job.state == "idle" ? "Idle" :
+-                              machine.job.state == "selected" ? "File selected"
+-                              : machine.job.state == "starting" ? "Starting" :
+-                              machine.job.state == "running" ? "Running" :
+-                              machine.job.state == "pause_requested" ? "Pausing"
+-                              : machine.job.state == "paused" ? "Paused" :
+-                              machine.job.state == "resume_requested" ?
+-                              "Resuming" : machine.job.state == "suspended" ?
+-                              "Suspended" : machine.job.state == "cancelling" ?
+-                              "Cancelling" : machine.job.state == "complete" ?
+-                              "Complete" : machine.job.state == "failed" ?
+-                              "Failed" : "Not reported"), "")
+-                          id: "n10"
+-                          max_lines: 1
+-                          overflow: "ellipsis"
+-                      layout:
+-                        gap: 8
+-                        padding: 11
+-                        shrink: 0
+-                        grow: 1
+-                        basis: 0
+-                        min_width: 0
+-                        justify: "center"
+-                      style:
+-                        background: "surface"
+-                        radius: 17
+-                      id: "n8"
+-                    -
+-                      kind: "container"
+-                      children:
+-                        -
+-                          kind: "text"
+-                          text: "Progress"
+-                          wrap: "none"
+-                          layout:
+-                            height: "auto"
+-                            shrink: 0
+-                          style:
+-                            text_role: "medium_caption"
+-                            foreground: "muted"
+-                            background: "transparent"
+-                          id: "n12"
+-                          max_lines: 1
+-                          overflow: "ellipsis"
+-                        -
+-                          kind: "text"
+-                          text: "—"
+-                          wrap: "none"
+-                          layout:
+-                            height: "auto"
+-                            shrink: 0
+-                          style:
+-                            text_role: "medium_mono"
+-                            foreground: "foreground"
+-                            background: "transparent"
+-                          bindings:
+-                            text: >-
+-                              ((machine.job.percent.validity ?? "unknown") ??
+-                              "unknown") == "known" &&
+-                              (machine.job.percent.value ?? null) != null ?
+-                              concat(text(machine.job.percent.value), " %") :
+-                              "No reading"
+-                          id: "n13"
+-                          max_lines: 1
+-                          overflow: "ellipsis"
+-                        -
+-                          id: "n13-progress"
+-                          kind: "progress"
+-                          min: 0
+-                          max: 100
+-                          value: 0
+-                          bindings:
+-                            value: "machine.job.percent.value ?? 0"
+-                          visible_when: >-
+-                            (machine.job.percent.validity ?? "") == "known" &&
+-                            machine.job.percent.value != null &&
+-                            machine.job.percent.value >= 0 &&
+-                            machine.job.percent.value <= 100
+-                          layout:
+-                            height: 6
+-                            shrink: 0
+-                          style:
+-                            background: "raised"
+-                            foreground: "accent"
+-                            radius: 3
+-                          a11y:
+-                            label: "Job progress"
+-                      layout:
+-                        gap: 4
+-                        padding:
+-                          top: 8.0
+-                          bottom: 8.0
+-                          left: 11
+-                          right: 11
+-                        shrink: 0
+-                        grow: 1
+-                        basis: 0
+-                        min_width: 0
+-                        justify: "center"
+-                      style:
+-                        background: "surface"
+-                        radius: 17
+-                      id: "n11"
+-                  style:
+-                    background: "transparent"
+-                  layout:
+-                    direction: "row"
+-                    gap: 11
+-                    basis: 86
+-                    min_height: 86
+-                    grow: 3
+-                    shrink: 0
+-              layout:
+-                gap: 11
+-                shrink: 0
+-                grow: 3
+-                basis: 86
+-                min_height: 86
+-              style:
+-                background: "transparent"
+-              id: "n7"
++            - {"kind": "container", "id": "watch-position", "layout": {"gap": 5, "height": "auto", "shrink": 0}, "style": {"background": "transparent"}, "children": [{"kind": "text", "id": "watch-position-title", "text": "Work position", "wrap": "word", "layout": {"height": "auto", "shrink": 0}, "style": {"text_role": "body", "foreground": "foreground", "background": "transparent"}}, {"kind": "container", "id": "watch-position-row", "layout": {"direction": "row", "gap": 6, "height": "auto", "shrink": 0}, "style": {"background": "transparent"}, "children": [{"kind": "container", "id": "watch-pos-X", "layout": {"gap": 2, "padding": 5, "grow": 1, "basis": 0, "shrink": 0, "min_width": 0}, "style": {"background": "surface", "radius": 8}, "children": [{"kind": "text", "id": "watch-axis-X", "text": "X", "wrap": "word", "layout": {"height": "auto", "shrink": 0}, "style": {"text_role": "caption", "foreground": "foreground", "background": "transparent"}}, {"kind": "text", "id": "watch-value-X", "text": "No reading", "wrap": "word", "layout": {"height": "auto", "shrink": 0}, "style": {"text_role": "section", "foreground": "foreground", "background": "transparent"}, "bindings": {"text": "(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"validity\") ?? \"\") == \"stale\" ? \"Stale\" : (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"validity\") ?? \"\") != \"known\" || (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"value\") ?? null) == null ? \"No reading\" : ((at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"unit\") ?? \"\") == \"mm\" || (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"unit\") ?? \"\") == \"inch\" || (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"unit\") ?? \"\") == \"in\") ? concat(text((at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"value\") ?? null)), \" \", (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"x\" : machine.configured_axes.X)), \"unit\") ?? \"\")) : \"Unit unknown\""}}]}, {"kind": "container", "id": "watch-pos-Y", "layout": {"gap": 2, "padding": 5, "grow": 1, "basis": 0, "shrink": 0, "min_width": 0}, "style": {"background": "surface", "radius": 8}, "children": [{"kind": "text", "id": "watch-axis-Y", "text": "Y", "wrap": "word", "layout": {"height": "auto", "shrink": 0}, "style": {"text_role": "caption", "foreground": "foreground", "background": "transparent"}}, {"kind": "text", "id": "watch-value-Y", "text": "No reading", "wrap": "word", "layout": {"height": "auto", "shrink": 0}, "style": {"text_role": "section", "foreground": "foreground", "background": "transparent"}, "bindings": {"text": "(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"validity\") ?? \"\") == \"stale\" ? \"Stale\" : (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"validity\") ?? \"\") != \"known\" || (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"value\") ?? null) == null ? \"No reading\" : ((at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"unit\") ?? \"\") == \"mm\" || (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"unit\") ?? \"\") == \"inch\" || (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"unit\") ?? \"\") == \"in\") ? concat(text((at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"value\") ?? null)), \" \", (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"y\" : machine.configured_axes.Y)), \"unit\") ?? \"\")) : \"Unit unknown\""}}]}, {"kind": "container", "id": "watch-pos-Z", "layout": {"gap": 2, "padding": 5, "grow": 1, "basis": 0, "shrink": 0, "min_width": 0}, "style": {"background": "surface", "radius": 8}, "children": [{"kind": "text", "id": "watch-axis-Z", "text": "Z", "wrap": "word", "layout": {"height": "auto", "shrink": 0}, "style": {"text_role": "caption", "foreground": "foreground", "background": "transparent"}}, {"kind": "text", "id": "watch-value-Z", "text": "No reading", "wrap": "word", "layout": {"height": "auto", "shrink": 0}, "style": {"text_role": "section", "foreground": "foreground", "background": "transparent"}, "bindings": {"text": "(at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"validity\") ?? \"\") == \"stale\" ? \"Stale\" : (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"validity\") ?? \"\") != \"known\" || (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"value\") ?? null) == null ? \"No reading\" : ((at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"unit\") ?? \"\") == \"mm\" || (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"unit\") ?? \"\") == \"inch\" || (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"unit\") ?? \"\") == \"in\") ? concat(text((at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"value\") ?? null)), \" \", (at(at(machine.work_axes, ((machine.configured_axes ?? null) == null ? \"z\" : machine.configured_axes.Z)), \"unit\") ?? \"\")) : \"Unit unknown\""}}]}]}]}
++            - {"kind": "container", "children": [{"kind": "container", "id": "prow1", "children": [{"kind": "container", "children": [{"kind": "text", "text": "Reported job", "wrap": "none", "layout": {"height": "auto", "shrink": 0}, "style": {"text_role": "medium_caption", "foreground": "muted", "background": "transparent"}, "id": "n9", "max_lines": 1, "overflow": "ellipsis"}, {"kind": "text", "text": "\u2014", "wrap": "none", "layout": {"height": "auto", "shrink": 0}, "style": {"text_role": "compact_title", "foreground": "foreground", "background": "transparent"}, "bindings": {"text": "concat((machine.job.state == \"idle\" ? \"Idle\" : machine.job.state == \"selected\" ? \"File selected\" : machine.job.state == \"starting\" ? \"Starting\" : machine.job.state == \"running\" ? \"Running\" : machine.job.state == \"pause_requested\" ? \"Pausing\" : machine.job.state == \"paused\" ? \"Paused\" : machine.job.state == \"resume_requested\" ? \"Resuming\" : machine.job.state == \"suspended\" ? \"Suspended\" : machine.job.state == \"cancelling\" ? \"Cancelling\" : machine.job.state == \"complete\" ? \"Complete\" : machine.job.state == \"failed\" ? \"Failed\" : \"Not reported\"), \"\")"}, "id": "n10", "max_lines": 1, "overflow": "ellipsis"}], "layout": {"gap": 8, "padding": {"top": 4, "bottom": 4, "left": 8, "right": 8}, "shrink": 0, "grow": 1, "basis": 0, "min_width": 0, "justify": "center"}, "style": {"background": "surface", "radius": 17}, "id": "n8"}, {"kind": "container", "children": [{"kind": "text", "text": "Reported progress", "wrap": "none", "layout": {"height": "auto", "shrink": 0}, "style": {"text_role": "medium_caption", "foreground": "muted", "background": "transparent"}, "id": "n12", "max_lines": 1, "overflow": "ellipsis"}, {"kind": "text", "text": "\u2014", "wrap": "none", "layout": {"height": "auto", "shrink": 0}, "style": {"text_role": "medium_mono", "foreground": "foreground", "background": "transparent"}, "bindings": {"text": "(machine.job.percent.validity ?? \"\") == \"known\" && (machine.job.percent.unit ?? \"\") == \"percent\" && machine.job.percent.value != null && machine.job.percent.value >= 0 && machine.job.percent.value <= 100 ? concat(text(machine.job.percent.value), \" %\") : (machine.job.percent.validity ?? \"\") == \"stale\" ? \"Stale\" : \"No reading\""}, "id": "n13", "max_lines": 1, "overflow": "ellipsis"}, {"id": "n13-progress", "kind": "progress", "min": 0, "max": 100, "value": 0, "bindings": {"value": "machine.job.percent.value ?? 0"}, "visible_when": "(machine.job.percent.validity ?? \"\") == \"known\" && (machine.job.percent.unit ?? \"\") == \"percent\" && machine.job.percent.value != null && machine.job.percent.value >= 0 && machine.job.percent.value <= 100", "layout": {"height": 6, "shrink": 0}, "style": {"background": "raised", "foreground": "accent", "radius": 3}, "a11y": {"label": "Job progress"}}], "layout": {"gap": 4, "padding": {"top": 4, "bottom": 4, "left": 8, "right": 8}, "shrink": 0, "grow": 1, "basis": 0, "min_width": 0, "justify": "center"}, "style": {"background": "surface", "radius": 17}, "id": "n11", "visible_when": "machine.job.state == \"starting\" || machine.job.state == \"running\" || machine.job.state == \"pause_requested\" || machine.job.state == \"paused\" || machine.job.state == \"resume_requested\" || machine.job.state == \"suspended\" || machine.job.state == \"cancelling\""}], "style": {"background": "transparent"}, "layout": {"direction": "row", "gap": 11, "basis": 74, "min_height": 74, "grow": 0, "shrink": 0}}], "layout": {"gap": 11, "shrink": 0, "grow": 0, "basis": 74, "min_height": 74}, "style": {"background": "transparent"}, "id": "n7"}
+             -
+               kind: "text"
+               text: "File unavailable"

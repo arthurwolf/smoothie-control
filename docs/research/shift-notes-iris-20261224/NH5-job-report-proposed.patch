@@ -1,0 +1,305 @@
+--- a/examples/interface-sets/universal-large/alarms.yaml
++++ b/examples/interface-sets/universal-large/alarms.yaml
+@@ -3,7 +3,7 @@
+ # paths:
+ #   - "Universal workspace > [Prepare] Connection > [Alarms] Alarms"
+ #   - "Universal workspace > [Stop] Software stop > [Inspect alarms] Alarms"
+-#   - "Universal workspace > [Job] Job > [Job recovery] Job recovery > [Alarms] Alarms"
++#   - "Universal workspace > [Job] Job > [Job report] Job report > [Alarms] Alarms"
+ # --- end screen notes ---
+ # Edit this YAML directly, including individual size variants.
+ schema_version: "0.1"
+--- a/examples/interface-sets/universal-large/connection.yaml
++++ b/examples/interface-sets/universal-large/connection.yaml
+@@ -3,7 +3,7 @@
+ # paths:
+ #   - "Universal workspace > [Prepare] Connection"
+ #   - "Universal workspace > [Settings] Settings and information > [Connection] Connection"
+-#   - "Universal workspace > [Job] Job > [Job recovery] Job recovery > [Connection] Connection"
++#   - "Universal workspace > [Job] Job > [Job report] Job report > [Connection] Connection"
+ # --- end screen notes ---
+ # Edit this YAML directly, including individual size variants.
+ schema_version: "0.1"
+--- a/examples/interface-sets/universal-large/job-center.yaml
++++ b/examples/interface-sets/universal-large/job-center.yaml
+@@ -422,7 +422,7 @@
+                   max_lines: 1
+                   overflow: ellipsis
+             - kind: button
+-              text: Job recovery
++              text: Job report
+               layout:
+                 shrink: 0
+                 basis: 46
+@@ -938,7 +938,7 @@
+                       max_lines: 1
+                       overflow: ellipsis
+                 - kind: button
+-                  text: Job recovery
++                  text: Job report
+                   layout:
+                     shrink: 0
+                     basis: 64
+@@ -1216,7 +1216,7 @@
+                   max_lines: 1
+                   overflow: ellipsis
+             - kind: button
+-              text: Job recovery
++              text: Job report
+               layout:
+                 shrink: 0
+                 basis: 46
+--- a/examples/interface-sets/universal-large/job-recovery.yaml
++++ b/examples/interface-sets/universal-large/job-recovery.yaml
+@@ -1,14 +1,14 @@
+ # --- screen notes ---
+ # description: "Shows what is known about an interrupted or failed job and links to connection, alarms and the active job."
+ # paths:
+-#   - "Universal workspace > [Job] Job > [Job recovery] Job recovery"
+-#   - "Universal workspace > [Job] Job > [Turning monitor] Turning monitor > [Job recovery] Job recovery"
+-#   - "Universal workspace > [Job] Job > [Drawing monitor] Drawing monitor > [Job recovery] Job recovery"
++#   - "Universal workspace > [Job] Job > [Job report] Job report"
++#   - "Universal workspace > [Job] Job > [Turning monitor] Turning monitor > [Job report] Job report"
++#   - "Universal workspace > [Job] Job > [Drawing monitor] Drawing monitor > [Job report] Job report"
+ # --- end screen notes ---
+ # Edit this YAML directly, including individual size variants.
+ schema_version: "0.1"
+ id: "universal-large-job-recovery"
+-title: "Job recovery"
++title: "Job report"
+ session_defaults:
+   jog_step: 0.1
+   job_path: ""
+@@ -29,11 +29,11 @@
+             foreground: "accent"
+             background: "transparent"
+           a11y:
+-            label: "Job recovery"
++            label: "Job report"
+           id: "n3"
+         -
+           kind: "text"
+-          text: "Job recovery"
++          text: "Job report"
+           wrap: "word"
+           layout:
+             height: "auto"
+@@ -78,12 +78,12 @@
+             background: "transparent"
+           bindings:
+             text: >-
+-              machine.job.state == "paused" ? "Controller reports paused" :
+-              machine.job.state == "suspended" ? "Controller reports suspended" :
+-              machine.job.state == "running" ? "Controller reports running" :
++              machine.job.state == "paused" ? "Reported job · Paused" :
++              machine.job.state == "suspended" ? "Reported job · Suspended" :
++              machine.job.state == "running" ? "Reported job · Running" :
+               machine.job.state == "idle" ? "No active job" : machine.job.state ==
+               "selected" ? "File selected · not started" : machine.job.state ==
+-              "complete" ? "Controller reports complete" : "Job state unconfirmed"
++              "complete" ? "Reported job · Complete" : "Job state unconfirmed"
+           id: "n6"
+         - kind: label
+           id: recovery_refresh_pending
+@@ -335,11 +335,11 @@
+                 foreground: "accent"
+                 background: "transparent"
+               a11y:
+-                label: "Job recovery"
++                label: "Job report"
+               id: "n3"
+             -
+               kind: "text"
+-              text: "Job recovery"
++              text: "Job report"
+               wrap: "word"
+               layout:
+                 height: "auto"
+@@ -384,13 +384,14 @@
+                 background: "transparent"
+               bindings:
+                 text: >-
+-                  machine.job.state == "paused" ? "Controller reports paused" :
+-                  machine.job.state == "suspended" ? "Controller reports suspended" :
+-                  machine.job.state == "running" ? "Controller reports running" :
++                  machine.job.state == "paused" ? "Reported job · Paused" :
++                  machine.job.state == "suspended" ? "Reported job · Suspended" :
++                  machine.job.state == "running" ? "Reported job · Running" :
+                   machine.job.state == "idle" ? "No active job" : machine.job.state ==
+                   "selected" ? "File selected · not started" : machine.job.state ==
+-                  "complete" ? "Controller reports complete" : "Job state unconfirmed"
++                  "complete" ? "Reported job · Complete" : "Job state unconfirmed"
+               id: "n6"
++            - {"kind": "text", "id": "recovery-controller-state", "text": "Reported controller state \u00b7 Not reported", "wrap": "word", "layout": {"height": "auto", "shrink": 0}, "style": {"text_role": "caption", "foreground": "foreground", "background": "transparent"}, "bindings": {"text": "concat(\"Reported controller state \u00b7 \", (machine.timestamp ?? 0) > 0 && (machine.machine_state ?? \"\") != \"\" && machine.machine_state != \"Unknown\" && machine.machine_state != \"unknown\" ? text(machine.machine_state) : \"Not reported\")"}}
+             - kind: label
+               id: recovery_refresh_pending
+               text: Checking job…
+@@ -639,11 +640,11 @@
+                 foreground: "accent"
+                 background: "transparent"
+               a11y:
+-                label: "Job recovery"
++                label: "Job report"
+               id: "n3"
+             -
+               kind: "text"
+-              text: "Job recovery"
++              text: "Job report"
+               wrap: "word"
+               layout:
+                 height: "auto"
+@@ -688,12 +689,12 @@
+                 background: "transparent"
+               bindings:
+                 text: >-
+-                  machine.job.state == "paused" ? "Controller reports paused" :
+-                  machine.job.state == "suspended" ? "Controller reports suspended" :
+-                  machine.job.state == "running" ? "Controller reports running" :
++                  machine.job.state == "paused" ? "Reported job · Paused" :
++                  machine.job.state == "suspended" ? "Reported job · Suspended" :
++                  machine.job.state == "running" ? "Reported job · Running" :
+                   machine.job.state == "idle" ? "No active job" : machine.job.state ==
+                   "selected" ? "File selected · not started" : machine.job.state ==
+-                  "complete" ? "Controller reports complete" : "Job state unconfirmed"
++                  "complete" ? "Reported job · Complete" : "Job state unconfirmed"
+               id: "n6"
+             - kind: label
+               id: recovery_refresh_pending
+--- a/examples/interface-sets/universal-large/job.yaml
++++ b/examples/interface-sets/universal-large/job.yaml
+@@ -520,7 +520,7 @@
+           background: "transparent"
+         -
+          kind: "button"
+-         text: "Job recovery"
++         text: "Job report"
+          layout:
+           height: 48
+           shrink: 0
+@@ -1278,7 +1278,7 @@
+          asset: "shared/icons/eye.png"
+         -
+          kind: "button"
+-         text: "Job recovery"
++         text: "Job report"
+          layout:
+           height: 48
+           shrink: 0
+@@ -1658,7 +1658,7 @@
+           background: "transparent"
+         -
+          kind: "button"
+-         text: "Job recovery"
++         text: "Job report"
+          layout:
+           height: 48
+           shrink: 0
+@@ -2415,7 +2415,7 @@
+          asset: "shared/icons/eye.png"
+         -
+          kind: "button"
+-         text: "Job recovery"
++         text: "Job report"
+          layout:
+           height: 48
+           shrink: 0
+--- a/examples/interface-sets/universal-large/run-cnc.yaml
++++ b/examples/interface-sets/universal-large/run-cnc.yaml
+@@ -673,7 +673,7 @@
+           background: "transparent"
+         -
+          kind: "button"
+-         text: "Job recovery"
++         text: "Job report"
+          layout:
+           height: 48
+           shrink: 0
+@@ -1646,7 +1646,7 @@
+           background: "transparent"
+         -
+          kind: "button"
+-         text: "Job recovery"
++         text: "Job report"
+          layout:
+           height: 48
+           shrink: 0
+--- a/examples/interface-sets/universal-large/run-laser.yaml
++++ b/examples/interface-sets/universal-large/run-laser.yaml
+@@ -737,7 +737,7 @@
+           background: "transparent"
+         -
+          kind: "button"
+-         text: "Job recovery"
++         text: "Job report"
+          layout:
+           height: 48
+           shrink: 0
+@@ -2295,7 +2295,7 @@
+           background: "transparent"
+         -
+          kind: "button"
+-         text: "Job recovery"
++         text: "Job report"
+          layout:
+           height: 48
+           shrink: 0
+--- a/examples/interface-sets/universal-large/run-lathe.yaml
++++ b/examples/interface-sets/universal-large/run-lathe.yaml
+@@ -673,7 +673,7 @@
+           background: "transparent"
+         -
+          kind: "button"
+-         text: "Job recovery"
++         text: "Job report"
+          layout:
+           height: 48
+           shrink: 0
+@@ -1647,7 +1647,7 @@
+           background: "transparent"
+         -
+          kind: "button"
+-         text: "Job recovery"
++         text: "Job report"
+          layout:
+           height: 48
+           shrink: 0
+--- a/examples/interface-sets/universal-large/run-plotter.yaml
++++ b/examples/interface-sets/universal-large/run-plotter.yaml
+@@ -741,7 +741,7 @@
+           background: "transparent"
+         -
+          kind: "button"
+-         text: "Job recovery"
++         text: "Job report"
+          layout:
+           height: 48
+           shrink: 0
+@@ -2198,7 +2198,7 @@
+           background: "transparent"
+         -
+          kind: "button"
+-         text: "Job recovery"
++         text: "Job report"
+          layout:
+           height: 48
+           shrink: 0
+--- a/examples/interface-sets/universal-large/run-printer.yaml
++++ b/examples/interface-sets/universal-large/run-printer.yaml
+@@ -733,7 +733,7 @@
+           background: "transparent"
+         -
+          kind: "button"
+-         text: "Job recovery"
++         text: "Job report"
+          layout:
+           height: 48
+           shrink: 0
+@@ -2072,7 +2072,7 @@
+           background: "transparent"
+         -
+          kind: "button"
+-         text: "Job recovery"
++         text: "Job report"
+          layout:
+           height: 48
+           shrink: 0

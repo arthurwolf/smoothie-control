@@ -27,6 +27,182 @@ a11y: {label: Setup assistant}
 
 This is a node fragment. Put it in a screen's `root` or in the `children` of a container or another library component. Library props are written directly on the node next to `kind`.
 
+## Screenshots
+
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `wizard` component with different settings, themes, panel shapes and neighbours.
+
+{% endraw %}
+<div class="shot-list">
+<section class="shot" id="shot-default_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/wizard/default_light.png' | relative_url }}" alt="Four steps with the default look: The circles show the done, current and upcoming steps. The back button is greyed out on the first step, and the next button carries the action." loading="lazy" width="508" height="388"><figcaption>light theme, 420 x 300 panel</figcaption></figure>
+<div class="shot-code"><h3>Four steps with the default look</h3><p>The circles show the done, current and upcoming steps. The back button is greyed out on the first step, and the next button carries the action.</p><pre><code class="language-yaml">content:
+  - id: setup_wizard
+    kind: wizard
+    labels: [Heat, Home, Probe, Print]
+    select_key: setup_step
+    a11y: {label: Job setup assistant}
+    step_1:
+      - id: setup_s1
+        kind: label
+        text: Heat the bed and hotend to the job temperatures
+    step_2:
+      - {id: setup_s2, kind: label, text: Home all axes}
+    step_3:
+      - {id: setup_s3, kind: label, text: Probe the bed}
+    step_4:
+      - {id: setup_s4, kind: label, text: Ready to print}</code></pre></div>
+</section>
+<section class="shot" id="shot-tonal_small_cyberpunk">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/wizard/tonal_small_cyberpunk.png' | relative_url }}" alt="Tonal variant on a dense panel: The tonal variant outlines the done steps instead of filling them, which reads more calmly on a dark theme. Small circles keep four steps on a dense panel." loading="lazy" width="408" height="288"><figcaption>cyberpunk-dark theme, 320 x 200 panel</figcaption></figure>
+<div class="shot-code"><h3>Tonal variant on a dense panel</h3><p>The tonal variant outlines the done steps instead of filling them, which reads more calmly on a dark theme. Small circles keep four steps on a dense panel.</p><pre><code class="language-yaml">state_defaults: {probe_step: 2}
+content:
+  - id: probe_wizard
+    kind: wizard
+    variant: tonal
+    size: small
+    labels: [Heat, Home, Probe, Print]
+    select_key: probe_step
+    a11y: {label: Probe assistant}
+    step_1:
+      - {id: probe_s1, kind: label, text: Heat finished}
+    step_2:
+      - {id: probe_s2, kind: label, text: Home finished}
+    step_3:
+      - {id: probe_s3, kind: label, text: Touch the probe to the bed}
+    step_4: [{id: probe_s4, kind: label, text: Ready}]</code></pre></div>
+</section>
+<section class="shot" id="shot-failed_round_material">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/wizard/failed_round_material.png' | relative_url }}" alt="A failed step on a round display: When the current step reports an error, its circle turns red with an exclamation mark. Four steps with large circles stay inside the round display." loading="lazy" width="388" height="388"><figcaption>material-dark theme, 300 x 300 round panel</figcaption></figure>
+<div class="shot-code"><h3>A failed step on a round display</h3><p>When the current step reports an error, its circle turns red with an exclamation mark. Four steps with large circles stay inside the round display.</p><pre><code class="language-yaml">state_defaults: {home_step: 1}
+content:
+  - id: home_wizard
+    kind: wizard
+    size: large
+    labels: [Heat, Home, Probe, Print]
+    select_key: home_step
+    failed: true
+    show_labels: false
+    a11y: {label: Homing assistant}
+    step_1: [{id: home_s1, kind: label, text: Heated}]
+    step_2:
+      - {id: home_s2, kind: label, text: Homing failed, tone: error}
+    step_3: [{id: home_s3, kind: label, text: Probe}]
+    step_4: [{id: home_s4, kind: label, text: Print}]</code></pre></div>
+</section>
+<section class="shot" id="shot-last_step_portrait_blueprint">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/wizard/last_step_portrait_blueprint.png' | relative_url }}" alt="Finish button on the last step: On the last step the next button becomes a finish button in the success color, and the back button stays available." loading="lazy" width="448" height="648"><figcaption>blueprint-dark theme, 360 x 560 panel</figcaption></figure>
+<div class="shot-code"><h3>Finish button on the last step</h3><p>On the last step the next button becomes a finish button in the success color, and the back button stays available.</p><pre><code class="language-yaml">state_defaults: {print_step: 3}
+content:
+  - id: print_wizard
+    kind: wizard
+    labels: [Heat, Home, Probe, Print]
+    select_key: print_step
+    finish_text: Start
+    a11y: {label: Print start assistant}
+    step_1:
+      - {id: print_s1, kind: label, text: Heat finished}
+    step_2:
+      - {id: print_s2, kind: label, text: Home finished}
+    step_3:
+      - {id: print_s3, kind: label, text: Probe finished}
+    step_4:
+      - id: print_s4
+        kind: label
+        text: Ready to print the first layer
+        tone: success</code></pre></div>
+</section>
+<section class="shot" id="shot-panel_context_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/wizard/panel_context_light.png' | relative_url }}" alt="Inside a job panel: Beside a heading and a status line in a panel, the wizard keeps its steps and the content of the current step readable." loading="lazy" width="508" height="508"><figcaption>light theme, 420 x 420 panel</figcaption></figure>
+<div class="shot-code"><h3>Inside a job panel</h3><p>Beside a heading and a status line in a panel, the wizard keeps its steps and the content of the current step readable.</p><pre><code class="language-yaml">content:
+  - id: job_panel
+    kind: panel
+    children:
+      - {id: job_heading, kind: heading, text: Job setup}
+      - id: job_wizard
+        kind: wizard
+        labels: [Heat, Home, Probe]
+        select_key: job_step
+        initial: 1
+        show_labels: true
+        a11y: {label: Job setup in a panel}
+        step_1: [{id: job_s1, kind: label, text: Heat finished}]
+        step_2:
+          - {id: job_s2, kind: label, text: Home all axes before the probe}
+        step_3: [{id: job_s3, kind: label, text: Probe the bed}]
+      - id: job_status
+        kind: label
+        text: "Step 2 of 3, about two minutes left"
+        role: caption
+        tone: muted</code></pre></div>
+</section>
+<section class="shot" id="shot-no_numbers_tonal_blueprint">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/wizard/no_numbers_tonal_blueprint.png' | relative_url }}" alt="Tonal steps without numbers on a short panel: With show_numbers off, the circles show only the current step as a dot, and the tonal variant keeps the finished steps quiet on a blueprint background." loading="lazy" width="448" height="328"><figcaption>blueprint-dark theme, 360 x 240 panel</figcaption></figure>
+<div class="shot-code"><h3>Tonal steps without numbers on a short panel</h3><p>With show_numbers off, the circles show only the current step as a dot, and the tonal variant keeps the finished steps quiet on a blueprint background.</p><pre><code class="language-yaml">state_defaults: {check_step: 1}
+content:
+  - id: check_wizard
+    kind: wizard
+    variant: tonal
+    show_numbers: false
+    labels: [Heat, Home, Probe, Print]
+    select_key: check_step
+    a11y: {label: Machine check assistant}
+    step_1:
+      - {id: check_s1, kind: label, text: Heat finished}
+    step_2:
+      - {id: check_s2, kind: label, text: Home the axes now}
+    step_3:
+      - {id: check_s3, kind: label, text: Probe the bed}
+    step_4: [{id: check_s4, kind: label, text: Ready}]</code></pre></div>
+</section>
+<section class="shot" id="shot-own_buttons_material">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/wizard/own_buttons_material.png' | relative_url }}" alt="Own button moves the position: With show_buttons off, an operator button outside the wizard sets the step through select_key, so the wizard follows the button press." loading="lazy" width="508" height="408"><figcaption>material-dark theme, 420 x 320 panel</figcaption></figure>
+<div class="shot-code"><h3>Own button moves the position</h3><p>With show_buttons off, an operator button outside the wizard sets the step through select_key, so the wizard follows the button press.</p><pre><code class="language-yaml">content:
+  - id: own_buttons_wizard
+    kind: wizard
+    labels: [Heat, Home, Probe, Print]
+    select_key: own_step
+    show_buttons: false
+    a11y: {label: Job setup with own buttons}
+    step_1:
+      - {id: own_s1, kind: label, text: Heat the bed and hotend}
+    step_2: [{id: own_s2, kind: label, text: Home all axes}]
+    step_3: [{id: own_s3, kind: label, text: Probe the bed}]
+    step_4:
+      - {id: own_s4, kind: label, text: Ready to print}
+  - id: jump_to_probe
+    kind: button
+    text: Jump to probe
+    events:
+      activate:
+        - kind: set_state
+          scope: screen
+          key: own_step
+          value: {expr: "2"}</code></pre></div>
+</section>
+<section class="shot" id="shot-wide_five_steps_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/wizard/wide_five_steps_light.png' | relative_url }}" alt="Five steps on a desktop width: On a wide desktop panel the large circles and their names stay readable across five steps, and the step content sits under the line." loading="lazy" width="808" height="348"><figcaption>light theme, 720 x 260 panel</figcaption></figure>
+<div class="shot-code"><h3>Five steps on a desktop width</h3><p>On a wide desktop panel the large circles and their names stay readable across five steps, and the step content sits under the line.</p><pre><code class="language-yaml">state_defaults: {mesh_step: 2}
+content:
+  - id: wide_wizard
+    kind: wizard
+    size: large
+    labels: [Heat, Home, Probe, Bed mesh, Print]
+    select_key: mesh_step
+    a11y: {label: Full job setup assistant}
+    step_1:
+      - {id: wide_s1, kind: label, text: Heat finished}
+    step_2:
+      - {id: wide_s2, kind: label, text: Home finished}
+    step_3:
+      - {id: wide_s3, kind: label, text: Probe finished}
+    step_4:
+      - {id: wide_s4, kind: label, text: Mesh the bed in a 5 by 5 grid}
+    step_5:
+      - {id: wide_s5, kind: label, text: Ready to print}</code></pre></div>
+</section>
+</div>
+{% raw %}
+
 ## Props
 
 | Prop | Type | Default | Bindable | Description |

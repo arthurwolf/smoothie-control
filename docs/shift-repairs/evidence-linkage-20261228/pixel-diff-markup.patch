@@ -1,0 +1,105 @@
+--- pixel_diff.py.before
++++ pixel_diff.py.after
+@@ -1,4 +1,4 @@
+-"""Annotate HTML from stdin containing div.pair with two captioned figure buttons.
++"""Annotate HTML from stdin containing the project's two-image pair markup.
+ 
+ Pass the directory containing the page as the sole argument. Emit offline HTML
+ to stdout. Precompute from local originals so file:// needs no canvas access.
+@@ -7,10 +7,6 @@
+ import html
+ import re
+ import sys
+-
+-import numpy as np
+-from PIL import Image
+-from scipy import ndimage
+ 
+ CSS = """
+ <style id="pixel-comparison">
+@@ -29,6 +25,9 @@
+ 
+ def compare(before, after):
+     """Count exactly, then group nearby marks only for the outlines."""
++    import numpy as np
++    from scipy import ndimage
++
+     if before.shape != after.shape:
+         raise ValueError(f"Different image sizes {before.shape} and {after.shape}")
+     mask = np.any(before != after, axis=2)
+@@ -49,8 +48,48 @@
+     return label, svg
+ 
+ 
++def annotate_markup(page, compare_pair):
++    """Accept captioned div.pair and the shift gallery's labelled section.pair."""
++    def pair(match):
++        if match.group().count('</figure><figure>') != 1:
++            raise ValueError("Expected exactly two adjacent figures")
++        first, second = match.group().split('</figure><figure>')
++        before_urls = re.findall(r'<img\b[^>]*?\ssrc="([^"]+)"', first)
++        after_urls = re.findall(r'<img\b[^>]*?\ssrc="([^"]+)"', second)
++        if (len(before_urls) != 1 or len(after_urls) != 1
++                or second.count('<button ') != 1 or second.count('</button>') != 1):
++            raise ValueError("Expected two images and one After button")
++        if match.group('tag') == 'div':
++            if second.count('</figcaption>') != 1:
++                raise ValueError("Expected captioned After button")
++            after_marker = '</figcaption>'
++        else:
++            if first.count('<b>Before</b>') != 1 or second.count('<b>After</b>') != 1:
++                raise ValueError("Expected labelled Before and After figures")
++            after_marker = '<b>After</b>'
++        label, svg = compare_pair(before_urls[0], after_urls[0])
++        if match.group('tag') == 'div':
++            second = second.replace(after_marker, ' · '+label+after_marker, 1)
++        else:
++            second = second.replace(after_marker, after_marker+' · '+label, 1)
++        second = second.replace('<button ', '<button class="diff-trigger" ').replace('</button>', svg+'</button>')
++        return first + '</figure><figure>' + second
++
++    if 'id="pixel-comparison"' in page:
++        raise ValueError("Annotate once, from the original report")
++    pattern = r'<(?P<tag>div|section) class="pair">.*?</(?P=tag)>'
++    expected = page.count('<div class="pair">') + page.count('<section class="pair">')
++    result, count = re.subn(pattern, pair, page, flags=re.S)
++    if not count or count != expected or '</style>' not in page:
++        raise ValueError("Missing or incomplete comparison markup")
++    return result.replace('</style>', '</style>'+CSS, 1)
++
++
+ def annotate(page, root):
+-    """Accept only the project's two-image markup. Fail on missing or ambiguous input."""
++    """Read original images only when comparing; markup tests require no decoder."""
++    import numpy as np
++    from PIL import Image
++
+     root = root.resolve()
+ 
+     def pixels(src):
+@@ -60,22 +99,10 @@
+         with Image.open(path) as image:
+             return np.asarray(image.convert("RGBA"))
+ 
+-    def pair(match):
+-        first, second = match.group().split('</figure><figure>')
+-        urls = re.findall(r'<img [^>]*?src="([^"]+)"', match.group())
+-        if len(urls) != 2 or second.count('<button ') != 1 or second.count('</figcaption>') != 1:
+-            raise ValueError("Expected two images and captioned After button")
+-        label, svg = compare(*map(pixels, urls))
+-        second = second.replace('</figcaption>', ' · '+label+'</figcaption>')
+-        second = second.replace('<button ', '<button class="diff-trigger" ').replace('</button>', svg+'</button>')
+-        return first + '</figure><figure>' + second
++    def compare_pair(before_src, after_src):
++        return compare(pixels(before_src), pixels(after_src))
+ 
+-    if 'id="pixel-comparison"' in page:
+-        raise ValueError("Annotate once, from the original report")
+-    result, count = re.subn(r'<div class="pair">.*?</div>', pair, page, flags=re.S)
+-    if not count or count != page.count('<div class="pair">') or '</style>' not in page:
+-        raise ValueError("Missing or incomplete comparison markup")
+-    return result.replace('</style>', '</style>'+CSS, 1)
++    return annotate_markup(page, compare_pair)
+ 
+ 
+ if __name__ == '__main__':

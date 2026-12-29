@@ -43,7 +43,7 @@ public:
         if (request.operation!="begin" && request.operation!="path-begin" && request.operation!="path-fragment" &&
             request.operation!="chunk" && request.operation!="publish" && request.operation!="abort" &&
             !(font_enabled_ && (request.operation=="font-begin" || request.operation=="font-chunk"))) return "ERR unsupported";
-        const auto fingerprint=request.operation=="font-begin" || request.operation=="font-chunk"
+        auto fingerprint=request.operation=="font-begin" || request.operation=="font-chunk"
             ? import_mutation_fingerprint(request.operation,
                 {std::to_string(request.transfer),std::to_string(request.sequence),std::to_string(request.font.size),
                  std::to_string(request.font.length),request.font.sha256,request.font.staging_id,
@@ -51,7 +51,7 @@ public:
             : import_mutation_fingerprint(request.operation,
                 {std::to_string(request.transfer),std::to_string(request.sequence),request.folder,
                  std::to_string(request.length),std::to_string(request.offset),request.payload,request.last ? "1" : "0"});
-        const auto admission=ledger_.admit(request.transfer,request.sequence,fingerprint);
+        const auto admission=ledger_.admit(request.transfer,request.sequence,std::move(fingerprint));
         using Admission=ImportOperationLedger::Admission;
         switch (admission) {
         case Admission::pending: return "OK pending";

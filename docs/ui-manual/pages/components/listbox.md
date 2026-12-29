@@ -30,6 +30,191 @@ items:
 
 This is a node fragment. Put it in a screen's `root` or in the `children` of a container or another library component. Library props are written directly on the node next to `kind`.
 
+## Screenshots
+
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `listbox` component with different settings, themes, panel shapes and neighbours.
+
+{% endraw %}
+<div class="shot-list">
+<section class="shot" id="shot-profile_choice_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/listbox/profile_choice_light.png' | relative_url }}" alt="Choosing a print profile: The chosen option carries an accent dot and is stored under the bind key; the list is medium height, so about four rows show before it scrolls." loading="lazy" width="508" height="358"><figcaption>light theme, 420 x 270 panel</figcaption></figure>
+<div class="shot-code"><h3>Choosing a print profile</h3><p>The chosen option carries an accent dot and is stored under the bind key; the list is medium height, so about four rows show before it scrolls.</p><pre><code class="language-yaml">content:
+  - id: profile_list
+    kind: listbox
+    label: Print profile
+    bind: profile_choice
+    initial: fine
+    items:
+      - {key: draft, text: Draft}
+      - {key: fine, text: Fine}
+      - {key: fast, text: Fast}
+      - {key: strong, text: Strong}
+    a11y: {label: Print profile}</code></pre></div>
+</section>
+<section class="shot" id="shot-disabled_option_cyberpunk">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/listbox/disabled_option_cyberpunk.png' | relative_url }}" alt="Greyed-out options on the cyberpunk theme: A disabled option is greyed out and cannot be picked, here the high-speed profile that needs a homed machine; the small height keeps the list compact." loading="lazy" width="388" height="308"><figcaption>cyberpunk-dark theme, 300 x 220 panel</figcaption></figure>
+<div class="shot-code"><h3>Greyed-out options on the cyberpunk theme</h3><p>A disabled option is greyed out and cannot be picked, here the high-speed profile that needs a homed machine; the small height keeps the list compact.</p><pre><code class="language-yaml">content:
+  - id: speed_list
+    kind: listbox
+    label: Speed preset
+    variant: outlined
+    list_height: small
+    tone: success
+    bind: speed_choice
+    initial: normal
+    items:
+      - {key: slow, text: Slow}
+      - {key: normal, text: Normal}
+      - {key: fast, text: Fast, enabled: false}
+    a11y: {label: Speed preset}</code></pre></div>
+</section>
+<section class="shot" id="shot-controlled_material_panel">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/listbox/controlled_material_panel.png' | relative_url }}" alt="Controlled choice in a panel: The value prop is bound to the state key active_offset, so the list shows whatever offset the machine uses and a tap only raises the change event until the source is updated." loading="lazy" width="478" height="518"><figcaption>material-dark theme, 390 x 430 panel</figcaption></figure>
+<div class="shot-code"><h3>Controlled choice in a panel</h3><p>The value prop is bound to the state key active_offset, so the list shows whatever offset the machine uses and a tap only raises the change event until the source is updated.</p><pre><code class="language-yaml">state_defaults: {active_offset: g55}
+container: {padding: 12, gap: 10}
+content:
+  - id: offset_heading
+    kind: heading
+    text: Work offset
+    a11y: {label: Work offset heading}
+  - id: offset_panel
+    kind: panel
+    variant: tonal
+    padding: medium
+    gap: small
+    children:
+      - id: offset_list
+        kind: listbox
+        label: Work coordinate system
+        show_label: false
+        list_height: large
+        variant: plain
+        size: large
+        bindings: {value: "screen.active_offset ?? 'g54'"}
+        items:
+          - {key: g54, text: G54}
+          - {key: g55, text: G55}
+          - {key: g56, text: G56}
+          - {key: g57, text: G57}
+          - {key: g58, text: G58}
+        a11y: {label: Work coordinate system}</code></pre></div>
+</section>
+<section class="shot" id="shot-round_plain_blueprint">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/listbox/round_plain_blueprint.png' | relative_url }}" alt="Plain list on a round panel: On a round panel the plain variant drops the box so only the rows show, and the medium rows stay clear of the rim." loading="lazy" width="408" height="408"><figcaption>blueprint-dark theme, 320 x 320 round panel</figcaption></figure>
+<div class="shot-code"><h3>Plain list on a round panel</h3><p>On a round panel the plain variant drops the box so only the rows show, and the medium rows stay clear of the rim.</p><pre><code class="language-yaml">container: {padding: 40, gap: 10, direction: column}
+content:
+  - id: round_mode_list
+    kind: listbox
+    label: Mode
+    variant: plain
+    size: medium
+    list_height: small
+    tone: warning
+    bind: mode_choice
+    initial: auto
+    items:
+      - {key: auto, text: Auto}
+      - {key: manual, text: Manual}
+      - {key: dry, text: Dry run}
+    a11y: {label: Mode}</code></pre></div>
+</section>
+<section class="shot" id="shot-readonly_tonal_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/listbox/readonly_tonal_light.png' | relative_url }}" alt="Readonly list keeps its choice: With readonly on, the list keeps the chosen row and ignores taps without looking greyed out, which suits a log of the last selected source." loading="lazy" width="508" height="318"><figcaption>light theme, 420 x 230 panel</figcaption></figure>
+<div class="shot-code"><h3>Readonly list keeps its choice</h3><p>With readonly on, the list keeps the chosen row and ignores taps without looking greyed out, which suits a log of the last selected source.</p><pre><code class="language-yaml">content:
+  - id: source_list
+    kind: listbox
+    label: Last source
+    readonly: true
+    initial: sd
+    items:
+      - {key: sd, text: SD card}
+      - {key: usb, text: USB serial}
+      - {key: net, text: Network}
+    a11y: {label: "Last source, read only"}</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_outlined_accent">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/listbox/portrait_outlined_accent.png' | relative_url }}" alt="Tall portrait panel: On a tall portrait panel the outlined list stacks above a label and fills the width, and the large list height shows about six rows before it scrolls." loading="lazy" width="348" height="528"><figcaption>light theme, 260 x 440 panel</figcaption></figure>
+<div class="shot-code"><h3>Tall portrait panel</h3><p>On a tall portrait panel the outlined list stacks above a label and fills the width, and the large list height shows about six rows before it scrolls.</p><pre><code class="language-yaml">container: {padding: 12, gap: 10, direction: column}
+content:
+  - id: portrait_axis_list
+    kind: listbox
+    label: Jog axis
+    variant: outlined
+    list_height: large
+    size: medium
+    tone: accent
+    bind: portrait_axis
+    initial: x
+    items:
+      - {key: x, text: X axis}
+      - {key: y, text: Y axis}
+      - {key: z, text: Z axis}
+      - {key: a, text: A axis}
+      - {key: b, text: B axis}
+      - {key: c, text: C axis}
+      - {key: u, text: U axis}
+    a11y: {label: Jog axis}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_disabled_neutral">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/listbox/small_disabled_neutral.png' | relative_url }}" alt="Disabled list on a small panel: A disabled list is greyed out and ignores taps while it still shows its chosen row, here with the neutral dot and the small rows that fit a 240 by 210 panel." loading="lazy" width="328" height="298"><figcaption>material-dark theme, 240 x 210 panel</figcaption></figure>
+<div class="shot-code"><h3>Disabled list on a small panel</h3><p>A disabled list is greyed out and ignores taps while it still shows its chosen row, here with the neutral dot and the small rows that fit a 240 by 210 panel.</p><pre><code class="language-yaml">container: {padding: 10, gap: 8, direction: column}
+content:
+  - id: small_mode_list
+    kind: listbox
+    label: Homing mode
+    bindings: {disabled: "true"}
+    size: small
+    list_height: small
+    tone: neutral
+    initial: fast
+    items:
+      - {key: slow, text: Slow}
+      - {key: fast, text: Fast}
+      - {key: sensorless, text: Sensorless}
+    a11y: {label: Homing mode}</code></pre></div>
+</section>
+<section class="shot" id="shot-panel_context_neighbours">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/listbox/panel_context_neighbours.png' | relative_url }}" alt="Listbox in a print setup panel: The listbox sits in a tonal panel under a heading, with a label that echoes the current choice and a button below that reads the picked key from the bind key." loading="lazy" width="508" height="448"><figcaption>material-dark theme, 420 x 360 panel</figcaption></figure>
+<div class="shot-code"><h3>Listbox in a print setup panel</h3><p>The listbox sits in a tonal panel under a heading, with a label that echoes the current choice and a button below that reads the picked key from the bind key.</p><pre><code class="language-yaml">state_defaults: {setup_profile: fine}
+container: {padding: 12, gap: 10, direction: column}
+content:
+  - id: setup_heading
+    kind: heading
+    text: Print setup
+    a11y: {label: Print setup heading}
+  - id: setup_panel
+    kind: panel
+    variant: tonal
+    padding: medium
+    gap: small
+    children:
+      - id: setup_profile_label
+        kind: label
+        text: "Profile in use: Fine"
+        tone: muted
+      - id: setup_profile_list
+        kind: listbox
+        label: Print profile
+        show_label: false
+        size: medium
+        list_height: medium
+        variant: plain
+        bind: setup_profile
+        initial: fine
+        items:
+          - {key: draft, text: Draft}
+          - {key: fine, text: Fine}
+          - {key: fast, text: Fast}
+          - {key: strong, text: Strong}
+        a11y: {label: Print profile}
+  - id: setup_apply
+    kind: button
+    text: Apply profile
+    a11y: {label: Apply print profile}</code></pre></div>
+</section>
+</div>
+{% raw %}
+
 ## Props
 
 | Prop | Type | Default | Bindable | Description |

@@ -26,6 +26,225 @@ label: Cooling fan
 
 This is a node fragment. Put it in a screen's `root` or in the `children` of a container or another library component. Library props are written directly on the node next to `kind`.
 
+## Screenshots
+
+7 pictures of the real web renderer, each with the YAML it was made from. They show the `switch` component with different settings, themes, panel shapes and neighbours.
+
+{% endraw %}
+<div class="shot-list">
+<section class="shot" id="shot-variants_sizes">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/switch/variants_sizes.png' | relative_url }}" alt="Filled and outlined, three sizes: The filled track is solid when on and raised when off; the outlined track is tone-coloured when on and bordered when off. The track and the knob grow from small to large." loading="lazy" width="508" height="318"><figcaption>light theme, 420 x 230 panel</figcaption></figure>
+<div class="shot-code"><h3>Filled and outlined, three sizes</h3><p>The filled track is solid when on and raised when off; the outlined track is tone-coloured when on and bordered when off. The track and the knob grow from small to large.</p><pre><code class="language-yaml">container: {padding: 16, gap: 12}
+content:
+  - id: vs_small
+    kind: switch
+    label: Cooling fan
+    size: small
+    variant: outlined
+    initial: true
+    bind: vs_small_on
+    a11y: {label: Cooling fan}
+  - id: vs_medium
+    kind: switch
+    label: Heated bed
+    size: medium
+    variant: filled
+    initial: true
+    bind: vs_medium_on
+    a11y: {label: Heated bed}
+  - id: vs_large
+    kind: switch
+    label: Enclosure light
+    size: large
+    variant: outlined
+    bind: vs_large_on
+    a11y: {label: Enclosure light}</code></pre></div>
+</section>
+<section class="shot" id="shot-tones_dark">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/switch/tones_dark.png' | relative_url }}" alt="Four tones on the cyberpunk theme: The tone colours the track while the switch is on; accent is the default, success marks something healthy, warning and error mark settings that need care or are risky while on." loading="lazy" width="508" height="388"><figcaption>cyberpunk-dark theme, 420 x 300 panel</figcaption></figure>
+<div class="shot-code"><h3>Four tones on the cyberpunk theme</h3><p>The tone colours the track while the switch is on; accent is the default, success marks something healthy, warning and error mark settings that need care or are risky while on.</p><pre><code class="language-yaml">container: {padding: 14, gap: 10}
+content:
+  - id: tn_accent
+    kind: switch
+    label: Accent setting
+    tone: accent
+    initial: true
+    bind: tn_accent_on
+    a11y: {label: Accent setting}
+  - id: tn_success
+    kind: switch
+    label: Success setting
+    tone: success
+    initial: true
+    bind: tn_success_on
+    a11y: {label: Success setting}
+  - id: tn_warning
+    kind: switch
+    label: Warning setting
+    tone: warning
+    initial: true
+    bind: tn_warning_on
+    a11y: {label: Warning setting}
+  - id: tn_error
+    kind: switch
+    label: Risky setting
+    tone: error
+    initial: true
+    bind: tn_error_on
+    a11y: {label: Risky setting}</code></pre></div>
+</section>
+<section class="shot" id="shot-round_large">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/switch/round_large.png' | relative_url }}" alt="Large switches on a round display: On a round panel the large switches keep their labels inside the safe square; the first switch is flipped by the operator and the new state shows in the same frame." loading="lazy" width="388" height="388"><figcaption>blueprint-dark theme, 300 x 300 round panel</figcaption></figure>
+<div class="shot-code"><h3>Large switches on a round display</h3><p>On a round panel the large switches keep their labels inside the safe square; the first switch is flipped by the operator and the new state shows in the same frame.</p><pre><code class="language-yaml">container:
+  direction: column
+  align: center
+  justify: center
+  gap: 12
+  padding: 24
+content:
+  - id: rd_light
+    kind: switch
+    label: Light
+    size: large
+    bind: rd_light_on
+    a11y: {label: Work light}
+  - id: rd_fan
+    kind: switch
+    label: Fan
+    size: large
+    initial: true
+    readonly: true
+    bind: rd_fan_on
+    a11y: {label: "Fan, read only"}
+after: [{tap: rd_light}]</code></pre></div>
+</section>
+<section class="shot" id="shot-panel_context">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/switch/panel_context.png' | relative_url }}" alt="Settings list with a readonly and a disabled switch: The switches sit in a compact tonal panel under a heading; the readonly door switch shows its state without input, and the disabled probe switch is greyed out. Use this list for a settings panel where some options are locked." loading="lazy" width="448" height="508"><figcaption>material-dark theme, 360 x 420 panel</figcaption></figure>
+<div class="shot-code"><h3>Settings list with a readonly and a disabled switch</h3><p>The switches sit in a compact tonal panel under a heading; the readonly door switch shows its state without input, and the disabled probe switch is greyed out. Use this list for a settings panel where some options are locked.</p><pre><code class="language-yaml">container: {padding: 16, gap: 12}
+content:
+  - id: ctx_heading
+    kind: heading
+    text: Safety options
+    a11y: {label: Safety heading}
+  - id: ctx_panel
+    kind: panel
+    variant: tonal
+    padding: small
+    gap: small
+    children:
+      - id: ctx_endstops
+        kind: switch
+        label: Check endstops
+        spacing: compact
+        initial: true
+        bind: ctx_endstops_on
+        a11y: {label: Check endstops}
+      - id: ctx_power_loss
+        kind: switch
+        label: Resume after power loss
+        spacing: compact
+        tone: warning
+        bind: ctx_power_on
+        a11y: {label: Resume after power loss}
+      - id: ctx_door
+        kind: switch
+        label: Door interlock
+        spacing: compact
+        readonly: true
+        initial: true
+        bind: ctx_door_on
+        a11y: {label: "Door interlock, read only"}
+      - id: ctx_probe
+        kind: switch
+        label: Probe until bed is hot
+        spacing: compact
+        disabled: true
+        bind: ctx_probe_on
+        a11y: {label: "Probe until bed is hot, disabled"}
+after: [{tap: ctx_power_loss}]</code></pre></div>
+</section>
+<section class="shot" id="shot-small_compact">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/switch/small_compact.png' | relative_url }}" alt="Small viewport with compact rows: On a narrow strip the compact small switches stay one per row, and the whole row is the touch target. The first switch is flipped by the operator and its track changes in the same frame." loading="lazy" width="308" height="238"><figcaption>light theme, 220 x 150 panel</figcaption></figure>
+<div class="shot-code"><h3>Small viewport with compact rows</h3><p>On a narrow strip the compact small switches stay one per row, and the whole row is the touch target. The first switch is flipped by the operator and its track changes in the same frame.</p><pre><code class="language-yaml">container: {padding: 10, gap: 6}
+content:
+  - id: sm_fan
+    kind: switch
+    label: Fan
+    size: small
+    spacing: compact
+    bind: sm_fan_on
+    a11y: {label: Fan}
+  - id: sm_light
+    kind: switch
+    label: Light
+    size: small
+    spacing: compact
+    initial: true
+    variant: outlined
+    bind: sm_light_on
+    a11y: {label: Light}
+after: [{tap: sm_fan}]</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_stack">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/switch/portrait_stack.png' | relative_url }}" alt="Portrait column of spacious switches: In a tall portrait panel the switches stack in one column with spacious spacing for glove use. Long labels wrap onto a second line instead of pushing the track off the row." loading="lazy" width="328" height="608"><figcaption>material-dark theme, 240 x 520 panel</figcaption></figure>
+<div class="shot-code"><h3>Portrait column of spacious switches</h3><p>In a tall portrait panel the switches stack in one column with spacious spacing for glove use. Long labels wrap onto a second line instead of pushing the track off the row.</p><pre><code class="language-yaml">container: {padding: 14, gap: 14}
+content:
+  - id: pt_heater
+    kind: switch
+    label: Enable heater
+    size: medium
+    spacing: spacious
+    tone: warning
+    bind: pt_heater_on
+    a11y: {label: Enable heater}
+  - id: pt_fan
+    kind: switch
+    label: Cooling fan after print
+    size: medium
+    spacing: spacious
+    initial: true
+    bind: pt_fan_on
+    a11y: {label: Cooling fan after print}
+  - id: pt_steps
+    kind: switch
+    label: Show millimeters
+    size: medium
+    spacing: spacious
+    variant: outlined
+    bind: pt_steps_on
+    a11y: {label: Show millimeters}
+  - id: pt_sound
+    kind: switch
+    label: Button sounds
+    size: medium
+    spacing: spacious
+    tone: success
+    initial: true
+    bind: pt_sound_on
+    a11y: {label: Button sounds}</code></pre></div>
+</section>
+<section class="shot" id="shot-controlled_value">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/switch/controlled_value.png' | relative_url }}" alt="Controlled switch that waits for its source: This pump switch is bound to a machine reading, so a tap raises change but the track keeps showing the reading until the source is updated. Use this pattern when the truth lives outside the switch." loading="lazy" width="448" height="268"><figcaption>cyberpunk-dark theme, 360 x 180 panel</figcaption></figure>
+<div class="shot-code"><h3>Controlled switch that waits for its source</h3><p>This pump switch is bound to a machine reading, so a tap raises change but the track keeps showing the reading until the source is updated. Use this pattern when the truth lives outside the switch.</p><pre><code class="language-yaml">container: {padding: 14, gap: 12}
+content:
+  - id: cv_pump
+    kind: switch
+    label: Pump running
+    value: true
+    tone: success
+    size: medium
+    a11y: {label: Pump running}
+  - id: cv_note
+    kind: text
+    text: Reading from pump sensor
+    wrap: none
+    layout: {shrink: 0}
+    a11y: {label: Sensor note}
+after: [{tap: cv_pump}]</code></pre></div>
+</section>
+</div>
+{% raw %}
+
 ## Props
 
 | Prop | Type | Default | Bindable | Description |

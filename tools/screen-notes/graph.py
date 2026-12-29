@@ -1,4 +1,6 @@
 """Screen inventory and navigation graph, as the screen reviewer sees them."""
+from dataclasses import dataclass
+import json
 from pathlib import Path
 import re
 import yaml
@@ -10,6 +12,18 @@ BLOCK = re.compile(re.escape(START) + r'(?:#.*\n)*?' + re.escape(END))
 
 def load(path):
     return yaml.load(path.read_text(), Loader=yaml.CSafeLoader)
+
+
+UNAVAILABLE = 'This screen is outside the current interface'
+
+
+@dataclass
+class Screen:
+    """Only keep the fields used for notes and routes after decoding each file."""
+    title: str
+    alias: dict
+    unavailable: bool
+    links: tuple[tuple[str, str], ...]
 
 
 def screens(project):
@@ -25,7 +39,13 @@ def screens(project):
             except FileNotFoundError:  # removed while scanning
                 continue
             if isinstance(document, dict) and document.get('id') and isinstance(document.get('root'), dict):
-                found[relative] = document
+                alias = (document.get('extensions') or {}).get('smoothie-control:route-alias')
+                found[relative] = Screen(
+                    str(document.get('title') or document['id']),
+                    alias or {},
+                    UNAVAILABLE in json.dumps(document['root']),
+                    tuple(screen_links(document)),
+                )
     return found
 
 
@@ -35,7 +55,7 @@ def package_of(path):
 
 
 def alias_of(document):
-    alias = (document.get('extensions') or {}).get('smoothie-control:route-alias')
+    alias = document.alias
     if isinstance(alias, dict) and alias.get('kind') == 'navigate':
         return alias.get('target')
 
@@ -51,13 +71,16 @@ def links(value, label=None, event=None):
     """Yield (control label, target) for every navigate action below value."""
     if isinstance(value, list):
         for item in value:
-            yield from links(item, label, event)
+            if isinstance(item, (dict, list)):
+                yield from links(item, label, event)
     elif isinstance(value, dict):
         if value.get('kind') == 'navigate' and isinstance(value.get('target'), str):
             yield label or (event + ' gesture' if event else 'automatic'), value['target']
             return
         label = label_of(value) or label
         for key, item in value.items():
+            if not isinstance(item, (dict, list)):
+                continue
             inside = key if event == '' else event
             if key in ('events', 'gestures'):
                 inside = ''
@@ -93,14 +116,14 @@ class Package:
 
     def title(self, route):
         document = self.documents[self.file(route)]
-        return str(document.get('title') or document['id'])
+        return document.title
 
     def _walk(self):
         start = self.canonical(self.entry)
         self.best = {start: [(None, start)]}
         queue = [start]
         for route in queue:
-            for label, target in screen_links(self.documents[self.file(route)]):
+            for label, target in self.documents[self.file(route)].links:
                 if self.file(target) not in self.documents:
                     continue
                 target = self.canonical(target)

@@ -1,0 +1,10 @@
+[Unit]
+Description=Switch from Smoothie Control to the desktop
+
+[Service]
+Type=oneshot
+User=smoothie
+Group=smoothie
+EnvironmentFile=/etc/smoothie-control/host.env
+# The switch must survive systemd stopping the panel and its launcher.
+ExecStart=/usr/libexec/smoothie-switch-display desktop

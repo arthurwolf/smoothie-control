@@ -11,121 +11,260 @@ frame: none
 root:
   id: local_programs_root
   kind: container
-  layout: {direction: column, width: {percent: 100}, height: {percent: 100}, padding: 8, gap: 6}
+  layout: {direction: column, width: {percent: 100}, height: {percent: 100}, padding: 3, gap: 2}
   style: {background: background}
   children:
-    - id: local_programs_title
-      kind: text
-      text: Local programs
-      layout: {height: auto, min_height: 24, shrink: 0}
-      wrap: word
-      style: {foreground: foreground, text_role: button}
-    - id: local_programs_status
-      kind: text
-      visible_when: '!(live.program_library.available ?? false) || (len(live.program_library.entries) ?? 0) == 0 || (live.program_library.truncated ?? false)'
-      text: Program library unavailable
-      bindings:
-        text: '!(live.program_library.available ?? false) ? "Program library unavailable" : (live.program_library.truncated ?? false) ? "Showing a limited list of programs" : "No programs imported"'
-      layout: {height: auto, min_height: 24, shrink: 0}
-      wrap: word
-      style: {foreground: muted, text_role: caption}
-    - id: local_programs_viewport
+    - id: local_programs_header
       kind: container
-      layout: {direction: column, height: 0, grow: 1, min_height: 0, overflow: scroll}
+      layout: {direction: row, height: 32, gap: 4, shrink: 0, align: center}
       children:
-        - id: local_programs_entries
-          kind: list
-          a11y: {label: Programs on this Pi}
-          layout: {height: 0, shrink: 0}
-          style: {text_role: button, background: surface, radius: 8}
-          extensions: {"smoothie-control:equal-rows": true}
-          window_size: 64
+        - id: local_programs_title
+          kind: text
+          text: Pi files
+          layout: {grow: 1, min_width: 0, height: auto}
+          style: {foreground: foreground, text_role: body}
+        - id: local_programs_sort
+          kind: select
+          label: Sort programs
+          show_label: false
+          placement: center
+          size: small
+          bind: order
+          initial: Card
+          items:
+            - {key: Card, text: Card}
+            - {key: Name, text: Name}
+            - {key: Size, text: Size}
+          layout: {width: 94, height: 32, shrink: 0}
           bindings:
-            items: live.program_library.entries
-            height: '(len(live.program_library.entries) ?? 0) * 56'
-    - id: local_programs_selected_size
-      kind: text
-      visible_when: '(live.program_library.available ?? false) && (screen.draft_local_programs_entries ?? "") != ""'
-      text: Selected program unavailable
-      bindings:
-        text: >-
-          (at(live.program_library.bytes_by_name, screen.draft_local_programs_entries) ?? -1) < 0 ?
-          concat("No longer listed: ", screen.draft_local_programs_entries, ". Choose another program.") :
-          concat("File size: ", fmt(at(live.program_library.bytes_by_name, screen.draft_local_programs_entries)), " bytes")
-      layout: {height: auto, min_height: 24, shrink: 0}
-      wrap: word
-      style: {foreground: muted, text_role: caption}
-    - id: local_programs_review_status
-      kind: text
-      visible_when: >-
-        (live.program_library.available ?? false) &&
-        (at(live.program_library.bytes_by_name, screen.draft_local_programs_entries) ?? 0) > 0 &&
-        (live.program_review.filename ?? "") != "" && live.program_review.filename == screen.draft_local_programs_entries
-      text: Reviewing program
-      bindings:
-        text: 'live.program_review.type == "pending" ? "Reviewing program…" : live.program_review.type == "error" ? (live.program_review.message ?? "Review unavailable") : (live.program_review.first_unsupported_line ?? 0) > 0 ? concat("Bounds unavailable from line ", fmt(live.program_review.first_unsupported_line, 0)) : (live.program_review.programmed_endpoint_bounds_mm ?? null) == null ? "No linear endpoints found" : "Programmed endpoints in mm"'
-      layout: {height: auto, min_height: 24, shrink: 0}
-      wrap: word
-      style: {foreground: muted, text_role: caption}
-    - id: local_programs_review_bounds
-      kind: text
-      visible_when: >-
-        (live.program_library.available ?? false) &&
-        (at(live.program_library.bytes_by_name, screen.draft_local_programs_entries) ?? 0) > 0 &&
-        live.program_review.filename == screen.draft_local_programs_entries &&
-        live.program_review.programmed_endpoint_bounds_mm != null
-      text: Programmed endpoints
-      bindings:
-        text: 'concat(live.program_review.programmed_endpoint_bounds_mm.X != null ? concat("X ", fmt(at(live.program_review.programmed_endpoint_bounds_mm.X, 0)), " to ", fmt(at(live.program_review.programmed_endpoint_bounds_mm.X, 1)), "  ") : "", live.program_review.programmed_endpoint_bounds_mm.Y != null ? concat("Y ", fmt(at(live.program_review.programmed_endpoint_bounds_mm.Y, 0)), " to ", fmt(at(live.program_review.programmed_endpoint_bounds_mm.Y, 1)), "  ") : "", live.program_review.programmed_endpoint_bounds_mm.Z != null ? concat("Z ", fmt(at(live.program_review.programmed_endpoint_bounds_mm.Z, 0)), " to ", fmt(at(live.program_review.programmed_endpoint_bounds_mm.Z, 1))) : "")'
-      layout: {height: auto, min_height: 24, shrink: 0}
-      wrap: word
-      style: {foreground: foreground, text_role: caption}
-    - id: local_programs_transfer_status
-      kind: text
-      visible_when: '(live.program_transfer.message ?? "") != ""'
-      bindings: {text: 'live.program_transfer.message ?? ""'}
-      layout: {height: auto, shrink: 0}
-      wrap: word
-      style: {foreground: foreground, text_role: caption}
-    - id: local_programs_transfer
-      kind: button
-      text: Send reviewed program to controller
-      visible_when: >-
-        (live.program_library.available ?? false) &&
-        (at(live.program_library.bytes_by_name, screen.draft_local_programs_entries) ?? 0) > 0 &&
-        live.controller_identity.device_binding == "installation_marker" && live.program_review.type == "result" &&
-        live.program_review.filename == screen.draft_local_programs_entries &&
-        (live.program_review.program_bytes ?? 0) > 0 && live.program_review.program_bytes <= 8388608
-      enabled_when: '(live.program_transfer.type ?? "") != "pending" && (live.program_transfer.type ?? "") != "verified" && (live.program_transfer.type ?? "") != "selected" && (live.program_transfer.type ?? "") != "uncertain"'
-      layout: {height: 40, shrink: 0}
-      style: {background: raised, foreground: foreground, radius: 8}
-      events: {activate: [{kind: set_setting, key: program_library.transfer, value_expr: screen.draft_local_programs_entries}]}
-    - id: local_programs_select
-      kind: button
-      text: Select on controller
-      visible_when: >-
-        (live.program_library.available ?? false) &&
-        (at(live.program_library.bytes_by_name, screen.draft_local_programs_entries) ?? 0) > 0 &&
-        (live.program_review.type ?? "") == "result" &&
-        live.program_review.filename == screen.draft_local_programs_entries &&
-        ((live.program_transfer.type ?? "") == "verified" ||
-         ((live.controller_identity.device_binding ?? "") == "usb_serial" &&
-          (live.program_review.has_mounted_source ?? false) &&
-          (live.program_transfer.type ?? "") != "pending" &&
-          (live.program_transfer.type ?? "") != "selected" &&
-          (live.program_transfer.type ?? "") != "uncertain"))
-      layout: {height: 40, shrink: 0}
-      style: {background: raised, foreground: foreground, radius: 8}
-      events: {activate: [{kind: set_setting, key: program_library.select, value_expr: screen.draft_local_programs_entries}]}
-    - id: local_programs_controls
+            disabled: '(len(live.program_library.entries) ?? 0) < 2'
+    - id: local_programs_body
       kind: container
-      layout: {direction: row, wrap: true, gap: 6, shrink: 0}
+      layout: {direction: column, height: 0, grow: 1, overflow: scroll, gap: 3}
+      children:
+        - id: program_recovery_warning
+          kind: alert
+          dismiss_key: recovery_warning_dismissed
+          size: small
+          tone: warning
+          closable: false
+          visible_when: 'live.program_recovery.blocked ?? false'
+          text: Program transfer and selection blocked
+          layout: {height: auto, shrink: 0}
+        - id: local_programs_unconfirmed
+          kind: text
+          visible_when: "live.program_recovery.blocked ?? false"
+          bindings: {text: 'live.program_recovery.message ?? "Check controller storage."'}
+          layout: {height: auto, shrink: 0}
+          wrap: word
+          style: {foreground: error, text_role: caption}
+        - id: local_programs_inspected
+          kind: button
+          text: I checked controller storage
+          visible_when: "live.program_recovery.can_check ?? false"
+          layout: {height: 40, shrink: 0}
+          style: {background: raised, foreground: foreground, text_role: button}
+          events: {activate: [{kind: set_setting, key: program_library.inspected, value: true}]}
+        - id: local_programs_status
+          kind: text
+          visible_when: '(len(live.program_library.entries) ?? 0) > 0 && (!(live.program_library.available ?? false) || (live.program_library.truncated ?? false))'
+          text: Library unavailable
+          bindings:
+            text: '!(live.program_library.available ?? false) ? "Library unavailable" : "Showing a limited list of programs"'
+          layout: {height: auto, min_height: 24, shrink: 0}
+          wrap: word
+          style: {foreground: muted, text_role: caption}
+        - id: local_programs_viewport
+          kind: container
+          layout: {direction: column, height: 0, grow: 1, min_height: 44, overflow: scroll}
+          children:
+            - id: local_programs_empty
+              kind: empty_state
+              visible_when: '(len(live.program_library.entries) ?? 0) == 0'
+              size: small
+              layout: {padding: 1, shrink: 0, gap: 2}
+              bindings:
+                title: '!(live.program_library.available ?? false) ? "Library unavailable" : (live.program_library.truncated ?? false) ? "Showing a limited list of programs" : "No programs imported"'
+                description: '!(live.program_library.available ?? false) || (live.program_library.truncated ?? false) ? "Try Refresh" : "Open Media to import a program"'
+            - id: local_programs_entries
+              kind: list
+              a11y: {label: Programs on this Pi}
+              layout: {height: 0, shrink: 0}
+              style: {"text_role":"file_name","background":"surface","radius":6}
+              extensions: {"smoothie-control:equal-rows": true}
+              window_size: 64
+              bindings:
+                items: 'file_rows(live.program_library.entries, screen.order ?? "Card", 34)'
+                height: '(len(live.program_library.entries) ?? 0) * 56'
+        - id: local_programs_selection
+          kind: stack
+          align: stretch
+          gap: small
+          layout: {height: auto, shrink: 0}
+          visible_when: '(screen.draft_local_programs_entries ?? "") != ""'
+          children:
+            - id: local_programs_path
+              kind: text
+              text: Program
+              visible_when: '(screen.draft_local_programs_entries ?? "") != ""'
+              bindings: {text: 'screen.draft_local_programs_entries ?? ""'}
+              layout: {height: auto, shrink: 0}
+              wrap: char
+              style: {"foreground":"accent","text_role":"file_name"}
+            - id: local_programs_selected_size
+              kind: key_value
+              label: Size
+              visible_when: >-
+                (live.program_library.available ?? false) &&
+                (at(live.program_library.bytes_by_name, screen.draft_local_programs_entries) ?? -1) >= 0
+              bindings:
+                value: 'file_size(at(live.program_library.bytes_by_name, screen.draft_local_programs_entries))'
+              layout: {height: auto, shrink: 0}
+            - id: local_programs_missing
+              kind: alert
+              dismiss_key: program_missing_dismissed
+              tone: warning
+              size: small
+              closable: false
+              text: No longer listed. Choose another program.
+              visible_when: >-
+                (live.program_library.available ?? false) &&
+                (at(live.program_library.bytes_by_name, screen.draft_local_programs_entries) ?? -1) < 0
+              layout: {height: auto, shrink: 0}
+            - id: local_programs_review_error
+              kind: alert
+              dismiss_key: program_review_error_dismissed
+              tone: error
+              size: small
+              closable: false
+              text: Program review failed
+              visible_when: >-
+                (live.program_library.available ?? false) &&
+                (at(live.program_library.bytes_by_name, screen.draft_local_programs_entries) ?? 0) > 0 &&
+                live.program_review.filename == screen.draft_local_programs_entries &&
+                (live.program_review.type ?? "") == "error"
+              layout: {height: auto, shrink: 0}
+            - id: local_programs_review_status
+              kind: text
+              visible_when: >-
+                (live.program_library.available ?? false) &&
+                (at(live.program_library.bytes_by_name, screen.draft_local_programs_entries) ?? 0) > 0 &&
+                (live.program_review.filename ?? "") != "" && live.program_review.filename == screen.draft_local_programs_entries
+              text: Reviewing program
+              bindings:
+                text: 'live.program_review.type == "pending" ? "Reviewing program…" : live.program_review.type == "error" ? (live.program_review.message ?? "Review unavailable") : (live.program_review.first_unsupported_line ?? 0) > 0 ? concat("Bounds unavailable from line ", fmt(live.program_review.first_unsupported_line, 0)) : (live.program_review.programmed_endpoint_bounds_mm ?? null) == null ? "No linear endpoints found" : "Programmed endpoints in mm"'
+              layout: {height: auto, min_height: 24, shrink: 0}
+              wrap: word
+              style: {foreground: muted, text_role: caption}
+            - id: local_programs_review_bounds
+              kind: stack
+              gap: small
+              align: stretch
+              layout: {height: auto, shrink: 0}
+              visible_when: >-
+                (live.program_library.available ?? false) &&
+                (at(live.program_library.bytes_by_name, screen.draft_local_programs_entries) ?? 0) > 0 &&
+                live.program_review.filename == screen.draft_local_programs_entries &&
+                (live.program_review.type ?? "") == "result" &&
+                (live.program_review.first_unsupported_line ?? 0) == 0 &&
+                (live.program_review.programmed_endpoint_bounds_mm ?? null) != null
+              children:
+                - id: programmed_endpoints_x
+                  kind: key_value
+                  label: X (mm)
+                  layout_mode: stacked
+                  visible_when: '(at(live.program_review.programmed_endpoint_bounds_mm.X, 0) ?? null) != null && (at(live.program_review.programmed_endpoint_bounds_mm.X, 1) ?? null) != null'
+                  bindings:
+                    value: 'concat(fmt(at(live.program_review.programmed_endpoint_bounds_mm.X, 0)), " to ", fmt(at(live.program_review.programmed_endpoint_bounds_mm.X, 1)))'
+                  layout: {height: auto, shrink: 0}
+                - id: programmed_endpoints_y
+                  kind: key_value
+                  label: Y (mm)
+                  layout_mode: stacked
+                  visible_when: '(at(live.program_review.programmed_endpoint_bounds_mm.Y, 0) ?? null) != null && (at(live.program_review.programmed_endpoint_bounds_mm.Y, 1) ?? null) != null'
+                  bindings:
+                    value: 'concat(fmt(at(live.program_review.programmed_endpoint_bounds_mm.Y, 0)), " to ", fmt(at(live.program_review.programmed_endpoint_bounds_mm.Y, 1)))'
+                  layout: {height: auto, shrink: 0}
+                - id: programmed_endpoints_z
+                  kind: key_value
+                  label: Z (mm)
+                  layout_mode: stacked
+                  visible_when: '(at(live.program_review.programmed_endpoint_bounds_mm.Z, 0) ?? null) != null && (at(live.program_review.programmed_endpoint_bounds_mm.Z, 1) ?? null) != null'
+                  bindings:
+                    value: 'concat(fmt(at(live.program_review.programmed_endpoint_bounds_mm.Z, 0)), " to ", fmt(at(live.program_review.programmed_endpoint_bounds_mm.Z, 1)))'
+                  layout: {height: auto, shrink: 0}
+        - id: local_programs_transfer_warning
+          kind: alert
+          dismiss_key: transfer_warning_dismissed
+          size: small
+          tone: warning
+          closable: false
+          text: Transfer or selection unconfirmed
+          visible_when: '(live.program_transfer.type ?? "") == "uncertain"'
+          layout: {height: auto, shrink: 0}
+        - id: local_programs_transfer_status
+          kind: text
+          visible_when: '(live.program_transfer.message ?? "") != ""'
+          bindings:
+            text: >-
+              (live.program_transfer.type ?? "") == "selected" ?
+              concat(live.program_transfer.message, " ", live.program_review.filename ?? "", " · No start command sent.") :
+              (live.program_transfer.message ?? "")
+          layout: {height: auto, shrink: 0}
+          wrap: char
+          style: {foreground: foreground, text_role: caption}
+        - id: local_programs_cancel_upload
+          kind: button
+          text: Cancel upload
+          visible_when: '(live.program_transfer.upload ?? false) && live.program_transfer.type == "pending"'
+          layout: {height: 40, shrink: 0}
+          style: {background: raised, foreground: foreground, text_role: button}
+          events: {activate: [{kind: set_setting, key: program_library.cancel_upload, value: true}]}
+        - id: local_programs_transfer
+          kind: button
+          text: Send reviewed program to controller
+          visible_when: >-
+            !(live.program_recovery.blocked ?? false) &&
+            (live.program_library.available ?? false) &&
+            (at(live.program_library.bytes_by_name, screen.draft_local_programs_entries) ?? 0) > 0 &&
+            live.controller_identity.device_binding == "installation_marker" && live.program_review.type == "result" &&
+            live.program_review.filename == screen.draft_local_programs_entries &&
+            (live.program_review.program_bytes ?? 0) > 0 && live.program_review.program_bytes <= 8388608
+          enabled_when: '(live.program_transfer.type ?? "") != "pending" && (live.program_transfer.type ?? "") != "verified" && (live.program_transfer.type ?? "") != "selected" && (live.program_transfer.type ?? "") != "uncertain"'
+          layout: {height: 36, shrink: 0}
+          style: {background: raised, foreground: foreground, radius: 8}
+          events: {activate: [{kind: set_setting, key: program_library.transfer, value_expr: screen.draft_local_programs_entries}]}
+        - id: local_programs_select
+          kind: button
+          text: Select on controller
+          visible_when: >-
+            !(live.program_recovery.blocked ?? false) &&
+            (live.program_library.available ?? false) &&
+            (at(live.program_library.bytes_by_name, screen.draft_local_programs_entries) ?? 0) > 0 &&
+            (live.program_review.type ?? "") == "result" &&
+            live.program_review.filename == screen.draft_local_programs_entries &&
+            ((live.program_transfer.type ?? "") == "verified" ||
+             ((live.controller_identity.device_binding ?? "") == "usb_serial" &&
+              (live.program_review.has_mounted_source ?? false) &&
+              (live.program_transfer.type ?? "") != "pending" &&
+              (live.program_transfer.type ?? "") != "selected" &&
+              (live.program_transfer.type ?? "") != "uncertain"))
+          layout: {height: 36, shrink: 0}
+          style: {background: raised, foreground: foreground, radius: 8}
+          events: {activate: [{kind: set_setting, key: program_library.select, value_expr: screen.draft_local_programs_entries}]}
+    - id: local_programs_controls
+      kind: toolbar
+      variant: text
+      size: small
+      a11y: {label: Local program actions}
+      layout: {padding: 0, height: 36}
       children:
         - id: local_programs_refresh
           kind: button
           text: Refresh
+          enabled_when: '(live.program_transfer.type ?? "") != "pending"'
           text_align: center
-          layout: {height: 40, width: 0, min_width: 64, grow: 1}
+          layout: {height: 36, width: 0, min_width: 56, grow: 1, padding: 2}
           style: {background: raised, foreground: foreground, radius: 8, text_role: caption}
           events: {activate: [{kind: set_setting, key: program_library.refresh, value: true}]}
         - id: local_programs_review
@@ -135,8 +274,9 @@ root:
           enabled_when: >-
             (live.program_library.available ?? false) &&
             (at(live.program_library.bytes_by_name, screen.draft_local_programs_entries) ?? 0) > 0 &&
-            (live.program_review.type ?? "") != "pending"
-          layout: {height: 40, width: 0, min_width: 50, grow: 1}
+            (live.program_review.type ?? "") != "pending" &&
+            (live.program_transfer.type ?? "") != "pending"
+          layout: {height: 36, width: 0, min_width: 50, grow: 1, padding: 2}
           style: {background: raised, foreground: foreground, radius: 8, text_role: caption}
           events: {activate: [{kind: set_setting, key: program_library.review, value_expr: screen.draft_local_programs_entries}]}
         - id: local_programs_media
@@ -144,7 +284,7 @@ root:
           text: Media
           text_align: center
           a11y: {label: Mounted media}
-          layout: {height: 40, width: 0, min_width: 50, grow: 1}
+          layout: {height: 36, width: 0, min_width: 50, grow: 1, padding: 2}
           style: {background: raised, foreground: foreground, radius: 8, text_role: caption}
           events:
             activate:
@@ -152,21 +292,23 @@ root:
               - {kind: navigate, target: shared/device-v1/responsive/mounted-programs.yaml}
     - id: local_programs_footer
       kind: container
-      layout: {direction: row, gap: 6, height: 40, shrink: 0}
+      layout: {direction: row, gap: 2, height: 36, shrink: 0}
       style: {background: transparent}
       children:
         - id: local_programs_back
           kind: button
           text: Back
           asset: shared/device-v1/responsive/icons/arrow-left.png
-          layout: {height: 40, shrink: 0, grow: 1, basis: 0}
+          layout: {height: 36, shrink: 0, grow: 1, basis: 0, padding: 2}
           style: {background: raised, foreground: foreground, text_role: button, radius: 8}
           events: {activate: [{kind: back}]}
         - id: local_programs_stop
           kind: button
           text: Stop
+          icon_stack: true
+          extensions: {"smoothie:font-size": 13, "smoothie:icon-size": 12}
           asset: shared/device-v1/responsive/icons/player-stop.png
-          layout: {height: 40, shrink: 0, grow: 1, basis: 0}
+          layout: {height: 36, shrink: 0, grow: 1, basis: 7, padding: 2}
           style: {background: danger_surface, foreground: error, text_role: button, radius: 8}
           events: {activate: [{kind: navigate, target: stop.yaml, mode: push}]}
 extensions:

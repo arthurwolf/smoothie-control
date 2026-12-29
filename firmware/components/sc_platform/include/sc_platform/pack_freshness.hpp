@@ -6,6 +6,26 @@ namespace smoothie_control::platform::pack_freshness {
 // The foreground loader and background checker must admit the same packs.
 inline constexpr size_t kMaxPackBytes = 1u << 20;
 
+inline bool matches_request(const PackHeader& header, const std::string& source, const std::string& target,
+                            const std::array<uint8_t, 32>& registry) {
+    return header.source_path == source && header.target == target && header.registry_sha256 == registry;
+}
+
+inline bool format_line_matches(const Bytes& bytes, const std::string& expected) {
+    auto end = bytes.size();
+    while (end && (bytes[end - 1] == '\n' || bytes[end - 1] == '\r' || bytes[end - 1] == ' ')) --end;
+    return end == expected.size() && std::equal(expected.begin(), expected.end(), bytes.begin());
+}
+
+inline bool format_matches(ContentStore& store, CheckedSet& checked, ContentRoot root,
+                           uint64_t generation, const std::string& expected) {
+    return checked.verify_format(root, generation, expected, [&] {
+        Bytes bytes;
+        return store.read({root, std::string(content_layout::kCompiledPrefix) + "FORMAT"}, 256, bytes).ok() &&
+               format_line_matches(bytes, expected);
+    });
+}
+
 inline bool same_stamp(const FileStamp& file, const PackStamp& pack) {
     return file.size == pack.size && file.mtime == pack.mtime;
 }

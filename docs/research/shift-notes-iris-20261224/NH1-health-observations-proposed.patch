@@ -1,0 +1,330 @@
+--- a/examples/shared-screens/machine-v1/diagnostics/health.yaml
++++ b/examples/shared-screens/machine-v1/diagnostics/health.yaml
+@@ -113,6 +113,40 @@
+             background: surface
+             radius: 12
+           id: n6
++        - kind: container
++          id: health-observations
++          layout: {direction: column, gap: 3, shrink: 0, padding: 4}
++          style: {background: surface, radius: 10}
++          children:
++            - kind: text
++              id: health-connection
++              text: "Connection · No reading"
++              wrap: word
++              layout: {height: auto, shrink: 0}
++              style: {text_role: caption, foreground: foreground, background: transparent}
++              bindings:
++                text: >-
++                  concat("Connection · ", text(machine.connection_state ?? "No reading"))
++            - kind: text
++              id: health-endstops
++              text: "Endstops · No reading"
++              wrap: word
++              layout: {height: auto, shrink: 0}
++              style: {text_role: caption, foreground: foreground, background: transparent}
++              bindings:
++                text: >-
++                  ((machine.connection_state ?? "") != "connected" || (machine.timestamp ?? 0) <= 0) ? "Endstops · No reading" : ((machine.configured_axes ?? null) == null ? "Endstops · No reading" : ((machine.configured_axes.X ?? "") == "" && (machine.configured_axes.Y ?? "") == "" && (machine.configured_axes.Z ?? "") == "") ? "Endstops · Not mapped" : concat("Endstops", ((machine.configured_axes.X ?? "") == "" ? "" : concat(" X ", ((at(machine.endstops, (machine.configured_axes.X ?? "")) ?? "") == "open" ? "open" : (at(machine.endstops, (machine.configured_axes.X ?? "")) ?? "") == "triggered" ? "triggered" : "No reading"))), ((machine.configured_axes.Y ?? "") == "" ? "" : concat(" Y ", ((at(machine.endstops, (machine.configured_axes.Y ?? "")) ?? "") == "open" ? "open" : (at(machine.endstops, (machine.configured_axes.Y ?? "")) ?? "") == "triggered" ? "triggered" : "No reading"))), ((machine.configured_axes.Z ?? "") == "" ? "" : concat(" Z ", ((at(machine.endstops, (machine.configured_axes.Z ?? "")) ?? "") == "open" ? "open" : (at(machine.endstops, (machine.configured_axes.Z ?? "")) ?? "") == "triggered" ? "triggered" : "No reading")))))
++            - kind: text
++              id: health-probe
++              text: "Probe · No reading"
++              wrap: word
++              layout: {height: auto, shrink: 0}
++              style: {text_role: caption, foreground: foreground, background: transparent}
++              bindings:
++                text: >-
++                  ((machine.connection_state ?? "") != "connected" || (machine.timestamp ?? 0) <= 0) ? "Probe · No reading" : concat("Probe · ", ((machine.probe ?? "") == "open" ? "open" : (machine.probe ?? "") == "triggered" ? "triggered" : "No reading"))
++              visible_when: >-
++                (machine.interface_profile.probe ?? false) || (machine.probe ?? "") == "open" || (machine.probe ?? "") == "triggered"
+         - kind: container
+           children:
+             - kind: button
+@@ -450,6 +484,40 @@
+                 radius: 17
+               id: n6
+             - kind: container
++              id: health-observations
++              layout: {direction: column, gap: 3, shrink: 0, padding: 4}
++              style: {background: surface, radius: 10}
++              children:
++                - kind: text
++                  id: health-connection
++                  text: "Connection · No reading"
++                  wrap: word
++                  layout: {height: auto, shrink: 0}
++                  style: {text_role: caption, foreground: foreground, background: transparent}
++                  bindings:
++                    text: >-
++                      concat("Connection · ", text(machine.connection_state ?? "No reading"))
++                - kind: text
++                  id: health-endstops
++                  text: "Endstops · No reading"
++                  wrap: word
++                  layout: {height: auto, shrink: 0}
++                  style: {text_role: caption, foreground: foreground, background: transparent}
++                  bindings:
++                    text: >-
++                      ((machine.connection_state ?? "") != "connected" || (machine.timestamp ?? 0) <= 0) ? "Endstops · No reading" : ((machine.configured_axes ?? null) == null ? "Endstops · No reading" : ((machine.configured_axes.X ?? "") == "" && (machine.configured_axes.Y ?? "") == "" && (machine.configured_axes.Z ?? "") == "") ? "Endstops · Not mapped" : concat("Endstops", ((machine.configured_axes.X ?? "") == "" ? "" : concat(" X ", ((at(machine.endstops, (machine.configured_axes.X ?? "")) ?? "") == "open" ? "open" : (at(machine.endstops, (machine.configured_axes.X ?? "")) ?? "") == "triggered" ? "triggered" : "No reading"))), ((machine.configured_axes.Y ?? "") == "" ? "" : concat(" Y ", ((at(machine.endstops, (machine.configured_axes.Y ?? "")) ?? "") == "open" ? "open" : (at(machine.endstops, (machine.configured_axes.Y ?? "")) ?? "") == "triggered" ? "triggered" : "No reading"))), ((machine.configured_axes.Z ?? "") == "" ? "" : concat(" Z ", ((at(machine.endstops, (machine.configured_axes.Z ?? "")) ?? "") == "open" ? "open" : (at(machine.endstops, (machine.configured_axes.Z ?? "")) ?? "") == "triggered" ? "triggered" : "No reading")))))
++                - kind: text
++                  id: health-probe
++                  text: "Probe · No reading"
++                  wrap: word
++                  layout: {height: auto, shrink: 0}
++                  style: {text_role: caption, foreground: foreground, background: transparent}
++                  bindings:
++                    text: >-
++                      ((machine.connection_state ?? "") != "connected" || (machine.timestamp ?? 0) <= 0) ? "Probe · No reading" : concat("Probe · ", ((machine.probe ?? "") == "open" ? "open" : (machine.probe ?? "") == "triggered" ? "triggered" : "No reading"))
++                  visible_when: >-
++                    (machine.interface_profile.probe ?? false) || (machine.probe ?? "") == "open" || (machine.probe ?? "") == "triggered"
++            - kind: container
+               children:
+                 - kind: button
+                   text: Alarms
+@@ -779,6 +847,40 @@
+                 background: surface
+                 radius: 12
+               id: n6
++            - kind: container
++              id: health-observations
++              layout: {direction: column, gap: 3, shrink: 0, padding: 4}
++              style: {background: surface, radius: 10}
++              children:
++                - kind: text
++                  id: health-connection
++                  text: "Connection · No reading"
++                  wrap: word
++                  layout: {height: auto, shrink: 0}
++                  style: {text_role: caption, foreground: foreground, background: transparent}
++                  bindings:
++                    text: >-
++                      concat("Connection · ", text(machine.connection_state ?? "No reading"))
++                - kind: text
++                  id: health-endstops
++                  text: "Endstops · No reading"
++                  wrap: word
++                  layout: {height: auto, shrink: 0}
++                  style: {text_role: caption, foreground: foreground, background: transparent}
++                  bindings:
++                    text: >-
++                      ((machine.connection_state ?? "") != "connected" || (machine.timestamp ?? 0) <= 0) ? "Endstops · No reading" : ((machine.configured_axes ?? null) == null ? "Endstops · No reading" : ((machine.configured_axes.X ?? "") == "" && (machine.configured_axes.Y ?? "") == "" && (machine.configured_axes.Z ?? "") == "") ? "Endstops · Not mapped" : concat("Endstops", ((machine.configured_axes.X ?? "") == "" ? "" : concat(" X ", ((at(machine.endstops, (machine.configured_axes.X ?? "")) ?? "") == "open" ? "open" : (at(machine.endstops, (machine.configured_axes.X ?? "")) ?? "") == "triggered" ? "triggered" : "No reading"))), ((machine.configured_axes.Y ?? "") == "" ? "" : concat(" Y ", ((at(machine.endstops, (machine.configured_axes.Y ?? "")) ?? "") == "open" ? "open" : (at(machine.endstops, (machine.configured_axes.Y ?? "")) ?? "") == "triggered" ? "triggered" : "No reading"))), ((machine.configured_axes.Z ?? "") == "" ? "" : concat(" Z ", ((at(machine.endstops, (machine.configured_axes.Z ?? "")) ?? "") == "open" ? "open" : (at(machine.endstops, (machine.configured_axes.Z ?? "")) ?? "") == "triggered" ? "triggered" : "No reading")))))
++                - kind: text
++                  id: health-probe
++                  text: "Probe · No reading"
++                  wrap: word
++                  layout: {height: auto, shrink: 0}
++                  style: {text_role: caption, foreground: foreground, background: transparent}
++                  bindings:
++                    text: >-
++                      ((machine.connection_state ?? "") != "connected" || (machine.timestamp ?? 0) <= 0) ? "Probe · No reading" : concat("Probe · ", ((machine.probe ?? "") == "open" ? "open" : (machine.probe ?? "") == "triggered" ? "triggered" : "No reading"))
++                  visible_when: >-
++                    (machine.interface_profile.probe ?? false) || (machine.probe ?? "") == "open" || (machine.probe ?? "") == "triggered"
+             - kind: container
+               children:
+                 - kind: button
+@@ -1117,6 +1219,40 @@
+                 radius: 12
+               id: n5
+             - kind: container
++              id: health-observations
++              layout: {direction: column, gap: 1, shrink: 0, padding: 0}
++              style: {background: surface, radius: 10}
++              children:
++                - kind: text
++                  id: health-connection
++                  text: "Connection · No reading"
++                  wrap: word
++                  layout: {height: auto, shrink: 0}
++                  style: {text_role: caption, foreground: foreground, background: transparent}
++                  bindings:
++                    text: >-
++                      concat("Connection · ", text(machine.connection_state ?? "No reading"))
++                - kind: text
++                  id: health-endstops
++                  text: "Endstops · No reading"
++                  wrap: word
++                  layout: {height: auto, shrink: 0}
++                  style: {text_role: caption, foreground: foreground, background: transparent}
++                  bindings:
++                    text: >-
++                      ((machine.connection_state ?? "") != "connected" || (machine.timestamp ?? 0) <= 0) ? "Endstops · No reading" : ((machine.configured_axes ?? null) == null ? "Endstops · No reading" : ((machine.configured_axes.X ?? "") == "" && (machine.configured_axes.Y ?? "") == "" && (machine.configured_axes.Z ?? "") == "") ? "Endstops · Not mapped" : concat("Endstops", ((machine.configured_axes.X ?? "") == "" ? "" : concat(" X ", ((at(machine.endstops, (machine.configured_axes.X ?? "")) ?? "") == "open" ? "open" : (at(machine.endstops, (machine.configured_axes.X ?? "")) ?? "") == "triggered" ? "triggered" : "No reading"))), ((machine.configured_axes.Y ?? "") == "" ? "" : concat(" Y ", ((at(machine.endstops, (machine.configured_axes.Y ?? "")) ?? "") == "open" ? "open" : (at(machine.endstops, (machine.configured_axes.Y ?? "")) ?? "") == "triggered" ? "triggered" : "No reading"))), ((machine.configured_axes.Z ?? "") == "" ? "" : concat(" Z ", ((at(machine.endstops, (machine.configured_axes.Z ?? "")) ?? "") == "open" ? "open" : (at(machine.endstops, (machine.configured_axes.Z ?? "")) ?? "") == "triggered" ? "triggered" : "No reading")))))
++                - kind: text
++                  id: health-probe
++                  text: "Probe · No reading"
++                  wrap: word
++                  layout: {height: auto, shrink: 0}
++                  style: {text_role: caption, foreground: foreground, background: transparent}
++                  bindings:
++                    text: >-
++                      ((machine.connection_state ?? "") != "connected" || (machine.timestamp ?? 0) <= 0) ? "Probe · No reading" : concat("Probe · ", ((machine.probe ?? "") == "open" ? "open" : (machine.probe ?? "") == "triggered" ? "triggered" : "No reading"))
++                  visible_when: >-
++                    (machine.interface_profile.probe ?? false) || (machine.probe ?? "") == "open" || (machine.probe ?? "") == "triggered"
++            - kind: container
+               children:
+                 - kind: button
+                   text: Alarms
+@@ -1477,6 +1613,40 @@
+                 radius: 12
+               id: n6
+             - kind: container
++              id: health-observations
++              layout: {direction: column, gap: 3, shrink: 0, padding: 4}
++              style: {background: surface, radius: 10}
++              children:
++                - kind: text
++                  id: health-connection
++                  text: "Connection · No reading"
++                  wrap: word
++                  layout: {height: auto, shrink: 0}
++                  style: {text_role: caption, foreground: foreground, background: transparent}
++                  bindings:
++                    text: >-
++                      concat("Connection · ", text(machine.connection_state ?? "No reading"))
++                - kind: text
++                  id: health-endstops
++                  text: "Endstops · No reading"
++                  wrap: word
++                  layout: {height: auto, shrink: 0}
++                  style: {text_role: caption, foreground: foreground, background: transparent}
++                  bindings:
++                    text: >-
++                      ((machine.connection_state ?? "") != "connected" || (machine.timestamp ?? 0) <= 0) ? "Endstops · No reading" : ((machine.configured_axes ?? null) == null ? "Endstops · No reading" : ((machine.configured_axes.X ?? "") == "" && (machine.configured_axes.Y ?? "") == "" && (machine.configured_axes.Z ?? "") == "") ? "Endstops · Not mapped" : concat("Endstops", ((machine.configured_axes.X ?? "") == "" ? "" : concat(" X ", ((at(machine.endstops, (machine.configured_axes.X ?? "")) ?? "") == "open" ? "open" : (at(machine.endstops, (machine.configured_axes.X ?? "")) ?? "") == "triggered" ? "triggered" : "No reading"))), ((machine.configured_axes.Y ?? "") == "" ? "" : concat(" Y ", ((at(machine.endstops, (machine.configured_axes.Y ?? "")) ?? "") == "open" ? "open" : (at(machine.endstops, (machine.configured_axes.Y ?? "")) ?? "") == "triggered" ? "triggered" : "No reading"))), ((machine.configured_axes.Z ?? "") == "" ? "" : concat(" Z ", ((at(machine.endstops, (machine.configured_axes.Z ?? "")) ?? "") == "open" ? "open" : (at(machine.endstops, (machine.configured_axes.Z ?? "")) ?? "") == "triggered" ? "triggered" : "No reading")))))
++                - kind: text
++                  id: health-probe
++                  text: "Probe · No reading"
++                  wrap: word
++                  layout: {height: auto, shrink: 0}
++                  style: {text_role: caption, foreground: foreground, background: transparent}
++                  bindings:
++                    text: >-
++                      ((machine.connection_state ?? "") != "connected" || (machine.timestamp ?? 0) <= 0) ? "Probe · No reading" : concat("Probe · ", ((machine.probe ?? "") == "open" ? "open" : (machine.probe ?? "") == "triggered" ? "triggered" : "No reading"))
++                  visible_when: >-
++                    (machine.interface_profile.probe ?? false) || (machine.probe ?? "") == "open" || (machine.probe ?? "") == "triggered"
++            - kind: container
+               children:
+                 - kind: button
+                   text: Alarms
+@@ -1841,6 +2011,40 @@
+                 background: surface
+                 radius: 12
+               id: n6
++            - kind: container
++              id: health-observations
++              layout: {direction: column, gap: 3, shrink: 0, padding: 4}
++              style: {background: surface, radius: 10}
++              children:
++                - kind: text
++                  id: health-connection
++                  text: "Connection · No reading"
++                  wrap: word
++                  layout: {height: auto, shrink: 0}
++                  style: {text_role: caption, foreground: foreground, background: transparent}
++                  bindings:
++                    text: >-
++                      concat("Connection · ", text(machine.connection_state ?? "No reading"))
++                - kind: text
++                  id: health-endstops
++                  text: "Endstops · No reading"
++                  wrap: word
++                  layout: {height: auto, shrink: 0}
++                  style: {text_role: caption, foreground: foreground, background: transparent}
++                  bindings:
++                    text: >-
++                      ((machine.connection_state ?? "") != "connected" || (machine.timestamp ?? 0) <= 0) ? "Endstops · No reading" : ((machine.configured_axes ?? null) == null ? "Endstops · No reading" : ((machine.configured_axes.X ?? "") == "" && (machine.configured_axes.Y ?? "") == "" && (machine.configured_axes.Z ?? "") == "") ? "Endstops · Not mapped" : concat("Endstops", ((machine.configured_axes.X ?? "") == "" ? "" : concat(" X ", ((at(machine.endstops, (machine.configured_axes.X ?? "")) ?? "") == "open" ? "open" : (at(machine.endstops, (machine.configured_axes.X ?? "")) ?? "") == "triggered" ? "triggered" : "No reading"))), ((machine.configured_axes.Y ?? "") == "" ? "" : concat(" Y ", ((at(machine.endstops, (machine.configured_axes.Y ?? "")) ?? "") == "open" ? "open" : (at(machine.endstops, (machine.configured_axes.Y ?? "")) ?? "") == "triggered" ? "triggered" : "No reading"))), ((machine.configured_axes.Z ?? "") == "" ? "" : concat(" Z ", ((at(machine.endstops, (machine.configured_axes.Z ?? "")) ?? "") == "open" ? "open" : (at(machine.endstops, (machine.configured_axes.Z ?? "")) ?? "") == "triggered" ? "triggered" : "No reading")))))
++                - kind: text
++                  id: health-probe
++                  text: "Probe · No reading"
++                  wrap: word
++                  layout: {height: auto, shrink: 0}
++                  style: {text_role: caption, foreground: foreground, background: transparent}
++                  bindings:
++                    text: >-
++                      ((machine.connection_state ?? "") != "connected" || (machine.timestamp ?? 0) <= 0) ? "Probe · No reading" : concat("Probe · ", ((machine.probe ?? "") == "open" ? "open" : (machine.probe ?? "") == "triggered" ? "triggered" : "No reading"))
++                  visible_when: >-
++                    (machine.interface_profile.probe ?? false) || (machine.probe ?? "") == "open" || (machine.probe ?? "") == "triggered"
+             - kind: container
+               children:
+                 - kind: button
+@@ -2202,6 +2406,40 @@
+                 background: surface
+                 radius: 12
+               id: n6
++            - kind: container
++              id: health-observations
++              layout: {direction: column, gap: 3, shrink: 0, padding: 4}
++              style: {background: surface, radius: 10}
++              children:
++                - kind: text
++                  id: health-connection
++                  text: "Connection · No reading"
++                  wrap: word
++                  layout: {height: auto, shrink: 0}
++                  style: {text_role: caption, foreground: foreground, background: transparent}
++                  bindings:
++                    text: >-
++                      concat("Connection · ", text(machine.connection_state ?? "No reading"))
++                - kind: text
++                  id: health-endstops
++                  text: "Endstops · No reading"
++                  wrap: word
++                  layout: {height: auto, shrink: 0}
++                  style: {text_role: caption, foreground: foreground, background: transparent}
++                  bindings:
++                    text: >-
++                      ((machine.connection_state ?? "") != "connected" || (machine.timestamp ?? 0) <= 0) ? "Endstops · No reading" : ((machine.configured_axes ?? null) == null ? "Endstops · No reading" : ((machine.configured_axes.X ?? "") == "" && (machine.configured_axes.Y ?? "") == "" && (machine.configured_axes.Z ?? "") == "") ? "Endstops · Not mapped" : concat("Endstops", ((machine.configured_axes.X ?? "") == "" ? "" : concat(" X ", ((at(machine.endstops, (machine.configured_axes.X ?? "")) ?? "") == "open" ? "open" : (at(machine.endstops, (machine.configured_axes.X ?? "")) ?? "") == "triggered" ? "triggered" : "No reading"))), ((machine.configured_axes.Y ?? "") == "" ? "" : concat(" Y ", ((at(machine.endstops, (machine.configured_axes.Y ?? "")) ?? "") == "open" ? "open" : (at(machine.endstops, (machine.configured_axes.Y ?? "")) ?? "") == "triggered" ? "triggered" : "No reading"))), ((machine.configured_axes.Z ?? "") == "" ? "" : concat(" Z ", ((at(machine.endstops, (machine.configured_axes.Z ?? "")) ?? "") == "open" ? "open" : (at(machine.endstops, (machine.configured_axes.Z ?? "")) ?? "") == "triggered" ? "triggered" : "No reading")))))
++                - kind: text
++                  id: health-probe
++                  text: "Probe · No reading"
++                  wrap: word
++                  layout: {height: auto, shrink: 0}
++                  style: {text_role: caption, foreground: foreground, background: transparent}
++                  bindings:
++                    text: >-
++                      ((machine.connection_state ?? "") != "connected" || (machine.timestamp ?? 0) <= 0) ? "Probe · No reading" : concat("Probe · ", ((machine.probe ?? "") == "open" ? "open" : (machine.probe ?? "") == "triggered" ? "triggered" : "No reading"))
++                  visible_when: >-
++                    (machine.interface_profile.probe ?? false) || (machine.probe ?? "") == "open" || (machine.probe ?? "") == "triggered"
+             - kind: toolbar
+               children:
+                 - kind: button
+@@ -2565,6 +2803,40 @@
+                 radius: 12
+               id: n6
+             - kind: container
++              id: health-observations
++              layout: {direction: column, gap: 3, shrink: 0, padding: 4}
++              style: {background: surface, radius: 10}
++              children:
++                - kind: text
++                  id: health-connection
++                  text: "Connection · No reading"
++                  wrap: word
++                  layout: {height: auto, shrink: 0}
++                  style: {text_role: caption, foreground: foreground, background: transparent}
++                  bindings:
++                    text: >-
++                      concat("Connection · ", text(machine.connection_state ?? "No reading"))
++                - kind: text
++                  id: health-endstops
++                  text: "Endstops · No reading"
++                  wrap: word
++                  layout: {height: auto, shrink: 0}
++                  style: {text_role: caption, foreground: foreground, background: transparent}
++                  bindings:
++                    text: >-
++                      ((machine.connection_state ?? "") != "connected" || (machine.timestamp ?? 0) <= 0) ? "Endstops · No reading" : ((machine.configured_axes ?? null) == null ? "Endstops · No reading" : ((machine.configured_axes.X ?? "") == "" && (machine.configured_axes.Y ?? "") == "" && (machine.configured_axes.Z ?? "") == "") ? "Endstops · Not mapped" : concat("Endstops", ((machine.configured_axes.X ?? "") == "" ? "" : concat(" X ", ((at(machine.endstops, (machine.configured_axes.X ?? "")) ?? "") == "open" ? "open" : (at(machine.endstops, (machine.configured_axes.X ?? "")) ?? "") == "triggered" ? "triggered" : "No reading"))), ((machine.configured_axes.Y ?? "") == "" ? "" : concat(" Y ", ((at(machine.endstops, (machine.configured_axes.Y ?? "")) ?? "") == "open" ? "open" : (at(machine.endstops, (machine.configured_axes.Y ?? "")) ?? "") == "triggered" ? "triggered" : "No reading"))), ((machine.configured_axes.Z ?? "") == "" ? "" : concat(" Z ", ((at(machine.endstops, (machine.configured_axes.Z ?? "")) ?? "") == "open" ? "open" : (at(machine.endstops, (machine.configured_axes.Z ?? "")) ?? "") == "triggered" ? "triggered" : "No reading")))))
++                - kind: text
++                  id: health-probe
++                  text: "Probe · No reading"
++                  wrap: word
++                  layout: {height: auto, shrink: 0}
++                  style: {text_role: caption, foreground: foreground, background: transparent}
++                  bindings:
++                    text: >-
++                      ((machine.connection_state ?? "") != "connected" || (machine.timestamp ?? 0) <= 0) ? "Probe · No reading" : concat("Probe · ", ((machine.probe ?? "") == "open" ? "open" : (machine.probe ?? "") == "triggered" ? "triggered" : "No reading"))
++                  visible_when: >-
++                    (machine.interface_profile.probe ?? false) || (machine.probe ?? "") == "open" || (machine.probe ?? "") == "triggered"
++            - kind: container
+               children:
+                 - kind: button
+                   text: Alarms

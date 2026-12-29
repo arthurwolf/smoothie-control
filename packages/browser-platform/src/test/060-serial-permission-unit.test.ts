@@ -69,6 +69,19 @@ describe('serial permission and resource ownership', () => {
   expect(tokens).toBe(1);
   await registry.dispose();
  });
+ it('should keep a long pickup bound to one run until expiry or cancellation',()=>{
+  const policy=new BrowserAuthorizationPolicy(()=>'pickup');
+  const owner={service:'core' as const,session_id:1,screen_instance_id:2,node_id:'probe_start'};
+  const selection={session:1,routine:'fit_probe',run:4,values:{},options:{}};
+  const start={kind:'probe_cycle' as const,target:'start' as const,selection};
+  const grant=unwrap(policy.mint_probe(owner,start,0));
+  expect(unwrap(policy.authorize(grant,owner,start,32000)).allowed).toBe(true);
+  expect(policy.authorize(grant,owner,{...start,selection:{...selection,run:5}},32000).ok).toBe(false);
+  expect(policy.authorize(grant,owner,{...start,target:'apply'},32000).ok).toBe(false);
+  expect(unwrap(policy.authorize(grant,owner,start,300000)).allowed).toBe(false);
+  policy.revoke(grant);
+  expect(policy.authorize(grant,owner,start,33000).ok).toBe(false);
+ });
  it('should bind grants to owner identity, permitted intent, expiry and revocation', () => {
   const policy = new BrowserAuthorizationPolicy(() => 'opaque-test-token');
   const origin = { service: 'core' as const, session_id: 1, screen_instance_id: 9 };

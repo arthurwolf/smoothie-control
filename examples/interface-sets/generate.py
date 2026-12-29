@@ -1,10 +1,6 @@
 #!/usr/bin/env python3
-"""Author self-contained interface YAML packages; writes sources only, never runs checks.
-
-The generator is deliberately dependency-free. JSON scalar spellings inside block YAML
-avoid quoting ambiguity while retaining hand-readable, individually editable screens.
-Regeneration replaces only the generated files named by this authoring source.
-"""
+# Historical screen authoring only. Do not run or import. Edit the saved YAML and its size variants directly.
+raise SystemExit("Screen generation retired. Edit the YAML files directly. See CLAUDE.md.")
 from pathlib import Path
 from copy import deepcopy
 from controller_files import controller_files
@@ -40,6 +36,32 @@ from presentation import USED_ICONS, polish_screen
 
 ROOT = Path(__file__).resolve().parent
 PROJECT = ROOT.parent.parent
+sys.path.insert(0, str(PROJECT / 'tools/screen-notes'))
+from graph import BLOCK as SCREEN_NOTES
+
+
+def write_generated(path, data):
+    """Leave identical files in place, including the notes annotate.py refreshes after generation."""
+    raw = data.encode() if isinstance(data, str) else data
+    try:
+        current = path.read_bytes()
+    except FileNotFoundError:
+        current = None
+    if current == raw:
+        return
+    if (current and path.suffix == '.yaml' and current.endswith(raw)
+            and path.name not in {'package.yaml', 'theme.yaml', 'interface.yaml', 'frame.yaml'}):
+        prefix = current[:len(current) - len(raw)]
+        try:
+            notes = prefix.decode()
+        except UnicodeDecodeError:
+            notes = ''
+        if SCREEN_NOTES.fullmatch(notes):
+            return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(raw)
+
+
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--output-root', type=Path, default=PROJECT,
                     help='write the generated examples tree under this root')
@@ -96,22 +118,25 @@ def device_links(kind,target):
 def device_rows(kind,on,unit,detail=None):
   """One row per mapped device of a kind: its name (a button when it has its own screen) and an on/off switch."""
   running='($item.value ?? 0) > 0'
-  # A state Smoothie Control has not yet commanded is unknown: the switch is disabled and an Off button establishes it.
-  known='(($item.value ?? -1) >= 0)'
+  # Never derive a toggle command from a stale reading. Off has an explicit target.
+  known='($item.validity == "known" && ($item.value ?? -1) >= 0)'
+  stale=node('tag',id=f'{kind}_stale',text='Stale',visible_when='$item.validity == "stale"',
+             layout={'width':56,'shrink':0})
   ready=f'$item.controllable == true && $item.unit == "{unit}" && machine.capabilities.set_output == true && machine.connection_state == "connected"'
   if detail:
    name=button(kind.title(),[{'kind':'navigate','target':detail['target'],'mode':'push','arguments':{detail['argument']:'$index'}}])
   else:
    name=text(kind.title())
-  name.update(id=f'{kind}_name',bindings={'text':'$item.label'},layout={'height':48,'shrink':1,'grow':1,'basis':0,'min_width':0})
+  name.update(id=f'{kind}_name',bindings={'text':'$item.label'},layout={'height':48,'shrink':1,'grow':1,'basis':88,'min_width':0})
   toggle=node('switch',id=f'{kind}_switch',label=' ',size='small',layout={'width':56,'shrink':0},
-     bindings={'value':running,'disabled':f'!((({ready}) ?? false) && {known})'},
+     visible_when='$item.validity != "stale"',
+     bindings={'value':f'{known} && {running}','disabled':f'!((({ready}) ?? false) && {known})'},
      events={'change':[{'kind':'machine_request','intent':{'kind':'set_output','output_id':{'expr':'$item.id'},
         'value':{'expr':f'(({running}) ?? false) ? 0 : {on}'},'unit':unit}}]},
      a11y={'label':kind.title()+' on or off'})
   off=button('Off',[{'kind':'machine_request','intent':{'kind':'set_output','output_id':{'expr':'$item.id'},'value':0,'unit':unit}}])
   off.update(id=f'{kind}_off',visible_when=f'!{known}',enabled_when=f'({ready}) ?? false',layout={'width':56,'height':48,'shrink':0})
-  row=node('container',id=f'{kind}_row',children=[name,off,toggle],layout={'direction':'row','gap':8,'align':'center','shrink':0})
+  row=node('container',id=f'{kind}_row',children=[name,stale,off,toggle],layout={'direction':'row','wrap':True,'gap':8,'align':'center','shrink':0})
   row['repeat']={'items':f'machine.devices.{kind}','max':16}
   return node('container',id=f'{kind}_rows',children=[row],layout={'direction':'column','gap':6,'shrink':0})
 
@@ -199,6 +224,25 @@ def use_shared_icons(value):
  return value
 
 
+def decorate_steps(node):
+ """Keep direction in the icon and accessible name, magnitude in the caption."""
+ if node.get('kind') == 'button':
+  text = node.get('text', '')
+  match = re.fullmatch(r'([XYZABC] )?([−+-])\s*(\d.*)', text)
+  if match:
+   axis, sign, amount = match.groups()
+   icon = 'plus' if sign == '+' else 'minus'
+   node['asset'] = f'shared/icons/square-rounded-{icon}.png'
+   node.setdefault('extensions', {})['smoothie:step-sign'] = sign
+   node['text'] = (axis or '') + amount
+   bindings = node.get('bindings', {})
+   if 'text' in bindings:
+    bindings['text'] = bindings['text'].replace((axis or '') + sign + ' ', axis or '')
+   for field in ('smoothie:font-size', 'smoothie:icon-size'):
+    node.get('extensions', {}).pop(field, None)
+ for child in node.get('children', []):
+  decorate_steps(child)
+
 def screen_source(screen, header, family, key, long_bar_count):
  """Serialise one screen document within the source budget."""
  screen = prune_foreign_sizes(use_shared_icons(strip_engine_defaults(deepcopy(screen))), family)
@@ -210,6 +254,8 @@ def screen_source(screen, header, family, key, long_bar_count):
  apply_button_sizes(screen)
  emphasize_active_job(screen)
  finish_structure(screen, key, family)
+ for variant in [screen, *screen.get("variants", [])]:
+  decorate_steps(variant["root"])
  # Compact indentation keeps the largest adaptive documents within the source limit.
  indentation=1 if key in ('output-setpoint','move-axis','coordinate-system') or (family=='universal-large' and key in ('home','zero-work-origin','override-overview',*PLAYBACK_ROUTES)) else 2
  compact_nodes=key in ('coordinate-system','zero-work-origin') or (key in ('heater-presets','output-setpoint') and family=='universal-large')
@@ -230,8 +276,7 @@ shared_spec.loader.exec_module(shared_author)
 SHARED_FILES = shared_author.build_library(PROJECT)
 for shared_path, shared_bytes in SHARED_FILES.items():
  shared_target = OUTPUT_PROJECT/'examples/shared-screens'/shared_path.removeprefix('shared/')
- shared_target.parent.mkdir(parents=True,exist_ok=True)
- shared_target.write_bytes(shared_bytes)
+ write_generated(shared_target, shared_bytes)
 FAMILIES = [
  ('universal','Universal','tiles','material-dark'),
  ('printer','3D printer','tiles','material-dark'),
@@ -347,6 +392,8 @@ def button(label,actions,enabled=None):
            'job_resume':'machine.job.state == "paused" && (machine.job.path ?? "") != ""',
            'job_cancel':'(machine.job.state == "running" || machine.job.state == "paused" || machine.job.state == "suspended" || machine.job.state == "pause_requested")'}.get(job_kind)
  if job_gate:enabled=enabled+' && '+job_gate
+ if job_kind in ('job_pause','job_resume'):
+  enabled+=' && (screen.playback_delivery.delivery ?? "") != "pending"'
  if enabled:
   n['enabled_when']=enabled
   job_disabled_reason={
@@ -559,7 +606,9 @@ def meter(label,expression,*,numeric=False):
   if expression.endswith('_s.value'):binding=job_quantity(expression,' s')
   binding = validity + ' == "known" ? ' + binding + ' : "No reading"'
  value=text('—',binding);value['style'].update(text_role='mono' if numeric else 'section',foreground='foreground')
- return node('container',children=[caption,value],layout={'direction':'column','gap':3,'padding':10,'shrink':0},style={'background':'surface','radius':10})
+ card=node('container',children=[caption,value],layout={'direction':'column','gap':3,'padding':10,'shrink':0},style={'background':'surface','radius':10})
+ if expression=='machine.probe':card['visible_when']=page_availability('probe')
+ return card
 
 def host_measurement_text(reading,unit,suffix):
  return (f'{reading}.validity == "known" && {reading}.unit == "{unit}" && {reading}.value != null '
@@ -737,6 +786,7 @@ def author_family(family,title,structure,theme_name):
  cancel_path=text('Job path unavailable',
                   '(screen.cancel_path ?? "") != "" ? concat("Reviewing: ", screen.cancel_path) : '
                   '(machine.job.path ?? "") != "" ? concat("Reported: ", machine.job.path) : '
+                  '(machine.job.reported_name ?? "") != "" ? concat("Last report · ", machine.job.reported_name) : '
                   '(session.job_path ?? "") != "" ? concat("Last choice · unverified: ", session.job_path) : "Job path unavailable"')
  cancel_status=text('Job state unavailable',
                     'machine.job.state == "cancelling" ? "Cancellation requested" : '
@@ -1031,6 +1081,7 @@ def author_family(family,title,structure,theme_name):
  probe_state=text('Probe signal unavailable',
                   'machine.probe == "triggered" ? "Probe triggered" : '
                   'machine.probe == "open" ? "Probe open" : "Probe signal unavailable"')
+ probe_state['visible_when']=page_availability('probe')
  probe_z=text('Reported Z unavailable',axis_reading('z','Reported Z unavailable','Reported Z: '))
  page('probe','Probe and reference',[probe_state,probe_z,deepcopy(offset_status),
       nav('Inspect work systems','coordinate-systems'),req('Refresh controller status','refresh_status'),nav('Select work system','work-offset'),
@@ -1385,12 +1436,11 @@ def author_family(family,title,structure,theme_name):
  output=OUTPUT_ROOT/family;output.mkdir(parents=True,exist_ok=True)
  # The folder is the inventory (plan U9): package.yaml lists no files and carries no hashes.
  def write_file(name,data,media='application/yaml'):
-  raw=data.encode() if isinstance(data,str) else data
-  (output/name).parent.mkdir(parents=True,exist_ok=True);(output/name).write_bytes(raw)
+  write_generated(output/name, data)
  write_file('interface.yaml',yaml({'schema_version':'0.1','id':family,'title':title,'description':INTERFACE_DESCRIPTIONS[family]})+'\n','application/vnd.smoothie-control.interface+yaml')
  # No remote/vendor assets: bundle the existing licensed Tabler icon set.
  write_file('theme.yaml',(PROJECT/'themes'/f'{theme_name}.yaml').read_bytes())
- def make_root(key,compact=False,wide=False,micro=False,version_children=None,version_title=None,semantic_fallback=False,short_job_browser=False,short_jog=False,short_round=False,short_home=False,short_map=False,short_job_review=False,motion_roomy=False):
+ def make_root(key,compact=False,wide=False,micro=False,version_children=None,version_title=None,semantic_fallback=False,short_jog=False,short_round=False,short_home=False,short_map=False,short_job_review=False,motion_roomy=False):
   source_children=adaptive_compact_home(family,helpers,detailed=semantic_fallback) if adaptive and key=='home' and compact and version_children is None else pages[key] if version_children is None else version_children
   children=json.loads(json.dumps(source_children)); serial=0
   if key in ('laser-setup','media') and not compact and not micro and version_children is None:
@@ -1655,6 +1705,7 @@ def author_family(family,title,structure,theme_name):
    subject=heading_title.removesuffix(' monitor')
    heading['bindings']={'text':(
        f'(machine.timestamp ?? 0) <= 0 ? {json.dumps(heading_title)} : '
+       'at(split(machine.machine_state ?? "", ":"), 0) == "Hold" ? "Feed hold" : '
        f'machine.job.state == "running" ? {json.dumps(subject+" running")} : '
        f'machine.job.state == "paused" ? {json.dumps(subject+" paused")} : '
        f'{json.dumps(heading_title)}')}
@@ -1773,14 +1824,6 @@ def author_family(family,title,structure,theme_name):
     action['layout']['height']=44
   if key=='jobs':
    browser=next(c for c in (task if wide else content)['children'] if c.get('id')=='file_browser')
-   tools=next(child for child in browser['children'] if child.get('id')=='job-list-actions')
-   tools['children'][0]['text']='Refresh'
-   if compact or micro or short_job_browser:
-    tools['children'][1]['text']='Path'
-    for group in browser['children']:
-     for column in group.get('children',[]):
-      if column.get('layout',{}).get('width')==56:
-       column['layout']['width']=44
    if short_round:
     root['layout']['padding']['bottom']=7
     root['layout']['gap']=1
@@ -1850,7 +1893,7 @@ def author_family(family,title,structure,theme_name):
       f'{delivery} == "not_sent" ? "Refresh not sent" : '
       f'{delivery} == "uncertain" ? "Refresh unconfirmed" : '+existing)
   return root
- family_files=FamilyFiles(output)
+ family_files=FamilyFiles(output, write_generated)
  built_screens={}
  for key in pages:
   if key not in parameters and family_page_availability(family,key)=='false':continue
@@ -2181,11 +2224,12 @@ def author_family(family,title,structure,theme_name):
    screen['variants'].append({'shape':'rect','min_width':480,'min_height':160,'max_height':240,'priority':26,
                               'root':make_root(key,compact=True,short_map=True)})
   if key=='jobs':
-   screen['variants'].append({'shape':'rect','min_height':160,'max_height':240,'priority':26,
-                              'root':make_root(key,compact=True,short_job_browser=True)})
-   if family!='universal-small':
-    screen['variants'].append({'shape':'round','min_height':320,'max_height':479,'max_width':479,
-                               'priority':27,'root':make_root(key,compact=True,short_round=True)})
+   screen['on_enter']=[{'kind':'machine_request','intent':{'kind':'job_list','path':'/sd'},
+     'if':'machine.connection_state == "connected" && (at(machine.capabilities, "job.list") ?? false) && (machine.job_listing.complete ?? false) == false && (len(machine.job_listing.items) ?? 0) == 0 && (machine.job_listing.prefix ?? "") == ""'}]
+   screen['variants'].append({'shape':'rect','min_width':760,'min_height':400,'priority':26,
+                              'root':make_root(key,wide=structure=='workspace')})
+   screen['variants'].append({'shape':'round','min_height':320,'max_height':479,'max_width':479,
+                              'priority':27,'root':make_root(key,compact=True,short_round=True)})
   if key in PLAYBACK_ROUTES:
    # Retain space for controller state and recovery below delivery feedback.
    screen['variants'].append({'shape':'rect','min_width':420,'min_height':160,'max_height':240,'priority':25,
@@ -3077,11 +3121,11 @@ catalogue=[entry for entry,_ in authored]
 SHARED_ICONS=OUTPUT_PROJECT/'examples/shared-screens/icons'
 SHARED_ICONS.mkdir(parents=True,exist_ok=True)
 for asset in sorted((PROJECT/'demos/3d-printer/icons').glob('*.png')):
- (SHARED_ICONS/asset.name).write_bytes(asset.read_bytes())
-(SHARED_ICONS/'LICENSE.txt').write_bytes((PROJECT/'demos/3d-printer/icons/LICENSE.txt').read_bytes())
+ write_generated(SHARED_ICONS/asset.name, asset.read_bytes())
+write_generated(SHARED_ICONS/'LICENSE.txt', (PROJECT/'demos/3d-printer/icons/LICENSE.txt').read_bytes())
 for icon in sorted(USED_ICONS):
  if not (SHARED_ICONS/(icon+'.png')).exists():
-  (SHARED_ICONS/(icon+'.png')).write_bytes((PROJECT/'assets/icons/tabler/png'/(icon+'.png')).read_bytes())
+  write_generated(SHARED_ICONS/(icon+'.png'), (PROJECT/'assets/icons/tabler/png'/(icon+'.png')).read_bytes())
 finished_links={}
 if SHARED_TASK_PILOT is not None:
  for destination,screen in SHARED_TASK_PILOT.definitions():
@@ -3091,19 +3135,19 @@ if SHARED_TASK_PILOT is not None:
   key,long_bar_count=shared_layouts[destination]
   source=screen_source(screen,'# Generated by examples/interface-sets/generate.py.\n','shared',key,long_bar_count)
   finished_links[destination]=set(re.findall(r'"?target"?: ?"([^"]+[.]yaml)"',source))
-  path.write_text(source)
+  write_generated(path, source)
 for entry,family_files in authored:
  manifest=family_files.manifest
  local=family_files.screens|set(family_files.stubs)
  links={target for destination,targets in finished_links.items() if destination+'.yaml' in manifest.get('required_content',[])
         for target in targets if target in local}
  if links:manifest['required_content']=sorted({*manifest['required_content'],*links})
- (OUTPUT_ROOT/entry['id']/'package.yaml').write_text(yaml(manifest)+'\n')
+ write_generated(OUTPUT_ROOT/entry['id']/'package.yaml', yaml(manifest)+'\n')
  requirements=SHARED_TASK_PILOT.requirements(entry['id'],family_files.screens|set(family_files.stubs)) if SHARED_TASK_PILOT is not None else ()
  entry['screen_count']=family_files.finish(requirements)
 assert all(isinstance(item['label'],str) and item['label']==family[1]
            for item,family in zip(catalogue,FAMILIES)), 'Interface catalogue labels must retain their family names'
-(OUTPUT_ROOT/'catalogue.json').write_text(json.dumps({'schema_version':'0.1','default_preserved':'demos/3d-printer','interfaces':catalogue},ensure_ascii=False,indent=2)+'\n')
+write_generated(OUTPUT_ROOT/'catalogue.json', json.dumps({'schema_version':'0.1','default_preserved':'demos/3d-printer','interfaces':catalogue},ensure_ascii=False,indent=2)+'\n')
 # Read every local corpus record, including every graph node/edge and its evidence,
 # to produce a durable authoring index. This does not validate the corpus or packages.
 corpus=[]
@@ -3112,9 +3156,11 @@ for path in sorted((PROJECT/'docs/research/panel-research/data').glob('*.json'))
  records=document if isinstance(document,list) else [document]
  for record in records:
   if not isinstance(record,dict) or 'screens' not in record:continue
-  corpus.append({'id':record.get('id'),'record':str(path.relative_to(PROJECT)),'sha256':hashlib.sha256(raw).hexdigest(),'screens':[{'id':s.get('id'),'title':s.get('title'),'evidence':s.get('evidence',[])} for s in record.get('screens',[])],'transitions':[{'from':e.get('from'),'to':e.get('to'),'action':e.get('action'),'conditions':e.get('conditions'),'evidence':e.get('evidence',[])} for e in record.get('transitions',[])],'sources':record.get('sources',[])})
-# Retain references rather than another giant copied research dataset.
-(OUTPUT_ROOT/'research-index.json').write_text(json.dumps({'basis':'docs/research/panel-research/comparative-synthesis.md','records':[{'id':r['id'],'record':r['record'],'sha256':r['sha256'],'screens':len(r['screens']),'transitions':len(r['transitions'])} for r in corpus]},indent=2)+'\n')
+  corpus.append({'id':record.get('id'),'record':str(path.relative_to(PROJECT)),
+                 'sha256':hashlib.sha256(raw).hexdigest(),
+                 'screens':len(record.get('screens',[])), 'transitions':len(record.get('transitions',[]))})
+write_generated(OUTPUT_ROOT/'research-index.json', json.dumps({
+ 'basis':'docs/research/panel-research/comparative-synthesis.md', 'records':corpus},indent=2)+'\n')
 print(json.dumps({'type':'artifact','path':str(OUTPUT_ROOT/'catalogue.json'),'families':len(catalogue),'screens':sum(i['screen_count'] for i in catalogue),'research_records_read':len(corpus),'qualification':'source generation only; no tests or compilation'}))
 # Restore each screen's review notes (description and routes) on the regenerated files.
 subprocess.run([sys.executable,str(PROJECT/'tools/screen-notes/annotate.py'),'--project',str(OUTPUT_PROJECT)],check=True)

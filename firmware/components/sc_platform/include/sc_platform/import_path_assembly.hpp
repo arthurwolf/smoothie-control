@@ -3,6 +3,7 @@
 #include <smoothie_control/core.hpp>  // normalize_content_path
 #include <cstddef>
 #include <string>
+#include <utility>
 
 namespace smoothie_control::platform {
 // Single-owner path fragments; storage still performs its FAT-specific checks.
@@ -11,6 +12,7 @@ public:
     bool begin(std::size_t length) {
         if (active_ || !length || length > 512) return false;
         bytes_.clear();
+        if (length > bytes_.capacity()) bytes_.reserve(length);
         expected_ = length;
         active_ = true;
         return true;
@@ -25,10 +27,10 @@ public:
     bool complete() const { return active_ && bytes_.size() == expected_; }
     bool finish(std::string& result) {
         if (!active_ || bytes_.size() != expected_) return false;
-        const auto normalized = normalize_content_path(bytes_);
+        auto normalized = normalize_content_path(bytes_);
         active_ = false;
         if (!normalized.ok) return false;
-        result = normalized.value;
+        result = std::move(normalized.value);
         return true;
     }
 private:

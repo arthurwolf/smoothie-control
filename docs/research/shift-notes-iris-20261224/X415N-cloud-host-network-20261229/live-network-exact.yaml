@@ -1,0 +1,2311 @@
+# --- screen notes ---
+# description: "The controller's network connection, address and signal."
+# paths:
+#   - "Machine dashboard > [Settings] Settings and information > [Health] Machine health > [Network observations] Network observations"
+#   - "Machine dashboard > [Settings] Settings and information > [Diagnostics] Machine diagnostics > [Network] Network observations"
+# --- end screen notes ---
+# Edit this YAML directly, including individual size variants.
+schema_version: "0.1"
+id: "universal-small-live-network"
+title: "Network observations"
+session_defaults:
+  jog_step: 0.1
+  job_path: ""
+root:
+  kind: "container"
+  children:
+    -
+      kind: "container"
+      children:
+        -
+          kind: "icon"
+          asset: "shared/icons/network.png"
+          layout:
+            width: 20
+            height: 20
+            shrink: 0
+          style:
+            foreground: "accent"
+            background: "transparent"
+          a11y:
+            label: "Network observations"
+          id: "n3"
+        -
+          kind: "text"
+          text: "Network observations"
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 1
+            min_width: 0
+          style:
+            text_role: "compact_title"
+            foreground: "foreground"
+            background: "transparent"
+          max_lines: 2
+          overflow: "ellipsis"
+          id: "n4"
+          short_text: "Network"
+      layout:
+        direction: "row"
+        align: "center"
+        justify: "center"
+        gap: 6
+        height: "auto"
+        shrink: 0
+        min_height: 20
+        padding:
+          top: 0
+          right: 8
+          bottom: 0
+          left: 8
+      style:
+        background: "transparent"
+      id: "n2"
+    -
+      kind: "container"
+      children:
+        - kind: network_status
+          id: n7
+          label: Host network
+          layout:
+            shrink: 0
+          bindings:
+            link: '(machine.network.connected ?? null) == true ? "connected" : (machine.network.connected ?? null) == false ? "disconnected" : "unknown"'
+        - kind: container
+          children:
+            - kind: icon
+              id: host_ip
+              asset: shared/icons/router.png
+              layout:
+                width: 16
+                height: 16
+                shrink: 0
+              style:
+                background: transparent
+                foreground: accent
+              a11y:
+                label: IP address
+            - kind: text
+              text: IP address
+              wrap: word
+              layout:
+                height: auto
+                shrink: 0
+              style:
+                text_role: caption
+                foreground: muted
+                background: transparent
+              id: n9
+            - kind: text
+              text: —
+              wrap: char
+              layout:
+                grow: 1
+                basis: 0
+                min_width: 0
+                height: auto
+              style:
+                text_role: body
+                foreground: foreground
+                background: transparent
+              bindings:
+                text: '(machine.network.ip ?? "") == "" ? "No reading" : machine.network.ip'
+              id: n10
+              text_align: end
+          layout:
+            direction: row
+            align: center
+            shrink: 0
+            gap: 6
+            padding: 2
+          style:
+            background: surface
+            radius: 8
+          id: n8
+        - kind: container
+          children:
+            - kind: icon
+              id: host_ssid
+              asset: shared/icons/wifi.png
+              layout:
+                width: 16
+                height: 16
+                shrink: 0
+              style:
+                background: transparent
+                foreground: accent
+              a11y:
+                label: Wi-Fi
+            - kind: text
+              text: Wi-Fi
+              wrap: word
+              layout:
+                height: auto
+                shrink: 0
+              style:
+                text_role: caption
+                foreground: muted
+                background: transparent
+              id: n12
+            - kind: text
+              text: —
+              wrap: char
+              layout:
+                grow: 1
+                basis: 0
+                min_width: 0
+                height: auto
+              style:
+                text_role: body
+                foreground: foreground
+                background: transparent
+              bindings:
+                text: '(machine.network.ssid ?? "") == "" ? "No reading" : machine.network.ssid'
+              id: n13
+              text_align: end
+          layout:
+            direction: row
+            align: center
+            shrink: 0
+            gap: 6
+            padding: 2
+          style:
+            background: surface
+            radius: 8
+          id: n11
+        - kind: container
+          children:
+            - kind: icon
+              id: host_rssi
+              asset: shared/icons/antenna-bars-5.png
+              layout:
+                width: 16
+                height: 16
+                shrink: 0
+              style:
+                background: transparent
+                foreground: accent
+              a11y:
+                label: Signal
+            - kind: text
+              text: Signal
+              wrap: word
+              layout:
+                height: auto
+                shrink: 0
+              style:
+                text_role: caption
+                foreground: muted
+                background: transparent
+              id: n15
+            - kind: text
+              text: —
+              wrap: char
+              layout:
+                grow: 1
+                basis: 0
+                min_width: 0
+                height: auto
+              style:
+                text_role: body
+                foreground: foreground
+                background: transparent
+              bindings:
+                text: '(machine.network.rssi.validity ?? "") == "known" && (machine.network.rssi.unit ?? "") == "dbm" && (machine.network.rssi.value ?? null) != null && machine.network.rssi.value >= -127 && machine.network.rssi.value <= 0 && round(machine.network.rssi.value) == machine.network.rssi.value ? concat(text(machine.network.rssi.value), " dBm") : (machine.network.rssi.validity ?? "") == "stale" ? ((machine.network.rssi.observed_at ?? 0) > 0 && (time.ms ?? 0) >= (machine.network.rssi.observed_at ?? 0) ? concat("Stale · ", text(floor((time.ms - (machine.network.rssi.observed_at ?? 0)) / 1000)), " s") : "Stale") : "No reading"'
+              id: n16
+              text_align: end
+          layout:
+            direction: row
+            align: center
+            shrink: 0
+            gap: 6
+            padding: 2
+          style:
+            background: surface
+            radius: 8
+          id: n14
+        - kind: text
+          text: Wi-Fi is set on the host
+          wrap: word
+          layout:
+            height: auto
+            shrink: 0
+          style:
+            text_role: caption
+            foreground: muted
+            background: transparent
+          id: n17
+          text_align: center
+        - kind: button
+          text: Controller connection
+          layout:
+            shrink: 0
+            basis: 28
+            min_height: 28
+            max_height: 96
+            grow: 1
+          style:
+            text_role: label
+            background: surface
+            foreground: foreground
+            radius: 8
+          events:
+            activate:
+              - kind: navigate
+                target: connection.yaml
+                mode: push
+          id: n6
+          text_align: center
+          asset: shared/icons/plug-connected.png
+      layout:
+        gap: 4
+        grow: 1
+        basis: 0
+        overflow: "scroll"
+      style:
+        background: "transparent"
+      id: "n5"
+    -
+      kind: "container"
+      children:
+        -
+          kind: "button"
+          text: "Back"
+          layout:
+            height: 28
+            shrink: 0
+            grow: 1
+            basis: 0
+          style:
+            text_role: "label"
+            background: "raised"
+            foreground: "foreground"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "back"
+          id: "n19"
+          asset: "shared/icons/arrow-left.png"
+        -
+          kind: "button"
+          text: "Stop"
+          layout:
+            height: 28
+            shrink: 0
+            grow: 1
+            basis: 0
+          style:
+            text_role: "label"
+            background: "danger_surface"
+            foreground: "error"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "navigate"
+                target: "stop.yaml"
+                mode: "push"
+          id: "n20"
+          asset: "shared/icons/player-stop.png"
+      layout:
+        direction: "row"
+        gap: 6
+        shrink: 0
+        height: 28
+      style:
+        background: "transparent"
+      id: "n18"
+  layout:
+    width:
+      percent: 100
+    height:
+      percent: 100
+    gap: 3
+    padding: 3
+  style:
+    background: "background"
+  id: "n1"
+variants:
+  -
+    shape: "rect"
+    min_width: 320
+    min_height: 180
+    max_height: 240
+    priority: 8
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/network.png"
+              layout:
+                width: 20
+                height: 20
+                shrink: 0
+              style:
+                foreground: "accent"
+                background: "transparent"
+              a11y:
+                label: "Network observations"
+              id: "n3"
+            -
+              kind: "text"
+              text: "Network observations"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 1
+                min_width: 0
+              style:
+                text_role: "tiny_title"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 2
+              overflow: "ellipsis"
+              id: "n4"
+              short_text: "Network"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 4
+            height: "auto"
+            shrink: 0
+            min_height: 20
+            padding:
+              top: 0
+              right: 8
+              bottom: 0
+              left: 8
+          style:
+            background: "transparent"
+          id: "n2"
+        -
+          kind: "container"
+          children:
+            - kind: container
+              id: host_network_readings
+              layout: {grow: 1, basis: 0, min_width: 0, gap: 3, overflow: scroll}
+              children:
+                - kind: text
+                  text: Network status unavailable
+                  wrap: word
+                  layout:
+                    height: auto
+                    shrink: 0
+                  style:
+                    text_role: caption
+                    foreground: foreground
+                    background: transparent
+                  bindings:
+                    text: '(machine.network.connected ?? null) == true ? "Host connected" : (machine.network.connected ?? null) == false ? "Host disconnected" : "Host network unknown"'
+                  id: n7
+                  text_align: center
+                - kind: container
+                  children:
+                    - kind: icon
+                      id: host_ip
+                      asset: shared/icons/router.png
+                      layout:
+                        width: 16
+                        height: 16
+                        shrink: 0
+                      style:
+                        background: transparent
+                        foreground: accent
+                      a11y:
+                        label: IP address
+                    - kind: text
+                      text: IP address
+                      wrap: none
+                      layout:
+                        height: auto
+                        shrink: 0
+                      style:
+                        text_role: caption
+                        foreground: muted
+                        background: transparent
+                      id: n9
+                    - kind: text
+                      text: —
+                      wrap: char
+                      layout:
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                        height: auto
+                      style:
+                        text_role: body
+                        foreground: foreground
+                        background: transparent
+                      bindings:
+                        text: '(machine.network.ip ?? "") == "" ? "No reading" : machine.network.ip'
+                      id: n10
+                      text_align: end
+                  layout:
+                    direction: row
+                    align: center
+                    shrink: 0
+                    gap: 6
+                    padding: 2
+                  style:
+                    background: surface
+                    radius: 8
+                  id: n8
+                - kind: container
+                  children:
+                    - kind: icon
+                      id: host_ssid
+                      asset: shared/icons/wifi.png
+                      layout:
+                        width: 16
+                        height: 16
+                        shrink: 0
+                      style:
+                        background: transparent
+                        foreground: accent
+                      a11y:
+                        label: Wi-Fi
+                    - kind: text
+                      text: Wi-Fi
+                      wrap: none
+                      layout:
+                        height: auto
+                        shrink: 0
+                      style:
+                        text_role: caption
+                        foreground: muted
+                        background: transparent
+                      id: n12
+                    - kind: text
+                      text: —
+                      wrap: char
+                      layout:
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                        height: auto
+                      style:
+                        text_role: body
+                        foreground: foreground
+                        background: transparent
+                      bindings:
+                        text: '(machine.network.ssid ?? "") == "" ? "No reading" : machine.network.ssid'
+                      id: n13
+                      text_align: end
+                  layout:
+                    direction: row
+                    align: center
+                    shrink: 0
+                    gap: 6
+                    padding: 2
+                  style:
+                    background: surface
+                    radius: 8
+                  id: n11
+                - kind: container
+                  children:
+                    - kind: icon
+                      id: host_rssi
+                      asset: shared/icons/antenna-bars-5.png
+                      layout:
+                        width: 16
+                        height: 16
+                        shrink: 0
+                      style:
+                        background: transparent
+                        foreground: accent
+                      a11y:
+                        label: Signal
+                    - kind: text
+                      text: Signal
+                      wrap: none
+                      layout:
+                        height: auto
+                        shrink: 0
+                      style:
+                        text_role: caption
+                        foreground: muted
+                        background: transparent
+                      id: n15
+                    - kind: text
+                      text: —
+                      wrap: char
+                      layout:
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                        height: auto
+                      style:
+                        text_role: body
+                        foreground: foreground
+                        background: transparent
+                      bindings:
+                        text: '(machine.network.rssi.validity ?? "") == "known" && (machine.network.rssi.unit ?? "") == "dbm" && (machine.network.rssi.value ?? null) != null && machine.network.rssi.value >= -127 && machine.network.rssi.value <= 0 && round(machine.network.rssi.value) == machine.network.rssi.value ? concat(text(machine.network.rssi.value), " dBm") : (machine.network.rssi.validity ?? "") == "stale" ? ((machine.network.rssi.observed_at ?? 0) > 0 && (time.ms ?? 0) >= (machine.network.rssi.observed_at ?? 0) ? concat("Stale · ", text(floor((time.ms - (machine.network.rssi.observed_at ?? 0)) / 1000)), " s") : "Stale") : "No reading"'
+                      id: n16
+                      text_align: end
+                  layout:
+                    direction: row
+                    align: center
+                    shrink: 0
+                    gap: 6
+                    padding: 2
+                  style:
+                    background: surface
+                    radius: 8
+                  id: n14
+            - kind: container
+              id: network_connection_tools
+              layout: {basis: {percent: 40}, max_width: 244, shrink: 0, gap: 6, overflow: scroll}
+              children:
+                - kind: button
+                  text: Controller connection
+                  layout:
+                    shrink: 0
+                    basis: 48
+                    min_height: 48
+                    max_height: 80
+                    grow: 1
+                  style:
+                    text_role: tiny_button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: connection.yaml
+                        mode: push
+                  id: n6
+                  wrap: word
+                  max_lines: 2
+                  overflow: ellipsis
+                  short_text: Connection
+                  text_align: center
+                  asset: shared/icons/plug-connected.png
+                - kind: text
+                  text: Wi-Fi is set on the host
+                  wrap: word
+                  layout:
+                    height: auto
+                    shrink: 0
+                  style:
+                    text_role: caption
+                    foreground: muted
+                    background: transparent
+                  id: n17
+                  text_align: center
+          layout:
+            direction: row
+            align: stretch
+            gap: 8
+            grow: 1
+            basis: 0
+          style:
+            background: "transparent"
+          id: "n5"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n19"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/arrow-left.png"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "stop.yaml"
+                    mode: "push"
+              id: "n20"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/player-stop.png"
+          layout:
+            direction: "row"
+            gap: 4
+            shrink: 0
+            height: 28
+          style:
+            background: "transparent"
+          id: "n18"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 3
+        padding: 3
+      style:
+        background: "background"
+      id: "n1"
+  -
+    max_width: 319
+    priority: 10
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "text"
+              text: "Network observations"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 1
+                min_width: 0
+              style:
+                text_role: "tiny_title"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 2
+              overflow: "ellipsis"
+              id: "n4"
+              short_text: "Network"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 6
+            height: "auto"
+            shrink: 0
+            min_height: 20
+            padding:
+              top: 0
+              right: 8
+              bottom: 0
+              left: 8
+          style:
+            background: "transparent"
+          id: "n2"
+        -
+          kind: "container"
+          children:
+            - kind: text
+              text: Network status unavailable
+              wrap: word
+              layout:
+                height: auto
+                shrink: 0
+              style:
+                text_role: caption
+                foreground: foreground
+                background: transparent
+              bindings:
+                text: '(machine.network.connected ?? null) == true ? "Host connected" : (machine.network.connected ?? null) == false ? "Host disconnected" : "Host network unknown"'
+              id: n7
+              text_align: center
+            - kind: container
+              children:
+                - kind: icon
+                  id: host_ip
+                  asset: shared/icons/router.png
+                  layout:
+                    width: 16
+                    height: 16
+                    shrink: 0
+                  style:
+                    background: transparent
+                    foreground: accent
+                  a11y:
+                    label: IP address
+                - kind: text
+                  text: IP address
+                  wrap: word
+                  layout:
+                    height: auto
+                    shrink: 0
+                  style:
+                    text_role: caption
+                    foreground: muted
+                    background: transparent
+                  id: n9
+                - kind: text
+                  text: —
+                  wrap: char
+                  layout:
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                    height: auto
+                  style:
+                    text_role: body
+                    foreground: foreground
+                    background: transparent
+                  bindings:
+                    text: '(machine.network.ip ?? "") == "" ? "No reading" : machine.network.ip'
+                  id: n10
+                  text_align: end
+              layout:
+                direction: row
+                align: center
+                shrink: 0
+                gap: 6
+                padding: 2
+              style:
+                background: surface
+                radius: 8
+              id: n8
+            - kind: container
+              children:
+                - kind: icon
+                  id: host_ssid
+                  asset: shared/icons/wifi.png
+                  layout:
+                    width: 16
+                    height: 16
+                    shrink: 0
+                  style:
+                    background: transparent
+                    foreground: accent
+                  a11y:
+                    label: Wi-Fi
+                - kind: text
+                  text: Wi-Fi
+                  wrap: word
+                  layout:
+                    height: auto
+                    shrink: 0
+                  style:
+                    text_role: caption
+                    foreground: muted
+                    background: transparent
+                  id: n12
+                - kind: text
+                  text: —
+                  wrap: char
+                  layout:
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                    height: auto
+                  style:
+                    text_role: body
+                    foreground: foreground
+                    background: transparent
+                  bindings:
+                    text: '(machine.network.ssid ?? "") == "" ? "No reading" : machine.network.ssid'
+                  id: n13
+                  text_align: end
+              layout:
+                direction: row
+                align: center
+                shrink: 0
+                gap: 6
+                padding: 2
+              style:
+                background: surface
+                radius: 8
+              id: n11
+            - kind: container
+              children:
+                - kind: icon
+                  id: host_rssi
+                  asset: shared/icons/antenna-bars-5.png
+                  layout:
+                    width: 16
+                    height: 16
+                    shrink: 0
+                  style:
+                    background: transparent
+                    foreground: accent
+                  a11y:
+                    label: Signal
+                - kind: text
+                  text: Signal
+                  wrap: word
+                  layout:
+                    height: auto
+                    shrink: 0
+                  style:
+                    text_role: caption
+                    foreground: muted
+                    background: transparent
+                  id: n15
+                - kind: text
+                  text: —
+                  wrap: char
+                  layout:
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                    height: auto
+                  style:
+                    text_role: body
+                    foreground: foreground
+                    background: transparent
+                  bindings:
+                    text: '(machine.network.rssi.validity ?? "") == "known" && (machine.network.rssi.unit ?? "") == "dbm" && (machine.network.rssi.value ?? null) != null && machine.network.rssi.value >= -127 && machine.network.rssi.value <= 0 && round(machine.network.rssi.value) == machine.network.rssi.value ? concat(text(machine.network.rssi.value), " dBm") : (machine.network.rssi.validity ?? "") == "stale" ? ((machine.network.rssi.observed_at ?? 0) > 0 && (time.ms ?? 0) >= (machine.network.rssi.observed_at ?? 0) ? concat("Stale · ", text(floor((time.ms - (machine.network.rssi.observed_at ?? 0)) / 1000)), " s") : "Stale") : "No reading"'
+                  id: n16
+                  text_align: end
+              layout:
+                direction: row
+                align: center
+                shrink: 0
+                gap: 6
+                padding: 2
+              style:
+                background: surface
+                radius: 8
+              id: n14
+            - kind: text
+              text: Wi-Fi is set on the host
+              wrap: word
+              layout:
+                height: auto
+                shrink: 0
+              style:
+                text_role: caption
+                foreground: muted
+                background: transparent
+              id: n17
+              text_align: center
+            - kind: button
+              text: Controller connection
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 60
+                grow: 1
+              style:
+                text_role: tiny_button
+                background: surface
+                foreground: foreground
+                radius: 8
+              events:
+                activate:
+                  - kind: navigate
+                    target: connection.yaml
+                    mode: push
+              id: n6
+              wrap: none
+              max_lines: 1
+              overflow: ellipsis
+              text_align: center
+              asset: shared/icons/plug-connected.png
+          layout:
+            gap: 4
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n5"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n19"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/arrow-left.png"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "stop.yaml"
+                    mode: "push"
+              id: "n20"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/player-stop.png"
+          layout:
+            direction: "row"
+            gap: 6
+            shrink: 0
+            height: 28
+          style:
+            background: "transparent"
+          id: "n18"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 3
+        padding: 3
+      style:
+        background: "background"
+      id: "n1"
+  -
+    max_height: 159
+    priority: 20
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/network.png"
+              layout:
+                width: 12
+                height: 12
+                shrink: 0
+              style:
+                foreground: "accent"
+                background: "transparent"
+              id: "n2-title-icon"
+            -
+              kind: "text"
+              text: "Network observations"
+              wrap: "word"
+              layout:
+                height: 12
+                shrink: 1
+                min_width: 0
+              style:
+                text_role: "tiny_button"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 1
+              overflow: "ellipsis"
+              id: "n3"
+              short_text: "Network"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 6
+            height: 12
+            shrink: 0
+            padding:
+              top: 0
+              right: 3
+              bottom: 0
+              left: 3
+          style:
+            background: "transparent"
+          id: "n2"
+        -
+          kind: "container"
+          children:
+            - kind: text
+              text: Network status unavailable
+              wrap: word
+              layout:
+                height: auto
+                shrink: 0
+              style:
+                text_role: tiny_button
+                foreground: foreground
+                background: transparent
+              bindings:
+                text: '(machine.network.connected ?? null) == true ? "Host connected" : (machine.network.connected ?? null) == false ? "Host disconnected" : "Host network unknown"'
+              id: n6
+              text_align: center
+            - kind: container
+              children:
+                - kind: icon
+                  id: host_ip
+                  asset: shared/icons/router.png
+                  layout:
+                    width: 12
+                    height: 12
+                    shrink: 0
+                  style:
+                    background: transparent
+                    foreground: accent
+                  a11y:
+                    label: IP address
+                - kind: text
+                  text: IP address
+                  wrap: word
+                  layout:
+                    height: auto
+                    shrink: 0
+                  style:
+                    text_role: tiny_button
+                    foreground: muted
+                    background: transparent
+                  id: n8
+                - kind: text
+                  text: —
+                  wrap: char
+                  layout:
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                    height: auto
+                  style:
+                    text_role: tiny_button
+                    foreground: foreground
+                    background: transparent
+                  bindings:
+                    text: '(machine.network.ip ?? "") == "" ? "No reading" : machine.network.ip'
+                  id: n9
+                  text_align: end
+              layout:
+                direction: row
+                align: center
+                shrink: 0
+                gap: 4
+                padding: 2
+              style:
+                background: surface
+                radius: 5
+              id: n7
+            - kind: container
+              children:
+                - kind: icon
+                  id: host_ssid
+                  asset: shared/icons/wifi.png
+                  layout:
+                    width: 12
+                    height: 12
+                    shrink: 0
+                  style:
+                    background: transparent
+                    foreground: accent
+                  a11y:
+                    label: Wi-Fi
+                - kind: text
+                  text: Wi-Fi
+                  wrap: word
+                  layout:
+                    height: auto
+                    shrink: 0
+                  style:
+                    text_role: tiny_button
+                    foreground: muted
+                    background: transparent
+                  id: n11
+                - kind: text
+                  text: —
+                  wrap: char
+                  layout:
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                    height: auto
+                  style:
+                    text_role: tiny_button
+                    foreground: foreground
+                    background: transparent
+                  bindings:
+                    text: '(machine.network.ssid ?? "") == "" ? "No reading" : machine.network.ssid'
+                  id: n12
+                  text_align: end
+              layout:
+                direction: row
+                align: center
+                shrink: 0
+                gap: 4
+                padding: 2
+              style:
+                background: surface
+                radius: 5
+              id: n10
+            - kind: container
+              children:
+                - kind: icon
+                  id: host_rssi
+                  asset: shared/icons/antenna-bars-5.png
+                  layout:
+                    width: 12
+                    height: 12
+                    shrink: 0
+                  style:
+                    background: transparent
+                    foreground: accent
+                  a11y:
+                    label: Signal
+                - kind: text
+                  text: Signal
+                  wrap: word
+                  layout:
+                    height: auto
+                    shrink: 0
+                  style:
+                    text_role: tiny_button
+                    foreground: muted
+                    background: transparent
+                  id: n14
+                - kind: text
+                  text: —
+                  wrap: char
+                  layout:
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                    height: auto
+                  style:
+                    text_role: tiny_button
+                    foreground: foreground
+                    background: transparent
+                  bindings:
+                    text: '(machine.network.rssi.validity ?? "") == "known" && (machine.network.rssi.unit ?? "") == "dbm" && (machine.network.rssi.value ?? null) != null && machine.network.rssi.value >= -127 && machine.network.rssi.value <= 0 && round(machine.network.rssi.value) == machine.network.rssi.value ? concat(text(machine.network.rssi.value), " dBm") : (machine.network.rssi.validity ?? "") == "stale" ? ((machine.network.rssi.observed_at ?? 0) > 0 && (time.ms ?? 0) >= (machine.network.rssi.observed_at ?? 0) ? concat("Stale · ", text(floor((time.ms - (machine.network.rssi.observed_at ?? 0)) / 1000)), " s") : "Stale") : "No reading"'
+                  id: n15
+                  text_align: end
+              layout:
+                direction: row
+                align: center
+                shrink: 0
+                gap: 4
+                padding: 2
+              style:
+                background: surface
+                radius: 5
+              id: n13
+            - kind: text
+              text: Wi-Fi is set on the host
+              wrap: word
+              layout:
+                height: auto
+                shrink: 0
+              style:
+                text_role: tiny_button
+                foreground: muted
+                background: transparent
+              id: n16
+              text_align: center
+            - kind: button
+              text: Controller connection
+              layout:
+                shrink: 0
+                basis: 18
+                min_height: 18
+                max_height: 30
+                grow: 1
+              style:
+                text_role: tiny_button
+                background: surface
+                foreground: foreground
+                radius: 8
+              events:
+                activate:
+                  - kind: navigate
+                    target: connection.yaml
+                    mode: push
+              id: n5
+              wrap: none
+              max_lines: 1
+              overflow: ellipsis
+              text_align: center
+              asset: shared/icons/plug-connected.png
+          layout:
+            gap: 2
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n4"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 18
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n18"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 18
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "stop.yaml"
+                    mode: "push"
+              id: "n19"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+          layout:
+            direction: "row"
+            gap: 6
+            shrink: 0
+            height: 18
+          style:
+            background: "transparent"
+          id: "n17"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 1
+        padding: 1
+      style:
+        background: "background"
+      id: "n1"
+  -
+    max_width: 319
+    priority: 40
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/network.png"
+              layout:
+                width: 12
+                height: 12
+                shrink: 0
+              style:
+                foreground: "accent"
+                background: "transparent"
+              id: "n2-title-icon"
+            -
+              kind: "text"
+              text: "Network"
+              wrap: "none"
+              layout:
+                height: "auto"
+                shrink: 1
+                min_width: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 1
+              overflow: "ellipsis"
+              id: "n4"
+              a11y:
+                label: "Network observations"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 6
+            height: "auto"
+            shrink: 0
+            min_height: 14
+          style:
+            background: "transparent"
+          id: "n2"
+        -
+          kind: "container"
+          children:
+            - kind: text
+              text: Network status unavailable
+              wrap: word
+              layout:
+                height: auto
+                shrink: 0
+              style:
+                text_role: caption
+                foreground: foreground
+                background: transparent
+              bindings:
+                text: '(machine.network.connected ?? null) == true ? "Host connected" : (machine.network.connected ?? null) == false ? "Host disconnected" : "Host network unknown"'
+              id: n7
+              text_align: center
+            - kind: container
+              children:
+                - kind: icon
+                  id: host_ip
+                  asset: shared/icons/router.png
+                  layout:
+                    width: 16
+                    height: 16
+                    shrink: 0
+                  style:
+                    background: transparent
+                    foreground: accent
+                  a11y:
+                    label: IP address
+                - kind: text
+                  text: IP address
+                  wrap: word
+                  layout:
+                    height: auto
+                    shrink: 0
+                  style:
+                    text_role: caption
+                    foreground: muted
+                    background: transparent
+                  id: n9
+                - kind: text
+                  text: —
+                  wrap: char
+                  layout:
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                    height: auto
+                  style:
+                    text_role: body
+                    foreground: foreground
+                    background: transparent
+                  bindings:
+                    text: '(machine.network.ip ?? "") == "" ? "No reading" : machine.network.ip'
+                  id: n10
+                  text_align: end
+              layout:
+                direction: row
+                align: center
+                shrink: 0
+                gap: 6
+                padding: 2
+              style:
+                background: surface
+                radius: 8
+              id: n8
+            - kind: container
+              children:
+                - kind: icon
+                  id: host_ssid
+                  asset: shared/icons/wifi.png
+                  layout:
+                    width: 16
+                    height: 16
+                    shrink: 0
+                  style:
+                    background: transparent
+                    foreground: accent
+                  a11y:
+                    label: Wi-Fi
+                - kind: text
+                  text: Wi-Fi
+                  wrap: word
+                  layout:
+                    height: auto
+                    shrink: 0
+                  style:
+                    text_role: caption
+                    foreground: muted
+                    background: transparent
+                  id: n12
+                - kind: text
+                  text: —
+                  wrap: char
+                  layout:
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                    height: auto
+                  style:
+                    text_role: body
+                    foreground: foreground
+                    background: transparent
+                  bindings:
+                    text: '(machine.network.ssid ?? "") == "" ? "No reading" : machine.network.ssid'
+                  id: n13
+                  text_align: end
+              layout:
+                direction: row
+                align: center
+                shrink: 0
+                gap: 6
+                padding: 2
+              style:
+                background: surface
+                radius: 8
+              id: n11
+            - kind: container
+              children:
+                - kind: icon
+                  id: host_rssi
+                  asset: shared/icons/antenna-bars-5.png
+                  layout:
+                    width: 16
+                    height: 16
+                    shrink: 0
+                  style:
+                    background: transparent
+                    foreground: accent
+                  a11y:
+                    label: Signal
+                - kind: text
+                  text: Signal
+                  wrap: word
+                  layout:
+                    height: auto
+                    shrink: 0
+                  style:
+                    text_role: caption
+                    foreground: muted
+                    background: transparent
+                  id: n15
+                - kind: text
+                  text: —
+                  wrap: char
+                  layout:
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                    height: auto
+                  style:
+                    text_role: body
+                    foreground: foreground
+                    background: transparent
+                  bindings:
+                    text: '(machine.network.rssi.validity ?? "") == "known" && (machine.network.rssi.unit ?? "") == "dbm" && (machine.network.rssi.value ?? null) != null && machine.network.rssi.value >= -127 && machine.network.rssi.value <= 0 && round(machine.network.rssi.value) == machine.network.rssi.value ? concat(text(machine.network.rssi.value), " dBm") : (machine.network.rssi.validity ?? "") == "stale" ? ((machine.network.rssi.observed_at ?? 0) > 0 && (time.ms ?? 0) >= (machine.network.rssi.observed_at ?? 0) ? concat("Stale · ", text(floor((time.ms - (machine.network.rssi.observed_at ?? 0)) / 1000)), " s") : "Stale") : "No reading"'
+                  id: n16
+                  text_align: end
+              layout:
+                direction: row
+                align: center
+                shrink: 0
+                gap: 6
+                padding: 2
+              style:
+                background: surface
+                radius: 8
+              id: n14
+            - kind: text
+              text: Wi-Fi is set on the host
+              wrap: word
+              layout:
+                height: auto
+                shrink: 0
+              style:
+                text_role: caption
+                foreground: muted
+                background: transparent
+              id: n17
+              text_align: center
+            - kind: button
+              text: Connection
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 40
+                grow: 1
+              style:
+                text_role: caption
+                background: surface
+                foreground: foreground
+                radius: 8
+              a11y:
+                label: Controller connection
+              events:
+                activate:
+                  - kind: navigate
+                    target: connection.yaml
+                    mode: push
+              id: n6
+              wrap: none
+              max_lines: 1
+              text_align: center
+              asset: shared/icons/plug-connected.png
+          layout:
+            gap: 4
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n5"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 22
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "caption"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n19"
+              wrap: "none"
+              max_lines: 1
+              text_align: "center"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 22
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "caption"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "stop.yaml"
+                    mode: "push"
+              id: "n20"
+              wrap: "none"
+              max_lines: 1
+              text_align: "center"
+          layout:
+            direction: "row"
+            gap: 2
+            shrink: 0
+            height: 22
+          style:
+            background: "transparent"
+          id: "n18"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 0
+        padding:
+          top: 3
+          right: 0
+          bottom: 4
+          left: 0
+      style:
+        background: "background"
+      id: "n1"
+    shape: "round"
+    min_height: 160
+    max_height: 319
+  -
+    shape: "round"
+    min_width: 320
+    min_height: 320
+    priority: 40
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/network.png"
+              layout:
+                width: 12
+                height: 12
+                shrink: 0
+              style:
+                foreground: "accent"
+                background: "transparent"
+              id: "n2-title-icon"
+            -
+              kind: "text"
+              text: "Network"
+              wrap: "none"
+              layout:
+                height: "auto"
+                shrink: 1
+                min_width: 0
+              style:
+                text_role: "tiny_title"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 1
+              overflow: "ellipsis"
+              id: "n4"
+              a11y:
+                label: "Network observations"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 6
+            height: "auto"
+            shrink: 0
+            min_height: 20
+          style:
+            background: "transparent"
+          id: "n2"
+        -
+          kind: "container"
+          children:
+            - kind: network_status
+              id: n7
+              label: Host network
+              layout:
+                shrink: 0
+              bindings:
+                link: '(machine.network.connected ?? null) == true ? "connected" : (machine.network.connected ?? null) == false ? "disconnected" : "unknown"'
+            - kind: container
+              children:
+                - kind: icon
+                  id: host_ip
+                  asset: shared/icons/router.png
+                  layout:
+                    width: 16
+                    height: 16
+                    shrink: 0
+                  style:
+                    background: transparent
+                    foreground: accent
+                  a11y:
+                    label: IP address
+                - kind: text
+                  text: IP address
+                  wrap: word
+                  layout:
+                    height: auto
+                    shrink: 0
+                  style:
+                    text_role: caption
+                    foreground: muted
+                    background: transparent
+                  id: n9
+                - kind: text
+                  text: —
+                  wrap: char
+                  layout:
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                    height: auto
+                  style:
+                    text_role: body
+                    foreground: foreground
+                    background: transparent
+                  bindings:
+                    text: '(machine.network.ip ?? "") == "" ? "No reading" : machine.network.ip'
+                  id: n10
+                  text_align: end
+              layout:
+                direction: row
+                align: center
+                shrink: 0
+                gap: 6
+                padding: 2
+              style:
+                background: surface
+                radius: 8
+              id: n8
+            - kind: container
+              children:
+                - kind: icon
+                  id: host_ssid
+                  asset: shared/icons/wifi.png
+                  layout:
+                    width: 16
+                    height: 16
+                    shrink: 0
+                  style:
+                    background: transparent
+                    foreground: accent
+                  a11y:
+                    label: Wi-Fi
+                - kind: text
+                  text: Wi-Fi
+                  wrap: word
+                  layout:
+                    height: auto
+                    shrink: 0
+                  style:
+                    text_role: caption
+                    foreground: muted
+                    background: transparent
+                  id: n12
+                - kind: text
+                  text: —
+                  wrap: char
+                  layout:
+                    grow: 1
+                    basis: 0
+                    min_width: 0
+                    height: auto
+                  style:
+                    text_role: body
+                    foreground: foreground
+                    background: transparent
+                  bindings:
+                    text: '(machine.network.ssid ?? "") == "" ? "No reading" : machine.network.ssid'
+                  id: n13
+                  text_align: end
+              layout:
+                direction: row
+                align: center
+                shrink: 0
+                gap: 6
+                padding: 2
+              style:
+                background: surface
+                radius: 8
+              id: n11
+            - kind: container
+              children:
+                - kind: icon
+                  id: host_rssi
+                  asset: shared/icons/antenna-bars-5.png
+                  layout:
+                    width: 16
+                    height: 16
+                    shrink: 0
+                  style:
+                    background: transparent
+                    foreground: accent
+                  a11y:
+                    label: Signal
+                - kind: key_value
+                  id: n16
+                  label: Signal
+                  layout_mode: inline
+                  layout: {grow: 1, basis: 0, min_width: 0}
+                  bindings:
+                    value: '(machine.network.rssi.validity ?? "") == "known" && (machine.network.rssi.unit ?? "") == "dbm" && (machine.network.rssi.value ?? null) != null && machine.network.rssi.value >= -127 && machine.network.rssi.value <= 0 && round(machine.network.rssi.value) == machine.network.rssi.value ? concat(text(machine.network.rssi.value), " dBm") : (machine.network.rssi.validity ?? "") == "stale" ? ((machine.network.rssi.observed_at ?? 0) > 0 && (time.ms ?? 0) >= (machine.network.rssi.observed_at ?? 0) ? concat("Stale · ", text(floor((time.ms - (machine.network.rssi.observed_at ?? 0)) / 1000)), " s") : "Stale") : "No reading"'
+              layout:
+                direction: row
+                align: center
+                shrink: 0
+                gap: 6
+                padding: 2
+              style:
+                background: surface
+                radius: 8
+              id: n14
+            - kind: text
+              text: Wi-Fi is set on the host
+              wrap: word
+              layout:
+                height: auto
+                shrink: 0
+              style:
+                text_role: caption
+                foreground: muted
+                background: transparent
+              id: n17
+              text_align: center
+            - kind: button
+              text: Controller connection
+              layout:
+                shrink: 0
+                basis: 28
+                min_height: 28
+                max_height: 46
+                grow: 1
+              style:
+                text_role: tiny_button
+                background: surface
+                foreground: foreground
+                radius: 8
+              events:
+                activate:
+                  - kind: navigate
+                    target: connection.yaml
+                    mode: push
+              id: n6
+              wrap: none
+              max_lines: 1
+              overflow: ellipsis
+              text_align: center
+              asset: shared/icons/plug-connected.png
+          layout:
+            gap: 4
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n5"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n19"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/arrow-left.png"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 28
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "tiny_button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "stop.yaml"
+                    mode: "push"
+              id: "n20"
+              wrap: "none"
+              max_lines: 1
+              overflow: "ellipsis"
+              asset: "shared/icons/player-stop.png"
+          layout:
+            direction: "row"
+            gap: 6
+            shrink: 0
+            height: 28
+          style:
+            background: "transparent"
+          id: "n18"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 3
+        padding: 3
+      style:
+        background: "background"
+      id: "n1"
+  -
+    shape: "rect"
+    min_width: 640
+    max_width: 640
+    min_height: 172
+    max_height: 172
+    priority: 41
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/network.png"
+              layout:
+                width: 18
+                height: 18
+                shrink: 0
+              style:
+                foreground: "accent"
+                background: "transparent"
+              a11y:
+                label: "Network observations"
+              id: "n3"
+            -
+              kind: "text"
+              text: "Network"
+              wrap: "none"
+              layout:
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 1
+              overflow: "ellipsis"
+              id: "n4"
+              text_rotation: -90
+          layout:
+            align: "center"
+            justify: "center"
+            gap: 6
+            padding: 6
+            shrink: 0
+          style:
+            background: "surface"
+            radius: 8
+          id: "n2"
+        -
+          kind: "container"
+          children:
+            - kind: container
+              id: host_network_readings
+              layout: {grow: 1, basis: 0, min_width: 0, gap: 3, overflow: scroll}
+              children:
+                - kind: text
+                  text: Network status unavailable
+                  wrap: word
+                  layout:
+                    height: auto
+                    shrink: 0
+                  style:
+                    text_role: caption
+                    foreground: foreground
+                    background: transparent
+                  bindings:
+                    text: '(machine.network.connected ?? null) == true ? "Host connected" : (machine.network.connected ?? null) == false ? "Host disconnected" : "Host network unknown"'
+                  id: n7
+                  text_align: center
+                - kind: container
+                  children:
+                    - kind: icon
+                      id: host_ip
+                      asset: shared/icons/router.png
+                      layout:
+                        width: 16
+                        height: 16
+                        shrink: 0
+                      style:
+                        background: transparent
+                        foreground: accent
+                      a11y:
+                        label: IP address
+                    - kind: text
+                      text: IP address
+                      wrap: word
+                      layout:
+                        height: auto
+                        shrink: 0
+                      style:
+                        text_role: caption
+                        foreground: muted
+                        background: transparent
+                      id: n9
+                    - kind: text
+                      text: —
+                      wrap: char
+                      layout:
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                        height: auto
+                      style:
+                        text_role: body
+                        foreground: foreground
+                        background: transparent
+                      bindings:
+                        text: '(machine.network.ip ?? "") == "" ? "No reading" : machine.network.ip'
+                      id: n10
+                      text_align: end
+                  layout:
+                    direction: row
+                    align: center
+                    shrink: 0
+                    gap: 6
+                    padding: 2
+                  style:
+                    background: surface
+                    radius: 8
+                  id: n8
+                - kind: container
+                  children:
+                    - kind: icon
+                      id: host_ssid
+                      asset: shared/icons/wifi.png
+                      layout:
+                        width: 16
+                        height: 16
+                        shrink: 0
+                      style:
+                        background: transparent
+                        foreground: accent
+                      a11y:
+                        label: Wi-Fi
+                    - kind: text
+                      text: Wi-Fi
+                      wrap: word
+                      layout:
+                        height: auto
+                        shrink: 0
+                      style:
+                        text_role: caption
+                        foreground: muted
+                        background: transparent
+                      id: n12
+                    - kind: text
+                      text: —
+                      wrap: char
+                      layout:
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                        height: auto
+                      style:
+                        text_role: body
+                        foreground: foreground
+                        background: transparent
+                      bindings:
+                        text: '(machine.network.ssid ?? "") == "" ? "No reading" : machine.network.ssid'
+                      id: n13
+                      text_align: end
+                  layout:
+                    direction: row
+                    align: center
+                    shrink: 0
+                    gap: 6
+                    padding: 2
+                  style:
+                    background: surface
+                    radius: 8
+                  id: n11
+                - kind: container
+                  children:
+                    - kind: icon
+                      id: host_rssi
+                      asset: shared/icons/antenna-bars-5.png
+                      layout:
+                        width: 16
+                        height: 16
+                        shrink: 0
+                      style:
+                        background: transparent
+                        foreground: accent
+                      a11y:
+                        label: Signal
+                    - kind: text
+                      text: Signal
+                      wrap: word
+                      layout:
+                        height: auto
+                        shrink: 0
+                      style:
+                        text_role: caption
+                        foreground: muted
+                        background: transparent
+                      id: n15
+                    - kind: text
+                      text: —
+                      wrap: char
+                      layout:
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                        height: auto
+                      style:
+                        text_role: body
+                        foreground: foreground
+                        background: transparent
+                      bindings:
+                        text: '(machine.network.rssi.validity ?? "") == "known" && (machine.network.rssi.unit ?? "") == "dbm" && (machine.network.rssi.value ?? null) != null && machine.network.rssi.value >= -127 && machine.network.rssi.value <= 0 && round(machine.network.rssi.value) == machine.network.rssi.value ? concat(text(machine.network.rssi.value), " dBm") : (machine.network.rssi.validity ?? "") == "stale" ? ((machine.network.rssi.observed_at ?? 0) > 0 && (time.ms ?? 0) >= (machine.network.rssi.observed_at ?? 0) ? concat("Stale · ", text(floor((time.ms - (machine.network.rssi.observed_at ?? 0)) / 1000)), " s") : "Stale") : "No reading"'
+                      id: n16
+                      text_align: end
+                  layout:
+                    direction: row
+                    align: center
+                    shrink: 0
+                    gap: 6
+                    padding: 2
+                  style:
+                    background: surface
+                    radius: 8
+                  id: n14
+            - kind: container
+              id: network_connection_tools
+              layout: {basis: {percent: 40}, max_width: 244, shrink: 0, gap: 6, overflow: scroll}
+              children:
+                - kind: button
+                  text: Controller connection
+                  layout:
+                    shrink: 0
+                    basis: 48
+                    min_height: 48
+                    max_height: 80
+                    grow: 1
+                  style:
+                    text_role: tiny_button
+                    background: surface
+                    foreground: foreground
+                    radius: 8
+                  events:
+                    activate:
+                      - kind: navigate
+                        target: connection.yaml
+                        mode: push
+                  id: n6
+                  wrap: word
+                  max_lines: 2
+                  overflow: ellipsis
+                  short_text: Connection
+                  text_align: center
+                  asset: shared/icons/plug-connected.png
+                - kind: text
+                  text: Wi-Fi is set on the host
+                  wrap: word
+                  layout:
+                    height: auto
+                    shrink: 0
+                  style:
+                    text_role: caption
+                    foreground: muted
+                    background: transparent
+                  id: n17
+                  text_align: center
+          layout:
+            direction: row
+            align: stretch
+            gap: 8
+            grow: 1
+            basis: 0
+          style:
+            background: "transparent"
+          id: "n5"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                basis: 0
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n19"
+              asset: "shared/icons/arrow-left.png"
+              icon_stack: true
+              wrap: "none"
+              max_lines: 1
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                basis: 0
+                grow: 1
+              style:
+                text_role: "tiny_button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "stop.yaml"
+                    mode: "push"
+              id: "n20"
+              asset: "shared/icons/player-stop.png"
+              icon_stack: true
+              wrap: "none"
+              max_lines: 1
+          layout:
+            shrink: 0
+            gap: 6
+          style:
+            background: "transparent"
+          id: "n18"
+      layout:
+        direction: "row"
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 8
+        padding: 8
+      style:
+        background: "background"
+      id: "n1"
+extensions:
+  smoothie:button-fit: "page"
+  smoothie-control:short-display-rail:
+    home: "home.yaml"
+    icons: "shared/icons/"
+    machine_status: true

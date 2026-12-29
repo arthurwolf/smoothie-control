@@ -1,3 +1,4 @@
+// Generated from contracts/types/machine_catalog.json by contracts/types/generate.ts.
 #include "internal/protocol.hpp"
 namespace smoothie_control::machine_detail {
 std::vector<OperationSpec> supported_operations(){return {

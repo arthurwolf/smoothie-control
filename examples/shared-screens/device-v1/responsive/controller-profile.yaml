@@ -21,64 +21,218 @@ root:
       kind: container
       layout: {direction: column, height: 0, grow: 1, min_height: 0, overflow: scroll, gap: 6}
       children:
+        - id: profile_generation_heading
+          kind: heading
+          level: h3
+          text: Smoothieware
+          layout: {shrink: 0}
         - id: profile_generation
-          kind: select
+          kind: segmented_control
+          layout: {shrink: 0}
           bind: picked_profile_generation
           events: {change: [{kind: set_state, scope: screen, key: draft_profile_generation, value: {expr: "screen.picked_profile_generation"}}]}
           label: Smoothieware generation
           initial: v1
           items:
-            - {key: v1, text: Smoothieware V1}
-            - {key: v2, text: Smoothieware V2}
+            - {key: v1, text: V1}
+            - {key: v2, text: V2}
           bindings: {value: 'screen.draft_profile_generation ?? (live.controller_profile.generation ?? "v1")'}
+        - id: profile_transport_heading
+          kind: heading
+          level: h3
+          text: Connection type
+          layout: {shrink: 0}
         - id: profile_transport
-          kind: select
+          kind: segmented_control
+          layout: {shrink: 0}
           bind: picked_profile_transport
-          events: {change: [{kind: set_state, scope: screen, key: draft_profile_transport, value: {expr: "screen.picked_profile_transport"}}]}
+          events: {change: [{kind: set_state, scope: screen, key: draft_profile_transport, value: {expr: "screen.picked_profile_transport"}}, {kind: set_state, scope: screen, key: use_detected_usb, value: false}]}
           label: Connection type
           initial: serial
           items:
             - {key: serial, text: Serial}
-            - {key: http, text: Network (V2)}
+            - {key: http, text: HTTP}
           bindings: {value: 'screen.draft_profile_transport ?? ((live.controller_profile.transport ?? "Serial") == "HTTP" ? "http" : "serial")'}
+        - id: profile_http_version
+          kind: alert
+          tone: warning
+          size: small
+          closable: false
+          text: HTTP requires Smoothieware V2
+          layout: {shrink: 0}
+          visible_when: '(screen.draft_profile_transport ?? ((live.controller_profile.transport ?? "Serial") == "HTTP" ? "http" : "serial")) == "http" && (screen.draft_profile_generation ?? live.controller_profile.generation ?? "v1") != "v2"'
+        - id: profile_scan
+          kind: button
+          text: Scan serial ports
+          visible_when: '(capabilities.target_pi ?? false) && (screen.draft_profile_transport ?? ((live.controller_profile.transport ?? "Serial") == "HTTP" ? "http" : "serial")) == "serial"'
+          enabled_when: '!(live.serial_scan_busy ?? false) && !(screen.use_detected_usb ?? false)'
+          layout: {height: 44, shrink: 0}
+          style: {background: raised, foreground: foreground, radius: 8}
+          events: {activate: [{kind: set_setting, key: controller_profile.scan, value: true}]}
+        - id: profile_scan_result
+          kind: text
+          visible_when: '(capabilities.target_pi ?? false) && (live.serial_scan_result ?? "") != "" && (screen.draft_profile_transport ?? ((live.controller_profile.transport ?? "Serial") == "HTTP" ? "http" : "serial")) == "serial"'
+          bindings: {text: 'live.serial_scan_result ?? ""'}
+          wrap: char
+          layout: {height: auto, shrink: 0}
+          style: {foreground: foreground, text_role: caption}
+        - id: profile_use_usb
+          kind: button
+          text: Use detected USB
+          visible_when: >-
+            (capabilities.target_pi ?? false) && !(live.serial_scan_busy ?? false) &&
+            ((screen.use_detected_usb ?? false) ||
+            ((live.serial_scan_choice.endpoint ?? "") != "" && (live.serial_scan_choice.usb_serial ?? "") != "")) &&
+            (screen.draft_profile_transport ?? ((live.controller_profile.transport ?? "Serial") == "HTTP" ? "http" : "serial")) == "serial"
+          bindings:
+            text: '(screen.use_detected_usb ?? false) ? "Use manual entry" : "Use detected USB"'
+          layout: {height: 44, shrink: 0}
+          style: {background: raised, foreground: foreground, radius: 8}
+          events:
+            activate:
+              - {kind: set_state, scope: screen, key: detected_endpoint, value: {expr: 'live.serial_scan_choice.endpoint ?? ""'}}
+              - {kind: set_state, scope: screen, key: detected_serial, value: {expr: 'live.serial_scan_choice.usb_serial ?? ""'}}
+              - {kind: set_state, scope: screen, key: use_detected_usb, value: {expr: '!(screen.use_detected_usb ?? false)'}}
+              - {kind: set_state, scope: screen, key: draft_profile_allow_job_pause, value: "off"}
+              - {kind: set_state, scope: screen, key: draft_profile_allow_job_cancel, value: "off"}
+              - {kind: set_state, scope: screen, key: draft_profile_allow_software_stop, value: "off"}
+        - id: profile_selected_endpoint
+          kind: text
+          visible_when: 'screen.use_detected_usb ?? false'
+          bindings: {text: 'concat("Selected: ", screen.detected_endpoint ?? "")'}
+          wrap: char
+          layout: {height: auto, shrink: 0}
+        - id: profile_selected_serial
+          kind: text
+          visible_when: 'screen.use_detected_usb ?? false'
+          bindings: {text: 'concat("USB serial: ", screen.detected_serial ?? "")'}
+          wrap: char
+          layout: {height: auto, shrink: 0}
+        - id: profile_endpoint_label
+          visible_when: '!(screen.use_detected_usb ?? false)'
+          kind: label
+          role: label
+          bindings: {text: '(screen.draft_profile_transport ?? ((live.controller_profile.transport ?? "Serial") == "HTTP" ? "http" : "serial")) == "http" ? "HTTP origin" : "Serial device"'}
+          layout: {height: auto, shrink: 0}
         - id: profile_endpoint
+          visible_when: '!(screen.use_detected_usb ?? false)'
           kind: text_input
-          placeholder: Serial device or HTTP origin
+          placeholder: Path or URL
           a11y: {label: Controller endpoint}
           max_length: 256
-          bindings: {value: 'live.controller_profile.endpoint ?? ""'}
+          bindings: {value: 'screen.draft_profile_endpoint ?? live.controller_profile.endpoint ?? ""'}
           layout: {height: 44, shrink: 0}
           style: {background: raised, foreground: foreground}
-        - id: profile_baud
-          kind: text_input
+        - id: serial_rate
+          kind: container
           visible_when: '(screen.draft_profile_transport ?? ((live.controller_profile.transport ?? "Serial") == "HTTP" ? "http" : "serial")) == "serial"'
-          placeholder: Serial baud rate (default 115200)
-          a11y: {label: Serial baud rate}
-          max_length: 7
-          bindings: {value: 'live.controller_profile.baud ?? ""'}
-          layout: {height: 44, shrink: 0}
-          style: {background: raised, foreground: foreground}
+          layout: {gap: 4, shrink: 0}
+          style: {background: transparent}
+          children:
+            - id: rate_entry
+              kind: container
+              layout: {direction: row, gap: 4, align: center, shrink: 0}
+              style: {background: transparent}
+              children:
+                - id: rate_label
+                  kind: text
+                  text: Baud rate
+                  layout: {grow: 1, basis: 0, min_width: 0}
+                  style: {text_role: label, background: transparent}
+                - id: rate_options
+                  kind: toggle_button
+                  label: Rates
+                  bind: baud_open
+                  size: small
+                  layout: {width: 68, shrink: 0}
+            - id: profile_baud
+              kind: text_input
+              text_align: center
+              placeholder: Default 115200
+              a11y: {label: Serial baud rate}
+              max_length: 7
+              bindings: {value: 'screen.draft_profile_baud ?? live.controller_profile.baud ?? ""'}
+              layout: {height: 44, shrink: 0}
+              style: {text_role: section, background: raised, foreground: foreground}
+            - id: rates
+              kind: listbox
+              label: Supported baud rates
+              show_label: false
+              size: small
+              list_height: small
+              visible_when: 'screen.baud_open ?? false'
+              bind: baud_choice
+              bindings: {value: 'screen.draft_profile_baud ?? live.controller_profile.baud ?? "115200"'}
+              layout: {shrink: 0}
+              events:
+                change: [{kind: set_state, scope: screen, key: draft_profile_baud, value: {expr: screen.baud_choice}}]
+              items:
+                - {key: "9600", text: "9600"}
+                - {key: "19200", text: "19200"}
+                - {key: "38400", text: "38400"}
+                - {key: "57600", text: "57600"}
+                - {key: "115200", text: "115200"}
+                - {key: "230400", text: "230400"}
+                - {key: "460800", text: "460800"}
+                - {key: "921600", text: "921600"}
+        - id: profile_usb_label
+          kind: label
+          role: label
+          text: USB serial
+          visible_when: '!(screen.use_detected_usb ?? false) && (screen.draft_profile_transport ?? ((live.controller_profile.transport ?? "Serial") == "HTTP" ? "http" : "serial")) == "serial"'
+          layout: {height: auto, shrink: 0}
         - id: profile_usb
           kind: text_input
-          visible_when: '(screen.draft_profile_transport ?? ((live.controller_profile.transport ?? "Serial") == "HTTP" ? "http" : "serial")) == "serial"'
-          placeholder: Expected USB serial (optional)
+          visible_when: '!(screen.use_detected_usb ?? false) && (screen.draft_profile_transport ?? ((live.controller_profile.transport ?? "Serial") == "HTTP" ? "http" : "serial")) == "serial"'
+          placeholder: Optional
           a11y: {label: Expected USB serial}
           max_length: 256
-          bindings: {value: 'live.controller_profile.usb_serial ?? ""'}
+          bindings: {value: 'screen.draft_profile_usb ?? live.controller_profile.usb_serial ?? ""'}
           layout: {height: 44, shrink: 0}
           style: {background: raised, foreground: foreground}
+        - id: profile_installation_label
+          kind: label
+          role: label
+          text: Installation ID
+          visible_when: '(screen.draft_profile_generation ?? live.controller_profile.generation ?? "v1") == "v2" && (screen.draft_profile_transport ?? ((live.controller_profile.transport ?? "Serial") == "HTTP" ? "http" : "serial")) == "http"'
+          layout: {height: auto, shrink: 0}
+        - id: profile_installation_format
+          kind: text
+          text: "32 lowercase hex digits"
+          visible_when: '(screen.draft_profile_generation ?? live.controller_profile.generation ?? "v1") == "v2" && (screen.draft_profile_transport ?? ((live.controller_profile.transport ?? "Serial") == "HTTP" ? "http" : "serial")) == "http"'
+          style: {foreground: foreground, text_role: caption}
+          layout: {height: auto, shrink: 0}
+          wrap: word
         - id: profile_installation_id
           kind: text_input
           visible_when: '(screen.draft_profile_generation ?? live.controller_profile.generation ?? "v1") == "v2" && (screen.draft_profile_transport ?? ((live.controller_profile.transport ?? "Serial") == "HTTP" ? "http" : "serial")) == "http"'
-          placeholder: Installation ID (32 lowercase hex digits)
+          placeholder: "0–9, a–f"
           a11y: {label: Expected V2 installation ID}
           max_length: 32
           bindings: {value: 'live.controller_profile.installation_id ?? ""'}
           layout: {height: 44, shrink: 0}
           style: {background: raised, foreground: foreground}
+        - id: profile_firmware_label
+          kind: label
+          role: label
+          text: Expected firmware version
+          layout: {height: auto, shrink: 0}
+        - id: profile_firmware_version
+          kind: text_input
+          placeholder: Optional · exact match
+          a11y: {label: Expected firmware version}
+          max_length: 128
+          bindings: {value: 'live.controller_profile.firmware_version ?? ""'}
+          layout: {height: 44, shrink: 0}
+          style: {background: raised, foreground: foreground}
+        - id: profile_axes_label
+          kind: label
+          role: label
+          text: Configured axes
+          layout: {height: auto, shrink: 0}
         - id: profile_axes
           kind: text_input
-          placeholder: Configured axes, for example XYZ
+          placeholder: e.g. XYZ
           a11y: {label: Configured axes}
           max_length: 6
           bindings: {value: 'live.controller_profile.axes ?? ""'}
@@ -104,6 +258,40 @@ root:
             - {key: "off", text: Disabled}
             - {key: "on", text: Enabled for the saved USB serial}
           bindings: {value: 'screen.draft_profile_allow_job_pause ?? (live.controller_profile.allow_job_pause ?? "off")'}
+        - id: profile_allow_job_cancel
+          kind: select
+          bind: picked_profile_allow_job_cancel
+          events: {change: [{kind: set_state, scope: screen, key: draft_profile_allow_job_cancel, value: {expr: "screen.picked_profile_allow_job_cancel"}}]}
+          label: Cancel selected job (V1 USB)
+          initial: "off"
+          items:
+            - {key: "off", text: Disabled}
+            - {key: "on", text: Enabled for the saved USB serial}
+          bindings: {value: 'screen.draft_profile_allow_job_cancel ?? (live.controller_profile.allow_job_cancel ?? "off")'}
+        - id: profile_allow_software_stop
+          kind: select
+          bind: picked_profile_allow_software_stop
+          events: {change: [{kind: set_state, scope: screen, key: draft_profile_allow_software_stop, value: {expr: "screen.picked_profile_allow_software_stop"}}]}
+          label: Software stop (V1 USB)
+          initial: "off"
+          items:
+            - {key: "off", text: Disabled}
+            - {key: "on", text: Enabled for the saved USB serial}
+          bindings: {value: 'screen.draft_profile_allow_software_stop ?? (live.controller_profile.allow_software_stop ?? "off")'}
+        - id: profile_software_stop_note
+          kind: text
+          text: Software stop is not an emergency stop. Independent hardware safety remains necessary.
+          wrap: word
+          layout: {height: auto, shrink: 0}
+          style: {foreground: foreground, text_role: caption}
+        - id: profile_load_warning
+          kind: alert
+          text: Controller profile could not be loaded
+          tone: error
+          size: small
+          closable: false
+          visible_when: '(live.controller_profile_error ?? "") != "" && !(live.controller_profile_pending ?? false)'
+          layout: {shrink: 0}
         - id: profile_load_error
           kind: text
           text: Controller profile could not be loaded
@@ -119,56 +307,158 @@ root:
           layout: {height: auto, shrink: 0}
           wrap: word
           style: {foreground: foreground, text_role: caption}
+        - id: profile_active_firmware
+          kind: text
+          text: Required firmware
+          visible_when: '(live.controller_profile.firmware_version ?? "") != ""'
+          bindings: {text: 'concat("Required firmware: ", live.controller_profile.firmware_version ?? "")'}
+          wrap: char
+          layout: {height: auto, shrink: 0}
+          style: {foreground: foreground, text_role: caption}
+        - id: profile_travel
+          kind: button
+          text: Machine travel
+          visible_when: '(live.pi_travel.revision ?? "") != ""'
+          enabled_when: '!(live.controller_profile_pending ?? false) && !(live.controller_profile_applying ?? false) && (live.controller_profile_save.type ?? "") != "saving"'
+          layout: {height: 46, shrink: 0}
+          style: {background: raised, foreground: foreground, radius: 8}
+          events: {activate: [{kind: navigate, target: shared/device-v1/responsive/pi-travel.yaml, mode: push}]}
+        - id: profile_link_state
+          kind: key_value
+          label: Controller link
+          layout_mode: stacked
+          visible_when: '(live.controller_profile.endpoint ?? "") != ""'
+          bindings:
+            value: '(machine.connection_state ?? "") != "" ? machine.connection_state : "Not reported"'
+          layout: {shrink: 0}
         - id: profile_active_status
           kind: text
           text: Current connection
           visible_when: '(live.controller_profile.endpoint ?? "") != ""'
-          bindings: {text: 'concat("Current connection: ", machine.connection_state ?? "disconnected")'}
-          layout: {height: 24, shrink: 0}
+          bindings: {text: 'concat("Current profile: ", live.controller_profile.endpoint ?? "")'}
+          wrap: char
+          layout: {height: auto, shrink: 0}
           style: {foreground: foreground, text_role: caption}
         - id: profile_identity_status
           kind: text
           text: Controller identification
-          visible_when: '(live.controller_profile.endpoint ?? "") != "" && ((live.controller_identity.status ?? "") == "verified" || (live.controller_identity.error ?? "") == "controller_identity_mismatch" || (live.controller_identity.error ?? "") == "installation_identity_mismatch" || (live.controller_identity.error ?? "") == "installation_identity_missing")'
+          visible_when: >-
+            (live.controller_profile.endpoint ?? "") != "" &&
+            ((live.controller_identity.status ?? "") == "verified" ||
+            (live.controller_identity.error ?? "") == "firmware_version_mismatch" ||
+            (live.controller_identity.error ?? "") == "firmware_identity_mismatch" ||
+            (live.controller_identity.error ?? "") == "controller_identity_mismatch" ||
+            (live.controller_identity.error ?? "") == "installation_identity_mismatch" ||
+            (live.controller_identity.error ?? "") == "installation_identity_missing" ||
+            (live.controller_identity.error ?? "") == "installation_identity_unverified" ||
+            (live.controller_identity.error ?? "") == "console_unknown" ||
+            (live.controller_identity.error ?? "") == "invalid_transport" ||
+            (live.controller_identity.error ?? "") == "transport_busy" ||
+            (live.controller_identity.error ?? "") == "transport_unavailable")
           bindings:
             text: >-
+              (live.controller_identity.error ?? "") == "firmware_version_mismatch" ? "Firmware version differs from the saved version." :
+              (live.controller_identity.error ?? "") == "firmware_identity_mismatch" ? "Check the Smoothieware generation." :
               (live.controller_identity.error ?? "") == "controller_identity_mismatch" ? "Attached controller does not match the saved USB serial." :
               (live.controller_identity.error ?? "") == "installation_identity_mismatch" ? "Controller installation ID differs from the saved profile." :
               (live.controller_identity.error ?? "") == "installation_identity_missing" ? "Controller installation ID is missing." :
+              (live.controller_identity.error ?? "") == "installation_identity_unverified" ? "Configuration read blocked · Check the installation ID" :
+              (live.controller_identity.error ?? "") == "console_unknown" ? "Serial connection blocked · System console status unavailable" :
+              (live.controller_identity.error ?? "") == "invalid_transport" ? "Invalid or reserved port · Check the saved connection" :
+              (live.controller_identity.error ?? "") == "transport_busy" ? "Controller port in use" :
+              (live.controller_identity.error ?? "") == "transport_unavailable" ? "Controller unavailable · Check the saved address or cable" :
               (live.controller_identity.device_binding ?? "") == "installation_marker" ? "Firmware and saved installation ID verified." :
               (live.controller_identity.device_binding ?? "") == "usb_serial" ? "Firmware and saved USB serial verified." :
               "Firmware verified. Device identity is unconfirmed."
           layout: {height: auto, shrink: 0}
           wrap: word
           style: {foreground: foreground, text_role: caption}
+        - id: profile_request_unknown
+          kind: alert
+          tone: warning
+          size: small
+          closable: false
+          text: "Latest request: outcome unknown. Check the controller before retrying."
+          visible_when: '(live.machine_request_result.delivery ?? "") == "outcome_unknown"'
+          layout: {shrink: 0}
         - id: profile_request_result
           kind: text
           text: Latest controller request
-          visible_when: '(live.machine_request_result.delivery ?? "") != ""'
+          visible_when: '(live.machine_request_result.delivery ?? "") != "" && live.machine_request_result.delivery != "outcome_unknown"'
           bindings:
             text: >-
-              (live.machine_request_result.delivery ?? "") == "outcome_unknown" ? "Latest request: outcome unknown. Check the controller before retrying." :
               !(live.machine_request_result.ok ?? false) ? concat("Latest request: ", live.machine_request_result.message ?? "Failed") :
               (live.machine_request_result.delivery ?? "") == "acknowledged" ? "Latest request acknowledged by the controller." :
               "Latest request completed locally."
           layout: {height: auto, shrink: 0}
           wrap: word
           style: {foreground: foreground, text_role: caption}
+        - id: profile_connection_warning
+          kind: text
+          text: Changing the connection does not stop a running job.
+          visible_when: '(live.controller_profile.endpoint ?? "") != "" || (live.controller_profile_pending ?? false)'
+          layout: {height: auto, shrink: 0}
+          wrap: word
+          style: {foreground: foreground, text_role: caption}
         - id: profile_disconnect
           kind: button
           text: Disconnect
+          enabled_when: '(live.profile_review_action ?? "") == "" && (live.controller_profile_save.type ?? "") != "saving"'
           visible_when: '(live.controller_profile.endpoint ?? "") != "" && (live.controller_connection_enabled ?? true) && !(live.controller_profile_applying ?? false)'
           layout: {height: 40, shrink: 0}
           style: {background: raised, foreground: foreground, radius: 8}
           events: {activate: [{kind: set_setting, key: controller_profile.connection, value: false}]}
+        - id: profile_next_connection
+          kind: text
+          visible_when: '(live.controller_profile_pending ?? false) && (live.controller_profile_save.endpoint ?? "") != ""'
+          bindings:
+            text: >-
+              concat("Next connection: ", live.controller_profile_save.endpoint ?? "",
+              (live.controller_profile_save.usb_serial ?? "") != "" ?
+              concat(" · USB ", live.controller_profile_save.usb_serial) :
+              (live.controller_profile_save.installation_id ?? "") != "" ?
+              concat(" · Installation ", live.controller_profile_save.installation_id) : "",
+              (live.controller_profile_save.firmware_version ?? "") != "" ?
+              concat(" · Firmware ", live.controller_profile_save.firmware_version) : "")
+          layout: {height: auto, shrink: 0}
+          wrap: char
+          style: {foreground: foreground, text_role: caption}
         - id: profile_connect
           kind: button
           text: Connect
           visible_when: '(live.controller_profile_pending ?? false) || ((live.controller_profile.endpoint ?? "") != "" && !(live.controller_connection_enabled ?? true))'
-          enabled_when: '!(live.controller_profile_applying ?? false) && (live.controller_profile_save.type ?? "") != "saving"'
+          enabled_when: '!(live.controller_profile_applying ?? false) && (live.controller_profile_save.type ?? "") != "saving" && (live.profile_review_action ?? "") == ""'
           layout: {height: 40, shrink: 0}
           style: {background: raised, foreground: foreground, radius: 8}
           events: {activate: [{kind: set_setting, key: controller_profile.connection, value: true}]}
+        - id: profile_review_warning
+          kind: text
+          visible_when: '(live.profile_review_message ?? "") != ""'
+          bindings: {text: 'live.profile_review_message ?? ""'}
+          wrap: word
+          layout: {height: auto, shrink: 0}
+          style: {foreground: foreground, text_role: body}
+        - id: profile_keep_connection
+          kind: button
+          text: Keep connection
+          visible_when: '(live.profile_review_action ?? "") != ""'
+          layout: {height: 40, shrink: 0}
+          style: {background: raised, foreground: foreground, radius: 8}
+          events: {activate: [{kind: set_setting, key: controller_profile.keep, value: true}]}
+        - id: profile_confirm_disconnect
+          kind: button
+          text: Confirm disconnect
+          visible_when: '(live.profile_review_action ?? "") == "disconnect"'
+          layout: {height: 40, shrink: 0}
+          style: {background: raised, foreground: foreground, radius: 8}
+          events: {activate: [{kind: set_setting, key: controller_profile.confirm, value: false}]}
+        - id: profile_confirm_connect
+          kind: button
+          text: Switch connection
+          visible_when: '(live.profile_review_action ?? "") == "switch"'
+          layout: {height: 40, shrink: 0}
+          style: {background: raised, foreground: foreground, radius: 8}
+          events: {activate: [{kind: set_setting, key: controller_profile.confirm, value: true}]}
     - id: profile_controls
       kind: container
       layout: {direction: row, gap: 6, shrink: 0}
@@ -176,7 +466,10 @@ root:
         - id: profile_save
           kind: button
           text: Save
-          enabled_when: '!(live.controller_profile_applying ?? false) && (live.controller_profile_save.type ?? "") != "saving"'
+          enabled_when: >-
+            !(live.controller_profile_applying ?? false) && (live.controller_profile_save.type ?? "") != "saving" &&
+            ((screen.draft_profile_transport ?? ((live.controller_profile.transport ?? "Serial") == "HTTP" ? "http" : "serial")) != "http" ||
+            (screen.draft_profile_generation ?? live.controller_profile.generation ?? "v1") == "v2")
           layout: {height: 40, grow: 1}
           style: {background: raised, foreground: foreground, radius: 8}
           events:
@@ -186,15 +479,18 @@ root:
                 value_expr: >-
                   concat(screen.draft_profile_generation ?? live.controller_profile.generation ?? "v1", "\n",
                   screen.draft_profile_transport ?? ((live.controller_profile.transport ?? "Serial") == "HTTP" ? "http" : "serial"), "\n",
-                  screen.draft_profile_endpoint ?? live.controller_profile.endpoint ?? "", "\n",
+                  (screen.use_detected_usb ?? false) ? screen.detected_endpoint : screen.draft_profile_endpoint ?? live.controller_profile.endpoint ?? "", "\n",
                   screen.draft_profile_baud ?? live.controller_profile.baud ?? "", "\n",
-                  screen.draft_profile_usb ?? live.controller_profile.usb_serial ?? "", "\n",
+                  (screen.use_detected_usb ?? false) ? screen.detected_serial : screen.draft_profile_usb ?? live.controller_profile.usb_serial ?? "", "\n",
                   screen.draft_profile_axes ?? live.controller_profile.axes ?? "", "\n",
                   screen.draft_profile_observe_endstops ?? live.controller_profile.observe_endstops ?? "off", "\n",
-                  concat(screen.draft_profile_allow_job_pause ?? live.controller_profile.allow_job_pause ?? "off", "\n",
+                  concat(screen.draft_profile_allow_job_pause ?? live.controller_profile.allow_job_pause ?? "off", "\n", concat(
                   (screen.draft_profile_generation ?? live.controller_profile.generation ?? "v1") == "v2" &&
                   (screen.draft_profile_transport ?? ((live.controller_profile.transport ?? "Serial") == "HTTP" ? "http" : "serial")) == "http" ?
-                  (screen.draft_profile_installation_id ?? live.controller_profile.installation_id ?? "") : ""))
+                  (screen.draft_profile_installation_id ?? live.controller_profile.installation_id ?? "") : "", "\n",
+                  screen.draft_profile_allow_software_stop ?? live.controller_profile.allow_software_stop ?? "off", "\n",
+                  screen.draft_profile_allow_job_cancel ?? live.controller_profile.allow_job_cancel ?? "off", "\n",
+                  screen.draft_profile_firmware_version ?? live.controller_profile.firmware_version ?? "")))
     - id: profile_footer
       kind: container
       layout: {direction: row, gap: 6, height: 40, shrink: 0}
@@ -227,17 +523,12 @@ variants:
           id: profile_unavailable_body
           layout: {direction: column, width: {percent: 100}, grow: 1, min_height: 0, gap: 8, overflow: scroll}
           children:
-            - kind: text
-              id: profile_unavailable_title
-              text: Unavailable
-              wrap: word
-              layout: {height: auto, shrink: 0}
-              style: {text_role: section, foreground: foreground}
-            - kind: text
-              id: profile_unavailable_reason
-              wrap: word
-              text: "Requires Raspberry Pi."
-              layout: {height: auto, shrink: 0}
+            - kind: empty_state
+              id: profile_unavailable_message
+              title: Controller setup
+              description: Raspberry Pi only
+              size: small
+              layout: {width: {percent: 100}, grow: 1, shrink: 0, height: auto, gap: 4, padding: 0}
         - id: profile_unavailable_footer
           kind: container
           layout: {direction: row, gap: 6, height: 40, shrink: 0}
@@ -257,6 +548,17 @@ variants:
               layout: {height: 40, shrink: 0, grow: 1, basis: 0}
               style: {background: danger_surface, foreground: error, text_role: button, radius: 8}
               events: {activate: [{kind: navigate, target: stop.yaml, mode: push}]}
+on_change:
+  - id: reset_device_permissions
+    watch: >-
+      concat(screen.draft_profile_transport ?? "", ":",
+      screen.draft_profile_generation ?? "", ":", screen.draft_profile_usb ?? "", ":",
+      screen.draft_profile_firmware_version ?? live.controller_profile.firmware_version ?? "")
+    initial: false
+    then:
+      - {kind: set_state, scope: screen, key: draft_profile_allow_job_pause, value: "off"}
+      - {kind: set_state, scope: screen, key: draft_profile_allow_job_cancel, value: "off"}
+      - {kind: set_state, scope: screen, key: draft_profile_allow_software_stop, value: "off"}
 extensions:
   smoothie:button-fit: "page"
   smoothie-control:short-display-rail: {"home": "home.yaml", "icons": "shared/device-v1/responsive/icons/", "machine_status": false}

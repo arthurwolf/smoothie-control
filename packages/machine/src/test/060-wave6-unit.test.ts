@@ -18,6 +18,26 @@ const text = (c: MachineConfig, intent: MachineIntent, store = idle(c)) => { con
 describe('bounded linear jog',()=>{
   const c = xyz({}, {axis_limits:{x:{min:-5.0000007,max:5.0000007,max_feed_rate:60.0000007}}});
   const jog = {kind:'jog',axis:'x',delta:5.0000004,feed_rate:60.0000004} as const;
+  it('checks a machine envelope independently of changed work offsets and later work reports',()=>{
+    const bounded=xyz({'jog.machine_limits':true},{axis_limits:{x:{min:-5,max:5,max_feed_rate:60}}});
+    const step={...jog,delta:1,feed_rate:60};
+    expect(text(bounded,step)).toBe('busy');
+    const store=idle(bounded,'Idle|MPos:5,0,0|WPos:0,0,0');
+    expect(text(bounded,{...step,delta:-1},store)).toBe('busy');
+    store.observe('X:0','homing',1);
+    expect(text(bounded,{...step,delta:-1},store)).toBe('busy');
+    store.observe('X:1','homing',1);
+    const incomplete=xyz({'jog.machine_limits':true},{axis_limits:{x:{min:-5,max:5}}});
+    expect(text(incomplete,{...step,delta:-1},store)).toBe('invalid_profile');
+    expect(text(bounded,step,store)).toBe('out_of_range');
+    store.observe('Idle|MPos:5.1,0,0|WPos:0,0,0','status',1);
+    expect(text(bounded,{...step,delta:-1},store)).toBe('out_of_range');
+    store.observe('Idle|MPos:5,0,0|WPos:0,0,0','status',1);
+    store.observe('C: X:-5 Y:0 Z:0','position',2);
+    expect(text(bounded,{...step,delta:-1},store)).toBe('$J -r X-1 F60\n');
+    store.observe('Idle|WPos:0,0,0','status',3);
+    expect(text(bounded,step,store)).toBe('busy');
+  });
   it('accepts a command rounded within the configured bounds',()=>{
     expect(text(c,jog)).toBe('$J -r X5 F60\n');
   });
@@ -27,6 +47,13 @@ describe('bounded linear jog',()=>{
   });
   it('rejects a feed rounded above the configured limit',()=>{
     expect(text(c,{...jog,feed_rate:60.0000006})).toBe('out_of_range');
+  });
+  it('requires its position to belong to the latest status observation',()=>{
+    const snapshot = idle(c).export_snapshot();
+    expect(serialize(c,jog,{...snapshot,timestamp:2}).ok).toBe(true);
+    expect(serialize(c,jog,{...snapshot,timestamp:2,status_observed_at:2})).toMatchObject({ok:false,error:{code:'busy'}});
+    const {status_observed_at: _status, ...without_status} = snapshot;
+    expect(serialize(c,jog,without_status)).toMatchObject({ok:false,error:{code:'busy'}});
   });
 });
 
@@ -80,6 +107,9 @@ describe('bounded rotary jog',()=>{
       const jog = {kind:'jog',axis:'turn',delta:1,feed_rate:30} as const;
       const result = serialize(c,jog,snapshot,build);
       expect(result.ok && result.value[0]?.text).toBe('$J -r A1 F30\n');
+      expect(serialize(c,jog,{...snapshot,timestamp:2},build).ok).toBe(true);
+      const {status_observed_at: _status, ...without_status} = snapshot;
+      expect(serialize(c,jog,without_status,build)).toMatchObject({ok:false,error:{code:'busy'}});
       expect(serialize(c,jog,snapshot,'other')).toMatchObject({ok:false,error:{code:'firmware_identity_mismatch'}});
       expect(serialize(c,jog,{...snapshot,status_machine_axes:{}},build)).toMatchObject({ok:false,error:{code:'busy'}});
       expect(serialize(c,{...jog,delta:5.0000006},snapshot,build)).toMatchObject({ok:false,error:{code:'out_of_range'}});
@@ -213,6 +243,27 @@ describe('telemetry extensions',()=>{
     snapshot = store.export_snapshot();
     expect(snapshot.overrides?.feed?.value).toBe(90); expect(snapshot.spindle?.speed).toMatchObject({value:8000,unit:'rpm'});
   });
+  it('should retire prior readings and never report a laser setting as spindle RPM',()=>{
+    const store = new TelemetryStore(xyz());
+    store.observe('Run|F:100,120|S:1500','status',1);
+    store.observe('Run|L:50|S:0.5','status',2);
+    expect(store.export_snapshot().overrides).toBeUndefined();
+    store.observe('Run|F:x,100|L:40|L:41|S:0.5','status',3);
+    const invalid = store.export_snapshot();
+    expect(invalid.laser).toBeUndefined();
+    expect(invalid.spindle).toBeUndefined();
+    expect(invalid.overrides).toBeUndefined();
+    const profile = store.snapshot.interface_profile;
+    if (!profile) throw new Error('Missing initial machine profile');
+    store.update({interface_profile:{...profile,laser:true}});
+    store.observe('Run|F:20,30,90|S:0.5','status',4);
+    expect(store.export_snapshot().spindle).toBeUndefined();
+    expect(store.export_snapshot().overrides?.feed?.value).toBe(90);
+    store.observe('Run|L:0|S:0.5','status',5);
+    expect(store.export_snapshot().laser?.power?.value).toBe(0);
+    store.observe('Idle|WPos:0,0,0','status',6);
+    expect(store.export_snapshot().laser).toBeUndefined();
+  });
   it('should ignore malformed or duplicated extras',()=>{
     const store = new TelemetryStore(xyz());
     store.observe('Idle|WPos:0,0,0|F:1,2|F:3,4|S:x|L:999','status',1);
@@ -234,11 +285,36 @@ describe('telemetry extensions',()=>{
     expect(store.observe('Not currently playing','job_time',5)).toBe(true);
     expect(store.export_snapshot().job.elapsed_s).toBeUndefined();
   });
-  it('keeps acknowledged selection and completion through idle playback reports',()=>{
+  it('does not attribute a delayed completion to a newly selected file',()=>{
     const store = new TelemetryStore(xyz());
+    store.update({job:{state:'selected',path:'/sd/next.gcode'}});
+    for (const line of ['Done printing file','Done printing file.']) {
+      expect(store.observe(line,'status',306)).toBe(true);
+      const disputed = store.export_snapshot();
+      expect(disputed.job).toEqual({state:'unknown'});
+      expect(disputed.capabilities['job.playback_disputed']).toBe(true);
+    }
+    expect(store.observe('Not SD printing','job_progress',307)).toBe(true);
+    expect(store.export_snapshot().capabilities['job.playback_disputed']).toBeUndefined();
+  });
+  it('keeps V1 selection through an idle report without granting clearance',()=>{
+    const store = new TelemetryStore(xyz({}, {firmware_generation:'v1'}));
     store.update({job:{state:'selected',path:'/sd/part.gcode'}});
     expect(store.observe('Not SD printing','job_progress',1)).toBe(true);
     expect(store.query_result('job_progress')).toMatchObject({idle_observed_at:null});
+    expect(store.export_snapshot().job).toMatchObject({state:'selected',path:'/sd/part.gcode'});
+  });
+  it.each(['job_progress','job_time'] as const)('disputes V2 selection on a negative %s reply',kind=>{
+    const store = new TelemetryStore(xyz({}, {firmware_generation:'v2'}));
+    store.update({job:{state:'selected',path:'/sd/part.gcode'}});
+    expect(store.observe('Not currently playing',kind,1)).toBe(true);
+    expect(store.export_snapshot().job).toEqual({state:'unknown'});
+    expect(store.export_snapshot().capabilities['job.playback_disputed']).toBe(true);
+    expect(store.query_result('job_progress')).toMatchObject({idle_observed_at:null});
+  });
+  it('keeps a V2 selection at byte zero and completion through idle playback reports',()=>{
+    const store = new TelemetryStore(xyz({}, {firmware_generation:'v2'}));
+    store.update({job:{state:'selected',path:'/sd/part.gcode'}});
     expect(store.observe('SD printing byte 0/100','job_progress',1)).toBe(true);
     expect(store.observe('SD print is paused at 0/100','job_time',2)).toBe(true);
     expect(store.export_snapshot().job.elapsed_s).toBeUndefined();
@@ -262,6 +338,7 @@ describe('telemetry extensions',()=>{
     expect(store.export_snapshot().job.elapsed_s?.value).toBe(13);
     expect(store.export_snapshot().job.state).toBe('running');
     expect(store.export_snapshot().job.path).toBeUndefined();
+    expect(store.export_snapshot().job.reported_name).toBe('/sd/other.gcode');
   });
   it('should reject impossible progress lines',()=>{
     const store = new TelemetryStore(xyz());

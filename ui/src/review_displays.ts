@@ -1,4 +1,4 @@
-import { DISPLAY_PRESETS, type DisplayPreset } from '../../web/src/display_presets';
+import { DISPLAY_PRESETS, type DisplayPreset } from '@smoothie-control/browser-platform/displays';
 
 export interface PreviewDimensions {
     width: number;

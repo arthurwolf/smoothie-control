@@ -1,3 +1,4 @@
+# Historical screen authoring only. Do not run or import. Edit the saved YAML and its size variants directly.
 """Final presentation pass for generated interface screens.
 
 It runs once on every root of a finished screen, after all behaviour is in

@@ -4,6 +4,7 @@
 // wire form is built from the authored document after the native decoder has validated it. Validation and
 // errors always come from the native decoder; this file only shapes already-valid content.
 #include "screen_wire.hpp"
+#include "../../core/src/internal.hpp"
 #include "../../core/src/components.hpp"
 #include "../../core/src/draw.hpp"
 
@@ -41,7 +42,7 @@ JsonValue intent_wire(const JsonValue& intent, Object& expressions) {
     // Numeric intent fields that may carry `{expr}`; the placeholder keeps the intent valid until evaluation.
     static const std::map<std::string, Object> kExpressionFields = {
         {"jog", {{"delta", 0.0}, {"feed_rate", 1.0}}}, {"set_output", {{"value", 0.0}, {"output_id", "x"}, {"unit", "x"}}},
-        {"console_command", {{"text", "x"}}}, {"job_select", {{"path", "x"}}}, {"home", {{"axes", Array{"X"}}}},
+        {"console_command", {{"text", "x"}}}, {"job_select", {{"path", "x"}}}, {"job_move", {{"path","x"},{"target","y"}}}, {"job_delete", {{"path","x"}}}, {"home", {{"axes", Array{"X"}}}},
         {"query", {{"query_kind", "x"}}}, {"set_override", {{"percent", 100.0}}}, {"set_babystep", {{"delta", 0.01}}},
         {"set_z_offset", {{"value", 0.0}}}, {"set_tool", {{"tool", 0.0}}}, {"set_work_offset", {{"index", 1.0}}},
     };
@@ -228,7 +229,14 @@ JsonValue node_wire(const JsonValue& value, const Walk& walk, const std::string&
     if (const auto* children = as_array(member(value, "children")); children && !children->empty()) {
         Array decoded;
         for (const auto& child : *children) {
-            decoded.push_back(node_wire(child, walk, pointer_of(walk, child, pointer + "/children/" + std::to_string(decoded.size()))));
+            const auto location = pointer_of(walk, child, pointer + "/children/" + std::to_string(decoded.size()));
+            if (member(child, "repeat")) {
+                // Validation already accepted the template. Expand before interpreting its component kind.
+                const auto copies = detail::repeat_copies(child);
+                for (const auto& copy : copies.value) decoded.push_back(node_wire(copy, walk, location));
+            } else {
+                decoded.push_back(node_wire(child, walk, location));
+            }
         }
         out["children"] = std::move(decoded);
     }

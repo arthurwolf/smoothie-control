@@ -25,6 +25,177 @@ kind: clock
 
 This is a node fragment. Put it in a screen's `root` or in the `children` of a container or another library component. Library props are written directly on the node next to `kind`.
 
+## Screenshots
+
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `clock` component with different settings, themes, panel shapes and neighbours.
+
+{% endraw %}
+<div class="shot-list">
+<section class="shot" id="shot-sizes">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/clock/sizes.png' | relative_url }}" alt="Small, medium and large clocks: Small is section-sized for a panel corner, medium is the metric default, and large is title-sized for an idle screen. Each shows the same time and date line." loading="lazy" width="508" height="408"><figcaption>light theme, 420 x 320 panel</figcaption></figure>
+<div class="shot-code"><h3>Small, medium and large clocks</h3><p>Small is section-sized for a panel corner, medium is the metric default, and large is title-sized for an idle screen. Each shows the same time and date line.</p><pre><code class="language-yaml">container: {padding: 16, gap: 12, justify: center}
+content:
+  - id: sz_small
+    kind: clock
+    size: small
+    label: Small clock
+    time: "14:35"
+    date: "2026-10-14"
+    a11y: {label: Small clock}
+  - id: sz_medium
+    kind: clock
+    size: medium
+    label: Medium clock
+    time: "14:35:08"
+    date: "2026-10-14"
+    a11y: {label: Medium clock}
+  - id: sz_large
+    kind: clock
+    size: large
+    label: Large clock
+    time: "09:12"
+    date: "2026-10-14"
+    a11y: {label: Large clock}</code></pre></div>
+</section>
+<section class="shot" id="shot-idle_cyberpunk">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/clock/idle_cyberpunk.png' | relative_url }}" alt="Idle screen clock on the cyberpunk theme: A large clock with a date line sits above a status chip on a compact idle screen. The time and date are fixed example values, so the picture stays the same." loading="lazy" width="448" height="258"><figcaption>cyberpunk-dark theme, 360 x 170 panel</figcaption></figure>
+<div class="shot-code"><h3>Idle screen clock on the cyberpunk theme</h3><p>A large clock with a date line sits above a status chip on a compact idle screen. The time and date are fixed example values, so the picture stays the same.</p><pre><code class="language-yaml">container: {padding: 12, gap: 8, justify: center, align: center}
+content:
+  - id: idle_clock
+    kind: clock
+    size: large
+    label: Shop clock
+    time: "14:35"
+    date: "2026-10-14"
+    a11y: {label: Shop clock}
+  - id: idle_chip
+    kind: chip
+    text: Machine idle
+    tone: accent
+    variant: tonal
+    size: small
+    a11y: {label: Idle chip}</code></pre></div>
+</section>
+<section class="shot" id="shot-elapsed_mode">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/clock/elapsed_mode.png' | relative_url }}" alt="Elapsed time counted from a start value: In elapsed mode the clock counts H:MM:SS from the since value on the panel clock. Here it sits in a job panel under a heading, starting at zero on the material theme." loading="lazy" width="408" height="238"><figcaption>material-dark theme, 320 x 150 panel</figcaption></figure>
+<div class="shot-code"><h3>Elapsed time counted from a start value</h3><p>In elapsed mode the clock counts H:MM:SS from the since value on the panel clock. Here it sits in a job panel under a heading, starting at zero on the material theme.</p><pre><code class="language-yaml">container: {padding: 10, gap: 6}
+content:
+  - id: el_heading
+    kind: heading
+    text: Job elapsed
+    a11y: {label: Job elapsed heading}
+  - id: el_panel
+    kind: panel
+    variant: tonal
+    padding: small
+    gap: small
+    children:
+      - id: el_clock
+        kind: clock
+        mode: elapsed
+        size: large
+        label: Job elapsed time
+        since: 0
+        date: ""
+        a11y: {label: Job elapsed time}</code></pre></div>
+</section>
+<section class="shot" id="shot-round_corner">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/clock/round_corner.png' | relative_url }}" alt="Clock on a round display: On a round display the clock stays centred in the chord, and the date line sits under the time inside the same circle." loading="lazy" width="388" height="388"><figcaption>blueprint-dark theme, 300 x 300 round panel</figcaption></figure>
+<div class="shot-code"><h3>Clock on a round display</h3><p>On a round display the clock stays centred in the chord, and the date line sits under the time inside the same circle.</p><pre><code class="language-yaml">container: {padding: 24, gap: 6, justify: center, align: center}
+content:
+  - id: rnd_clock
+    kind: clock
+    size: medium
+    label: Round clock
+    time: "21:07"
+    date: "2026-10-14"
+    a11y: {label: Round clock}</code></pre></div>
+</section>
+<section class="shot" id="shot-panel_context">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/clock/panel_context.png' | relative_url }}" alt="Job clock beside a heading in a panel: A small clock sits in a tonal job panel under a heading on a phone-width portrait screen, so the time is readable next to the print status." loading="lazy" width="478" height="448"><figcaption>light theme, 390 x 360 panel</figcaption></figure>
+<div class="shot-code"><h3>Job clock beside a heading in a panel</h3><p>A small clock sits in a tonal job panel under a heading on a phone-width portrait screen, so the time is readable next to the print status.</p><pre><code class="language-yaml">content:
+  - id: ctx_heading
+    kind: heading
+    text: Print timing
+    a11y: {label: Print timing heading}
+  - id: ctx_panel
+    kind: panel
+    variant: tonal
+    padding: small
+    gap: small
+    children:
+      - id: ctx_clock
+        kind: clock
+        size: small
+        label: Current time
+        time: "14:35"
+        date: "2026-10-14"
+        a11y: {label: Current time}
+      - id: ctx_chip
+        kind: chip
+        text: Printing layer 42
+        tone: accent
+        variant: tonal
+        size: small
+        a11y: {label: Layer chip}</code></pre></div>
+</section>
+<section class="shot" id="shot-unbound_time">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/clock/unbound_time.png' | relative_url }}" alt="Clock before its time is bound: Until the host binds time, the clock reads two dashes instead of a guessed hour. This is the state a panel shows before the controller sends the time." loading="lazy" width="388" height="238"><figcaption>light theme, 300 x 150 panel</figcaption></figure>
+<div class="shot-code"><h3>Clock before its time is bound</h3><p>Until the host binds time, the clock reads two dashes instead of a guessed hour. This is the state a panel shows before the controller sends the time.</p><pre><code class="language-yaml">container: {padding: 14, gap: 8, justify: center, align: center}
+content:
+  - id: unb_clock
+    kind: clock
+    size: large
+    label: Unbound clock
+    date: ""
+    a11y: {label: Unbound clock}
+  - id: unb_chip
+    kind: chip
+    text: Waiting for time
+    tone: neutral
+    variant: outlined
+    size: small
+    a11y: {label: Waiting chip}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/clock/small_viewport.png' | relative_url }}" alt="Small clock in a compact corner: On a 180 by 110 panel a small clock with no date line fits a corner next to a status chip, and the digits keep their width." loading="lazy" width="268" height="198"><figcaption>material-dark theme, 180 x 110 panel</figcaption></figure>
+<div class="shot-code"><h3>Small clock in a compact corner</h3><p>On a 180 by 110 panel a small clock with no date line fits a corner next to a status chip, and the digits keep their width.</p><pre><code class="language-yaml">container: {padding: 8, gap: 4, justify: center}
+content:
+  - id: sm_clock
+    kind: clock
+    size: small
+    label: Corner clock
+    time: "09:41"
+    date: ""
+    a11y: {label: Corner clock}
+  - id: sm_chip
+    kind: chip
+    text: Idle
+    tone: accent
+    variant: tonal
+    size: small
+    a11y: {label: Idle chip}</code></pre></div>
+</section>
+<section class="shot" id="shot-elapsed_since">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/clock/elapsed_since.png' | relative_url }}" alt="Elapsed time from a set start value: With since set to ten minutes, elapsed mode counts H:MM:SS from that value on the panel clock. Before the panel clock reaches the since value it reads 0:00:00." loading="lazy" width="408" height="238"><figcaption>cyberpunk-dark theme, 320 x 150 panel</figcaption></figure>
+<div class="shot-code"><h3>Elapsed time from a set start value</h3><p>With since set to ten minutes, elapsed mode counts H:MM:SS from that value on the panel clock. Before the panel clock reaches the since value it reads 0:00:00.</p><pre><code class="language-yaml">container: {padding: 10, gap: 6, justify: center}
+content:
+  - id: es_heading
+    kind: heading
+    text: Print uptime
+    a11y: {label: Print uptime heading}
+  - id: es_clock
+    kind: clock
+    mode: elapsed
+    size: medium
+    label: Print uptime
+    since: 600000
+    date: ""
+    a11y: {label: Print uptime}</code></pre></div>
+</section>
+</div>
+{% raw %}
+
 ## Props
 
 | Prop | Type | Default | Bindable | Description |

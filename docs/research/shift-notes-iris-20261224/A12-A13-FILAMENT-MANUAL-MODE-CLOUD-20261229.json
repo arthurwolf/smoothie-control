@@ -1,0 +1,44 @@
+{
+  "utc": "2026-12-29T04:58:31.676670+00:00",
+  "ids": [
+    "A12",
+    "A13"
+  ],
+  "preimage": {
+    "examples/interface-sets/printer/home.yaml": "765bc1cb3439e06bab0743444b3a2c137398f656281105c920e8cb5b03158e05",
+    "examples/interface-sets/printer/print-preflight.yaml": "a722b083d3838cb47ce6e2e8a952effaa9824769e6e263a0cc4b4b4eab98b76f",
+    "examples/interface-sets/printer/filament.yaml": "800608f188de6efb31fe06ecec58b789b770895d3e9cecd083c3b39fe4ed0b92",
+    "examples/shared-screens/machine-v1/common/filament.yaml": "411096372694f71b47fcc782ca678f7296c09e6c31cde1fb327f717ba3c7cede",
+    "packages/core/generated/engine.mjs": "cb2ddc79715d61ffed5d895b7fe601e30f7f7813e1907af110edfb324f020c8a",
+    "packages/core/generated/screen_compiler.wasm": "2529af88135dd4504c55882b0ebe82024bafd5aae678baeb179755e5175c7273",
+    "packages/core/src/test/runtime_helpers.ts": "3ddbf58826980b4e1b4490bee788ce50e31877fe2db1b458d9383f7c70fce463"
+  },
+  "desktop_source_drift": [],
+  "evidence_sha256": {
+    "a12-a13-current.stderr": "771d5619535c3fd0aca169a49df1fa4b3212e26d3394602f7ee1e00f08afd333",
+    "A12-filament-manual-mode-proposed.patch": "76aa5f4af7d90f96c1f91e4eb8cf889cab135ec39c8b0a46c20f25bc8d7a7d0f",
+    "a12-candidate-focus.json": "3728315f1687833507b78bce59653f2e6947248b1dcec94376f54ed0ee440992",
+    "A12-filament-manual-mode-isolated-candidate.yaml": "b2cfac32ebc900fc7f87b130906d01d2724a95c001e20956d0a987db2479e1e3",
+    "a12-candidate-v2.json": "69bcd67eca526269b073030d80b1a54a0044c8dc296b719f13bf4fb610c04145",
+    "verify_filament_a12_candidate_v2.ts": "7c886c7801cdd14f915f9f1b26a09312b38a2620bd92c9580638f45f8a520119",
+    "a12-a13-current.json": "69560679a13f3b24e894e76f287144c8e9dbbb6e8619ce38953cff0a911b0b5b",
+    "verify_filament_a12_before_extended.ts": "b495f4b69c66390687a710e96866648d02145223d8ae2c6918404002fd3daf4a",
+    "verify_filament_a12_a13.ts": "534d430853f2e34bbc6d7717450f09bea1c552a46d88a4d60b48c59fd24198fa",
+    "a12-before-extended.stderr": "7d0c51cca30a22670aba342064706df763646514533356099b25e1d69f5c93e1",
+    "a12-candidate.json": "0ea5f4dad088001ad8ca1d0472c44e824d16b8dbe9878df9d446d2d99b789981",
+    "verify_filament_a12_candidate_focus.ts": "8d6b3b59384398e6887256b6c80dc7ccf3670bfec964a649cef75f66952e22cf",
+    "a12-candidate-v2.stderr": "7d0c51cca30a22670aba342064706df763646514533356099b25e1d69f5c93e1",
+    "a12-candidate-focus.stderr": "7d0c51cca30a22670aba342064706df763646514533356099b25e1d69f5c93e1",
+    "a12-before-extended.json": "9a8ae78bc21fc8c23238078f6b4353a0737911acce60cf8fd6a026b830b0a97c",
+    "a12-candidate.stderr": "39b1ba64918df955d0d19ea766c612d3f6301788187bf2d702c0e332ed583121",
+    "verify_filament_a12_candidate.ts": "7f4fca83d4adb20eba196d9f4e55bdcdca18412628dce5abfe0983ee8f31dd02",
+    "A12-filament-manual-mode-isolated-candidate-v2.yaml": "81de2823f857c8697fd99fdb9a1c87d97428cb98f336a1a095cada667b374235"
+  },
+  "baseline": "18/18 actual printer Home\u2192Prepare\u2192Filament, passive single hotend 22\u00b0C/0\u00b0C and dual mapped hotend_2 80\u00b0C/175\u00b0C; Feed not supported and all four load/unload disabled. No explicit manual handling guidance or selected output name. Print flow separate from Hotend controls; both initially visible only 6/18.",
+  "candidate": "Isolated exact shared screen: explicit controller feed unavailable/manual loading instructions, hide both groups of four feed buttons only when capability explicitly false (alert remains), show mapped controller output identifier when several tools. V1 hid only one pair, rejected. V2 18/18 unsupported cases clear message and data, 9/9 dual mapping label visible; 9/9 supported-but-unverified baseline records identical, feed guard remains disabled. Initial Hotend controls visible 12/18 vs 6, Print flow 10/18 vs 6. All 54 navigation controls fully focus-visible across 27 cases. Zero machine or setting effects, Back returns.",
+  "limitations": [
+    "Cloud actual compiled native engine with Node Bun.file shim; no real printer/controller, no heat/feed/flow or navigation to output editors activated.",
+    "Mapped key is controller identifier, not inferred human-friendly name; on short rotated rail only key shown in title.",
+    "Some compact controls/labels still scroll-clipped initially; focus reveals. Visual pixels and owner adoption open."
+  ]
+}

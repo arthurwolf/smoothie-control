@@ -4,8 +4,20 @@
 #include <regex>
 namespace smoothie_control::machine_detail {
 namespace {
-std::string operation_kind(const MachineIntent& intent){using K=MachineIntent::Kind;switch(intent.kind){case K::query:return intent.query_kind;case K::home:return "home";case K::jog:return "jog";case K::move_absolute_xy:return "move_absolute_xy";case K::set_output:return "set_output";case K::job_list:return "job_list";case K::job_select:return "job_select";case K::job_start:return "job_start";case K::job_pause:return "job_pause";case K::job_resume:return "job_resume";case K::job_cancel:return "job_cancel";case K::stop:return "stop";case K::set_override:return "set_override";case K::set_babystep:return "set_babystep";case K::set_z_offset:return "set_z_offset";case K::set_tool:return "set_tool";case K::set_work_offset:return "set_work_offset";case K::console_command:return "console_command";case K::unlock:return "unlock";default:return "";}}
+std::string operation_kind(const MachineIntent& intent){using K=MachineIntent::Kind;switch(intent.kind){case K::query:return intent.query_kind;case K::home:return "home";case K::probe_search:return "probe_search";case K::jog:return "jog";case K::move_absolute_xy:return "move_absolute_xy";case K::set_output:return "set_output";case K::job_list:return "job_list";case K::job_delete:return "job_delete";case K::job_move:return "job_move";case K::job_select:return "job_select";case K::job_start:return "job_start";case K::job_pause:return "job_pause";case K::job_resume:return "job_resume";case K::job_cancel:return "job_cancel";case K::stop:return "stop";case K::set_override:return "set_override";case K::set_babystep:return "set_babystep";case K::set_z_offset:return "set_z_offset";case K::set_tool:return "set_tool";case K::set_work_offset:return "set_work_offset";case K::console_command:return "console_command";case K::unlock:return "unlock";default:return "";}}
 bool idle_without_file(const MachineSnapshot& s){return s.machine_state=="Idle"&&s.timestamp!=0&&s.job.state!="running"&&s.job.state!="starting"&&s.job.state!="pause_requested"&&s.job.state!="resume_requested"&&s.job.state!="cancelling"&&s.job.state!="suspended"&&s.job.state!="paused";}
+bool complete_travel(const MachineProfile& profile,const std::string& id){
+ const auto it=profile.axis_limits.find(id);
+ if(it==profile.axis_limits.end())return false;
+ const auto& limits=it->second;
+ return limits.min&&limits.max&&limits.max_feed_rate&&std::isfinite(*limits.min)&&
+        std::isfinite(*limits.max)&&*limits.min<*limits.max&&
+        std::isfinite(*limits.max_feed_rate)&&*limits.max_feed_rate>0;
+}
+bool referenced(const MachineSnapshot& snapshot,const std::string& id){
+ const auto it=snapshot.homed.find(id);
+ return it!=snapshot.homed.end()&&it->second=="known_homed";
+}
 Result<std::vector<WireCommand>> reject(const std::string& code,const std::string& message){return Result<std::vector<WireCommand>>::failure(error(code,message));}
 
 }
@@ -16,7 +28,7 @@ Result<std::vector<WireCommand>> serialize(const MachineConfig& config,const Mac
  if(!capability(config.profile,spec->capability))return reject("missing_capability","Required configured capability: "+spec->capability);
  std::string text,response=kind;using K=MachineIntent::Kind;
  switch(intent.kind){
- case K::query:{const std::map<std::string,std::string> queries{{"machine_config",config.profile.firmware_generation==MachineProfile::Generation::v1?"cat /sd/config -d 0":"cat /sd/config.ini -d"},{"firmware_identity","M115"},{"installation_identity","cat /sd/www/sc-installation-id.txt 1"},{"modal_state","$G"},{"status","get status"},{"position","M114"},{"temperature","M105"},{"endstops","M119"},{"homing","G28.6"},{"job_progress","M27"},{"job_time","progress"}};auto it=queries.find(intent.query_kind);if(it==queries.end())return reject("unsupported_operation","Unknown typed query");text=it->second;break;}
+ case K::query:{const std::map<std::string,std::string> queries{{"machine_config",config.profile.firmware_generation==MachineProfile::Generation::v1?"cat /sd/config -d 0":"cat /sd/config.ini -d"},{"firmware_identity","M115"},{"installation_identity","cat /sd/www/sc-installation-id.txt 1"},{"work_systems","$#"},{"modal_state","$G"},{"status","get status"},{"position","M114"},{"temperature","M105"},{"endstops","M119"},{"homing","G28.6"},{"job_progress","M27"},{"job_time","progress"}};auto it=queries.find(intent.query_kind);if(it==queries.end())return reject("unsupported_operation","Unknown typed query");text=it->second;break;}
  case K::home:{
   if(snapshot.machine_state!="Idle"||(snapshot.job.state=="running"||snapshot.job.state=="starting"||snapshot.job.state=="pause_requested"||snapshot.job.state=="resume_requested"||snapshot.job.state=="cancelling"||snapshot.job.state=="suspended"||snapshot.job.state=="paused"))return reject("busy","Home requires current Idle state without active file");
   if(intent.axes.empty()||intent.axes.size()>6)return reject("invalid_axis","Home requires explicit unique axes");
@@ -47,6 +59,9 @@ Result<std::vector<WireCommand>> serialize(const MachineConfig& config,const Mac
    return reject("firmware_identity_mismatch","Rotary jogging requires the configured build on the live transport");
   if((snapshot.machine_state!="Idle"&&snapshot.machine_state!="Jog")||(snapshot.job.state=="running"||snapshot.job.state=="starting"||snapshot.job.state=="pause_requested"||snapshot.job.state=="resume_requested"||snapshot.job.state=="cancelling"||snapshot.job.state=="suspended"||snapshot.job.state=="paused")||snapshot.timestamp==0)return reject("busy","Jog requires a current observed Idle or Jog state");
   if(!std::isfinite(intent.delta)||intent.delta==0||!std::isfinite(intent.feed_rate)||intent.feed_rate<=0)return reject("out_of_range","Jog requires finite nonzero delta and positive feed per minute");
+  const bool physical=capability(config.profile,"jog.machine_limits");
+  if(physical&&!complete_travel(config.profile,intent.axis))return reject("invalid_profile","Machine travel requires position and feed bounds");
+  if(physical&&!referenced(snapshot,intent.axis))return reject("busy","Machine travel requires a referenced axis");
   auto range=config.profile.axis_limits.find(intent.axis);
   if(snapshot.machine_state=="Jog"&&range!=config.profile.axis_limits.end()&&(range->second.min||range->second.max))return reject("busy","A bounded axis accepts the next jog only after the previous motion ended");
   if(rotary&&(range==config.profile.axis_limits.end()||!range->second.min||!range->second.max||!range->second.max_feed_rate))
@@ -62,10 +77,14 @@ Result<std::vector<WireCommand>> serialize(const MachineConfig& config,const Mac
    if(range->second.max_feed_rate&&std::max(intent.feed_rate,encoded_feed.value)>*range->second.max_feed_rate)
     return reject("out_of_range","Jog exceeds configured feed bound");
    if(range->second.min||range->second.max){
-    const auto& positions=rotary?snapshot.status_machine_axes:rotary_letter?snapshot.machine_axes:snapshot.axes;
+    // A machine travel envelope stays fixed when G54 or a later M114 changes the displayed work position.
+    const bool machine_limits=rotary||physical;
+    const auto& positions=machine_limits?snapshot.status_machine_axes:rotary_letter?snapshot.machine_axes:snapshot.axes;
     auto position=positions.find(intent.axis);
     if(position==positions.end()||position->second.validity!=Validity::known||!position->second.value||position->second.unit!=unit->second||
-       (rotary&&position->second.observed_at!=snapshot.timestamp))return reject("busy","Bounded jog requires a fresh position in the configured units");
+       !snapshot.status_observed_at||position->second.observed_at!=*snapshot.status_observed_at)return reject("busy","Bounded jog requires a fresh position in the configured units");
+    if(physical&&(*position->second.value<*range->second.min||*position->second.value>*range->second.max))
+     return reject("out_of_range","Jog starts outside machine travel");
     const double target=*position->second.value+intent.delta,encoded_target=*position->second.value+encoded_delta.value;
     if(!std::isfinite(target)||(range->second.min&&std::min(target,encoded_target)<*range->second.min)||
        (range->second.max&&std::max(target,encoded_target)>*range->second.max))
@@ -73,6 +92,49 @@ Result<std::vector<WireCommand>> serialize(const MachineConfig& config,const Mac
    }
   }
   text="$J -r "+axis->second+delta.value+" F"+feed.value;
+  break;
+ }
+ case K::probe_search:{
+  const auto& p=config.profile;
+  const auto& profile=snapshot.interface_profile;
+  if(!reported_build || reported_build->empty() || reported_build!=p.firmware_version)
+   return reject("firmware_identity_mismatch","Probe search needs a verified build");
+  if(profile.status!="ready" || !profile.probe || snapshot.probe!="open" ||
+     !idle_without_file(snapshot) || !snapshot.alarms.empty() || snapshot.door=="open" ||
+     snapshot.connection_state!=MachineSnapshot::ConnectionState::connected)
+   return reject("busy","Probe search requires an idle machine and an open probe");
+  const auto off=[](const std::optional<Measurement>& m){
+   return m && m->validity==Validity::known && m->value==0;
+  };
+  if((profile.spindle && (!snapshot.spindle || !off(snapshot.spindle->speed))) ||
+     (profile.laser && (!snapshot.laser || !off(snapshot.laser->power))))
+   return reject("busy","Confirm spindle and laser are off");
+  const auto axis=p.axis_map.find(intent.axis);
+  const auto limits=p.axis_limits.find(intent.axis);
+  const auto position=snapshot.status_machine_axes.find(intent.axis);
+  const auto homed=snapshot.homed.find(intent.axis);
+  if(axis==p.axis_map.end() || axis->second.size()!=1 || std::string("XYZ").find(axis->second)==std::string::npos ||
+     !capability(p,"probe_search."+axis->second) || limits==p.axis_limits.end() ||
+     !limits->second.min || !limits->second.max || !limits->second.max_feed_rate)
+   return reject("invalid_axis","Probe axis needs explicit support and travel limits");
+  if(homed==snapshot.homed.end() || homed->second!="known_homed" || position==snapshot.status_machine_axes.end() ||
+     position->second.validity!=Validity::known || position->second.unit!="mm" || !position->second.value ||
+     !snapshot.status_observed_at || position->second.observed_at!=*snapshot.status_observed_at)
+   return reject("busy","Probe axis needs a fresh referenced machine position");
+  auto delta=format_decimal(intent.delta),feed=format_decimal(intent.feed_rate);
+  const double start=*position->second.value;
+  if(!delta.ok || !feed.ok || std::abs(intent.delta)<0.001 || intent.feed_rate<0.001 ||
+     (axis->second=="Z" && intent.delta>0) || intent.feed_rate>*limits->second.max_feed_rate ||
+     parse_decimal(feed.value).value>*limits->second.max_feed_rate ||
+     !std::isfinite(start) || std::min({start,start+intent.delta,start+parse_decimal(delta.value).value})<*limits->second.min ||
+     std::max({start,start+intent.delta,start+parse_decimal(delta.value).value})>*limits->second.max)
+   return reject("out_of_range","Search exceeds travel or feed limits");
+  if(intent.probe_sample){
+   if(axis->second!="Z" || !capability(p,"probe_sample.Z"))
+    return reject("missing_capability","Only qualified downward samples may miss");
+   response="probe_sample";
+  }
+  text=std::string(intent.probe_sample?"G38.3 ":"G38.2 ")+axis->second+delta.value+" F"+feed.value;
   break;
  }
  case K::move_absolute_xy:{
@@ -87,7 +149,7 @@ Result<std::vector<WireCommand>> serialize(const MachineConfig& config,const Mac
   const auto current_mm=[&](const auto& axes,const std::string& id)->std::optional<double>{
    auto field=axes.find(id);
    if(field==axes.end()||field->second.validity!=Measurement::Validity::known||field->second.unit!="mm"||
-      field->second.observed_at!=snapshot.timestamp)return std::nullopt;
+      !snapshot.status_observed_at||field->second.observed_at!=*snapshot.status_observed_at)return std::nullopt;
    return field->second.value;
   };
   const auto feed=format_decimal(intent.feed_rate);
@@ -105,17 +167,26 @@ Result<std::vector<WireCommand>> serialize(const MachineConfig& config,const Mac
    const double value=axis=='X'?target->x:target->y,origin=axis=='X'?target->origin_x:target->origin_y;
    if(!work||!machine||std::abs(*machine-*work-origin)>0.01)
     return reject("busy","Absolute move requires a current paired XY position in the selected origin");
+   const bool physical=capability(config.profile,"jog.machine_limits");
+   if(physical&&!complete_travel(config.profile,id))return reject("invalid_profile","Machine travel requires position and feed bounds");
+   if(physical&&!referenced(snapshot,id))return reject("busy","Machine travel requires a referenced axis");
    const auto limits=config.profile.axis_limits.find(id);
    if(limits==config.profile.axis_limits.end()||!limits->second.min||!limits->second.max)
     return reject("out_of_range","Absolute move requires configured travel bounds");
    const auto& range=limits->second;
-   if(value<*range.min||value>*range.max||*work<*range.min||*work>*range.max||
+   // $J is relative. Check both the reviewed origin and the actual paired
+   // position because the allowed origin tolerance can straddle a limit.
+   const double start=physical?*machine:*work;
+   const auto outside=[&](double point){
+    return !std::isfinite(point)||point<*range.min||point>*range.max;
+   };
+   if(outside(start)||outside(physical?value+origin:value)||(physical&&outside(start+(value-*work)))||
       (range.max_feed_rate&&std::max(intent.feed_rate,encoded_feed.value)>*range.max_feed_rate))
     return reject("out_of_range","Absolute move is outside configured travel or feed bounds");
    const auto delta=format_decimal(value-*work);
    if(!delta.ok)return Result<std::vector<WireCommand>>::failure(delta.error);
    const auto encoded=parse_decimal(delta.value);
-   if(!encoded.ok||*work+encoded.value<*range.min||*work+encoded.value>*range.max)
+   if(!encoded.ok||outside(start+encoded.value))
     return reject("out_of_range","Encoded absolute move exceeds configured travel bounds");
    if(delta.value!="0")words+=" "+mapped->second+delta.value;
   }
@@ -138,7 +209,10 @@ Result<std::vector<WireCommand>> serialize(const MachineConfig& config,const Mac
   if(!std::isfinite(intent.value)||intent.value<mapping->min||intent.value>mapping->max)return reject("out_of_range","Output outside configured range");
   auto number=format_decimal(intent.value*dialect->scale);if(!number.ok)return Result<std::vector<WireCommand>>::failure(number.error);text=intent.value==0&&mapping->write.off_code?*mapping->write.off_code:mapping->write.on_code+" S"+number.value;break;
  }
- case K::job_list:{auto mode=config.profile.capabilities.find("protocol.grbl_mode");if(config.profile.firmware_generation==MachineProfile::Generation::v2&&(mode==config.profile.capabilities.end()||mode->second))return reject("unsupported_operation","M20 requires explicitly non-GRBL profile");text="M20";
+ case K::job_list:{
+  if(intent.prefix.size()>120)return reject("malformed_request","Invalid filename prefix");
+  for(unsigned char c:intent.prefix)if(c<32||c==127||c=='/'||c=='\\')return reject("malformed_request","Invalid filename prefix");
+  auto mode=config.profile.capabilities.find("protocol.grbl_mode");if(config.profile.firmware_generation==MachineProfile::Generation::v2&&(mode==config.profile.capabilities.end()||mode->second))return reject("unsupported_operation","M20 requires explicitly non-GRBL profile");text="M20";
   if(!intent.path.empty()&&config.profile.firmware_generation==MachineProfile::Generation::v2){
    auto directory=intent.path;
    if(directory.back()=='/')directory.pop_back();
@@ -149,13 +223,37 @@ Result<std::vector<WireCommand>> serialize(const MachineConfig& config,const Mac
    text="ls "+directory;
   }
   break;}
+ case K::job_move:
+ case K::job_delete:{
+  const auto& profile=config.profile;
+  const auto grbl=profile.capabilities.find("protocol.grbl_mode");
+  if(profile.firmware_generation!=MachineProfile::Generation::v2||grbl==profile.capabilities.end()||grbl->second||!capability(profile,"job.list"))
+   return reject("unsupported_operation","File changes require non-GRBL V2 directory listings");
+  if(!snapshot.timestamp||snapshot.machine_state!="Idle"||!(snapshot.job.state=="complete"||(snapshot.job.state=="unknown"&&!snapshot.job.path)))
+   return reject("busy","Finish the current job before editing files");
+  auto valid=[&](const std::string& value){
+   auto path=board_path(value,120,profile.firmware_generation);
+   static const std::regex program(R"(^/sd/([a-zA-Z0-9_-]([a-zA-Z0-9_. -]*[a-zA-Z0-9_-])?/)*[a-zA-Z0-9_-][a-zA-Z0-9_. -]*\.(gcode|gco|nc|ngc|tap|g)$)",std::regex::icase);
+   return path.ok&&path.value.absolute==value&&std::regex_match(value,program);
+  };
+  if(!valid(intent.path)||!snapshot.job_listing)return reject("unrepresentable_path","Expected a listed SD program");
+  const auto& entries=snapshot.job_listing->entries;
+  if(std::count_if(entries.begin(),entries.end(),[&](const auto& entry){return entry.path==intent.path&&entry.selectable&&entry.kind!="directory";})!=1)
+   return reject("selection_changed","Refresh the folder and review the file again");
+  if(intent.kind==K::job_move){
+   auto fold=[](std::string value){for(auto& c:value)c=char(std::tolower(static_cast<unsigned char>(c)));return value;};
+   if(!valid(intent.target)||std::any_of(entries.begin(),entries.end(),[&](const auto& entry){return fold(entry.path)==fold(intent.target);}))
+    return reject("unrepresentable_path","Choose a new absolute SD program path");
+   text="mv \""+intent.path+"\" \""+intent.target+"\"";
+  }else text="rm \""+intent.path+"\"";
+  break;}
  case K::job_select:{auto path=board_path(intent.path,120,config.profile.firmware_generation);if(!path.ok)return Result<std::vector<WireCommand>>::failure(path.error);if(snapshot.job.state=="running"||snapshot.job.state=="starting"||snapshot.job.state=="pause_requested"||snapshot.job.state=="resume_requested"||snapshot.job.state=="cancelling"||snapshot.job.state=="suspended"||snapshot.job.state=="paused")return reject("busy","A job is already active. You can browse files now and select one after the job ends.");text="M23 "+path.value.relative;break;}
  case K::job_start:if(snapshot.job.state!="selected"||!snapshot.job.path)return reject("busy","Start requires acknowledged selection");if(!intent.path.empty()&&intent.path!=*snapshot.job.path)return reject("selection_changed","Reviewed program no longer matches controller selection");text="M24";break;
  case K::job_pause:if(snapshot.job.state!="running")return reject("busy","Pause requires observed running file");text="M25";break;
  case K::job_resume:if(snapshot.job.state!="paused"||!snapshot.job.path)return reject("busy","Resume requires observed M25 pause of selected file");text="M24";break;
  case K::job_cancel:
-  if(!intent.path.empty()&&(!snapshot.job.path||intent.path!=*snapshot.job.path))return reject("selection_changed","Reviewed job no longer matches controller playback");
-  if(!intent.path.empty()&&snapshot.job.state!="running"&&snapshot.job.state!="paused"&&snapshot.job.state!="suspended"&&snapshot.job.state!="pause_requested"&&snapshot.job.state!="resume_requested")return reject("busy","Reviewed job is no longer active");
+  if(!snapshot.job.path||snapshot.job.path->empty()||(!intent.path.empty()&&intent.path!=*snapshot.job.path))return reject("selection_changed","Reviewed job no longer matches controller playback");
+  if(snapshot.job.state!="running"&&snapshot.job.state!="paused"&&snapshot.job.state!="suspended"&&snapshot.job.state!="pause_requested"&&snapshot.job.state!="resume_requested")return reject("busy","Reviewed job is no longer active");
   text="abort";response="abort";break;
  case K::stop:if(config.profile.firmware_generation==MachineProfile::Generation::v2)return Result<std::vector<WireCommand>>::success({WireCommand{std::string(1,char(24)),"halt_v2",spec->meaning,true}});text="M112";break;
  case K::set_override:{

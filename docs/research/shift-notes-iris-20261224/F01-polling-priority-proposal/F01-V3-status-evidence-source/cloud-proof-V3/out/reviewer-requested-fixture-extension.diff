@@ -1,0 +1,27 @@
+--- out/fixture-reviewed-original.hpp	2026-12-29 14:04:56.363251853 +0100
++++ proposal/test_f01_realtime_status_v3.hpp	2026-12-29 14:04:56.363375047 +0100
+@@ -51,6 +51,9 @@
+   auto serial=cfg;serial.profile.transport.kind=TransportConfig::Kind::serial;
+   TelemetryStore physical_default(serial);
+   check(!physical_default.observe(frame,"status_realtime",12),"V3 serial denies realtime even flag true");
++  auto v1=cfg;v1.profile.firmware_generation=G::v1;
++  TelemetryStore wrong_generation(v1);
++  check(!wrong_generation.observe(frame,"status_realtime",12),"V3 V1 WS even opted-in denies realtime");
+  }
+  {
+   ResponseAssembler r("status_realtime");
+@@ -123,6 +126,14 @@
+  }
+  {
+   Harness h;auto channel=started(h);query(h);
++  h.data(channel,frame+"\n",202);
++  check(writes(h.dispatch(Tick{},301))==std::vector<std::string>{"M27\n"},"V3 next ordinary query outstanding");
++  const auto late=h.data(channel,frame+"\n",302);bool retired=false;
++  for(const auto& e:late)if(auto s=std::get_if<SnapshotChanged>(&e))retired|=!s->snapshot.status_observed_at;
++  check(closes(late)&&retired&&completions(late).empty(),"V3 late duplicate during M27 cannot refresh state or ACK another query");
++ }
++ {
++  Harness h;auto channel=started(h);query(h);
+   auto eof=h.data(channel,"Done printing file\n",202);
+   check(!closes(eof)&&writes(eof).empty(),"V3 async EOF retains query owner");
+   const auto result=h.data(channel,frame+"\n",203);

@@ -2,7 +2,7 @@
 
 20 December 2026 · Proposed work, no product changes. Read the [walks and captures](../research/shift-notes.html) alongside this plan. A numbered register item is an acceptance case, not necessarily a current defect.
 
-[Current per-case verification](shift-verification.md)
+[Current per-case verification](shift-verification.md) · [Walk setups, actions and original frames](shift-walk-inputs.json) · [Screen variants, controls and consumers](shift-route-inventory.json) · [Display presets and boundary inputs](shift-display-inputs.json) · [Before and after](../shift-repairs.html)
 
 **Start with controls whose appearance and action disagree.** Prioritize moving targets, stale job actions and unknown outcomes. Then fix getting to the right target, using it on a small display and returning with the right context. The same change must work from a shortcut, a shared page, a family menu and a restored history entry.
 
@@ -23,6 +23,8 @@ The [earlier repair record](../research/shift-notes-status.md) matches all 242 e
 **Decision for each row.** Capture the original entry on the current checkout first. If it passes, keep the implementation and add the missing assertion to the existing test owning it. If it fails, follow the linked work package, repair at the first layer where the trace diverges and repeat on every consumer. If evidence is insufficient, supply the missing fixture or profile and leave the row open. A passing later walk is a positive control for an earlier failure. Never discard either. Historical Fixed does not close a new check.
 
 **Working rules.** Follow [screen design](../screen-design-rules.md), [repair examples](../screen-repair.md), [physical input semantics](../input-capabilities.md), [shared migration](2026-12-07-shared-screen-migration-execution.md), [simplification decisions](2026-12-09-screen-simplification.md) and [measured savings](2026-12-11-screen-simplification-report.md). Preserve simple names, direct controls, short state and reasons. Put procedures in documentation. Keep continuous scrolling. Retain the single C++ engine on hardware and WebAssembly, with host measurement and painting only. No replacement layout in Vue, separate demo interpreter or global rewrite of screen documents.
+
+**Execution update, 26 December 2026.** The current project instructions supersede the historical screen generation steps below. Edit saved screen YAML directly and rebuild packs, contract bindings and browser modules in isolation. Arthur requested independent implementation work throughout remote builds and tests. Preserve running snapshots and use fresh inputs for later changes.
 
 ## Delivery order
 

@@ -2,12 +2,18 @@
 # Starts the full-screen interface. host.env may name devices; "auto" (default) picks the first DRM card and the first
 # input device that reports absolute X and Y axes (a touchscreen, or a virtual tablet under QEMU).
 . /etc/smoothie-control/host.env
+. /usr/libexec/smoothie-touch-axes
 export SC_HOST_TARGET=pi
 export SC_HOST_EMULATED=0
 read -r kernel_command_line < /proc/cmdline
 case " $kernel_command_line " in
   *" smoothie_control.emulated=1 "*) export SC_HOST_EMULATED=1 ;;
 esac
+if [ "$SC_HOST_EMULATED" = 1 ]; then
+  case " $kernel_command_line " in
+    *" smoothie_control.test_semantics=1 "*) export SC_PI_TEST_SEMANTICS=1 ;;
+  esac
+fi
 drm="${SC_DRM_DEVICE:-auto}"; touch="${SC_TOUCH_DEVICE:-auto}"
 if [ "$drm" = auto ]; then
   for i in $(seq 1 50); do for c in /dev/dri/card*; do [ -e "$c" ] && drm=$c && break 2; done; sleep 0.2; done
@@ -16,13 +22,20 @@ if [ "$touch" = auto ]; then
   for i in $(seq 1 50); do
     for d in /sys/class/input/event*; do
       [ -e "$d/device/capabilities/abs" ] || continue
-      # bits 0 and 1 (ABS_X, ABS_Y) are the lowest two bits of the last hex word
-      last=$(awk '{print $NF}' "$d/device/capabilities/abs"); [ $((0x$last & 3)) -eq 3 ] && touch=/dev/input/${d##*/} && break 2
+      last=$(awk '{print $NF}' "$d/device/capabilities/abs")
+      smoothie_touch_has_axes "$last" && touch=/dev/input/${d##*/} && break 2
     done; sleep 0.2
   done
 fi
 echo "smoothie-control: display=$drm touch=$touch sd=$SC_SD_ROOT state=$SC_STATE_DIR"
-set -- --sd "$SC_SD_ROOT" "$SC_STATE_DIR" "" 0 0 --drm "$drm"
+if [ "${1:-}" = --storage-unavailable ]; then
+    # The standalone renderer has no SD host, controller or settings services.
+    unset SC_MACHINE_SERIAL SC_MACHINE_HTTP_ORIGIN SC_MACHINE_GENERATION
+    SC_THEME=/usr/share/smoothie-control/themes/material-dark.yaml
+    set -- --run /usr/share/smoothie-control storage-unavailable.yaml "" 0 0 --drm "$drm"
+else
+    set -- --sd "$SC_SD_ROOT" "$SC_STATE_DIR" "" 0 0 --drm "$drm"
+fi
 [ "$touch" = auto ] || set -- "$@" --touch "$touch"
 [ -z "${SC_THEME:-}" ] || set -- "$@" --theme "$SC_THEME"
 exec /usr/bin/smoothie-control "$@"

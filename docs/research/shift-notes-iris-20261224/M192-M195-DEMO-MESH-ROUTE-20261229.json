@@ -1,0 +1,44 @@
+{
+  "utc": "2026-12-29T04:35:39.969490+00:00",
+  "ids": [
+    "M192",
+    "M193",
+    "M194",
+    "M195"
+  ],
+  "preimage": {
+    "demos/3d-printer/leveling.yaml": "7e84c81bae703ab3430a742824982451b7985dfc5bd9558e176d7e7b58d6cda3",
+    "demos/3d-printer/level-point.yaml": "43cad5cd0d91260f91f2b532455fe04e14b910aa71dd857bc44cef61af2b2722",
+    "demos/3d-printer/mesh.yaml": "4b2583191d0f013d59a8bb79101e870f2604a31edc3478144cf370e990469bd5",
+    "packages/core/generated/engine.mjs": "cb2ddc79715d61ffed5d895b7fe601e30f7f7813e1907af110edfb324f020c8a",
+    "packages/core/generated/screen_compiler.wasm": "2529af88135dd4504c55882b0ebe82024bafd5aae678baeb179755e5175c7273",
+    "packages/core/src/test/runtime_helpers.ts": "3ddbf58826980b4e1b4490bee788ce50e31877fe2db1b458d9383f7c70fce463"
+  },
+  "test_source_sha256": "40e9b3ea088ad496473eaa06c2c2e2c4444d1dae0ef82e2832b20c6565e82b9b",
+  "evidence_sha256": {
+    "m192-demo-corners-native.stderr": "9bfae84e58a22225fba6011657181a26ef101a875639ff15017307e1a487d33d",
+    "m192-demo-corners-candidate-v2.stderr": "ded309bf85a451a1b8231186593f08b5c7b843caa93c54333a6bfddac9830bae",
+    "verify_demo_bed_corners_m192_candidate.test.ts": "a83b25774bab997f1d01d6277998030651bee38d50ddebc5a97080c40868d1af",
+    "m192-demo-corners-candidate.stderr": "90c20751f7f74d141a4506f8e07ef906f73053443cdbd33d6050196b27abf9fa",
+    "M192-mesh-isolated-id-candidate.yaml": "8f6991545a8cdbb52cb0e9749aca139712287faa55019e075942452b4a4cb937",
+    "m192-demo-corners-native.stdout": "335ab4d3d0d98d4c3b3478fa50c807da6d2740deb186a27fa4aed967dcd71e94",
+    "m193-m195-mesh-orientation.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "m192-demo-corners-candidate-v2.stdout": "335ab4d3d0d98d4c3b3478fa50c807da6d2740deb186a27fa4aed967dcd71e94",
+    "verify_demo_bed_corners_m192_candidate_v2.test.ts": "8620e6b44bc35608781bbd7ad5f5b96ec3da72800fa4139d7b6787edc5a5a95a",
+    "verify_demo_mesh_orientation_m193_m195.ts": "3c21950f26b377c74b798556dfbe1384d62b6f2faca4e9d1817e56474f4c662e",
+    "M192-demo-mesh-id-proposed.patch": "5d5d039945dc0843cdacd1109a01f4191883f3bf1b968bb9a92299280ae4be59",
+    "m192-demo-corners-candidate.stdout": "335ab4d3d0d98d4c3b3478fa50c807da6d2740deb186a27fa4aed967dcd71e94",
+    "m193-m195-mesh-orientation.json": "ac1384842bd558c558d05c946ec9f27cdf9e290c03294b7815fe259d63f7f8cf"
+  },
+  "baseline": "Existing native focused 311-demo-bed-corners integration 20 pass / 10 fail. Corner selection/marking persists across all sizes until mesh route. Every mesh load fails current compiler: generated definition_list state key compact-15.live not addressable.",
+  "candidate": "Isolated six ID renames for three repeated compact list components, two variants, identifiers mesh_rear_row, mesh_middle_row, mesh_front_row. No changes to data/layout/events/guards. Exact copied existing test with path-only adjustments and candidate injected now 30 pass / 0 fail. First copied harness failed package resolution, corrected import only; preserved.",
+  "M192": "20 original missing/invalid-corner cases pass; after candidate, each of ten valid four-corner tracking and revisit tests passes, mesh loads and unlocks.",
+  "M193": "Rear corner buttons above Front at all ten current layouts; mesh uses same rear-to-front order. Explicit operator-edge labelling and actual pixels still require review.",
+  "M194": "After ID fix all ten mesh frames include nine actual example values and rear/front labels, units retained; all nine values fully visible in 6/10 layouts. Initial clipping persists at other sizes.",
+  "M195": "Before checking any corners 10/10 candidate mesh acceptance disabled, after all four 10/10 existing candidate test enables. Gated relationship observed, not separate demos.",
+  "limitations": [
+    "Current product source remains broken until owner adoption; isolated patch only.",
+    "No physical printer/machine, no machine/plugin/settings effects; native geometry not compositor pixel acceptance.",
+    "Compact/low height mesh data clipping remains open."
+  ]
+}

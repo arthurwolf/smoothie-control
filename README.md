@@ -14,7 +14,7 @@ Configure physical buttons, encoders and joysticks using the [panel control wiri
 
 The [eleven interface packages](examples/interface-sets/README.md) add universal, 3D printer, CNC, plotter, laser, lathe, Marlin-inspired, Smoothieware GLCD-inspired, Prusa-inspired, compact universal and large universal layouts alongside the default demo. The browser **Interface** selector loads the bundled YAML; the ESP32 source provides an SD family chooser. Universal variants use advisory configuration discovery, including multiple machine roles together. [Implementation and installation notes](docs/implementation/interface-sets.md) describe selection, configuration hints and limits.
 
-The redesign now authors 1,867 screen files with shared dashboards, focused operator workflows and machine-conditioned page versions. Browser **Machine & peripherals** controls preview detected-role and peripheral combinations; simulation denies panel machine commands. See [adaptive-page authoring](docs/implementation/interface-redesign.md).
+The [screen inventory](examples/interface-sets/README.md) lists the current family screens, forwarding files and shared screens. The interfaces include shared dashboards, focused operator workflows and machine-conditioned page versions. Browser **Machine & peripherals** controls preview detected-role and peripheral combinations; simulation denies panel machine commands. See [adaptive-page authoring](docs/implementation/interface-redesign.md).
 
 This addition is **source-only and unqualified**: no compilation, tests, browser rendering or firmware flashing were performed for the interface-set request. Unsupported machine-specific routines are visibly unavailable. Existing machine authorization and configured limits still apply.
 
@@ -26,7 +26,7 @@ Screens are YAML files in `data/screens/src/` on the card. The panel compiles th
 
 The eleven selectable families link to one Wi-Fi setup, network-selection and interface-selection library under `data/screens/src/shared/device-v1/responsive/`. Their machine-specific files remain under `data/screens/src/<family>/`. Common screens inherit the caller's theme, and Back returns to the caller; choosing another interface validates and activates that package through the host.
 
-A screen refers to a shared file with a `shared/...` path. Different hardware geometries can select different library directories explicitly. The staging tool stores shared files once. See [shared screen libraries](docs/shared-screen-libraries.md) for the layout, YAML links, geometry/versioning rules and current software-versus-device verification boundaries. This focused qualification does not establish acceptance of all 1,867 machine-specific screens.
+A screen refers to a shared file with a `shared/...` path. Different hardware geometries can select different library directories explicitly. The staging tool stores shared files once. See [shared screen libraries](docs/shared-screen-libraries.md) for the layout, YAML links, geometry/versioning rules and current software-versus-device verification boundaries. This focused qualification does not establish acceptance of every machine-specific screen.
 
 ## Create or improve a panel interface
 

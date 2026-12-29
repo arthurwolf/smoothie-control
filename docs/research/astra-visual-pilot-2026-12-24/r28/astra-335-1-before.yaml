@@ -1,0 +1,2102 @@
+# --- screen notes ---
+# description: "Read-only details of one axis (given as a parameter)."
+# paths:
+#   - "Universal workspace > [Coordinates] Axis positions > [X] Axis observations"
+# --- end screen notes ---
+# Edit this YAML directly, including individual size variants.
+schema_version: "0.1"
+id: "universal-large-observe-axis"
+title: "Axis observations"
+session_defaults:
+  jog_step: 0.1
+  job_path: ""
+root:
+  kind: "container"
+  children:
+    -
+      kind: "container"
+      children:
+        -
+          kind: "icon"
+          asset: "shared/icons/eye.png"
+          layout:
+            width: 24
+            height: 24
+            shrink: 0
+          style:
+            foreground: "accent"
+            background: "transparent"
+          bindings:
+            text: >-
+              concat(parameters.axis == "a" ? "A" : parameters.axis == "y" ? "Y"
+              : parameters.axis == "z" ? "Z" : "X", " observations")
+          id: "n3"
+        -
+          kind: "text"
+          text: "Axis observations"
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 1
+            min_width: 0
+          style:
+            text_role: "compact_title"
+            foreground: "foreground"
+            background: "transparent"
+          max_lines: 2
+          overflow: "ellipsis"
+          bindings:
+            text: >-
+              concat(parameters.axis == "a" ? "A" : parameters.axis == "y" ? "Y"
+              : parameters.axis == "z" ? "Z" : "X", " observations")
+          id: "n4"
+      layout:
+        direction: "row"
+        align: "center"
+        justify: "center"
+        gap: 6
+        height: "auto"
+        shrink: 0
+        min_height: 34
+        padding:
+          top: 0
+          right: 8
+          bottom: 0
+          left: 8
+      style:
+        background: "transparent"
+      id: "n2"
+    -
+      kind: "container"
+      children:
+        -
+          kind: "text"
+          text: "Axis unavailable."
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            text_role: "body"
+            foreground: "foreground"
+            background: "transparent"
+          bindings:
+            text: "(machine.timestamp ?? 0) <= 0 ? \"Waiting for status\" : \"Axis not available\""
+          id: "unavailable-reason"
+          text_align: "center"
+        -
+          kind: "button"
+          text: "Machine status"
+          layout:
+            shrink: 0
+            basis: 46
+            min_height: 46
+            max_height: 96
+            grow: 1
+          style:
+            text_role: "section"
+            background: "surface"
+            foreground: "foreground"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "navigate"
+                target: "status.yaml"
+                mode: "push"
+          id: "n7"
+          text_align: "center"
+          asset: "shared/icons/activity.png"
+      layout:
+        gap: 12
+        grow: 1
+        basis: 0
+        overflow: "scroll"
+      style:
+        background: "transparent"
+      id: "n5"
+    -
+      kind: "container"
+      children:
+        -
+          kind: "button"
+          text: "Back"
+          layout:
+            height: 40
+            shrink: 0
+            grow: 1
+            basis: 0
+          style:
+            text_role: "button"
+            background: "raised"
+            foreground: "foreground"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "back"
+          id: "n9"
+          asset: "shared/icons/arrow-left.png"
+        -
+          kind: "button"
+          text: "Stop"
+          layout:
+            height: 40
+            shrink: 0
+            grow: 1
+            basis: 0
+          style:
+            text_role: "button"
+            background: "danger_surface"
+            foreground: "error"
+            radius: 8
+          events:
+            activate:
+              -
+                kind: "navigate"
+                target: "stop.yaml"
+                mode: "push"
+          id: "n10"
+          asset: "shared/icons/player-stop.png"
+      layout:
+        direction: "row"
+        gap: 6
+        shrink: 0
+        height: 40
+      style:
+        background: "transparent"
+      id: "n8"
+  layout:
+    width:
+      percent: 100
+    height:
+      percent: 100
+    gap: 3
+    padding: 8
+  style:
+    background: "background"
+  id: "n1"
+variants:
+  -
+    max_width: 699
+    min_width: 320
+    priority: 5
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/eye.png"
+              layout:
+                width: 24
+                height: 24
+                shrink: 0
+              style:
+                foreground: "accent"
+                background: "transparent"
+              bindings:
+                text: >-
+                  concat(parameters.axis == "a" ? "A" : parameters.axis == "y" ?
+                  "Y" : parameters.axis == "z" ? "Z" : "X", " observations")
+              id: "n3"
+            -
+              kind: "text"
+              text: "Axis observations"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 1
+                min_width: 0
+              style:
+                text_role: "compact_title"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 2
+              overflow: "ellipsis"
+              bindings:
+                text: >-
+                  concat(parameters.axis == "a" ? "A" : parameters.axis == "y" ?
+                  "Y" : parameters.axis == "z" ? "Z" : "X", " observations")
+              id: "n4"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 6
+            height: "auto"
+            shrink: 0
+            min_height: 34
+            padding:
+              top: 0
+              right: 8
+              bottom: 0
+              left: 8
+          style:
+            background: "transparent"
+          id: "n2"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "text"
+              text: "Machine status"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "body"
+                foreground: "foreground"
+                background: "transparent"
+              bindings:
+                text: >-
+                  (((machine.machine_state ?? "") == "" || machine.machine_state
+                  == "unknown" || machine.machine_state == "Unknown") ? "Waiting
+                  for status" : text(machine.machine_state))
+              id: "n6"
+              text_align: "center"
+            -
+              kind: "banner"
+              tone: "warning"
+              size: "small"
+              text: "Position is stale"
+
+              visible_when: >-
+                (at(machine.axes, ((machine.configured_axes ?? null) == null ?
+                parameters.axis : at(machine.configured_axes, parameters.axis ==
+                "a" ? "A" : parameters.axis == "y" ? "Y" : parameters.axis ==
+                "z" ? "Z" : "X"))).validity ?? "") == "stale" ||
+                (at(machine.machine_axes, ((machine.configured_axes ?? null) ==
+                null ? parameters.axis : at(machine.configured_axes,
+                parameters.axis == "a" ? "A" : parameters.axis == "y" ? "Y" :
+                parameters.axis == "z" ? "Z" : "X"))).validity ?? "") == "stale"
+                || (at(machine.work_axes, ((machine.configured_axes ?? null) ==
+                null ? parameters.axis : at(machine.configured_axes,
+                parameters.axis == "a" ? "A" : parameters.axis == "y" ? "Y" :
+                parameters.axis == "z" ? "Z" : "X"))).validity ?? "") == "stale"
+              id: "position_stale"
+              a11y: {label: "Position is stale"}
+            -
+              kind: "button"
+              text: "Refresh"
+              layout:
+                shrink: 0
+                basis: 46
+                min_height: 46
+                max_height: 96
+                grow: 1
+              style:
+                text_role: "button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              a11y:
+                disabled_reason: >-
+                  Requires the appropriate observed state, connection,
+                  capability and host authorization.
+                label: "Refresh"
+              events:
+                activate:
+                  -
+                    kind: "machine_request"
+                    intent:
+                      kind: "refresh_status"
+              id: "n8"
+              asset: "shared/icons/refresh.png"
+              bindings:
+                text: >-
+                  (screen.status_refresh_delivery ?? "") == "pending" ?
+                  "Checking…" : (screen.status_refresh_delivery ?? "") ==
+                  "uncertain" ? "No reply" : (screen.status_refresh_delivery ??
+                  "") == "not_sent" ? "Not sent" : "Refresh"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "container"
+                  id: "prow1"
+                  children:
+                    -
+                      kind: "container"
+                      children:
+                        -
+                          kind: "text"
+                          text: "Displayed position"
+                          wrap: "none"
+                          layout:
+                            height: "auto"
+                            shrink: 0
+                          style:
+                            text_role: "caption"
+                            foreground: "muted"
+                            background: "transparent"
+                          id: "n11"
+                          max_lines: 1
+                          overflow: "ellipsis"
+                        -
+                          kind: "text"
+                          text: "—"
+                          wrap: "none"
+                          layout:
+                            height: "auto"
+                            shrink: 0
+                          style:
+                            text_role: "section"
+                            foreground: "foreground"
+                            background: "transparent"
+                          bindings:
+                            text: >-
+                              at(machine.axes, ((machine.configured_axes ??
+                              null) == null ? parameters.axis :
+                              at(machine.configured_axes, parameters.axis == "a"
+                              ? "A" : parameters.axis == "y" ? "Y" :
+                              parameters.axis == "z" ? "Z" : "X"))).validity ==
+                              "known" && at(machine.axes,
+                              ((machine.configured_axes ?? null) == null ?
+                              parameters.axis : at(machine.configured_axes,
+                              parameters.axis == "a" ? "A" : parameters.axis ==
+                              "y" ? "Y" : parameters.axis == "z" ? "Z" :
+                              "X"))).value != null && (at(machine.axes,
+                              ((machine.configured_axes ?? null) == null ?
+                              parameters.axis : at(machine.configured_axes,
+                              parameters.axis == "a" ? "A" : parameters.axis ==
+                              "y" ? "Y" : parameters.axis == "z" ? "Z" :
+                              "X"))).unit ?? "") != "" ?
+                              concat(text(at(machine.axes,
+                              ((machine.configured_axes ?? null) == null ?
+                              parameters.axis : at(machine.configured_axes,
+                              parameters.axis == "a" ? "A" : parameters.axis ==
+                              "y" ? "Y" : parameters.axis == "z" ? "Z" :
+                              "X"))).value), " ", at(machine.axes,
+                              ((machine.configured_axes ?? null) == null ?
+                              parameters.axis : at(machine.configured_axes,
+                              parameters.axis == "a" ? "A" : parameters.axis ==
+                              "y" ? "Y" : parameters.axis == "z" ? "Z" :
+                              "X"))).unit) : at(machine.axes,
+                              ((machine.configured_axes ?? null) == null ?
+                              parameters.axis : at(machine.configured_axes,
+                              parameters.axis == "a" ? "A" : parameters.axis ==
+                              "y" ? "Y" : parameters.axis == "z" ? "Z" :
+                              "X"))).validity == "stale" ? ((at(machine.axes,
+                              ((machine.configured_axes ?? null) == null ?
+                              parameters.axis : at(machine.configured_axes,
+                              parameters.axis == "a" ? "A" : parameters.axis ==
+                              "y" ? "Y" : parameters.axis == "z" ? "Z" :
+                              "X"))).observed_at ?? 0) > 0 && (time.ms ?? 0) >=
+                              (at(machine.axes, ((machine.configured_axes ??
+                              null) == null ? parameters.axis :
+                              at(machine.configured_axes, parameters.axis == "a"
+                              ? "A" : parameters.axis == "y" ? "Y" :
+                              parameters.axis == "z" ? "Z" : "X"))).observed_at
+                              ?? 0) ? concat("Stale · ", text(floor((time.ms -
+                              (at(machine.axes, ((machine.configured_axes ??
+                              null) == null ? parameters.axis :
+                              at(machine.configured_axes, parameters.axis == "a"
+                              ? "A" : parameters.axis == "y" ? "Y" :
+                              parameters.axis == "z" ? "Z" : "X"))).observed_at
+                              ?? 0)) / 1000)), " s") : "Stale") : "No reading"
+                          id: "n12"
+                          max_lines: 1
+                          overflow: "ellipsis"
+                      layout:
+                        gap: 6
+                        padding: 8
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                        justify: "center"
+                      style:
+                        background: "surface"
+                        radius: 12
+                      id: "n10"
+                    -
+                      kind: "container"
+                      children:
+                        -
+                          kind: "text"
+                          text: "Machine position"
+                          wrap: "none"
+                          layout:
+                            height: "auto"
+                            shrink: 0
+                          style:
+                            text_role: "caption"
+                            foreground: "muted"
+                            background: "transparent"
+                          id: "n14"
+                          max_lines: 1
+                          overflow: "ellipsis"
+                        -
+                          kind: "text"
+                          text: "—"
+                          wrap: "none"
+                          layout:
+                            height: "auto"
+                            shrink: 0
+                          style:
+                            text_role: "section"
+                            foreground: "foreground"
+                            background: "transparent"
+                          bindings:
+                            text: >-
+                              at(machine.machine_axes, ((machine.configured_axes
+                              ?? null) == null ? parameters.axis :
+                              at(machine.configured_axes, parameters.axis == "a"
+                              ? "A" : parameters.axis == "y" ? "Y" :
+                              parameters.axis == "z" ? "Z" : "X"))).validity ==
+                              "known" && at(machine.machine_axes,
+                              ((machine.configured_axes ?? null) == null ?
+                              parameters.axis : at(machine.configured_axes,
+                              parameters.axis == "a" ? "A" : parameters.axis ==
+                              "y" ? "Y" : parameters.axis == "z" ? "Z" :
+                              "X"))).value != null && (at(machine.machine_axes,
+                              ((machine.configured_axes ?? null) == null ?
+                              parameters.axis : at(machine.configured_axes,
+                              parameters.axis == "a" ? "A" : parameters.axis ==
+                              "y" ? "Y" : parameters.axis == "z" ? "Z" :
+                              "X"))).unit ?? "") != "" ?
+                              concat(text(at(machine.machine_axes,
+                              ((machine.configured_axes ?? null) == null ?
+                              parameters.axis : at(machine.configured_axes,
+                              parameters.axis == "a" ? "A" : parameters.axis ==
+                              "y" ? "Y" : parameters.axis == "z" ? "Z" :
+                              "X"))).value), " ", at(machine.machine_axes,
+                              ((machine.configured_axes ?? null) == null ?
+                              parameters.axis : at(machine.configured_axes,
+                              parameters.axis == "a" ? "A" : parameters.axis ==
+                              "y" ? "Y" : parameters.axis == "z" ? "Z" :
+                              "X"))).unit) : at(machine.machine_axes,
+                              ((machine.configured_axes ?? null) == null ?
+                              parameters.axis : at(machine.configured_axes,
+                              parameters.axis == "a" ? "A" : parameters.axis ==
+                              "y" ? "Y" : parameters.axis == "z" ? "Z" :
+                              "X"))).validity == "stale" ?
+                              ((at(machine.machine_axes,
+                              ((machine.configured_axes ?? null) == null ?
+                              parameters.axis : at(machine.configured_axes,
+                              parameters.axis == "a" ? "A" : parameters.axis ==
+                              "y" ? "Y" : parameters.axis == "z" ? "Z" :
+                              "X"))).observed_at ?? 0) > 0 && (time.ms ?? 0) >=
+                              (at(machine.machine_axes,
+                              ((machine.configured_axes ?? null) == null ?
+                              parameters.axis : at(machine.configured_axes,
+                              parameters.axis == "a" ? "A" : parameters.axis ==
+                              "y" ? "Y" : parameters.axis == "z" ? "Z" :
+                              "X"))).observed_at ?? 0) ? concat("Stale · ",
+                              text(floor((time.ms - (at(machine.machine_axes,
+                              ((machine.configured_axes ?? null) == null ?
+                              parameters.axis : at(machine.configured_axes,
+                              parameters.axis == "a" ? "A" : parameters.axis ==
+                              "y" ? "Y" : parameters.axis == "z" ? "Z" :
+                              "X"))).observed_at ?? 0)) / 1000)), " s") :
+                              "Stale") : "No reading"
+                          id: "n15"
+                          max_lines: 1
+                          overflow: "ellipsis"
+                      layout:
+                        gap: 6
+                        padding: 8
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                        justify: "center"
+                      style:
+                        background: "surface"
+                        radius: 12
+                      id: "n13"
+                    -
+                      kind: "container"
+                      children:
+                        -
+                          kind: "text"
+                          text: "Work position"
+                          wrap: "none"
+                          layout:
+                            height: "auto"
+                            shrink: 0
+                          style:
+                            text_role: "caption"
+                            foreground: "muted"
+                            background: "transparent"
+                          id: "n17"
+                          max_lines: 1
+                          overflow: "ellipsis"
+                        -
+                          kind: "text"
+                          text: "—"
+                          wrap: "none"
+                          layout:
+                            height: "auto"
+                            shrink: 0
+                          style:
+                            text_role: "section"
+                            foreground: "foreground"
+                            background: "transparent"
+                          bindings:
+                            text: >-
+                              at(machine.work_axes, ((machine.configured_axes ??
+                              null) == null ? parameters.axis :
+                              at(machine.configured_axes, parameters.axis == "a"
+                              ? "A" : parameters.axis == "y" ? "Y" :
+                              parameters.axis == "z" ? "Z" : "X"))).validity ==
+                              "known" && at(machine.work_axes,
+                              ((machine.configured_axes ?? null) == null ?
+                              parameters.axis : at(machine.configured_axes,
+                              parameters.axis == "a" ? "A" : parameters.axis ==
+                              "y" ? "Y" : parameters.axis == "z" ? "Z" :
+                              "X"))).value != null && (at(machine.work_axes,
+                              ((machine.configured_axes ?? null) == null ?
+                              parameters.axis : at(machine.configured_axes,
+                              parameters.axis == "a" ? "A" : parameters.axis ==
+                              "y" ? "Y" : parameters.axis == "z" ? "Z" :
+                              "X"))).unit ?? "") != "" ?
+                              concat(text(at(machine.work_axes,
+                              ((machine.configured_axes ?? null) == null ?
+                              parameters.axis : at(machine.configured_axes,
+                              parameters.axis == "a" ? "A" : parameters.axis ==
+                              "y" ? "Y" : parameters.axis == "z" ? "Z" :
+                              "X"))).value), " ", at(machine.work_axes,
+                              ((machine.configured_axes ?? null) == null ?
+                              parameters.axis : at(machine.configured_axes,
+                              parameters.axis == "a" ? "A" : parameters.axis ==
+                              "y" ? "Y" : parameters.axis == "z" ? "Z" :
+                              "X"))).unit) : at(machine.work_axes,
+                              ((machine.configured_axes ?? null) == null ?
+                              parameters.axis : at(machine.configured_axes,
+                              parameters.axis == "a" ? "A" : parameters.axis ==
+                              "y" ? "Y" : parameters.axis == "z" ? "Z" :
+                              "X"))).validity == "stale" ?
+                              ((at(machine.work_axes, ((machine.configured_axes
+                              ?? null) == null ? parameters.axis :
+                              at(machine.configured_axes, parameters.axis == "a"
+                              ? "A" : parameters.axis == "y" ? "Y" :
+                              parameters.axis == "z" ? "Z" : "X"))).observed_at
+                              ?? 0) > 0 && (time.ms ?? 0) >=
+                              (at(machine.work_axes, ((machine.configured_axes
+                              ?? null) == null ? parameters.axis :
+                              at(machine.configured_axes, parameters.axis == "a"
+                              ? "A" : parameters.axis == "y" ? "Y" :
+                              parameters.axis == "z" ? "Z" : "X"))).observed_at
+                              ?? 0) ? concat("Stale · ", text(floor((time.ms -
+                              (at(machine.work_axes, ((machine.configured_axes
+                              ?? null) == null ? parameters.axis :
+                              at(machine.configured_axes, parameters.axis == "a"
+                              ? "A" : parameters.axis == "y" ? "Y" :
+                              parameters.axis == "z" ? "Z" : "X"))).observed_at
+                              ?? 0)) / 1000)), " s") : "Stale") : "No reading"
+                          id: "n18"
+                          max_lines: 1
+                          overflow: "ellipsis"
+                      layout:
+                        gap: 6
+                        padding: 8
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                        justify: "center"
+                      style:
+                        background: "surface"
+                        radius: 12
+                      id: "n16"
+                  style:
+                    background: "transparent"
+                  layout:
+                    direction: "row"
+                    gap: 8
+                    basis: 62
+                    min_height: 62
+                    max_height: 130
+                    grow: 1
+                    shrink: 0
+              layout:
+                gap: 8
+                shrink: 0
+                grow: 1
+                basis: 62
+                min_height: 62
+                max_height: 130
+              style:
+                background: "transparent"
+              id: "n9"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "container"
+                  id: "prow2"
+                  children:
+                    -
+                      kind: "container"
+                      children:
+                        -
+                          kind: "text"
+                          text: "Reference"
+                          wrap: "none"
+                          layout:
+                            height: "auto"
+                            shrink: 0
+                          style:
+                            text_role: "caption"
+                            foreground: "muted"
+                            background: "transparent"
+                          id: "n21"
+                          max_lines: 1
+                          overflow: "ellipsis"
+                        -
+                          kind: "text"
+                          text: "—"
+                          wrap: "none"
+                          layout:
+                            height: "auto"
+                            shrink: 0
+                          style:
+                            text_role: "section"
+                            foreground: "foreground"
+                            background: "transparent"
+                          bindings:
+                            text: >-
+                              at(machine.homed, ((machine.configured_axes ??
+                              null) == null ? parameters.axis :
+                              at(machine.configured_axes, parameters.axis == "a"
+                              ? "A" : parameters.axis == "y" ? "Y" :
+                              parameters.axis == "z" ? "Z" : "X"))) ==
+                              "known_homed" ? "Referenced" : at(machine.homed,
+                              ((machine.configured_axes ?? null) == null ?
+                              parameters.axis : at(machine.configured_axes,
+                              parameters.axis == "a" ? "A" : parameters.axis ==
+                              "y" ? "Y" : parameters.axis == "z" ? "Z" : "X")))
+                              == "known_unhomed" ? "Not referenced" : "Not
+                              reported"
+                          id: "n22"
+                          max_lines: 1
+                          overflow: "ellipsis"
+                      layout:
+                        gap: 6
+                        padding: 8
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                        justify: "center"
+                      style:
+                        background: "surface"
+                        radius: 12
+                      id: "n20"
+                    -
+                      kind: "container"
+                      children:
+                        -
+                          kind: "text"
+                          text: "Endstops"
+                          wrap: "none"
+                          layout:
+                            height: "auto"
+                            shrink: 0
+                          style:
+                            text_role: "caption"
+                            foreground: "muted"
+                            background: "transparent"
+                          id: "n24"
+                          max_lines: 1
+                          overflow: "ellipsis"
+                        -
+                          kind: "text"
+                          text: "—"
+                          wrap: "none"
+                          layout:
+                            height: "auto"
+                            shrink: 0
+                          style:
+                            text_role: "section"
+                            foreground: "foreground"
+                            background: "transparent"
+                          bindings:
+                            text: >-
+                              concat(text((at(machine.endstops, parameters.axis
+                              == "a" ? "A" : parameters.axis == "y" ? "Y" :
+                              parameters.axis == "z" ? "Z" : "X") ??
+                              at(machine.endstops, ((machine.configured_axes ??
+                              null) == null ? parameters.axis :
+                              at(machine.configured_axes, parameters.axis == "a"
+                              ? "A" : parameters.axis == "y" ? "Y" :
+                              parameters.axis == "z" ? "Z" : "X"))) ??
+                              ((at(machine.endstops, concat(parameters.axis ==
+                              "a" ? "A" : parameters.axis == "y" ? "Y" :
+                              parameters.axis == "z" ? "Z" : "X", "_min")) ??
+                              "unknown") == "unknown" && (at(machine.endstops,
+                              concat(parameters.axis == "a" ? "A" :
+                              parameters.axis == "y" ? "Y" : parameters.axis ==
+                              "z" ? "Z" : "X", "_max")) ?? "unknown") ==
+                              "unknown" ? "Not reported" : (at(machine.endstops,
+                              concat(parameters.axis == "a" ? "A" :
+                              parameters.axis == "y" ? "Y" : parameters.axis ==
+                              "z" ? "Z" : "X", "_min")) ?? "unknown") ==
+                              (at(machine.endstops, concat(parameters.axis ==
+                              "a" ? "A" : parameters.axis == "y" ? "Y" :
+                              parameters.axis == "z" ? "Z" : "X", "_max")) ??
+                              "not reported") ? concat("Both ",
+                              (at(machine.endstops, concat(parameters.axis ==
+                              "a" ? "A" : parameters.axis == "y" ? "Y" :
+                              parameters.axis == "z" ? "Z" : "X", "_min")) ??
+                              "not reported")) : (at(machine.endstops,
+                              concat(parameters.axis == "a" ? "A" :
+                              parameters.axis == "y" ? "Y" : parameters.axis ==
+                              "z" ? "Z" : "X", "_max")) ?? "unknown") ==
+                              "unknown" || (at(machine.endstops,
+                              concat(parameters.axis == "a" ? "A" :
+                              parameters.axis == "y" ? "Y" : parameters.axis ==
+                              "z" ? "Z" : "X", "_min")) ?? "unknown") ==
+                              "triggered" ? concat("Min ", (at(machine.endstops,
+                              concat(parameters.axis == "a" ? "A" :
+                              parameters.axis == "y" ? "Y" : parameters.axis ==
+                              "z" ? "Z" : "X", "_min")) ?? "not reported")) :
+                              concat("Max ", (at(machine.endstops,
+                              concat(parameters.axis == "a" ? "A" :
+                              parameters.axis == "y" ? "Y" : parameters.axis ==
+                              "z" ? "Z" : "X", "_max")) ?? "not reported")))) ??
+                              "—"), "")
+                          id: "n25"
+                          max_lines: 1
+                          overflow: "ellipsis"
+                      layout:
+                        gap: 6
+                        padding: 8
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                        min_width: 0
+                        justify: "center"
+                      style:
+                        background: "surface"
+                        radius: 12
+                      id: "n23"
+                  style:
+                    background: "transparent"
+                  layout:
+                    direction: "row"
+                    gap: 8
+                    basis: 62
+                    min_height: 62
+                    max_height: 130
+                    grow: 1
+                    shrink: 0
+              layout:
+                gap: 8
+                shrink: 0
+                grow: 1
+                basis: 62
+                min_height: 62
+                max_height: 130
+              style:
+                background: "transparent"
+              id: "n19"
+            -
+              kind: "button"
+              text: "Fine movement"
+              layout:
+                shrink: 0
+                basis: 46
+                min_height: 46
+                max_height: 96
+                grow: 1
+              style:
+                text_role: "compact_title"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "move-axis.yaml"
+                    mode: "push"
+                    arguments:
+                      axis:
+                        expr: "parameters.axis"
+                      mode: "fine"
+              id: "n26"
+              text_align: "start"
+              asset: "shared/icons/arrows-diagonal.png"
+              extensions:
+                smoothie:font-size: 18
+                smoothie:icon-size: 26
+            -
+              kind: "button"
+              text: "Coarse movement"
+              layout:
+                shrink: 0
+                basis: 46
+                min_height: 46
+                max_height: 96
+                grow: 1
+              style:
+                text_role: "compact_title"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "move-axis.yaml"
+                    mode: "push"
+                    arguments:
+                      axis:
+                        expr: "parameters.axis"
+                      mode: "coarse"
+              id: "n27"
+              text_align: "start"
+              asset: "shared/icons/arrows-diagonal.png"
+              extensions:
+                smoothie:font-size: 18
+                smoothie:icon-size: 26
+            -
+              kind: "button"
+              text: "Work system"
+              layout:
+                shrink: 0
+                basis: 46
+                min_height: 46
+                max_height: 96
+                grow: 1
+              style:
+                text_role: "button"
+                background: "surface"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "work-offset.yaml"
+                    mode: "push"
+              id: "n28"
+              text_align: "start"
+              asset: "shared/icons/target.png"
+          layout:
+            gap: 12
+            grow: 1
+            basis: 0
+            overflow: "scroll"
+          style:
+            background: "transparent"
+          id: "n5"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 40
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n30"
+              asset: "shared/icons/arrow-left.png"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 40
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "stop.yaml"
+                    mode: "push"
+              id: "n31"
+              asset: "shared/icons/player-stop.png"
+          layout:
+            direction: "row"
+            gap: 6
+            shrink: 0
+            height: 40
+          style:
+            background: "transparent"
+          id: "n29"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 3
+        padding: 8
+      style:
+        background: "background"
+      id: "n1"
+    when: >-
+      (parameters.axis == "x" && ((at(machine.axes, ((machine.configured_axes ??
+      null) == null ? "x" : machine.configured_axes.X)) ?? null) != null)) ||
+      (parameters.axis == "y" && ((at(machine.axes, ((machine.configured_axes ??
+      null) == null ? "y" : machine.configured_axes.Y)) ?? null) != null &&
+      (machine.interface_profile.lathe != true ||
+      machine.interface_profile.printer == true || machine.interface_profile.cnc
+      == true || machine.interface_profile.laser == true ||
+      machine.interface_profile.plotter == true))) || (parameters.axis == "z" &&
+      ((at(machine.axes, ((machine.configured_axes ?? null) == null ? "z" :
+      machine.configured_axes.Z)) ?? null) != null)) || (parameters.axis == "a"
+      && ((at(machine.axes, ((machine.configured_axes ?? null) == null ? "a" :
+      machine.configured_axes.A)) ?? null) != null)) || (parameters.axis == "b"
+      && ((at(machine.axes, ((machine.configured_axes ?? null) == null ? "b" :
+      machine.configured_axes.B)) ?? null) != null)) || (parameters.axis == "c"
+      && ((at(machine.axes, ((machine.configured_axes ?? null) == null ? "c" :
+      machine.configured_axes.C)) ?? null) != null))
+  -
+    when: >-
+      (parameters.axis == "x" && ((at(machine.axes, ((machine.configured_axes ??
+      null) == null ? "x" : machine.configured_axes.X)) ?? null) != null)) ||
+      (parameters.axis == "y" && ((at(machine.axes, ((machine.configured_axes ??
+      null) == null ? "y" : machine.configured_axes.Y)) ?? null) != null &&
+      (machine.interface_profile.lathe != true ||
+      machine.interface_profile.printer == true || machine.interface_profile.cnc
+      == true || machine.interface_profile.laser == true ||
+      machine.interface_profile.plotter == true))) || (parameters.axis == "z" &&
+      ((at(machine.axes, ((machine.configured_axes ?? null) == null ? "z" :
+      machine.configured_axes.Z)) ?? null) != null)) || (parameters.axis == "a"
+      && ((at(machine.axes, ((machine.configured_axes ?? null) == null ? "a" :
+      machine.configured_axes.A)) ?? null) != null)) || (parameters.axis == "b"
+      && ((at(machine.axes, ((machine.configured_axes ?? null) == null ? "b" :
+      machine.configured_axes.B)) ?? null) != null)) || (parameters.axis == "c"
+      && ((at(machine.axes, ((machine.configured_axes ?? null) == null ? "c" :
+      machine.configured_axes.C)) ?? null) != null))
+    priority: 1
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "icon"
+              asset: "shared/icons/eye.png"
+              layout:
+                width: 24
+                height: 24
+                shrink: 0
+              style:
+                foreground: "accent"
+                background: "transparent"
+              bindings:
+                text: >-
+                  concat(parameters.axis == "a" ? "A" : parameters.axis == "y" ?
+                  "Y" : parameters.axis == "z" ? "Z" : "X", " observations")
+              id: "n3"
+            -
+              kind: "text"
+              text: "Axis observations"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 1
+                min_width: 0
+              style:
+                text_role: "compact_title"
+                foreground: "foreground"
+                background: "transparent"
+              max_lines: 2
+              overflow: "ellipsis"
+              bindings:
+                text: >-
+                  concat(parameters.axis == "a" ? "A" : parameters.axis == "y" ?
+                  "Y" : parameters.axis == "z" ? "Z" : "X", " observations")
+              id: "n4"
+          layout:
+            direction: "row"
+            align: "center"
+            justify: "center"
+            gap: 6
+            height: "auto"
+            shrink: 0
+            min_height: 34
+            padding:
+              top: 0
+              right: 8
+              bottom: 0
+              left: 8
+          style:
+            background: "transparent"
+          id: "n2"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "container"
+                  children:
+                    -
+                      kind: "text"
+                      text: "State"
+                      wrap: "word"
+                      layout:
+                        height: "auto"
+                        shrink: 0
+                        grow: 0
+                        basis: 40
+                      style:
+                        text_role: "caption"
+                        foreground: "muted"
+                        background: "transparent"
+                      id: "n8"
+                      text_align: "start"
+                    -
+                      kind: "text"
+                      text: "—"
+                      wrap: "word"
+                      layout:
+                        height: "auto"
+                        shrink: 0
+                        grow: 1
+                        basis: 0
+                      style:
+                        text_role: "body"
+                        foreground: "foreground"
+                        background: "transparent"
+                      bindings:
+                        text: >-
+                          (((machine.machine_state ?? "") == "" ||
+                          machine.machine_state == "unknown" ||
+                          machine.machine_state == "Unknown") ? "Waiting for
+                          status" : text(machine.machine_state))
+                      id: "n9"
+                      text_align: "start"
+                  layout:
+                    gap: 6
+                    padding:
+                      left: 6
+                      right: 6
+                      top: 0
+                      bottom: 0
+                    shrink: 0
+                    direction: "row"
+                    align: "center"
+                  style:
+                    background: "surface"
+                    radius: 10
+                  id: "n7"
+                -
+                  kind: "container"
+                  children:
+                    -
+                      kind: "text"
+                      text: "File"
+                      wrap: "word"
+                      layout:
+                        height: "auto"
+                        shrink: 0
+                        grow: 0
+                        basis: 40
+                      style:
+                        text_role: "caption"
+                        foreground: "muted"
+                        background: "transparent"
+                      id: "n11"
+                      text_align: "start"
+                    -
+                      kind: "text"
+                      text: "—"
+                      wrap: "char"
+                      layout:
+                        shrink: 0
+                        width: 202
+                        height: "auto"
+                      style:
+                        {"text_role":"file_name","foreground":"foreground","background":"transparent"}
+                      bindings:
+                        text: >-
+                          (machine.job.path ?? "") != "" ?
+                          text(machine.job.path) : (machine.job.reported_name ??
+                          "") != "" ? concat((machine.job.elapsed_s.validity ??
+                          "") == "known" ? "Reported · " : "Last report · ",
+                          machine.job.reported_name) : machine.job.state ==
+                          "idle" ? "None selected" : "Not reported"
+                      id: "n12"
+                      text_align: "start"
+                  layout:
+                    gap: 6
+                    padding:
+                      left: 6
+                      right: 6
+                      top: 0
+                      bottom: 0
+                    shrink: 0
+                    direction: "row"
+                    align: "center"
+                  style:
+                    background: "surface"
+                    radius: 10
+                  id: "n10"
+                -
+                  kind: "container"
+                  id: "rail_times"
+                  children:
+                    -
+                      kind: "container"
+                      children:
+                        -
+                          kind: "text"
+                          text: "Progress (%)"
+                          wrap: "word"
+                          layout:
+                            height: "auto"
+                            shrink: 0
+                          style:
+                            text_role: "caption"
+                            foreground: "muted"
+                            background: "transparent"
+                          id: "n14"
+                          text_align: "center"
+                        -
+                          kind: "text"
+                          text: "—"
+                          wrap: "word"
+                          layout:
+                            height: "auto"
+                            shrink: 0
+                          style:
+                            text_role: "body"
+                            foreground: "foreground"
+                            background: "transparent"
+                          bindings:
+                            text: >-
+                              (machine.job.percent.validity ?? "unknown") ==
+                              "known" ? text(machine.job.percent.value ?? "No
+                              reading") : "No reading"
+                          id: "n15"
+                          text_align: "center"
+                        -
+                          id: "n15-progress"
+                          kind: "progress"
+                          min: 0
+                          max: 100
+                          value: 0
+                          bindings:
+                            value: "machine.job.percent.value ?? 0"
+                          visible_when: >-
+                            (machine.job.percent.validity ?? "") == "known" &&
+                            machine.job.percent.value != null &&
+                            machine.job.percent.value >= 0 &&
+                            machine.job.percent.value <= 100
+                          layout:
+                            height: 6
+                            shrink: 0
+                            width: 80
+                          style:
+                            background: "raised"
+                            foreground: "accent"
+                            radius: 3
+                          a11y:
+                            label: "Job progress"
+                      layout:
+                        gap: 2
+                        padding: 2
+                        shrink: 0
+                        direction: "column"
+                        align: "center"
+                        grow: 1
+                        basis: 0
+                        justify: "center"
+                      style:
+                        background: "surface"
+                        radius: 10
+                      id: "n13"
+                    -
+                      kind: "time_remaining"
+                      id: "rail_countdown"
+                      label: "Time left"
+                      size: "small"
+                      visible_when: >-
+                        (machine.job.state ?? "") == "running" &&
+                        (machine.job.remaining_s.validity ?? "") == "known" &&
+                        (machine.job.remaining_s.unit ?? "") == "second" &&
+                        (machine.job.remaining_s.value ?? -1) >= 0 &&
+                        (machine.job.elapsed_s.validity ?? "") == "known" &&
+                        (machine.job.elapsed_s.unit ?? "") == "second" &&
+                        (machine.job.elapsed_s.value ?? -1) >= 0
+                      layout:
+                        width: 148
+                        shrink: 0
+                        padding: 2
+                  layout:
+                    direction: "row"
+                    height: 68
+                    gap: 6
+                    align: "stretch"
+                    shrink: 0
+                    padding:
+                      top: 0
+                      bottom: 0
+                      left: 2
+                      right: 4
+                -
+                  id: "workspace_divider"
+                  kind: "divider"
+                  size: "small"
+                  layout:
+                    height: 1
+                    shrink: 0
+                -
+                  kind: "menu_link"
+                  text: "Job"
+                  icon: "shared/icons/list-details.png"
+                  variant: "normal"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "job.yaml"
+                        mode: "push"
+                  id: "n16"
+                  layout: {}
+                -
+                  kind: "menu_link"
+                  text: "Coordinates"
+                  icon: "shared/icons/focus-2.png"
+                  variant: "current"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "axis-info.yaml"
+                        mode: "push"
+                  id: "n17"
+                  layout: {}
+                -
+                  kind: "menu_link"
+                  text: "Motion"
+                  icon: "shared/icons/arrows-move.png"
+                  variant: "normal"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "motion.yaml"
+                        mode: "push"
+                  id: "n18"
+                  layout: {}
+                -
+                  kind: "menu_link"
+                  text: "Settings"
+                  icon: "shared/icons/settings.png"
+                  variant: "normal"
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "settings.yaml"
+                        mode: "push"
+                  id: "n19"
+                  layout: {}
+              layout:
+                width: 260
+                shrink: 0
+                gap: 1
+                overflow: "scroll"
+              style:
+                background: "surface"
+                radius: 8
+              id: "n6"
+            -
+              kind: "divider"
+              orientation: "vertical"
+              size: "medium"
+              layout:
+                shrink: 0
+              id: "n20"
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  text: "Machine status"
+                  wrap: "word"
+                  layout:
+                    height: "auto"
+                    shrink: 0
+                  style:
+                    text_role: "body"
+                    foreground: "foreground"
+                    background: "transparent"
+                  bindings:
+                    text: >-
+                      (((machine.machine_state ?? "") == "" ||
+                      machine.machine_state == "unknown" ||
+                      machine.machine_state == "Unknown") ? "Waiting for status"
+                      : text(machine.machine_state))
+                  id: "n22"
+                  text_align: "center"
+                -
+                  kind: "banner"
+                  tone: "warning"
+                  size: "small"
+                  text: "Position is stale"
+
+                  visible_when: >-
+                    (at(machine.axes, ((machine.configured_axes ?? null) == null
+                    ? parameters.axis : at(machine.configured_axes,
+                    parameters.axis == "a" ? "A" : parameters.axis == "y" ? "Y"
+                    : parameters.axis == "z" ? "Z" : "X"))).validity ?? "") ==
+                    "stale" || (at(machine.machine_axes,
+                    ((machine.configured_axes ?? null) == null ? parameters.axis
+                    : at(machine.configured_axes, parameters.axis == "a" ? "A" :
+                    parameters.axis == "y" ? "Y" : parameters.axis == "z" ? "Z"
+                    : "X"))).validity ?? "") == "stale" ||
+                    (at(machine.work_axes, ((machine.configured_axes ?? null) ==
+                    null ? parameters.axis : at(machine.configured_axes,
+                    parameters.axis == "a" ? "A" : parameters.axis == "y" ? "Y"
+                    : parameters.axis == "z" ? "Z" : "X"))).validity ?? "") ==
+                    "stale"
+                  id: "position_stale"
+                  a11y: {label: "Position is stale"}
+                -
+                  kind: "button"
+                  text: "Refresh"
+                  layout:
+                    shrink: 0
+                    basis: 46
+                    min_height: 46
+                    max_height: 96
+                    grow: 1
+                  style:
+                    text_role: "button"
+                    background: "raised"
+                    foreground: "foreground"
+                    radius: 8
+                  a11y:
+                    disabled_reason: >-
+                      Requires the appropriate observed state, connection,
+                      capability and host authorization.
+                    label: "Refresh"
+                  events:
+                    activate:
+                      -
+                        kind: "machine_request"
+                        intent:
+                          kind: "refresh_status"
+                  id: "n24"
+                  asset: "shared/icons/refresh.png"
+                  bindings:
+                    text: >-
+                      (screen.status_refresh_delivery ?? "") == "pending" ?
+                      "Checking…" : (screen.status_refresh_delivery ?? "") ==
+                      "uncertain" ? "No reply" : (screen.status_refresh_delivery
+                      ?? "") == "not_sent" ? "Not sent" : "Refresh"
+                -
+                  kind: "container"
+                  children:
+                    -
+                      kind: "container"
+                      id: "prow1"
+                      children:
+                        -
+                          kind: "container"
+                          children:
+                            -
+                              kind: "text"
+                              text: "Displayed position"
+                              wrap: "none"
+                              layout:
+                                height: "auto"
+                                shrink: 0
+                              style:
+                                text_role: "caption"
+                                foreground: "muted"
+                                background: "transparent"
+                              id: "n27"
+                              max_lines: 1
+                              overflow: "ellipsis"
+                            -
+                              kind: "text"
+                              text: "—"
+                              wrap: "none"
+                              layout:
+                                height: "auto"
+                                shrink: 0
+                              style:
+                                text_role: "section"
+                                foreground: "foreground"
+                                background: "transparent"
+                              bindings:
+                                text: >-
+                                  at(machine.axes, ((machine.configured_axes ??
+                                  null) == null ? parameters.axis :
+                                  at(machine.configured_axes, parameters.axis ==
+                                  "a" ? "A" : parameters.axis == "y" ? "Y" :
+                                  parameters.axis == "z" ? "Z" : "X"))).validity
+                                  == "known" && at(machine.axes,
+                                  ((machine.configured_axes ?? null) == null ?
+                                  parameters.axis : at(machine.configured_axes,
+                                  parameters.axis == "a" ? "A" : parameters.axis
+                                  == "y" ? "Y" : parameters.axis == "z" ? "Z" :
+                                  "X"))).value != null && (at(machine.axes,
+                                  ((machine.configured_axes ?? null) == null ?
+                                  parameters.axis : at(machine.configured_axes,
+                                  parameters.axis == "a" ? "A" : parameters.axis
+                                  == "y" ? "Y" : parameters.axis == "z" ? "Z" :
+                                  "X"))).unit ?? "") != "" ?
+                                  concat(text(at(machine.axes,
+                                  ((machine.configured_axes ?? null) == null ?
+                                  parameters.axis : at(machine.configured_axes,
+                                  parameters.axis == "a" ? "A" : parameters.axis
+                                  == "y" ? "Y" : parameters.axis == "z" ? "Z" :
+                                  "X"))).value), " ", at(machine.axes,
+                                  ((machine.configured_axes ?? null) == null ?
+                                  parameters.axis : at(machine.configured_axes,
+                                  parameters.axis == "a" ? "A" : parameters.axis
+                                  == "y" ? "Y" : parameters.axis == "z" ? "Z" :
+                                  "X"))).unit) : at(machine.axes,
+                                  ((machine.configured_axes ?? null) == null ?
+                                  parameters.axis : at(machine.configured_axes,
+                                  parameters.axis == "a" ? "A" : parameters.axis
+                                  == "y" ? "Y" : parameters.axis == "z" ? "Z" :
+                                  "X"))).validity == "stale" ?
+                                  ((at(machine.axes, ((machine.configured_axes
+                                  ?? null) == null ? parameters.axis :
+                                  at(machine.configured_axes, parameters.axis ==
+                                  "a" ? "A" : parameters.axis == "y" ? "Y" :
+                                  parameters.axis == "z" ? "Z" :
+                                  "X"))).observed_at ?? 0) > 0 && (time.ms ?? 0)
+                                  >= (at(machine.axes, ((machine.configured_axes
+                                  ?? null) == null ? parameters.axis :
+                                  at(machine.configured_axes, parameters.axis ==
+                                  "a" ? "A" : parameters.axis == "y" ? "Y" :
+                                  parameters.axis == "z" ? "Z" :
+                                  "X"))).observed_at ?? 0) ? concat("Stale · ",
+                                  text(floor((time.ms - (at(machine.axes,
+                                  ((machine.configured_axes ?? null) == null ?
+                                  parameters.axis : at(machine.configured_axes,
+                                  parameters.axis == "a" ? "A" : parameters.axis
+                                  == "y" ? "Y" : parameters.axis == "z" ? "Z" :
+                                  "X"))).observed_at ?? 0)) / 1000)), " s") :
+                                  "Stale") : "No reading"
+                              id: "n28"
+                              max_lines: 1
+                              overflow: "ellipsis"
+                          layout:
+                            gap: 6
+                            padding: 8
+                            shrink: 0
+                            grow: 1
+                            basis: 0
+                            min_width: 0
+                            justify: "center"
+                          style:
+                            background: "surface"
+                            radius: 12
+                          id: "n26"
+                        -
+                          kind: "container"
+                          children:
+                            -
+                              kind: "text"
+                              text: "Machine position"
+                              wrap: "none"
+                              layout:
+                                height: "auto"
+                                shrink: 0
+                              style:
+                                text_role: "caption"
+                                foreground: "muted"
+                                background: "transparent"
+                              id: "n30"
+                              max_lines: 1
+                              overflow: "ellipsis"
+                            -
+                              kind: "text"
+                              text: "—"
+                              wrap: "none"
+                              layout:
+                                height: "auto"
+                                shrink: 0
+                              style:
+                                text_role: "section"
+                                foreground: "foreground"
+                                background: "transparent"
+                              bindings:
+                                text: >-
+                                  at(machine.machine_axes,
+                                  ((machine.configured_axes ?? null) == null ?
+                                  parameters.axis : at(machine.configured_axes,
+                                  parameters.axis == "a" ? "A" : parameters.axis
+                                  == "y" ? "Y" : parameters.axis == "z" ? "Z" :
+                                  "X"))).validity == "known" &&
+                                  at(machine.machine_axes,
+                                  ((machine.configured_axes ?? null) == null ?
+                                  parameters.axis : at(machine.configured_axes,
+                                  parameters.axis == "a" ? "A" : parameters.axis
+                                  == "y" ? "Y" : parameters.axis == "z" ? "Z" :
+                                  "X"))).value != null &&
+                                  (at(machine.machine_axes,
+                                  ((machine.configured_axes ?? null) == null ?
+                                  parameters.axis : at(machine.configured_axes,
+                                  parameters.axis == "a" ? "A" : parameters.axis
+                                  == "y" ? "Y" : parameters.axis == "z" ? "Z" :
+                                  "X"))).unit ?? "") != "" ?
+                                  concat(text(at(machine.machine_axes,
+                                  ((machine.configured_axes ?? null) == null ?
+                                  parameters.axis : at(machine.configured_axes,
+                                  parameters.axis == "a" ? "A" : parameters.axis
+                                  == "y" ? "Y" : parameters.axis == "z" ? "Z" :
+                                  "X"))).value), " ", at(machine.machine_axes,
+                                  ((machine.configured_axes ?? null) == null ?
+                                  parameters.axis : at(machine.configured_axes,
+                                  parameters.axis == "a" ? "A" : parameters.axis
+                                  == "y" ? "Y" : parameters.axis == "z" ? "Z" :
+                                  "X"))).unit) : at(machine.machine_axes,
+                                  ((machine.configured_axes ?? null) == null ?
+                                  parameters.axis : at(machine.configured_axes,
+                                  parameters.axis == "a" ? "A" : parameters.axis
+                                  == "y" ? "Y" : parameters.axis == "z" ? "Z" :
+                                  "X"))).validity == "stale" ?
+                                  ((at(machine.machine_axes,
+                                  ((machine.configured_axes ?? null) == null ?
+                                  parameters.axis : at(machine.configured_axes,
+                                  parameters.axis == "a" ? "A" : parameters.axis
+                                  == "y" ? "Y" : parameters.axis == "z" ? "Z" :
+                                  "X"))).observed_at ?? 0) > 0 && (time.ms ?? 0)
+                                  >= (at(machine.machine_axes,
+                                  ((machine.configured_axes ?? null) == null ?
+                                  parameters.axis : at(machine.configured_axes,
+                                  parameters.axis == "a" ? "A" : parameters.axis
+                                  == "y" ? "Y" : parameters.axis == "z" ? "Z" :
+                                  "X"))).observed_at ?? 0) ? concat("Stale · ",
+                                  text(floor((time.ms -
+                                  (at(machine.machine_axes,
+                                  ((machine.configured_axes ?? null) == null ?
+                                  parameters.axis : at(machine.configured_axes,
+                                  parameters.axis == "a" ? "A" : parameters.axis
+                                  == "y" ? "Y" : parameters.axis == "z" ? "Z" :
+                                  "X"))).observed_at ?? 0)) / 1000)), " s") :
+                                  "Stale") : "No reading"
+                              id: "n31"
+                              max_lines: 1
+                              overflow: "ellipsis"
+                          layout:
+                            gap: 6
+                            padding: 8
+                            shrink: 0
+                            grow: 1
+                            basis: 0
+                            min_width: 0
+                            justify: "center"
+                          style:
+                            background: "surface"
+                            radius: 12
+                          id: "n29"
+                      style:
+                        background: "transparent"
+                      layout:
+                        direction: "row"
+                        gap: 8
+                        basis: 62
+                        min_height: 62
+                        max_height: 130
+                        grow: 1
+                        shrink: 0
+                    -
+                      kind: "container"
+                      id: "prow2"
+                      children:
+                        -
+                          kind: "container"
+                          children:
+                            -
+                              kind: "text"
+                              text: "Work position"
+                              wrap: "none"
+                              layout:
+                                height: "auto"
+                                shrink: 0
+                              style:
+                                text_role: "caption"
+                                foreground: "muted"
+                                background: "transparent"
+                              id: "n33"
+                              max_lines: 1
+                              overflow: "ellipsis"
+                            -
+                              kind: "text"
+                              text: "—"
+                              wrap: "none"
+                              layout:
+                                height: "auto"
+                                shrink: 0
+                              style:
+                                text_role: "section"
+                                foreground: "foreground"
+                                background: "transparent"
+                              bindings:
+                                text: >-
+                                  at(machine.work_axes,
+                                  ((machine.configured_axes ?? null) == null ?
+                                  parameters.axis : at(machine.configured_axes,
+                                  parameters.axis == "a" ? "A" : parameters.axis
+                                  == "y" ? "Y" : parameters.axis == "z" ? "Z" :
+                                  "X"))).validity == "known" &&
+                                  at(machine.work_axes,
+                                  ((machine.configured_axes ?? null) == null ?
+                                  parameters.axis : at(machine.configured_axes,
+                                  parameters.axis == "a" ? "A" : parameters.axis
+                                  == "y" ? "Y" : parameters.axis == "z" ? "Z" :
+                                  "X"))).value != null && (at(machine.work_axes,
+                                  ((machine.configured_axes ?? null) == null ?
+                                  parameters.axis : at(machine.configured_axes,
+                                  parameters.axis == "a" ? "A" : parameters.axis
+                                  == "y" ? "Y" : parameters.axis == "z" ? "Z" :
+                                  "X"))).unit ?? "") != "" ?
+                                  concat(text(at(machine.work_axes,
+                                  ((machine.configured_axes ?? null) == null ?
+                                  parameters.axis : at(machine.configured_axes,
+                                  parameters.axis == "a" ? "A" : parameters.axis
+                                  == "y" ? "Y" : parameters.axis == "z" ? "Z" :
+                                  "X"))).value), " ", at(machine.work_axes,
+                                  ((machine.configured_axes ?? null) == null ?
+                                  parameters.axis : at(machine.configured_axes,
+                                  parameters.axis == "a" ? "A" : parameters.axis
+                                  == "y" ? "Y" : parameters.axis == "z" ? "Z" :
+                                  "X"))).unit) : at(machine.work_axes,
+                                  ((machine.configured_axes ?? null) == null ?
+                                  parameters.axis : at(machine.configured_axes,
+                                  parameters.axis == "a" ? "A" : parameters.axis
+                                  == "y" ? "Y" : parameters.axis == "z" ? "Z" :
+                                  "X"))).validity == "stale" ?
+                                  ((at(machine.work_axes,
+                                  ((machine.configured_axes ?? null) == null ?
+                                  parameters.axis : at(machine.configured_axes,
+                                  parameters.axis == "a" ? "A" : parameters.axis
+                                  == "y" ? "Y" : parameters.axis == "z" ? "Z" :
+                                  "X"))).observed_at ?? 0) > 0 && (time.ms ?? 0)
+                                  >= (at(machine.work_axes,
+                                  ((machine.configured_axes ?? null) == null ?
+                                  parameters.axis : at(machine.configured_axes,
+                                  parameters.axis == "a" ? "A" : parameters.axis
+                                  == "y" ? "Y" : parameters.axis == "z" ? "Z" :
+                                  "X"))).observed_at ?? 0) ? concat("Stale · ",
+                                  text(floor((time.ms - (at(machine.work_axes,
+                                  ((machine.configured_axes ?? null) == null ?
+                                  parameters.axis : at(machine.configured_axes,
+                                  parameters.axis == "a" ? "A" : parameters.axis
+                                  == "y" ? "Y" : parameters.axis == "z" ? "Z" :
+                                  "X"))).observed_at ?? 0)) / 1000)), " s") :
+                                  "Stale") : "No reading"
+                              id: "n34"
+                              max_lines: 1
+                              overflow: "ellipsis"
+                          layout:
+                            gap: 6
+                            padding: 8
+                            shrink: 0
+                            grow: 1
+                            basis: 0
+                            min_width: 0
+                            justify: "center"
+                          style:
+                            background: "surface"
+                            radius: 12
+                          id: "n32"
+                      style:
+                        background: "transparent"
+                      layout:
+                        direction: "row"
+                        gap: 8
+                        basis: 62
+                        min_height: 62
+                        max_height: 130
+                        grow: 1
+                        shrink: 0
+                  layout:
+                    gap: 8
+                    shrink: 0
+                    grow: 2
+                    basis: 132
+                    min_height: 132
+                    max_height: 268
+                  style:
+                    background: "transparent"
+                  id: "n25"
+                -
+                  kind: "container"
+                  children:
+                    -
+                      kind: "container"
+                      id: "prow3"
+                      children:
+                        -
+                          kind: "container"
+                          children:
+                            -
+                              kind: "text"
+                              text: "Reference"
+                              wrap: "none"
+                              layout:
+                                height: "auto"
+                                shrink: 0
+                              style:
+                                text_role: "caption"
+                                foreground: "muted"
+                                background: "transparent"
+                              id: "n37"
+                              max_lines: 1
+                              overflow: "ellipsis"
+                            -
+                              kind: "text"
+                              text: "—"
+                              wrap: "none"
+                              layout:
+                                height: "auto"
+                                shrink: 0
+                              style:
+                                text_role: "section"
+                                foreground: "foreground"
+                                background: "transparent"
+                              bindings:
+                                text: >-
+                                  at(machine.homed, ((machine.configured_axes ??
+                                  null) == null ? parameters.axis :
+                                  at(machine.configured_axes, parameters.axis ==
+                                  "a" ? "A" : parameters.axis == "y" ? "Y" :
+                                  parameters.axis == "z" ? "Z" : "X"))) ==
+                                  "known_homed" ? "Referenced" :
+                                  at(machine.homed, ((machine.configured_axes ??
+                                  null) == null ? parameters.axis :
+                                  at(machine.configured_axes, parameters.axis ==
+                                  "a" ? "A" : parameters.axis == "y" ? "Y" :
+                                  parameters.axis == "z" ? "Z" : "X"))) ==
+                                  "known_unhomed" ? "Not referenced" : "Not
+                                  reported"
+                              id: "n38"
+                              max_lines: 1
+                              overflow: "ellipsis"
+                          layout:
+                            gap: 6
+                            padding: 8
+                            shrink: 0
+                            grow: 1
+                            basis: 0
+                            min_width: 0
+                            justify: "center"
+                          style:
+                            background: "surface"
+                            radius: 12
+                          id: "n36"
+                        -
+                          kind: "container"
+                          children:
+                            -
+                              kind: "text"
+                              text: "Endstops"
+                              wrap: "none"
+                              layout:
+                                height: "auto"
+                                shrink: 0
+                              style:
+                                text_role: "caption"
+                                foreground: "muted"
+                                background: "transparent"
+                              id: "n40"
+                              max_lines: 1
+                              overflow: "ellipsis"
+                            -
+                              kind: "text"
+                              text: "—"
+                              wrap: "none"
+                              layout:
+                                height: "auto"
+                                shrink: 0
+                              style:
+                                text_role: "section"
+                                foreground: "foreground"
+                                background: "transparent"
+                              bindings:
+                                text: >-
+                                  concat(text((at(machine.endstops,
+                                  parameters.axis == "a" ? "A" : parameters.axis
+                                  == "y" ? "Y" : parameters.axis == "z" ? "Z" :
+                                  "X") ?? at(machine.endstops,
+                                  ((machine.configured_axes ?? null) == null ?
+                                  parameters.axis : at(machine.configured_axes,
+                                  parameters.axis == "a" ? "A" : parameters.axis
+                                  == "y" ? "Y" : parameters.axis == "z" ? "Z" :
+                                  "X"))) ?? ((at(machine.endstops,
+                                  concat(parameters.axis == "a" ? "A" :
+                                  parameters.axis == "y" ? "Y" : parameters.axis
+                                  == "z" ? "Z" : "X", "_min")) ?? "unknown") ==
+                                  "unknown" && (at(machine.endstops,
+                                  concat(parameters.axis == "a" ? "A" :
+                                  parameters.axis == "y" ? "Y" : parameters.axis
+                                  == "z" ? "Z" : "X", "_max")) ?? "unknown") ==
+                                  "unknown" ? "Not reported" :
+                                  (at(machine.endstops, concat(parameters.axis
+                                  == "a" ? "A" : parameters.axis == "y" ? "Y" :
+                                  parameters.axis == "z" ? "Z" : "X", "_min"))
+                                  ?? "unknown") == (at(machine.endstops,
+                                  concat(parameters.axis == "a" ? "A" :
+                                  parameters.axis == "y" ? "Y" : parameters.axis
+                                  == "z" ? "Z" : "X", "_max")) ?? "not
+                                  reported") ? concat("Both ",
+                                  (at(machine.endstops, concat(parameters.axis
+                                  == "a" ? "A" : parameters.axis == "y" ? "Y" :
+                                  parameters.axis == "z" ? "Z" : "X", "_min"))
+                                  ?? "not reported")) : (at(machine.endstops,
+                                  concat(parameters.axis == "a" ? "A" :
+                                  parameters.axis == "y" ? "Y" : parameters.axis
+                                  == "z" ? "Z" : "X", "_max")) ?? "unknown") ==
+                                  "unknown" || (at(machine.endstops,
+                                  concat(parameters.axis == "a" ? "A" :
+                                  parameters.axis == "y" ? "Y" : parameters.axis
+                                  == "z" ? "Z" : "X", "_min")) ?? "unknown") ==
+                                  "triggered" ? concat("Min ",
+                                  (at(machine.endstops, concat(parameters.axis
+                                  == "a" ? "A" : parameters.axis == "y" ? "Y" :
+                                  parameters.axis == "z" ? "Z" : "X", "_min"))
+                                  ?? "not reported")) : concat("Max ",
+                                  (at(machine.endstops, concat(parameters.axis
+                                  == "a" ? "A" : parameters.axis == "y" ? "Y" :
+                                  parameters.axis == "z" ? "Z" : "X", "_max"))
+                                  ?? "not reported")))) ?? "—"), "")
+                              id: "n41"
+                              max_lines: 1
+                              overflow: "ellipsis"
+                          layout:
+                            gap: 6
+                            padding: 8
+                            shrink: 0
+                            grow: 1
+                            basis: 0
+                            min_width: 0
+                            justify: "center"
+                          style:
+                            background: "surface"
+                            radius: 12
+                          id: "n39"
+                      style:
+                        background: "transparent"
+                      layout:
+                        direction: "row"
+                        gap: 8
+                        basis: 62
+                        min_height: 62
+                        max_height: 130
+                        grow: 1
+                        shrink: 0
+                  layout:
+                    gap: 8
+                    shrink: 0
+                    grow: 1
+                    basis: 62
+                    min_height: 62
+                    max_height: 130
+                  style:
+                    background: "transparent"
+                  id: "n35"
+                -
+                  kind: "button"
+                  text: "Fine movement"
+                  layout:
+                    shrink: 0
+                    basis: 46
+                    min_height: 46
+                    max_height: 96
+                    grow: 1
+                  style:
+                    text_role: "button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "move-axis.yaml"
+                        mode: "push"
+                        arguments:
+                          axis:
+                            expr: "parameters.axis"
+                          mode: "fine"
+                  id: "n42"
+                  text_align: "start"
+                  asset: "shared/icons/arrows-diagonal.png"
+                -
+                  kind: "button"
+                  text: "Coarse movement"
+                  layout:
+                    shrink: 0
+                    basis: 46
+                    min_height: 46
+                    max_height: 96
+                    grow: 1
+                  style:
+                    text_role: "button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "move-axis.yaml"
+                        mode: "push"
+                        arguments:
+                          axis:
+                            expr: "parameters.axis"
+                          mode: "coarse"
+                  id: "n43"
+                  text_align: "start"
+                  asset: "shared/icons/arrows-diagonal.png"
+                -
+                  kind: "button"
+                  text: "Work system"
+                  layout:
+                    shrink: 0
+                    basis: 46
+                    min_height: 46
+                    max_height: 96
+                    grow: 1
+                  style:
+                    text_role: "button"
+                    background: "surface"
+                    foreground: "foreground"
+                    radius: 8
+                  events:
+                    activate:
+                      -
+                        kind: "navigate"
+                        target: "work-offset.yaml"
+                        mode: "push"
+                  id: "n44"
+                  text_align: "start"
+                  asset: "shared/icons/target.png"
+              layout:
+                gap: 8
+                grow: 1
+                basis: 0
+                overflow: "scroll"
+              id: "n21"
+              style:
+                background: "transparent"
+          layout:
+            direction: "row"
+            gap: 14
+            grow: 1
+            basis: 0
+            overflow: "clip"
+          id: "n5"
+          style:
+            background: "transparent"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              text: "Back"
+              layout:
+                height: 40
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "button"
+                background: "raised"
+                foreground: "foreground"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "back"
+              id: "n46"
+              asset: "shared/icons/arrow-left.png"
+            -
+              kind: "button"
+              text: "Stop"
+              layout:
+                height: 40
+                shrink: 0
+                grow: 1
+                basis: 0
+              style:
+                text_role: "button"
+                background: "danger_surface"
+                foreground: "error"
+                radius: 8
+              events:
+                activate:
+                  -
+                    kind: "navigate"
+                    target: "stop.yaml"
+                    mode: "push"
+              id: "n47"
+              asset: "shared/icons/player-stop.png"
+          layout:
+            direction: "row"
+            gap: 6
+            shrink: 0
+            height: 40
+          style:
+            background: "transparent"
+          id: "n45"
+      layout:
+        width:
+          percent: 100
+        height:
+          percent: 100
+        gap: 3
+        padding: 8
+      style:
+        background: "background"
+      id: "n1"
+on_enter:
+  -
+    kind: "start_timer"
+    key: "axis_readback"
+    delay_ms: 1000
+    repeat: true
+    then:
+      -
+        kind: "machine_request"
+        if: "at(machine.capabilities, \"query.status\") == true"
+        intent:
+          kind: "query"
+          query_kind: "status"
+parameters:
+  axis:
+    values:
+      - "x"
+      - "y"
+      - "z"
+      - "a"
+      - "b"
+      - "c"
+    default: "x"
+extensions:
+  smoothie:button-fit: "page"
+  smoothie-control:short-display-rail:
+    home: "home.yaml"
+    icons: "shared/icons/"
+    machine_status: true
+state_defaults:
+  status_refresh_delivery: ""

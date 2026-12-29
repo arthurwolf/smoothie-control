@@ -16,8 +16,22 @@ The [machine config fixtures](fixtures/machines/) drive the shared profile parse
 
 Each screen file starts with a `screen notes` comment block (description and up to three routes), written by `python3 tools/screen-notes/annotate.py`. Edit descriptions in `tools/screen-notes/descriptions.yaml`, never in the screen files; routes are computed from the navigation links, so rerun the tool after changing screens (the interface-set generator runs it itself). Routes ignore machine-dependent visibility, so some steps only appear for a matching machine. The block is excluded from a screen's reviewed version hash.
 
-Build on the remote dispatcher from the project root. Supply a marked scratch output directory to `ni-build arm --out` and include `package.json`, `bun.lock`, `bunfig.toml`, `tsconfig.json`, `packages`, `web/package.json`, `web/src/display_presets.ts`, `themes` and `ui`. Use `-- bash ui/scripts/build-remote.sh`. Extract the verified `review-output/dist.tgz` into `ui/` to publish the browser assets. Run the server with `bun run --filter @smoothie-control/review serve`, or use the user service template in `scripts/smoothie-control-review.service`.
+Build on the remote dispatcher from the project root. Supply a marked scratch output directory to `ni-build arm --out` and include `package.json`, `bun.lock`, `bunfig.toml`, `tsconfig.json`, `packages`, `web/package.json`, `themes` and `ui`. Use `-- bash ui/scripts/build-remote.sh`. Extract the verified `review-output/dist.tgz` into `ui/` to publish the browser assets. Run the server with `bun run --filter @smoothie-control/review serve`, or use the user service template in `scripts/smoothie-control-review.service`.
 
 The server listens on loopback. `REVIEW_PORT` defaults to 18561, `REVIEW_DB` defaults to `ui/.local/reviews.sqlite`, and `REVIEW_TRANSCRIPTION_URL` configures the local transcription endpoint. Serve `/review/*` without stripping the prefix. Keep the database when reinstalling the web bundle.
 
 The review client bundles its own copy of the shared engine but reads current screen and theme files from the checkout. When adding screen or theme fields, rebuild and publish the review client after regenerating the engine. A stale client can reject every preview with an error such as `Unknown field insets`. Reload an existing review link and confirm that the panel renders and shows “Live browser preview”. Keep `ui/.local` and `ui/dist` out of the build inputs.
+
+## City improvements
+
+Open [City improvements](http://smoothie-control.localhost/review/#city) for the revised Smoothie City comparisons. Each of the 200 proposals has two separately rated sizes. Choose an interface, machine or verdict, or search for a number or task. Select a size to switch. Opening a picture enlarges it. While enlarged, left and right compare the current and proposed pictures, and Escape closes the viewer. Wizard steps show rendered examples. These images cannot send commands.
+
+In the queue, left rates the proposal bad, right rates it good, down defers it and up skips it. Start typing to write a note. Enter saves the note without rating. Ctrl+Enter adds a line. Escape leaves the editor so the next verdict can include the draft. Drafts stay in this browser tab until saved. The City export contains case metadata, notes and verdicts for the active report. Live screen ratings and their SQLite database stay separate.
+
+Run the workspace dependency install with the frozen lockfile for the MongoDB driver. The server and importer use `REVIEW_MONGO_URI` (default loopback on port 27017) and `REVIEW_MONGO_DB` (default `smoothie_control_review`). To publish a report, use Python 3 with beautifulsoup4, lxml and pymongo from the project root.
+
+```sh
+python3 ui/scripts/import_city.py ../smoothie-city/docs/panel-friction.html --publish
+```
+
+Omit `--publish` to validate only. The importer checks all 400 pairs and loads PNGs into `city_cases` before updating `city_versions`. A repeat import of identical bytes preserves all feedback. Different report bytes start a separate version. Earlier events remain in `city_events`, keyed by report digest and comparison size.

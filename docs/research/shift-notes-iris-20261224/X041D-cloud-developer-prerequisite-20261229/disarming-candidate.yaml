@@ -1,0 +1,80 @@
+# --- screen notes ---
+# description: "Developer test screen checking that an armed confirmation disarms itself when its prerequisite disappears."
+# paths:
+#   - "No route: standalone developer test screen, not part of any interface."
+# --- end screen notes ---
+schema_version: "0.1"
+id: disarming
+state_defaults: {armed: false, simulated_ready: true}
+initial_focus: arm
+on_change:
+  - id: disarm_when_unavailable
+    watch: >-
+      screen.simulated_ready && (machine.connection_state ?? 'disconnected') ==
+      'connected' && (machine.axes.X.validity ?? 'unknown') == 'known'
+    initial: true
+    then:
+      - kind: set_state
+        scope: screen
+        key: armed
+        value: false
+        if: >-
+          !(screen.simulated_ready && (machine.connection_state ??
+          'disconnected') == 'connected' && (machine.axes.X.validity ??
+          'unknown') == 'known')
+root:
+  id: root
+  kind: container
+  layout: {direction: column, gap: 8, overflow: scroll}
+  children:
+    - id: status
+      kind: value
+      text: "Local confirmation armed"
+      bindings: {value: screen.armed}
+    - id: prerequisite_hint
+      kind: text
+      text: "Arming needs the prerequisite, a connection and X."
+      bindings:
+        text: >-
+          concat(screen.simulated_ready ? "Local ready" : "Local missing", " · Link ",
+          machine.connection_state ?? "not reported", " · X ",
+          machine.axes.X.validity ?? "not reported")
+      wrap: word
+      max_lines: 4
+      layout: {height: auto, shrink: 0}
+      visible_when: >-
+        !(screen.simulated_ready && (machine.connection_state ?? 'disconnected')
+        == 'connected' && (machine.axes.X.validity ?? 'unknown') == 'known')
+    - id: arm
+      kind: button
+      text: "Arm local confirmation"
+      enabled_when: >-
+        screen.simulated_ready && (machine.connection_state ?? 'disconnected')
+        == 'connected' && (machine.axes.X.validity ?? 'unknown') == 'known'
+      events:
+        activate:
+          - kind: set_state
+            scope: screen
+            key: armed
+            value: true
+            if: >-
+              screen.simulated_ready && (machine.connection_state ??
+              'disconnected') == 'connected' && (machine.axes.X.validity ??
+              'unknown') == 'known'
+    - id: remove_prerequisite
+      kind: button
+      text: "Remove local prerequisite"
+      visible_when: screen.simulated_ready
+      events:
+        activate:
+          - {kind: set_state, scope: screen, key: simulated_ready, value: false}
+    - id: restore_prerequisite
+      kind: button
+      text: "Restore local prerequisite"
+      visible_when: '!screen.simulated_ready'
+      events:
+        activate:
+          - {kind: set_state, scope: screen, key: simulated_ready, value: true}
+extensions:
+  smoothie:button-fit: "page"
+  smoothie-control:short-display-rail: {"home": "", "icons": "icons/", "machine_status": false}

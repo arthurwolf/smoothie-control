@@ -31,7 +31,19 @@ export function target_key(target: CompileTarget): string {
     return target.shape === 'round' ? `round-${target.width}` : `rect-${target.width}x${target.height}`;
 }
 
+interface TargetBatch extends Omit<CompileRequest, 'target'> {
+    readonly targets: readonly string[];
+    readonly load: (path: string) => Promise<SourceFile | null>;
+}
+
+interface TargetResult {
+    readonly target: string;
+    readonly result: CompileResult;
+}
+
+/** One compiler instance owns one Wasm heap and one synchronous read callback. */
 export class ScreenCompiler {
+    private readonly encoder = new TextEncoder();
     readonly board_targets: readonly string[];
     /** The content of `compiled/FORMAT`, without the newline. */
     readonly format_line: string;
@@ -45,15 +57,18 @@ export class ScreenCompiler {
     /** True after the module aborted (out of memory); load a new compiler. */
     get broken(): boolean { return this.is_broken; }
 
+    /** Copy only the final pack into caller-owned memory. */
     compile_source(input: CompileInput): CompileResult {
         const failed = (code: string, message: string): CompileResult =>
             ({ ok: false, diagnostics: [{ path: input.source_path, line: 0, column: 0, code, message }] });
         if (this.is_broken) return failed('compiler_aborted', 'The screen compiler stopped after an earlier failure.');
         const module = this.module;
+        if (module.sc_read) return failed('compiler_busy', 'The screen compiler is already reading another source.');
         const allocated: number[] = [];
         const write = (text: string): [number, number] => {
-            const bytes = new TextEncoder().encode(text);
+            const bytes = this.encoder.encode(text);
             const pointer = module._sc_alloc(bytes.length || 1);
+            if (!pointer) throw new Error('Could not allocate the screen compiler input.');
             allocated.push(pointer);
             module.HEAPU8.set(bytes, pointer);
             return [pointer, bytes.length];
@@ -85,17 +100,42 @@ export class ScreenCompiler {
      * files it asked for that are not loaded yet, loads them and compiles again until none is missing.
      */
     async compile_with_loader(request: CompileRequest, load: (path: string) => Promise<SourceFile | null>): Promise<CompileResult> {
+        return this.compile_loaded({ request, load, files: new Map() });
+    }
+
+    /** Share a bounded snapshot only for this source and save. Yield packs one
+     * at a time so callers can write each before compiling the next size. */
+    async *compile_targets(batch: TargetBatch): AsyncGenerator<TargetResult> {
+        const { source_path, pc_stamps, load } = batch;
         const files = new Map<string, SourceFile | null>();
+        for (const target of batch.targets) {
+            const request: CompileRequest = { source_path, target, ...(pc_stamps === undefined ? {} : { pc_stamps }) };
+            yield { target, result: await this.compile_loaded({ request, load, files }) };
+        }
+    }
+
+    /** Discover dependencies through the shared compiler, including absent files. */
+    private async compile_loaded({ request, load, files }: {
+        request: CompileRequest;
+        load: TargetBatch['load'];
+        files: Map<string, SourceFile | null>;
+    }): Promise<CompileResult> {
+        const requested = new Set<string>();
         for (;;) {
             const wanted = new Set<string>();
             const result = this.compile_source({ ...request, read: path => {
+                requested.add(path);
                 if (!files.has(path)) wanted.add(path);
                 return files.get(path) ?? null;
             } });
-            if (wanted.size === 0) return result;
-            if (files.size + wanted.size > MAX_LOADED_FILES)
+            if (this.broken || !wanted.size) return result;
+            if (requested.size > MAX_LOADED_FILES)
                 return { ok: false, diagnostics: [{ path: request.source_path, line: 0, column: 0, code: 'dependency_limit', message: 'The screen reads too many files.' }] };
             try {
+                // Other target sizes may have needed different dependencies.
+                if (files.size + wanted.size > MAX_LOADED_FILES) {
+                    for (const path of files.keys()) if (!requested.has(path)) files.delete(path);
+                }
                 for (const path of wanted) files.set(path, await load(path));
             } catch (error) {
                 return { ok: false, diagnostics: [{ path: request.source_path, line: 0, column: 0, code: 'source_read', message: error instanceof Error ? error.message : String(error) }] };
@@ -107,8 +147,12 @@ export class ScreenCompiler {
 let loading: Promise<ScreenCompiler> | undefined;
 /** The shared compiler instance, instantiated on first use and replaced after an abort. */
 export async function load_screen_compiler(): Promise<ScreenCompiler> {
-    const current = loading ? await loading.catch(() => undefined) : undefined;
-    if (current && !current.broken) return current;
+    const previous = loading;
+    if (previous) {
+        const current = await previous.catch(() => undefined);
+        if (current && !current.broken) return current;
+        if (loading && loading !== previous) return loading;
+    }
     loading = create_screen_compiler_module().then(module => new ScreenCompiler(module));
     return loading;
 }

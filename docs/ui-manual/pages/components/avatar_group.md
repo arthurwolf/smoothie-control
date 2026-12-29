@@ -29,6 +29,208 @@ items:
 
 This is a node fragment. Put it in a screen's `root` or in the `children` of a container or another library component. Library props are written directly on the node next to `kind`.
 
+## Screenshots
+
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `avatar_group` component with different settings, themes, panel shapes and neighbours.
+
+{% endraw %}
+<div class="shot-list">
+<section class="shot" id="shot-overflow_count">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/avatar_group/overflow_count.png' | relative_url }}" alt="A +N badge for the members that do not fit: Four members are drawn and the badge counts the other eight of the twelve connected clients, because count holds the full total." loading="lazy" width="508" height="248"><figcaption>light theme, 420 x 160 panel</figcaption></figure>
+<div class="shot-code"><h3>A +N badge for the members that do not fit</h3><p>Four members are drawn and the badge counts the other eight of the twelve connected clients, because count holds the full total.</p><pre><code class="language-yaml">content:
+  - id: clients
+    kind: avatar_group
+    label: Connected clients
+    max: 4
+    count: 12
+    items:
+      - {name: Arthur Wolf, initials: AW}
+      - {name: Mia Roth, initials: MR}
+      - {name: Lee Chen, initials: LC}
+      - {name: Sam Ortiz, initials: SO}
+    a11y: {label: Connected clients}</code></pre></div>
+</section>
+<section class="shot" id="shot-sizes_overlap">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/avatar_group/sizes_overlap.png' | relative_url }}" alt="Sizes and overlap amounts: The small, medium and large groups use the same members; the overlap changes how much of each earlier disc is covered." loading="lazy" width="508" height="328"><figcaption>material-dark theme, 420 x 240 panel</figcaption></figure>
+<div class="shot-code"><h3>Sizes and overlap amounts</h3><p>The small, medium and large groups use the same members; the overlap changes how much of each earlier disc is covered.</p><pre><code class="language-yaml">content:
+  - id: g_small
+    kind: avatar_group
+    label: Small group
+    size: small
+    overlap: light
+    items:
+      - {name: Arthur Wolf, initials: AW}
+      - {name: Mia Roth, initials: MR}
+      - {name: Lee Chen, initials: LC}
+    a11y: {label: Small group}
+  - id: g_medium
+    kind: avatar_group
+    label: Medium group
+    size: medium
+    overlap: normal
+    tone: success
+    items:
+      - {name: Arthur Wolf, initials: AW}
+      - {name: Mia Roth, initials: MR}
+      - {name: Lee Chen, initials: LC}
+    a11y: {label: Medium group}
+  - id: g_large
+    kind: avatar_group
+    label: Large group
+    size: large
+    overlap: tight
+    tone: warning
+    items:
+      - {name: Arthur Wolf, initials: AW}
+      - {name: Mia Roth, initials: MR}
+      - {name: Lee Chen, initials: LC}
+    a11y: {label: Large group}</code></pre></div>
+</section>
+<section class="shot" id="shot-rounded_dark">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/avatar_group/rounded_dark.png' | relative_url }}" alt="Rounded squares on the cyberpunk theme: The rounded shape uses squares with soft corners, shown here with initials; use it for pictures, which are not cut to a circle." loading="lazy" width="508" height="248"><figcaption>cyberpunk-dark theme, 420 x 160 panel</figcaption></figure>
+<div class="shot-code"><h3>Rounded squares on the cyberpunk theme</h3><p>The rounded shape uses squares with soft corners, shown here with initials; use it for pictures, which are not cut to a circle.</p><pre><code class="language-yaml">content:
+  - id: rs_group
+    kind: avatar_group
+    label: Machines
+    shape: rounded
+    tone: accent
+    max: 4
+    items:
+      - {name: Spindle, initials: SP}
+      - {name: Tool changer, initials: TC}
+      - {name: Coolant pump, initials: CP}
+      - {name: Probe, initials: PR}
+    a11y: {label: Machines}</code></pre></div>
+</section>
+<section class="shot" id="shot-round_panel">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/avatar_group/round_panel.png' | relative_url }}" alt="Three operators on a round panel: On a round panel the group is kept small and centred, so every disc stays inside the safe square." loading="lazy" width="348" height="348"><figcaption>blueprint-dark theme, 260 x 260 round panel</figcaption></figure>
+<div class="shot-code"><h3>Three operators on a round panel</h3><p>On a round panel the group is kept small and centred, so every disc stays inside the safe square.</p><pre><code class="language-yaml">container: {align: center, justify: center}
+content:
+  - id: round_ops
+    kind: avatar_group
+    label: Operators
+    size: large
+    max: 3
+    items:
+      - {name: Arthur Wolf, initials: AW}
+      - {name: Mia Roth, initials: MR}
+      - {name: Lee Chen, initials: LC}
+    a11y: {label: Operators}</code></pre></div>
+</section>
+<section class="shot" id="shot-panel_context">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/avatar_group/panel_context.png' | relative_url }}" alt="Operators in a status panel: The group sits in a panel header beside a label and a short key value line, as it would on a shared operator panel." loading="lazy" width="388" height="308"><figcaption>light theme, 300 x 220 panel</figcaption></figure>
+<div class="shot-code"><h3>Operators in a status panel</h3><p>The group sits in a panel header beside a label and a short key value line, as it would on a shared operator panel.</p><pre><code class="language-yaml">content:
+  - kind: panel
+    id: ops_panel
+    layout: {direction: column, gap: 8, padding: 10}
+    children:
+      - id: ops_label
+        kind: label
+        text: Operators on this panel
+        a11y: {label: Section}
+      - id: ops_group
+        kind: avatar_group
+        label: Operators on this panel
+        max: 4
+        count: 6
+        items:
+          - {name: Arthur Wolf, initials: AW}
+          - {name: Mia Roth, initials: MR}
+          - {name: Lee Chen, initials: LC}
+          - {name: Sam Ortiz, initials: SO}
+        a11y: {label: Operators on this panel}</code></pre></div>
+</section>
+<section class="shot" id="shot-tones_and_overlap">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/avatar_group/tones_and_overlap.png' | relative_url }}" alt="Tone and overlap variants in one column: Four groups share the same three members; each shows another tone, and the last one uses no overlap so every disc has its own ring." loading="lazy" width="508" height="388"><figcaption>cyberpunk-dark theme, 420 x 300 panel</figcaption></figure>
+<div class="shot-code"><h3>Tone and overlap variants in one column</h3><p>Four groups share the same three members; each shows another tone, and the last one uses no overlap so every disc has its own ring.</p><pre><code class="language-yaml">content:
+  - id: tone_accent
+    kind: avatar_group
+    label: Accent tone
+    tone: accent
+    overlap: normal
+    items:
+      - {name: Arthur Wolf, initials: AW}
+      - {name: Mia Roth, initials: MR}
+      - {name: Lee Chen, initials: LC}
+    a11y: {label: Accent tone}
+  - id: tone_success
+    kind: avatar_group
+    label: Success tone
+    tone: success
+    overlap: normal
+    items:
+      - {name: Arthur Wolf, initials: AW}
+      - {name: Mia Roth, initials: MR}
+      - {name: Lee Chen, initials: LC}
+    a11y: {label: Success tone}
+  - id: tone_warning
+    kind: avatar_group
+    label: Warning tone
+    tone: warning
+    overlap: light
+    items:
+      - {name: Arthur Wolf, initials: AW}
+      - {name: Mia Roth, initials: MR}
+      - {name: Lee Chen, initials: LC}
+    a11y: {label: Warning tone}
+  - id: tone_error
+    kind: avatar_group
+    label: Error tone with no overlap
+    tone: error
+    overlap: none
+    items:
+      - {name: Arthur Wolf, initials: AW}
+      - {name: Mia Roth, initials: MR}
+      - {name: Lee Chen, initials: LC}
+    a11y: {label: Error tone with no overlap}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/avatar_group/small_viewport.png' | relative_url }}" alt="A small panel with a capped group: On a small panel the small size and tight overlap keep three discs and the +4 badge under 120 px, so the group never pushes its neighbour off the screen." loading="lazy" width="238" height="188"><figcaption>light theme, 150 x 100 panel</figcaption></figure>
+<div class="shot-code"><h3>A small panel with a capped group</h3><p>On a small panel the small size and tight overlap keep three discs and the +4 badge under 120 px, so the group never pushes its neighbour off the screen.</p><pre><code class="language-yaml">content:
+  - id: small_ops
+    kind: avatar_group
+    label: Operators on this small panel
+    size: small
+    overlap: tight
+    max: 3
+    count: 7
+    items:
+      - {name: Arthur Wolf, initials: AW}
+      - {name: Mia Roth, initials: MR}
+      - {name: Lee Chen, initials: LC}
+      - {name: Sam Ortiz, initials: SO}
+    a11y: {label: Operators on this small panel}</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_roster">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/avatar_group/portrait_roster.png' | relative_url }}" alt="A tall portrait roster of six with a wide badge: On a portrait panel six discs are drawn with the medium size, and the badge counts the eight connected machines that are not drawn." loading="lazy" width="368" height="468"><figcaption>blueprint-dark theme, 280 x 380 panel</figcaption></figure>
+<div class="shot-code"><h3>A tall portrait roster of six with a wide badge</h3><p>On a portrait panel six discs are drawn with the medium size, and the badge counts the eight connected machines that are not drawn.</p><pre><code class="language-yaml">container: {justify: start}
+content:
+  - kind: panel
+    id: roster_panel
+    layout: {direction: column, gap: 8, padding: 10}
+    children:
+      - id: roster_label
+        kind: label
+        text: Connected machines
+        a11y: {label: Section}
+      - id: roster_group
+        kind: avatar_group
+        label: Connected machines
+        shape: rounded
+        max: 6
+        count: 14
+        items:
+          - {name: Lathe, initials: LA}
+          - {name: Mill, initials: MI}
+          - {name: Laser, initials: LS}
+          - {name: Printer, initials: PR}
+          - {name: Router, initials: RT}
+          - {name: Probe, initials: PB}
+        a11y: {label: Connected machines}</code></pre></div>
+</section>
+</div>
+{% raw %}
+
 ## Props
 
 | Prop | Type | Default | Bindable | Description |

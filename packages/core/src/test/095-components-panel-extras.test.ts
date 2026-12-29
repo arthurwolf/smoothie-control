@@ -1,5 +1,6 @@
 // External
 import { describe, expect, it } from "bun:test";
+import { readdirSync } from "node:fs";
 // Ours
 import type { RenderFrame } from "@smoothie-control/contracts";
 import { entries, example_node, matrix_problems, registry_issues, render_node, render_nodes, texts_of, draw_of, type Node } from "./components_helpers.ts";
@@ -16,8 +17,13 @@ describe("panel extras: registry", () => {
   expect(mine.map(i => `${i.kind} ${i.code} ${i.path} ${i.message}`)).toEqual([]);
   for (const kind of KINDS) expect(entries.get(kind)?.category).toBe(CATEGORY[kind]);
  });
- it("should keep the library at 153 kinds with 35 input and 25 display kinds", () => {
-  expect(entries.size).toBe(153);
+ it("should keep the 39 archived machine components separate from the active registry", () => {
+  const archived = readdirSync(new URL("../../../../contracts/components/archive/machine/",import.meta.url))
+   .filter(name => name.endsWith(".yaml")).map(name => name.slice(0,-5));
+  expect(archived).toHaveLength(39);
+  expect(entries.size).toBe(114);
+  expect(new Set([...entries.keys(), ...archived]).size).toBe(153);
+  expect([...entries.values()].filter(entry => entry.category === "machine").length).toBe(14);
   expect([...entries.values()].filter(entry => entry.category === "input").length).toBe(35);
   expect([...entries.values()].filter(entry => entry.category === "display").length).toBe(25);
  });

@@ -1,0 +1,233 @@
+schema_version: "0.1"
+id: "probe-groups"
+title: "Probe"
+root:
+  kind: "container"
+  layout:
+    gap: 4
+    padding: 4
+  children:
+    -
+      kind: "text"
+      text: "Probe"
+      wrap: "word"
+      layout:
+        height: "auto"
+        shrink: 0
+      style:
+        text_role: "section"
+        foreground: "foreground"
+      id: "root_0"
+    -
+      kind: "container"
+      layout:
+        grow: 2
+        basis: 0
+        gap: 5
+        overflow: "scroll"
+      children:
+        - id: "probe_fit"
+          kind: "button"
+          text: "Fit T1 probe"
+          bindings:
+            text: 'at(machine.capabilities, "probe_fit_cutter") == true ? "Fit T1 cutter" : "Fit T1 probe"'
+          layout: {height: 48, shrink: 0}
+          style: {text_role: "button", background: "raised", foreground: "foreground", radius: 8}
+          visible_when: 'machine.interface_profile.probe == true && at(machine.capabilities, "probe_fit") == true'
+          events:
+            activate: [{kind: "navigate", target: "shared/machine-v1/probing/fit_probe.yaml", mode: "push"}]
+        -
+          kind: "button"
+          text: "Surfaces"
+          layout:
+            height: 48
+            shrink: 0
+          style:
+            text_role: "button"
+            background: "raised"
+            foreground: "foreground"
+            radius: 8
+          a11y:
+            label: "Surfaces"
+          events:
+            activate:
+              -
+                kind: "navigate"
+                target: "shared/machine-v1/probing/surfaces.yaml"
+                mode: "push"
+          visible_when: >-
+            machine.interface_profile.probe == true && at(machine.capabilities,
+            "probing.surfaces") == true
+          id: "root_1_0"
+        -
+          kind: "button"
+          text: "Corners"
+          layout:
+            height: 48
+            shrink: 0
+          style:
+            text_role: "button"
+            background: "raised"
+            foreground: "foreground"
+            radius: 8
+          a11y:
+            label: "Corners"
+          events:
+            activate:
+              -
+                kind: "navigate"
+                target: "shared/machine-v1/probing/corners.yaml"
+                mode: "push"
+          visible_when: >-
+            machine.interface_profile.probe == true && at(machine.capabilities,
+            "probing.corners") == true
+          id: "root_1_1"
+        -
+          kind: "button"
+          text: "Centres"
+          layout:
+            height: 48
+            shrink: 0
+          style:
+            text_role: "button"
+            background: "raised"
+            foreground: "foreground"
+            radius: 8
+          a11y:
+            label: "Centres"
+          events:
+            activate:
+              -
+                kind: "navigate"
+                target: "shared/machine-v1/probing/centres.yaml"
+                mode: "push"
+          visible_when: >-
+            machine.interface_profile.probe == true && at(machine.capabilities,
+            "probing.centres") == true
+          id: "root_1_2"
+        -
+          kind: "button"
+          text: "Alignment"
+          layout:
+            height: 48
+            shrink: 0
+          style:
+            text_role: "button"
+            background: "raised"
+            foreground: "foreground"
+            radius: 8
+          a11y:
+            label: "Alignment"
+          events:
+            activate:
+              -
+                kind: "navigate"
+                target: "shared/machine-v1/probing/alignment.yaml"
+                mode: "push"
+          visible_when: >-
+            machine.interface_profile.probe == true && at(machine.capabilities,
+            "probing.alignment") == true
+          id: "root_1_3"
+        -
+          kind: "button"
+          text: "Inspection"
+          layout:
+            height: 48
+            shrink: 0
+          style:
+            text_role: "button"
+            background: "raised"
+            foreground: "foreground"
+            radius: 8
+          a11y:
+            label: "Inspection"
+          events:
+            activate:
+              -
+                kind: "navigate"
+                target: "shared/machine-v1/probing/inspection.yaml"
+                mode: "push"
+          visible_when: >-
+            machine.interface_profile.probe == true && at(machine.capabilities,
+            "probing.inspection") == true
+          id: "root_1_4"
+        -
+          kind: "button"
+          text: "Calibration"
+          layout:
+            height: 48
+            shrink: 0
+          style:
+            text_role: "button"
+            background: "raised"
+            foreground: "foreground"
+            radius: 8
+          a11y:
+            label: "Calibration"
+          events:
+            activate:
+              -
+                kind: "navigate"
+                target: "shared/machine-v1/probing/calibration.yaml"
+                mode: "push"
+          visible_when: >-
+            machine.interface_profile.probe == true && at(machine.capabilities,
+            "probing.calibration") == true
+          id: "root_1_5"
+        -
+          kind: "button"
+          text: "Tool setter"
+          layout:
+            height: 48
+            shrink: 0
+          style:
+            text_role: "button"
+            background: "raised"
+            foreground: "foreground"
+            radius: 8
+          a11y:
+            label: "Tool setter"
+          events:
+            activate:
+              -
+                kind: "navigate"
+                target: "shared/machine-v1/probing/setter.yaml"
+                mode: "push"
+          visible_when: >-
+            machine.interface_profile.probe == true && at(machine.capabilities,
+            "probing.setter") == true
+          id: "root_1_6"
+        - kind: "button"
+          id: "probe_history"
+          text: "History"
+          layout: {"height":48,"shrink":0}
+          style: {"background":"raised","foreground":"foreground","text_role":"button","radius":8}
+          events:
+            activate:
+              - kind: "navigate"
+                target: "shared/machine-v1/probing/history.yaml"
+                mode: "push"
+      visible_when: >-
+        machine.interface_profile.probe == true && at(machine.capabilities,
+        "probing.available") == true
+      id: "root_1"
+    -
+      kind: "button"
+      text: "Back"
+      layout:
+        height: 48
+        shrink: 0
+      style:
+        text_role: "button"
+        background: "raised"
+        foreground: "foreground"
+        radius: 8
+      a11y:
+        label: "Back"
+      events:
+        activate:
+          -
+            kind: "back"
+      id: "root_2"
+  id: "root"
+requires: 'machine.interface_profile.probe == true && at(machine.capabilities, "probing.available") == true'
