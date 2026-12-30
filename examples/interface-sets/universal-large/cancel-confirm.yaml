@@ -88,6 +88,18 @@ root:
             (machine.job.path ?? "") != "" || (screen.cancel_path ?? "") != ""
             || (machine.job.reported_name ?? "") != "" || (session.job_path ??
             "") != ""
+        - kind: alert
+          id: previous_cancel
+          size: small
+          tone: warning
+          closable: false
+          text: Earlier Cancel unconfirmed · check machine
+          layout: {height: auto, shrink: 0}
+          visible_when: >-
+            (capabilities.target_pi ?? false) &&
+            (live.cancel_request_result.delivery ?? "") == "outcome_unknown" &&
+            ((screen.job_cancel_delivery ?? "") != "uncertain" ||
+            (screen.cancel_changed ?? false) || (machine.job.state ?? "") == "cancelling")
         -
           kind: "text"
           text: "Job state unavailable"
@@ -101,49 +113,48 @@ root:
             background: "transparent"
           bindings:
             text: >-
-              !((machine.job.state ?? "") == "running" || (machine.job.state ??
-              "") == "paused" || (machine.job.state ?? "") == "suspended" ||
-              (machine.job.state ?? "") == "starting" || (machine.job.state ??
-              "") == "pause_requested" || (machine.job.state ?? "") ==
-              "resume_requested" || (machine.job.state ?? "") == "cancelling")
-              && (screen.job_cancel_delivery ?? "") == "" ? "No active job to
-              cancel" : ((machine.job.state ?? "") == "running" ||
-              (machine.job.state ?? "") == "paused" || (machine.job.state ?? "")
-              == "suspended" || (machine.job.state ?? "") == "starting" ||
-              (machine.job.state ?? "") == "pause_requested" ||
-              (machine.job.state ?? "") == "resume_requested" ||
-              (machine.job.state ?? "") == "cancelling") && !((machine.job.path
-              ?? "") != "") && (screen.cancel_path ?? "") == "" &&
-              (screen.job_cancel_delivery ?? "") == "" &&
-              (machine.job.reported_name ?? "") != "" ? "Cancel unavailable ·
-              file identity unverified" : ((machine.job.state ?? "") ==
-              "running" || (machine.job.state ?? "") == "paused" ||
-              (machine.job.state ?? "") == "suspended" || (machine.job.state ??
-              "") == "starting" || (machine.job.state ?? "") ==
-              "pause_requested" || (machine.job.state ?? "") ==
-              "resume_requested" || (machine.job.state ?? "") == "cancelling")
-              && !((machine.job.path ?? "") != "") && (screen.cancel_path ?? "")
-              == "" && (screen.job_cancel_delivery ?? "") == "" ? "Cancel needs
-              the job file name · not reported" : machine.job.state ==
-              "cancelling" ? "Cancellation requested" : (screen.cancel_changed
-              ?? false) ? "Job changed. Reopen cancellation." :
-              (screen.job_cancel_delivery ?? "") == "pending" ? "Sending
-              cancellation…" : (screen.job_cancel_delivery ?? "") == "not_sent"
-              ? "Cancellation not sent" : (screen.job_cancel_delivery ?? "") ==
-              "uncertain" ? "Cancel not confirmed · check machine" :
-              (screen.job_cancel_delivery ?? "") == "acknowledged" ? "Cancel
-              accepted · check motion and outputs" : machine.job.state ==
-              "selected" ? "No active job" : machine.job.state == "idle" ? "No
-              active job to cancel." : concat("Reported job: ",
-              (machine.job.state == "idle" ? "Idle" : machine.job.state ==
-              "selected" ? "File selected" : machine.job.state == "starting" ?
-              "Starting" : machine.job.state == "running" ? "Running" :
-              machine.job.state == "pause_requested" ? "Pausing" :
-              machine.job.state == "paused" ? "Paused" : machine.job.state ==
-              "resume_requested" ? "Resuming" : machine.job.state == "suspended"
-              ? "Suspended" : machine.job.state == "cancelling" ? "Cancelling" :
-              machine.job.state == "complete" ? "Complete" : machine.job.state
-              == "failed" ? "Failed" : "Not reported"))
+              !((machine.job.state ?? "") == "running" || (machine.job.state ?? "") ==
+              "paused" || (machine.job.state ?? "") == "suspended" ||
+              (machine.job.state ?? "") == "starting" || (machine.job.state ?? "") ==
+              "pause_requested" || (machine.job.state ?? "") == "resume_requested" ||
+              (machine.job.state ?? "") == "cancelling") &&
+              (screen.job_cancel_delivery ?? "") == "" ? ((machine.job.state ?? "") ==
+              "idle" || (machine.job.state ?? "") == "selected" || (machine.job.state
+              ?? "") == "complete" ? "No active job to cancel" : (machine.job.state ??
+              "") == "failed" ? "Controller reports failed job" : "Job state
+              unconfirmed") : ((machine.job.state ?? "") == "running" ||
+              (machine.job.state ?? "") == "paused" || (machine.job.state ?? "") ==
+              "suspended" || (machine.job.state ?? "") == "starting" ||
+              (machine.job.state ?? "") == "pause_requested" || (machine.job.state ??
+              "") == "resume_requested" || (machine.job.state ?? "") == "cancelling")
+              && !((machine.job.path ?? "") != "") && (screen.cancel_path ?? "") == ""
+              && (screen.job_cancel_delivery ?? "") == "" &&
+              (machine.job.reported_name ?? "") != "" ? "Cancel unavailable · file
+              identity unverified" : ((machine.job.state ?? "") == "running" ||
+              (machine.job.state ?? "") == "paused" || (machine.job.state ?? "") ==
+              "suspended" || (machine.job.state ?? "") == "starting" ||
+              (machine.job.state ?? "") == "pause_requested" || (machine.job.state ??
+              "") == "resume_requested" || (machine.job.state ?? "") == "cancelling")
+              && !((machine.job.path ?? "") != "") && (screen.cancel_path ?? "") == ""
+              && (screen.job_cancel_delivery ?? "") == "" ? "Cancel needs the job file
+              name · not reported" : machine.job.state == "cancelling" ? "Cancellation
+              requested" : (screen.cancel_changed ?? false) ? "Job changed. Reopen
+              cancellation." : (screen.job_cancel_delivery ?? "") == "pending" ?
+              "Sending cancellation…" : (screen.job_cancel_delivery ?? "") ==
+              "not_sent" ? "Cancellation not sent" : (screen.job_cancel_delivery ??
+              "") == "uncertain" ? "Cancel not confirmed · check machine" :
+              (screen.job_cancel_delivery ?? "") == "acknowledged" ? "Cancel accepted
+              · check motion and outputs" : machine.job.state == "selected" ? "No
+              active job" : machine.job.state == "idle" ? "No active job to cancel." :
+              concat("Reported job: ", (machine.job.state == "idle" ? "Idle" :
+              machine.job.state == "selected" ? "File selected" : machine.job.state ==
+              "starting" ? "Starting" : machine.job.state == "running" ? "Running" :
+              machine.job.state == "pause_requested" ? "Pausing" : machine.job.state
+              == "paused" ? "Paused" : machine.job.state == "resume_requested" ?
+              "Resuming" : machine.job.state == "suspended" ? "Suspended" :
+              machine.job.state == "cancelling" ? "Cancelling" : machine.job.state ==
+              "complete" ? "Complete" : machine.job.state == "failed" ? "Failed" :
+              "Not reported"))
           id: "n7"
         -
           kind: "text"
@@ -402,6 +413,18 @@ variants:
                 (machine.job.path ?? "") != "" || (screen.cancel_path ?? "") !=
                 "" || (machine.job.reported_name ?? "") != "" ||
                 (session.job_path ?? "") != ""
+            - kind: alert
+              id: previous_cancel
+              size: small
+              tone: warning
+              closable: false
+              text: Earlier Cancel unconfirmed · check machine
+              layout: {height: auto, shrink: 0}
+              visible_when: >-
+                (capabilities.target_pi ?? false) &&
+                (live.cancel_request_result.delivery ?? "") == "outcome_unknown" &&
+                ((screen.job_cancel_delivery ?? "") != "uncertain" ||
+                (screen.cancel_changed ?? false) || (machine.job.state ?? "") == "cancelling")
             -
               kind: "text"
               text: "Job state unavailable"
@@ -415,52 +438,48 @@ variants:
                 background: "transparent"
               bindings:
                 text: >-
-                  !((machine.job.state ?? "") == "running" || (machine.job.state
-                  ?? "") == "paused" || (machine.job.state ?? "") == "suspended"
-                  || (machine.job.state ?? "") == "starting" ||
-                  (machine.job.state ?? "") == "pause_requested" ||
-                  (machine.job.state ?? "") == "resume_requested" ||
+                  !((machine.job.state ?? "") == "running" || (machine.job.state ?? "") ==
+                  "paused" || (machine.job.state ?? "") == "suspended" ||
+                  (machine.job.state ?? "") == "starting" || (machine.job.state ?? "") ==
+                  "pause_requested" || (machine.job.state ?? "") == "resume_requested" ||
                   (machine.job.state ?? "") == "cancelling") &&
-                  (screen.job_cancel_delivery ?? "") == "" ? "No active job to
-                  cancel" : ((machine.job.state ?? "") == "running" ||
-                  (machine.job.state ?? "") == "paused" || (machine.job.state ??
-                  "") == "suspended" || (machine.job.state ?? "") == "starting"
-                  || (machine.job.state ?? "") == "pause_requested" ||
-                  (machine.job.state ?? "") == "resume_requested" ||
-                  (machine.job.state ?? "") == "cancelling") &&
-                  !((machine.job.path ?? "") != "") && (screen.cancel_path ??
-                  "") == "" && (screen.job_cancel_delivery ?? "") == "" &&
-                  (machine.job.reported_name ?? "") != "" ? "Cancel unavailable
-                  · file identity unverified" : ((machine.job.state ?? "") ==
-                  "running" || (machine.job.state ?? "") == "paused" ||
-                  (machine.job.state ?? "") == "suspended" || (machine.job.state
-                  ?? "") == "starting" || (machine.job.state ?? "") ==
-                  "pause_requested" || (machine.job.state ?? "") ==
-                  "resume_requested" || (machine.job.state ?? "") ==
-                  "cancelling") && !((machine.job.path ?? "") != "") &&
-                  (screen.cancel_path ?? "") == "" &&
-                  (screen.job_cancel_delivery ?? "") == "" ? "Cancel needs the
-                  job file name · not reported" : machine.job.state ==
-                  "cancelling" ? "Cancellation requested" :
-                  (screen.cancel_changed ?? false) ? "Job changed. Reopen
-                  cancellation." : (screen.job_cancel_delivery ?? "") ==
-                  "pending" ? "Sending cancellation…" :
-                  (screen.job_cancel_delivery ?? "") == "not_sent" ?
-                  "Cancellation not sent" : (screen.job_cancel_delivery ?? "")
-                  == "uncertain" ? "Cancel not confirmed · check machine" :
-                  (screen.job_cancel_delivery ?? "") == "acknowledged" ? "Cancel
-                  accepted · check motion and outputs" : machine.job.state ==
-                  "selected" ? "No active job" : machine.job.state == "idle" ?
-                  "No active job to cancel." : concat("Reported job: ",
-                  (machine.job.state == "idle" ? "Idle" : machine.job.state ==
-                  "selected" ? "File selected" : machine.job.state == "starting"
-                  ? "Starting" : machine.job.state == "running" ? "Running" :
-                  machine.job.state == "pause_requested" ? "Pausing" :
-                  machine.job.state == "paused" ? "Paused" : machine.job.state
-                  == "resume_requested" ? "Resuming" : machine.job.state ==
-                  "suspended" ? "Suspended" : machine.job.state == "cancelling"
-                  ? "Cancelling" : machine.job.state == "complete" ? "Complete"
-                  : machine.job.state == "failed" ? "Failed" : "Not reported"))
+                  (screen.job_cancel_delivery ?? "") == "" ? ((machine.job.state ?? "") ==
+                  "idle" || (machine.job.state ?? "") == "selected" || (machine.job.state
+                  ?? "") == "complete" ? "No active job to cancel" : (machine.job.state ??
+                  "") == "failed" ? "Controller reports failed job" : "Job state
+                  unconfirmed") : ((machine.job.state ?? "") == "running" ||
+                  (machine.job.state ?? "") == "paused" || (machine.job.state ?? "") ==
+                  "suspended" || (machine.job.state ?? "") == "starting" ||
+                  (machine.job.state ?? "") == "pause_requested" || (machine.job.state ??
+                  "") == "resume_requested" || (machine.job.state ?? "") == "cancelling")
+                  && !((machine.job.path ?? "") != "") && (screen.cancel_path ?? "") == ""
+                  && (screen.job_cancel_delivery ?? "") == "" &&
+                  (machine.job.reported_name ?? "") != "" ? "Cancel unavailable · file
+                  identity unverified" : ((machine.job.state ?? "") == "running" ||
+                  (machine.job.state ?? "") == "paused" || (machine.job.state ?? "") ==
+                  "suspended" || (machine.job.state ?? "") == "starting" ||
+                  (machine.job.state ?? "") == "pause_requested" || (machine.job.state ??
+                  "") == "resume_requested" || (machine.job.state ?? "") == "cancelling")
+                  && !((machine.job.path ?? "") != "") && (screen.cancel_path ?? "") == ""
+                  && (screen.job_cancel_delivery ?? "") == "" ? "Cancel needs the job file
+                  name · not reported" : machine.job.state == "cancelling" ? "Cancellation
+                  requested" : (screen.cancel_changed ?? false) ? "Job changed. Reopen
+                  cancellation." : (screen.job_cancel_delivery ?? "") == "pending" ?
+                  "Sending cancellation…" : (screen.job_cancel_delivery ?? "") ==
+                  "not_sent" ? "Cancellation not sent" : (screen.job_cancel_delivery ??
+                  "") == "uncertain" ? "Cancel not confirmed · check machine" :
+                  (screen.job_cancel_delivery ?? "") == "acknowledged" ? "Cancel accepted
+                  · check motion and outputs" : machine.job.state == "selected" ? "No
+                  active job" : machine.job.state == "idle" ? "No active job to cancel." :
+                  concat("Reported job: ", (machine.job.state == "idle" ? "Idle" :
+                  machine.job.state == "selected" ? "File selected" : machine.job.state ==
+                  "starting" ? "Starting" : machine.job.state == "running" ? "Running" :
+                  machine.job.state == "pause_requested" ? "Pausing" : machine.job.state
+                  == "paused" ? "Paused" : machine.job.state == "resume_requested" ?
+                  "Resuming" : machine.job.state == "suspended" ? "Suspended" :
+                  machine.job.state == "cancelling" ? "Cancelling" : machine.job.state ==
+                  "complete" ? "Complete" : machine.job.state == "failed" ? "Failed" :
+                  "Not reported"))
               id: "n7"
             -
               kind: "text"
@@ -718,6 +737,18 @@ variants:
                 (machine.job.path ?? "") != "" || (screen.cancel_path ?? "") !=
                 "" || (machine.job.reported_name ?? "") != "" ||
                 (session.job_path ?? "") != ""
+            - kind: alert
+              id: previous_cancel
+              size: small
+              tone: warning
+              closable: false
+              text: Earlier Cancel unconfirmed · check machine
+              layout: {height: auto, shrink: 0}
+              visible_when: >-
+                (capabilities.target_pi ?? false) &&
+                (live.cancel_request_result.delivery ?? "") == "outcome_unknown" &&
+                ((screen.job_cancel_delivery ?? "") != "uncertain" ||
+                (screen.cancel_changed ?? false) || (machine.job.state ?? "") == "cancelling")
             -
               kind: "text"
               text: "Job state unavailable"
@@ -731,52 +762,48 @@ variants:
                 background: "transparent"
               bindings:
                 text: >-
-                  !((machine.job.state ?? "") == "running" || (machine.job.state
-                  ?? "") == "paused" || (machine.job.state ?? "") == "suspended"
-                  || (machine.job.state ?? "") == "starting" ||
-                  (machine.job.state ?? "") == "pause_requested" ||
-                  (machine.job.state ?? "") == "resume_requested" ||
+                  !((machine.job.state ?? "") == "running" || (machine.job.state ?? "") ==
+                  "paused" || (machine.job.state ?? "") == "suspended" ||
+                  (machine.job.state ?? "") == "starting" || (machine.job.state ?? "") ==
+                  "pause_requested" || (machine.job.state ?? "") == "resume_requested" ||
                   (machine.job.state ?? "") == "cancelling") &&
-                  (screen.job_cancel_delivery ?? "") == "" ? "No active job to
-                  cancel" : ((machine.job.state ?? "") == "running" ||
-                  (machine.job.state ?? "") == "paused" || (machine.job.state ??
-                  "") == "suspended" || (machine.job.state ?? "") == "starting"
-                  || (machine.job.state ?? "") == "pause_requested" ||
-                  (machine.job.state ?? "") == "resume_requested" ||
-                  (machine.job.state ?? "") == "cancelling") &&
-                  !((machine.job.path ?? "") != "") && (screen.cancel_path ??
-                  "") == "" && (screen.job_cancel_delivery ?? "") == "" &&
-                  (machine.job.reported_name ?? "") != "" ? "Cancel unavailable
-                  · file identity unverified" : ((machine.job.state ?? "") ==
-                  "running" || (machine.job.state ?? "") == "paused" ||
-                  (machine.job.state ?? "") == "suspended" || (machine.job.state
-                  ?? "") == "starting" || (machine.job.state ?? "") ==
-                  "pause_requested" || (machine.job.state ?? "") ==
-                  "resume_requested" || (machine.job.state ?? "") ==
-                  "cancelling") && !((machine.job.path ?? "") != "") &&
-                  (screen.cancel_path ?? "") == "" &&
-                  (screen.job_cancel_delivery ?? "") == "" ? "Cancel needs the
-                  job file name · not reported" : machine.job.state ==
-                  "cancelling" ? "Cancellation requested" :
-                  (screen.cancel_changed ?? false) ? "Job changed. Reopen
-                  cancellation." : (screen.job_cancel_delivery ?? "") ==
-                  "pending" ? "Sending cancellation…" :
-                  (screen.job_cancel_delivery ?? "") == "not_sent" ?
-                  "Cancellation not sent" : (screen.job_cancel_delivery ?? "")
-                  == "uncertain" ? "Cancel not confirmed · check machine" :
-                  (screen.job_cancel_delivery ?? "") == "acknowledged" ? "Cancel
-                  accepted · check motion and outputs" : machine.job.state ==
-                  "selected" ? "No active job" : machine.job.state == "idle" ?
-                  "No active job to cancel." : concat("Reported job: ",
-                  (machine.job.state == "idle" ? "Idle" : machine.job.state ==
-                  "selected" ? "File selected" : machine.job.state == "starting"
-                  ? "Starting" : machine.job.state == "running" ? "Running" :
-                  machine.job.state == "pause_requested" ? "Pausing" :
-                  machine.job.state == "paused" ? "Paused" : machine.job.state
-                  == "resume_requested" ? "Resuming" : machine.job.state ==
-                  "suspended" ? "Suspended" : machine.job.state == "cancelling"
-                  ? "Cancelling" : machine.job.state == "complete" ? "Complete"
-                  : machine.job.state == "failed" ? "Failed" : "Not reported"))
+                  (screen.job_cancel_delivery ?? "") == "" ? ((machine.job.state ?? "") ==
+                  "idle" || (machine.job.state ?? "") == "selected" || (machine.job.state
+                  ?? "") == "complete" ? "No active job to cancel" : (machine.job.state ??
+                  "") == "failed" ? "Controller reports failed job" : "Job state
+                  unconfirmed") : ((machine.job.state ?? "") == "running" ||
+                  (machine.job.state ?? "") == "paused" || (machine.job.state ?? "") ==
+                  "suspended" || (machine.job.state ?? "") == "starting" ||
+                  (machine.job.state ?? "") == "pause_requested" || (machine.job.state ??
+                  "") == "resume_requested" || (machine.job.state ?? "") == "cancelling")
+                  && !((machine.job.path ?? "") != "") && (screen.cancel_path ?? "") == ""
+                  && (screen.job_cancel_delivery ?? "") == "" &&
+                  (machine.job.reported_name ?? "") != "" ? "Cancel unavailable · file
+                  identity unverified" : ((machine.job.state ?? "") == "running" ||
+                  (machine.job.state ?? "") == "paused" || (machine.job.state ?? "") ==
+                  "suspended" || (machine.job.state ?? "") == "starting" ||
+                  (machine.job.state ?? "") == "pause_requested" || (machine.job.state ??
+                  "") == "resume_requested" || (machine.job.state ?? "") == "cancelling")
+                  && !((machine.job.path ?? "") != "") && (screen.cancel_path ?? "") == ""
+                  && (screen.job_cancel_delivery ?? "") == "" ? "Cancel needs the job file
+                  name · not reported" : machine.job.state == "cancelling" ? "Cancellation
+                  requested" : (screen.cancel_changed ?? false) ? "Job changed. Reopen
+                  cancellation." : (screen.job_cancel_delivery ?? "") == "pending" ?
+                  "Sending cancellation…" : (screen.job_cancel_delivery ?? "") ==
+                  "not_sent" ? "Cancellation not sent" : (screen.job_cancel_delivery ??
+                  "") == "uncertain" ? "Cancel not confirmed · check machine" :
+                  (screen.job_cancel_delivery ?? "") == "acknowledged" ? "Cancel accepted
+                  · check motion and outputs" : machine.job.state == "selected" ? "No
+                  active job" : machine.job.state == "idle" ? "No active job to cancel." :
+                  concat("Reported job: ", (machine.job.state == "idle" ? "Idle" :
+                  machine.job.state == "selected" ? "File selected" : machine.job.state ==
+                  "starting" ? "Starting" : machine.job.state == "running" ? "Running" :
+                  machine.job.state == "pause_requested" ? "Pausing" : machine.job.state
+                  == "paused" ? "Paused" : machine.job.state == "resume_requested" ?
+                  "Resuming" : machine.job.state == "suspended" ? "Suspended" :
+                  machine.job.state == "cancelling" ? "Cancelling" : machine.job.state ==
+                  "complete" ? "Complete" : machine.job.state == "failed" ? "Failed" :
+                  "Not reported"))
               id: "n7"
             -
               kind: "text"
