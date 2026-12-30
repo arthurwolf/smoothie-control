@@ -30,13 +30,20 @@ cp packages/core/generated/engine.mjs packages/core/generated/engine.source-sha2
 cd web
 bun -e '
 import { build } from "vite";
-await build({
+const built = await build({
     configFile: false,
     build: {
         target: "esnext",
         emptyOutDir: false,
         outDir: process.argv[1],
+        // The offline renderer imports capture.js from a blob URL without a base directory.
+        rolldownOptions: { output: { codeSplitting: false } },
         lib: { entry: "scripts/screen-review-capture.ts", formats: ["es"], fileName: () => "capture.js" },
     },
 });
+const chunks = [built].flat().flatMap(result => result.output).filter(item => item.type === "chunk");
+if (chunks.length !== 1 || chunks[0].fileName !== "capture.js" ||
+    chunks[0].imports.length || chunks[0].dynamicImports.length) {
+    throw new Error("Offline screen capture requires one self-contained JavaScript module");
+}
 ' -- "$source_root/screen-review-bundle"
