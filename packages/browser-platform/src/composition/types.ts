@@ -89,7 +89,7 @@ export interface BrowserApplication {
  read_interface_screen_yaml(path:string,expected_interface_id:string):Promise<Result<Uint8Array>>;
  navigate_interface_screen(path:string,expected_interface_id:string,mode?:"push"|"replace"):Result<void>;
  get_host_snapshot():HostSnapshot;subscribe(listener:(snapshot:HostSnapshot)=>void):()=>void;
- update_settings(settings:BrowserSettings,theme?:ThemeTokens):Promise<Result<void>>;unlock_audio():Promise<Result<void>>;recover_storage(options?:RecoverStorageOptions):Promise<Result<void>>;use_ephemeral_storage():Result<void>;dispose():Promise<Result<void>>;
+ update_settings(settings:BrowserSettings,theme?:ThemeTokens):Promise<Result<void>>;unlock_audio():Promise<Result<void>>;recover_storage(options?:RecoverStorageOptions):Promise<Result<void>>;use_ephemeral_storage(options?:{readonly retain_only_active?:boolean}):Result<void>;dispose():Promise<Result<void>>;
 }
 export type CoreSoundEffect=Extract<CoreEffect,{kind:'sound_request'}>;
 export interface PendingHostOperation {readonly key:RequestKey;readonly resolve:(result:Result<JsonValue>)=>void;}

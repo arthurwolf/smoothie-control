@@ -248,6 +248,7 @@ export class EffectRouter {
   if(this.selecting){selection.source?.dispose();return failure('package_busy','Another interface selection is in progress.');}
   this.selecting=true;const controller=new AbortController();this.selection_controller=controller;this.selection_source=selection.source;const previous=this.ports.snapshot();
   let keep_source=false;
+  let retained_interface=previous.interface_id;
   // Bound the whole copy (not each read) on the host clock; a late read after expiry is aborted and never stored.
   let expire!:()=>void;const expired=new Promise<Result<never>>(resolve=>{expire=()=>{controller.abort();resolve(failure('timeout','Interface import exceeded its two-minute bound. The current interface is unchanged.'));};});
   const deadline={expires_ms:this.now()+IMPORT_TIMEOUT_MS,expire};this.selection_deadline=deadline;
@@ -259,17 +260,20 @@ export class EffectRouter {
    keep_source=admitted.value.keep_source;
    const activated=await this.activate(admitted.value.interface_id,admitted.value.metadata,previous,controller.signal);
    if(!activated.ok){if(keep_source)this.drop_remote(admitted.value.interface_id);keep_source=false;return activated;}
+   retained_interface=admitted.value.interface_id;
    return success(admitted.value.interface_id);
   }catch(error){return {ok:false,error:boundary_error(error,'Select interface')};}
   finally{
    if(this.selection_deadline===deadline)this.selection_deadline=undefined;
    this.selecting=false;if(this.selection_controller===controller){this.selection_controller=undefined;this.selection_source=undefined;}
+   this.ports.config.content_files.retain_ephemeral_interface(retained_interface);
    if(!keep_source)selection.source?.dispose();
   }
  }
  /** Validate a source listing, decode package.yaml (any legacy `files:` list is ignored) and copy the interface into content storage. */
  private async import_source(source:PackageSource,requested_id:string|undefined,signal:AbortSignal):Promise<Result<AdmittedInterface>>{
   const limits=this.ports.config.package_limits;
+  if(this.ports.config.content_files.active_only_ephemeral&&(source.inventory!=='complete'||source.card))return failure('temporary_source_unsupported','Active-only temporary storage requires a complete disposable package.',false);
   const listed=await source.paths(signal);if(!listed.ok)return listed;
   if(listed.value.length>limits.max_files)return failure('file_limit','Selected interface has more files than the host limit.',false);
   const folded=new Set<string>();const paths=new Set<string>();
@@ -293,6 +297,8 @@ export class EffectRouter {
   if(inventory.size>limits.max_files)return failure('file_limit','Required files exceed the host limit.',false);
   const interface_id=requested_id??source.interface_id??browser_interface_id(metadata.value.package_id);
   if(!parse_interface_id(interface_id))return failure('invalid_interface_id',`Invalid interface id ${interface_id}.`,false);
+  if(this.ports.config.content_files.active_only_ephemeral&&this.ports.snapshot().interface_id===interface_id)
+   return failure('temporary_reimport_unsupported','Reopen the current disposable interface from storage instead of replacing it.',false);
   // Read every byte before the storage transaction: IndexedDB transactions close across unrelated awaits.
   const files=await read_inventory({source,paths:inventory,manifest:package_bytes.value,limits,signal});
   if(!files.ok)return files;

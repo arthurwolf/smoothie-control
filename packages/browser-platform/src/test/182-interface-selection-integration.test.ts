@@ -8,7 +8,7 @@ import type { BrowserApplication, BrowserApplicationConfig, HostSnapshot } from 
 import { BrowserDatabase } from '../storage/browser_database';
 import { ContentFiles } from '../content/content_files';
 import { file_list_source } from '../content/file_list_source';
-import { DEFAULT_PACKAGE_LIMITS, type PackageSource } from '../content/source';
+import { DEFAULT_PACKAGE_LIMITS, type PackageSource, type PackageReadLimits } from '../content/source';
 import { FakeCard } from './support/fake_card';
 import { theme, config, required, screen } from '../../../core/src/test/runtime_helpers';
 
@@ -16,10 +16,10 @@ const cleanups:(()=>Promise<unknown>)[]=[];
 const dependencies={...Dexie.dependencies};
 afterEach(async()=>{for(const cleanup of cleanups.splice(0).reverse())await cleanup();Object.assign(Dexie.dependencies,dependencies);});
 /** Isolated interface (metadata-only package.yaml) whose initial button emits the shared host command. */
-function source(id:string,family='printer',home_path='home.yaml',required_content?:readonly string[]):PackageSource{
+function source(id:string,family='printer',home_path='home.yaml',required_content?:readonly string[],padding=0):PackageSource{
  const bytes=JSON.stringify(screen('home',[{id:'switch',kind:'button',text:'Switch interface',events:{activate:[{kind:'set_setting',key:'interface.select',value:family}]}}],{initial_focus:'switch'}));
  const manifest={schema_version:'0.1',package_id:id,package_version:'1.0.0',entry_screen:home_path,required_content};
- return required(file_list_source([new File([JSON.stringify(manifest)],'package.yaml'),new File([bytes],home_path)],DEFAULT_PACKAGE_LIMITS));
+ return required(file_list_source([new File([JSON.stringify(manifest)],'package.yaml'),new File([bytes],home_path),...(padding?[new File([new Uint8Array(padding)],'padding.bin')]:[])],DEFAULT_PACKAGE_LIMITS));
 }
 /** The interface id remembered in persisted settings (the browser equivalent of the firmware's stored choice). */
 async function remembered(database:BrowserDatabase):Promise<string|undefined>{const record=await database.settings.get('appearance.v1');return record?(JSON.parse(record.value) as {selected_interface_id?:string}).selected_interface_id:undefined;}
@@ -29,18 +29,18 @@ function until(app:BrowserApplication,predicate:(snapshot:HostSnapshot)=>boolean
  return new Promise(resolve=>{let unsubscribe:()=>void=()=>undefined;let matched=false;unsubscribe=app.subscribe(snapshot=>{if(predicate(snapshot)){matched=true;unsubscribe();resolve(snapshot);}});if(matched)unsubscribe();});
 }
 /** Happy DOM owns browser timing; the real runtime, router and package activation remain in use. */
-function application(resolve:NonNullable<BrowserApplicationConfig['interface_source']>,capture_database?:(database:BrowserDatabase)=>void,capture_window?:(window:Window)=>void,now_ms:()=>number=()=>Math.floor(performance.now()),database_name?:string,capture_content_files?:(content_files:ContentFiles)=>void,decode_image:BrowserApplicationConfig['decode_image']=async()=>{throw new Error('Images unused');}):BrowserApplication{
+function application(resolve:NonNullable<BrowserApplicationConfig['interface_source']>,capture_database?:(database:BrowserDatabase)=>void,capture_window?:(window:Window)=>void,now_ms:()=>number=()=>Math.floor(performance.now()),database_name?:string,capture_content_files?:(content_files:ContentFiles)=>void,decode_image:BrowserApplicationConfig['decode_image']=async()=>{throw new Error('Images unused');},package_limits:PackageReadLimits=DEFAULT_PACKAGE_LIMITS):BrowserApplication{
  Dexie.dependencies.indexedDB=indexedDB;Dexie.dependencies.IDBKeyRange=IDBKeyRange;
  const window=new Window({url:'https://shared-interface-test.invalid'});
  capture_window?.(window);
  const database=new BrowserDatabase(database_name??`test-shared-interface-${crypto.randomUUID()}`,()=>undefined);
  capture_database?.(database);
- const content_files=new ContentFiles(database,DEFAULT_PACKAGE_LIMITS);
+ const content_files=new ContentFiles(database,package_limits);
  capture_content_files?.(content_files);
  const document=window.document as unknown as Document;
  const canvas_context={font:'',measureText:(text:string)=>({width:text.length*8,actualBoundingBoxAscent:12})};
  window.HTMLCanvasElement.prototype.getContext=(()=>canvas_context) as unknown as typeof window.HTMLCanvasElement.prototype.getContext;
- const app=required(create_browser_application({window:window as unknown as BrowserApplicationConfig['window'],document,now_ms,crypto,environment:{fetch,create_websocket:()=>{throw new Error('No network');},origin:'https://shared-interface-test.invalid',secure_context:true},database,content_files,limits:DEFAULT_LIMITS,package_limits:DEFAULT_PACKAGE_LIMITS,
+ const app=required(create_browser_application({window:window as unknown as BrowserApplicationConfig['window'],document,now_ms,crypto,environment:{fetch,create_websocket:()=>{throw new Error('No network');},origin:'https://shared-interface-test.invalid',secure_context:true},database,content_files,limits:DEFAULT_LIMITS,package_limits,
  transport_limits:{max_receive_bytes:65536,max_write_bytes:4096,max_queue_depth:32,connect_timeout_ms:1000,read_timeout_ms:1000,write_timeout_ms:1000,max_receive_work_per_turn:16384},
  plugin_config:{limits:{max_module_bytes:524288,max_memory_pages:32,max_stack_bytes:32768,max_guest_calls:8,max_event_bytes:65536,max_queue_depth:32,max_handles:128,max_asset_bytes:1024,max_scene_nodes:256,execution_timeout_ms:1000},capability_policy:{state:true},engine_options:{allow_untrusted:true,hard_interrupt_available:true}},plugin_worker_url:new URL('https://shared-interface-test.invalid/worker'),initial_theme:theme,viewport:config().viewport,capabilities:{secure_context:true,serial:false,directory_picker:false,indexed_db:true,worker:true,wasm:true,audio:false,gamepad:false,origin:'https://shared-interface-test.invalid'},create_resize_observer:()=>({observe(){},disconnect(){}}),create_audio_context:()=>{throw new Error('Audio forbidden');},decode_image,object_urls:URL,interface_source:resolve}));
  cleanups.push(async()=>{await app.dispose();await database.delete();await window.happyDOM.close();});
@@ -385,4 +385,57 @@ it('should read required remote content once and reuse it for a stored selection
  expect(calls).toEqual(['package.yaml', 'home.yaml']);
  required(await app.select_package({ kind: 'stored', interface_id }));
  expect(calls).toEqual(['package.yaml', 'home.yaml']);
+});
+
+// The small fixture preserves the same aggregate-vs-package bound as the public preview.
+it('retains ordinary temporary imports but an opt-in disposable catalogue switches indefinitely within the unchanged cap',async()=>{
+ const limits={...DEFAULT_PACKAGE_LIMITS,max_package_bytes:3000};
+ const create=()=>{let files!:ContentFiles;const app=application(async()=>({ok:true,value:source('unused')}),undefined,undefined,undefined,undefined,v=>{files=v;},undefined,limits);return {app,files};};
+ const ordinary=create();required(ordinary.app.use_ephemeral_storage());
+ for(const id of ['s1','s2'])required(await ordinary.app.select_package({kind:'source',source:source(id,'printer','home.yaml',undefined,1000)}));
+ expect(await ordinary.app.select_package({kind:'source',source:source('s3','printer','home.yaml',undefined,1000)})).toMatchObject({ok:false,error:{code:'memory_limit'}});
+ expect(required(await ordinary.files.paths('browser:s1'))).toContain('padding.bin');
+ const active=create();required(active.app.use_ephemeral_storage({retain_only_active:true}));
+ for(const id of ['s1','s2','s3','s4','s5','s6','s1','s6']){
+  const prior=active.app.get_host_snapshot().selected_interface_id;
+  required(await active.app.select_package({kind:'source',source:source(id,'printer','home.yaml',undefined,1000)}));
+  const selected=active.app.get_host_snapshot();expect(selected.selected_interface_id).toBe('browser:'+id);expect(selected.runtime.interface_id).toBe('browser:'+id);expect(selected.runtime.lifecycle).toBe('visible');
+  expect(required(await active.files.paths('browser:'+id))).toContain('padding.bin');
+  if(prior&&prior!==selected.selected_interface_id)expect(required(await active.files.paths(prior))).toEqual([]);
+ }
+ // A legitimate candidate-plus-active overflow still fails; it must not release the active package before rollback.
+ const before=active.app.get_host_snapshot().selected_interface_id!;
+ expect(await active.app.select_package({kind:'source',source:source('oversized-pair','printer','home.yaml',undefined,2000)})).toMatchObject({ok:false,error:{code:'memory_limit'}});
+ expect(active.app.get_host_snapshot().selected_interface_id).toBe(before);
+ expect(required(await active.files.paths(before))).toContain('padding.bin');
+ expect(required(await active.files.paths('browser:oversized-pair'))).toEqual([]);
+});
+it('retains the previous visible temporary package after failed activation and drops the rejected candidate',async()=>{
+ let files!:ContentFiles;const app=application(async()=>({ok:true,value:source('unused')}),undefined,undefined,undefined,undefined,v=>{files=v;});
+ required(app.use_ephemeral_storage({retain_only_active:true}));
+ required(await app.select_package({kind:'source',source:source('retained')}));
+ const selected=app.get_host_snapshot().selected_interface_id!;
+ const read=files.read.bind(files);let injected=false;
+ files.read=async(id,path,max,signal)=>{
+  if(!injected&&id==='browser:failed'&&path==='home.yaml'){injected=true;return {ok:false,error:{code:'fixture_home_failure',message:'Candidate failed after admission',retryable:false}};}
+  return read(id,path,max,signal);
+ };
+ expect((await app.select_package({kind:'source',source:source('failed')})).ok).toBe(false);
+ expect(injected).toBe(true);
+ expect(app.get_host_snapshot().selected_interface_id).toBe(selected);
+ expect(app.get_host_snapshot().runtime.interface_id).toBe(selected);
+ expect(app.get_host_snapshot().runtime.lifecycle).toBe('visible');
+ expect(required(await files.paths(selected))).toContain('home.yaml');
+ expect(required(await files.paths('browser:failed'))).toEqual([]);
+ required(await app.select_package({kind:'source',source:source('retry')}));
+ expect(required(await files.paths(selected))).toEqual([]);
+ const partial={...source('partial'),inventory:'partial' as const};
+ expect(await app.select_package({kind:'source',source:partial})).toMatchObject({ok:false,error:{code:'temporary_source_unsupported'}});
+ expect(app.get_host_snapshot().selected_interface_id).toBe('browser:retry');
+ const original=required(await files.read('browser:retry','home.yaml',10000));
+ expect(await app.select_package({kind:'source',source:source('retry','laser')})).toMatchObject({ok:false,error:{code:'temporary_reimport_unsupported'}});
+ expect(required(await files.read('browser:retry','home.yaml',10000))).toEqual(original);
+ required(await app.select_package({kind:'stored',interface_id:'browser:retry'}));
+ expect(app.get_host_snapshot().runtime.lifecycle).toBe('visible');
+ expect(required(await files.read('browser:retry','home.yaml',10000))).toEqual(original);
 });

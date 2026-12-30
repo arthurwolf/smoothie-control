@@ -46,6 +46,7 @@ interface MissingFile {
  */
 export class ContentFiles {
  private mode: 'persistent' | 'ephemeral' = 'persistent'; private disposed = false;
+ private retain_active_only = false;
  private memory = new Map<string, Map<string, ContentFileRecord>>(); private generations = new Map<string, number>(); private remotes = new Map<string, RemoteBinding>();
  private memory_total = 0;
  private readonly stored_names = new ContentNameIndex();
@@ -55,7 +56,25 @@ export class ContentFiles {
  constructor(readonly database: BrowserDatabase, private readonly limits: PackageReadLimits, private readonly now_ms: () => number = () => Date.now()) {}
  get storage_mode(): 'persistent' | 'ephemeral' { return this.mode; }
  /** Ephemeral mode is explicit and never represents durable storage. */
- use_ephemeral(): void { this.stored_names.clear(); this.mode = 'ephemeral'; }
+ use_ephemeral(options?: { retain_only_active?: boolean }): void {
+  this.stored_names.clear(); this.mode = 'ephemeral';
+  this.retain_active_only = options?.retain_only_active === true;
+ }
+ /** Only a trusted host that explicitly opts into disposable complete packages may discard old imports. */
+ get active_only_ephemeral(): boolean { return this.mode === 'ephemeral' && this.retain_active_only; }
+ /** Called after activation succeeds or rolls back, never before the previous package is no longer needed. */
+ retain_ephemeral_interface(interface_id: string | undefined): void {
+  if (!this.active_only_ephemeral || this.disposed) return;
+  for (const [id, files] of this.memory) {
+   if (id === interface_id) continue;
+   for (const file of files.values()) this.memory_total -= file.bytes.byteLength;
+   if (this.memory_names?.owner === files) this.memory_names = undefined;
+   this.detach(id);
+   this.mirrors.delete(id);
+   this.memory.delete(id);
+   this.bump(id);
+  }
+ }
  /** Monotonic change counter of one interface's files in this session (0 before any write). */
  generation(interface_id: string, path?: string): number {
   if (path === undefined) return this.generations.get(interface_id) ?? 0;
