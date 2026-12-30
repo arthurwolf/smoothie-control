@@ -363,6 +363,30 @@ for (const [family,size] of heaterCases) it(`${family} keeps chamber heaters out
     if(route?.kind!=="read_content")throw new Error("Missing bed preset route");
     expect(route.path).toMatch(/heater-presets\.yaml$/);
     expect(route.screen_arguments).toEqual({device:String(index),heater:"bed"});
+    if (size.width === 800 && size.height === 480) {
+     const loaded = await deliver_authored(routeDriver, route);
+     expect(loaded.filter(effect => effect.kind === "machine_request" || effect.kind === "diagnostic")).toEqual([]);
+     const presets = frame(loaded);
+     const shift = family === "universal-large" ? 16 : 0;
+     const target = `n${35 + shift}.value`;
+     const preset = `n${25 + shift}`;
+     expect(presets.nodes.find(node => node.id === target)?.text).toBe(`bed${index - 1}`);
+     expect(presets.nodes.find(node => node.id === preset)?.interaction.enabled).toBe(true);
+     routeDriver.send({kind:"input",event:{kind:"focus",node_id:preset,source:"button",
+      timestamp:routeDriver.now+1,repeat:false}});
+     const devices = profile.devices;
+     if (!devices) throw Error("Missing mapped beds");
+     if (index === 1) {
+      const reordered = routeDriver.send({kind:"machine_snapshot",snapshot:{...snapshot,timestamp:4,
+       interface_profile:{...profile,devices:[chamber,devices[2]!,devices[1]!]}}});
+      expect(reordered.some(effect => effect.kind === "machine_request")).toBe(false);
+      expect(frame(reordered).nodes.find(node => node.id === preset)?.interaction.enabled).toBe(false);
+     }
+     const pressed = routeDriver.send({kind:"input",event:{kind:"activate",source:"button",
+      timestamp:routeDriver.now+1,repeat:false}});
+     expect(pressed.flatMap(effect => effect.kind === "machine_request" ? [effect.intent] : []))
+      .toEqual(index === 1 ? [] : [{kind:"set_output",output_id:"bed1",unit:"celsius",value:60}]);
+    }
    } finally { routeDriver.runtime.dispose(); }
   }
  } finally {
